@@ -144,6 +144,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #tb{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#tb button{flex:0 0 auto;min-height:34px;font-size:13px;padding:0 12px}#tb button.on{background:#2f6a5a;color:#fff;border-color:#2f6a5a}
 @media (pointer:coarse){.docb{display:none!important}#tb button{font-size:12.5px;padding:0 10px;min-height:32px}#tour{top:62px;bottom:auto;left:8px;right:8px;width:auto;transform:none;padding:9px 12px}#tour p{font-size:13.5px}.bubble{max-width:200px;font-size:12.5px}}
 @media (max-width:760px){#tours,#eras,#rec,#snd,#chat,#quest,#pick{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:56vh}#card,#cart{max-height:52vh}#clog{height:min(160px,22vh)}}
+#hitFx{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:8;opacity:0}#hitFx.on{animation:hitf .7s ease-out}@keyframes hitf{0%{opacity:.85}100%{opacity:0}}.bubble.cb small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -555,13 +556,117 @@ function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',whi
   if(k[1]==='a')part(new THREE.BoxGeometry(.2,.17,.08),M('#5e4330'),fem?.13:.15,1.0,fem?.19:.17,P.b);
   if(window.__OUT){P.tm.color.set(__OUT[0]);P.bm.color.set(__OUT[1]);P.c0=[...__OUT]}
   P.g.position.copy(pos);P.g.rotation.y=heading;if(window.__era&&window.__era!=='now')dress(P,window.__era,{i:0,kid:k[1]==='k',young:k[1]==='y'})}
-const walkPaths=roadNet.filter(n=>/footway|service|pedestrian/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0]}}).filter(c=>c.L>25);
+const walkPaths=roadNet.filter(n=>/footway|service|pedestrian/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0],nm:n.r.n||''}}).filter(c=>c.L>25);
+const laneW=w=>{const m=w.P[Math.floor(w.P.length/2)];return w.L*(/남대문시장/.test(w.nm)?3:1)*(pip(m[0],m[1],market)?2:.4)},wpick=a=>{let T=0;for(const w of a)T+=laneW(w);let r=rnd()*T;for(const w of a){r-=laneW(w);if(r<=0)return w}return a[a.length-1]};
 const pc=['#3b4a5c','#7a6a58','#2f2f33','#a89f91','#5c6b5a','#8b3a32','#c9c2b5','#4a5568','#6d5d6e','#b5a48a'],bc=['#26292e','#3d3d42','#55504a','#2c3a4a','#6b665e'];
 const npcs=[];
-for(let i=0;i<60;i++){const p=person(pc[i%pc.length],bc[i%bc.length],.94+rnd()*.1,rnd()<.5);p.path=walkPaths[i%walkPaths.length];p.s=rnd()*p.path.L;p.dir=rnd()<.5?1:-1;p.sp=.9+rnd()*1;p.lat=(rnd()-.5)*Math.min(2.4,p.path.w*.6);npcs.push(p)}
+for(let i=0;i<30;i++){const p=person(pc[i%pc.length],bc[i%bc.length],.94+rnd()*.1,rnd()<.5);p.path=wpick(walkPaths);p.s=rnd()*p.path.L;p.dir=rnd()<.5?1:-1;p.sp=.9+rnd()*1;p.lat=(rnd()-.5)*Math.min(2.4,p.path.w*.6);npcs.push(p)}
 npcs.forEach(n=>n.g.traverse(o=>o.castShadow=false));
 const plazaWalkers=[];for(let i=0;i<8;i++){const p=person(pc[(i+3)%pc.length],bc[i%bc.length],.97,i%2===0);p.c=[-170+rnd()*30,-10+rnd()*40];p.r=4+rnd()*8;p.t=rnd()*6;p.sp=.15+rnd()*.1;plazaWalkers.push(p)}
 function walkPos(p){const P=p.path.P;let s=Math.max(0,Math.min(p.path.L,p.s));for(let i=0;i<P.length-1;i++){const l=p.path.seg[i];if(s<=l||i===P.length-2){const dx=(P[i+1][0]-P[i][0])/l,dz=(P[i+1][1]-P[i][1])/l;return[P[i][0]+dx*s-dz*p.lat,P[i][1]+dz*s+dx*p.lat,dx*p.dir,dz*p.dir]}s-=l}}
+// ---------- crowd: visitors, foreign tourists, workers, residents (mix from visitor statistics, see CROWD_SRC) ----------
+// Mix for people walking the market (each %): domestic visitors 72, foreign tourists 15, market workers 10, residents 3.
+// Foreign share follows the foreign share of card spending at the market (15.76 of 109.18 billion won, Jan–Sep 2026),
+// workers follow about 50,000 workers against 300,000–400,000 visitors a day, residents follow Hoehyeon-dong's ~4,000 residents.
+// Nationalities follow 2025 arrivals: China 29, Japan 19, Taiwan 10, US 8, Hong Kong 3, others 31 (Southeast Asia, Europe, ...).
+const CROWD_SRC=[['visitkorea','한국관광공사, 남대문시장 소개(하루 평균 30만 명)','https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=108641'],
+ ['archives','국가기록원, 기록으로 만나는 대한민국: 남대문시장(점포 1만여 곳, 종사자 5만여 명)','https://theme.archives.go.kr/next/koreaOfRecord/namdaemun.do'],
+ ['kt','The Korea Times, 남대문시장 외국인 카드 매출 157.6억 원, 전체 1,091.8억 원(2026.11)','https://www.koreatimes.co.kr/economy/20261106/namdaemun-market-emerges-as-new-shopping-destination-for-foreign-tourists'],
+ ['herald','헤럴드경제, 2025년 방한 외래객 1,894만 명 국적별(2026.1)','https://www.heraldk.com/article/2026012918155213361'],
+ ['kcalc','행정동 회현동 인구 4,020명(2026.10)','https://k-calc.com/region/Seoul/Jung-gu/Hoehyeondong2-ga']];
+const SKINS=[skin,M('#d8ae88'),M('#b98660'),M('#8a5a3c'),M('#f1d6c2'),M('#e2b998')],HAIRS=[hairM,M('#3b2a20'),M('#6b4a2e'),M('#b08a52'),M('#d9c08a'),M('#8a8a8a'),M('#c9c6c0')];
+const accM={bag:M('#2d3540'),bag2:M('#7a4b2e'),cam:M('#1a1a1a'),flagR:new THREE.MeshBasicMaterial({color:'#e0473a',side:THREE.DoubleSide}),flagY:new THREE.MeshBasicMaterial({color:'#f2c230',side:THREE.DoubleSide}),flagB:new THREE.MeshBasicMaterial({color:'#2f7fd1',side:THREE.DoubleSide}),pole:M('#cfcfcf'),box:M('#b58b5a'),cart:M('#5b6f86'),shop:[M('#e8e0d0'),M('#c4302b'),M('#1f6f5c'),M('#f2c230')],cap:M('#26364d'),visor:M('#f0ede4')};
+function setLook(p,sk,hr){p.g.traverse(o=>{if(o.material===skin)o.material=SKINS[sk];});p.hair.forEach(h=>h.material=HAIRS[hr])}
+function acc(p,kind,m){const a=new THREE.Group();p.b.add(a);(p.acc=p.acc||[]).push(a);const hy=p.hy;
+ if(kind==='pack')box(.32,.4,.16,m||accM.bag,0,1.2,-.2,a,false);
+ else if(kind==='cam')box(.14,.09,.06,accM.cam,0,1.24,.17,a,false);
+ else if(kind==='shop'){box(.24,.28,.1,accM.shop[Math.floor(rnd()*4)],.3,.62,.02,a,false)}
+ else if(kind==='cap'){part(new THREE.SphereGeometry(.15,10,6,0,Math.PI*2,0,Math.PI/2),m||accM.cap,0,hy+.03,0,a);box(.2,.02,.14,m||accM.cap,0,hy+.03,.13,a,false)}
+ else if(kind==='visor')box(.3,.03,.2,accM.visor,0,hy+.09,.08,a,false);
+ else if(kind==='flag'){cyl(.012,1.3,accM.pole,.3,1.7,.05,a,5);const f=new THREE.Mesh(new THREE.PlaneGeometry(.38,.26),m||accM.flagY);f.position.set(.5,2.2,.05);a.add(f)}
+ else if(kind==='box'){box(.5,.36,.4,accM.box,0,1.62,0,a,false);p.arms.forEach(r=>r.rotation.x=-2.6);p.carry=1}
+ else if(kind==='cart'){const c=new THREE.Group();c.position.set(.25,0,.45);a.add(c);box(.34,.42,.26,accM.cart,0,.5,0,c,false);cyl(.07,.03,accM.cam,0,.08,0,c,6)}
+ return a}
+// what people say now and then (shown in their language, with a translation underneath)
+const CHAT={
+ kr:[['칼국수 골목은 보리밥이랑 같이 나오는 세트가 제일 인기래.',"In Kalguksu Alley the set with barley rice is the favourite.",'カルグクス横丁は麦ご飯付きのセットが一番人気なんだって。','刀切面胡同最受欢迎的是配大麦饭的套餐。'],
+  ['가메골 만두 줄 길어도 금방 빠지더라. 기다려 보자.',"The Gamegol dumpling line looks long but it moves fast. Let's wait.",'カメゴルの餃子、行列長いけどすぐ進むよ。待ってみよう。','加梅谷饺子队伍看着长,其实很快。等等吧。'],
+  ['야채호떡은 간장 소스를 발라 줘서 짭짤해.','The vegetable hotteok gets brushed with soy sauce, so it\'s savoury.','野菜ホットクは醤油だれを塗ってくれるからしょっぱうまいよ。','蔬菜糖饼会刷酱油汁,咸香可口。'],
+  ['그릇은 D동 3층이 도매라 싸대. 노란 표지판을 찾아.','Tableware is wholesale on the 3rd floor of Building D. Look for the yellow sign.','食器はD棟3階が卸売で安いって。黄色い看板を探して。','餐具在D栋3楼是批发价,找黄色指示牌。'],
+  ['서울로7017 올라가면 서울역까지 걸어서 금방이야.','Take Seoullo 7017 up and you can walk to Seoul Station in no time.','ソウルロ7017に上がればソウル駅まで歩いてすぐだよ。','走上首尔路7017,很快就能走到首尔站。'],
+  ['명동까지 걸어서 15분쯤이면 가.','Myeongdong is about a 15-minute walk.','明洞まで歩いて15分くらいだよ。','走到明洞大约15分钟。'],
+  ['한국은행 화폐박물관이 근처인데 무료래. 월요일은 쉬고.','The Bank of Korea Money Museum nearby is free. Closed Mondays.','近くの韓国銀行貨幣博物館は無料だって。月曜休み。','附近的韩国银行货币博物馆免费,周一闭馆。'],
+  ['꽃시장은 새벽부터 여니까 일찍 와야 예쁜 꽃 골라.','The flower market opens before dawn, so come early for the best flowers.','花市場は早朝から開いてるから、早く来ないといい花が選べないよ。','花市场凌晨就开门,早点来才能挑到好花。'],
+  ['일요일엔 쉬는 가게가 많으니까 평일에 오는 게 좋아.','Many shops close on Sundays, so weekdays are better.','日曜は休みの店が多いから平日がいいよ。','周日很多店休息,最好工作日来。'],
+  ['현금 좀 챙겨 와. 현금만 받는 집도 있어.','Bring some cash. Some places take cash only.','現金持ってきて。現金だけの店もあるよ。','带点现金,有的店只收现金。']],
+ tour:[['자, 숭례문 앞에서 2시에 모이세요!','All right, meet in front of Sungnyemun at two!','はい、2時に崇礼門の前に集合してください!','好,两点在崇礼门前集合!'],
+  ['깃발 보고 따라오세요. 길 잃으면 게이트 지도 보세요!','Follow the flag. If you get lost, check the map at the gate!','旗を見てついて来てください。迷ったらゲートの地図を見て!','跟着旗子走。走散了就看门口的地图!']],
+ fx:[['The scarf uncle\'s shop is around here — six scarves for 10,000 won!','스카프 아저씨 가게가 이 근처래. 스카프 6장에 만 원!','スカーフおじさんの店がこの辺だって。スカーフ6枚で1万ウォン!','围巾大叔的店就在附近,围巾6条一万韩元!','圍巾大叔的店就在附近,圍巾6條一萬韓元!'],
+  ['Exit 5 of Hoehyeon Station brings you right into the market.','회현역 5번 출구로 나오면 바로 시장이야.','会賢駅5番出口を出るとすぐ市場だよ。','从会贤站5号出口出来就是市场。','從會賢站5號出口出來就是市場。'],
+  ['Sungnyemun is a few minutes away, and it\'s free to visit.','숭례문은 몇 분 거리고 관람은 무료야.','崇礼門は数分の距離で、見学は無料だよ。','崇礼门就几分钟路程,免费参观。','崇禮門就幾分鐘路程,免費參觀。'],
+  ['The gate ceremony at Sungnyemun is free, every day except Monday.','숭례문 파수의식은 월요일 빼고 매일 무료야.','崇礼門の把守儀式は月曜以外毎日無料だよ。','崇礼门守门仪式除周一外每天免费。','崇禮門守門儀式除週一外每天免費。'],
+  ['Bring cash — some stalls don\'t take foreign cards.','현금 챙겨. 해외 카드 안 되는 가게도 있어.','現金を持ってね。海外カードが使えない屋台もあるよ。','带上现金,有的摊位不收境外卡。','帶上現金,有的攤位不收境外卡。'],
+  ['Myeongdong is about fifteen minutes on foot from here.','여기서 명동까지 걸어서 15분쯤이야.','ここから明洞まで歩いて15分くらい。','从这里走到明洞大约15分钟。','從這裡走到明洞大約15分鐘。'],
+  ['Jade rings start at about 2,000 won. Cute souvenirs!','옥반지는 2,000원부터래. 기념품으로 좋아!','玉の指輪は2,000ウォンからだって。お土産にいいね!','玉戒指2,000韩元起,当纪念品很可爱!','玉戒指2,000韓元起,當紀念品很可愛!'],
+  ['Seoul Station is just across Seoullo 7017, the skywalk.','서울역은 고가 보행로 서울로7017만 건너면 돼.','ソウル駅は空中歩道ソウルロ7017を渡ればすぐ。','走过空中步道首尔路7017就是首尔站。','走過空中步道首爾路7017就是首爾站。']],
+ fxtour:[['大家好,三点在崇礼门前集合!','여러분, 3시에 숭례문 앞에서 모여요!','皆さん、3時に崇礼門の前に集合です!','Everyone, meet in front of Sungnyemun at three!'],
+  ['跟着旗子走,别走散了。前面就是野菜糖饼!','깃발 따라오세요, 떨어지지 마세요. 앞에 야채호떡 가게예요!','旗についてきて、はぐれないで。この先が野菜ホットクの店です!','Follow the flag and stay together. The vegetable hotteok stall is just ahead!']],
+ wk:[['비켜요~ 짐 지나갑니다!','Coming through~ mind the load!','どいてどいて〜荷物通ります!','让一让~货来了!'],
+  ['밤엔 도매, 낮엔 소매라 하루가 짧아.','Wholesale at night, retail by day. The days fly by.','夜は卸、昼は小売で一日があっという間だよ。','晚上批发白天零售,一天过得飞快。'],
+  ['요즘 외국 손님이 부쩍 늘었어.','We\'re getting a lot more foreign customers lately.','最近外国のお客さんがぐっと増えたよ。','最近外国客人明显多了。'],
+  ['어서 오세요, 구경하고 가세요!','Welcome, have a look around!','いらっしゃい、見ていってください!','欢迎光临,随便看看!']],
+ rs:[['이 동네 산 지 40년인데 요즘이 제일 북적여.','I\'ve lived here forty years and it\'s never been this busy.','この町に40年住んでるけど、今が一番にぎやかだよ。','我在这住了四十年,现在最热闹。'],
+  ['장 볼 땐 아침 일찍이 한산하고 좋아.','Early morning is the quiet time to do your shopping.','買い物は朝早くが空いててちょうどいいよ。','买菜还是一大早人少。']]};
+const NAT={CN:{l:'zh',sk:[0,5,4],hr:[0,1]},JP:{l:'ja',sk:[0,5,4],hr:[0,1,2]},TW:{l:'zt',sk:[0,5],hr:[0,1]},HK:{l:'zt',sk:[0,5],hr:[0,1]},US:{l:'en',sk:[4,2,3,1],hr:[2,3,4,1,0]},EU:{l:'en',sk:[4,1],hr:[3,4,2,6]},SEA:{l:'en',sk:[2,1,3],hr:[0,1]}};
+const crowd=[];
+{const inM=w=>{const P=w.P,m=P[Math.floor(P.length/2)];return pip(m[0],m[1],market)},all=walkPaths.filter(w=>w.L>40),mk=all.filter(inM),lanes=mk.length>8?mk:all,wide=lanes.filter(w=>w.w>=4);const pick=a=>a[Math.floor(rnd()*a.length)];
+ const top=()=>pick(pc),bot=()=>pick(bc),bright=['#c8553d','#2f6690','#3a7d44','#e07a5f','#d9a441','#81b29a','#e9c46a','#b56576','#f4f1de','#264653'];
+ const unit=(n,cat,o={})=>{const path=o.path||wpick(n>2&&wide.length?wide:all),s0=rnd()*path.L,dir=rnd()<.5?1:-1,sp=o.sp||(.8+rnd()*.5),nat=o.nat&&NAT[o.nat];
+  for(let k=0;k<n;k++){const fem=o.fem!=null?(typeof o.fem==='function'?o.fem(k):o.fem):rnd()<.55,p=person(o.top?o.top(k):top(),o.bot?o.bot(k):bot(),(o.sc||1)*(.94+rnd()*.1),fem);
+   p.path=path;p.s=s0-dir*(k>>1)*1.25;p.dir=dir;p.sp=sp;p.lat=(n>1?((k%2)?.55:-.55):(rnd()-.5)*Math.min(2.4,path.w*.6))+(rnd()-.5)*.2;p.cat=cat;p.nat=o.nat||'KR';p.lang=nat?nat.l:'ko';p.grp=n>1?crowd.length+'g':null;p.k=k;p.lead=o.flag&&k===0;
+   if(nat)setLook(p,pick(nat.sk),pick(nat.hr));else if(o.old)setLook(p,0,5+(rnd()<.5?1:0));
+   if(o.acc)o.acc(p,k);p.talk=typeof o.talk==='function'?o.talk(k):(o.talk||null);p.stop=0;p.nextStop=4+rnd()*20;p.browse=o.browse!==false&&n===1;p.g.traverse(m=>m.castShadow=false);p.foreign=!!nat;crowd.push(p);npcs.push(p)}};
+ // domestic visitors: solo shoppers, couples, friends, a hiking-club tour group with a flag
+ for(let i=0;i<40;i++)unit(1,'kr',{talk:'kr',acc:p=>{if(rnd()<.5)acc(p,'shop');if(rnd()<.25)acc(p,'cap')}});
+ for(let i=0;i<12;i++)unit(2,'kr',{talk:'kr',fem:k=>k===0,acc:p=>{if(rnd()<.5)acc(p,'shop')}});
+ for(let i=0;i<5;i++)unit(3,'kr',{talk:'kr',sc:rnd()<.4?.92:1,acc:p=>{if(rnd()<.4)acc(p,'pack');if(rnd()<.3)acc(p,'shop')}});
+ unit(9,'kr',{talk:k=>k?'kr':'tour',flag:1,sp:.75,top:()=>pick(bright),acc:(p,k)=>{if(k===0)acc(p,'flag',accM.flagY);else{acc(p,'visor');if(rnd()<.5)acc(p,'pack',accM.bag2)}},old:1});
+ unit(6,'kr',{talk:'kr',sc:.9,top:()=>'#1f2a44',bot:()=>'#2b2b30',acc:p=>acc(p,'pack')}); // school trip
+ // foreign tourists by nationality share
+ unit(6,'fx',{nat:'CN',flag:1,talk:k=>k?'fx':'fxtour',sp:.7,acc:(p,k)=>{if(k===0)acc(p,'flag',accM.flagR);else if(rnd()<.5)acc(p,'shop')}});
+ unit(2,'fx',{nat:'JP',talk:'fx',fem:k=>k===0,acc:p=>acc(p,'shop')});unit(2,'fx',{nat:'CN',talk:'fx',fem:k=>k===0,acc:p=>acc(p,'shop')});unit(1,'fx',{nat:'CN',talk:'fx',acc:p=>acc(p,'cam')});unit(2,'fx',{nat:'JP',talk:'fx',fem:true,acc:p=>acc(p,'shop')});unit(2,'fx',{nat:'JP',talk:'fx',acc:p=>acc(p,'cam')});
+ unit(2,'fx',{nat:'TW',talk:'fx',acc:p=>acc(p,'pack')});unit(1,'fx',{nat:'HK',talk:'fx',acc:p=>acc(p,'shop')});
+ unit(2,'fx',{nat:'US',talk:'fx',fem:k=>k===0,acc:p=>{acc(p,'pack');acc(p,'cam')}});
+ unit(2,'fx',{nat:'EU',talk:'fx',acc:p=>{acc(p,'pack',accM.bag2);if(rnd()<.5)acc(p,'cap')}});
+ unit(3,'fx',{nat:'SEA',talk:'fx',acc:p=>{acc(p,'shop')}});unit(1,'fx',{nat:'TW',talk:'fx',acc:p=>acc(p,'cam')});unit(2,'fx',{nat:'EU',talk:'fx',fem:k=>k===0,acc:p=>acc(p,'pack')});unit(1,'fx',{nat:'US',talk:'fx',acc:p=>acc(p,'cap')});
+ // market workers: porters carrying boxes, merchants on the move
+ for(let i=0;i<11;i++)unit(1,'wk',{talk:'wk',fem:false,sp:1.25,top:()=>pick(['#5a5a52','#3e4a3a','#6b5a46']),acc:p=>acc(p,'box'),browse:false});
+ for(let i=0;i<7;i++)unit(1,'wk',{talk:'wk',top:()=>pick(['#2f3b4c','#4a3b30','#7a2a22']),acc:p=>{}});
+ // residents: elders with shopping trolleys
+ for(let i=0;i<5;i++)unit(1,'rs',{talk:'rs',sp:.6,old:1,acc:p=>acc(p,'cart')});
+}
+// speech bubbles for passers-by
+const cBub=[0,1,2].map(()=>{const e=document.createElement('div');e.className='bubble cb';e.hidden=true;document.body.appendChild(e);return e});let chatCD=3;
+const LCODE={ko:0,en:1,ja:2,zh:3};
+function crowdLine(p){const pool=CHAT[p.talk];if(!pool)return null;const L=pool[Math.floor(rnd()*pool.length)];
+ if(p.talk==='fxtour')return{own:'zh',txt:L[0],tr:LANG==='ko'?L[1]:LANG==='ja'?L[2]:LANG==='en'?L[3]:L[0]};
+ if(p.talk==='fx'){const own=p.lang;const txt=own==='en'?L[0]:own==='ja'?L[2]:own==='zh'?L[3]:own==='zt'?L[4]:L[0];const mine=LANG==='ko'?L[1]:LANG==='ja'?L[2]:LANG==='zh'?L[3]:L[0];return{own:own==='zt'?'zh':own,txt,tr:mine}}
+ const mine=L[LCODE[LANG]];return{own:'ko',txt:L[0],tr:mine}}
+const CNAME={kr:['국내 여행객','Domestic visitor','国内旅行者','国内游客'],tour:['단체 여행객','Tour group','団体旅行客','旅行团'],fx:['외국인 관광객','Foreign visitor','外国人観光客','外国游客'],fxtour:['외국인 단체','Foreign tour group','外国人団体客','外国旅行团'],wk:['시장 상인','Market worker','市場の商人','市场商户'],rs:['동네 주민','Local resident','地元の住民','本地居民']};
+const NATN={CN:['중국','China','中国','中国'],JP:['일본','Japan','日本','日本'],TW:['대만','Taiwan','台湾','台湾'],HK:['홍콩','Hong Kong','香港','香港'],US:['미국','USA','アメリカ','美国'],EU:['유럽','Europe','ヨーロッパ','欧洲'],SEA:['동남아시아','Southeast Asia','東南アジア','东南亚']};
+function crowdTick(dt,t){chatCD-=dt;
+ for(const p of crowd){if(!p.g.visible)continue;
+  if(p.browse&&p.stop<=0&&(p.nextStop-=dt)<0){p.stop=3+rnd()*6;p.nextStop=12+rnd()*25}
+  if(p.carry)p.arms.forEach(r=>r.rotation.x=-2.6);
+  if(p.lead&&p.acc&&p.acc[0])p.acc[0].rotation.z=Math.sin(t*2+p.k)*.08}
+ // a passer-by near you says something now and then
+ if(chatCD<=0&&era==='now'&&!tour){let best=null,bd=7;for(const p of crowd){if(!p.g.visible||!p.talk||p.said>t-40)continue;const d=Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z);if(d<bd){bd=d;best=p}}
+  if(best){const fb=cBub.find(e=>e.hidden);const ln=crowdLine(best);if(fb&&ln){best.said=t;chatCD=6+rnd()*6;fb._p=best;fb._t=6;const who=(CNAME[best.talk]||CNAME.kr)[LCODE[LANG]]+(best.foreign?' · '+NATN[best.nat][LCODE[LANG]]:'');
+   fb.innerHTML=`<b>${esc(who)}</b>${esc(ln.txt)}${ln.tr&&ln.tr!==ln.txt?`<small>${esc(ln.tr)}</small>`:''}`;fb.hidden=false;
+   if(bd<6){const pr={g:best.fem?'f':'m',a:best.talk==='rs'?'senior':best.g.scale.x<.95?'young':'adult',i:best.k||0};say(ln.txt,ln.own,1,1,pr)}}}else chatCD=2}
+ for(const e of cBub){if(e.hidden)continue;e._t-=dt;const p=e._p;if(e._t<=0||!p.g.visible){e.hidden=true;continue}
+  tmpV.set(p.g.position.x,(p.hy+.6)*p.g.scale.y,p.g.position.z).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1){e.style.opacity=0;continue}
+  e.style.opacity=Math.min(1,e._t);e.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`}}
 
 // ---------- places: photos, tips with sources ----------
 const SRC={
@@ -873,6 +978,68 @@ MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-124,-90],[-124,-124]]];const pedM=
 MKs('c1');const segX=(a,b,c,d)=>{const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return -1;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
 carPaths.forEach(cp=>{cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
 const onCrosswalk=(x,z)=>CW.some(([a,b])=>segDist(x,z,a,b)[0]<2.3);
+// ---------- people crossing at the crosswalks, and cars that never drive through anyone ----------
+const crossers=[];CW.forEach(([a,b],ci)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let k=0;k<3;k++){const p=person(pick2(pc,k+ci),pick2(bc,k),.95+rnd()*.08,rnd()<.5);p.g.traverse(o=>o.castShadow=false);
+  const side=k%2,off=(k-1)*.7;p.ends=[[a[0]-d[0]*1.6,a[1]-d[1]*1.6],[b[0]+d[0]*1.6,b[1]+d[1]*1.6]].map(e=>[e[0]-d[1]*off,e[1]+d[0]*off]);p.at=side;p.st='wait';p.u=0;p.g.position.set(p.ends[side][0],0,p.ends[side][1]);p.wait=rnd()*3;crossers.push(p);}});
+function pick2(a,i){return a[i%a.length]}
+function crossTick(dt){const vis=era==='now'||era==='1970';for(const p of crossers){p.g.visible=vis&&Math.abs(p.g.position.x-pos.x)+Math.abs(p.g.position.z-pos.z)<160;if(!p.g.visible)continue;
+  const A=p.ends[p.at],B=p.ends[1-p.at];
+  if(p.st==='wait'){p.g.rotation.y=Math.atan2(B[0]-A[0],B[1]-A[1]);animate(p,0,dt);if(carRed&&(p.wait-=dt)<0){p.st='go';p.u=0}}
+  else{p.u+=dt*1.25/Math.hypot(B[0]-A[0],B[1]-A[1]);if(p.u>=1){p.at=1-p.at;p.st='wait';p.wait=1+rnd()*4;p.u=1}const x=A[0]+(B[0]-A[0])*p.u,z=A[1]+(B[1]-A[1])*p.u;p.g.position.set(x,0,z);animate(p,1.1,dt)}}}
+// sounds: a short, quiet horn and a distant two-tone siren
+function honk(d){if(!AC||SND.vol<=0)return;const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;lp.connect(g);g.connect(AC.destination);const now=AC.currentTime,v=.06*SND.vol*Math.max(.3,1-d/30);
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v,now+.02);g.gain.setValueAtTime(v,now+.32);g.gain.linearRampToValueAtTime(0,now+.4);g.gain.setValueAtTime(0,now+.5);g.gain.linearRampToValueAtTime(v,now+.52);g.gain.setValueAtTime(v,now+.72);g.gain.linearRampToValueAtTime(0,now+.8);
+  for(const f of[392,494]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;o.connect(lp);o.start(now);o.stop(now+.85)}}
+function siren(sec){if(!AC||SND.vol<=0)return;const g=AC.createGain();g.connect(AC.destination);const now=AC.currentTime,v=.025*SND.vol;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v,now+1);g.gain.setValueAtTime(v,now+sec-1);g.gain.linearRampToValueAtTime(0,now+sec);
+  const o=AC.createOscillator();o.type='triangle';for(let k=0;k<sec*1.6;k++)o.frequency.setValueAtTime(k%2?660:880,now+k/1.6);o.connect(g);o.start(now);o.stop(now+sec)}
+// emergency vehicles for the (cartoon) accident event
+function emVehicle(kind){const g=new THREE.Group(),body=M('#f4f4f0');box(4.6,1.2,1.9,body,0,.95,0,g);box(kind==='amb'?2.6:2,kind==='amb'?1:.75,1.8,kind==='amb'?body:carGlass,kind==='amb'?-.8:-.1,kind==='amb'?2:1.8,0,g);
+  box(4.62,.22,1.92,M(kind==='amb'?'#d9342b':'#1f4fa3'),0,1.05,0,g,false);if(kind==='pol')box(4.62,.12,1.92,M('#f2c230'),0,1.22,0,g,false);
+  for(const x of[-1.5,1.5])for(const z of[-.95,.95]){const w=cyl(.4,.3,wheelM,x,.4,z,g,10);w.rotation.x=Math.PI/2}
+  const r=new THREE.MeshBasicMaterial({color:'#ff3b30'}),b=new THREE.MeshBasicMaterial({color:'#2f6bff'});const lr=box(.3,.18,.5,r,kind==='amb'?-.2:0,kind==='amb'?2.6:2.27,-.35,g,false),lb=box(.3,.18,.5,b,kind==='amb'?-.2:0,kind==='amb'?2.6:2.27,.35,g,false);
+  scene.add(g);g.visible=false;return{g,r,b,lr,lb}}
+const EMV={amb:emVehicle('amb'),pol:emVehicle('pol')};let crash=null,accN=+load('ndm-crash',0)||0;
+function accident(c){if(crash)return;crash={t:0,c,P:c.path,s:((c.s%c.path.L)+c.path.L)%c.path.L,dir:c.dir};c.v=0;c.stall=14;vy=4.5;toast(TC(kidMode()?'쿵! 차랑 부딪혔어요':'쿵! 차에 부딪혔어요'));
+  const fx=$('#hitFx');if(fx){fx.hidden=false;fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on')}
+  for(const[k,ds]of[['amb',48],['pol',62]]){const v=EMV[k];v.s=crash.s-crash.dir*ds;v.stopAt=crash.s-crash.dir*(k==='amb'?9:16);v.g.visible=true;v.go=1}setTimeout(()=>siren(7),900)}
+function emPos(v){return onPath({path:crash.P,s:v.s,dir:crash.dir})}
+function accTick(dt,t){if(!crash)return false;crash.t+=dt;const a=crash.t;
+  // the player tumbles, sits up dazed with circling stars, then stands up on the pavement
+  const lie=a<7.4?Math.min(1,a*3):Math.max(0,1-(a-7.4)*2);player.b.rotation.x=-1.35*lie;player.b.position.y=.25*lie;
+  if(!crash.stars){const st=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasicMaterial({color:'#f2c230'}));s.position.set(Math.cos(k*1.57)*.3,0,Math.sin(k*1.57)*.3);st.add(s)}scene.add(st);crash.stars=st}
+  crash.stars.visible=a>.6&&a<8.4;crash.stars.position.set(pos.x,.75+(lie<1?1.2:0),pos.z);crash.stars.rotation.y=t*4;
+  for(const k of['amb','pol']){const v=EMV[k];if(!v.g.visible)continue;const left=(v.stopAt-v.s)*crash.dir;if(a>11){v.s+=crash.dir*9*dt}else if(left>0)v.s+=crash.dir*Math.min(10,left*1.2+1)*dt;const[x,z,dx,dz]=emPos(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');if(a>17)v.g.visible=false}
+  if(a>7.5&&!crash.moved){crash.moved=1;const[x,z,dx,dz]=onPath({path:crash.P,s:crash.s,dir:crash.dir});let bx=pos.x,bz=pos.z;for(let k=4;k<30;k+=1.5){const sx=x-dz*k,sz=z+dx*k;if(free(sx,sz)&&!onRoad(sx,sz)){bx=sx;bz=sz;break}const sx2=x+dz*k,sz2=z-dx*k;if(free(sx2,sz2)&&!onRoad(sx2,sz2)){bx=sx2;bz=sz2;break}}pos.x=bx;pos.z=bz;
+   accN++;save('ndm-crash',accN);toast(TC(kidMode()?'구급대원: 다친 데 없어요! 경찰관: 길은 초록불에 횡단보도로 건너요.':'구급대원: 다친 곳은 없습니다. 경찰관: 무단횡단은 위험해요. 초록불에 횡단보도로 건너세요.'))}
+  if(a>17.5){player.b.rotation.x=0;player.b.position.y=0;crash.stars.visible=false;scene.remove(crash.stars);crash=null}
+  return a<8}
+const onRoad=(x,z)=>carPaths.some(cp=>{const P=cp.P;for(let i=0;i<P.length-1;i++)if(segDist(x,z,P[i],P[i+1])[0]<cp.w*.5)return true;return false});
+let honkT=0;
+function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
+  peds.push([pos.x,pos.z,1]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.g.visible)peds.push([P.g.position.x,P.g.position.z,0]);
+  for(const n of npcs)if(n.g.visible)peds.push([n.g.position.x,n.g.position.z,0]);
+  for(const c of cars){const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
+    if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
+    if(c.stall>0){c.stall-=dt;tgt=0}
+    const[x,z,dx,dz]=onPath(c);let me=false;
+    if(c.g.visible){let near=99;for(const q of peds){const rx=q[0]-x,rz=q[1]-z;if(Math.abs(rx)+Math.abs(rz)>20)continue;const f=rx*dx+rz*dz;if(f<1||f>18)continue;const lat=Math.abs(-rx*dz+rz*dx);if(lat>1.5)continue;
+       if(q[2]){me=true;if(!jay){if(f<near)near=f;continue}
+         if(honkT<=0&&f<16&&c.v>1){honk(f);honkT=2.6}
+         if(c.react==null)c.react=4+rnd()*10;if(f<c.react){if(f<near)near=f;dec=7}if(f<3.3&&c.v>1.4){c.s-=c.dir*Math.max(0,3.8-f);accident(c);tgt=0}}
+       else if(f<near)near=f}
+     if(near<99)tgt=Math.min(tgt,Math.max(0,(near-3.4)*1.5))}
+    if(!me)c.react=null;
+    c.v=c.v<tgt?Math.min(tgt,c.v+3*dt):Math.max(tgt,c.v-dec*dt);c.s+=c.v*dt*c.dir;
+    const[x2,z2,dx2,dz2]=onPath(c);c.g.position.set(x2,0,z2);c.g.rotation.y=Math.atan2(dx2,dz2)-Math.PI/2}}
+
+Object.assign(I18N.CT,{'쿵! 차랑 부딪혔어요':["Bonk! You bumped into a car","ドン!車にぶつかっちゃった","咚!和车撞上了"],'쿵! 차에 부딪혔어요':["Bonk! A car bumped into you","ドン!車にぶつかりました","咚!被车撞到了"],
+ '구급대원: 다친 데 없어요! 경찰관: 길은 초록불에 횡단보도로 건너요.':["Paramedic: You're not hurt! Police officer: Cross at the crosswalk when it's green.","救急隊員:けがはないよ!警察官:道は青信号で横断歩道をわたろうね。","急救员:没有受伤!警察:要在绿灯时走人行横道过马路哦。"],
+ '구급대원: 다친 곳은 없습니다. 경찰관: 무단횡단은 위험해요. 초록불에 횡단보도로 건너세요.':["Paramedic: No injuries. Police officer: Jaywalking is dangerous. Cross at the crosswalk on green.","救急隊員:けがはありません。警察官:信号無視の横断は危険です。青信号で横断歩道を渡ってください。","急救员:没有受伤。警察:闯红灯横穿马路很危险,请在绿灯时走人行横道。"],
+ '시장 사람들':["People in the market","市場の人々","市场里的人们"],
+ '걷는 사람 구성: 국내 방문객 약 72%, 외국인 관광객 약 15%, 시장 상인·짐꾼 약 10%, 동네 주민 약 3%. 외국인은 2025년 방한객 국적 비율(중국, 일본, 대만, 미국, 홍콩, 동남아·유럽 등)을 따릅니다.':["Who walks here: about 72% domestic visitors, 15% foreign tourists, 10% market workers and porters, 3% local residents. Foreign visitors follow the 2025 arrivals mix (China, Japan, Taiwan, US, Hong Kong, Southeast Asia, Europe and more).","歩く人の構成:国内の訪問者 約72%、外国人観光客 約15%、市場の商人・荷運び 約10%、地元住民 約3%。外国人は2025年の訪韓客の国籍比率(中国、日本、台湾、米国、香港、東南アジア・欧州など)に合わせています。","行人构成:国内访客约72%,外国游客约15%,市场商户和搬运工约10%,本地居民约3%。外国游客按2025年访韩游客国籍比例(中国、日本、台湾、美国、香港、东南亚和欧洲等)。"],
+ '외국인 비율은 시장 카드 매출 중 외국인 비중(약 14%), 상인 비율은 하루 방문객 30~40만 명 대비 종사자 약 5만 명, 주민은 회현동 인구 약 4천 명을 근거로 잡은 근사치입니다. 방문객 대화는 연출입니다.':["The foreign share follows foreign cards' share of market spending (about 14%); workers follow about 50,000 workers against 300,000–400,000 visitors a day; residents follow Hoehyeon-dong's population of about 4,000. These are approximations, and the visitors' chatter is made up.","外国人の比率は市場のカード売上に占める外国人の割合(約14%)、商人の比率は1日の訪問者30〜40万人に対する従事者約5万人、住民は会賢洞の人口約4千人を根拠にした概算です。訪問者の会話は演出です。","外国游客比例依据市场刷卡消费中外国人占比(约14%),商户比例依据每日30万–40万访客对应约5万从业者,居民依据会贤洞约4千人口,均为近似值。访客对话为虚构演出。"],
+ '아찔했던 순간':["Close calls","ヒヤッとした瞬間","惊险时刻"]});
+
 // ---------- hidden cats in the alleys ----------
 const cats=[],catGot=new Set(load('ndm-cats',[]));{const lanes=walkPaths.filter(w=>w.L>30);const CC=[['#d9963f','#f2d2a2'],['#7a7468','#b5aea2'],['#f2efe8','#d9963f'],['#232325','#3a3a3c'],['#b8b2a8','#ece8e0']];
  for(let i=0;cats.length<9&&i<300;i++){const w=lanes[Math.floor(hash(i+US,211)*lanes.length)];const q={path:w,s:hash(i+US,213)*w.L,dir:1,lat:(hash(i+US,217)<.5?-1:1)*Math.max(.6,w.w*.45)};const[x,z]=walkPos(q);
@@ -1168,8 +1335,9 @@ function renderRec(){const rows=[
  ['시간여행 다녀온 시대',erasSeen.size,ERAS.length,ERAS.filter(e=>erasSeen.has(e.id)).map(e=>yT(e.y)).join(', ')],
  ['명소 탐방',FEAT.filter(f=>visited.has(f.id)).length,FEAT.length,''],
  ['미션 완료',QS().filter(q=>q.got()>=q.need).length,QS().length,'']];
+ const crowdNote=`<li class="crowd"><b>${TC('시장 사람들')}</b><p>${esc(TC('걷는 사람 구성: 국내 방문객 약 72%, 외국인 관광객 약 15%, 시장 상인·짐꾼 약 10%, 동네 주민 약 3%. 외국인은 2025년 방한객 국적 비율(중국, 일본, 대만, 미국, 홍콩, 동남아·유럽 등)을 따릅니다.'))}</p><p>${esc(TC('외국인 비율은 시장 카드 매출 중 외국인 비중(약 14%), 상인 비율은 하루 방문객 30~40만 명 대비 종사자 약 5만 명, 주민은 회현동 인구 약 4천 명을 근거로 잡은 근사치입니다. 방문객 대화는 연출입니다.'))}</p><p>${CROWD_SRC.map(c=>`<a href="${c[2]}" target="_blank" rel="noopener">${esc(c[1])}</a>`).join('<br>')}</p>${accN?`<p>${TC('아찔했던 순간')}: ${accN}</p>`:''}</li>`;
  const tot=rows.reduce((a,r)=>a+Math.min(1,r[1]/r[2]),0)/rows.length*100;
- $('#rlist').innerHTML=`<li class="sum"><b>${tr('전체 달성도')} ${tot.toFixed(0)}%</b><div class="bar"><i style="width:${tot}%"></i></div></li>`+rows.map(([n,g,need,note])=>`<li class="${g>=need?'done':''}"><b>${esc(tr(n))}<em>${g}/${need}</em></b><div class="bar"><i style="width:${Math.min(100,g/need*100)}%"></i></div>${note?`<p>${esc(LANG==='ko'||!/[가-힣]/.test(note)?note:tr(note))}</p>`:''}</li>`).join('')}
+ $('#rlist').innerHTML=`<li class="sum"><b>${tr('전체 달성도')} ${tot.toFixed(0)}%</b><div class="bar"><i style="width:${tot}%"></i></div></li>`+crowdNote+rows.map(([n,g,need,note])=>`<li class="${g>=need?'done':''}"><b>${esc(tr(n))}<em>${g}/${need}</em></b><div class="bar"><i style="width:${Math.min(100,g/need*100)}%"></i></div>${note?`<p>${esc(LANG==='ko'||!/[가-힣]/.test(note)?note:tr(note))}</p>`:''}</li>`).join('')}
 const recEl=$('#rec');window.__rec=1;$('#bRec').onclick=()=>{if(recEl.hidden){$('#snd').hidden=true;$('#chat').hidden=true;closeCard();questEl.hidden=true;cartEl.hidden=true;toursEl.hidden=true;erasEl.hidden=true;renderRec();recEl.hidden=false}else recEl.hidden=true};$('#recClose').onclick=()=>recEl.hidden=true;
 // ---------- sound: generated background music, street ambience, character voices ----------
 const SND=Object.assign({bgm:true,amb:false,voice:true,vol:.5},load('ndm-snd',{}));if(SND.v!==2){SND.v=2;SND.amb=false;save('ndm-snd',SND)}
@@ -1298,18 +1466,18 @@ function tick(){
   let vx=-Math.sin(yaw)*f+Math.cos(yaw)*s,vz=-Math.cos(yaw)*f-Math.sin(yaw)*s;const m=Math.hypot(vx,vz);
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9,sp=(run?12:5.5);
-  if(race&&race.t<0){vx=vz=0}
-  if(m>.05&&!(race&&race.t<0)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;
+  if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<8){vx=vz=0}
+  if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<8)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
-  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag){const T=tour;while(T.trail.length>1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1)T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0];
+  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag&&!crash){const T=tour;while(T.trail.length>1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1)T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0];
    if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
-  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;
-  for(const n of npcs){n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>160){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);n.g.rotation.y=Math.atan2(dx,dz);animate(n,n.sp,dt)}
+  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;accTick(dt,t);
+  for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>110){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  for(const c of cars){const L=c.path.L,sn=((c.s%L)+L)%L;let hold=false;if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<10){hold=true;break}}if(!hold)c.s+=c.sp*dt*c.dir;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}
+  carsTick(dt);crossTick(dt);crowdTick(dt,t);
   ambTick(dt);mpTick(dt);
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
@@ -1374,5 +1542,6 @@ if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent=tr('캐
 }
 }
 </script>
+<div id="hitFx" hidden></div>
 </body>
 </html>
