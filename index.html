@@ -262,6 +262,9 @@ function blocked(x,z){
   return false}
 const R=.4;
 const free=(x,z)=>!blocked(x,z)&&!blocked(x+R,z)&&!blocked(x-R,z)&&!blocked(x,z+R)&&!blocked(x,z-R);
+// a free spot that also opens onto enough walkable space (never a sealed pocket between footprints)
+function roomy(x,z,need=160){if(!free(x,z))return false;const seen=new Set([Math.round(x*2)+','+Math.round(z*2)]),q=[[x,z]];while(q.length){const[a,c]=q.shift();for(const[dx,dz]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const nx=a+dx,nz=c+dz,k=Math.round(nx*2)+','+Math.round(nz*2);if(seen.has(k)||!free(nx,nz))continue;seen.add(k);if(seen.size>=need)return true;q.push([nx,nz])}}return false}
+function openSpot(x,z){if(roomy(x,z))return[x,z];for(let r=.5;r<=40;r+=.5){const n=Math.max(8,Math.round(r*6));for(let a=0;a<n;a++){const t=a/n*Math.PI*2,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(roomy(px,pz))return[px,pz]}}return[x,z]}
 function nearFree(x,z,max=24){if(free(x,z))return[x,z];for(let r=1;r<=max;r+=1)for(let a=0;a<16;a++){const t=a/16*Math.PI*2,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(free(px,pz))return[px,pz]}return[x,z]}
 
 // ---------- textures ----------
@@ -643,7 +646,7 @@ const QUIZ={
  flower:[['꽃시장에서는 꽃을 보통 몇 송이씩 한 단으로 팔까요?',['3송이','10송이','100송이'],1,'꽃은 10송이 단위로 팔아요.','mh4']]};
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 const FP=Object.fromEntries(FEAT.map(f=>[f.id,f]));
-FEAT.forEach(f=>{const[x,z]=nearFree(f.x,f.z);f.px=x;f.pz=z});
+FEAT.forEach(f=>{const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z});
 const markerMat=new THREE.MeshLambertMaterial({color:'#c4302b',emissive:new THREE.Color('#5a1410')}),markers=[];const pinGeo=new THREE.OctahedronGeometry(.36);pinGeo.scale(1,1.8,1);
 const actors=[];
 {const black=M('#1b1b1d'),inkM=M('#111'),boardM=M('#2a2420');
@@ -825,7 +828,7 @@ const guards=[];let cerDemo=0;{const ux=-27/42,uz=32/42,bx=GC[0]+ux*10,bz=GC[1]+
 FEAT.push({id:'guard',name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
  tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다.','kt2'],['2022년 공개 일정은 개문 10:00, 교대 10:10·10:40·11:20·13:00·13:40·14:20·15:00, 폐문 15:30입니다. 2026년 안내에는 교대가 하루 6회로 적혀 있어 방문 전에 확인하세요.','mh7'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
 Object.assign(SRC,{kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
-{const f=FEAT[FEAT.length-1];const[x,z]=nearFree(f.x,f.z);f.px=x;f.pz=z;FP.guard=f}
+{const f=FEAT[FEAT.length-1];const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z;FP.guard=f}
 function cerText(){const c=cerState();if(c.now)return`지금 ${c.now} 중입니다.`;if(c.mon)return'오늘은 월요일이라 파수의식이 쉽니다.';if(c.next){const d=Math.ceil(c.next[0]-c.m);return`다음 ${c.next[1]}까지 ${d>=60?Math.floor(d/60)+'시간 ':''}${d%60}분 남았습니다.`}return'오늘 의식은 끝났습니다. 내일(월요일 제외) 10:00에 문을 엽니다.'}
 // ---------- crosswalks and signals on 소월로 / 남대문로 in front of the gate ----------
 MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-124,-90],[-124,-124]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
@@ -948,7 +951,8 @@ $('#bNight').onclick=()=>setNight(!night);
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.28,dist=10,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(pos.y<=0.001){vy=6.3}};
-function teleport(f){if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
+function teleport(f){teleport0(f);const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
+function teleport0(f){if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
 
 const keys={};let near=null;
 const act=()=>{if(!near)return;near.f?openFeat(near.f):openShop(near.s)};
@@ -1125,6 +1129,7 @@ function tick(){
   if(race&&race.t<0){vx=vz=0}
   if(m>.05&&!(race&&race.t<0)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
+  if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;
   for(const n of npcs){n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>160){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);n.g.rotation.y=Math.atan2(dx,dz);animate(n,n.sp,dt)}
