@@ -145,6 +145,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 @media (pointer:coarse){.docb{display:none!important}#tb button{font-size:12.5px;padding:0 10px;min-height:32px}#tour{top:62px;bottom:auto;left:8px;right:8px;width:auto;transform:none;padding:9px 12px}#tour p{font-size:13.5px}.bubble{max-width:200px;font-size:12.5px}}
 @media (max-width:760px){#tours,#eras,#rec,#snd,#chat,#quest,#pick{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:56vh}#card,#cart{max-height:52vh}#clog{height:min(160px,22vh)}}
 #hitFx{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:8;opacity:0}#hitFx.on{animation:hitf .7s ease-out}@keyframes hitf{0%{opacity:.85}100%{opacity:0}}.bubble.cb small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+#bDrive{position:fixed;right:24px;bottom:130px;z-index:4;height:46px;padding:0 18px;border-radius:999px;background:#2b5aa8;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 14px #0004}@media (pointer:coarse){#bDrive{bottom:236px;right:16px}}
 #cbar{position:fixed;left:16px;bottom:36px;width:min(340px,calc(100vw - 32px));z-index:4;display:flex;gap:6px;margin:0}#cbar input{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid #0002;background:rgba(250,250,247,.92);padding:0 14px;font-size:16px;box-shadow:0 2px 10px #0002}#cbar button{height:38px;border-radius:999px;padding:0 14px;background:var(--ink);color:#fff;font-weight:700;font-size:14px}
 #cfeed{position:fixed;left:16px;bottom:84px;width:min(62vw,320px);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}#cfeed li{background:rgba(29,29,31,.72);color:#fff;font-size:13px;line-height:1.35;padding:5px 10px;border-radius:12px;transition:opacity .6s;word-break:break-word}#cfeed li b{color:#f2c230;margin-right:5px}#cfeed li.me b{color:#9fd3ff}#cfeed li.old{opacity:0}
 @media (pointer:coarse){#chat{top:60px!important;bottom:auto!important;max-height:38vh!important}#cbar{left:10px;bottom:156px;width:calc(100vw - 122px)}#cfeed{left:10px;bottom:204px}#prompt{bottom:208px!important}body.sheet #cbar{visibility:hidden}}
@@ -1090,18 +1091,18 @@ function emVehicle(kind){const g=new THREE.Group(),body=M('#f4f4f0');box(4.6,1.2
   const r=new THREE.MeshBasicMaterial({color:'#ff3b30'}),b=new THREE.MeshBasicMaterial({color:'#2f6bff'});const lr=box(.3,.18,.5,r,kind==='amb'?-.2:0,kind==='amb'?2.6:2.27,-.35,g,false),lb=box(.3,.18,.5,b,kind==='amb'?-.2:0,kind==='amb'?2.6:2.27,.35,g,false);
   scene.add(g);g.visible=false;return{g,r,b,lr,lb}}
 const EMV={amb:emVehicle('amb'),pol:emVehicle('pol')};let crash=null,accN=+load('ndm-crash',0)||0;
-function accident(c){if(crash)return;crash={t:0,c,P:c.path,s:((c.s%c.path.L)+c.path.L)%c.path.L,dir:c.dir};c.v=0;c.stall=14;vy=4.5;toast(TC(kidMode()?'쿵! 차랑 부딪혔어요':'쿵! 차에 부딪혔어요'));
+function accident(c,how){if(crash)return;crash={t:0,c,how,drive:how==='drive',hit:c===EMV.amb?'amb':c===EMV.pol?'pol':null,P:c.path,s:((c.s%c.path.L)+c.path.L)%c.path.L,dir:c.dir};c.v=0;c.stall=14;if(how!=='drive')vy=4.5;toast(TC(how==='amb'?'쿵! 구급차와 부딪혔어요':how==='pol'?'쿵! 순찰차와 부딪혔어요':how==='drive'?'쿵! 접촉 사고가 났어요':kidMode()?'쿵! 차랑 부딪혔어요':'쿵! 차에 부딪혔어요'));
   const fx=$('#hitFx');if(fx){fx.hidden=false;fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on')}
-  for(const[k,ds]of[['amb',48],['pol',62]]){const v=EMV[k];v.s=crash.s-crash.dir*ds;v.stopAt=crash.s-crash.dir*(k==='amb'?9:16);v.g.visible=true;v.go=1}setTimeout(()=>siren(7),900)}
+  for(const[k,ds]of[['amb',48],['pol',62]]){const v=EMV[k];v.pat=false;if(v===c){v.stopAt=v.s;v.g.visible=true;v.go=1;continue}v.s=crash.s-crash.dir*ds;v.stopAt=crash.s-crash.dir*(k==='amb'?9:16);v.g.visible=true;v.go=1}setTimeout(()=>siren(7),900)}
 function emPos(v){return onPath({path:crash.P,s:v.s,dir:crash.dir})}
 function accTick(dt,t){if(!crash)return false;crash.t+=dt;if(crash.t>1.2&&crash.t<3.2&&(joy.m>.3||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright))crash.t=3.2;const a=crash.t;
   // the player tumbles, sits up dazed with circling stars, then stands up on the pavement
-  const lie=a<3.2?Math.min(1,a*3):Math.max(0,1-(a-3.2)*3);player.b.rotation.x=-1.35*lie;player.b.position.y=.25*lie;
+  const lie=crash.drive?0:a<3.2?Math.min(1,a*3):Math.max(0,1-(a-3.2)*3);player.b.rotation.x=-1.35*lie;player.b.position.y=.25*lie;
   if(!crash.stars){const st=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasicMaterial({color:'#f2c230'}));s.position.set(Math.cos(k*1.57)*.3,0,Math.sin(k*1.57)*.3);st.add(s)}scene.add(st);crash.stars=st}
   crash.stars.visible=a>.6&&a<3.6;crash.stars.position.set(pos.x,.75+(lie<1?1.2:0),pos.z);crash.stars.rotation.y=t*4;
   for(const k of['amb','pol']){const v=EMV[k];if(!v.g.visible)continue;const left=(v.stopAt-v.s)*crash.dir;if(a>11){v.s+=crash.dir*9*dt}else if(left>0)v.s+=crash.dir*Math.min(10,left*1.2+1)*dt;const[x,z,dx,dz]=emPos(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');if(a>17)v.g.visible=false}
-  if(a>3.3&&!crash.moved){crash.moved=1;const[x,z,dx,dz]=onPath({path:crash.P,s:crash.s,dir:crash.dir});let bx=pos.x,bz=pos.z;for(let k=4;k<30;k+=1.5){const sx=x-dz*k,sz=z+dx*k;if(free(sx,sz)&&!onRoad(sx,sz)){bx=sx;bz=sz;break}const sx2=x+dz*k,sz2=z-dx*k;if(free(sx2,sz2)&&!onRoad(sx2,sz2)){bx=sx2;bz=sz2;break}}pos.x=bx;pos.z=bz;
-   accN++;save('ndm-crash',accN);toast(TC(kidMode()?'구급대원: 다친 데 없어요! 경찰관: 길은 초록불에 횡단보도로 건너요.':'구급대원: 다친 곳은 없습니다. 경찰관: 무단횡단은 위험해요. 초록불에 횡단보도로 건너세요.'))}
+  if(a>3.3&&!crash.moved){crash.moved=1;const[x,z,dx,dz]=onPath({path:crash.P,s:crash.s,dir:crash.dir});let bx=pos.x,bz=pos.z;for(let k=4;k<30;k+=1.5){const sx=x-dz*k,sz=z+dx*k;if(free(sx,sz)&&!onRoad(sx,sz)){bx=sx;bz=sz;break}const sx2=x+dz*k,sz2=z-dx*k;if(free(sx2,sz2)&&!onRoad(sx2,sz2)){bx=sx2;bz=sz2;break}}if(!crash.drive){pos.x=bx;pos.z=bz}
+   accN++;save('ndm-crash',accN);toast(TC(accLine()))}
   if(a>17.5){player.b.rotation.x=0;player.b.position.y=0;crash.stars.visible=false;scene.remove(crash.stars);crash=null}
   return a<3.4}
 const onRoad=(x,z)=>carPaths.some(cp=>{const P=cp.P;for(let i=0;i<P.length-1;i++)if(segDist(x,z,P[i],P[i+1])[0]<cp.w*.5)return true;return false});
@@ -1197,10 +1198,10 @@ function idleTick(dt,t){const show=era==='now';for(const P of idlers){const near
  for(const p of crowd)if(p.phone&&p.g.visible){p.arms[1].rotation.x=-1.3;p.head.rotation.x=.25}}
 
 let honkT=0;
-function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
-  peds.push([pos.x,pos.z,1]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.P&&P.P.g.visible)peds.push([P.P.g.position.x,P.P.g.position.z,0]);
+function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&!drive&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
+  if(!drive)peds.push([pos.x,pos.z,1]);for(const c of cars)if(c.driven||c.parked)peds.push([c.g.position.x,c.g.position.z,0]);for(const k of['amb','pol'])if(EMV[k].pat)peds.push([EMV[k].g.position.x,EMV[k].g.position.z,0]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.P&&P.P.g.visible)peds.push([P.P.g.position.x,P.P.g.position.z,0]);
   for(const n of npcs)if(n.g.visible)peds.push([n.g.position.x,n.g.position.z,0]);
-  for(const c of cars){const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
+  for(const c of cars){if(c.driven||c.parked){if(c.parked&&(c.parkT-=dt)<0&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)>35){c.parked=false;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}continue}const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
     if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
     if(c.stall>0){c.stall-=dt;tgt=0}
     const[x,z,dx,dz]=onPath(c);let me=false;
@@ -1342,13 +1343,13 @@ function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scen
 $('#bNight').onclick=()=>setNight(!night);
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.28,dist=10,heading=yaw+Math.PI,vy=0;
-const jump=()=>{if(pos.y<=0.001){vy=6.3}};
+const jump=()=>{if(drive)return;if(pos.y<=0.001){vy=6.3}};
 function teleport(f){teleport0(f);const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
 function teleport0(f){if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
 
 const keys={};let near=null;
 const act=()=>{if(!near)return;near.f?openFeat(near.f):openShop(near.s)};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='enter'&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&$('#cbin')){e.preventDefault();$('#cbin').focus();return}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)||(k===' '&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName)))e.preventDefault();keys[k]=true;if(e.shiftKey)keys.shift=true;if(k===' '&&!e.repeat&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName))jump();if(k==='e')act();if(k==='n')setNight(!night);if(k==='escape'){closeCard();cartEl.hidden=true;questEl.hidden=true;closeGame();toursEl.hidden=true;if(race){race=null;raceEl.hidden=true}}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'&&!e.repeat&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){toggleDrive();return}if(k==='enter'&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&$('#cbin')){e.preventDefault();$('#cbin').focus();return}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)||(k===' '&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName)))e.preventDefault();keys[k]=true;if(e.shiftKey)keys.shift=true;if(k===' '&&!e.repeat&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName))jump();if(k==='e')act();if(k==='n')setNight(!night);if(k==='escape'){closeCard();cartEl.hidden=true;questEl.hidden=true;closeGame();toursEl.hidden=true;if(race){race=null;raceEl.hidden=true}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(!e.shiftKey)keys.shift=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const cv=renderer.domElement;let drag=null;
@@ -1531,13 +1532,13 @@ const recEl=$('#rec');window.__rec=1;$('#bRec').onclick=()=>{if(recEl.hidden){$(
 const SND=Object.assign({bgm:true,amb:false,voice:true,vol:.5},load('ndm-snd',{}));if(SND.v!==2){SND.v=2;SND.amb=false;save('ndm-snd',SND)}
 let AC=null,bgmG,ambG,mur,trf,seqT=0,seqStep=0,curTheme=null;
 const THEMES={
- trad:{bpm:62,root:62,sc:[0,2,5,7,9],ch:[[0,2,4],[1,3,0],[4,1,3]],lead:'pluck',pad:'flute',beat:'x..x..x.x...',sw:1},
- post:{bpm:70,root:57,sc:[0,3,5,7,10],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'bell',pad:'soft',beat:'x.......x...',sw:0},
- retro:{bpm:96,root:60,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3],[2,4,1]],lead:'square',pad:'organ',beat:'x.h.x.h.x.h.xhh.',sw:0},
- modern:{bpm:84,root:60,sc:[0,2,4,7,9,11],ch:[[0,2,4,5],[4,0,2],[3,5,0],[1,3,4]],lead:'keys',pad:'soft',beat:'x..hx.h.x..hx.h.',sw:0},
- bouncy:{bpm:104,root:62,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'pluck',pad:'soft',beat:'x.hhx.h.x.hhx.hh',sw:0},
- kids:{bpm:112,root:67,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'bell',pad:'none',beat:'x...h...x...h...',sw:0},
- warm:{bpm:74,root:57,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[1,3,4]],lead:'pluck',pad:'soft',beat:'x.....x.....',sw:1}};
+ trad:{bpm:78,bass:1,dens:.8,root:62,sc:[0,2,5,7,9],ch:[[0,2,4],[1,3,0],[4,1,3]],lead:'pluck',pad:'flute',beat:'x..x..x.x...',sw:1},
+ post:{bpm:92,bass:1,root:57,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'bell',pad:'soft',beat:'x...s...x.x.s...',sw:0},
+ retro:{bpm:120,bass:1,dens:.75,root:60,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3],[2,4,1]],lead:'square',pad:'organ',beat:'x.h.s.h.x.hxs.hh',sw:0},
+ modern:{bpm:122,bass:1,dens:.8,root:60,sc:[0,2,4,7,9],ch:[[0,2,4],[4,1,3],[3,0,2],[4,1,3]],lead:'pluck',pad:'soft',beat:'x.h.s.hxx.h.s.hh',sw:0},
+ bouncy:{bpm:128,bass:1,dens:.85,root:62,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'pluck',pad:'soft',beat:'x.hhs.h.x.hhs.hh',sw:0},
+ kids:{bpm:126,bass:1,dens:.8,root:67,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'bell',pad:'none',beat:'x.h.s.h.x.h.s.h.',sw:0},
+ warm:{bpm:96,bass:1,root:57,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[1,3,4]],lead:'pluck',pad:'soft',beat:'x.....x.....',sw:1}};
 const themeNow=()=>{if(tour)return{hist:'trad',food:'bouncy',shop:'bouncy',culture:'warm',kids:'kids',quick:'modern'}[tour.T.id];return{'1897':'trad','1950':'post','1970':'retro',now:kidMode()?'kids':'modern'}[era]};
 const THEME_NAME={trad:'전통 가락',post:'전후의 골목',retro:'1970년대 시장',modern:'오늘의 남대문',bouncy:'신나는 장보기',kids:'어린이 탐험',warm:'시장 사람들'};
 function noiseBuf(kind){const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=kind==='brown'?(l+.02*w)/1.02:w;d[i]=kind==='brown'?l*3.5:w}return b}
@@ -1556,19 +1557,20 @@ function note(type,m,t,dur,vel){const o=AC.createOscillator(),g=AC.createGain();
  if(type==='pluck'){o.type='triangle';o.frequency.setValueAtTime(f*1.012,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+Math.min(1.6,dur*2.2))}
  else if(type==='bell'){o.type='sine';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.9,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+1.4);const o2=AC.createOscillator(),g2=AC.createGain();o2.frequency.value=f*2.76;g2.gain.setValueAtTime(vel*.18,t);g2.gain.exponentialRampToValueAtTime(.001,t+.5);o2.connect(g2);g2.connect(bgmG);o2.start(t);o2.stop(t+.6)}
  else if(type==='square'){o.type='square';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.35,t+.01);g.gain.setTargetAtTime(0,t+dur*.7,.05)}
+ else if(type==='bass'){o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur)}
  else if(type==='keys'){o.type='sine';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur*3)}
  else if(type==='flute'){o.type='sine';const v=AC.createOscillator(),vg=AC.createGain();v.frequency.value=5;vg.gain.value=f*.006;v.connect(vg);vg.connect(o.frequency);v.start(t);v.stop(t+dur+.4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.5,t+.25);g.gain.setTargetAtTime(0,t+dur,.25)}
  else if(type==='organ'){o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.35,t+.05);g.gain.setTargetAtTime(0,t+dur,.1)}
  else{o.type='sine';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.4,t+.4);g.gain.setTargetAtTime(0,t+dur,.4)}
  o.frequency.value=f;o.connect(g);g.connect(bgmG);o.start(t);o.stop(t+dur*3+1.8)}
-function drum(k,t){const o=AC.createOscillator(),g=AC.createGain();if(k==='x'){o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(48,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(bgmG);o.start(t);o.stop(t+.35)}
+function drum(k,t){const o=AC.createOscillator(),g=AC.createGain();if(k==='s'){const s=AC.createBufferSource();s.buffer=AC._hb||(AC._hb=noiseBuf('white'));const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1900;bp.Q.value=.8;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);s.connect(bp);bp.connect(g);g.connect(bgmG);s.start(t,Math.random());s.stop(t+.15);return}if(k==='x'){o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(48,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(bgmG);o.start(t);o.stop(t+.35)}
  else{const s=AC.createBufferSource();s.buffer=AC._hb||(AC._hb=noiseBuf('white'));const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=7000;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(hp);hp.connect(g);g.connect(bgmG);s.start(t,Math.random());s.stop(t+.06)}}
 let mel=2;
 function schedule(){if(!AC||AC.state!=='running')return;const th=themeNow();if(th!==curTheme){curTheme=th;seqStep=0}const T=THEMES[th],step=60/T.bpm/(T.sw?3:4);
  while(seqT<AC.currentTime+.4){const t=seqT,bar=T.sw?12:16,i=seqStep%bar,chord=T.ch[Math.floor(seqStep/bar)%T.ch.length],deg=d=>T.root+T.sc[d%T.sc.length]+12*Math.floor(d/T.sc.length);
   if(SND.bgm){if(i===0&&T.pad!=='none')chord.forEach(d=>note(T.pad,deg(d)-12,t,step*bar*.95,.16));
-   const b=T.beat[i%T.beat.length];if(b==='x'||b==='h')drum(b,t);
-   if((T.sw?i%3===0:i%2===0)&&Math.random()<(T.sw?.75:.6)){mel=Math.max(0,Math.min(T.sc.length*2,mel+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));if(i===0)mel=chord[0]+T.sc.length;note(T.lead,deg(mel),t,step*(T.sw?3:2),.22)}}
+   const b=T.beat[i%T.beat.length];if(b==='x'||b==='h'||b==='s')drum(b,t);if(T.bass&&(T.sw?i%3===0:i%2===0)){const q=T.sw?i/3:i/2;note('bass',deg(chord[q%4===2?1:0])-24+(q%2?12:0),t,step*(T.sw?2.4:1.6),.32)}
+   if((T.sw?i%3===0:i%2===0)&&Math.random()<(T.dens||(T.sw?.75:.6))){mel=Math.max(0,Math.min(T.sc.length*2,mel+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));if(i===0)mel=chord[0]+T.sc.length;note(T.lead,deg(mel),t,step*(T.sw?3:2),.22)}}
   seqT+=step;seqStep++}}
 let ambT=0;function ambTick(dt){if(!AC||(ambT+=dt)<.5)return;ambT=0;const inM=pip(pos.x,pos.z,market);let cd=99;if(era!=='1897')for(const c of cars){if(!c.g.visible)continue;const d=Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z);if(d<cd)cd=d}
  mur.gain.setTargetAtTime(inM?(era==='1897'?.6:1):.35,AC.currentTime,.8);trf.gain.setTargetAtTime(era==='1897'?0:Math.max(.05,Math.min(1,(60-cd)/45))*(inM?.35:1),AC.currentTime,.6)}
@@ -1616,7 +1618,7 @@ function mpParse(){for(;;){if(rbuf.length<2)return;let mul=1,len=0,i=1,d;do{if(i
 function mpPub(sub,obj){if(!wsOk)return;const body=[...mStr(MP_T+sub),...enc.encode(JSON.stringify(obj))];ws.send(mPkt(0x30,body))}
 const OUT=window.__OUT;const peers=new Map();let lastSent=0,lastPos=[0,0];
 function mpSend(force){const now=performance.now();if(!wsOk||!player)return;const moved=Math.hypot(pos.x-lastPos[0],pos.z-lastPos[1])>.3;if(!force&&!(moved&&now-lastSent>700)&&now-lastSent<5000)return;lastSent=now;lastPos=[pos.x,pos.z];
- mpPub('p',{t:'p',id:myId,n:MPS.nick.slice(0,16),w:who,c:OUT,x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),h:+heading.toFixed(2),e:era})}
+ mpPub('p',{t:'p',id:myId,d:drive?1:0,n:MPS.nick.slice(0,16),w:who,c:OUT,x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),h:+heading.toFixed(2),e:era})}
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,'').slice(0,120);
 const chatLog=[];
 function mpOn(m){if(!m||m.id===myId)return;if(m.t==='l'){dropPeer(m.id);return}
@@ -1624,9 +1626,9 @@ function mpOn(m){if(!m||m.id===myId)return;if(m.t==='l'){dropPeer(m.id);return}
   if(!P||P.w!==m.w){if(P)dropPeer(m.id);const k=m.w,av=person(col[0],col[1],k[1]==='k'?.72:k[1]==='y'?.98:1.02,k[0]==='g');if(k[1]==='k')[av.head,...av.hair].forEach(o=>o.scale.multiplyScalar(1.28));av.g.traverse(o=>o.castShadow=false);
    const tag=document.createElement('div');tag.className='ntag';document.body.appendChild(tag);const bub=document.createElement('div');bub.className='bubble';bub.hidden=true;document.body.appendChild(bub);
    P={P:av,w:k,tag,bub,x:m.x,z:m.z,h:m.h,met:false,bubT:0};peers.set(m.id,P);av.g.position.set(m.x,0,m.z);if(!P.met&&peers.size)toast(`${clean(m.n)} ${tr('님이 들어왔어요')}`)}
-  Object.assign(P,{tx:+m.x||0,tz:+m.z||0,th:+m.h||0,e:m.e,n:clean(m.n).slice(0,16),last:performance.now()});P.tag.textContent=P.n;if(P.dressed!==era+'|'+P.e){P.dressed=era+'|'+P.e;dress(P.P,P.e==='now'||!ERAS.find(x=>x.id===P.e)?'now':P.e,{i:3,kid:P.w[1]==='k'})}renderMpState()}
+  Object.assign(P,{d:m.d===1,tx:+m.x||0,tz:+m.z||0,th:+m.h||0,e:m.e,n:clean(m.n).slice(0,16),last:performance.now()});P.tag.textContent=P.n;if(P.dressed!==era+'|'+P.e){P.dressed=era+'|'+P.e;dress(P.P,P.e==='now'||!ERAS.find(x=>x.id===P.e)?'now':P.e,{i:3,kid:P.w[1]==='k'})}renderMpState()}
  if(m.t==='c'){const txt=clean(m.m);if(!txt)return;addChat(clean(m.n).slice(0,16),txt,false);const P=peers.get(m.id);if(P){P.bub.innerHTML=`<b>${esc(P.n)}</b>${esc(txt)}`;P.bubT=7}}}
-function dropPeer(id){const P=peers.get(id);if(!P)return;scene.remove(P.P.g);P.tag.remove();P.bub.remove();peers.delete(id);renderMpState()}
+function dropPeer(id){const P=peers.get(id);if(!P)return;scene.remove(P.P.g);if(P.car)scene.remove(P.car);P.tag.remove();P.bub.remove();peers.delete(id);renderMpState()}
 const cbar=document.createElement('form');cbar.id='cbar';cbar.innerHTML=`<input id="cbin" maxlength="120" autocomplete="off" enterkeyhint="send"><button type="submit">${tr('보내기')}</button>`;document.body.appendChild(cbar);$('#cbin').placeholder=tr('메시지 보내기');
 cbar.addEventListener('submit',e=>{e.preventDefault();sendChat($('#cbin'));$('#cbin').blur()});['keydown','keyup'].forEach(ev=>$('#cbin').addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Escape')e.target.blur()}));$('#cbin').addEventListener('focus',()=>{for(const k in keys)keys[k]=false});
 const cfeed=document.createElement('ul');cfeed.id='cfeed';document.body.appendChild(cfeed);
@@ -1643,12 +1645,93 @@ $('#con').onchange=e=>{MPS.on=e.target.checked;save('ndm-mp',MPS);if(MPS.on)mpCo
 addEventListener('pagehide',()=>{if(wsOk){mpPub('p',{t:'l',id:myId});ws.send(new Uint8Array([0xE0,0]))}});
 function mpTick(dt){if(wsOk){mpSend(false);if((pingT+=dt)>25){pingT=0;ws.send(new Uint8Array([0xC0,0]))}}const now=performance.now();
  for(const[id,P]of peers){if(now-P.last>15000){dropPeer(id);continue}const vis=P.e===era;P.P.g.visible=vis;if(!vis){P.tag.hidden=P.bub.hidden=true;continue}
-  const g=P.P.g,dx=P.tx-g.position.x,dz=P.tz-g.position.z,d=Math.hypot(dx,dz);g.position.x+=dx*Math.min(1,dt*5);g.position.z+=dz*Math.min(1,dt*5);g.rotation.y=P.th;animate(P.P,d>.05?Math.min(1.6,d*2):0,dt);
+  const g=P.P.g,dx=P.tx-g.position.x,dz=P.tz-g.position.z,d=Math.hypot(dx,dz);g.position.x+=dx*Math.min(1,dt*5);g.position.z+=dz*Math.min(1,dt*5);g.rotation.y=P.th;animate(P.P,P.d?0:d>.05?Math.min(1.6,d*2):0,dt);if(P.d){if(!P.car){P.car=cars[(P.n||'').length%cars.length].g.clone();P.car.children[1].material=glassT;scene.add(P.car)}P.car.visible=vis;P.car.position.set(g.position.x,0,g.position.z);P.car.rotation.y=P.th-Math.PI/2;g.position.y=.74-.9*g.scale.y;P.P.legs.forEach(l=>l.rotation.x=-1.45);P.P.arms.forEach(a=>a.rotation.x=-1.05)}else{g.position.y=0;if(P.car)P.car.visible=false}
   const near=Math.hypot(g.position.x-pos.x,g.position.z-pos.z);if(near<4&&!P.met){P.met=true;toast(`${P.n} ${tr('님과 만났어요! 채팅으로 인사해 보세요')}`)}
   tmpV.set(g.position.x,(P.P.hy+.45)*g.scale.y,g.position.z).project(camera);const on=tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&near<70,sx=(tmpV.x+1)/2*innerWidth,sy=(1-tmpV.y)/2*innerHeight;
   P.tag.hidden=!on;if(on)P.tag.style.transform=`translate(-50%,-100%) translate(${sx}px,${sy}px)`;P.bubT=Math.max(0,P.bubT-dt);P.bub.hidden=!(on&&P.bubT>0);if(!P.bub.hidden)P.bub.style.transform=`translate(-50%,-100%) translate(${sx}px,${sy-22}px)`}
  myBubT=Math.max(0,myBubT-dt);if(myBubT>0&&player){tmpV.set(pos.x,pos.y+(player.hy+.6)*player.g.scale.y,pos.z).project(camera);myBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;myBub.hidden=false}else myBub.hidden=true}
 if(MPS.on)setTimeout(mpConnect,1500);
+// ---------- getting into a car and driving it ----------
+const glassT=new THREE.MeshLambertMaterial({color:'#cfe8f2',transparent:true,opacity:.26,depthWrite:false});
+const wheelRing=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,18),M('#1d1d1f'));wheelRing.rotation.y=Math.PI/2;wheelRing.rotation.x=.35;
+let drive=null,driveHint=null,bumpT=0,dHonkT=0;
+const bDrive=document.createElement('button');bDrive.id='bDrive';bDrive.hidden=true;document.body.appendChild(bDrive);
+bDrive.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleDrive()});
+const carF=g=>[Math.cos(g.rotation.y),-Math.sin(g.rotation.y)];
+const toCarLocal=(g,x,z)=>{const[fx,fz]=carF(g),rx=x-g.position.x,rz=z-g.position.z;return[rx*fx+rz*fz,rx*-fz+rz*fx]};
+function carAt(){if(drive||crash||pos.y>.5||race)return null;let best=null,bd=9;
+  for(const c of cars){if(!c.g.visible)continue;const[f,l]=toCarLocal(c.g,pos.x,pos.z);const al=Math.abs(l);if(Math.abs(f)<2.1&&al>.7&&al<2.1&&al<bd){bd=al;best=c}}return best}
+function toggleDrive(){if(drive)exitCar();else if(driveHint)enterCar(driveHint)}
+function enterCar(c){const[fx,fz]=carF(c.g);drive={c,h:Math.atan2(fx,fz),v:0};c.driven=true;c.parked=false;c.v=0;
+  c.glass=c.g.children[1];c.glassM=c.glass.material;c.glass.material=glassT;c.g.add(wheelRing);wheelRing.position.set(.12,1.22,.42);
+  pos.x=c.g.position.x;pos.z=c.g.position.z;pos.y=0;vy=0;if(tour)tour.follow=false;
+  toast(TC(COARSE?'운전석에 탔어요! 조이스틱으로 운전해요':'운전석에 탔어요! WASD로 운전, F로 내려요'));try{engine(true)}catch(e){}}
+function exitCar(){const D=drive;if(!D)return;const c=D.c,g=c.g;c.driven=false;c.parked=true;c.parkT=40;if(c.glass)c.glass.material=c.glassM;g.remove(wheelRing);
+  const sx=Math.sin(g.rotation.y),sz=Math.cos(g.rotation.y);let ok=false;for(const k of[2,-2,2.8,-2.8]){const x=g.position.x+sx*k,z=g.position.z+sz*k;if(free(x,z)){pos.x=x;pos.z=z;ok=true;break}}
+  if(!ok){const[x,z]=openSpot(g.position.x,g.position.z);pos.x=x;pos.z=z}
+  drive=null;heading=Math.atan2(pos.x-g.position.x,pos.z-g.position.z);player.legs.forEach(l=>l.rotation.x=0);player.arms.forEach(a=>a.rotation.x=0);try{engine(false)}catch(e){}toast(TC('차에서 내렸어요'))}
+function seatPlayer(){const D=drive,g=D.c.g,sc=player.g.scale.y,ry=g.rotation.y,lx=-.1,lz=.42;
+  player.g.position.set(g.position.x+lx*Math.cos(ry)+lz*Math.sin(ry),.86-.9*sc,g.position.z-lx*Math.sin(ry)+lz*Math.cos(ry));player.g.rotation.y=D.h;
+  player.legs.forEach(l=>l.rotation.x=-1.45);player.arms.forEach(a=>{a.rotation.x=-1.05;a.rotation.z=0});player.b.position.y=0;player.b.rotation.x=0}
+function vehAhead(x,z,hx,hz,skip){const list=[];for(const c of cars)if(c!==skip&&c.g.visible)list.push([c.g.position.x,c.g.position.z,c]);for(const k of['amb','pol']){const v=EMV[k];if(v.g.visible)list.push([v.g.position.x,v.g.position.z,v])}
+  for(const[cx,cz,o]of list){const d=Math.hypot(cx-x,cz-z);if(d<2.7)return o;const fx=x+hx*2.2,fz=z+hz*2.2;if(Math.hypot(cx-fx,cz-fz)<2.1)return o}return null}
+function driveTick(dt,f,s){const D=drive,c=D.c;if(crash&&crash.drive&&crash.t<2.2){f=0;s=0;D.v*=Math.pow(.05,dt)}
+  bumpT-=dt;dHonkT-=dt;
+  if(f>0)D.v+=(D.v<0?12:6.5)*f*dt;else if(f<0)D.v+=(D.v>.3?14:4)*f*dt;else D.v*=Math.pow(.55,dt);
+  D.v=Math.max(-5,Math.min(15,D.v));if(Math.abs(D.v)<.05&&!f)D.v=0;
+  D.h-=s*dt*1.7*Math.min(1,Math.abs(D.v)/3.5)*(D.v<0?-1:1);
+  const hx=Math.sin(D.h),hz=Math.cos(D.h),dir=D.v<0?-1:1;
+  // people in front: brake and honk, never run anyone over
+  if(D.v>0){let near=99;const chk=(x,z)=>{const rx=x-pos.x,rz=z-pos.z;if(Math.abs(rx)+Math.abs(rz)>14)return;const fw=rx*hx+rz*hz;if(fw<1||fw>3+D.v*.45)return;if(Math.abs(-rx*hz+rz*hx)>1.3)return;if(fw<near)near=fw};
+    for(const a of[npcs,crowd,crossers,plazaWalkers,idlers])for(const p of a)if(p.g&&p.g.visible)chk(p.g.position.x,p.g.position.z);for(const[,P]of peers)if(P.P&&P.P.g.visible)chk(P.P.g.position.x,P.P.g.position.z);
+    if(near<99){D.v=Math.min(D.v,Math.max(0,(near-2.6)*2.2));if(dHonkT<=0){try{honk(8)}catch(e){}dHonkT=2.5}}}
+  const nx=pos.x+hx*D.v*dt,nz=pos.z+hz*D.v*dt,front=[nx+hx*2.1*dir,nz+hz*2.1*dir];
+  const side=[[front[0]-hz*.8,front[1]+hx*.8],[front[0]+hz*.8,front[1]-hx*.8]];
+  const hitV=D.v!==0?vehAhead(nx,nz,hx*dir,hz*dir,c):null;
+  const wall=!(free(nx,nz)&&free(...front)&&free(...side[0])&&free(...side[1]));
+  if(hitV){if(Math.abs(D.v)>4.5&&!crash){accident(hitV,'drive')}else if(bumpT<=0&&Math.abs(D.v)>1.5){toast(TC('콩! 살짝 닿았어요'));bumpT=2}D.v=-D.v*.25}
+  else if(wall){if(Math.abs(D.v)>5&&bumpT<=0){toast(TC('쿵! 벽에 부딪혔어요'));bumpT=2;try{honk(3)}catch(e){}}D.v=-D.v*.3}
+  else{pos.x=nx;pos.z=nz}
+  pos.y=0;vy=0;heading=D.h;c.g.position.set(pos.x,0,pos.z);c.g.rotation.y=D.h-Math.PI/2;wheelRing.rotation.z=-s*.8;
+  if(!drag){const cy=D.h+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*(Math.abs(D.v)>1?2.4:.6))}
+  try{engine(true,Math.abs(D.v))}catch(e){}}
+function driveHintTick(){driveHint=drive?null:carAt();const show=!!(drive||driveHint);if(bDrive.hidden===show)bDrive.hidden=!show;const txt=drive?TC('내리기')+(COARSE?'':' (F)'):'🚗 '+TC('운전석에 타기')+(COARSE?'':' (F)');if(bDrive.textContent!==txt)bDrive.textContent=txt}
+// a soft engine hum while driving
+let engO=null,engG=null;function engine(on,v=0){if(!AC||SND.vol<=0)return;if(on&&!engO){engO=AC.createOscillator();engO.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;engG=AC.createGain();engG.gain.value=0;engO.connect(lp);lp.connect(engG);engG.connect(AC.destination);engO.start()}
+  if(!engO)return;if(!on){engG.gain.setTargetAtTime(0,AC.currentTime,.1);const o=engO;engO=null;setTimeout(()=>{try{o.stop()}catch(e){}},500);return}
+  engO.frequency.setTargetAtTime(38+v*5.5,AC.currentTime,.1);engG.gain.setTargetAtTime(.06*SND.vol,AC.currentTime,.1)}
+// ---------- ambulance and police cars also drive around, and can be in (cartoon) accidents ----------
+let patT=20+rnd()*15;
+function emPatrolTick(dt,t){if(crash){return}const live=era==='now'||era==='1970';
+  for(const k of['amb','pol']){const v=EMV[k];if(!v.pat)continue;if(!live){v.pat=false;v.g.visible=false;continue}
+    v.s+=v.dir*v.sp*dt;if(v.s<0||v.s>v.path.L){v.pat=false;v.g.visible=false;continue}
+    const[x,z,dx,dz]=onPath(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');
+    if(!drive&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z))){const rx=pos.x-x,rz=pos.z-z,fw=rx*dx+rz*dz,lat=Math.abs(-rx*dz+rz*dx);
+      if(lat<1.5&&fw>1&&fw<14&&honkT<=0){try{honk(fw)}catch(e){}honkT=2.6}
+      if(lat<1.4&&fw>1&&fw<3.4){v.s-=v.dir*Math.max(0,3.9-fw);accident(v,k)}}}
+  if(!live||EMV.amb.pat||EMV.pol.pat)return;if((patT-=dt)>0)return;patT=35+rnd()*40;
+  const k=rnd()<.5?'amb':'pol',v=EMV[k];let best=null,bd=1e9;for(const p of carPaths){const q=p.P[Math.floor(p.P.length/2)];const d=Math.hypot(q[0]-pos.x,q[1]-pos.z)+rnd()*60;if(d<bd){bd=d;best=p}}
+  if(!best)return;v.path=best;v.dir=rnd()<.5?1:-1;v.s=v.dir>0?0:best.L;v.sp=11;v.pat=true;v.g.visible=true;
+  if(Math.hypot(best.P[0][0]-pos.x,best.P[0][1]-pos.z)<90)try{siren(4)}catch(e){}}
+function accLine(){const h=crash&&crash.how,hit=crash&&crash.hit;
+  if(h==='amb')return'구급대원: 이런, 출동하던 구급차에 부딪히셨네요! 바로 살펴볼게요. 다행히 다친 곳은 없어요. 경찰관: 사이렌이 들리면 길을 비켜 주세요.';
+  if(h==='pol')return'경찰관: 괜찮으세요? 순찰차가 더 조심했어야 했는데 미안합니다. 구급대원: 다친 곳은 없어요. 다음엔 횡단보도로 건너세요.';
+  if(h==='drive'){if(hit==='amb')return'구급대원: 출동 중인 구급차를 들이받으시면 어떡해요! 경찰관: 운전할 땐 앞을 잘 보세요. 이번엔 경고로 끝낼게요.';
+    if(hit==='pol')return'경찰관: 순찰차를 들이받으셨네요! 면허증 좀… 아, 이번만 봐 드릴게요. 천천히 운전하세요.';
+    return'경찰관: 접촉 사고네요. 앞차와 거리를 두고 천천히 운전하세요. 구급대원: 다친 분은 없어요!'}
+  return kidMode()?'구급대원: 다친 데 없어요! 경찰관: 길은 초록불에 횡단보도로 건너요.':'구급대원: 다친 곳은 없습니다. 경찰관: 무단횡단은 위험해요. 초록불에 횡단보도로 건너세요.'}
+Object.assign(I18N.CT,{
+ '운전석에 탔어요! 조이스틱으로 운전해요':["You're in the driver's seat! Drive with the joystick","運転席に乗りました!スティックで運転","坐上驾驶座了!用摇杆开车"],
+ '운전석에 탔어요! WASD로 운전, F로 내려요':["You're in the driver's seat! Drive with WASD, F to get out","運転席に乗りました!WASDで運転、Fで降ります","坐上驾驶座了!WASD开车,按F下车"],
+ '차에서 내렸어요':["You got out of the car","車から降りました","下车了"],'내리기':["Get out","降りる","下车"],'운전석에 타기':["Get in and drive","運転席に乗る","上车驾驶"],
+ '콩! 살짝 닿았어요':["Tap! Just a little bump","コツン!少し当たりました","咚!轻轻碰了一下"],'쿵! 벽에 부딪혔어요':["Bonk! You hit a wall","ドン!壁にぶつかりました","咚!撞到墙了"],
+ '쿵! 구급차와 부딪혔어요':["Bonk! You bumped into an ambulance","ドン!救急車とぶつかりました","咚!和救护车撞上了"],'쿵! 순찰차와 부딪혔어요':["Bonk! You bumped into a police car","ドン!パトカーとぶつかりました","咚!和警车撞上了"],'쿵! 접촉 사고가 났어요':["Crunch! A fender bender","ガシャン!接触事故です","哐!发生了剐蹭事故"],
+ '구급대원: 이런, 출동하던 구급차에 부딪히셨네요! 바로 살펴볼게요. 다행히 다친 곳은 없어요. 경찰관: 사이렌이 들리면 길을 비켜 주세요.':["Paramedic: Oh no, you ran into our ambulance on a call! Let me check… luckily you're not hurt. Officer: When you hear a siren, clear the road.","救急隊員:出動中の救急車にぶつかるなんて!すぐ診ますね…幸いけがはありません。警察官:サイレンが聞こえたら道をあけてください。","急救员:哎呀,撞上出车的救护车了!我马上看看……还好没受伤。警察:听到警笛请让路。"],
+ '경찰관: 괜찮으세요? 순찰차가 더 조심했어야 했는데 미안합니다. 구급대원: 다친 곳은 없어요. 다음엔 횡단보도로 건너세요.':["Officer: Are you OK? Our patrol car should have been more careful, sorry. Paramedic: No injuries. Use the crosswalk next time.","警察官:大丈夫ですか?パトカーももっと気をつけるべきでした、すみません。救急隊員:けがはありません。次は横断歩道を渡ってください。","警察:您没事吧?警车也该更小心,对不起。急救员:没受伤。下次请走人行横道。"],
+ '구급대원: 출동 중인 구급차를 들이받으시면 어떡해요! 경찰관: 운전할 땐 앞을 잘 보세요. 이번엔 경고로 끝낼게요.':["Paramedic: You can't ram an ambulance on a call! Officer: Watch the road when you drive. Just a warning this time.","救急隊員:出動中の救急車にぶつけるなんて!警察官:運転中は前をよく見て。今回は警告だけにします。","急救员:怎么能撞正在出车的救护车!警察:开车要看前面。这次只是警告。"],
+ '경찰관: 순찰차를 들이받으셨네요! 면허증 좀… 아, 이번만 봐 드릴게요. 천천히 운전하세요.':["Officer: You rammed a police car! License, please… oh, I'll let it go this once. Drive slowly.","警察官:パトカーにぶつけましたね!免許証を…まあ、今回だけは見逃します。ゆっくり運転してください。","警察:您撞了警车!请出示驾照……算了,这次放过您。慢点开。"],
+ '경찰관: 접촉 사고네요. 앞차와 거리를 두고 천천히 운전하세요. 구급대원: 다친 분은 없어요!':["Officer: A fender bender. Keep your distance and drive slowly. Paramedic: Nobody's hurt!","警察官:接触事故ですね。車間距離をとってゆっくり運転を。救急隊員:けが人はいません!","警察:剐蹭事故。请保持车距慢慢开。急救员:没人受伤!"]});
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -1666,17 +1749,17 @@ function tickBody(){
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9,sp=(run?12:5.5);
   if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
-  if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
+  if(drive){SAFE(()=>driveTick(dt,f,s))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
-  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag&&!crash){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
+  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag&&!crash&&!drive){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
    if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
-  if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
+  if(!drive&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
-  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));
+  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive)seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));
   for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  SAFE(()=>carsTick(dt));SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));
+  SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
@@ -1709,7 +1792,7 @@ function tickBody(){
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
   tgt.set(pos.x,1.45+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
-  camRay.set(tgt,camDir);camRay.far=dist;const hit=camRay.intersectObjects(occluders,false)[0];const want=hit?Math.max(2.2,hit.distance-.6):dist;camD+= (want-camD)*Math.min(1,dt*(want<camD?20:4));
+  camRay.set(tgt,camDir);const dist2=drive?Math.max(dist,11):dist;camRay.far=dist2;const hit=camRay.intersectObjects(occluders,false)[0];const want=hit?Math.max(2.2,hit.distance-.6):dist2;camD+= (want-camD)*Math.min(1,dt*(want<camD?20:4));
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
