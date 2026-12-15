@@ -199,7 +199,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v7.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v7.7.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -285,9 +285,11 @@ const toGate=(x,z)=>{const dx=x-GC[0],dz=z-GC[1],c=Math.cos(GPHI),s=Math.sin(GPH
 const walls=[[[-138,24],[-139,13],[-139,-35]],[[-165,-57],[-175,-55],[-179,-55],[-184,-56]]];
 const carts=[];
 const BOUND=[-300,330,-250,290];
+// narrow alley mouths that the map data closes off (food alleys, camera street); found by a reachability scan
+const PASS=[[-31.8,-78.8],[63.1,-122.8],[62.1,-122.8],[61.1,-122.8],[60.1,-122.8],[59.1,-122.8],[58.1,-122.8],[57.1,-122.8],[56.1,-122.8],[55.1,-122.8],[54.1,-122.8],[53.1,-122.8],[55.3,-92.6],[54.3,-94.6],[54.3,-95.6],[54.3,-96.6],[31.4,110.4],[32.4,110.4],[35.4,109.4],[36.4,108.4],[37.4,107.4],[38.4,106.4],[-18.7,-87.9],[-19.7,-90.9],[-20.7,-93.9],[-20.7,-94.9],[49,-91],[49,-92],[50,-95],[50,-96],[50,-97]];const inPass=(x,z)=>{for(const p of PASS)if(Math.abs(x-p[0])<1.1&&Math.abs(z-p[1])<1.1)return true;return false};
 function blocked(x,z){
   if(x<BOUND[0]||x>BOUND[1]||z<BOUND[2]||z>BOUND[3])return true;
-  if(bldAt(x,z))return true;
+  if(bldAt(x,z)&&!inPass(x,z))return true;
   if(pip(x,z,gateFoot)){const[lx,lz]=toGate(x,z);if(Math.abs(lz)>2.5)return true;if(window.__doorShut&&Math.abs(lx+3)<.5)return true}
   for(const w of walls)for(let i=0;i<w.length-1;i++)if(segDist(x,z,w[i],w[i+1])[0]<2.4)return true;
   for(const c of carts)if(Math.hypot(x-c[0],z-c[1])<1.5)return true;
@@ -845,7 +847,8 @@ const catOf=p=>{const k=p.k,n=p.n;
  if(/fast_food/.test(k))return'분식';if(/cafe/.test(k))return'카페';if(/convenience/.test(k))return'편의점';return null};
 const realCat=n=>/희락|중앙갈치/.test(n)?'r_galchi':/가메골/.test(n)?'r_gamegol':/장우손/.test(n)?'r_eomuk':/007안경/.test(n)?'r_007':null;
 const shops=pois.map(p=>({...p,cat:realCat(p.n)||catOf(p)})).filter(s=>s.cat);
-shops.forEach(s=>{const e=s.edge;let x=s.x,z=s.z;if(e){const[,ex,ez]=segDist(s.x,s.z,e.a,e.c);x=ex+e.n[0]*2;z=ez+e.n[1]*2}const q=nearFree(x,z,14);s.px=q[0];s.pz=q[1]});
+const SHOPDOOR={'남북상사':[61,7],'꽃종합상가':[58,60],'아비오주얼리':[58.3,-83.2]};
+shops.forEach(s=>{const e=s.edge;let x=s.x,z=s.z;if(e){const[,ex,ez]=segDist(s.x,s.z,e.a,e.c);x=ex+e.n[0]*2;z=ez+e.n[1]*2}const q=nearFree(x,z,14);s.px=q[0];s.pz=q[1];const dr=SHOPDOOR[s.n];if(dr){s.px=dr[0];s.pz=dr[1]}});
 
 // catalogs (example goods per trade)
 const CAT={
@@ -1070,7 +1073,7 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
     for(const s of cerAct.say){const id=s[0]+':'+cerLastKey;if(act.t>=s[0]&&!cerAct.fired.has(id)){cerAct.fired.add(id);const nearG=Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<90;if(s[1]==='drum'){if(nearG)cerDrum()}else if(s[1]==='horn'){if(nearG)conch()}else if(nearG){cerSay(s[1],s[2]);if(Math.hypot(s[1].g.position.x-pos.x,s[1].g.position.z-pos.z)<30)say(TC(s[2]),LANG,1,1,{g:'m',a:s[1]===HOGUN?'middle':'adult',i:s[1]===HOGUN?0:1})}}}}
   else{cerAct=null;cerLastKey='';const st=show?cerSteady():null;CAST.forEach(P=>P.g.visible=false);
     if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
-    setDoors(st&&st.open?1:0)}
+    setDoors(st?(st.open?1:0):1)}
   for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 FEAT.push({id:'guard',name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
