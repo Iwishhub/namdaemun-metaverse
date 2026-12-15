@@ -21,14 +21,14 @@ a{color:var(--ink)}
 .tab,.seg button{white-space:nowrap}
 .tab{font-size:14px;color:#444;height:56px;border-radius:0;padding:0 10px}
 .tab[aria-expanded=true],.tab.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--red)}
-#hud .sp{flex:1}
+#hud .sp{flex:1}#hud>*{flex-shrink:0}
 #stamp{font-size:13px;color:var(--mute);margin-right:10px;white-space:nowrap}
 .seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-right:8px}
 .seg button{min-height:32px;font-size:13px;border-radius:999px;padding:0 14px;color:#444}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bNight{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;padding:0 14px;white-space:nowrap}
 #list{position:fixed;top:64px;left:16px;width:min(340px,calc(100vw - 32px));list-style:none;margin:0;padding:6px;max-height:calc(100vh - 90px);overflow:auto;display:grid;gap:2px;z-index:4}
-#list[hidden],#prompt[hidden],#card[hidden],#cart[hidden]{display:none}
+#list[hidden],#prompt[hidden],#card[hidden],#cart[hidden],#quest[hidden],#race[hidden]{display:none}
 #list button{width:100%;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-radius:4px}
 #list button:hover{background:var(--soft)}
 #list button span{font-size:12px;color:var(--mute)}
@@ -37,7 +37,7 @@ a{color:var(--ink)}
 #map{position:fixed;top:72px;left:16px;width:220px;height:186px;border-radius:6px;box-shadow:0 4px 16px #0002;background:var(--bg)}
 #prompt{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:600;box-shadow:0 6px 20px #0004;font-size:15px;padding:0 18px;min-height:44px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #prompt kbd{background:var(--red);color:#fff;border-radius:4px;padding:1px 7px;margin-inline-end:10px;font:700 12px inherit}
-#card,#cart{position:fixed;right:16px;top:72px;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:18px 20px 16px}
+#card,#cart,#quest{position:fixed;right:16px;top:72px;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:18px 20px 16px}
 .k{font-size:12px;color:var(--red);font-weight:700}
 #card h2,#cart h2{margin:2px 0 10px;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
 #card p{margin:0 0 12px;font-size:14.5px;color:#2a2a28}
@@ -76,36 +76,95 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #credit{position:fixed;right:16px;bottom:8px;font-size:12px;color:#fff;text-shadow:0 1px 3px #0009}
 #credit a{color:#fff}
 @media (pointer:coarse){#joy,#jump{display:block}#keys{display:none}#prompt{bottom:150px}}
-@media (max-width:760px){#keys{display:none}#bNight{padding:0 10px}.seg button{padding:0 10px}#hud{padding:0 8px;overflow-x:auto}#hud h1{font-size:16px;margin-right:6px}#stamp{display:none}.tab{padding:0 7px}#map{top:auto;bottom:16px;left:auto;right:16px;width:140px;height:118px}#card,#cart{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:62vh}#credit{display:none}#jump{bottom:150px}}
+@media (max-width:760px){.mchip{display:none}#lang{max-width:74px;margin-right:4px;font-size:12px}#bWho{margin-right:4px}#bWho{padding:0 10px}#keys{display:none}#bNight{padding:0 10px}#hud{padding:0 8px;overflow-x:auto}#hud h1{font-size:16px;margin-right:6px}#stamp{display:none}.tab{padding:0 7px}#map{top:auto;bottom:16px;left:auto;right:16px;width:140px;height:118px}#card,#cart{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:62vh}#credit{display:none}#jump{bottom:150px}}
 .bubble{position:fixed;left:0;top:0;max-width:240px;background:#fafaf7;color:#111;border-radius:8px;padding:8px 11px 7px;font-size:13.5px;line-height:1.4;box-shadow:0 4px 14px #0003;pointer-events:none;z-index:2;margin-top:-10px}
 .bubble[hidden]{display:none}.bubble b{display:block;font-size:11px;color:var(--red)}.bubble small{display:block;font-size:10px;color:var(--mute);margin-top:3px}
 .bubble:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fafaf7}
+#qlist{list-style:none;margin:0 0 10px;padding:0}
+#qlist li{padding:11px 0;border-bottom:1px solid var(--line)}
+#qlist b{font-size:15px;display:flex;justify-content:space-between;gap:8px}#qlist b em{font-style:normal;font-size:13px;color:var(--mute);font-weight:600}
+#qlist li.done b em{color:var(--red)}
+#qlist p{margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.bar{height:4px;background:var(--soft);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}#qlist li.done .bar i{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chips span{font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute)}.chips span.on{background:var(--ink);color:#fff}
+#raceGo{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;margin-top:8px}
+#toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;box-shadow:0 6px 20px #0004;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;white-space:nowrap}
+#toast.on{opacity:1}
+#race{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(250,250,247,.96);border-radius:6px;padding:6px 18px;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px #0002;z-index:5;text-align:center}
+#race small{font-size:12px;font-weight:500}
+.hg{border:1px solid var(--line);min-height:32px;font-size:13px;padding:0 10px;border-radius:999px;margin-right:4px}
+.item .acts{display:flex;align-items:center}
+.haggle{grid-column:1/-1;background:var(--soft);border-radius:6px;padding:8px 10px;font-size:13.5px}
+.haggle .opts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.haggle .opts button{border:1px solid var(--ink);min-height:30px;font-size:12.5px;border-radius:999px;background:var(--bg)}
+.item s{color:var(--mute);font-weight:400;font-size:12px;margin-right:4px}
+.cf{position:fixed;top:-10px;width:8px;height:12px;z-index:8;pointer-events:none;animation:cf 1.8s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
+#mini{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:18px 20px;z-index:7}#mini[hidden]{display:none}
+#mini canvas{width:100%;height:auto;display:block;border-radius:6px;background:#eee;touch-action:manipulation;cursor:crosshair}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.mrow button{border:1px solid var(--ink);border-radius:999px;min-height:36px;font-size:13.5px}.mrow button.pri{background:var(--ink);color:#fff}
+.mrow span{font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute)}.mrow span.on{background:var(--ink);color:#fff}
+.gauge{height:14px;border-radius:7px;background:linear-gradient(90deg,#f3e3c3 0 40%,#e0a85a 40% 72%,#6b4524 72%);position:relative;margin-top:10px}.gauge i{position:absolute;top:-4px;width:3px;height:22px;background:#111;border-radius:2px}
+.cardbtn{border:1px solid var(--ink);border-radius:999px;min-height:36px;font-size:13.5px;margin:0 6px 10px 0}
+#tours{position:fixed;right:16px;top:72px;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:18px 20px 16px;z-index:4}#tours[hidden],#tour[hidden]{display:none}
+#eras{position:fixed;right:16px;top:72px;width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:18px 20px 16px;z-index:4}#eras[hidden]{display:none}#elist{list-style:none;margin:0 0 8px;padding:0}#elist li{padding:10px 0;border-bottom:1px solid var(--line)}#elist li button{display:block;width:100%;text-align:left;border:1px solid var(--ink);border-radius:10px;padding:9px 12px;font-size:14px;background:#fff}#elist li.on button{background:var(--ink);color:#fff}#elist b{font-size:16px;margin-right:4px}#elist p{margin:6px 0 0;font-size:12.8px;line-height:1.55;color:#444}#elist cite{display:block;font-size:11px;color:#888;font-style:normal}#elist cite a{color:#888}#elist .chg{color:#c4302b;font-weight:600}
+#bEra.on{color:#8a5a1e;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+#eraFx{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:rgba(30,24,16,.0);color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}#eraFx[hidden]{display:none}#eraFx b{font:900 64px 'Noto Serif KR',serif}#eraFx span{font-size:18px;margin-top:6px}#eraFx.go{animation:efx 2.3s ease forwards}@keyframes efx{0%{background:rgba(30,24,16,.85);opacity:1}60%{background:rgba(30,24,16,.35);opacity:1}100%{background:rgba(30,24,16,0);opacity:0}}
+#tlist{list-style:none;margin:0 0 8px;padding:0}#tlist li{padding:10px 0;border-bottom:1px solid var(--line)}#tlist b{font-size:15px}#tlist p{margin:2px 0 6px;font-size:13px;color:var(--mute)}#tlist button{border:1px solid var(--ink);border-radius:999px;min-height:32px;font-size:13px}
+#tour{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));padding:12px 16px;z-index:3}
+#tour p{margin:4px 0 0;font-size:14.5px;line-height:1.5;max-height:34vh;overflow:auto}#tour .ask{display:block;margin-top:6px;font-weight:700;color:#c4302b}#tour cite{display:block;margin-top:6px;font-size:11.5px;color:#777;font-style:normal}#tour cite a{color:#777}#tlist .who{font-size:12.5px;color:#777;margin-top:2px}
+@media (pointer:coarse){#tour{bottom:150px}}
 #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);z-index:9;transition:opacity .5s}
 #loading .lt{font-size:34px;font-weight:800;letter-spacing:-.03em}#loading .lt b{color:var(--red)}
 #loadmsg{margin-top:6px;font-size:14px;color:var(--mute)}
-#choose{display:none;margin-top:22px;gap:10px;justify-content:center}
-#choose button{border:1px solid var(--ink);border-radius:999px;min-height:46px;padding:0 26px;font-size:15px;font-weight:600}
-#choose button:hover{background:var(--ink);color:#fff}
+#choose{display:none;margin:22px auto 0}
+.who6{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:8px;justify-content:center}
+.who6 button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:58px;padding:6px 12px;font-size:15px;font-weight:600;text-align:start;display:flex;flex-direction:column;justify-content:center}
+.who6 button span{font-size:11.5px;color:var(--mute);font-weight:500}
+.who6 button:hover,.who6 button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#lang{border:1px solid var(--line);border-radius:999px;min-height:34px;font-size:13px;padding:0 8px;margin-right:8px;background:var(--bg)}.langL{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}.langL button{border:1px solid var(--line);border-radius:999px;min-height:32px;padding:0 12px;font-size:13px;background:var(--bg)}.langL button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#modeNote{max-width:360px;margin:14px auto 0;font-size:13px;color:var(--mute)}
+#pick{position:fixed;right:16px;top:72px;width:min(400px,calc(100vw - 32px));padding:18px 20px 16px;z-index:4}#pick[hidden]{display:none}#pick .who6{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mchip{font-size:12px;font-weight:700;color:var(--red);margin-right:8px;white-space:nowrap}
+#bWho{border:1px solid var(--line);border-radius:999px;min-height:34px;font-size:13px;padding:0 14px;margin-right:8px;white-space:nowrap}
+.quiz{border-top:1px solid var(--line);margin:4px 0 8px}.quiz p{margin:0 0 8px;font-size:14.5px;font-weight:600}
+.quiz .opts{display:grid;gap:6px}.quiz .opts button{border:1px solid var(--line);text-align:start;font-size:14px;border-radius:6px;background:var(--bg)}
+.quiz .opts button.ok{border-color:#2f6a5a;background:#e6f0ec}.quiz .opts button.no{border-color:var(--red);background:#f7e6e4}
+.quiz .ex{font-size:13px;margin-top:8px;color:#2a2a28}.quiz .ex cite{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.kid{background:#fff6df;border-radius:6px;padding:10px 12px;margin:0 0 12px;font-size:14.5px}.kid b{display:block;font-size:12px;color:#8a6a1c}
 @media (prefers-reduced-motion:reduce){#loading{transition:none}}
 </style>
 </head>
 <body>
-<div id="loading"><div class="lt">남대문<b>.</b></div><div id="loadmsg">실제 지도로 숭례문과 시장 골목을 짓는 중입니다</div><div id="choose"><button data-g="f">여성으로 시작</button><button data-g="m">남성으로 시작</button></div></div>
+<div id="loading"><div class="lt">남대문<b>.</b></div><div id="langL" class="langL"><button data-l="ko">한국어</button><button data-l="en">English</button><button data-l="ja">日本語</button><button data-l="zh">中文</button></div><div id="loadmsg">실제 지도로 숭례문과 시장 골목을 짓는 중입니다</div><div id="choose" class="who6"></div><p id="modeNote" hidden>어린이를 고르면 역사 퀴즈와 쉬운 설명이 나오는 <b>배움 모드</b>, 청년·어른을 고르면 맛집·핫플·흥정이 중심인 <b>여행 모드</b>로 시작합니다.</p></div>
 <div id="stage"></div>
 <header id="hud">
   <h1>남대문<b>.</b></h1>
   <button class="tab" id="bList" aria-expanded="false">명소·가게</button>
   <button class="tab" id="bCart">장바구니 0</button>
+  <button class="tab" id="bQuest">미션 0/5</button>
+  <button class="tab" id="bTour">도슨트</button>
+  <button class="tab" id="bEra">시간여행</button>
   <span class="sp"></span>
   <span id="stamp">탐방 0</span>
-  <div class="seg" role="group" aria-label="캐릭터 성별"><button data-g="f" aria-pressed="false">여성</button><button data-g="m" aria-pressed="false">남성</button></div>
+  <span id="mode" class="mchip"></span>
+  <select id="lang" aria-label="언어 Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select>
+  <button id="bWho" aria-expanded="false">캐릭터</button>
   <button id="bNight">밤 보기</button>
 </header>
 <ul id="list" class="panel" hidden></ul>
 <canvas id="map" width="440" height="372" aria-label="미니맵"></canvas>
 <button id="prompt" hidden></button>
-<aside id="card" class="panel" hidden><button class="x" id="close" aria-label="닫기">×</button><div class="k" id="ccat"></div><h2 id="ctitle"></h2><div id="cphoto"></div><p id="cdesc"></p><section id="tips" hidden><h3>방문 꿀팁</h3><ul id="tiplist"></ul></section><ul id="goods"></ul><small id="cnote"></small></aside>
+<aside id="card" class="panel" hidden><button class="x" id="close" aria-label="닫기">×</button><div class="k" id="ccat"></div><h2 id="ctitle"></h2><div id="cphoto"></div><div id="kidbox" class="kid" hidden></div><div id="quiz" class="quiz" hidden></div><p id="cdesc"></p><section id="tips" hidden><h3>방문 꿀팁</h3><ul id="tiplist"></ul></section><ul id="goods"></ul><small id="cnote"></small></aside>
 <aside id="cart" class="panel" hidden><button class="x" id="cartClose" aria-label="닫기">×</button><div class="k">장바구니</div><h2>담은 상품</h2><ul id="citems"></ul><div id="ctotal"><span>합계</span><span id="csum">0원</span></div><button id="cclear">비우기</button><small style="margin-top:8px">결제 기능이 없는 데모입니다. 담은 목록은 이 브라우저에만 저장됩니다.</small></aside>
+<aside id="pick" class="panel" hidden><button class="x" id="pickClose" aria-label="닫기">×</button><div class="k">캐릭터</div><h2>누구로 걸어 볼까요?</h2><div class="who6"></div><small style="margin-top:10px">어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.</small></aside>
+<aside id="eras" class="panel" hidden><button class="x" id="erasClose" aria-label="닫기">×</button><div class="k">시간여행</div><h2>남대문의 네 시대</h2><ul id="elist"></ul><small>건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.</small></aside>
+<div id="eraFx" hidden></div>
+<aside id="tours" class="panel" hidden><button class="x" id="toursClose" aria-label="닫기">×</button><div class="k">도슨트 투어</div><h2>안내자를 따라 걸어 보세요</h2><ul id="tlist"></ul><small>안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.</small></aside>
+<div id="tour" class="panel" hidden><div class="k" id="tk"></div><p id="tt"></p><div class="mrow" id="tb"></div></div>
+<aside id="quest" class="panel" hidden><button class="x" id="questClose" aria-label="닫기">×</button><div class="k">미션</div><h2>남대문 미션</h2><ul id="qlist"></ul><small>진행 상황은 이 브라우저에만 저장됩니다.</small></aside>
+<div id="mini" class="panel" role="dialog" aria-modal="true" hidden><button class="x" id="miniClose" aria-label="닫기">×</button><div class="k" id="mk"></div><h2 id="mt"></h2><div id="mbody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div><div id="race" hidden></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
@@ -115,6 +174,18 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <script>
 {
 const $=s=>document.querySelector(s);
+const I18N={"UI": {"명소·가게": ["Places", "名所・お店", "景点·店铺"], "장바구니": ["Cart", "カート", "购物车"], "미션": ["Missions", "ミッション", "任务"], "도슨트": ["Docent", "ドーセント", "讲解员"], "시간여행": ["Time travel", "タイムトラベル", "时光旅行"], "밤 보기": ["Night", "夜にする", "夜景"], "낮 보기": ["Day", "昼にする", "白天"], "캐릭터": ["Character", "キャラクター", "角色"], "탐방": ["Visited", "訪問", "探访"], "방문함": ["Visited", "訪問済み", "已访问"], "배움 모드": ["Learning mode", "学びモード", "学习模式"], "여행 모드": ["Travel mode", "旅行モード", "旅行模式"], "여자 어린이": ["Girl", "女の子", "女孩"], "남자 어린이": ["Boy", "男の子", "男孩"], "여자 청년": ["Young woman", "若い女性", "青年女性"], "남자 청년": ["Young man", "若い男性", "青年男性"], "여자 어른": ["Woman", "大人の女性", "成年女性"], "남자 어른": ["Man", "大人の男性", "成年男性"], "WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤": ["WASD move · Shift run · Space jump · Drag to look · E open · N night", "WASD 移動 · Shift 走る · Space ジャンプ · ドラッグで視点 · E 見る · N 夜", "WASD 移动 · Shift 跑 · Space 跳 · 拖动视角 · E 查看 · N 夜景"], "알아보기": ["About {0}", "{0}を見る", "了解{0}"], "구경하기": ["Browse {0}", "{0}をのぞく", "逛逛{0}"], "탭": ["Tap", "タップ", "点击"], "점프": ["Jump", "ジャンプ", "跳"], "방문 꿀팁": ["Visitor tips (Korean)", "訪問のコツ(韓国語)", "游览小贴士(韩语)"], "말풍선과 이야기": ["Quotes and stories (Korean)", "吹き出しと話(韓国語)", "台词与故事(韩语)"], "담은 상품": ["Items", "入れた商品", "已选商品"], "합계": ["Total", "合計", "合计"], "비우기": ["Clear", "空にする", "清空"], "결제 기능이 없는 데모입니다. 담은 목록은 이 브라우저에만 저장됩니다.": ["Demo only, no payment. The list is saved only in this browser.", "決済機能のないデモです。リストはこのブラウザにだけ保存されます。", "这是没有支付功能的演示。清单只保存在此浏览器中。"], "누구로 걸어 볼까요?": ["Who will you walk as?", "誰になって歩きますか?", "你想以谁的身份逛逛?"], "어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.": ["Children get learning mode (history quizzes, easy explanations); young people and adults get travel mode (food, hot spots, haggling).", "子どもは学びモード(歴史クイズ、やさしい説明)、若者・大人は旅行モード(グルメ、話題の店、値切り)になります。", "儿童为学习模式(历史问答、简单讲解),青年和成人为旅行模式(美食、热门店铺、砍价)。"], "남대문의 네 시대": ["Four eras of Namdaemun", "南大門の4つの時代", "南大门的四个时代"], "건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.": ["Buildings are approximations: today's map outlines with period heights and materials, not the actual lots of the time. Clothing and sign texts are simplified impressions of each era. Place info and prices are current.", "建物は現在の地図の輪郭に時代ごとの高さと材料を当てはめた近似で、当時の実際の区画とは異なります。服装や看板の文字は時代の雰囲気を簡略化した表現です。名所情報と価格は現在のものです。", "建筑是在今天的地图轮廓上套用各时代高度与材料的近似表现,与当时实际地块不同。服装和招牌文字是对时代氛围的简化。景点信息和价格以现在为准。"], "도슨트 투어": ["Docent tours", "ドーセントツアー", "讲解员导览"], "안내자를 따라 걸어 보세요": ["Follow the guide", "ガイドについて歩きましょう", "跟着讲解员走吧"], "안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.": ["The guide walks ahead; at each stop you get a story and an activity. If you fall behind, the guide waits.", "ガイドが先を歩き、各スポットで説明と体験があります。離れると待ってくれます。", "讲解员在前面带路,到达每个地点会有讲解和体验。你落后时会等你。"], "남대문 미션": ["Namdaemun missions", "南大門ミッション", "南大门任务"], "진행 상황은 이 브라우저에만 저장됩니다.": ["Progress is saved only in this browser.", "進行状況はこのブラウザにだけ保存されます。", "进度只保存在此浏览器中。"], "캐릭터를 골라 시장 골목을 걸어 보세요": ["Pick a character and walk the market alleys", "キャラクターを選んで市場の路地を歩きましょう", "选一个角色,逛逛市场小巷吧"], "자세히 보기": ["Details", "詳しく見る", "详细信息"], "다음 장소": ["Next stop", "次の場所", "下一站"], "투어 마치기": ["Finish tour", "ツアー終了", "结束导览"], "투어 그만하기": ["Stop tour", "ツアーをやめる", "退出导览"], "이 코스로 출발": ["Start this route", "このコースで出発", "走这条路线"], "추천": ["For", "おすすめ", "推荐"], "로 안내할게요. 저를 따라오세요.": ["Let me take you to {0}. Follow me.", "{0}へご案内します。ついて来てください。", "我带你去{0},请跟我来。"], "곳": ["stops", "か所", "处"], "달라지는 것": ["What changes", "変わるもの", "变化"], "출처": ["Source", "出典", "出处"], "한국어 안내": ["Tips, prices, quizzes and mini-games are in Korean.", "コツ・価格・クイズ・ミニゲームは韓国語です。", "小贴士、价格、问答和小游戏为韩语。"], "호떡 직접 굽기": ["Make hotteok", "ホットクを焼く", "亲手烤糖饼"], "숨은 그림 찾기": ["Hidden picture", "隠し絵さがし", "找隐藏图案"], "의식 지금 보기": ["See the ceremony", "儀式を見る", "观看仪式"], "흥정해 보기": ["Try haggling", "値切ってみる", "试试砍价"], "퀴즈 풀기": ["Quiz", "クイズ", "问答"], "도슨트 말": ["Docent", "ドーセント", "讲解员"], "여기예요! 따라오세요.": ["Over here! Follow me.", "こっちです!ついて来て。", "在这里!跟我来。"], "가요": ["To {0}", "{0}へ", "去{0}"], "국가유산": ["National heritage", "国家遺産", "国家遗产"], "시장 입구": ["Market entrance", "市場の入口", "市场入口"], "시장 큰길": ["Main street", "市場の大通り", "市场主街"], "먹자골목": ["Food alley", "グルメ横丁", "美食小巷"], "분식": ["Snacks", "軽食", "小吃"], "냉면": ["Cold noodles", "冷麺", "冷面"], "길거리 음식": ["Street food", "屋台グルメ", "街头小吃"], "그릇·생활용품": ["Tableware", "食器・生活用品", "餐具·生活用品"], "꽃": ["Flowers", "花", "鲜花"], "수입품": ["Imports", "輸入品", "进口商品"], "요즘 화제": ["Trending", "いま話題", "近期热门"], "의류": ["Clothing", "衣料", "服装"], "안경": ["Glasses", "メガネ", "眼镜"], "카메라": ["Cameras", "カメラ", "相机"], "안내": ["Information", "案内", "咨询"], "교통": ["Transport", "交通", "交通"], "인물 · 요즘 화제": ["People · Trending", "人物・いま話題", "人物·近期热门"], "인물 · 역사": ["People · History", "人物・歴史", "人物·历史"], "문화 행사": ["Cultural event", "文化行事", "文化活动"], "모드 안내": ["Children start in <b>learning mode</b> with history quizzes and easy explanations; young people and adults start in <b>travel mode</b> with food, hot spots and haggling.", "子どもを選ぶと歴史クイズとやさしい説明の<b>学びモード</b>、若者・大人を選ぶとグルメ・話題の店・値切りが中心の<b>旅行モード</b>で始まります。", "选择儿童将进入有历史问答和简单讲解的<b>学习模式</b>,选择青年或成人将进入以美食、热门店铺和砍价为主的<b>旅行模式</b>。"], "언어": ["Language", "言語", "语言"]}, "FT": {"gate": [["Sungnyemun Gate", "崇礼門(南大門)", "崇礼门(南大门)"], ["The south main gate of Hanyang, the Joseon capital, completed in 1398. Badly damaged by fire in 2008, it was restored in 2013. Its name board hangs vertically.", "朝鮮の都・漢陽の城郭の南の正門で、1398年に完成しました。2008年の火災で大きく損傷し、2013年に復旧しました。扁額は縦に掛けられています。", "朝鲜王朝都城汉阳的南大门,1398年建成。2008年被大火严重损毁,2013年修复。门匾是竖着悬挂的。"]], "west": [["West entrance, Namdaemunsijang-gil", "南大門市場通り 西入口", "南大门市场街西入口"], ["The entrance from Sowol-ro by the gate into the market's central street. The market has gates 1 to 8, each with a map.", "崇礼門側のソウォル路から市場の中央通りに入る入口です。市場には1〜8番ゲートがあり、それぞれに地図があります。", "从崇礼门一侧的素月路进入市场中央街道的入口。市场有1到8号门,各处都有地图。"]], "main": [["Central street and design arcade", "中央通りとデザインアーケード", "中央街与设计拱廊"], ["The street that crosses the market diagonally. Carts line the middle and vertical signs crowd every building. In 2026 a membrane arcade shaped like hanok eaves was added over about 135 m.", "市場の中央を斜めに横切る通りです。真ん中に屋台が並び、建物ごとに縦の看板が重なっています。2026年に約135mの区間に韓屋の軒をかたどったアーケードができました。", "斜穿市场中心的街道。路中间排着摊车,两旁楼上挂满竖向招牌。2026年约135米路段加建了韩屋屋檐造型的膜结构拱廊。"]], "galchi": [["Braised cutlassfish alley", "タチウオ煮付け横丁", "炖带鱼胡同"], ["A narrow alley where braised cutlassfish (galchi-jorim) restaurants cluster.", "タチウオの煮付け(カルチジョリム)の店が集まる狭い路地です。", "聚集着炖带鱼(갈치조림)饭馆的窄巷。"]], "kal": [["Kalguksu alley", "カルグクス横丁", "刀切面胡同"], ["A roofed alley where knife-cut noodles have been served with barley rice for about 40 years.", "屋根付きの路地で、カルグクス(手切り麺)と麦ご飯を一緒に出すスタイルが40年ほど続いています。", "带顶棚的小巷,刀切面配大麦饭的吃法延续了约40年。"]], "mandu": [["Gamegol Son Wangmandu", "カメゴル手作り王餃子", "加梅谷手工大饺子"], ["A dumpling shop with long lines, two minutes' walk from Hoehyeon Station exit 5.", "会賢駅5番出口から徒歩2分、行列のできる王餃子の店です。", "距会贤站5号出口步行2分钟,常常排队的大饺子店。"]], "hyoja": [["Hyojason Wangmandu", "孝子孫王餃子", "孝子孙大饺子"], ["Another dumpling shop about 100 m further in. Its 3D position is approximate.", "カメゴルからさらに100mほど奥の餃子店です。3D上の位置はおおよそです。", "再往里走约100米的饺子店。3D中的位置为近似。"]], "bwon": [["Buwon Myeonok", "釜院麺屋", "釜院面屋"], ["An old cold-noodle restaurant known for mul-naengmyeon and mung bean pancakes. Position approximate.", "水冷麺とピンデトックが名物の老舗冷麺店です。位置はおおよそです。", "以水冷面和绿豆煎饼闻名的老冷面馆。位置为近似。"]], "hotteok": [["Namdaemun vegetable hotteok", "南大門野菜ホットク", "南大门蔬菜糖饼"], ["A fried pancake filled with glass noodles and vegetables, brushed with soy sauce: the market's signature snack. Near gate 2; position approximate.", "春雨と野菜を詰めて醤油だれを塗った野菜ホットクは市場の名物おやつです。2番ゲート付近、位置はおおよそです。", "填入粉丝和蔬菜、刷上酱油汁的蔬菜糖饼,是市场的招牌小吃。在2号门附近,位置为近似。"]], "daedo": [["Daedo Arcade, Building D", "大都総合商街 D棟", "大都综合商街 D栋"], ["A big arcade in the market centre, famous for its third-floor tableware wholesalers, now popular with people in their 20s and 30s.", "市場中心の大きな商業ビルで、3階の食器卸売街が有名です。最近は20〜30代に人気です。", "市场中心的大型商场,三楼的餐具批发很有名,近来很受二三十岁年轻人欢迎。"]], "flower": [["Daedo Flower Market", "大都花総合商街", "大都鲜花综合商街"], ["A wholesale flower market on the 3rd floor of Building E, selling fresh and artificial flowers, pots and wrapping.", "E棟3階の花の卸売市場で、生花・造花・鉢・ラッピング材料がそろいます。", "E栋三楼的鲜花批发市场,出售鲜花、仿真花、花盆和包装材料。"]], "dokkaebi": [["Namdaemun Dokkaebi Market", "南大門トッケビ市場", "南大门鬼怪市场"], ["An arcade of imported foods and goods, nicknamed the Dokkaebi (goblin) Market.", "輸入食品や生活用品を売る商街で、トッケビ(お化け)市場と呼ばれます。", "出售进口食品和生活用品的商街,被称为“鬼怪市场”。"]], "scarf": [["The \"Scarf Uncle\" shop", "「スカーフおじさん」の店", "“围巾大叔”的店"], ["A scarf shop that went viral in autumn 2026 for an owner who tells customers \"Don't buy it, it doesn't suit you.\" Position approximate.", "「買わないで、似合わないよ」という逆セールスで2026年秋にSNSで話題になったスカーフ店です。位置はおおよそです。", "因老板对顾客说“别买,不适合你”而在2026年秋走红的围巾店。位置为近似。"]], "sauna": [["Sauna goods and jade rings", "サウナ用品・玉の指輪", "桑拿用品·玉戒指"], ["Korean scrub towels, bath bags and jade rings are popular with young people and foreign visitors. Basement imports arcade of Building E; position approximate.", "あかすりタオルや入浴バッグ、玉の指輪が若者や外国人観光客に人気です。E棟地下の輸入商街、位置はおおよそです。", "搓澡巾、洗浴包和玉戒指深受年轻人和外国游客欢迎。在E栋地下进口商街,位置为近似。"]], "wine": [["Dokkaebi wine shop", "トッケビワインショップ", "鬼怪葡萄酒店"], ["A liquor shop with about 1,000 wines plus champagne and spirits. Position approximate.", "ワイン約1,000種にシャンパンや蒸留酒もそろう酒屋です。位置はおおよそです。", "备有约1000种葡萄酒以及香槟和烈酒的酒铺。位置为近似。"]], "opt007": [["007 Optical", "007メガネ店", "007眼镜店"], ["An optician on the ground floor of Sangdong Church's building, using Zeiss 3D eye-test equipment.", "尚洞教会ビル1階のメガネ店で、ツァイスの3D視力測定機器を使っています。", "位于尚洞教会大楼一层的眼镜店,使用蔡司3D验光设备。"]], "kids": [["Children's clothing arcades", "子ども服商街", "童装商街"], ["The eastern area where children's clothing arcades such as Samik Fashion Town cluster.", "三益ファッションタウンなど子ども服の商街が集まる東側のエリアです。", "三益时装城等童装商街聚集的东侧区域。"]], "optic": [["Optician street", "メガネ通り", "眼镜街"], ["A row of opticians in the south of the market; more than ten are on the map.", "市場の南側にメガネ店が並び、地図に載っている店だけで10軒を超えます。", "市场南侧眼镜店林立,地图上登记的就有十多家。"]], "camera": [["Camera alley", "カメラ横丁", "相机胡同"], ["Camera shops gather in the market's north-west corner.", "市場の北西の角にカメラ店が集まっています。", "相机店聚集在市场西北角。"]], "info": [["Namdaemun Market tourist information", "南大門市場観光案内所", "南大门市场旅游咨询处"], ["Get maps and directions here.", "地図や道案内がもらえます。", "可以领取地图、问路。"]], "station": [["Hoehyeon Station", "会賢駅", "会贤站"], ["Seoul Subway Line 4. Exit 5 opens right onto the market; its 3D position is approximate.", "地下鉄4号線の駅です。5番出口が市場のすぐ前です。3D上の位置はおおよそです。", "地铁4号线车站,5号出口就在市场门口。3D中的位置为近似。"]], "p_scarf": [["\"Scarf Uncle\" (tribute character)", "スカーフおじさん(モチーフキャラ)", "围巾大叔(致敬角色)"], ["A tribute character, not a likeness, of the scarf-shop owner who went viral in 2026. Speech bubbles quote only what the press reported (in Korean).", "2026年に話題になったスカーフ店主へのオマージュキャラで、本人の外見の再現ではありません。吹き出しは報道された言葉だけです(韓国語)。", "向2026年走红的围巾店老板致敬的角色,并非本人外貌的再现。气泡只引用媒体报道过的话(韩语)。"]], "p_yang": [["Grand Prince Yangnyeong", "譲寧大君", "让宁大君"], ["Eldest son of King Taejong and elder brother of King Sejong. Tradition in the book Jibong yuseol says he wrote the gate's name board. Hanging it vertically was said to block fire energy from Gwanaksan.", "太宗の長男で世宗の兄です。『芝峰類説』には崇礼門の扁額を書いたと伝わります。扁額を縦に掛けたのは冠岳山の火気を防ぐためだという風水の解釈があります。", "太宗长子、世宗之兄。《芝峰类说》记载崇礼门匾额由他书写。匾额竖挂据说是为了挡住冠岳山的火气,这是一种风水解释。"]], "p_jeong": [["Jeong Do-jeon", "鄭道伝", "郑道传"], ["The scholar who designed the Joseon state and named the capital's gates after Confucian virtues: Heunginjimun (benevolence) in the east, Donuimun (righteousness) in the west and Sungnyemun (propriety) in the south.", "朝鮮建国を設計した文臣で、都の門に儒教の徳目から名を付けました。東の興仁之門(仁)、西の敦義門(義)、南の崇礼門(礼)です。", "设计朝鲜建国的文臣,用儒家德目为都城城门命名:东为兴仁之门(仁)、西为敦义门(义)、南为崇礼门(礼)。"]], "guard": [["Sungnyemun gatekeeping ceremony", "崇礼門把守儀式", "崇礼门守门仪式"], ["A re-enactment of the guards who kept the city gates in Joseon. Here the guards appear on Korean time during real operating hours (Tue–Sun 10:00–15:40) and march at ceremony times.", "朝鮮時代に都の門を守った兵の儀式を再現した行事です。ここでは韓国時間の実際の運営時間(火〜日10:00〜15:40)に現れ、儀式の時刻に行進します。", "再现朝鲜时代守卫都城城门的仪式。这里的守卫按韩国时间在实际开放时段(周二至周日10:00–15:40)出现,并在仪式时刻行进。"]]}, "TT": {"hist": [["History walk", "歴史散歩", "历史漫步"], ["600 years of gate and market", "600年の門と市場", "600年的城门与市场"], ["From the gate's completion in 1398 to the modern city and a market that rose again after war and fire.", "1398年の崇礼門完成から、戦争と火災を乗り越えた市場までをたどります。", "从1398年崇礼门建成,到历经战争和火灾重新崛起的市场。"], ["History lovers", "歴史好きの方", "历史爱好者"]], "food": [["Food alleys", "グルメ横丁", "美食小巷"], ["Where the lines form", "行列の名店めぐり", "排队名店巡礼"], ["Braised cutlassfish, kalguksu, dumplings and cold noodles, then make your own vegetable hotteok.", "タチウオ煮付け、カルグクス、王餃子、冷麺をめぐり、最後は野菜ホットクを焼きます。", "炖带鱼、刀切面、大饺子、冷面,最后亲手烤蔬菜糖饼。"], ["Food lovers", "食べ歩き好きの方", "美食爱好者"]], "shop": [["Shopping & hot spots", "ショッピング・話題の店", "购物·热门店"], ["What to buy in Namdaemun now", "いま南大門で買うもの", "现在南大门买什么"], ["The Scarf Uncle shop, sauna goods, jade rings, tableware, flowers and kids' clothes. Try haggling at the tableware arcade.", "スカーフおじさんの店、サウナ用品、玉の指輪、食器、花、子ども服。食器商街では値切りにも挑戦。", "围巾大叔的店、桑拿用品、玉戒指、餐具、鲜花和童装。在餐具商街试试砍价。"], ["Browsers and bargain hunters", "見て回るのが好きな方", "爱逛爱砍价的人"]], "culture": [["People of the market", "市場の人々の物語", "市场人的故事"], ["Everyday life in Namdaemun", "暮らしの文化で見る南大門", "从生活文化看南大门"], ["From the dawn flower market to the night wholesale trade: the nicknames of the market and the people who kept it going.", "夜明けの花市場から深夜の卸売まで、市場のあだ名と市場を守ってきた人々の話。", "从清晨花市到深夜批发,市场的外号和守护它的人们。"], ["Anyone curious about market life", "市場の暮らしに興味がある方", "对市场生活好奇的人"]], "kids": [["Kids' adventure", "子ども探検", "儿童探险"], ["History quests and quizzes", "クイズで歴史探検", "边答题边探险"], ["Solve gate quizzes, hear the market's story and bake hotteok. Look for cats along the way.", "崇礼門クイズを解き、市場の歴史を聞いてホットクを焼こう。途中で猫も探してね。", "解答崇礼门问答,听市场的故事,烤糖饼。路上还可以找猫咪。"], ["Primary school children", "小学生", "小学生"]], "quick": [["First-visit highlights", "初めての方のハイライト", "首次到访精华"], ["The essentials for first-time visitors", "初めての旅行者向けの要点", "给初次来访游客的要点"], ["The gate and its ceremony, the central street, the signature snack and today's hot shop, with practical tips.", "崇礼門と把守儀式、中央通り、名物おやつ、話題の店を短く回り、実用的なコツも。", "快速走过崇礼门与守门仪式、中央街、招牌小吃和热门店,并附实用提示。"], ["First-time and international visitors", "初めての方・外国人旅行者", "初次来访者与外国游客"]]}, "TIO": {"intro": ["Hello! I'm your docent. Follow me and I'll tell you about each place.", "こんにちは、ドーセントです。ついて来てください。場所ごとにご案内します。", "你好,我是讲解员。请跟我来,每到一处我都会为你讲解。"], "outro": ["That's the end of the tour. Thank you for walking with me!", "ツアーはここまでです。一緒に歩いてくれてありがとう!", "导览到此结束,谢谢你一路同行!"]}, "ET": {"1897": [["Korean Empire: a modern market begins", "大韓帝国、近代市場の始まり", "大韩帝国:近代市场的开端"], ["In 1897 the roadside market and Chilpae were moved into the Seonhyecheong compound: the direct origin of today's market. The city wall still joined the gate and the Namji pond lay in front. Shops had almost no signboards; goods were laid out instead.", "1897年、道端の市場と七牌が宣恵庁の中に移され、今の南大門市場の直接の起源となりました。崇礼門には城壁がつながり、前には池「南池」がありました。店には看板がほとんどなく、品物を並べて売っていました。", "1897年,路边市场和七牌被迁入宣惠厅内,成为今天南大门市场的直接起源。当时崇礼门两侧连着城墙,门前有南池。店铺几乎没有招牌,而是把货物摆出来卖。"], ["City wall and pond · dirt roads · tiled and thatched row houses · goods on mats · hanbok and gat hats · gate soldiers", "城壁と池 · 土の道 · 瓦と藁葺きの長屋 · 並べた品物 · 韓服と笠 · 門を守る兵", "城墙与池塘 · 土路 · 瓦房与草房 · 摊开的货物 · 韩服与笠帽 · 守门士兵"]], "1950": [["After liberation and war: the \"goblin market\"", "解放と戦争のあと、トッケビ市場", "解放与战争之后:“鬼怪市场”"], ["With the walls gone, the gate stood alone in the road behind a fence, with tram tracks passing. After the Korean War burned most shops, traders sold from stalls; US Army goods gave it the names Yankee Market and Dokkaebi (goblin) Market.", "城壁が取り壊され、崇礼門は道の真ん中に柵に囲まれて残り、そばを路面電車が通りました。朝鮮戦争で店の多くが焼け、商人は露店で商売を続けました。米軍物資からヤンキー市場、トッケビ市場と呼ばれました。", "城墙拆除后,崇礼门被围栏围着孤立在马路中间,电车从旁经过。朝鲜战争烧毁了大部分店铺,商人们靠露天摊位维持;因售卖美军物资,被称为“洋基市场”“鬼怪市场”。"], ["Gate without walls, fenced · tram tracks and trams · shacks and tent stalls · hand-painted boards · altered army clothes · US jeeps", "城壁のない門と柵 · 線路と路面電車 · バラックと露店 · 手書きの板看板 · 仕立て直した軍服 · 米軍ジープ", "无城墙的城门与围栏 · 电车轨道与电车 · 棚屋与帐篷摊 · 手写木招牌 · 改制军装 · 美军吉普"]], "1970": [["Booming with clothing wholesale", "衣料卸売でにぎわう市場", "服装批发兴旺的市场"], ["After a 1968 fire, three-storey arcade buildings opened in January 1969. Women's clothing earned the name \"Nammun Fashion\" and most of Korea's children's clothing passed through. The gate, a National Treasure from 1962, was fenced off until 2006. Painted signboards were the norm.", "1968年の火災のあと、1969年1月に3階建ての商業ビルが完成しました。婦人服が有名で「南門ファッション」と呼ばれ、全国の子ども服の多くがここを通りました。1962年に国宝となった崇礼門は2006年まで柵の中でした。看板はペンキ描きが主流でした。", "1968年火灾后,三层商场大楼于1969年1月建成。女装出名,被称为“南门时装”,全国大部分童装经由这里。1962年成为国宝的崇礼门直到2006年都被围栏隔开。招牌多为油漆手绘。"], ["Three-storey concrete arcades · painted signs · porters with clothing bundles · flared trousers · fenced gate · buses and cars", "3階建てのコンクリート商街 · ペンキ看板 · 服の包みを運ぶ人 · ベルボトム · 柵の中の門 · バスと乗用車", "三层水泥商场 · 油漆招牌 · 扛衣服包的人 · 喇叭裤 · 围栏中的城门 · 公交车与轿车"]], "now": [["Namdaemun today", "現在の南大門", "今天的南大门"], ["Burned in 2008 and restored in 2013, the gate opened to the public with a new plaza in 2006.", "2008年に焼け2013年に復旧した崇礼門は、2006年に広場とともに公開されました。", "2008年被烧、2013年修复的崇礼门,于2006年随着新广场向公众开放。"], ["Restored wall sections and plaza · design arcade · gatekeeping ceremony (re-enactment) · today's hot shops", "復元された城壁の一部と広場 · デザインアーケード · 把守儀式(再現) · 話題の店", "修复的部分城墙与广场 · 设计拱廊 · 守门仪式(再现) · 热门店铺"]]}, "QN": {"역사 퀴즈 박사": [["History quiz master", "歴史クイズ博士", "历史问答达人"], ["Open info cards at the gate, Jeong Do-jeon, Yangnyeong and the market entrance to get quizzes (Korean). Answer 8.", "崇礼門などの情報カードを開くとクイズが出ます(韓国語)。8問正解しよう。", "在崇礼门等地打开信息卡会出现问答(韩语)。答对8题。"]], "남대문 먹방 투어": [["Namdaemun food tour", "南大門食べ歩き", "南大门美食之旅"], ["Open the cards of five food spots: cutlassfish, kalguksu, dumplings, hotteok, cold noodles.", "タチウオ、カルグクス、餃子、ホットク、冷麺の5か所のカードを開こう。", "打开带鱼、刀切面、饺子、糖饼、冷面五处的信息卡。"]], "남대문 인물 만나기": [["Meet Namdaemun's people", "南大門の人物に会う", "见见南大门的人物"], ["Visit the Scarf Uncle, Grand Prince Yangnyeong and Jeong Do-jeon.", "スカーフおじさん、譲寧大君、鄭道伝に会いに行こう。", "去见围巾大叔、让宁大君和郑道传。"]], "숨은 복주머니 찾기": [["Find lucky pouches", "福袋さがし", "寻找福袋"], ["Collect 12 lucky pouches hidden in the alleys. They are not on the minimap.", "路地に隠れた福袋12個を集めよう。ミニマップには出ません。", "收集藏在小巷里的12个福袋。小地图上不显示。"]], "요즘 핫플 투어": [["Hot spot tour", "話題の店めぐり", "热门店铺之旅"], ["Visit the scarf shop, sauna goods, wine shop, 007 Optical, flowers and tableware.", "スカーフの店、サウナ用品、ワイン店、007メガネ、花、食器を回ろう。", "逛围巾店、桑拿用品、葡萄酒店、007眼镜、花市和餐具。"]], "흥정의 달인": [["Haggling pro", "値切りの達人", "砍价高手"], ["Press \"흥정\" (haggle) next to items in shops and succeed three times.", "お店の商品の横の「흥정(値切り)」を押して3回成功しよう。", "在商店商品旁点“흥정(砍价)”,成功三次。"]], "골목 고양이 찾기": [["Find the alley cats", "路地の猫さがし", "寻找巷子里的猫"], ["Nine cats hide in the market alleys. Walk close to say hello.", "市場の路地に猫が9匹隠れています。近づくとあいさつします。", "市场小巷里藏着9只猫,走近它们会打招呼。"]], "숨은 그림 찾기": [["Hidden picture", "隠し絵さがし", "找隐藏图案"], ["Find six hidden things in the market picture.", "市場の絵に隠れた6つを探そう。", "在市场图画中找出6样隐藏的东西。"]], "호떡 장인": [["Hotteok master", "ホットク職人", "糖饼达人"], ["Bake hotteok at the stall and earn three stars.", "ホットク屋で焼いて星3つをもらおう。", "在糖饼摊烤糖饼,拿到三颗星。"]], "도슨트 투어 완주": [["Complete a docent tour", "ドーセントツアー完走", "完成一次讲解导览"], ["Pick a route in the Docent menu and follow it to the end.", "ドーセントメニューでコースを選び、最後までついて行こう。", "在讲解员菜单选一条路线,跟到最后。"]], "회현역에서 숭례문까지": [["Hoehyeon to Sungnyemun", "会賢駅から崇礼門まで", "从会贤站到崇礼门"], ["Run from Hoehyeon exit 5 to the gate within 45 seconds. Hold Shift to run.", "会賢駅5番出口から崇礼門まで45秒以内に走ろう。Shiftで走れます。", "从会贤站5号出口跑到崇礼门,45秒内完成。按Shift奔跑。"]]}};
+let LANG=(()=>{try{const v=JSON.parse(localStorage.getItem('ndm-lang'));if(['ko','en','ja','zh'].includes(v))return v}catch(e){}const n=(navigator.language||'ko').slice(0,2).toLowerCase();return['ko','en','ja','zh'].includes(n)?n:'en'})();
+const LI=()=>({en:0,ja:1,zh:2})[LANG];
+const tr=k=>{if(LANG==='ko')return k;const v=I18N.UI[k];return v?v[LI()]:k};
+const tf=(k,a,ko)=>LANG==='ko'?ko:(I18N.UI[k]?I18N.UI[k][LI()].replace('{0}',a):ko);
+const fN=f=>LANG!=='ko'&&I18N.FT[f.id]?I18N.FT[f.id][0][LI()]:f.name,fD=f=>LANG!=='ko'&&I18N.FT[f.id]?I18N.FT[f.id][1][LI()]:f.desc;
+const tT=(t,i)=>LANG==='ko'?[t.n,t.sub,t.d,t.who][i]:I18N.TT[t.id][i][LI()];
+const tTime=x=>LANG==='ko'?x:x.replace(/약 (\d+)분/,['about $1 min','約$1分','约$1分钟'][LI()]);
+const qN=q=>LANG!=='ko'&&I18N.QN[q.n]?I18N.QN[q.n][0][LI()]:q.n,qD=q=>LANG!=='ko'&&I18N.QN[q.n]?I18N.QN[q.n][1][LI()]:q.d;
+const eT=(E,i)=>LANG==='ko'?[E.n,null,E.ch][i]:I18N.ET[E.id][i][LI()];
+const yT=y=>LANG==='ko'?y:y.replace('년대',LANG==='en'?'s':'年代').replace('현재',['Today','現在','现在'][LI()]);
+
 if(!window.THREE||!window.OSM){$('#loadmsg').textContent='3D 엔진이나 지도 데이터를 불러오지 못했습니다. 새로고침해 주세요.'}
 else{
   const wait=new Promise(r=>setTimeout(r,2500));
@@ -138,8 +209,9 @@ const blds=D.B.trim().split('\n').map(l=>{const[lv,n,p]=l.split('|');const pts=p
 const pois=D.P.trim().split('\n').map(l=>{const[n,k,c]=l.split('|');const[x,z]=c.split(',').map(Number);return{n,k,x,z}});
 
 // ---------- renderer ----------
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+let PR=Math.min(devicePixelRatio,COARSE?1.5:2);renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('#stage').appendChild(renderer.domElement);
@@ -149,11 +221,12 @@ scene.background=new THREE.Color(DAY.bg);scene.fog=new THREE.Fog(DAY.bg,150,560)
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.2,1200);
 const hemi=new THREE.HemisphereLight('#f4f6f8','#8a8072',DAY.hemi);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff6ea',DAY.sun);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:300});sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
+sun.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:300});sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
 const maxAniso=renderer.capabilities.getMaxAnisotropy();
 
 // ---------- helpers ----------
 const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+const MK={};const MKs=n=>MK[n]=scene.children.length;
 function box(w,h,d,mat,x,y,z,parent=scene,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m}
 function cyl(r,h,mat,x,y,z,parent=scene,seg=10){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
 function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t}
@@ -238,9 +311,9 @@ function polyFill(pts,mat,y){const s=new THREE.Shape(pts.map(([x,z])=>new THREE.
 const plaza=[[-208,26],[-205,13],[-196,-24],[-195,-31],[-192,-42],[-188,-49],[-184,-57],[-180,-62],[-169,-72],[-162,-77],[-154,-80],[-143,-84],[-138,-84],[-133,-82],[-129,-80],[-126,-77],[-123,-73],[-122,-69],[-122,-62],[-121,-55],[-122,-41],[-124,-15],[-126,12],[-130,24],[-132,27],[-151,49],[-157,57],[-202,30]];
 const market=[[-84,-52],[-84,50],[-78,86],[-73,114],[-42,206],[15,178],[41,159],[63,139],[117,68],[152,37],[140,12],[146,-106],[163,-111],[148,-173],[46,-153],[-65,-99]];
 const paveM=M('#ffffff',{map:paveTex});
-polyFill(market,M('#cfc5b5',{map:paveTex}),.01);
+MKs('mk0');polyFill(market,M('#cfc5b5',{map:paveTex}),.01);
 polyFill(plaza,M('#55674a'),.012);
-polyFill(gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]),M('#d6cdbb',{map:paveTex}),.014);
+polyFill(gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]),M('#d6cdbb',{map:paveTex}),.014);MKs('mk1');
 
 // roads as ribbons: real centrelines from OSM; market lanes get winding and narrowing
 const RW={primary:15,primary_link:7,secondary:10,tertiary_link:7,residential:6,service:4.5,pedestrian:6,footway:3,path:2.4};
@@ -260,8 +333,9 @@ roads.forEach((r,ri)=>{
   for(let i=0;i<pts.length-1;i++)B.quad(L[i],Rr[i],Rr[i+1],L[i+1],uv(L[i]),uv(Rr[i]),uv(Rr[i+1]),uv(L[i+1]),true);
   pts.forEach((p,i)=>{const rr=W[i]/2,c=[p[0],y-.004,p[1]];for(let k=0;k<10;k++){const a0=k/10*Math.PI*2,a1=(k+1)/10*Math.PI*2,q0=[p[0]+Math.cos(a0)*rr,y-.004,p[1]+Math.sin(a0)*rr],q1=[p[0]+Math.cos(a1)*rr,y-.004,p[1]+Math.sin(a1)*rr];B.tri(c,q0,q1,uv(c),uv(q0),uv(q1),true)}});
 });
-asphalt.mesh(M('#ffffff',{map:asphaltTex}));pave.mesh(M('#e9dfcf',{map:paveTex}));
+MKs('rd0');asphalt.mesh(M('#ffffff',{map:asphaltTex}));pave.mesh(M('#e9dfcf',{map:paveTex}));MKs('rd1');
 
+MKs('b0');
 // ---------- buildings (real footprints and floor counts) ----------
 const BC=['#ddd7cc','#cfc4b3','#c3c8ca','#d6cbb8','#c9bdb5','#c1c6bc','#e6e1d8'];
 const TINT={3:['#ffffff','#e6ecef'],4:['#ffffff','#efe3dc'],5:['#ffffff','#f1eee8']};
@@ -326,6 +400,7 @@ vs.mesh(new THREE.MeshBasicMaterial({map:vAtlas.texture(),side:THREE.DoubleSide}
 const tankM=M('#5b8fb8'),penM=M('#d8d2c6');
 blds.forEach((b,i)=>{if(b.h<6||hash(i,23)>.45)return;const[x,z]=[b.cx,b.cz];if(!bldAt(x,z))return;if(hash(i,29)<.5)cyl(1.1,1.8,tankM,x,b.h+.9,z,scene,10);else box(3,2.6,3,penM,x,b.h+1.3,z)});
 
+MKs('b1');
 // ---------- Sungnyemun gate ----------
 const gate=new THREE.Group();gate.position.set(GC[0],0,GC[1]);gate.rotation.y=GPHI;gate.scale.setScalar(GS);scene.add(gate);
 const stoneMat=M('#ffffff',{map:stoneTex});
@@ -357,12 +432,13 @@ box(7.6,.6,19.6,dan,0,y0+8.2,0,gate);
 roof(13,25,3.3,y0+8.6,gate);
 const plaqueTex=canvasTex(128,320,(g,w,h)=>{g.fillStyle='#2b1d14';g.fillRect(0,0,w,h);g.strokeStyle='#e0b85a';g.lineWidth=8;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#e9c46a';g.font='900 78px "Noto Serif KR",serif';g.textAlign='center';g.textBaseline='middle';['崇','禮','門'].forEach((c,i)=>g.fillText(c,w/2,62+i*98))});
 for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.9),new THREE.MeshBasicMaterial({map:plaqueTex}));p.position.set(s*3.75,y0+6.6,0);p.rotation.y=s*Math.PI/2;gate.add(p)}
-walls.forEach(w=>{for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=box(4.4,5,L+.6,stoneMat,(a[0]+b[0])/2,2.5,(a[1]+b[1])/2);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
+MKs('w0');walls.forEach(w=>{for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=box(4.4,5,L+.6,stoneMat,(a[0]+b[0])/2,2.5,(a[1]+b[1])/2);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
   for(let s=.8;s<L;s+=1.7){const t=s/L;const c=box(4.6,.9,.9,stoneMat,a[0]+(b[0]-a[0])*t,5.4,a[1]+(b[1]-a[1])*t);c.rotation.y=m.rotation.y}}});
-const gateLights=[[-160,-36],[-128,-72]].map(([x,z])=>{const l=new THREE.PointLight('#ffcf8a',0,80,1.6);l.position.set(x,6,z);scene.add(l);return l});
-const trunk=M('#6b4a32'),pine=M('#2f6b3a');
+MKs('w1');const gateLights=[[-160,-36],[-128,-72]].map(([x,z])=>{const l=new THREE.PointLight('#ffcf8a',0,80,1.6);l.position.set(x,6,z);scene.add(l);return l});
+MKs('t0');const trunk=M('#6b4a32'),pine=M('#2f6b3a');
 [[-190,0],[-182,12],[-176,-20],[-168,30],[-150,36],[-136,4],[-132,-14],[-185,-30],[-196,-12],[-140,-76],[-164,-74]].forEach(([x,z])=>{if(bldAt(x,z)||pip(x,z,gateFoot)||Math.hypot(x+172,z+22)<16)return;cyl(.35,2.4,trunk,x,1.2,z);const c=new THREE.Mesh(new THREE.ConeGeometry(2,4.5,8),pine);c.position.set(x,4.4,z);c.castShadow=true;scene.add(c);carts.push([x,z])});
 
+MKs('t1');MKs('g0');
 // ---------- market gates where market lanes meet the big roads ----------
 const gateSignTex=canvasTex(512,180,(g,w,h)=>{g.fillStyle='#1e3a8a';g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.fillRect(10,48,w-20,h-58);g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';fitText(g,'NAM DAE MUN MARKET',w*.8,28,700);g.fillText('NAM DAE MUN MARKET',w/2,26);g.fillStyle='#1e3a8a';fitText(g,'남 대 문 시 장',w*.6,78);g.fillText('남 대 문 시 장',w*.43,h*.62);g.font='700 26px "Noto Serif KR",serif';g.fillStyle='#1e3a8a';g.fillText('南大門市場',w*.82,h*.52)});
 const gateBlue=M('#1e3a8a');
@@ -389,8 +465,9 @@ cartPts.forEach(([p,d],i)=>{const ry=Math.atan2(d[0],d[1]);dummy.position.set(p[
   dummy.position.y=2.3;dummy.updateMatrix();cartTop.setMatrixAt(i,dummy.matrix);cartTop.setColorAt(i,tc.set(['#a83a30','#36578c','#2f6a5a','#b98a2e','#d8d2c6'][i%5]));
   dummy.position.y=1.18;dummy.updateMatrix();cartGoods.setMatrixAt(i,dummy.matrix);cartGoods.setColorAt(i,tc.set(['#b8785e','#c9b48a','#7d8fa3','#8a9a78','#9c7c8c','#d6cdbd'][i%6]));carts.push(p)});
 [cartBody,cartTop,cartGoods].forEach(m=>{m.castShadow=true;m.receiveShadow=true;scene.add(m)});
-const lampLights=[];frames.filter((_,i)=>i%4===1).forEach(([p])=>{const l=new THREE.PointLight('#ffb36b',0,30,1.8);l.position.set(p[0],6,p[1]);scene.add(l);lampLights.push(l)});
+MKs('g1');const lampLights=[];frames.filter((_,i)=>i%4===1).forEach(([p])=>{const l=new THREE.PointLight('#ffb36b',0,30,1.8);l.position.set(p[0],6,p[1]);scene.add(l);lampLights.push(l)});
 
+MKs('x0');
 // ---------- 회현역 5번 출구 (위치 근사) ----------
 const exitG=new THREE.Group();exitG.position.set(20,0,190);exitG.rotation.y=Math.atan2(-27,14);scene.add(exitG);
 box(5,.3,4,M('#6f7780'),0,3.1,0,exitG);
@@ -398,12 +475,14 @@ const glassM=new THREE.MeshLambertMaterial({color:'#bfe3f2',transparent:true,opa
 for(const x of[-2.3,2.3])box(.2,3,3.6,glassM,x,1.5,0,exitG,false);
 sign('회현역 5','#2a8dd6','#ffffff',3,.9,exitG,0,3.8,2.05,0);sign('회현역 5','#2a8dd6','#ffffff',3,.9,exitG,0,3.8,-2.05,Math.PI);
 
+MKs('x1');
 // skyline + Namsan
 const skyM=[0,1,2].map(i=>M(['#9aa6b0','#b4b0a8','#8d98a2'][i],{map:winTex[i]}));
 for(let i=0;i<90;i++){const a=rnd()*Math.PI*2,r=440+rnd()*220,x=40+Math.cos(a)*r,z=Math.sin(a)*r;if(x>300&&z>200)continue;const w=20+rnd()*26,h=24+rnd()*70;box(w,h,w,skyM[i%3],x,h/2,z,scene,false)}
-const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI*2,0,Math.PI/2),M('#4f7f4a'));hill.scale.y=.42;hill.position.set(620,0,520);scene.add(hill);
-const towerM=M('#f2f0ea');cyl(3,90,towerM,620,145,520,scene);cyl(10,12,towerM,620,165,520,scene,16);cyl(1,40,M('#d63b2f'),620,192,520,scene);
+MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI*2,0,Math.PI/2),M('#4f7f4a'));hill.scale.y=.42;hill.position.set(620,0,520);scene.add(hill);
+MKs('tw0');const towerM=M('#f2f0ea');cyl(3,90,towerM,620,145,520,scene);cyl(10,12,towerM,620,165,520,scene,16);cyl(1,40,M('#d63b2f'),620,192,520,scene);
 
+MKs('tw1');
 // ---------- cars on the real big roads ----------
 const carPaths=roadNet.filter(n=>/primary|secondary/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0]}}).filter(c=>c.L>60);
 const cars=[];const wheelM=M('#1c1c1c'),carGlass=M('#9ec6d8');
@@ -425,16 +504,25 @@ function person(top,bottom,scale=1,fem=false,robe=false){
   if(robe)part(GEO.robe,tm,0,.84,0,b,[1,1,.74]);else if(fem)part(GEO.coat,tm,0,1.12,0,b,[1,1,.7]);else{part(GEO.torso,tm,0,1.2,0,b,[1,1,.62]);part(GEO.hip,bm,0,.9,0,b,[1,1,.65])}
   const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*(fem?.19:.24),sh,0);part(GEO.arm,tm,0,-.31,0,p);part(GEO.hand,skin,0,-.64,0,p);b.add(p);return p});
   part(GEO.neck,skin,0,sh+.07,0,b);const hy=sh+.24;const head=part(GEO.head,skin,0,hy,0,b,[1,1.12,1]);
-  if(fem){part(GEO.capF,hairM,0,hy+.01,-.005,b);part(GEO.back,hairM,0,hy-.16,-.07,b)}else part(GEO.capM,hairM,0,hy+.02,-.005,b,[1,.95,1.02]);
-  g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hy,ph:rnd()*6}}
+  const hair=fem?[part(GEO.capF,hairM,0,hy+.01,-.005,b),part(GEO.back,hairM,0,hy-.16,-.07,b)]:[part(GEO.capM,hairM,0,hy+.02,-.005,b,[1,.95,1.02])];
+  g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length}}
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const a=Math.sin(p.ph)*Math.min(speed,1)*.55;p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;p.arms[0].rotation.x=-a*.7;p.arms[1].rotation.x=a*.7;p.b.position.y=Math.abs(Math.cos(p.ph))*.04*Math.min(speed,1)}
-let player=null,gender=load('ndm-avatar',null);
-function makePlayer(fem){if(player)scene.remove(player.g);player=fem?person('#7d2f2a','#2a2c30',1,true):person('#2f3b4c','#3a3a3e',1.03,false);
-  part(new THREE.BoxGeometry(.2,.17,.08),M('#5e4330'),fem?.13:.15,1.0,fem?.19:.17,player.b);player.g.position.copy(pos);player.g.rotation.y=heading}
+const WHO={gk:['여자 어린이','배움 모드'],bk:['남자 어린이','배움 모드'],gy:['여자 청년','여행 모드'],by:['남자 청년','여행 모드'],ga:['여자 어른','여행 모드'],ba:['남자 어른','여행 모드']};
+let player=null,who=load('ndm-avatar',null);if(who==='f')who='ga';if(who==='m')who='ba';if(!WHO[who])who='ga';
+const kidMode=()=>who[1]==='k';
+function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',white=M('#eeeeea');
+  const spec={gk:['#c98a8f','#3a4a6a',.7],bk:['#4f7aa6','#3a3a3e',.72],gy:['#b9c4cc','#2c3a4a',.97],by:['#5c6b5a','#2c3a4a',1.01],ga:['#7d2f2a','#2a2c30',1],ba:['#2f3b4c','#3a3a3e',1.03]}[k];
+  player=person(spec[0],spec[1],spec[2],fem);const P=player;
+  if(k[1]==='k'){[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.28));part(new THREE.BoxGeometry(.34,.38,.16),M('#c9a45c'),0,1.18,-.2,P.b);
+    if(k==='bk'){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
+  if(k[1]==='y'){P.legs.forEach(l=>l.children[1].material=white);if(k==='by')part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);else part(new THREE.BoxGeometry(.16,.2,.07),M('#d8cfc0'),.18,1.02,.12,P.b)}
+  if(k[1]==='a')part(new THREE.BoxGeometry(.2,.17,.08),M('#5e4330'),fem?.13:.15,1.0,fem?.19:.17,P.b);
+  P.g.position.copy(pos);P.g.rotation.y=heading;if(window.__era&&window.__era!=='now')dress(P,window.__era,{i:0,kid:k[1]==='k',young:k[1]==='y'})}
 const walkPaths=roadNet.filter(n=>/footway|service|pedestrian/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0]}}).filter(c=>c.L>25);
 const pc=['#3b4a5c','#7a6a58','#2f2f33','#a89f91','#5c6b5a','#8b3a32','#c9c2b5','#4a5568','#6d5d6e','#b5a48a'],bc=['#26292e','#3d3d42','#55504a','#2c3a4a','#6b665e'];
 const npcs=[];
 for(let i=0;i<60;i++){const p=person(pc[i%pc.length],bc[i%bc.length],.94+rnd()*.1,rnd()<.5);p.path=walkPaths[i%walkPaths.length];p.s=rnd()*p.path.L;p.dir=rnd()<.5?1:-1;p.sp=.9+rnd()*1;p.lat=(rnd()-.5)*Math.min(2.4,p.path.w*.6);npcs.push(p)}
+npcs.forEach(n=>n.g.traverse(o=>o.castShadow=false));
 const plazaWalkers=[];for(let i=0;i<8;i++){const p=person(pc[(i+3)%pc.length],bc[i%bc.length],.97,i%2===0);p.c=[-170+rnd()*30,-10+rnd()*40];p.r=4+rnd()*8;p.t=rnd()*6;p.sp=.15+rnd()*.1;plazaWalkers.push(p)}
 function walkPos(p){const P=p.path.P;let s=Math.max(0,Math.min(p.path.L,p.s));for(let i=0;i<P.length-1;i++){const l=p.path.seg[i];if(s<=l||i===P.length-2){const dx=(P[i+1][0]-P[i][0])/l,dz=(P[i+1][1]-P[i][1])/l;return[P[i][0]+dx*s-dz*p.lat,P[i][1]+dz*s+dx*p.lat,dx*p.dir,dz*p.dir]}s-=l}}
 
@@ -532,6 +620,28 @@ const PEOPLE=[
   lines:[['인의예지 가운데 예(禮)를 높인다 하여 숭례문이라 지었소.','sc9'],['동쪽은 흥인지문(仁), 서쪽은 돈의문(義), 남쪽은 숭례문(禮)이오.','sc9'],['숭례문은 태조 7년, 1398년에 세운 도성의 남쪽 정문이오.','ar']],
   tips:[['말풍선은 기록을 바탕으로 한 해설이며, 정도전이 실제로 남긴 말을 옮긴 것은 아닙니다.','sc9']]}];
 PEOPLE.forEach(f=>FEAT.push(f));
+Object.assign(SRC,{mh8:['내 손안에 서울, 「100년 만에 열린 숭례문」(2006.3)','https://mediahub.seoul.go.kr/archives/156336'],mh9:['내 손안에 서울(시민기자), 「남대문시장의 재미있는 역사 이야기」(2021.3)','https://mediahub.seoul.go.kr/archives/2000817'],hk:['생글생글(한국경제), 「벌거벗고 와도 시장을 나설 땐 다 갖추고 나간다」(2014.10)','https://sgsg.hankyung.com/article/2014102478171'],enc:['한국민족문화대백과사전, 「간판」','https://encykorea.aks.ac.kr/Article/E0000609']});
+SRC.na=['국가기록원, 「기록으로 만나는 대한민국: 남대문시장」','https://theme.archives.go.kr/next/koreaOfRecord/namdaemun.do'];
+// kid-friendly explanations and history quizzes (배움 모드)
+const KID={
+ gate:'숭례문은 옛날 서울(한양)을 둘러싼 성벽의 남쪽 대문이에요. 그래서 남대문이라고도 불러요. 600년도 더 전인 1398년에 세워졌고, 2008년 불에 탔다가 2013년에 다시 지어졌어요.',
+ p_yang:'양녕대군은 세종대왕의 형이에요. 숭례문에 걸린 이름판(현판) 글씨를 양녕대군이 썼다는 이야기가 옛 책에 전해져요. 이름판이 세로로 걸린 데에는 불을 막으려는 뜻이 있었대요.',
+ p_jeong:'정도전은 조선이라는 나라를 처음 세울 때 서울의 모습을 설계한 사람이에요. 서울의 큰 문마다 착한 마음을 뜻하는 글자를 넣어 이름을 지었어요. 숭례문의 "례"는 예절을 뜻해요.',
+ west:'남대문시장은 600년 넘게 이어진 시장이에요. 1414년에 나라에서 길가에 가게를 지어 빌려준 것이 시작이에요. 옛날에는 남대문 밖부터 지금의 서울역까지 "칠패"라는 큰 시장이 있었어요.',
+ main:'시장 한가운데 큰길이에요. 길 가운데 수레 가게와 양옆 가게들이 빽빽해요. 지붕은 한옥 처마 모양을 본떠 만들었어요.',
+ kal:'칼로 반죽을 썰어 만든 국수가 칼국수예요. 이 골목에서는 칼국수에 보리밥과 냉면을 함께 주는 상차림이 오래 이어졌어요.',
+ galchi:'갈치는 은빛 바다 생선이에요. 무와 양념을 넣고 졸인 갈치조림 식당들이 이 골목에 모여 있어요.',
+ flower:'꽃을 많이 파는 도매시장이에요. 꽃은 보통 10송이를 한 묶음(한 단)으로 팔아요.',
+ station:'회현역은 지하철 4호선 역이에요. 5번 출구로 나오면 남대문시장이 바로 앞이에요.'};
+const QUIZ={
+ gate:[['숭례문은 언제 세워졌을까요?',['1398년','1592년','1910년'],0,'조선을 세우고 서울로 도읍을 옮긴 뒤 1398년에 세웠어요.','ar'],['2008년 불에 탄 숭례문은 언제 다시 모습을 보였을까요?',['2009년','2013년','2020년'],1,'5년 동안 고쳐 지어 2013년에 다시 공개했어요.','mh6']],
+ p_jeong:[['숭례문의 "례(禮)"는 무슨 뜻일까요?',['예절','불','바다'],0,'정도전은 유교의 착한 마음 인·의·예·지에서 글자를 따 문 이름을 지었어요. 례는 예절이에요.','sc9'],['동쪽 큰 문 "흥인지문"에 들어 있는 마음은 무엇일까요?',['인(어짊)','의(옳음)','지(지혜)'],0,'흥인지문은 인, 돈의문은 의, 숭례문은 예를 담았어요.','sc9']],
+ p_yang:[['숭례문 이름판(현판)은 왜 세로로 걸었을까요?',['글씨가 길어서','관악산의 불기운을 막으려고','비를 막으려고'],1,'불은 위로 타오르니 세로 글씨로 불기운을 막으려 했다는 풍수 이야기가 있어요.','mh6']],
+ west:[['남대문시장은 언제부터 시작되었을까요?',['1414년','1950년','2000년'],0,'1414년 태종 때 길 양쪽에 나라가 빌려주는 가게를 세운 것이 시작이에요.','na'],['조선 후기 남대문 밖부터 서울역까지 이어졌던 큰 시장 이름은?',['칠패시장','광장시장','동대문시장'],0,'칠패시장은 서울의 3대 시장 가운데 하나였어요.','na']],
+ main:[['오늘날 남대문시장의 직접적인 시작이 된 1897년의 시장은?',['선혜청 창내장','칠패 어시장','중앙물산시장'],0,'1897년 길을 고치면서 시장들을 선혜청 안으로 옮겨 창내장을 열었어요.','na']],
+ kal:[['칼국수 골목에서는 칼국수와 함께 무엇을 주는 상차림으로 유명할까요?',['보리밥','피자','떡케이크'],0,'보리밥과 냉면을 함께 내는 세트가 인기예요.','mg1']],
+ flower:[['꽃시장에서는 꽃을 보통 몇 송이씩 한 단으로 팔까요?',['3송이','10송이','100송이'],1,'꽃은 10송이 단위로 팔아요.','mh4']]};
+const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 const FP=Object.fromEntries(FEAT.map(f=>[f.id,f]));
 FEAT.forEach(f=>{const[x,z]=nearFree(f.x,f.z);f.px=x;f.pz=z});
 const markerMat=new THREE.MeshLambertMaterial({color:'#c4302b',emissive:new THREE.Color('#5a1410')}),markers=[];const pinGeo=new THREE.OctahedronGeometry(.36);pinGeo.scale(1,1.8,1);
@@ -622,32 +732,210 @@ let cart=load('ndm-cart',{});if(typeof cart!=='object'||!cart)cart={};
 const item=id=>{const[k,i]=String(id).split('#');const raw=CAT[k]&&CAT[k][+i];if(!raw)return null;const[n,p,d,f]=raw.split('|');return{id,n,p:+p,d:d||'',rec:/R/.test(f||''),shop:k}};
 Object.keys(cart).forEach(id=>{const it=item(id);if(!it||!it.p||!(cart[id]>0))delete cart[id]});
 const list=$('#list'),card=$('#card'),prompt=$('#prompt'),cartEl=$('#cart'),goods=$('#goods');
-function renderList(){list.innerHTML=FEAT.map(p=>`<li><button data-id="${p.id}" class="${visited.has(p.id)?'done':''}">${esc(p.name)}<span class="${p.hot&&!visited.has(p.id)?'hot':''}">${visited.has(p.id)?'방문함':esc(p.cat)}</span></button></li>`).join('');$('#stamp').textContent=`탐방 ${FEAT.filter(f=>visited.has(f.id)).length}/${FEAT.length}`}
+function renderList(){list.innerHTML=FEAT.map(p=>`<li><button data-id="${p.id}" class="${visited.has(p.id)?'done':''}">${esc(fN(p))}<span class="${p.hot&&!visited.has(p.id)?'hot':''}">${visited.has(p.id)?tr('방문함'):esc(tr(p.cat))}</span></button></li>`).join('');$('#stamp').textContent=`${tr('탐방')} ${FEAT.filter(f=>visited.has(f.id)).length}/${FEAT.length}`}
 const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
-const cartSum=()=>Object.entries(cart).reduce((s,[id,q])=>s+item(id).p*q,0);
+let deal=load('ndm-deal',{}),tried=load('ndm-tried',{});if(typeof deal!=='object'||!deal)deal={};if(typeof tried!=='object'||!tried)tried={};
+const priceOf=id=>{const it=item(id);return Math.round(it.p*(1-(deal[id]||0))/100)*100};
+const cartSum=()=>Object.entries(cart).reduce((s,[id,q])=>s+priceOf(id)*q,0);
 function renderCart(){
-  $('#bCart').textContent=`장바구니 ${cartCount()}`;const ids=Object.keys(cart);
-  $('#citems').innerHTML=ids.length?ids.map(id=>{const it=item(id);return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">${esc(CATNAME[it.shop]||it.shop)}</span></div><em>${won(it.p*cart[id])}</em><div class="qty"><button data-q="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><span>${cart[id]}</span><button data-q="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div></li>`}).join(''):'<li><small>아직 담은 상품이 없습니다. 가게 앞에서 E를 누르거나 간판을 클릭해 구경해 보세요.</small></li>';
+  $('#bCart').textContent=`${tr('장바구니')} ${cartCount()}`;const ids=Object.keys(cart);
+  $('#citems').innerHTML=ids.length?ids.map(id=>{const it=item(id);return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">${esc(CATNAME[it.shop]||it.shop)}</span></div><em>${won(priceOf(id)*cart[id])}</em><div class="qty"><button data-q="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><span>${cart[id]}</span><button data-q="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div></li>`}).join(''):'<li><small>아직 담은 상품이 없습니다. 가게 앞에서 E를 누르거나 간판을 클릭해 구경해 보세요.</small></li>';
   $('#csum').textContent=won(cartSum())}
-let openKey=null,openPos=null;
+let openKey=null,openPos=null,hagOpen=null,hagMsg='';
+const FOOD=/^(r_galchi|r_kal|r_gamegol|r_hyoja|r_bwon|r_hotteok|r_eomuk|r_scarf|galchi|kalguksu|hotteok|분식|한식|카페|편의점)$/;
+const canHaggle=ck=>!FOOD.test(ck);
+const hagHTML=it=>`<div class="haggle">${hagMsg?esc(hagMsg):`상인: "${esc(it.n)}, ${won(it.p)}이에요. 얼마면 사시겠어요?"`}${hagMsg?'':`<div class="opts">${[5,10,20].map(p=>`<button data-off="${p}" data-id="${esc(it.id)}">${p}% 깎아 주세요 · ${won(Math.round(it.p*(1-p/100)/100)*100)}</button>`).join('')}</div>`}</div>`;
 function renderGoods(ck){if(!ck||!CAT[ck]){goods.innerHTML='';return}const meta=CATSRC[ck];
   const head=meta?`<h3>메뉴·가격</h3><p class="src">${esc(meta[1])} 기준 · 출처 <a href="${SRC[meta[0]][1]}" target="_blank" rel="noopener">${esc(SRC[meta[0]][0])}</a></p>`:`<h3>상품 <span class="badge ex">예시</span></h3><p class="src">업종별 예시 가격이며, 이 가게의 실제 상품이나 가격이 아닙니다.</p>`;
-  goods.innerHTML=head+CAT[ck].map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">추천</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${won(it.p)}</em><button class="add${cart[it.id]?' on':''}" data-id="${esc(it.id)}">${cart[it.id]?`담음 ${cart[it.id]}`:'담기'}</button>`:`<em class="q">매장 문의</em><span></span>`}</li>`).join('')}
+  goods.innerHTML=head+CAT[ck].map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">추천</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${deal[it.id]?`<s>${won(it.p)}</s>`:''}${won(priceOf(it.id))}</em><div class="acts">${canHaggle(ck)&&!tried[it.id]?`<button class="hg" data-id="${esc(it.id)}">흥정</button>`:''}<button class="add${cart[it.id]?' on':''}" data-id="${esc(it.id)}">${cart[it.id]?`담음 ${cart[it.id]}`:'담기'}</button></div>`:`<em class="q">매장 문의</em><span></span>`}${hagOpen===it.id?hagHTML(it):''}</li>`).join('')}
 renderList();renderCart();
-function mark(id){if(id&&!visited.has(id)){visited.add(id);save('ndm-visited',[...visited]);renderList()}}
-function openFeat(f){cartEl.hidden=true;openKey=f.cat2||null;openPos=[f.px,f.pz];
-  $('#ccat').textContent=f.hot?`${f.cat} · 추천`:f.cat;$('#ctitle').textContent=f.name;$('#cdesc').textContent=f.desc;
+function mark(id){if(id&&!visited.has(id)){visited.add(id);save('ndm-visited',[...visited]);renderList();checkQuests()}}
+let curFeat=null;
+function openFeat(f){curFeat=f;cartEl.hidden=true;openKey=f.cat2||null;openPos=[f.px,f.pz];
+  $('#ccat').textContent=f.hot?`${tr(f.cat)} · ${tr('추천')}`:tr(f.cat);$('#ctitle').textContent=fN(f);$('#cdesc').textContent=fD(f);$('#kidbox').hidden=!(kidMode()&&KID[f.id]);$('#kidbox').innerHTML=kidMode()&&KID[f.id]?`<b>쉽게 알아보기</b>${esc(KID[f.id])}`:'';renderQuiz(f);
   $('#cphoto').innerHTML=f.ph.map(k=>{const[src,cap,url]=PH[k];return`<figure><img src="${src}" alt="${esc(cap.split(' · ')[0])}" loading="lazy"><figcaption>${esc(cap)} · <a href="${url}" target="_blank" rel="noopener">원본</a></figcaption></figure>`}).join('');
-  const tips=(f.lines?f.lines.map(([t,s])=>['“'+t+'”',s]):[]).concat(f.tips||[]);$('#tips').hidden=!tips.length;$('#tips h3').textContent=f.person?'말풍선과 이야기':'방문 꿀팁';$('#tiplist').innerHTML=tips.map(([t,s])=>`<li>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></li>`).join('');
-  renderGoods(openKey);$('#cnote').textContent=openKey&&CATSRC[openKey]?'가격은 조사 시점 기준이며 바뀔 수 있습니다. 방문 전에 확인하세요.':'';card.hidden=false;mark(f.id)}
-function openShop(s){cartEl.hidden=true;openKey=s.cat;openPos=[s.px,s.pz];
+  const tips=(f.lines?f.lines.map(([t,s])=>['“'+t+'”',s]):[]).concat(f.tips||[]);$('#tips').hidden=!tips.length;$('#tips h3').textContent=tr(f.person?'말풍선과 이야기':'방문 꿀팁');$('#tiplist').innerHTML=tips.map(([t,s])=>`<li>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></li>`).join('');
+  $('#kidbox').insertAdjacentHTML('afterend','');{const ex=$('#cact');if(ex)ex.remove();const a=f.id==='hotteok'?['hot','호떡 직접 굽기']:f.id==='info'?['pic','숨은 그림 찾기']:null;const gtxt=f.id==='guard'?cerText():'';if(a||gtxt){const d=document.createElement('div');d.id='cact';d.innerHTML=(gtxt?`<p style="margin:0 0 8px;font-weight:600">${esc(gtxt)}</p>`:'')+(a?`<button class="cardbtn" data-game="${a[0]}">${a[1]}</button>`:'')+(f.id==='guard'?'<button class="cardbtn" id="cerDemo">의식 지금 보기</button>':'');$('#cdesc').after(d);d.onclick=e=>{const g=e.target.closest('[data-game]');if(g)openGame(g.dataset.game);if(e.target.id==='cerDemo'){cerDemo=60;closeCard()}}}}
+  renderGoods(openKey);$('#cnote').textContent=openKey&&CATSRC[openKey]?'가격은 조사 시점 기준이며 바뀔 수 있습니다. 방문 전에 확인하세요.':'';if(LANG!=='ko')$('#cnote').textContent=tr('한국어 안내')+' '+$('#cnote').textContent;card.hidden=false;mark(f.id)}
+function openShop(s){curFeat=null;$('#kidbox').hidden=true;$('#quiz').hidden=true;cartEl.hidden=true;openKey=s.cat;openPos=[s.px,s.pz];
   $('#ccat').textContent=CATNAME[s.cat]||s.cat;$('#ctitle').textContent=s.n;$('#cphoto').innerHTML='';$('#tips').hidden=true;
   $('#cdesc').textContent=CATSRC[s.cat]?'OpenStreetMap에 실제 위치로 등록된 가게입니다. 아래는 블로그·기사로 조사한 메뉴와 가격입니다.':'OpenStreetMap에 실제 위치로 등록된 가게입니다.';
   renderGoods(s.cat);$('#cnote').textContent='가게 이름과 위치: © OpenStreetMap 기여자';card.hidden=false}
-const closeCard=()=>{card.hidden=true;openKey=null};
+const closeCard=()=>{card.hidden=true;openKey=null;hagOpen=null;curFeat=null};
+function renderQuiz(f,ans){const Q=QUIZ[f.id],el=$('#quiz');if(!Q){el.hidden=true;return}
+  const i=Q.findIndex((_,k)=>!quizOk.has(f.id+k));const k=ans?ans.k:(i<0?Q.length-1:i),q=Q[k];
+  if(!kidMode()&&i<0&&!ans){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<h3>${kidMode()?'역사 퀴즈':'남대문 상식 퀴즈'} <small style="display:inline;font-weight:400">${Math.min(k+1,Q.length)}/${Q.length}</small></h3><p>${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button data-k="${k}" data-j="${j}" class="${ans?(j===q[2]?'ok':j===ans.j?'no':''):''}">${esc(o)}</button>`).join('')}</div>`+
+    (ans?`<div class="ex">${ans.j===q[2]?'정답이에요! ':'아쉬워요. 정답은 「'+esc(q[1][q[2]])+'」. '}${esc(q[3])}<cite>출처: <a href="${SRC[q[4]][1]}" target="_blank" rel="noopener">${esc(SRC[q[4]][0])}</a></cite>${k<Q.length-1?`<button data-next="${k+1}" class="hg" style="margin-top:6px">다음 문제</button>`:''}</div>`:'')}
+$('#quiz').onclick=e=>{const f=curFeat;if(!f)return;const n=e.target.closest('[data-next]');if(n){renderQuiz(f);return}const b=e.target.closest('[data-j]');if(!b||b.closest('.opts').dataset.done)return;
+  const k=+b.dataset.k,j=+b.dataset.j,q=QUIZ[f.id][k];if(j===q[2]&&!quizOk.has(f.id+k)){quizOk.add(f.id+k);save('ndm-quiz',[...quizOk]);toast(`퀴즈 정답! ${quizOk.size}/${QN}`);checkQuests()}renderQuiz(f,{k,j})};
 $('#close').onclick=closeCard;
-goods.onclick=e=>{const b=e.target.closest('.add');if(!b)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;save('ndm-cart',cart);renderCart();renderGoods(openKey)};
-$('#bCart').onclick=()=>{if(cartEl.hidden){card.hidden=true;renderCart();cartEl.hidden=false}else cartEl.hidden=true};
+goods.onclick=e=>{const h=e.target.closest('.hg');if(h){hagOpen=h.dataset.id;hagMsg='';renderGoods(openKey);return}
+  const o=e.target.closest('[data-off]');if(o){const id=o.dataset.id,off=+o.dataset.off,ok=rnd()<({5:.9,10:.6,20:.28})[off];tried[id]=1;save('ndm-tried',tried);
+    if(ok){deal[id]=off/100;save('ndm-deal',deal);wins++;save('ndm-wins',wins);hagMsg=`상인: "${['에이, 많이 사 가시니까 그렇게 해 드릴게요.','오늘 개시니까 깎아 드려요!','단골 되시면 더 잘해 드릴게요.'][Math.floor(rnd()*3)]}" 흥정 성공! ${won(priceOf(id))}`;toast(`흥정 성공! ${off}% 할인`)}
+    else hagMsg=`상인: "${['아이고, 그 값엔 남는 게 없어요.','그건 원가도 안 나와요~','다른 데 가 보셔도 이 값이 제일 싸요.'][Math.floor(rnd()*3)]}" 흥정 실패. 정가로 살 수 있어요.`;
+    renderGoods(openKey);renderCart();checkQuests();return}
+  const b=e.target.closest('.add');if(!b)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;save('ndm-cart',cart);renderCart();renderGoods(openKey)};
+$('#bCart').onclick=()=>{if(cartEl.hidden){card.hidden=true;questEl.hidden=true;renderCart();cartEl.hidden=false}else cartEl.hidden=true};
+// ---------- fun: toast, confetti, missions, lucky pouches, race ----------
+const questEl=$('#quest');let toastT=0;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(){for(let i=0;i<46;i++){const c=document.createElement('i');c.className='cf';c.style.left=(Math.random()*100)+'vw';c.style.background=['#c4302b','#111','#c9a45c','#36578c','#2f6a5a'][i%5];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
+let wins=+load('ndm-wins',0)||0,best=load('ndm-best',null),qdone=new Set(load('ndm-qdone',[]));
+const bagGot=new Set(load('ndm-bok',[]));
+const HOT=['scarf','sauna','wine','opt007','flower','daedo'],EAT=['galchi','kal','mandu','hotteok','bwon'],MEET=['p_scarf','p_yang','p_jeong'];
+const QUESTS=[
+ {id:'quiz',kid:1,n:'역사 퀴즈 박사',d:'숭례문, 정도전, 양녕대군, 시장 입구 같은 곳에서 정보 카드를 열면 퀴즈가 나와요. 8문제를 맞혀 보세요.',got:()=>quizOk.size,need:8},
+ {id:'eat',adult:1,n:'남대문 먹방 투어',d:'갈치조림, 칼국수, 왕만두, 야채호떡, 냉면 다섯 곳의 정보 카드를 열어 보세요.',got:()=>EAT.filter(i=>visited.has(i)).length,need:5,chips:()=>EAT.map(i=>[FP[i].name.replace(/ 골목|남대문 /g,''),visited.has(i)])},
+ {id:'meet',n:'남대문 인물 만나기',d:'스카프 아저씨, 양녕대군, 정도전을 찾아가 이야기를 들어 보세요.',got:()=>MEET.filter(i=>visited.has(i)).length,need:3,chips:()=>MEET.map(i=>[FP[i].name.replace(/ \(.*\)/,''),visited.has(i)])},
+ {id:'bok',n:'숨은 복주머니 찾기',d:'시장 골목 곳곳에 숨은 복주머니 12개를 모으세요. 미니맵에는 나오지 않습니다.',got:()=>bagGot.size,need:12},
+ {id:'hot',adult:1,n:'요즘 핫플 투어',d:'스카프 아저씨 가게, 사우나용품·옥반지, 도깨비 와인가게, 007안경원, 꽃상가, 그릇 상가를 둘러보세요.',got:()=>HOT.filter(i=>visited.has(i)).length,need:6,chips:()=>HOT.map(i=>[FP[i].name.replace(/ \(.*\)/,''),visited.has(i)])},
+ {id:'deal',adult:1,n:'흥정의 달인',d:'그릇, 옷, 액세서리 같은 가게에서 상품 옆 「흥정」을 눌러 세 번 성공하세요. 상품마다 한 번만 시도할 수 있습니다.',got:()=>wins,need:3},
+ {id:'cat',n:'골목 고양이 찾기',d:'시장 골목 구석구석에 고양이 9마리가 숨어 있어요. 가까이 가면 인사해요.',got:()=>catGot.size,need:9},
+ {id:'pic',n:'숨은 그림 찾기',d:'남대문시장 그림 속에 숨은 여섯 가지를 찾아보세요.',got:()=>picDone?1:0,need:1,game:'pic'},
+ {id:'hot',n:'호떡 장인',d:'야채호떡 가게에서 호떡을 구워 별 세 개를 받아 보세요.',got:()=>hotBest>=3?1:0,need:1,game:'hot'},
+ {id:'tour',n:'도슨트 투어 완주',d:'도슨트 메뉴에서 코스를 골라 끝까지 따라가 보세요.',got:()=>toursDone.size?1:0,need:1},
+ {id:'race',n:'회현역에서 숭례문까지',d:'회현역 5번 출구에서 출발해 숭례문까지 45초 안에 달려 보세요. Shift로 달릴 수 있습니다.',got:()=>best&&best<=45?1:0,need:1,race:1}];
+const QS=()=>QUESTS.filter(q=>kidMode()?!q.adult:!q.kid);
+function renderQuest(){const L=QS(),n=L.filter(q=>q.got()>=q.need).length;$('#bQuest').textContent=`${tr('미션')} ${n}/${L.length}`;
+  $('#qlist').innerHTML=L.map(q=>{const g=Math.min(q.got(),q.need),dn=g>=q.need;return`<li class="${dn?'done':''}"><b>${esc(qN(q))}<em>${dn?'완료':q.race?(best?`최고 ${best.toFixed(1)}초`:'기록 없음'):`${g}/${q.need}`}</em></b><p>${esc(qD(q))}</p><div class="bar"><i style="width:${q.race?(dn?100:0):g/q.need*100}%"></i></div>${q.chips?`<div class="chips">${q.chips().map(([t,on])=>`<span class="${on?'on':''}">${esc(t)}</span>`).join('')}</div>`:''}${q.race?`<button id="raceGo">${race?'다시 출발':'도전 시작'}</button>`:''}${q.game?`<button data-game="${q.game}" class="hg" style="margin-top:8px">${q.game==='pic'?'그림 열기':'철판 앞으로'}</button>`:''}</li>`}).join('')}
+function checkQuests(){QS().forEach(q=>{if(q.got()>=q.need&&!qdone.has(q.id)){qdone.add(q.id);save('ndm-qdone',[...qdone]);toast(`미션 완료: ${q.n}`);confetti()}});renderQuest()}
+$('#bQuest').onclick=()=>{if(questEl.hidden){card.hidden=true;cartEl.hidden=true;renderQuest();questEl.hidden=false}else questEl.hidden=true};
+$('#questClose').onclick=()=>questEl.hidden=true;
+// lucky pouches along the market lanes
+const bags=[];{const lanes=walkPaths.filter(w=>pip(w.P[0][0],w.P[0][1],market)||pip(w.P[w.P.length-1][0],w.P[w.P.length-1][1],market));
+ const red=M('#b3261e',{emissive:new THREE.Color('#3a0a08')}),gold=M('#c9a45c',{emissive:new THREE.Color('#3a2a10')}),bagG=new THREE.SphereGeometry(.3,14,10),neckG=new THREE.CylinderGeometry(.08,.14,.16,10),knotG=new THREE.TorusGeometry(.09,.03,6,12);
+ for(let i=0;bags.length<12&&i<200;i++){const w=lanes[Math.floor(hash(i,101)*lanes.length)];if(!w)break;const q={path:w,s:hash(i,103)*w.L,dir:1,lat:(hash(i,107)-.5)*Math.min(2,w.w*.5)};const[x,z]=walkPos(q);
+   if(!free(x,z)||bags.some(b=>Math.hypot(b.x-x,b.z-z)<25))continue;
+   const g=new THREE.Group();g.position.set(x,.9,z);const body=new THREE.Mesh(bagG,red);body.scale.set(1,.9,1);body.castShadow=true;g.add(body);const nk=new THREE.Mesh(neckG,red);nk.position.y=.3;g.add(nk);const kn=new THREE.Mesh(knotG,gold);kn.position.y=.4;kn.rotation.x=Math.PI/2;g.add(kn);
+   const id='b'+bags.length;if(bagGot.has(id))g.visible=false;scene.add(g);bags.push({id,x,z,g})}}
+// race from Hoehyeon exit 5 to Sungnyemun
+let race=null;const raceEl=$('#race');
+function startRace(){questEl.hidden=true;card.hidden=true;const st=FP.station,gt=FP.gate;pos.set(st.px,0,st.pz);vy=0;const dx=gt.px-st.px,dz=gt.pz-st.pz;heading=Math.atan2(dx,dz);yaw=heading+Math.PI;race={t:-3};raceEl.hidden=false}
+questEl.addEventListener('click',e=>{if(e.target.id==='raceGo')startRace();const g=e.target.closest('[data-game]');if(g)openGame(g.dataset.game)});
+// ---------- Sungnyemun guard ceremony, synced to the real schedule (Korea time) ----------
+const CER=[[600,'개문 의식'],[610,'교대 의식'],[640,'교대 의식'],[680,'교대 의식'],[780,'교대 의식'],[820,'교대 의식'],[860,'교대 의식'],[900,'교대 의식'],[930,'폐문 의식']];
+const kst=()=>{const d=new Date(Date.now()+9*3600e3);return{day:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60}};
+function cerState(){const{day,m}=kst();const open=day!==1&&m>=600&&m<940;const now=CER.find(([t])=>m>=t&&m<t+10);const next=CER.find(([t])=>t>m);return{open,now:open&&now?now[1]:null,next:day!==1&&next?next:null,mon:day===1,m}}
+const guards=[];let cerDemo=0;{const ux=-27/42,uz=32/42,bx=GC[0]+ux*10,bz=GC[1]+uz*10,blackM=M('#151515'),redM=M('#a83a30'),pole=M('#6b4a2e'),steel=M('#c9ced1');
+ for(let i=0;i<7;i++){const lead=i===3,P=person(lead?'#8a2f28':'#2f4a7a',lead?'#2a2a2a':'#e8e1d4',1,false,true);
+  part(new THREE.CylinderGeometry(.24,.24,.02,16),blackM,0,P.hy+.1,0,P.b);part(new THREE.CylinderGeometry(.09,.11,.14,12),blackM,0,P.hy+.17,0,P.b);part(new THREE.SphereGeometry(.035,8,6),redM,0,P.hy+.26,0,P.b);
+  if(!lead){part(new THREE.CylinderGeometry(.015,.015,2.3,6),pole,0,-.5,.05,P.arms[1]);part(new THREE.ConeGeometry(.03,.16,6),steel,0,.72,.05,P.arms[1])}
+  const off=(i-3)*1.5,x=bx-uz*off,z=bz+ux*off;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(-ux,-uz)+Math.PI;P.g.visible=false;guards.push({P,x,z,ux,uz,i})}}
+FEAT.push({id:'guard',name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
+ tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다.','kt2'],['2022년 공개 일정은 개문 10:00, 교대 10:10·10:40·11:20·13:00·13:40·14:20·15:00, 폐문 15:30입니다. 2026년 안내에는 교대가 하루 6회로 적혀 있어 방문 전에 확인하세요.','mh7'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
+Object.assign(SRC,{kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
+{const f=FEAT[FEAT.length-1];const[x,z]=nearFree(f.x,f.z);f.px=x;f.pz=z;FP.guard=f}
+function cerText(){const c=cerState();if(c.now)return`지금 ${c.now} 중입니다.`;if(c.mon)return'오늘은 월요일이라 파수의식이 쉽니다.';if(c.next){const d=Math.ceil(c.next[0]-c.m);return`다음 ${c.next[1]}까지 ${d>=60?Math.floor(d/60)+'시간 ':''}${d%60}분 남았습니다.`}return'오늘 의식은 끝났습니다. 내일(월요일 제외) 10:00에 문을 엽니다.'}
+// ---------- crosswalks and signals on 소월로 / 남대문로 in front of the gate ----------
+MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-124,-90],[-124,-124]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
+{const zb=new Batch();CW.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];zb.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
+  [a,b].forEach((e,k)=>{const sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1);cyl(.07,3.2,M('#55595e'),sx,1.6,sz);const h=box(.4,.7,.3,M('#2b2b2d'),sx,3.1,sz);const lamp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),pedM);lamp.position.set(sx,3.15,sz);lamp.lookAt(e[0]+d[0]*(k?-10:10),3.15,e[1]+d[1]*(k?-10:10));lamp.translateZ(.17);scene.add(lamp)})});
+ zb.mesh(new THREE.MeshLambertMaterial({color:'#f4f4f0'}))}
+MKs('c1');const segX=(a,b,c,d)=>{const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return -1;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
+carPaths.forEach(cp=>{cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
+const onCrosswalk=(x,z)=>CW.some(([a,b])=>segDist(x,z,a,b)[0]<2.3);
+// ---------- hidden cats in the alleys ----------
+const cats=[],catGot=new Set(load('ndm-cats',[]));{const lanes=walkPaths.filter(w=>w.L>30);const CC=[['#d9963f','#f2d2a2'],['#7a7468','#b5aea2'],['#f2efe8','#d9963f'],['#232325','#3a3a3c'],['#b8b2a8','#ece8e0']];
+ for(let i=0;cats.length<9&&i<300;i++){const w=lanes[Math.floor(hash(i,211)*lanes.length)];const q={path:w,s:hash(i,213)*w.L,dir:1,lat:(hash(i,217)<.5?-1:1)*Math.max(.6,w.w*.45)};const[x,z]=walkPos(q);
+  if(!free(x,z)||cats.some(c=>Math.hypot(c.x-x,c.z-z)<30)||bags.some(b=>Math.hypot(b.x-x,b.z-z)<8))continue;
+  const[c1,c2]=CC[cats.length%CC.length],m1=M(c1),m2=M(c2),g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=hash(i,219)*6.3;
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),m1);body.scale.set(.9,1.1,1.5);body.position.y=.2;g.add(body);
+  const head=new THREE.Group();head.position.set(0,.4,.2);g.add(head);head.add(new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),m1));
+  [-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.045,.1,4),m1);e.position.set(sd*.07,.11,0);head.add(e)});const mz=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),m2);mz.position.set(0,-.03,.1);head.add(mz);
+  const tail=new THREE.Group();tail.position.set(0,.18,-.22);const tm2=new THREE.Mesh(new THREE.CylinderGeometry(.025,.02,.36,6),m1);tm2.position.y=.16;tail.add(tm2);tail.rotation.x=-.5;g.add(tail);
+  const id='c'+cats.length;scene.add(g);cats.push({id,x,z,g,head,tail,found:catGot.has(id)})}}
+// ---------- mini games: hidden picture, hotteok ----------
+const mini=$('#mini');let gameLoop=0;
+function closeGame(){mini.hidden=true;cancelAnimationFrame(gameLoop);gameLoop=0}
+$('#miniClose').onclick=closeGame;
+function openGame(kind){closeCard();questEl.hidden=true;mini.hidden=false;(kind==='pic'?picGame:hotGame)()}
+let picDone=load('ndm-pic',false),hotBest=+load('ndm-hot',0)||0;
+function picGame(){$('#mk').textContent='숨은 그림 찾기';$('#mt').textContent='남대문시장 골목에서 여섯 가지를 찾아보세요';
+  $('#mbody').innerHTML='<canvas width="960" height="600" aria-label="숨은 그림 찾기 그림"></canvas><div class="mrow" id="pl"></div><div class="mrow"><button id="pHint">힌트 (3)</button><span id="pTime">0초</span></div>';
+  const cv=$('#mbody canvas'),g=cv.getContext('2d');let sd=Math.floor(Math.random()*1e6);const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const ITEMS=[['복주머니','bok'],['고양이','cat'],['호떡','hot'],['안경','gl'],['숭례문 열쇠','key'],['붓','brush']];
+  const sp=[];ITEMS.forEach(()=>{let x,y,k=0;do{x=60+r()*840;y=150+r()*400;k++}while(k<50&&sp.some(p=>Math.hypot(p.x-x,p.y-y)<120));sp.push({x,y,f:false})});
+  function scene(){g.fillStyle='#d9d3c7';g.fillRect(0,0,960,600);
+    for(let i=0;i<9;i++){const x=i*110-20,w=120,h=200+r()*180;g.fillStyle=['#cfc6b8','#bfb5a5','#d8cfc0','#c3c8ca'][i%4];g.fillRect(x,0,w,h);for(let fy=10;fy<h-60;fy+=44){g.fillStyle=['#36578c','#a83a30','#2f6a5a','#b98a2e','#f2f0ea'][Math.floor(r()*5)];g.fillRect(x+6,fy,w-12,26);g.fillStyle='#ffffffcc';g.font='700 15px sans-serif';g.fillText(['그릇','안경','숙녀복','액세서리','아동복','수입','인삼','꽃'][Math.floor(r()*8)],x+14,fy+19)}
+      g.fillStyle=['#a83a30','#36578c','#2f6a5a','#b98a2e'][i%4];for(let k=0;k<6;k++){g.globalAlpha=k%2?.55:1;g.fillRect(x+k*20,h-30,20,26)}g.globalAlpha=1}
+    g.fillStyle='#bfb3a0';g.fillRect(0,420,960,180);for(let i=0;i<40;i++){g.fillStyle=`rgba(80,70,60,${.15+r()*.2})`;g.fillRect(r()*960,420+r()*180,40+r()*60,4)}
+    for(let i=0;i<7;i++){const x=40+i*135,y=360;g.fillStyle='#7a5a3c';g.fillRect(x,y,110,70);g.fillStyle=['#c4302b','#36578c','#2f6a5a'][i%3];g.fillRect(x-8,y-30,126,14);for(let k=0;k<10;k++){g.fillStyle=['#e2c27a','#c98a8f','#8fa3b5','#a8b58a','#f2efe8'][Math.floor(r()*5)];g.fillRect(x+4+(k%5)*21,y+6+Math.floor(k/5)*30,18,24)}}
+    for(let i=0;i<22;i++){const x=r()*960,y=430+r()*120,s2=.8+r()*.5;g.fillStyle=['#2f3b4c','#7d2f2a','#5c6b5a','#3a3a3e','#b5a48a'][i%5];g.beginPath();g.ellipse(x,y+40*s2,16*s2,40*s2,0,0,7);g.fill();g.fillStyle='#e9c3a0';g.beginPath();g.arc(x,y-6*s2,11*s2,0,7);g.fill();g.fillStyle='#24201d';g.beginPath();g.arc(x,y-9*s2,11*s2,Math.PI,0);g.fill()}}
+  function icon(k,x,y){g.save();g.translate(x,y);g.globalAlpha=.9;g.lineWidth=3;
+    if(k==='bok'){g.fillStyle='#b3261e';g.beginPath();g.arc(0,4,13,0,7);g.fill();g.fillStyle='#c9a45c';g.fillRect(-6,-12,12,6)}
+    else if(k==='cat'){g.fillStyle='#d9963f';g.beginPath();g.arc(0,2,12,0,7);g.fill();g.beginPath();g.moveTo(-11,-4);g.lineTo(-7,-16);g.lineTo(-2,-8);g.moveTo(11,-4);g.lineTo(7,-16);g.lineTo(2,-8);g.fill();g.fillStyle='#222';g.fillRect(-5,0,3,3);g.fillRect(3,0,3,3)}
+    else if(k==='hot'){g.fillStyle='#c98b45';g.beginPath();g.ellipse(0,0,16,10,0,0,7);g.fill();g.strokeStyle='#8a5a2c';g.stroke()}
+    else if(k==='gl'){g.strokeStyle='#222';g.beginPath();g.arc(-8,0,7,0,7);g.moveTo(15,0);g.arc(8,0,7,0,7);g.moveTo(-1,0);g.lineTo(1,0);g.stroke()}
+    else if(k==='key'){g.strokeStyle='#8a6a1c';g.beginPath();g.arc(-8,0,6,0,7);g.moveTo(-2,0);g.lineTo(14,0);g.moveTo(10,0);g.lineTo(10,6);g.moveTo(14,0);g.lineTo(14,6);g.stroke()}
+    else{g.strokeStyle='#5e4330';g.beginPath();g.moveTo(-14,10);g.lineTo(10,-8);g.stroke();g.fillStyle='#111';g.beginPath();g.ellipse(12,-10,5,3,-.6,0,7);g.fill()}
+    g.restore()}
+  const t0=performance.now();let hints=3,flash=-1,ft=0;sd=sd||7;const base=sd;
+  function draw(){sd=base;scene();sp.forEach((p,i)=>icon(ITEMS[i][1],p.x,p.y));sp.forEach(p=>{if(p.f){g.strokeStyle='#c4302b';g.lineWidth=4;g.beginPath();g.arc(p.x,p.y,26,0,7);g.stroke()}});if(flash>=0&&performance.now()<ft){g.strokeStyle='#ffffffcc';g.lineWidth=3;g.beginPath();g.arc(sp[flash].x,sp[flash].y,80,0,7);g.stroke()}}
+  const list=()=>$('#pl').innerHTML=ITEMS.map((it,i)=>`<span class="${sp[i].f?'on':''}">${it[0]}</span>`).join('');list();
+  cv.onclick=e=>{const R2=cv.getBoundingClientRect(),x=(e.clientX-R2.left)/R2.width*960,y=(e.clientY-R2.top)/R2.height*600;const i=sp.findIndex(p=>!p.f&&Math.hypot(p.x-x,p.y-y)<30);if(i<0)return;sp[i].f=true;list();draw();
+    if(sp.every(p=>p.f)){const sec=Math.round((performance.now()-t0)/1000);toast(`숨은 그림 모두 찾기 성공! ${sec}초`);confetti();picDone=true;save('ndm-pic',true);checkQuests()}};
+  $('#pHint').onclick=()=>{const i=sp.findIndex(p=>!p.f);if(i<0||!hints)return;hints--;$('#pHint').textContent=`힌트 (${hints})`;flash=i;ft=performance.now()+1500;draw();setTimeout(draw,1600)};
+  draw();const tick2=()=>{if(mini.hidden)return;if(!sp.every(p=>p.f))$('#pTime').textContent=Math.round((performance.now()-t0)/1000)+'초';gameLoop=setTimeout(tick2,500)};tick2()}
+function hotGame(){$('#mk').textContent='호떡 굽기';$('#mt').textContent='남대문 야채호떡을 직접 구워 보세요';
+  $('#mbody').innerHTML='<canvas width="720" height="300" aria-label="호떡 철판"></canvas><div class="gauge" id="hg" hidden><i></i></div><p id="hmsg" style="margin:10px 0 0;font-size:14.5px">어떤 속을 넣을까요?</p><div class="mrow" id="hrow"><button data-f="야채">야채 (당면·채소)</button><button data-f="꿀씨앗">꿀씨앗</button><button data-f="팥">팥</button></div>';
+  const cv=$('#mbody canvas'),g=cv.getContext('2d');let st='pick',fill='',heat=0,side=0,score=[],flat=1,sauce=false,last=performance.now();
+  const col=h=>{const a=[[243,227,195],[224,168,90],[107,69,36]];const k=Math.min(1.999,h*2/1.15),i=Math.floor(k),t=k-i;return`rgb(${a[i].map((v,j)=>Math.round(v+(a[i+1][j]-v)*t)).join(',')})`};
+  function draw(){g.fillStyle='#3a3a3c';g.fillRect(0,0,720,300);g.fillStyle='#545458';g.fillRect(40,40,640,220);for(let i=0;i<8;i++){g.fillStyle='#4a4a4e';g.fillRect(40,60+i*26,640,2)}
+    if(st!=='pick'){g.fillStyle=col(heat);g.beginPath();g.ellipse(360,150,90*(2-flat),60*flat,0,0,7);g.fill();g.strokeStyle='#00000033';g.lineWidth=3;g.stroke();if(sauce){g.fillStyle='#5a2e14aa';g.beginPath();g.ellipse(360,150,70*(2-flat),40*flat,0,0,7);g.fill()}
+      if(st==='cook'&&heat>.2){g.fillStyle='#ffffff55';for(let i=0;i<3;i++){const y=90-((performance.now()/20+i*30)%60);g.fillRect(320+i*40,y,4,16)}}}
+    g.fillStyle='#fff';g.font='700 18px sans-serif';g.fillText(st==='pick'?'철판이 달궈졌어요':st==='cook'?`${side+1}면 굽는 중 · ${fill}`:st==='done'?'완성!':'',52,30)}
+  function loop(){if(mini.hidden)return;const now=performance.now(),dt=(now-last)/1000;last=now;if(st==='cook'){heat=Math.min(1.15,heat+dt*.19);$('#hg i').style.left=Math.min(100,heat/1.15*100)+'%'}draw();gameLoop=requestAnimationFrame(loop)}
+  const row=$('#hrow'),msg=$('#hmsg');
+  row.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.f){fill=b.dataset.f;st='cook';heat=0;side=0;$('#hg').hidden=false;msg.textContent='가운데 갈색 구간에 들어오면 「뒤집기」를 누르세요. 너무 늦으면 타요!';row.innerHTML='<button class="pri" data-a="flip">뒤집기</button><button data-a="press">누르개로 누르기</button>'}
+    else if(b.dataset.a==='press'){flat=Math.max(.75,flat-.08)}
+    else if(b.dataset.a==='flip'){const h=heat/1.15,sc=h>=.4&&h<=.72?3-Math.round(Math.abs(h-.56)/.16*2):h<.4?(h>.3?1:0):h<.85?1:0;score.push(Math.max(0,sc));
+      if(side===0){side=1;heat=0;msg.textContent=['덜 익었어요. 반대쪽은 더 기다려 보세요.','조금 아쉬워요. 반대쪽도 구워요.','좋아요! 반대쪽도 노릇하게 구워요.','완벽해요! 반대쪽도 이대로!'][Math.max(0,sc)]}
+      else{st=fill==='야채'?'sauce':'done';$('#hg').hidden=true;if(fill==='야채'){msg.textContent='마지막으로 간장 소스를 발라 주세요.';row.innerHTML='<button class="pri" data-a="sauce">간장 소스 바르기</button>'}else finish()}}
+    else if(b.dataset.a==='sauce'){sauce=true;st='done';finish()}
+    else if(b.dataset.a==='again')hotGame()};
+  function finish(){const pressed=flat<.95?1:0,stars=Math.min(3,Math.round((score[0]+score[1])/2)+(pressed&&score[0]+score[1]>=4?0:0));const sv=Math.max(0,Math.min(3,Math.round((score[0]+score[1])/2)));
+    if(sv>hotBest){hotBest=sv;save('ndm-hot',sv)}msg.textContent=`${'★'.repeat(sv)}${'☆'.repeat(3-sv)} ${['타거나 덜 익었어요. 다시 도전!','먹을 만해요.','맛있게 구웠어요!','시장 사장님도 놀랄 솜씨예요!'][sv]} ${pressed?'':'(다음엔 누르개로 납작하게 눌러 보세요)'}`;
+    row.innerHTML='<button class="pri" data-a="again">한 번 더</button>';if(sv===3){confetti();toast('호떡 장인 등극!')}checkQuests()}
+  loop()}
+// ---------- A* on a 2 m grid, for the docent ----------
+const AG=2,AW=Math.ceil((BOUND[1]-BOUND[0])/AG),AH=Math.ceil((BOUND[3]-BOUND[2])/AG),walk=new Int8Array(AW*AH).fill(-1);
+const wOk=(i,j)=>{if(i<0||j<0||i>=AW||j>=AH)return false;const k=j*AW+i;if(walk[k]<0)walk[k]=free(BOUND[0]+i*AG+1,BOUND[2]+j*AG+1)?1:0;return walk[k]===1};
+function astar(sx,sz,tx,tz){const si=Math.floor((sx-BOUND[0])/AG),sj=Math.floor((sz-BOUND[2])/AG),ti=Math.floor((tx-BOUND[0])/AG),tj=Math.floor((tz-BOUND[2])/AG);
+  const N=AW*AH,gS=new Float32Array(N).fill(1e9),par=new Int32Array(N).fill(-1),cl=new Uint8Array(N),heap=[];const h=(i,j)=>{const dx=Math.abs(i-ti),dy=Math.abs(j-tj);return dx+dy-.586*Math.min(dx,dy)};
+  const push=(k,f)=>{heap.push([f,k]);let c=heap.length-1;while(c>0){const p2=(c-1)>>1;if(heap[p2][0]<=heap[c][0])break;[heap[p2],heap[c]]=[heap[c],heap[p2]];c=p2}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let c=0;for(;;){const l=c*2+1,r2=l+1;let m=c;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r2<heap.length&&heap[r2][0]<heap[m][0])m=r2;if(m===c)break;[heap[m],heap[c]]=[heap[c],heap[m]];c=m}}return top};
+  const s0=sj*AW+si;gS[s0]=0;push(s0,h(si,sj));let n=0,goal=-1;
+  while(heap.length&&n++<90000){const[,k]=pop();if(cl[k])continue;cl[k]=1;const i=k%AW,j=(k/AW)|0;if(Math.abs(i-ti)<=1&&Math.abs(j-tj)<=1){goal=k;break}
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(!wOk(ni,nj))continue;if(di&&dj&&(!wOk(i+di,j)||!wOk(i,j+dj)))continue;const nk=nj*AW+ni,ng=gS[k]+(di&&dj?1.414:1);if(ng<gS[nk]){gS[nk]=ng;par[nk]=k;push(nk,ng+h(ni,nj))}}}
+  if(goal<0)return[[tx,tz]];const pts=[];for(let k=goal;k>=0;k=par[k])pts.push([BOUND[0]+(k%AW)*AG+1,BOUND[2]+((k/AW)|0)*AG+1]);pts.reverse();pts.push([tx,tz]);
+  const los=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<L;t+=.8){if(!free(a[0]+(b[0]-a[0])*t/L,a[1]+(b[1]-a[1])*t/L))return false}return true};
+  const out=[pts[0]];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!los(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return out}
+// ---------- docent tours ----------
+const TOURS=[{"n": "역사 산책", "sub": "600년 남쪽 대문과 시장", "who": "역사에 관심 있는 어른", "d": "숭례문이 세워진 1398년부터 성벽이 헐린 근대, 전쟁과 화재를 딛고 일어선 시장까지 기록으로 따라갑니다.", "t": "약 15분", "intro": ["안녕하세요, 오늘 역사 산책을 맡은 도슨트입니다.", "기록으로 확인되는 사실과, 옛 책이나 해석으로 '전해지는' 이야기를 구분해서 말씀드릴게요."], "stops": [{"id": "gate", "say": [["지금 보시는 숭례문은 태조 7년, 1398년에 완공된 한양도성의 남쪽 정문입니다.", "ar"], ["1898년 12월, 종로와 용산을 잇는 전차 선로가 이 문을 관통했고, 1907년부터 1909년 사이 전차 사고가 잦다는 이유로 양옆 성곽이 헐렸습니다.", "ar"], ["그때 선로를 놓으며 흙을 약 1m 쌓는 바람에 원래의 기단과 박석이 묻혔고, 2006년 3월에야 문 앞이 다시 열렸습니다.", "mh8"]], "ask": "1962년 국보 1호, 2008년 화재, 2013년 복원. 이 세 해를 기억하며 2층 누각을 올려다보세요."}, {"id": "p_jeong", "say": [["동대문, 서대문, 남대문. 이 문들의 이름은 정도전이 유교의 덕목인 인의예지에서 따왔습니다.", "sc9"], ["동쪽 흥인지문은 인(仁), 서쪽 돈의문은 의(義), 그리고 남쪽 숭례문이 예(禮)입니다.", "sc9"]], "ask": "현판에서 '禮' 자를 찾아보세요."}, {"id": "p_yang", "say": [["숭례문 현판은 세로로 걸려 있습니다. 관악산의 불기운을 막으려 했다는 풍수 해석이 전합니다.", "mh6"], ["글씨를 양녕대군이 썼다는 설은 『지봉유설』에 실린 전승입니다.", "ar"], ["임진왜란 때 잃은 현판을 광해군 때 청파동 도랑에서 찾았다는 이야기도 전해집니다.", "mh6"], ["2008년 화재로 훼손된 현판은 지덕사에 남은 탁본으로 복원되었습니다.", "mh6"]], "ask": "세로 현판, 풍수 때문일까요, 다른 까닭일까요? 직접 올려다보며 생각해 보세요."}, {"id": "guard", "say": [["숭례문 앞에서 문을 여닫던 의식은 1907년에 끊겼다가, 2022년에 재현되었습니다.", "mh7"], ["오늘날 파수의식은 월요일을 빼고 10시부터 15시 40분까지 열리며, 무료로 볼 수 있습니다.", "kt2"]], "ask": "파수군 옷차림에서 눈에 띄는 색을 하나 골라 보세요."}, {"id": "west", "say": [["시장의 기록은 1414년, 태종 14년에 시작됩니다. 남대문 언덕길 양편에 정부가 지어 상인에게 빌려준 가게, 곧 시전이 섰습니다.", "na"], ["1608년 남창동에 선혜청이 설치되자 객주와 여각이 모여들며 저잣거리가 생겼습니다.", "na"], ["근처 칠패는 조선 후기 서울의 3대 시장 가운데 하나로, 한 기사에 따르면 용산·마포와 가까워 어물 도매로 출발했다고 합니다.", "mh9"]]}, {"id": "main", "say": [["1897년 남대문로를 정비하면서 남문내 시장과 칠패를 선혜청 안으로 옮겼고, 이 '선혜청 창내장'이 지금 남대문시장의 직접적인 기원입니다.", "na"], ["한 신문 기사는 이를 점포 85개 규모의 최초 근대적 상설시장으로 소개합니다.", "hk"], ["일제강점기에는 일본 상인이 상권을 장악했고, 1922년 이후 일본인 회사 중앙물산주식회사가 시장을 맡았습니다.", "na"], ["이에 맞서 상인들이 남대문시장상인연합회를 조직했다고 전합니다.", "mh9"]]}, {"id": "dokkaebi", "say": [["한국전쟁 뒤 점포는 거의 사라졌고, 상인들은 노점으로 장사를 이어 갔습니다.", "na"], ["미군 물자가 돌아 '양키시장', 단속을 피해 숨겼다 펼쳐 '도깨비시장', 피란민이 많아 '아바이시장'이라 불렸습니다.", "na"], ["1954년 대화재로 점포 약 1,000곳이 불탔고, 1968년 화재 뒤 1969년 1월 지하 1층, 지상 3층 건물이 완공되었습니다.", "na"]], "ask": "세 별명 중 지금 이 골목에 가장 어울리는 이름은 무엇일까요?"}], "outro": ["숭례문과 시장은 불타고 다시 세우기를 거듭해 왔습니다. 오늘 걸으신 길이 바로 그 기록의 현장입니다."], "id": "hist"}, {"n": "먹방 골목", "sub": "줄 서는 맛집 순례", "who": "먹는 즐거움을 찾는 분", "d": "갈치조림, 칼국수, 왕만두, 냉면을 지나 야채호떡을 직접 구워 봐요.", "t": "약 20분", "intro": ["배고프시죠? 오늘은 남대문 맛 골목을 한 바퀴 돕니다.", "가격과 영업시간은 최근 방문기 기준이니 가시기 전에 한 번 더 확인해 주세요."], "stops": [{"id": "galchi", "say": [["코끝이 매콤해지셨다면 제대로 오신 겁니다. 1988년 전후로 조성된 갈치조림골목이에요.", "na"], ["혼자라면 1인분을 파는 희락이나 중앙식당이 편하고, 오전 11시 전에는 한산합니다.", "mg2"]], "ask": "밥 한 공기로 끝낼 자신 있으세요?"}, {"id": "kal", "say": [["칼국수 시키면 보리밥, 냉면까지 따라 나오는 골목, 들어 보셨어요? 40년 이어진 칼국수골목입니다.", "mh9"], ["세 가지 세트가 10,000원이고, 현금이나 계좌이체만 받는 집도 있으니 현금을 챙기세요.", "mg1"]], "ask": "보리밥, 칼국수, 냉면 중 무엇부터 드실지 정해 보세요."}, {"id": "mandu", "say": [["만두 좋아하시죠? 여기는 가메골 왕만두입니다.", "bk"], ["김치만두와 고기만두가 있고, 피가 얇은 게 특징이에요.", "bk"]], "ask": "김치파인가요, 고기파인가요?"}, {"id": "hyoja", "say": [["바로 옆 효자손 왕만두는 가메골과 비교해 보면 재미있어요.", "bk"], ["10개 단위로 사면 값이 싸다는 방문기가 있고, 피는 도톰한 편이에요.", "bk"]], "ask": "얇은 피와 도톰한 피, 어느 쪽이 내 취향일까요?"}, {"id": "bwon", "say": [["여기서는 메뉴판보다 고소한 냄새를 먼저 따라가 보세요. 부원면옥입니다.", ""], ["여기선 돼지기름에 부친 빈대떡을 꼭 드셔 보라는 추천이 있어요.", "dc"]], "ask": "빈대떡 한 장, 일행과 몇 조각으로 나눌지 정해 보세요."}, {"id": "hotteok", "say": [["마지막 디저트는 야채호떡, 하나에 2,500원입니다.", "tvh"], ["줄이 30~40분이어도 금방 줄어들고, 월요일부터 토요일까지 아침 8시부터 저녁 6시 30분까지 엽니다.", "tvh"], ["이제 우리가 직접 구워 볼까요? 뒤집는 타이밍이 승부예요!", ""]]}], "outro": ["배부르셨나요? 남은 칼로리는 시장 한 바퀴로 태워 주세요!"], "id": "food"}, {"n": "쇼핑·핫플", "sub": "요즘 남대문에서 뭐 사지?", "who": "구경과 흥정을 즐기는 분", "d": "스카프 아저씨 가게, 사우나용품, 옥반지, 그릇 상가, 꽃상가, 아동복까지. 그릇 상가에서는 흥정도 해 봐요.", "t": "약 25분", "intro": ["쇼핑 투어에 오신 걸 환영해요! 지갑은 단단히, 눈은 크게 뜨세요.", "오늘 미션은 둘, 옥반지 색 하나 고르기와 웃으면서 흥정 한 번 성공하기입니다."], "stops": [{"id": "scarf", "say": [["사장님이 손님을 말리는 가게, 들어 보셨어요? \"사지 마세요\" 반대 화법으로 화제가 된 스카프 가게예요.", "ss"], ["스카프 6장에 10,000원. 임시휴업한 적도 있으니 가기 전에 영업 여부를 꼭 확인하세요.", "ss"]], "ask": "6장으로 가족 모두에게 하나씩 돌린다면, 누구 것부터 고를까요?"}, {"id": "p_scarf", "say": [["사장님을 모티브로 한 캐릭터예요. 말풍선은 기사에 실린 말만 옮겼어요.", "wt1"], ["\"사지 마! 어차피 안 어울려!\" 그리고 \"돈 쓰지 마. 기운만 받고 가.\"", "wk"], ["기운은 공짜니까 마음껏 받아 가세요!", ""]]}, {"id": "sauna", "say": [["E동 지하 1층 중앙사는 사우나용품 가게로 알려진 곳이에요.", "al"], ["옥반지도 구경해 보세요. 2,000원짜리부터 3만 원대까지 있어요.", "dl"]], "ask": "옥반지 색 골라 보기! 진한 초록과 연한 초록 중 내 손에 맞는 건?"}, {"id": "daedo", "say": [["그릇 좋아하는 분들, 여기서 지갑 조심하세요. 그릇 사러 평일에 휴가를 내는 2030도 있대요.", "kt"], ["반도상사 같은 그릇 가게가 손님을 기다립니다.", "al"], ["흥정은 인사 먼저, 그리고 여러 개 살 때 웃으며 한 번만 물어보는 게 예의예요.", ""]], "ask": "오늘의 흥정 문장: \"사장님, 두 개 사면 조금 깎아 주실 수 있어요?\""}, {"id": "flower", "say": [["꽃상가는 월요일부터 토요일까지, 새벽 5시 30분부터 오후 5시 30분까지 엽니다.", "mh4"], ["꽃은 10송이 한 단으로 팔아요.", "mh4"]], "ask": "한 단을 산다면 어떤 색으로 채우고 싶으세요?"}, {"id": "kids", "say": [["전국 아동복의 90% 이상을 이 시장이 차지한다는 기록이 있어요.", "na"], ["오전 9시 30분부터 오후 5시까지는 소매, 밤에는 도매예요. 오후 4시쯤 떨이가 있고, 현금을 반기니 낱장 판매부터 물어보세요.", "yg2"]], "ask": "선물할 아이의 키, 기억나세요?"}], "outro": ["장바구니 확인해 보세요! 옥반지 색을 골랐고 흥정까지 성공했다면 오늘의 승자입니다."], "id": "shop"}, {"n": "시장 사람들 이야기", "sub": "생활 문화로 보는 남대문", "who": "시장 사람들의 삶이 궁금한 분", "d": "새벽 꽃상가에서 한밤 도매까지, 별명 셋 달린 시장과 그곳을 지켜 온 사람들 이야기를 들어요.", "t": "약 20분", "intro": ["반가워요. 오늘은 물건보다 사람 이야기를 해 볼게요.", "남대문시장 하루는 새벽에 시작해서 한밤에 끝나지 않거든요."], "stops": [{"id": "flower", "say": [["남대문의 하루는 꽃상가가 엽니다. 새벽 5시 30분, 아직 어두울 때 셔터가 올라가요.", "mh4"], ["꽃은 10송이씩 한 단으로 묶여 나가요.", "mh4"]], "ask": "새벽 5시 반에 이곳에 와 본다면 어떤 소리가 들릴까요?"}, {"id": "west", "say": [["\"벌거벗고 와도 나설 땐 다 갖추고 나간다\", \"고양이 뿔 빼고 다 있다\". 이 시장을 두고 전해 오는 말이에요.", "hk"], ["그 시작은 1414년, 나라가 지어 상인에게 빌려준 가게들이었어요.", "na"]], "ask": "여러분이라면 이 시장에 어떤 별명을 붙이고 싶으세요?"}, {"id": "dokkaebi", "say": [["전쟁 뒤 이 시장에는 별명이 셋 붙었어요.", "na"], ["미군 물자가 돌아 양키시장, 단속을 피해 숨겼다 펼쳐 도깨비시장, 피란민이 많아 아바이시장이에요.", "na"], ["도깨비시장에서는 몰래 들여온 사진기, 시계 같은 사치품이 오갔다고 해요.", "mh9"]]}, {"id": "main", "say": [["이 시장은 1954년과 1968년, 두 번의 큰불을 겪고도 다시 일어섰어요.", "na"], ["보따리상, 화교, 일본 상인까지, 이 시장을 오간 사람들도 참 다양했어요.", "hk"]], "ask": "지나가는 상인분 한 분과 눈인사를 나눠 보세요."}, {"id": "kal", "say": [["점심때면 이 골목이 시장 사람들의 식당이 돼요.", ""], ["보리밥에 칼국수, 냉면까지 한 상. 40년 동안 이어져 온 칼국수골목이에요.", "mh9"]], "ask": "옆자리 손님은 무엇을 드시고 있나요?"}, {"id": "kids", "say": [["해가 지면 시장의 얼굴이 바뀌어요. 낮에는 소매, 밤에는 도매예요.", "hk"], ["밤 10시 30분부터 새벽 2시까지, 전국의 중간도매상들이 물건을 떼러 옵니다.", "hk"], ["우리가 잠든 사이에도 이 골목은 깨어 있는 셈이지요.", ""]]}], "outro": ["오늘 들은 이야기를 떠올리며 상인분께 \"수고하세요\" 한마디 건네 보세요. 시장이 조금 더 가까워질 거예요."], "id": "culture"}, {"n": "어린이 탐험", "sub": "퀴즈 풀며 역사 탐험", "who": "초등학생 친구", "d": "숭례문 퀴즈를 풀고, 시장의 역사를 듣고, 호떡을 구워요. 가는 길에 고양이도 찾아보세요.", "t": "약 15분", "kid": 1, "intro": ["안녕, 탐험대 친구들! 나를 따라오면 600살 된 대문과 시장의 비밀을 알려 줄게.", "장소마다 퀴즈가 있으니 잘 들어 봐!"], "stops": [{"id": "gate", "say": [["이 큰 문이 숭례문이야. 옛날 서울을 빙 둘러싼 담, 성벽의 남쪽 대문이라서 남대문이라고도 불러.", "ar"], ["1398년에 다 지었으니까 600살이 넘었어!", "ar"], ["2008년에 불이 났지만 2013년에 다시 고쳐서 우뚝 섰어.", "ar"]], "ask": "숭례문은 몇 층일까? 손가락으로 세어 봐!"}, {"id": "p_jeong", "say": [["이분은 정도전이야. 서울의 큰 문들에 좋은 마음을 뜻하는 글자를 넣어 이름을 지었어.", "sc9"], ["숭례문의 '례'는 예절, 그러니까 서로 아끼고 인사 잘하는 마음이야.", "sc9"]], "ask": "오늘 누구한테 인사했어?"}, {"id": "p_yang", "say": [["문 위에 이름이 적힌 판, 보여? 이걸 '현판'이라고 해. 숭례문 현판은 세로로 서 있어.", "mh6"], ["불이 나지 않게 막으려는 뜻이었다는 이야기가 있어.", "mh6"], ["옛날 책에는 이 글씨를 이분, 양녕대군이 썼다고 적혀 있어.", "ar"]], "ask": "다른 간판들은 가로일까, 세로일까? 찾아봐!"}, {"id": "west", "say": [["여기부터 남대문시장이야. 1414년에 나라에서 가게를 지어 상인들에게 빌려줬어.", "na"], ["이런 가게를 '시전'이라고 해. 나라가 빌려준 시장 가게라는 뜻이야.", "na"]], "ask": "600년 전 시장에서는 뭘 팔았을 것 같아?"}, {"id": "main", "say": [["옛날에는 물건을 숨겼다가 다시 꺼내 팔아서 '도깨비시장'이라는 별명도 있었어.", "na"], ["지금은 뭐든 다 있대. 고양이 뿔만 빼고!", "hk"]], "ask": "고양이한테 뿔이 있어? 없지! 그럼 이 말은 무슨 뜻일까?"}, {"id": "hotteok", "say": [["냠냠, 여기는 남대문 야채호떡집이야. 하나에 2,500원이야.", "tvh"], ["이제 우리가 직접 구워 볼까? 타지 않게 타이밍을 잘 맞춰 봐!", ""]]}], "outro": ["탐험 끝! 오늘 배운 것 중에 제일 신기했던 걸 가족에게 이야기해 줘."], "id": "kids"}, {"n": "첫 방문 하이라이트", "sub": "처음 온 여행자를 위한 핵심", "who": "남대문이 처음인 여행자·외국인", "d": "숭례문과 파수의식, 시장 중앙 거리, 대표 간식과 요즘 핫플을 짧게 둘러보고, 꼭 알아야 할 팁을 챙겨요.", "t": "약 10분", "intro": ["Welcome! 남대문이 처음이시죠? 꼭 봐야 할 곳만 짧게 안내할게요.", "팁 하나 먼저: 현금을 조금 챙기시고, 일요일엔 쉬는 가게가 많아요."], "stops": [{"id": "gate", "say": [["여기가 숭례문, 1398년에 지은 서울 성곽의 남쪽 대문입니다.", "ar"], ["2008년 화재로 크게 탔고, 2013년에 복구됐어요.", "ar"]], "ask": "사진은 문 정면에서 한 장 찍어 보세요."}, {"id": "guard", "say": [["숭례문 앞에서는 파수의식을 볼 수 있어요.", "kt2"], ["월요일만 빼고 10시부터 15시 40분까지, 무료예요.", "kt2"]]}, {"id": "west", "say": [["여기서 시장으로 들어갑니다. 게이트와 상가 입구에 안내 지도가 있으니, 길을 잃으면 지도를 찾으세요.", "sm"], ["가게는 대체로 9시부터 18시까지 열고, 일요일엔 쉬는 곳이 많아요.", "tv"]]}, {"id": "main", "say": [["여기가 시장의 중앙 거리예요. 이 시장은 1414년에 시작돼 600년이 넘었어요.", "na"], ["가운데 노점 수레를 구경하며 천천히 걸어 보세요.", ""]]}, {"id": "hotteok", "say": [["남대문 대표 간식, 야채호떡은 2,500원이에요.", "tvh"], ["줄이 길어도 빨리 줄고, 월요일부터 토요일까지 열어요.", "tvh"]]}, {"id": "scarf", "say": [["요즘 화제인 스카프 가게예요. 6장에 10,000원입니다.", "ss"], ["사장님이 \"사지 마!\"라고 해도 놀라지 마세요. 유명한 반대 화법이에요.", "ss"]]}, {"id": "info", "say": [["마지막 팁! 게이트와 상가 입구의 안내 지도를 이용하세요.", "sm"], ["지하철역은 회현역 5번 출구가 가까워요.", "tv"]]}], "outro": ["즐거운 여행 되세요! 더 깊게 보고 싶다면 역사 산책이나 먹방 골목 코스를 추천해요."], "id": "quick"}];
+TOURS.forEach(T=>{T.S=T.stops;T.stops=T.S.map(x=>x.id)});
+const ACT={hotteok:['호떡 직접 굽기',()=>openGame('hot')],info:['숨은 그림 찾기',()=>openGame('pic')],guard:['의식 지금 보기',()=>{cerDemo=60}],daedo:['흥정해 보기',()=>openFeat(FP.daedo)]};
+Object.keys(QUIZ).forEach(k=>{if(!ACT[k])ACT[k]=['퀴즈 풀기',()=>openFeat(FP[k])]});
+const toursEl=$('#tours'),tourEl=$('#tour');let tour=null;
+const doc=person('#1f2a2e','#2a2c30',1,true);part(new THREE.CylinderGeometry(.012,.012,.9,6),M('#555'),0,-.4,.05,doc.arms[1]);{const fl=part(new THREE.BoxGeometry(.02,.22,.32),M('#c4302b'),0,.0,.21,doc.arms[1]);}doc.g.visible=false;
+const docBub=document.createElement('div');docBub.className='bubble';docBub.hidden=true;document.body.appendChild(docBub);
+function renderTours(){$('#tlist').innerHTML=TOURS.map(t=>`<li><b>${esc(tT(t,0))}</b> <small style="display:inline">${esc(tT(t,1))} · ${esc(tTime(t.t))} · ${t.stops.length}${LANG==='en'?' ':''}${tr('곳')}</small><p>${esc(tT(t,2))}</p><p class="who">${tr('추천')}: ${esc(tT(t,3))}</p><button data-t="${t.id}">${tr('이 코스로 출발')}</button></li>`).join('')}
+$('#bTour').onclick=()=>{if(toursEl.hidden){closeCard();$('#eras').hidden=true;questEl.hidden=true;cartEl.hidden=true;$('#pick').hidden=true;renderTours();toursEl.hidden=false}else toursEl.hidden=true};
+$('#toursClose').onclick=()=>toursEl.hidden=true;
+$('#tlist').onclick=e=>{const b=e.target.closest('[data-t]');if(b)startTour(TOURS.find(t=>t.id===b.dataset.t))};
+function startTour(T){toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0};doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
+function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=astar(tour.x,tour.z,f.px,f.pz);tour.pi=0;tour.li=0;tour.lt=0;renderTourBar()}
+function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?st.say:fD(FP[st.id]).split(/(?<=[.。!?])\s*/).filter(Boolean).map(x=>[x,''])}
+function stopText(f){return stopSay().map(x=>x[0]).join(' ')}
+function srcLine(say){const ks=[...new Set(say.map(x=>x[1]).filter(k=>k&&SRC[k]))];return ks.length?`<cite>${tr('출처')}: ${ks.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite>`:''}
+function renderTourBar(){if(!tour)return;const f=FP[tour.T.stops[tour.i]],n=tour.T.stops.length;$('#tk').textContent=`${tr('도슨트')} · ${tT(tour.T,0)} · ${tour.i+1}/${n}`;
+  const st=tour.T.S[tour.i];$('#tt').innerHTML=tour.state==='walk'?(tour.i===0?esc(LANG==='ko'?tour.T.intro.join(' '):I18N.TIO.intro[LI()])+'<br>':'')+esc(tf('로 안내할게요. 저를 따라오세요.',fN(f),`「${f.name}」(으)로 안내할게요. 저를 따라오세요.`)):esc(stopText(f))+(st.ask&&LANG==='ko'?`<span class="ask">${esc(st.ask)}</span>`:'')+srcLine(st.say);
+  const a=ACT[f.id];$('#tb').innerHTML=(tour.state==='here'?`${a?`<button class="pri" data-x="act">${esc(tr(a[0]))}</button>`:''}<button data-x="info">${tr('자세히 보기')}</button><button ${a?'':'class="pri"'} data-x="next">${tr(tour.i<n-1?'다음 장소':'투어 마치기')}</button>`:'')+`<button data-x="end">${tr('투어 그만하기')}</button>`}
+$('#tb').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||!tour)return;const x=b.dataset.x,f=FP[tour.T.stops[tour.i]];
+  if(x==='act')ACT[f.id][1]();else if(x==='info')openFeat(f);else if(x==='next'){mark(f.id);if(tour.i<tour.T.stops.length-1)legTo(tour.i+1);else{toast(LANG==='ko'?tour.T.outro.join(' '):I18N.TIO.outro[LI()]);confetti();toursDone.add(tour.T.id);save('ndm-tours',[...toursDone]);endTour();checkQuests()}}else if(x==='end')endTour()};
+function endTour(){tour=null;doc.g.visible=false;docBub.hidden=true;tourEl.hidden=true}
+const toursDone=new Set(load('ndm-tours',[]));
 $('#cartClose').onclick=()=>cartEl.hidden=true;
 const refreshGoods=()=>{if(!card.hidden&&openKey)renderGoods(openKey)};
 $('#citems').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const id=b.dataset.id;cart[id]=(cart[id]||0)+ +b.dataset.q;if(cart[id]<=0)delete cart[id];save('ndm-cart',cart);renderCart();refreshGoods()};
@@ -655,7 +943,7 @@ $('#cclear').onclick=()=>{cart={};save('ndm-cart',cart);renderCart();refreshGood
 $('#bList').onclick=()=>{list.hidden=!list.hidden;$('#bList').setAttribute('aria-expanded',!list.hidden)};
 list.onclick=e=>{const b=e.target.closest('button');if(!b)return;teleport(FP[b.dataset.id]);list.hidden=true;$('#bList').setAttribute('aria-expanded','false')};
 let night=false;
-function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=n?'낮 보기':'밤 보기'}
+function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
 $('#bNight').onclick=()=>setNight(!night);
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.28,dist=10,heading=yaw+Math.PI,vy=0;
@@ -664,7 +952,7 @@ function teleport(f){if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let 
 
 const keys={};let near=null;
 const act=()=>{if(!near)return;near.f?openFeat(near.f):openShop(near.s)};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)||(k===' '&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName)))e.preventDefault();keys[k]=true;if(e.shiftKey)keys.shift=true;if(k===' '&&!e.repeat&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName))jump();if(k==='e')act();if(k==='n')setNight(!night);if(k==='escape'){closeCard();cartEl.hidden=true}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)||(k===' '&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName)))e.preventDefault();keys[k]=true;if(e.shiftKey)keys.shift=true;if(k===' '&&!e.repeat&&!/^(BUTTON|INPUT|A|TEXTAREA|SELECT)$/.test(e.target.tagName))jump();if(k==='e')act();if(k==='n')setNight(!night);if(k==='escape'){closeCard();cartEl.hidden=true;questEl.hidden=true;closeGame();toursEl.hidden=true;if(race){race=null;raceEl.hidden=true}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(!e.shiftKey)keys.shift=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const cv=renderer.domElement;let drag=null;
@@ -695,10 +983,137 @@ const base=document.createElement('canvas');base.width=map.width;base.height=map
 function drawMap(){mg.drawImage(base,0,0);FEAT.forEach(f=>{mg.fillStyle=visited.has(f.id)?'#8a8680':'#c4302b';mg.beginPath();mg.arc(mx(f.px),mz(f.pz),5,0,7);mg.fill()});
   mg.save();mg.translate(mx(pos.x),mz(pos.z));mg.rotate(-heading);mg.fillStyle='#111';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.moveTo(0,11);mg.lineTo(-7,-7);mg.lineTo(7,-7);mg.closePath();mg.fill();mg.stroke();mg.restore()}
 
+// ---------- time travel: four eras of Sungnyemun and the market ----------
+Object.assign(SRC,{ar2:SRC.ar});
+const ERAS=[
+ {id:'1897',y:'1897',n:'대한제국, 근대 시장의 시작',css:'sepia(.38) saturate(.85)',
+  d:[['1897년 남대문로를 정비하며 길가 시장과 칠패를 선혜청 안으로 옮겨 「선혜청 창내장」을 열었습니다. 지금 남대문시장의 직접적인 기원입니다. 당시 점포는 85개쯤이었고 쌀가게, 어물전, 담뱃가게가 있었습니다.','na'],
+     ['숭례문 양옆으로 성벽이 이어지고, 문 앞에는 연못 남지가 있었습니다. 성벽은 1907~1909년에 헐렸고 남지는 1910년에 메워졌습니다. 전차는 이듬해인 1898년 12월부터 숭례문을 지나갔습니다.','ar'],
+     ['가게에는 간판이 거의 없었습니다. 「간판」이라는 말은 1909년 신문 광고에서 본격적으로 쓰였고, 간판이 널리 퍼진 것은 1920년대입니다. 그래서 이 시대에는 간판 대신 물건을 내놓은 모습으로 보여 줍니다.','enc']],
+  ch:'성벽·남지 · 흙길 · 기와와 초가 행랑 · 물건을 펼친 좌판 · 한복과 갓 · 성문을 지키는 군사'},
+ {id:'1950',y:'1950년대',n:'해방과 전쟁 뒤, 도깨비시장',css:'grayscale(.5) sepia(.25) contrast(1.05)',
+  d:[['성벽이 헐린 뒤 숭례문은 사방으로 뻗은 길 한가운데 섬처럼 남았고, 철책이 둘러졌습니다. 1953년에는 전쟁 중 입은 박격포 피해를 긴급 보수했습니다. 숭례문 앞으로 전찻길이 지났습니다.','ar'],
+     ['한국전쟁으로 점포가 거의 불타 상인들은 노점으로 장사를 이어 갔습니다. 미군 물자를 팔아 양키시장, 단속을 피해 물건을 숨겼다 펼쳐 도깨비시장, 피란민이 많아 아바이시장이라 불렸습니다. 1954년 6월 대화재로 점포 약 1,000곳이 탔습니다.','na']],
+  ch:'성벽 없는 숭례문과 철책 · 전찻길과 전차 · 판잣집과 천막 노점 · 손으로 쓴 나무 간판 · 군복을 고쳐 입은 옷 · 몸뻬 · 미군 지프'},
+ {id:'1970',y:'1970년대',n:'의류 도매로 북적이던 시장',css:'sepia(.2) saturate(1.1) contrast(1.03)',
+  d:[['1968년 11월 화재 뒤 1969년 1월 지하 1층, 지상 3층 상가 건물이 완공되었습니다. 여성 의류가 유명해 「남문패션」으로 불렸고, 전국 아동복 대부분이 이곳을 거쳤습니다.','na'],
+     ['숭례문은 1961~1963년 해체 보수를 거쳐 1962년 국보 1호가 되었습니다. 철책에 둘러싸여 2006년까지 가까이 들어갈 수 없었습니다.','ar'],
+     ['1973년 석유 위기 전까지 서울 간판의 절반 이상은 페인트로 칠한 도장간판이었습니다.','enc']],
+  ch:'3층 콘크리트 상가 · 페인트 간판 · 옷 보따리를 나르는 사람들 · 양장과 나팔바지 · 철책 속 숭례문 · 버스와 승용차'},
+ {id:'now',y:'현재',n:'지금의 남대문',css:'',
+  d:[['2008년 2월 화재로 2층 누각이 불탄 숭례문은 2013년 5월 복구되었습니다. 2006년 남쪽에 광장이 생기며 시민에게 다시 열렸습니다.','ar']],
+  ch:'복원된 성벽 일부와 광장 · 디자인 아케이드 · 파수의식(재현 행사) · 요즘 화제의 가게'}];
+let era='now';
+const EO={};{const R=(a,b)=>scene.children.slice(MK[a],MK[b]);Object.assign(EO,{fills:R('mk0','mk1'),roads:R('rd0','rd1'),town:R('b0','b1'),walls:R('w0','w1'),trees:R('t0','t1'),mgates:R('g0','g1'),exit:R('x0','x1'),sky:R('x1','s1'),tower:R('tw0','tw1'),cw:R('c0','c1')})}
+EO.roads.forEach(m=>m.userData.m0=m.material);EO.fills.forEach(m=>m.userData.m0=m.material);
+const noiseTex=(base,dots,rep=1)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=dots[i%dots.length];g.globalAlpha=.25+Math.random()*.4;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*2)}g.globalAlpha=1},rep,rep);
+const ETX={};
+function eraTex(){if(ETX.done)return;ETX.done=1;
+ ETX.dirt=M('#ffffff',{map:noiseTex('#7e6a4e',['#5f4f3a','#958060','#6e5c44'])});
+ ETX.dirt2=M('#ffffff',{map:noiseTex('#86745a',['#5f5040','#9a8769'])});
+ ETX.oldAsph=M('#ffffff',{map:noiseTex('#5f605c',['#4a4b48','#77786f','#6b5e4c'])});
+ ETX.cement=M('#ffffff',{map:noiseTex('#8f8a82',['#7a756d','#a19c93'])});
+ // hanok wall: plaster panels, wooden posts and beam, stone base, lattice window (one tile = 3 m)
+ ETX.hanok=M('#ffffff',{map:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ebe3cf';g.fillRect(0,0,w,h);g.fillStyle='#8d8579';g.fillRect(0,h*.8,w,h*.2);g.fillStyle='#6a4a30';g.fillRect(0,0,10,h*.8);g.fillRect(0,0,w,9);g.fillRect(0,h*.46,w,5);
+   g.fillStyle='#d9ccb0';g.fillRect(40,20,52,34);g.strokeStyle='#6a4a30';g.lineWidth=2;for(let x=40;x<=92;x+=8.6){g.beginPath();g.moveTo(x,20);g.lineTo(x,54);g.stroke()}for(let y=20;y<=54;y+=8.5){g.beginPath();g.moveTo(40,y);g.lineTo(92,y);g.stroke()}
+   g.fillStyle='#5a3d27';g.fillRect(36,62,60,40)},1/3,1/3)});
+ ETX.plank=M('#ffffff',{map:canvasTex(128,128,(g,w,h)=>{for(let x=0;x<w;x+=16){g.fillStyle=['#6f5a44','#7d6650','#5f4c3a','#86705a'][(x/16)%4];g.fillRect(x,0,16,h);g.fillStyle='#3e3024';g.fillRect(x,0,1.5,h)}g.fillStyle='#8a8f93';g.fillRect(70,30,40,30);g.fillStyle='#2a2420';g.fillRect(20,50,36,78)},1/3,1/3)});
+ ETX.brick=M('#ffffff',{map:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#9a6a52';g.fillRect(0,0,w,h);g.strokeStyle='#c9b8a4';g.lineWidth=1;for(let y=0;y<h;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/8)%2?0:10;x<w;x+=20){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+8);g.stroke()}}
+   g.fillStyle='#3b4148';g.fillRect(30,34,26,44);g.fillRect(76,34,26,44);g.strokeStyle='#e8e0d0';g.lineWidth=3;g.strokeRect(30,34,26,44);g.strokeRect(76,34,26,44)},1/4,1/3.3)});
+ ETX.conc=M('#ffffff',{map:canvasTex(128,128,(g,w,h)=>{g.fillStyle='#c4bcac';g.fillRect(0,0,w,h);g.fillStyle='#b3ab9b';g.fillRect(0,h*.78,w,h*.22);g.fillStyle='#46525c';g.fillRect(14,26,100,48);g.strokeStyle='#d9d3c6';g.lineWidth=3;for(let x=14;x<=114;x+=25){g.beginPath();g.moveTo(x,26);g.lineTo(x,74);g.stroke()}g.strokeRect(14,26,100,48)},1/4,1/3.3)});
+ ETX.tile=M('#3e4047');ETX.thatch=M('#ffffff',{map:noiseTex('#7d6a42',['#66552f','#93804f','#55462a'])});ETX.tin=M('#7f8386');ETX.rust=M('#8b5a3c');ETX.flat=M('#8e8a82');ETX.flat2=M('#a39d92')}
+const area=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2};
+// merge extruded footprints (optionally scaled about their centre) into one mesh per material
+function townMesh(items,mat,cast=true){const P=[],N=[],U=[];items.forEach(([pts,h,y,sc,cx,cz])=>{const s=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(cx+(x-cx)*sc,-(cz+(z-cz)*sc))));const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);g.translate(0,y,0);
+  P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array);g.dispose()});if(!P.length)return null;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+  const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=true;return m}
+const ERA_G={};
+function signLayer(grp,words,cols,opt){const at=new Atlas(256,64,8,16,false),B=new Batch();edges.forEach((e,ei)=>{if(hash(ei,opt.seed)>opt.p)return;const w=words[Math.floor(hash(ei,7)*words.length)],c=cols[Math.floor(hash(ei,8)*cols.length)],r=at.add(w,c[0],c[1]);
+  const sw=Math.min(e.len-.4,opt.w),d=e.d,n=e.n,s0=[e.m[0]-d[0]*sw/2,e.m[1]-d[1]*sw/2],s1=[e.m[0]+d[0]*sw/2,e.m[1]+d[1]*sw/2],tilt=(hash(ei,3)-.5)*opt.tilt;
+  B.quad(off(s0,n,opt.o,opt.y0+tilt),off(s1,n,opt.o,opt.y0-tilt),off(s1,n,opt.o,opt.y1-tilt),off(s0,n,opt.o,opt.y1+tilt),[r[2],r[1]],[r[0],r[1]],[r[0],r[3]],[r[2],r[3]])});
+  const m=B.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:THREE.DoubleSide}));scene.remove(m);grp.add(m)}
+function awnLayer(grp,col,p,seed,y=2.9){const B=new Batch();edges.forEach((e,ei)=>{if(hash(ei,seed)>p)return;const{a,c,len,d,n}=e,a1=[a[0]+d[0]*.2,a[1]+d[1]*.2],c1=[c[0]-d[0]*.2,c[1]-d[1]*.2];B.quad(off(a1,n,.08,y),off(c1,n,.08,y),off(c1,n,1.8,y-.6),off(a1,n,1.8,y-.6),[0,0],[len/4,0],[len/4,1],[0,1])});
+  const m=B.mesh(M(col,{side:THREE.DoubleSide}),true);scene.remove(m);grp.add(m)}
+function inst(grp,geo,mat,list,colors){if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,y,z,ry,s],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,ry||0,0);dummy.scale.setScalar(s||1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(colors)im.setColorAt(i,tc.set(colors[i%colors.length]))});im.castShadow=true;im.receiveShadow=true;grp.add(im)}
+const GV=[Math.sin(GPHI),Math.cos(GPHI)],GU=[-27/42,32/42],GHW=14*GS;
+function fenceLayer(grp){const poly=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]),posts=[],rails=new Batch();for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=1.6)posts.push([a[0]+(b[0]-a[0])*s/L,.6,a[1]+(b[1]-a[1])*s/L]);
+  for(const y of[.45,1.05])rails.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+.06,b[1]],[a[0],y+.06,a[1]],[0,0],[1,0],[1,1],[0,1])}
+  inst(grp,new THREE.CylinderGeometry(.04,.04,1.2,6),M('#2a2c2e'),posts);const m=rails.mesh(M('#2a2c2e',{side:THREE.DoubleSide}));scene.remove(m);grp.add(m);
+  // low round stone embankment built in 1910
+  const r=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.5,40,1,true),stoneMat);r.scale.set(GHW*1.15,1,GHW*1.15);r.position.set(GC[0],.25,GC[1]);grp.add(r)}
+function buildEra(id){eraTex();const grp=new THREE.Group();grp.visible=false;scene.add(grp);ERA_G[id]=grp;
+ const W=[],R1=[],R2=[],R3=[],T1=[],T2=[],T3=[],X=[],Y=[];
+ blds.forEach((b,i)=>{const lv=b.lv||(2+Math.floor(hash(b.cx|0,b.cz|0)*4)),inM=pip(b.cx,b.cz,market),A=area(b.p),r=hash(i,57),c=[b.cx,b.cz];
+  if(id==='1897'){const big=A>700,h=big?3.8:2.9;W.push([b.p,h,0,1,...c]);const L=r<.38&&!big?T1:R1;L.push([b.p,.35,h,1.12,...c]);(L===T1?T2:R2).push([b.p,.5,h+.35,.76,...c]);(L===T1?T3:R3).push([b.p,.35,h+.85,.42,...c])}
+  else if(id==='1950'){if(inM){const h=r<.3?5.2:2.7;W.push([b.p,h,0,1,...c]);(r<.5?R1:R2).push([b.p,.15,h,1.06,...c])}else{const h=Math.min(Math.max(lv,1),4)*3.3;X.push([b.p,h,0,1,...c]);R3.push([b.p,.3,h,1,...c])}}
+  else{const h=(inM?Math.min(Math.max(lv,2),4):Math.min(Math.max(lv,1),8))*3.3;(r<.75?X:Y).push([b.p,h,0,1,...c]);R1.push([b.p,.35,h,1,...c]);if(h>6&&r<.3)R2.push([b.p,1.6,h,.25,...c])}});
+ const add=(L,mat,cast)=>{const m=townMesh(L,mat,cast);if(m)grp.add(m)};
+ if(id==='1897'){add(W,ETX.hanok);add(R1,ETX.tile);add(R2,ETX.tile);add(R3,ETX.tile);add(T1,ETX.thatch);add(T2,ETX.thatch);add(T3,ETX.thatch)}
+ if(id==='1950'){add(W,ETX.plank);add(R1,ETX.tin);add(R2,ETX.rust);add(X,ETX.brick);add(R3,ETX.flat)}
+ if(id==='1970'){add(X,ETX.conc);add(Y,ETX.brick);add(R1,ETX.flat2);add(R2,M('#5b8fb8'))}
+ // shop fronts of the period
+ if(id==='1897'){const jars=[],baskets=[],cloth=[],mats=[];edges.forEach((e,ei)=>{if(hash(ei,61)>.55)return;const p=off(e.m,e.n,1.1,0),side=[e.d[0],e.d[1]],ry=Math.atan2(e.d[0],e.d[1]);mats.push([p[0],.02,p[2],ry]);
+    const k=Math.floor(hash(ei,63)*3);for(let j=-1;j<=1;j++){const q=[p[0]+side[0]*j*.6,p[2]+side[1]*j*.6];(k===0?jars:k===1?baskets:cloth).push([q[0],k===0?.25:k===1?.1:.15,q[1],ry,.8+hash(ei,j+5)*.4])}});
+   inst(grp,new THREE.BoxGeometry(2.2,.04,1.1),M('#c8b27a'),mats);inst(grp,new THREE.CylinderGeometry(.18,.24,.5,10),M('#ffffff'),jars,['#5a3b26','#6b4a32','#4a3020']);
+   inst(grp,new THREE.CylinderGeometry(.32,.26,.2,12),M('#ffffff'),baskets,['#c9a86a','#b8945a']);inst(grp,new THREE.BoxGeometry(.5,.3,.34),M('#ffffff'),cloth,['#2f3f63','#ece6d8','#8a2f2a','#c9b48a','#3b5a4a']);
+   // city wall continuing from both sides of the gate (removed 1907-1909) and the Namji pond (filled 1910)
+   for(const s of[-1,1]){const a=[GC[0]+GV[0]*GHW*s,GC[1]+GV[1]*GHW*s],L=130,b=[a[0]+GV[0]*L*s,a[1]+GV[1]*L*s],m=box(4.4,5.2,L,stoneMat,(a[0]+b[0])/2,2.6,(a[1]+b[1])/2,grp);m.rotation.y=Math.atan2(GV[0],GV[1]);
+     const cr=[];for(let t=.8;t<L;t+=1.7)cr.push([a[0]+GV[0]*t*s,5.6,a[1]+GV[1]*t*s,m.rotation.y]);inst(grp,new THREE.BoxGeometry(4.6,.9,.9),stoneMat,cr)}
+   const pc=[GC[0]+GU[0]*34+GV[0]*24,GC[1]+GU[1]*34+GV[1]*24],ry=Math.atan2(GV[0],GV[1])+Math.PI/2,rim=box(24,.3,14,stoneMat,pc[0],-.08,pc[1],grp),pond=box(22,.06,12,new THREE.MeshLambertMaterial({color:'#4f7b80'}),pc[0],.1,pc[1],grp,false);rim.rotation.y=pond.rotation.y=ry}
+ if(id==='1950'){signLayer(grp,['미제 물건','양키 물품','군복 수선','포목','고무신','쌀','국밥','구제 옷','양담배','시계 수리','라디오','잡화'],[['#d8c9a8','#2a2220'],['#c9b48a','#5a1a14'],['#e8e0cc','#1d2a4a'],['#7a6248','#f2ead8']],{seed:71,p:.45,w:2.6,o:.12,y0:2.1,y1:2.7,tilt:.12});
+   awnLayer(grp,'#7b7a5a',.5,73,2.6);fenceLayer(grp);
+   const rails=new Batch();carPaths.forEach(cp=>{if(!/primary/.test(roadNet.find(n=>n.pts===cp.P)?.r.t||''))return;const P=cp.P;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(Math.hypot(a[0]-GC[0],a[1]-GC[1])>320)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L,(b[0]-a[0])/L];
+     for(const o of[-2.2,-.8,.8,2.2]){const q=(p,k)=>[p[0]+n[0]*(o+k),.06,p[1]+n[1]*(o+k)];rails.quad(q(a,-.05),q(b,-.05),q(b,.05),q(a,.05),[0,0],[1,0],[1,1],[0,1])}}});const rm=rails.mesh(M('#3a3a3c'));scene.remove(rm);grp.add(rm)}
+ if(id==='1970'){signLayer(grp,['양장점','라사','양품점','주단·포목','아동복 도매','숙녀복','남문 숙녀복','다방','미싱','시계·라디오','전파사','양화점','모자','메리야스'],[['#ffffff','#b8322a'],['#ffffff','#1f4fa8'],['#f2d64a','#2a1a10'],['#1f4fa8','#ffffff'],['#b8322a','#ffffff'],['#e8e2d0','#222222']],{seed:75,p:.8,w:5.5,o:.12,y0:3.0,y1:3.9,tilt:0});
+   awnLayer(grp,'#b98a5a',.45,77,3.0);fenceLayer(grp)}
+ // traffic of the period
+ if(id==='1950'){for(let i=0;i<6;i++){const tram=i<2,g=new THREE.Group();if(tram){box(8,2.4,2.3,M('#d9cfae'),0,1.6,0,g);box(8.1,.5,2.35,M('#3f5a46'),0,.6,0,g);box(7.4,.7,2.36,M('#3a3f44'),0,2.1,0,g);cyl(.03,1.4,M('#222'),0,3.4,0,g)}
+   else{box(3.2,.9,1.6,M('#55583e'),0,.85,0,g);box(1.4,.5,1.5,M('#55583e'),-.4,1.55,0,g);for(const x of[-1.1,1.1])for(const z of[-.8,.8]){const w=cyl(.36,.28,M('#1d1d1f'),x,.36,z,g,10);w.rotation.x=Math.PI/2}}
+   scene.remove(g);grp.add(g);const prim=carPaths.filter(cp=>Math.hypot(cp.P[0][0]-GC[0],cp.P[0][1]-GC[1])<400);cars.push({g,path:prim[i%prim.length]||carPaths[i],s:rnd()*300,dir:i%2?1:-1,sp:tram?5:8,era:'1950'})}}
+ return grp}
+// era clothing on the shared stylised figures
+const CL={
+ '1897':{m:[['#efeadf','#ebe6da'],['#e2dccb','#e2dccb'],['#a9b8c4','#ece6da'],['#d9d4c4','#d9d4c4']],f:[['#f1ece0','#2f3f63'],['#e9d7a8','#8a2f2a'],['#ece6d8','#ece6d8'],['#d8e2d6','#3b5a4a']],k:[['#d9b45a','#8a3a3a'],['#a9b8c4','#ece6da']]},
+ '1950':{m:[['#5b5a3e','#4b4a3a'],['#4a4a42','#3d3d38'],['#6b604f','#5a5246'],['#e9e4d6','#e2dccb']],f:[['#e9e4d6','#4a4038'],['#cfc6b0','#5a4f6a'],['#7b6f63','#3b3b44']],k:[['#7a6e5e','#4b4a3a']]},
+ '1970':{m:[['#4a4036','#3d3a36'],['#5b5b5e','#4a4036'],['#6b5236','#2f2f33'],['#e8e2d0','#3d3a36'],['#2f3540','#2f3540']],f:[['#c46a2e','#c46a2e'],['#c9a23a','#5a4030'],['#7a4b8c','#3f5a7a'],['#d8d2c4','#a8433a'],['#3f6a8a','#3f5a7a']],k:[['#1d1f24','#1d1f24'],['#f2efe8','#2c3a5a']]}};
+function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}const kid=opt.kid,i=opt.i||0;
+ for(let k=p.n0;k<p.b.children.length;k++)p.b.children[k].visible=e==='now';
+ if(e==='now'){p.tm.color.set(p.c0[0]);p.bm.color.set(p.c0[1]);return}
+ const set=CL[e][kid?'k':p.fem?'f':'m'],c=set[(kid&&!p.fem?0:i)%set.length];p.tm.color.set(c[0]);p.bm.color.set(c[1]);
+ const g=new THREE.Group();p.eg=g;p.b.add(g);const hy=p.hy,dk=M('#151515'),r=hash(i,91);
+ if(e==='1897'){if(p.fem){part(GEO.robe,M(c[1]),0,.78,0,g,[1.05,1.08,.86]);if(!kid&&r<.3)part(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI*.62),M('#3f6b4a'),0,hy+.02,-.02,g,[1,1.15,1.1])}
+   else{if(!kid&&!opt.young){part(new THREE.CylinderGeometry(.27,.27,.015,18),dk,0,hy+.1,0,g);part(new THREE.CylinderGeometry(.075,.095,.17,12),dk,0,hy+.19,0,g);if(r<.5)part(GEO.robe,M(r<.25?'#f1ede4':'#c9cdd0'),0,.86,0,g,[.95,1,.7])}
+     else part(GEO.back,hairM,0,hy-.2,-.08,g,[.5,1.6,1]);if(opt.porter){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.5,6),w,s*.16,1.05,-.24,g);part(new THREE.BoxGeometry(.5,.45,.35),M('#b8945a'),0,1.55,-.33,g)}}}
+ if(e==='1950'){if(p.fem){if(!kid&&r<.35)part(new THREE.CylinderGeometry(.32,.24,.12,14),M('#8a6a4a'),0,hy+.2,0,g)}else if(!kid){if(r<.3){part(new THREE.CylinderGeometry(.13,.13,.08,12),M('#4b4a3a'),0,hy+.1,0,g);part(new THREE.BoxGeometry(.2,.015,.1),M('#4b4a3a'),0,hy+.07,.12,g)}else if(r<.5){part(new THREE.CylinderGeometry(.2,.2,.015,14),M('#3a2e26'),0,hy+.09,0,g);part(new THREE.CylinderGeometry(.11,.12,.12,12),M('#3a2e26'),0,hy+.16,0,g)}}}
+ if(e==='1970'){if(p.fem&&!kid){if(r<.5)part(new THREE.CylinderGeometry(.17,.26,.5,12),M(c[0]),0,.78,0,g,[1,1,.75])}else if(kid&&!p.fem){part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),dk,0,hy+.03,0,g);part(new THREE.BoxGeometry(.2,.02,.14),dk,0,hy+.03,.14,g)}
+   else if(kid&&p.fem)part(new THREE.CylinderGeometry(.17,.24,.42,12),M('#2c3a5a'),0,.8,0,g,[1,1,.75]);if(opt.porter)part(new THREE.BoxGeometry(.6,.6,.4),M('#d9cfb8'),0,1.35,-.33,g)}}
+function dressAll(e){npcs.forEach((n,i)=>dress(n,e,{i,porter:i%6===0&&!n.fem}));plazaWalkers.forEach((n,i)=>dress(n,e,{i:i+3}));dress(doc,e,{i:1});if(player)dress(player,e,{i:0,kid:who[1]==='k',young:who[1]==='y'})}
+function setEra(id,quiet){if(id===era&&!quiet)return;era=id;window.__era=id;const E=ERAS.find(x=>x.id===id),now=id==='now';if(!now&&!ERA_G[id])buildEra(id);
+ for(const k in ERA_G)ERA_G[k].visible=k===id;
+ EO.town.forEach(o=>o.visible=now);EO.mgates.forEach(o=>o.visible=now);EO.exit.forEach(o=>o.visible=now);EO.trees.forEach(o=>o.visible=now||id==='1897');EO.walls.forEach(o=>o.visible=now||id==='1897');
+ EO.sky.forEach(o=>{if(o.userData.y0===undefined)o.userData.y0=o.position.y;o.visible=now||id==='1970';o.scale.y=id==='1970'?.45:1;o.position.y=o.userData.y0*o.scale.y});EO.tower.forEach(o=>o.visible=now||id==='1970');
+ EO.cw.forEach(o=>o.visible=now||id==='1970');
+ const[aM,pM]=EO.roads,[mF,plF,gF]=EO.fills;aM.material=id==='1897'?ETX.dirt:id==='1950'?ETX.oldAsph:aM.userData.m0;pM.material=id==='1897'?ETX.dirt2:id==='1950'?ETX.dirt:id==='1970'?ETX.cement:pM.userData.m0;
+ mF.material=id==='1897'||id==='1950'?ETX.dirt:id==='1970'?ETX.cement:mF.userData.m0;plF.visible=now;plF.material=id==='1897'?ETX.dirt2:plF.userData.m0;gF.visible=id!=='1897';
+ ground.material.color.set(id==='1897'?'#6f5f47':id==='1950'?'#55565a':'#686c6c');
+ [cartBody,cartTop,cartGoods].forEach(m=>m.visible=id!=='1897');memMesh.visible=now;frames.length&&EO.mgates.forEach(o=>o.visible=now);
+ cartTop.material.color.set(id==='1950'?'#8a8a6a':'#ffffff');
+ cars.forEach(c=>c.g.visible=c.era?c.era===id:(now||id==='1970'));if(id==='1970')cars.forEach((c,i)=>{if(!c.era&&c.g.children[0])c.g.children[0].material.color.set(['#e8e2d0','#2f4a7a','#8a2a22','#d9b23c','#3a3a3a','#4a6a4a'][i%6])});
+ if(now)cars.forEach((c,i)=>{if(!c.era&&c.g.children[0])c.g.children[0].material.color.set(['#f2f0ea','#2b5aa8','#c8322a','#3a3a3a','#e8a317','#7a8b99','#1f6f5c','#5a5a62'][i%8])});
+ renderer.domElement.style.filter=E.css;dressAll(id);$('#bEra').textContent=now?tr('시간여행'):yT(E.y);$('#bEra').classList.toggle('on',!now);save('ndm-era',id);
+ if(!quiet){const fx=$('#eraFx');fx.innerHTML=`<b>${esc(yT(E.y))}</b><span>${esc(eT(E,0))}</span>`;fx.hidden=false;fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');setTimeout(()=>fx.hidden=true,2300)}}
+const erasEl=$('#eras');
+function renderEras(){$('#elist').innerHTML=ERAS.map(E=>`<li class="${E.id===era?'on':''}"><button data-e="${E.id}"><b>${esc(yT(E.y))}</b> ${esc(eT(E,0))}</button>${LANG==='ko'?E.d.map(([t,s])=>`<p>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></p>`).join(''):`<p>${esc(eT(E,1))}<cite>${tr('출처')}: ${[...new Set(E.d.map(x=>x[1]))].map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite></p>`}<p class="chg">${tr('달라지는 것')}: ${esc(eT(E,2))}</p></li>`).join('')}
+$('#bEra').onclick=()=>{if(erasEl.hidden){closeCard();questEl.hidden=true;cartEl.hidden=true;toursEl.hidden=true;$('#pick').hidden=true;renderEras();erasEl.hidden=false}else erasEl.hidden=true};
+$('#erasClose').onclick=()=>erasEl.hidden=true;
+$('#elist').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;setEra(b.dataset.e);renderEras()};
+
+setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
-const tmpV=new THREE.Vector3();const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
+const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-let mapT=0,camD=dist;
+let mapT=0,camD=dist;const perf={n:0,t:0};
 function tick(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
   let f=0,s=0;
@@ -707,27 +1122,43 @@ function tick(){
   let vx=-Math.sin(yaw)*f+Math.cos(yaw)*s,vz=-Math.cos(yaw)*f-Math.sin(yaw)*s;const m=Math.hypot(vx,vz);
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9,sp=(run?12:5.5);
-  if(m>.05){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;
+  if(race&&race.t<0){vx=vz=0}
+  if(m>.05&&!(race&&race.t<0)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;
-  for(const n of npcs){n.s+=n.dir*n.sp*dt;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);n.g.rotation.y=Math.atan2(dx,dz);animate(n,n.sp,dt)}
+  for(const n of npcs){n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>160){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);n.g.rotation.y=Math.atan2(dx,dz);animate(n,n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  for(const c of cars){c.s+=c.sp*dt*c.dir;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}
+  for(const c of cars){const L=c.path.L,sn=((c.s%L)+L)%L;let hold=false;if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<10){hold=true;break}}if(!hold)c.s+=c.sp*dt*c.dir;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
-  for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);
+  for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
     if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
     else if(a.act==='write'){P.arms[1].rotation.x=-1.25+.25*Math.sin(t*1.6);P.arms[1].rotation.z=.1*Math.sin(t*3.2)}
     else{const k=(Math.sin(t*.8)+1)/2;P.arms[1].rotation.x=-1.4*Math.max(0,k*1.6-.6);P.arms[0].rotation.x=-.5}
     const show=d<26;if(show){a.t+=dt;if(a.t>4.5){a.t=0;a.i=(a.i+1)%a.f.lines.length}
       tmpV.set(a.f.px,P.g.position.y+(P.hy+.55)*P.g.scale.y,a.f.pz).project(camera);
-      if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(a.f.name.replace(/ \(.*\)/,''))}</b>${esc(l)}<small>출처: ${esc(SRC[s0][0])}</small>`}
+      if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(l)}<small>출처: ${esc(SRC[s0][0])}</small>`}
         a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}
     else a.el.hidden=true}
+  for(const b of bags){if(!b.g.visible)continue;b.g.rotation.y=t*1.5;b.g.position.y=.9+Math.sin(t*2+b.x)*.12;if(Math.hypot(b.x-pos.x,b.z-pos.z)<1.7&&pos.y<1.2){b.g.visible=false;bagGot.add(b.id);save('ndm-bok',[...bagGot]);toast(`복주머니 ${bagGot.size}/12 · ${['재물 복','건강 복','웃음 복','장사 복','인연 복','합격 복'][bagGot.size%6]}이 들어왔어요`);checkQuests()}}
+  if(race){race.t+=dt;if(race.t<0)raceEl.innerHTML=`${Math.ceil(-race.t)}<br><small>숭례문까지 달리세요</small>`;else{raceEl.innerHTML=`${race.t.toFixed(1)}초<br><small>목표 45초 · 최고 ${best?best.toFixed(1)+'초':'없음'}</small>`;
+    if(Math.hypot(FP.gate.px-pos.x,FP.gate.pz-pos.z)<16){const r=race.t;race=null;if(!best||r<best){best=r;save('ndm-best',best)}raceEl.innerHTML=`${r.toFixed(1)}초 도착!<br><small>${r<=45?'목표 달성':'45초 안에 다시 도전해 보세요'} · 최고 ${best.toFixed(1)}초</small>`;setTimeout(()=>{if(!race)raceEl.hidden=true},4000);if(r<=45)confetti();checkQuests()}}}
+  {const c=cerState();cerDemo=Math.max(0,cerDemo-dt);const show=era==='1897'||(era==='now'&&(c.open||cerDemo>0)),march=era==='now'&&(!!c.now||cerDemo>0);
+   for(const gd of guards){gd.P.g.visible=show;if(!show)continue;const ph=march?Math.sin(t*.9+gd.i*.2)*3:0;gd.P.g.position.set(gd.x+gd.ux*ph,0,gd.z+gd.uz*ph);animate(gd.P,march?1.1:0,dt);if(gd.i===3&&march)gd.P.arms[1].rotation.x=-1.6}}
+  {const ph=(t%24);const red=ph>=14;if(red!==carRed){carRed=red;carL.color.set(red?'#c4302b':'#2fa84f');pedM.color.set(red?'#2fa84f':'#c4302b')}
+   if(!red&&(era==='now'||era==='1970')&&onCrosswalk(pos.x,pos.z)&&!crossWarn){crossWarn=1;toast(kidMode()?'빨간불이에요! 초록불에 건너요':'보행 신호가 빨간불입니다')}if(!onCrosswalk(pos.x,pos.z))crossWarn=0}
+  for(const c of cats){const d=Math.hypot(c.x-pos.x,c.z-pos.z);if(d>60)continue;c.tail.rotation.z=Math.sin(t*2+c.x)*.5;if(d<6)c.head.rotation.y=Math.atan2(pos.x-c.x,pos.z-c.z)-c.g.rotation.y;
+    if(!c.found&&d<2.2){c.found=true;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(`야옹~ 고양이를 찾았어요 ${catGot.size}/9`);checkQuests()}}
+  if(tour){const T=tour;const tgtF=FP[T.T.stops[T.i]];const dp=Math.hypot(T.x-pos.x,T.z-pos.z);
+    if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
+      if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt)}
+    doc.g.position.set(T.x,0,T.z);
+    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const ss=stopSay().map(x=>x[0]);T.lt+=dt;if(T.lt>5){T.lt=0;T.li=(T.li+1)%ss.length}return ss[T.li%ss.length]})();
+    tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
   // nearest place or shop
   let best=null,bd=7;for(const fe of FEAT){const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
   if(!best){bd=4.5;for(const sh of shops){const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
-  if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?'탭':'E';prompt.append(k,near.f?`${near.f.name} 알아보기`:`${near.s.n} 구경하기`);prompt.hidden=false}else prompt.hidden=true}
+  if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
   tgt.set(pos.x,1.45+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
@@ -735,15 +1166,30 @@ function tick(){
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
-  renderer.render(scene,camera);requestAnimationFrame(tick);
+  renderer.render(scene,camera);perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;if(ms>30&&PR>(COARSE?.75:1)){PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
+  requestAnimationFrame(tick);
 }
-const segB=[...document.querySelectorAll('.seg button')];
-function setGender(g){gender=g;save('ndm-avatar',g);makePlayer(g==='f');segB.forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g))}
-segB.forEach(b=>b.onclick=()=>setGender(b.dataset.g));
-setGender(gender==='m'?'m':'f');
+document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
+function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlayer(k);document.querySelectorAll('.who6 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===k));
+  $('#bWho').textContent=tr(WHO[k][0]);$('#mode').textContent=tr(WHO[k][1]);renderQuest();if(!card.hidden&&curFeat)openFeat(curFeat)}
+$('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
+$('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
+setWho(who);
+// ---------- language ----------
+const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','장바구니'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','결제 기능이 없는 데모입니다. 담은 목록은 이 브라우저에만 저장됩니다.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프']];
+const modeKo=$('#modeNote').innerHTML;
+function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$('#lang').value=LANG;document.querySelectorAll('#langL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+ STATIC.forEach(([sel,ko])=>{const el=$(sel);if(el)el.textContent=tr(ko)});if($('#modeNote'))$('#modeNote').innerHTML=LANG==='ko'?modeKo:tr('모드 안내');
+ if($('#choose')&&$('#choose').style.display==='grid')$('#loadmsg').textContent=tr('캐릭터를 골라 시장 골목을 걸어 보세요');
+ document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}" aria-pressed="${k===who}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
+ $('#bWho').textContent=tr(WHO[who][0]);$('#mode').textContent=tr(WHO[who][1]);$('#bNight').textContent=tr(night?'낮 보기':'밤 보기');{const E=ERAS.find(x=>x.id===era);$('#bEra').textContent=era==='now'?tr('시간여행'):yT(E.y)}
+ renderList();renderCart();renderQuest();if(!toursEl.hidden)renderTours();if(!erasEl.hidden)renderEras();if(tour)renderTourBar();if(!card.hidden&&curFeat)openFeat(curFeat);near=null}
+function setLang(l){LANG=l;save('ndm-lang',l);applyLang()}
+$('#lang').onchange=e=>setLang(e.target.value);$('#langL').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLang(b.dataset.l)};
+applyLang();
 tick();
 const L=$('#loading'),hide=()=>{L.style.opacity=0;setTimeout(()=>L.remove(),600)};
-if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent='캐릭터를 골라 시장 골목을 걸어 보세요';const C=$('#choose');C.style.display='flex';C.onclick=e=>{const b=e.target.closest('button');if(!b)return;setGender(b.dataset.g);save('ndm-avatar-chosen',true);hide()}}
+if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent=tr('캐릭터를 골라 시장 골목을 걸어 보세요');const C=$('#choose');C.style.display='grid';$('#modeNote').hidden=false;C.onclick=e=>{const b=e.target.closest('button');if(!b)return;setWho(b.dataset.w);save('ndm-avatar-chosen',true);hide()}}
 }
 }
 </script>
