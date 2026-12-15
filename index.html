@@ -1003,16 +1003,16 @@ function accident(c){if(crash)return;crash={t:0,c,P:c.path,s:((c.s%c.path.L)+c.p
   const fx=$('#hitFx');if(fx){fx.hidden=false;fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on')}
   for(const[k,ds]of[['amb',48],['pol',62]]){const v=EMV[k];v.s=crash.s-crash.dir*ds;v.stopAt=crash.s-crash.dir*(k==='amb'?9:16);v.g.visible=true;v.go=1}setTimeout(()=>siren(7),900)}
 function emPos(v){return onPath({path:crash.P,s:v.s,dir:crash.dir})}
-function accTick(dt,t){if(!crash)return false;crash.t+=dt;const a=crash.t;
+function accTick(dt,t){if(!crash)return false;crash.t+=dt;if(crash.t>1.2&&crash.t<3.2&&(joy.m>.3||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright))crash.t=3.2;const a=crash.t;
   // the player tumbles, sits up dazed with circling stars, then stands up on the pavement
-  const lie=a<7.4?Math.min(1,a*3):Math.max(0,1-(a-7.4)*2);player.b.rotation.x=-1.35*lie;player.b.position.y=.25*lie;
+  const lie=a<3.2?Math.min(1,a*3):Math.max(0,1-(a-3.2)*3);player.b.rotation.x=-1.35*lie;player.b.position.y=.25*lie;
   if(!crash.stars){const st=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasicMaterial({color:'#f2c230'}));s.position.set(Math.cos(k*1.57)*.3,0,Math.sin(k*1.57)*.3);st.add(s)}scene.add(st);crash.stars=st}
-  crash.stars.visible=a>.6&&a<8.4;crash.stars.position.set(pos.x,.75+(lie<1?1.2:0),pos.z);crash.stars.rotation.y=t*4;
+  crash.stars.visible=a>.6&&a<3.6;crash.stars.position.set(pos.x,.75+(lie<1?1.2:0),pos.z);crash.stars.rotation.y=t*4;
   for(const k of['amb','pol']){const v=EMV[k];if(!v.g.visible)continue;const left=(v.stopAt-v.s)*crash.dir;if(a>11){v.s+=crash.dir*9*dt}else if(left>0)v.s+=crash.dir*Math.min(10,left*1.2+1)*dt;const[x,z,dx,dz]=emPos(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');if(a>17)v.g.visible=false}
-  if(a>7.5&&!crash.moved){crash.moved=1;const[x,z,dx,dz]=onPath({path:crash.P,s:crash.s,dir:crash.dir});let bx=pos.x,bz=pos.z;for(let k=4;k<30;k+=1.5){const sx=x-dz*k,sz=z+dx*k;if(free(sx,sz)&&!onRoad(sx,sz)){bx=sx;bz=sz;break}const sx2=x+dz*k,sz2=z-dx*k;if(free(sx2,sz2)&&!onRoad(sx2,sz2)){bx=sx2;bz=sz2;break}}pos.x=bx;pos.z=bz;
+  if(a>3.3&&!crash.moved){crash.moved=1;const[x,z,dx,dz]=onPath({path:crash.P,s:crash.s,dir:crash.dir});let bx=pos.x,bz=pos.z;for(let k=4;k<30;k+=1.5){const sx=x-dz*k,sz=z+dx*k;if(free(sx,sz)&&!onRoad(sx,sz)){bx=sx;bz=sz;break}const sx2=x+dz*k,sz2=z-dx*k;if(free(sx2,sz2)&&!onRoad(sx2,sz2)){bx=sx2;bz=sz2;break}}pos.x=bx;pos.z=bz;
    accN++;save('ndm-crash',accN);toast(TC(kidMode()?'구급대원: 다친 데 없어요! 경찰관: 길은 초록불에 횡단보도로 건너요.':'구급대원: 다친 곳은 없습니다. 경찰관: 무단횡단은 위험해요. 초록불에 횡단보도로 건너세요.'))}
   if(a>17.5){player.b.rotation.x=0;player.b.position.y=0;crash.stars.visible=false;scene.remove(crash.stars);crash=null}
-  return a<8}
+  return a<3.4}
 const onRoad=(x,z)=>carPaths.some(cp=>{const P=cp.P;for(let i=0;i<P.length-1;i++)if(segDist(x,z,P[i],P[i+1])[0]<cp.w*.5)return true;return false});
 let honkT=0;
 function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
@@ -1132,7 +1132,7 @@ $('#toursClose').onclick=()=>toursEl.hidden=true;
 $('#tlist').onclick=e=>{const b=e.target.closest('[data-t]');if(b)startTour(TOURS.find(t=>t.id===b.dataset.t))};
 function startTour(T){toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0,trail:[[x,z]],follow:load('ndm-follow',matchMedia('(pointer:coarse)').matches)};doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
 function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=astar(tour.x,tour.z,f.px,f.pz);tour.pi=0;tour.li=0;tour.lt=0;renderTourBar()}
-function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?st.say:fD(FP[st.id]).split(/(?<=[.。!?])\s*/).filter(Boolean).map(x=>[x,''])}
+function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?st.say:(fD(FP[st.id]).match(/[^.。!?]+[.。!?]?/g)||[]).map(x=>x.trim()).filter(Boolean).map(x=>[x,''])}
 function stopText(f){return stopSay().map(x=>x[0]).join(' ')}
 function srcLine(say){const ks=[...new Set(say.map(x=>x[1]).filter(k=>k&&SRC[k]))];return ks.length?`<cite>${tr('출처')}: ${ks.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite>`:''}
 function renderTourBar(){if(!tour)return;const f=FP[tour.T.stops[tour.i]],n=tour.T.stops.length;$('#tk').textContent=`${tr('도슨트')} · ${tT(tour.T,0)} · ${tour.i+1}/${n}`;
@@ -1387,7 +1387,8 @@ let ambT=0;function ambTick(dt){if(!AC||(ambT+=dt)<.5)return;ambT=0;const inM=pi
 // voices with the device's speech synthesis
 const VCODE={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN'};let voices=[];const loadV=()=>{voices=window.speechSynthesis?speechSynthesis.getVoices():[]};if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);let ttsWarned=false;
-function sayList(list,lang,p,r,force,prof){if(!TTS){if(force)toast(tr('이 화면은 음성 합성을 지원하지 않아요. Chrome이나 Safari에서 열어 주세요.'));return}speechSynthesis.cancel();list.forEach((t,i)=>setTimeout(()=>{const u=mkU(t,lang,p,r,prof);speechSynthesis.speak(u)},i?0:90))}
+function sayList(list,lang,p,r,force,prof){try{return sayList0(list,lang,p,r,force,prof)}catch(e){console.error(e)}}
+function sayList0(list,lang,p,r,force,prof){if(!TTS){if(force)toast(tr('이 화면은 음성 합성을 지원하지 않아요. Chrome이나 Safari에서 열어 주세요.'));return}speechSynthesis.cancel();list.forEach((t,i)=>setTimeout(()=>{const u=mkU(t,lang,p,r,prof);speechSynthesis.speak(u)},i?0:90))}
 const VM=/\b(male|man)\b|남성|남자|男|injoon|minsu|jinho|hyunsu|bongjin|gookmin|ko-kr-x-ko[cd]|david|mark|guy|daniel|alex|fred|rishi|aaron|arthur|tom|eric|ryan|christopher|roger|en-us-x-(iom|iol|tpd)|ichiro|keita|otoya|hattori|daichi|naoki|ja-jp-x-ja[cd]|kangkang|yunxi|yunyang|yunjian|li-mu|cmn-cn-x-cc[d]/i,VF=/female|woman|여성|여자|女|heami|sunhi|yuna|sora|jimin|seoyeon|yujin|zira|aria|jenny|samantha|karen|kyoko|haruka|ayumi|nanami|huihui|xiaoxiao|yaoyao|tingting|google/i;
 const vGender=v=>VM.test(v.name+' '+(v.voiceURI||''))?'m':VF.test(v.name+' '+(v.voiceURI||''))?'f':'?';
 function pickV(lang,g,i){if(!voices.length)loadV();const L=voices.filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(VCODE[lang].slice(0,2)));if(!L.length)return null;const rank=v=>(vGender(v)===g?0:vGender(v)==='?'?1:2)+(v.localService?0:.1)+(/natural|neural|premium|enhanced/i.test(v.name)?-.3:0);const S=L.slice().sort((a,b)=>rank(a)-rank(b)),same=S.filter(v=>vGender(v)===g);return same.length>1?same[(i||0)%same.length]:S[0]}
@@ -1396,7 +1397,9 @@ function mkU(text,lang,pitch,rate,prof){const u=new SpeechSynthesisUtterance(tex
  // base pitch: real voice of the right gender barely shifted; otherwise bend a female voice down for men, a male voice up for women/children
  let P=prof.g==='m'?(vg==='m'?.95:.55):(vg==='m'?1.45:1.05);const age={child:[1.35,1.05],young:[1.08,1.04],adult:[1,1],middle:[.92,1.02],senior:[.85,.86]}[prof.a]||[1,1];
  if(prof.a==='child')P=Math.max(P,1.25);P*=age[0];u.pitch=Math.max(.1,Math.min(2,P*(pitch||1)));u.rate=Math.max(.5,Math.min(1.6,age[1]*(rate||1)));u.volume=1;return u}
-function say(text,lang='ko',pitch=1,rate=1,prof){if(!SND.voice||document.hidden)return;if(!TTS){if(!ttsWarned&&window.__gest){ttsWarned=true;toast(tr('이 화면은 음성 합성을 지원하지 않아요. Chrome이나 Safari에서 열어 주세요.'))}return}if(!window.__gest)return;const u=mkU(text,lang,pitch,rate,prof);try{speechSynthesis.resume()}catch(e){}if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),90)}else speechSynthesis.speak(u);return;}
+const SAFARI=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)||/iP(hone|ad|od)/.test(navigator.userAgent);
+function say(text,lang='ko',pitch=1,rate=1,prof){try{return say0(text,lang,pitch,rate,prof)}catch(e){console.error(e)}}
+function say0(text,lang='ko',pitch=1,rate=1,prof){if(!SND.voice||document.hidden)return;if(!TTS){if(!ttsWarned&&window.__gest){ttsWarned=true;toast(tr('이 화면은 음성 합성을 지원하지 않아요. Chrome이나 Safari에서 열어 주세요.'))}return}if(!window.__gest)return;if(SAFARI&&(speechSynthesis.speaking||speechSynthesis.pending))return;const u=mkU(text,lang,pitch,rate,prof);if(SAFARI){speechSynthesis.speak(u);return}try{speechSynthesis.resume()}catch(e){}if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},90)}else speechSynthesis.speak(u);return;}
 // [pitch tweak, rate tweak, profile]: 스카프 아저씨 is a brisk, loud market man in his sixties; 양녕대군 a nobleman in prime of life, measured; 정도전 an elder statesman, slow and low
 const VOICE={p_scarf:[1,1.12,{g:'m',a:'middle',i:0}],p_yang:[1,.95,{g:'m',a:'adult',i:1}],p_jeong:[.92,.95,{g:'m',a:'senior',i:2}],guard:[.95,1,{g:'m',a:'young'}]};const DOCV={g:'f',a:'adult'};
 const unlock=()=>{audioInit();if(AC&&AC.state==='suspended')AC.resume();if(!window.__gest){window.__gest=1;if(TTS){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}};addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
@@ -1458,7 +1461,10 @@ if(MPS.on)setTimeout(mpConnect,1500);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let mapT=0,camD=dist;const perf={n:0,t:0};
-function tick(){
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('그래픽 메모리가 부족해 화면을 다시 그립니다…')}catch(_){}},false);renderer.domElement.addEventListener('webglcontextrestored',()=>{try{toast('화면을 다시 그렸어요')}catch(_){}},false);
+let tickErr=0;window.CULL=COARSE?70:110;
+function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
+function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
   let f=0,s=0;
   if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;
@@ -1466,16 +1472,16 @@ function tick(){
   let vx=-Math.sin(yaw)*f+Math.cos(yaw)*s,vz=-Math.cos(yaw)*f-Math.sin(yaw)*s;const m=Math.hypot(vx,vz);
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9,sp=(run?12:5.5);
-  if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<8){vx=vz=0}
-  if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<8)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;
+  if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
+  if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
-  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag&&!crash){const T=tour;while(T.trail.length>1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1)T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0];
-   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}
+  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag&&!crash){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
+   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;accTick(dt,t);
-  for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>110){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
+  for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
   carsTick(dt);crossTick(dt);crowdTick(dt,t);
   ambTick(dt);mpTick(dt);
@@ -1515,8 +1521,7 @@ function tick(){
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
-  renderer.render(scene,camera);perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;if(ms>30&&PR>(COARSE?.75:1)){PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
-  requestAnimationFrame(tick);
+  renderer.render(scene,camera);perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
 }
 document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
 function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlayer(k);document.querySelectorAll('.who6 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===k));
