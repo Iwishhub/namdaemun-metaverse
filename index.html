@@ -199,7 +199,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v7.7.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v7.7.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -998,9 +998,9 @@ const G2W=(lx,lz)=>[GC[0]+GA[0]*lx+GB[0]*lz,GC[1]+GA[1]*lx+GB[1]*lz];
 const FACE={g:Math.atan2(GA[0],GA[1]),o:Math.atan2(-GA[0],-GA[1]),l:Math.atan2(GB[0],GB[1]),r:Math.atan2(-GB[0],-GB[1])};
 let cerDemo=0,cerDemoT=-1;const guards=[];
 // gate doors: two leaves inside the arch, hinged at the passage walls
-const doors=[];{const wood=M('#5a3a24'),iron=M('#2a2a2a');for(const sd of[-1,1]){const h=new THREE.Group();const[x,z]=G2W(-3,sd*2.45);h.position.set(x,0,z);h.rotation.y=FACE.g;
+const doors=[];{const wood=M('#5a3a24'),iron=M('#2a2a2a');for(const sd of[-1,1]){const h=new THREE.Group();const[x,z]=G2W(-3,sd*2.38);h.position.set(x,0,z);h.rotation.y=Math.atan2(-GA[1],GA[0]);
   const leaf=new THREE.Group();h.add(leaf);box(.18,4.2,2.42,wood,0,2.1,-sd*1.21,leaf);for(const y of[.8,2.1,3.4])box(.2,.12,2.3,iron,0,y,-sd*1.21,leaf,false);scene.add(h);doors.push({h,leaf,sd})}}
-let doorOpen=0;const setDoors=k=>{doorOpen=k;window.__doorShut=k<.5;for(const d of doors)d.leaf.rotation.y=-d.sd*k*Math.PI/2*.92};
+let doorOpen=0;const setDoors=k=>{doorOpen=k;window.__doorShut=k<.5;for(const d of doors)d.leaf.rotation.y=-d.sd*k*Math.PI/2*.98};
 // cast
 const CERC={dk:M('#151515'),red:M('#a83a30'),pole:M('#6b4a2e'),steel:M('#c9ced1'),scroll:M('#efe6cf'),horn:M('#d8c7a4'),brass:M('#b58b3a'),tally:M('#c9a45c'),box:M('#7a2a22')};
 function cerPerson(top,bot,kind){const P=person(top,bot,1,false,true);P.g.traverse(o=>o.castShadow=false);
