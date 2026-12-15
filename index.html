@@ -203,7 +203,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v7.8.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v7.9</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -254,7 +254,7 @@ $('#stage').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const DAY={bg:'#cfdde6',hemi:.95,sun:.85,win:0,lamp:0},NIGHT={bg:'#141a24',hemi:.32,sun:.1,win:.9,lamp:1.5};
 scene.background=new THREE.Color(DAY.bg);scene.fog=new THREE.Fog(DAY.bg,150,560);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.2,1200);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.08,1200);
 const hemi=new THREE.HemisphereLight('#f4f6f8','#8a8072',DAY.hemi);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff6ea',DAY.sun);sun.castShadow=true;
 sun.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:300});sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
@@ -300,7 +300,7 @@ function blocked(x,z){
   if(bldAt(x,z)&&!inPass(x,z))return true;
   if(pip(x,z,gateFoot)){const[lx,lz]=toGate(x,z);if(Math.abs(lz)>2.5)return true;if(window.__doorShut&&Math.abs(lx+3)<.5)return true}
   for(const w of walls)for(let i=0;i<w.length-1;i++)if(segDist(x,z,w[i],w[i+1])[0]<2.4)return true;
-  for(const c of carts)if(Math.hypot(x-c[0],z-c[1])<1.5)return true;
+  for(const c of carts){if(c.st){const dx=x-c[0],dz=z-c[1];if(Math.abs(dx)>3||Math.abs(dz)>3)continue;const a=dx*c.st.ux+dz*c.st.uz,l=dx*c.st.uz-dz*c.st.ux;if(a>c.st.a0&&a<c.st.a1&&l>c.st.l0&&l<c.st.l1)return true}else if(Math.hypot(x-c[0],z-c[1])<1.5)return true}
   return false}
 const R=.4;
 const free=(x,z)=>!blocked(x,z)&&!blocked(x+R,z)&&!blocked(x-R,z)&&!blocked(x,z+R)&&!blocked(x,z-R);
@@ -407,7 +407,7 @@ blds.forEach((b,i)=>{
 });
 const occluders=[];
 const winMats=[];
-function bucketMesh(B,mat){if(!B.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m);occluders.push(m)}
+function bucketMesh(B,mat){if(!B.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));mat.side=THREE.DoubleSide;mat.shadowSide=THREE.BackSide;const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m);occluders.push(m)}
 buckets.forEach(B=>{const mat=M(B.col,{map:winTex[B.pat],emissive:new THREE.Color('#ffcf80'),emissiveMap:litTex[B.pat],emissiveIntensity:0});winMats.push(mat);bucketMesh(B,mat)});
 bucketMesh(roofB,M('#8a867e'));
 
@@ -689,7 +689,7 @@ function acc(p,kind,m){const a=new THREE.Group();p.b.add(a);(p.acc=p.acc||[]).pu
  else if(kind==='cap'){part(new THREE.SphereGeometry(.15,10,6,0,Math.PI*2,0,Math.PI/2),m||accM.cap,0,hy+.03,0,a);box(.2,.02,.14,m||accM.cap,0,hy+.03,.13,a,false)}
  else if(kind==='visor')box(.3,.03,.2,accM.visor,0,hy+.09,.08,a,false);
  else if(kind==='flag'){cyl(.012,1.3,accM.pole,.3,1.7,.05,a,5);const f=new THREE.Mesh(new THREE.PlaneGeometry(.38,.26),m||accM.flagY);f.position.set(.5,2.2,.05);a.add(f)}
- else if(kind==='box'){box(.5,.36,.4,accM.box,0,1.62,0,a,false);p.arms.forEach(r=>r.rotation.x=-2.6);p.carry=1}
+ else if(kind==='box'){box(.46,.34,.34,accM.box,0,1.18,-.36,a,false);box(.4,.28,.3,accM.box,0,1.5,-.34,a,false);cyl(.022,1.1,accM.bag2,-.2,.9,-.22,a,5);cyl(.022,1.1,accM.bag2,.2,.9,-.22,a,5);box(.5,.04,.05,accM.bag2,0,1.0,-.22,a,false);p.arms.forEach(r=>r.rotation.x=-.45);p.carry=1}
  else if(kind==='cart'){const c=new THREE.Group();c.position.set(.25,0,.45);a.add(c);box(.34,.42,.26,accM.cart,0,.5,0,c,false);cyl(.07,.03,accM.cam,0,.08,0,c,6)}
  return a}
 // what people say now and then (shown in their language, with a translation underneath)
@@ -762,7 +762,7 @@ const NATN={CN:['중국','China','中国','中国'],JP:['일본','Japan','日本
 function crowdTick(dt,t){chatCD-=dt;
  for(const p of crowd){if(!p.g.visible)continue;
   if(p.browse&&p.stop<=0&&(p.nextStop-=dt)<0){p.stop=3+rnd()*6;p.nextStop=12+rnd()*25}
-  if(p.carry)p.arms.forEach(r=>r.rotation.x=-2.6);
+  if(p.carry)p.arms.forEach(r=>r.rotation.x=-.45);
   if(p.lead&&p.acc&&p.acc[0])p.acc[0].rotation.z=Math.sin(t*2+p.k)*.08}
  // a passer-by near you says something now and then
  if(chatCD<=0&&era==='now'&&!tour){let best=null,bd=7;for(const p of crowd){if(!p.g.visible||!p.talk||p.said>t-40)continue;const d=Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z);if(d<bd){bd=d;best=p}}
@@ -775,6 +775,9 @@ function crowdTick(dt,t){chatCD-=dt;
 
 // ---------- places: photos, tips with sources ----------
 const SRC={
+ dcany:['다이닝코드, 남대문시장 애니떡볶이 메뉴','https://www.diningcode.com/profile.php?rid=BgjKGJ0Nyj19'],
+ dcsun:['다이닝코드, 남대문시장 순희네빈대떡 메뉴','https://www.diningcode.com/profile.php?rid=ZLGkBQOPpZvL'],
+ ivk:['iVisitKorea, Must-try street foods in Namdaemun Market','https://www.ivisitkorea.com/must-try-korean-street-foods-in-namdaemun-market/'],
  yg1:['육아크루 공룡언니, 「숭례문 아이와 방문」','https://www.yugacrew.com/crewletter/sungnyemun-visit-with-kids'],
  yg2:['육아크루 공룡언니, 「남대문 아동복 쇼핑」','https://www.yugacrew.com/crewletter/baby-clothes'],
  mh1:['내 손안에 서울, 「따뜻한 맛집, 남대문 시장」(2023)','https://mediahub.seoul.go.kr/archives/2007099'],
@@ -933,6 +936,10 @@ shops.forEach(s=>{const e=s.edge;let x=s.x,z=s.z;if(e){const[,ex,ez]=segDist(s.x
 
 // catalogs (example goods per trade)
 const CAT={
+ r_st_tteok:['쌀떡볶이 1인분|5000|매콤달콤한 쌀떡, 남대문 분식집 시세|R','순대 1인분|5000|','어묵 꼬치|1500|국물은 무료','모둠 튀김 1개|1500|오징어·김말이·고구마','소떡소떡|3500|소시지와 떡 꼬치'],
+ r_st_jeon:['녹두빈대떡|7000|가게 앞 철판에서 바로 부침|R','고기녹두빈대떡|10000|','해물부추전|10000|','두부전|6000|','고기완자|3000|'],
+ r_st_toast:['계란 야채 토스트|3500|철판에 구운 길거리 토스트|R','햄 치즈 토스트|4000|','계란 샌드위치|3500|','계란빵|2000|','두유|1500|'],
+ r_st_kkwa:['꽈배기 4개|3000|설탕 묻힌 쫄깃한 꽈배기|R','붕어빵 3개|2000|겨울 대표 간식|R','계란빵|2000|'],
  r_galchi:['갈치조림 1인분|14000|희락·중앙식당 기준, 무와 함께 매콤하게|R','고등어조림|14000|희락·중앙식당','생선구이 모둠|14000|세 식당 공통','계란찜|3000|2026년 6월부터 별도 주문'],
  r_kal:['보리밥+칼국수+냉면|10000|처음 가면 이 세트, 보리밥이 넉넉|R','칼국수+냉면|10000|','수제비+냉면|10000|얇고 부드러운 수제비','찰밥+칼국수+냉면|13000|'],
  r_gamegol:['김치·고기 왕만두 5개|6000|얇은 피, 고른 간|R','김치·고기 왕만두 10개|12000|포장 대기 20분 안팎','찐빵|0|'],
@@ -971,8 +978,8 @@ const CAT={
  '카페':['아메리카노|3000|진한 에스프레소','라떼|4000|우유 라떼','유자차|4000|따뜻한 유자차'],
  '편의점':['생수|1000|500ml','컵라면|1500|간편 식사','우산|8000|비상용 우산']
 };
-const CATSRC={r_galchi:['mg2','2026년 10~11월'],r_kal:['mg1','2026년 11월'],r_gamegol:['bk','2026년 4월'],r_hyoja:['bk','2026년 4월'],r_bwon:['dc','2025년 8월'],r_hotteok:['tvh','2026년 10월'],r_eomuk:['mh1','2023년 2월'],r_scarf:['ss','2026년 11월'],r_bowl:['dl','2026년 9월'],r_sauna:['dl','2026년 9월'],r_flower:['kt','2026년 6월'],r_wine:['al','2026년 8월'],r_007:['al','2026년 8월']};
-const CATNAME={r_galchi:'갈치조림 골목',r_kal:'칼국수 골목',r_gamegol:'가메골 손왕만두',r_hyoja:'효자손 왕만두',r_bwon:'부원면옥',r_hotteok:'남대문 야채호떡',r_eomuk:'장우손부산어묵',r_scarf:'스카프 아저씨 가게',r_bowl:'그릇 상가',r_sauna:'사우나용품·옥반지',r_flower:'대도꽃종합상가',r_wine:'도깨비 와인가게',r_007:'007안경원',hotteok:'호떡',glasses:'안경',ginseng:'인삼',camera:'카메라·전자',flower:'꽃',import:'수입품',galchi:'생선 요리',bowl:'그릇',kalguksu:'칼국수·만두',kids:'아동복'};
+const CATSRC={r_st_tteok:['dcany','2026년 12월 확인'],r_st_jeon:['dcsun','2026년 12월 확인'],r_st_kkwa:['ivk','2026년 12월 확인'],r_galchi:['mg2','2026년 10~11월'],r_kal:['mg1','2026년 11월'],r_gamegol:['bk','2026년 4월'],r_hyoja:['bk','2026년 4월'],r_bwon:['dc','2025년 8월'],r_hotteok:['tvh','2026년 10월'],r_eomuk:['mh1','2023년 2월'],r_scarf:['ss','2026년 11월'],r_bowl:['dl','2026년 9월'],r_sauna:['dl','2026년 9월'],r_flower:['kt','2026년 6월'],r_wine:['al','2026년 8월'],r_007:['al','2026년 8월']};
+const CATNAME={r_st_tteok:'떡볶이·순대·어묵 노점',r_st_jeon:'빈대떡·전 노점',r_st_toast:'길거리 토스트 노점',r_st_kkwa:'꽈배기·붕어빵 노점',r_galchi:'갈치조림 골목',r_kal:'칼국수 골목',r_gamegol:'가메골 손왕만두',r_hyoja:'효자손 왕만두',r_bwon:'부원면옥',r_hotteok:'남대문 야채호떡',r_eomuk:'장우손부산어묵',r_scarf:'스카프 아저씨 가게',r_bowl:'그릇 상가',r_sauna:'사우나용품·옥반지',r_flower:'대도꽃종합상가',r_wine:'도깨비 와인가게',r_007:'007안경원',hotteok:'호떡',glasses:'안경',ginseng:'인삼',camera:'카메라·전자',flower:'꽃',import:'수입품',galchi:'생선 요리',bowl:'그릇',kalguksu:'칼국수·만두',kids:'아동복'};
 
 // ---------- UI ----------
 let visited=new Set(load('ndm-visited',[]));
@@ -1008,8 +1015,8 @@ function openFeat(f){curFeat=f;cartEl.hidden=true;openKey=f.cat2||null;openPos=[
   renderGoods(openKey);$('#cnote').textContent=openKey&&CATSRC[openKey]?TC('가격은 조사 시점 기준이며 바뀔 수 있습니다. 방문 전에 확인하세요.'):'';card.hidden=false;mark(f.id)}
 function openShop(s){curFeat=null;$('#kidbox').hidden=true;$('#quiz').hidden=true;cartEl.hidden=true;openKey=s.cat;openPos=[s.px,s.pz];
   $('#ccat').textContent=TC(CATNAME[s.cat]||s.cat);$('#ctitle').textContent=s.n;$('#cphoto').innerHTML='';$('#tips').hidden=true;
-  $('#cdesc').textContent=TC(CATSRC[s.cat]?'OpenStreetMap에 실제 위치로 등록된 가게입니다. 아래는 블로그·기사로 조사한 메뉴와 가격입니다.':'OpenStreetMap에 실제 위치로 등록된 가게입니다.');
-  renderGoods(s.cat);$('#cnote').textContent=TC('가게 이름과 위치: © OpenStreetMap 기여자');card.hidden=false}
+  $('#cdesc').textContent=s.stall?TC('남대문시장 중앙 거리의 길거리 음식 노점입니다. 노점 위치와 모습은 연출이고, 메뉴와 가격은 근처 가게의 실제 메뉴와 후기로 조사한 시세입니다.'):TC(CATSRC[s.cat]?'OpenStreetMap에 실제 위치로 등록된 가게입니다. 아래는 블로그·기사로 조사한 메뉴와 가격입니다.':'OpenStreetMap에 실제 위치로 등록된 가게입니다.');
+  renderGoods(s.cat);$('#cnote').textContent=s.stall?'':TC('가게 이름과 위치: © OpenStreetMap 기여자');card.hidden=false}
 const closeCard=()=>{card.hidden=true;openKey=null;hagOpen=null;curFeat=null};
 function renderQuiz(f,ans){const Q=QUIZ[f.id],el=$('#quiz');if(!Q){el.hidden=true;return}
   const i=Q.findIndex((_,k)=>!quizOk.has(f.id+k));const k=ans?ans.k:(i<0?Q.length-1:i),q=Q[k];
@@ -1215,7 +1222,7 @@ function earn(n,why){n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);
 const rndWon=(a,b)=>a+Math.random()*(b-a);
 function renderWallet(){const b=$('#bWallet');if(b)b.textContent=`${TC('지갑')} ${won(wallet)}`}
 // what a bought item does
-const EDIBLE=/조림|구이|계란찜|보리밥|칼국수|수제비|찰밥|만두|찐빵|꽈배기|냉면|빈대떡|무침|호떡|어묵|떡볶이|튀김|초콜릿|인삼 캔디|과일|김밥|백반|순대국|아메리카노|라떼|유자차|생수|컵라면/;
+const EDIBLE=/토스트|샌드위치|붕어빵|계란빵|부추전|두부전|완자|소떡|순대|우유|두유|조림|구이|계란찜|보리밥|칼국수|수제비|찰밥|만두|찐빵|꽈배기|냉면|빈대떡|무침|호떡|어묵|떡볶이|튀김|초콜릿|인삼 캔디|과일|김밥|백반|순대국|아메리카노|라떼|유자차|생수|컵라면/;
 function itemKind(raw){const n=raw;if(EDIBLE.test(n))return['eat'];
   if(/볼캡/.test(n))return['hat','cap'];if(/버킷햇/.test(n))return['hat','bucket'];if(/털모자/.test(n))return['hat','beanie'];
   if(/선글라스/.test(n))return['glasses','sun'];if(/안경/.test(n))return['glasses','clear'];
@@ -1856,6 +1863,108 @@ document.querySelectorAll('.panel').forEach(el=>{const x=el.querySelector(':scop
 el.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;top0=el.scrollTop},{passive:true});
 el.addEventListener('touchmove',e=>{if(y0===null||top0>2)return;const dy=e.touches[0].clientY-y0;el.style.transform=dy>0&&el.scrollTop<=0?'translateY('+Math.min(dy*.6,120)+'px)':''},{passive:true});
 el.addEventListener('touchend',e=>{if(y0===null)return;const t=e.changedTouches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);el.style.transform='';if(top0<=2&&el.scrollTop<=0&&dy>90&&dx<70)x.click();y0=null},{passive:true});})})();
+// v7.9: people who stop moving (pinched between a stall and a wall, or piled into each other) find a way out
+function unstick(n){const L0=n.lat,s0=n.s,hw=Math.max(1,Math.min(3.5,(n.path.w||3)*.5));const lats=[];for(let k=-hw;k<=hw+.01;k+=.35)lats.push(k);lats.sort(()=>rnd()-.5);
+ for(const step of[1.5,3,5,8,12]){for(const sg of[1,-1]){n.s=s0+n.dir*sg*step;if(n.s<0||n.s>n.path.L)continue;for(const c of lats){n.lat=c;const[x,z]=walkPos(n);if(free(x,z)&&free(...walkPos({...n,s:n.s+n.dir*1.2}))){n.lat0=c;if(sg<0)n.dir*=-1;return}}}}
+ n.s=s0;n.lat=L0;n.dir*=-1}
+function sepTick(dt){const v=npcs.filter(n=>n.g.visible);for(let i=0;i<v.length;i++){const a=v[i];for(let j=i+1;j<v.length;j++){const b=v[j];const dx=a.g.position.x-b.g.position.x,dz=a.g.position.z-b.g.position.z;if(Math.abs(dx)>.6||Math.abs(dz)>.6)continue;const d=Math.hypot(dx,dz);if(d<.55){const push=Math.min(.6,(.55-d)*2)*dt*3;a.lat+=(a.lat>=b.lat?1:-1)*push;b.lat+=(a.lat>=b.lat?-1:1)*push;const hw=Math.max(1,Math.min(3.5,(a.path.w||3)*.5));a.lat=Math.max(-hw,Math.min(hw,a.lat));b.lat=Math.max(-hw,Math.min(hw,b.lat))}}}}
+// ---------- v7.9 street-food stalls (pojangmacha) on the central street: food, vendors, customers ----------
+const STALLS=[];
+const STALL_T=[
+ {ck:'r_st_tteok',n:'떡볶이·순대·어묵',roof:'#d8432e',body:'#c43a2b',sign:'#ffd23f',fg:'#b01e12'},
+ {ck:'r_st_jeon',n:'녹두빈대떡·전',roof:'#2f6fb0',body:'#2d5f99',sign:'#ffffff',fg:'#1d3f74'},
+ {ck:'r_st_toast',n:'길거리 토스트',roof:'#f0a92a',body:'#d48b18',sign:'#ffffff',fg:'#b0560a'},
+ {ck:'r_st_kkwa',n:'꽈배기·붕어빵',roof:'#3b8f5a',body:'#2f7a4b',sign:'#fff3c4',fg:'#1f5a33'},
+ {ck:'r_hotteok',n:'야채호떡',roof:'#c8553d',body:'#a8432f',sign:'#fff3e0',fg:'#8a2e1c'},
+ {ck:'r_st_tteok',n:'분식 포장마차',roof:'#e0662f',body:'#c4502a',sign:'#ffe9a8',fg:'#a1300e'}];
+function buildStalls(){
+ const steel=M('#c3c8cd'),dark=M('#2b2b2e'),pole=M('#8d9096'),bulb=new THREE.MeshBasicMaterial({color:'#ffd27a'});
+ const red=M('#d9442b'),rice=M('#f1d9c8'),broth=M('#c9a66b'),fish=M('#d6a35c'),stick=M('#e8dcc0'),sundae=M('#3b2a2e'),fry=M('#d99a3a');
+ const jeon=M('#c98f3a'),batter=M('#e6cf8a'),plate=M('#f4f1ea'),bread=M('#e8c27a'),egg=M('#f2c230'),wrap=M('#fafafa'),kkwa=M('#c98a3a'),bung=M('#b8762e'),hot=M('#a8692c');
+ const glass=new THREE.MeshLambertMaterial({color:'#dff1f7',transparent:true,opacity:.28,depthWrite:false});
+ const steamTex=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,30);r.addColorStop(0,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+ const apron=M('#f2efe8');
+ let k=0;
+ cartPts.forEach(([p,d],i)=>{if(i%2)return;const T=STALL_T[k%STALL_T.length];k++;
+  const ry=Math.atan2(d[0],d[1]),G=new THREE.Group();G.position.set(p[0],0,p[1]);G.rotation.y=ry;scene.add(G);
+  // hide the generic cart drawn at this spot in the 'now' era
+  const mats=[cartBody,cartTop,cartGoods].map(m=>{const a=new THREE.Matrix4();m.getMatrixAt(i,a);return a});
+  // counter: coloured body, steel top, wheels
+  box(1.3,.82,2.3,M(T.body),0,.43,0,G);box(1.42,.06,2.42,steel,0,.87,0,G);
+  for(const z of[-.8,.8])cyl(.16,.08,dark,.68,.16,z,G,10).rotation.z=Math.PI/2;
+  // tarp roof, poles, valance with the stall name, a hanging bulb
+  for(const x of[-.95,.95])for(const z of[-1.35,1.35])cyl(.025,2.3,pole,x,1.15,z,G,5);
+  const roof=box(2.2,.05,3.1,M(T.roof),0,2.32,0,G);roof.rotation.z=.04;
+  for(const s of[-1,1]){sign(T.n,T.sign,T.fg,2.9,.34,G,s*1.11,2.12,0,s*Math.PI/2)}
+  for(const s of[-1,1])box(2.2,.34,.02,M(T.roof),0,2.12,s*1.55,G,false);
+  const lb=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),bulb);lb.position.set(0,2.0,.2);G.add(lb);
+  const Y=.9;const steams=[];
+  const steam=(x,z)=>{for(let q=0;q<3;q++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:steamTex,transparent:true,opacity:.5,depthWrite:false}));s.position.set(x,Y+.2,z);s.scale.set(.35,.35,.35);s.userData={x,z,ph:q/3};G.add(s);steams.push(s)}};
+  const ck=T.ck;
+  if(ck==='r_st_tteok'){
+   // big flat pan of red tteokbokki
+   box(1.05,.08,.85,dark,0,Y+.04,.55,G);box(.95,.02,.75,red,0,Y+.09,.55,G,false);
+   for(let q=0;q<14;q++){const m=cyl(.035,.16,rice,-.38+(q%7)*.12,Y+.12,.35+Math.floor(q/7)*.35,G,6);m.rotation.z=Math.PI/2;m.rotation.y=q*.7}
+   steam(0,.55);
+   // eomuk broth tray with skewers
+   box(.6,.14,.5,steel,-.25,Y+.07,-.35,G);box(.54,.02,.44,broth,-.25,Y+.14,-.35,G,false);
+   for(let q=0;q<6;q++){const s=cyl(.008,.5,stick,-.45+q*.08,Y+.32,-.35,G,4);s.rotation.x=.35;box(.05,.12,.02,fish,-.45+q*.08,Y+.22,-.42,G,false)}
+   steam(-.25,-.35);
+   // sundae coils and a fried-snack tray
+   for(let q=0;q<3;q++){const m=cyl(.05,.5,sundae,.35,Y+.06+q*.0,-.2-q*.13,G,8);m.rotation.z=Math.PI/2}
+   box(.45,.05,.4,steel,.3,Y+.03,-.85,G);for(let q=0;q<6;q++)box(.12,.06,.06,fry,.18+(q%3)*.12,Y+.08,-.95+Math.floor(q/3)*.15,G,false)}
+  else if(ck==='r_st_jeon'){
+   const gr=cyl(.42,.05,dark,0,Y+.03,.45,G,16);for(let q=0;q<3;q++)cyl(.13,.03,jeon,-.2+q*.2,Y+.07,.45+(q%2?.15:-.12),G,12);
+   steam(0,.45);
+   cyl(.16,.12,steel,.35,Y+.06,-.2,G,12);cyl(.14,.02,batter,.35,Y+.12,-.2,G,12);
+   for(let q=0;q<4;q++){cyl(.17,.015,plate,-.25,Y+.01+q*.04,-.45,G,12);cyl(.14,.02,jeon,-.25,Y+.03+q*.04,-.45,G,12)}
+   for(let q=0;q<5;q++)cyl(.05,.04,jeon,.15+(q%3)*.11,Y+.02,-.75-Math.floor(q/3)*.12,G,8)}
+  else if(ck==='r_st_toast'){
+   box(1.05,.05,.65,dark,0,Y+.03,.5,G);
+   for(let q=0;q<3;q++){box(.18,.03,.18,bread,-.32+q*.32,Y+.07,.42,G,false);box(.16,.03,.14,egg,-.32+q*.32,Y+.07,.66,G,false)}
+   steam(0,.5);
+   for(let q=0;q<6;q++)box(.16,.08,.1,wrap,-.3+(q%3)*.2,Y+.04+Math.floor(q/3)*.08,-.35,G,false);
+   box(.5,.1,.3,steel,.25,Y+.05,-.8,G);for(let q=0;q<4;q++)box(.1,.03,.1,egg,.1+q*.1,Y+.11,-.8,G,false)}
+  else if(ck==='r_st_kkwa'){
+   box(.9,.42,.7,glass,0,Y+.21,.45,G,false);
+   for(let q=0;q<10;q++){const t=new THREE.Mesh(new THREE.TorusGeometry(.06,.025,5,10),kkwa);t.position.set(-.3+(q%5)*.15,Y+.05+Math.floor(q/5)*.06,.35+(q%2)*.2);t.rotation.set(Math.PI/2,0,q);G.add(t)}
+   box(.8,.18,.5,dark,0,Y+.09,-.45,G);for(let q=0;q<6;q++){const f=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),bung);f.scale.set(1.6,.4,1);f.position.set(-.25+(q%3)*.25,Y+.2,-.55+Math.floor(q/3)*.2);G.add(f)}
+   steam(0,-.45)}
+  else{ // hotteok
+   box(1.05,.05,.75,dark,0,Y+.03,.45,G);for(let q=0;q<6;q++)cyl(.1,.025,hot,-.3+(q%3)*.3,Y+.07,.3+Math.floor(q/3)*.3,G,12);
+   steam(0,.45);box(.5,.1,.4,steel,.2,Y+.05,-.5,G);for(let q=0;q<5;q++)cyl(.09,.02,hot,.2,Y+.11+q*.022,-.5,G,12)}
+  // vendor at the end of the counter, facing the food, with apron and visor
+  const fem=rnd()<.55,V=person(fem?'#7a2a22':'#3e4a3a','#2c2c30',.97,fem);V.g.traverse(m=>m.castShadow=false);
+  V.g.position.set(p[0]+d[0]*1.55,0,p[1]+d[1]*1.55);V.g.rotation.y=Math.atan2(-d[0],-d[1]);part(new THREE.BoxGeometry(.36,.55,.04),apron,0,1.02,.17,V.b);acc(V,'visor');V.act='cook';V.ph2=rnd()*6;idlers.push(V);
+  // customers standing at the counter eating
+  const lat=[d[1],-d[0]],nC=1+(k%3);const cust=[];
+  for(let q=0;q<nC;q++){const a=-.7+q*.7,x=p[0]+d[0]*a-lat[0]*1.15,z=p[1]+d[1]*a-lat[1]*1.15;
+   const P=person(pc[Math.floor(rnd()*pc.length)],bc[Math.floor(rnd()*bc.length)],.94+rnd()*.1,rnd()<.55);P.g.traverse(m=>m.castShadow=false);
+   P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(lat[0],lat[1]);P.act='eat';P.ph2=rnd()*6;
+   const fc=ck==='r_st_tteok'?(q%2?'#d9442b':'#d6a35c'):ck==='r_st_jeon'?'#c98f3a':ck==='r_st_toast'?'#e8c27a':ck==='r_st_kkwa'?'#c98a3a':'#a8692c';
+   const cup=ck==='r_st_tteok'&&q%2===0;const m=new THREE.Mesh(cup?new THREE.CylinderGeometry(.05,.04,.08,8):new THREE.BoxGeometry(.1,.03,.1),M(fc));m.position.set(0,-.68,.06);P.arms[1].add(m);
+   if(rnd()<.4)acc(P,'shop');idlers.push(P);cust.push(P)}
+  // collision: counter, vendor end, customer side
+  p.st={ux:d[0],uz:d[1],a0:-1.3,a1:1.85,l0:-1.45,l1:.78};
+  const sx=p[0]-lat[0]*1.9,sz=p[1]-lat[1]*1.9;
+  shops.push({n:T.n+' 노점',cat:ck,px:sx,pz:sz,stall:1});
+  STALLS.push({G,i,mats,steams,V,cust,x:p[0],z:p[1]})});
+ // the other main-street carts get a box that matches their real footprint instead of a wide circle
+ cartPts.forEach(([p,d])=>{if(!p.st)p.st={ux:d[0],uz:d[1],a0:-1.25,a1:1.25,l0:-.78,l1:.78}})}
+let stallEra=null;const ZERO=new THREE.Matrix4().makeScale(0,0,0);
+function stallTick(dt,t){const now=era==='now';
+ if(stallEra!==era){stallEra=era;for(const s of STALLS){[cartBody,cartTop,cartGoods].forEach((m,j)=>m.setMatrixAt(s.i,now?ZERO:s.mats[j]))}[cartBody,cartTop,cartGoods].forEach(m=>m.instanceMatrix.needsUpdate=true)}
+ for(const s of STALLS){const vis=now&&Math.abs(s.x-pos.x)+Math.abs(s.z-pos.z)<120;s.G.visible=vis;if(!vis)continue;
+  for(const st of s.steams){const u=(t*.45+st.userData.ph)%1;st.position.y=1.1+u*.9;st.position.x=st.userData.x+Math.sin(t+u*6)*.06;st.material.opacity=.45*(1-u);const sc=.25+u*.5;st.scale.set(sc,sc,sc)}
+  const A=s.V.arms;if(s.V.g.visible){const ph=t*2.2+s.V.ph2;A[1].rotation.x=-1.0+Math.sin(ph)*.25;A[1].rotation.z=-.15;A[0].rotation.x=-.8+Math.sin(ph*.7)*.1;s.V.head.rotation.x=.25}}}
+try{buildStalls()}catch(e){console.error(e)}
+// v7.9 camera: a thick "spring arm". Five rays (centre and four corners of the near plane) plus a footprint march,
+// so the camera stops in front of any wall instead of slipping inside a building; very close, the player's own body hides.
+const camSide=new THREE.Vector3(),camUp=new THREE.Vector3(),camO=new THREE.Vector3(),WUP=new THREE.Vector3(0,1,0);
+function camClear(tgt,dir,far){let best=far;camSide.crossVectors(dir,WUP).normalize();camUp.crossVectors(camSide,dir).normalize();
+ for(const[a,b]of[[0,0],[.32,.22],[-.32,.22],[.32,-.22],[-.32,-.22]]){camO.copy(tgt).addScaledVector(camSide,a).addScaledVector(camUp,b);camRay.set(camO,dir);camRay.far=best;const h=camRay.intersectObjects(occluders,false)[0];if(h)best=Math.min(best,h.distance-.35)}
+ for(let d=.3;d<best;d+=.25){const x=tgt.x+dir.x*d,z=tgt.z+dir.z*d,y=tgt.y+dir.y*d;const b=bldAt(x,z);if(b&&!inPass(x,z)&&y<(b.h||10)+.5){best=d-.35;break}}
+ return Math.max(.45,best)}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -1881,9 +1990,9 @@ function tickBody(){
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));
-  for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
+  try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));
+  SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
@@ -1916,7 +2025,8 @@ function tickBody(){
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
   tgt.set(pos.x,1.45+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
-  camRay.set(tgt,camDir);const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;camRay.far=dist2;const hit=camRay.intersectObjects(occluders,false)[0];const want=hit?Math.max(2.2,hit.distance-.6):dist2;camD+= (want-camD)*Math.min(1,dt*(want<camD?20:4));
+  const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
+  if(player&&!drive&&!ride)player.g.visible=camD>.95;
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
