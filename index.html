@@ -77,6 +77,9 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #credit a{color:#fff}
 @media (pointer:coarse){#joy,#jump{display:block}#keys{display:none}#prompt{bottom:150px}}
 @media (max-width:760px){#keys{display:none}#bNight{padding:0 10px}.seg button{padding:0 10px}#hud{padding:0 8px;overflow-x:auto}#hud h1{font-size:16px;margin-right:6px}#stamp{display:none}.tab{padding:0 7px}#map{top:auto;bottom:16px;left:auto;right:16px;width:140px;height:118px}#card,#cart{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:62vh}#credit{display:none}#jump{bottom:150px}}
+.bubble{position:fixed;left:0;top:0;max-width:240px;background:#fafaf7;color:#111;border-radius:8px;padding:8px 11px 7px;font-size:13.5px;line-height:1.4;box-shadow:0 4px 14px #0003;pointer-events:none;z-index:2;margin-top:-10px}
+.bubble[hidden]{display:none}.bubble b{display:block;font-size:11px;color:var(--red)}.bubble small{display:block;font-size:10px;color:var(--mute);margin-top:3px}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fafaf7}
 #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);z-index:9;transition:opacity .5s}
 #loading .lt{font-size:34px;font-weight:800;letter-spacing:-.03em}#loading .lt b{color:var(--red)}
 #loadmsg{margin-top:6px;font-size:14px;color:var(--mute)}
@@ -414,16 +417,16 @@ const skin=M('#e9c3a0'),hairM=M('#24201d'),shoeM=M('#1d1d1f');
 function part(geo,mat,x,y,z,parent,sc){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(sc)m.scale.set(...sc);m.castShadow=true;parent.add(m);return m}
 const GEO={leg:new THREE.CylinderGeometry(.068,.056,.86,8),shoe:new THREE.BoxGeometry(.1,.07,.24),coat:new THREE.CylinderGeometry(.165,.25,.8,12),torso:new THREE.CylinderGeometry(.215,.165,.62,12),hip:new THREE.CylinderGeometry(.17,.165,.18,10),
   arm:new THREE.CylinderGeometry(.05,.043,.62,7),hand:new THREE.SphereGeometry(.045,8,6),neck:new THREE.CylinderGeometry(.048,.05,.12,8),head:new THREE.SphereGeometry(.112,16,12),
-  capF:new THREE.SphereGeometry(.122,16,10,0,Math.PI*2,0,Math.PI*.55),capM:new THREE.SphereGeometry(.118,16,8,0,Math.PI*2,0,Math.PI*.46),back:new THREE.BoxGeometry(.22,.3,.07)};
-function person(top,bottom,scale=1,fem=false){
+  capF:new THREE.SphereGeometry(.122,16,10,0,Math.PI*2,0,Math.PI*.55),capM:new THREE.SphereGeometry(.118,16,8,0,Math.PI*2,0,Math.PI*.46),back:new THREE.BoxGeometry(.22,.3,.07),robe:new THREE.CylinderGeometry(.2,.33,1.32,14)};
+function person(top,bottom,scale=1,fem=false,robe=false){
   const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tm=M(top),bm=M(bottom);
   const legs=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.095,.9,0);part(GEO.leg,bm,0,-.44,0,p);part(GEO.shoe,shoeM,0,-.87,.04,p);b.add(p);return p});
   const sh=fem?1.44:1.5;
-  if(fem)part(GEO.coat,tm,0,1.12,0,b,[1,1,.7]);else{part(GEO.torso,tm,0,1.2,0,b,[1,1,.62]);part(GEO.hip,bm,0,.9,0,b,[1,1,.65])}
+  if(robe)part(GEO.robe,tm,0,.84,0,b,[1,1,.74]);else if(fem)part(GEO.coat,tm,0,1.12,0,b,[1,1,.7]);else{part(GEO.torso,tm,0,1.2,0,b,[1,1,.62]);part(GEO.hip,bm,0,.9,0,b,[1,1,.65])}
   const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*(fem?.19:.24),sh,0);part(GEO.arm,tm,0,-.31,0,p);part(GEO.hand,skin,0,-.64,0,p);b.add(p);return p});
-  part(GEO.neck,skin,0,sh+.07,0,b);const hy=sh+.24;part(GEO.head,skin,0,hy,0,b,[1,1.12,1]);
+  part(GEO.neck,skin,0,sh+.07,0,b);const hy=sh+.24;const head=part(GEO.head,skin,0,hy,0,b,[1,1.12,1]);
   if(fem){part(GEO.capF,hairM,0,hy+.01,-.005,b);part(GEO.back,hairM,0,hy-.16,-.07,b)}else part(GEO.capM,hairM,0,hy+.02,-.005,b,[1,.95,1.02]);
-  g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,ph:rnd()*6}}
+  g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hy,ph:rnd()*6}}
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const a=Math.sin(p.ph)*Math.min(speed,1)*.55;p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;p.arms[0].rotation.x=-a*.7;p.arms[1].rotation.x=a*.7;p.b.position.y=Math.abs(Math.cos(p.ph))*.04*Math.min(speed,1)}
 let player=null,gender=load('ndm-avatar',null);
 function makePlayer(fem){if(player)scene.remove(player.g);player=fem?person('#7d2f2a','#2a2c30',1,true):person('#2f3b4c','#3a3a3e',1.03,false);
@@ -506,10 +509,57 @@ const FEAT=[
  {id:'station',name:'회현역',cat:'교통',x:20,z:186,ph:['station'],desc:'지하철 4호선 회현역입니다. 3D 속 5번 출구 위치는 근사치입니다.',
   tips:[['5번 출구가 시장 바로 앞입니다. 길이 막히니 대중교통을 권합니다.','tv'],['아동복 상가로 갈 때는 6번 출구를 추천합니다.','yg2']]}
 ];
+Object.assign(SRC,{
+ wt1:['위키트리, 「“사지 마! 어차피 안 어울려!”…남대문 스카프 아저씨」(2026.11)','https://www.wikitree.co.kr/articles/1173437'],
+ wt2:['위키트리, 「남대문시장 먹여살린다는 말까지 듣고 있는 ‘스카프 아저씨’」(2026.11)','https://www.wikitree.co.kr/articles/1171380'],
+ wk:['주간경향, 「‘44세, 딸 둘’ 스카프 아저씨」(2026.11)','https://weekly.khan.co.kr/article/202611161440011'],
+ tf:['더팩트, 「‘남대문 스카프리오’에 왜 이토록 열광할까」(2026.11)','https://news.tf.co.kr/read/video/2387226.htm'],
+ ar:['국가기록원, 「기록으로 만나는 대한민국: 숭례문」','https://theme.archives.go.kr/next/koreaOfRecord/sungnyemunGate.do'],
+ mh6:['내 손안에 서울, 숭례문 현판 기사 (2018.5)','https://mediahub.seoul.go.kr/archives/1158105'],
+ sc9:['서울신문, 「작명가 정도전과 유교」(2009.3)','https://www.seoul.co.kr/news/2009/03/25/20090325028001']});
+// famous people tied to Namdaemun: stylised characters with speech bubbles
+const PEOPLE=[
+ {id:'p_scarf',name:'스카프 아저씨 (모티브 캐릭터)',cat:'인물 · 요즘 화제',person:1,hot:1,x:FEAT.find(f=>f.id==='scarf').x,z:FEAT.find(f=>f.id==='scarf').z,ph:[],
+  desc:'2026년 가을 "사지 마세요" 화법으로 화제가 된 남대문 스카프 가게 사장님을 기리는 모티브 캐릭터입니다. 실제 생김새를 재현한 것이 아니며, 말풍선은 언론에 보도된 말만 옮겼습니다.',
+  lines:[['사지 마! 어차피 안 어울려!','wt1'],['돈 쓰지 마. 기운만 받고 가.','wk'],['엄마, 구경만 해. 안 어울려 사지 마!','tf'],['너네 지금 과소비야. 사가도 집 가면 안 써','wt2'],['지치지 마! 수능 대박!','tf']],
+  tips:[['손님이 지갑을 열면 손사래를 치며 말리는 반대 화법으로 알려졌습니다.','wt2'],['본인은 판매 기술이 아니라 운이었다며, 어머님들과 이야기하고 농담하는 게 좋았다고 말했습니다.','wk']]},
+ {id:'p_yang',name:'양녕대군',cat:'인물 · 역사',person:1,x:-166,z:-31,ph:['gate'],
+  desc:'태종의 맏아들이자 세종의 형입니다. 이수광의 『지봉유설』에는 숭례문 현판 글씨를 양녕대군이 썼다고 전합니다. 현판이 세로로 걸린 것은 관악산의 불기운을 막으려는 뜻이었다는 풍수 해석이 있습니다.',
+  lines:[['숭례문 현판 글씨는 내가 썼다고 『지봉유설』에 전하오.','ar'],['현판을 세로로 건 것은 관악산의 불기운을 막으려는 뜻이었다 하오.','mh6'],['임진왜란 때 잃었던 현판은 광해군 때 청파동 도랑에서 다시 찾았다오.','mh6']],
+  tips:[['현판 글씨를 누가 썼는지는 기록에 따라 다르며, 양녕대군설은 『지봉유설』에 근거한 전승입니다.','ar'],['2008년 화재로 일부가 훼손된 현판은 지덕사에 남아 있던 탁본으로 복원해 2013년에 다시 걸었습니다.','mh6']]},
+ {id:'p_jeong',name:'정도전',cat:'인물 · 역사',person:1,x:-152,z:-21,ph:[],
+  desc:'조선 건국을 설계한 문신으로, 태조의 명을 받아 한양 도성의 문과 건물 이름을 지었습니다. 유교의 오상(인의예지)에서 따와 동쪽은 흥인지문, 서쪽은 돈의문, 남쪽은 숭례문이라 했습니다.',
+  lines:[['인의예지 가운데 예(禮)를 높인다 하여 숭례문이라 지었소.','sc9'],['동쪽은 흥인지문(仁), 서쪽은 돈의문(義), 남쪽은 숭례문(禮)이오.','sc9'],['숭례문은 태조 7년, 1398년에 세운 도성의 남쪽 정문이오.','ar']],
+  tips:[['말풍선은 기록을 바탕으로 한 해설이며, 정도전이 실제로 남긴 말을 옮긴 것은 아닙니다.','sc9']]}];
+PEOPLE.forEach(f=>FEAT.push(f));
 const FP=Object.fromEntries(FEAT.map(f=>[f.id,f]));
 FEAT.forEach(f=>{const[x,z]=nearFree(f.x,f.z);f.px=x;f.pz=z});
 const markerMat=new THREE.MeshLambertMaterial({color:'#c4302b',emissive:new THREE.Color('#5a1410')}),markers=[];const pinGeo=new THREE.OctahedronGeometry(.36);pinGeo.scale(1,1.8,1);
-FEAT.forEach(f=>{const m=new THREE.Mesh(pinGeo,markerMat);m.position.set(f.px,f.id==='gate'?14:4.4,f.pz);m.userData.base=m.position.y;scene.add(m);markers.push(m)});
+const actors=[];
+{const black=M('#1b1b1d'),inkM=M('#111'),boardM=M('#2a2420');
+ const samo=(P,hy)=>{part(new THREE.CylinderGeometry(.105,.115,.13,14),black,0,hy+.13,0,P.b);part(new THREE.SphereGeometry(.07,10,8),black,0,hy+.2,-.04,P.b);[-1,1].forEach(s=>{const w=part(new THREE.BoxGeometry(.18,.035,.01),black,s*.17,hy+.16,-.05,P.b);w.rotation.z=s*.15})};
+ const place=(f,P,ry)=>{const[x,z]=nearFree(f.x,f.z,10);f.x=x;f.z=z;P.g.position.set(x,0,z);P.g.rotation.y=ry;f.px=x;f.pz=z;
+   const el=document.createElement('div');el.className='bubble';el.hidden=true;document.body.appendChild(el);actors.push({f,P,el,i:0,t:0});f.ry=ry;carts.push([x,z])};
+ // 스카프 아저씨: navy jacket, a scarf round the neck, a rack of scarves and a price sign; waves a hand to stop you buying
+ {const f=FP.p_scarf,P=person('#28354a','#3a3a3e',1.03,false);
+  part(new THREE.TorusGeometry(.13,.045,8,16),M('#c4302b'),0,P.hy-.27,0,P.b,[1,1,1]).rotation.x=Math.PI/2;part(new THREE.BoxGeometry(.09,.36,.03),M('#c4302b'),.07,P.hy-.5,.17,P.b);
+  const rack=new THREE.Group();P.g.add(rack);rack.position.set(0,0,-1.1);part(new THREE.BoxGeometry(2.4,.06,.06),M('#777'),0,2.0,0,rack);[-1.2,1.2].forEach(x=>part(new THREE.BoxGeometry(.06,2,.06),M('#777'),x,1,0,rack));
+  ['#c4302b','#e2c27a','#36578c','#7b4a7c','#2f6a5a','#e8e1d4','#b56b45','#5c6b7a'].forEach((c,i)=>part(new THREE.BoxGeometry(.24,.9,.02),M(c),-1.05+i*.3,1.52,0,rack));
+  const sg=sign('스카프 6장 10,000원','#fafaf7','#111',1.6,.4,rack,0,2.3,.05);
+  {const[x0,z0]=nearFree(f.x,f.z,10);let best=0,bs=-1;for(let k=0;k<16;k++){const t=k/16*Math.PI*2,dx=Math.sin(t),dz=Math.cos(t);let n=0;while(n<20&&free(x0+dx*(n+1),z0+dz*(n+1)))n++;if(n>bs){bs=n;best=t}}place(f,P,best)}actors[actors.length-1].act='wave'}
+ // 양녕대군: red robe and samo hat, writing the vertical plaque with a brush
+ {const f=FP.p_yang,P=person('#8a2f28','#2a2a2a',1,false,true);samo(P,P.hy);
+  part(new THREE.CylinderGeometry(.012,.012,.3,6),M('#6b4a2e'),0,-.72,.06,P.arms[1]);
+  const easel=new THREE.Group();P.g.add(easel);easel.position.set(.15,0,.75);part(new THREE.BoxGeometry(.05,1.6,.05),boardM,-.25,.8,.05,easel);part(new THREE.BoxGeometry(.05,1.6,.05),boardM,.25,.8,.05,easel);
+  sign2('崇禮門',easel);place(f,P,Math.atan2(GC[0]-f.x,GC[1]-f.z));actors[actors.length-1].act='write'}
+ // 정도전: blue-green robe, samo hat, a scroll, pointing at the gate now and then
+ {const f=FP.p_jeong,P=person('#2f5a6e','#2a2a2a',1,false,true);samo(P,P.hy);
+  part(new THREE.CylinderGeometry(.035,.035,.34,8),M('#e8dfc8'),0,-.66,0,P.arms[0]).rotation.z=Math.PI/2;
+  place(f,P,Math.atan2(GC[0]-f.x,GC[1]-f.z));actors[actors.length-1].act='point'}
+ function sign2(t,parent){const tex=canvasTex(128,384,(g,w,h)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,w,h);g.strokeStyle='#c9a45c';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#e8d9b0';g.textAlign='center';g.textBaseline='middle';g.font='900 92px "Noto Serif KR",serif';[...t].forEach((c,i)=>g.fillText(c,w/2,70+i*120))});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.5),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(0,1.05,.0);m.rotation.y=Math.PI;parent.add(m)}
+}
+FEAT.forEach(f=>{if(f.person)return;const m=new THREE.Mesh(pinGeo,markerMat);m.position.set(f.px,f.id==='gate'?14:4.4,f.pz);m.userData.base=m.position.y;scene.add(m);markers.push(m)});
 
 // shops from OpenStreetMap, with a product category for browsing
 const catOf=p=>{const k=p.k,n=p.n;
@@ -588,7 +638,7 @@ function mark(id){if(id&&!visited.has(id)){visited.add(id);save('ndm-visited',[.
 function openFeat(f){cartEl.hidden=true;openKey=f.cat2||null;openPos=[f.px,f.pz];
   $('#ccat').textContent=f.hot?`${f.cat} · 추천`:f.cat;$('#ctitle').textContent=f.name;$('#cdesc').textContent=f.desc;
   $('#cphoto').innerHTML=f.ph.map(k=>{const[src,cap,url]=PH[k];return`<figure><img src="${src}" alt="${esc(cap.split(' · ')[0])}" loading="lazy"><figcaption>${esc(cap)} · <a href="${url}" target="_blank" rel="noopener">원본</a></figcaption></figure>`}).join('');
-  const tips=f.tips||[];$('#tips').hidden=!tips.length;$('#tiplist').innerHTML=tips.map(([t,s])=>`<li>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></li>`).join('');
+  const tips=(f.lines?f.lines.map(([t,s])=>['“'+t+'”',s]):[]).concat(f.tips||[]);$('#tips').hidden=!tips.length;$('#tips h3').textContent=f.person?'말풍선과 이야기':'방문 꿀팁';$('#tiplist').innerHTML=tips.map(([t,s])=>`<li>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></li>`).join('');
   renderGoods(openKey);$('#cnote').textContent=openKey&&CATSRC[openKey]?'가격은 조사 시점 기준이며 바뀔 수 있습니다. 방문 전에 확인하세요.':'';card.hidden=false;mark(f.id)}
 function openShop(s){cartEl.hidden=true;openKey=s.cat;openPos=[s.px,s.pz];
   $('#ccat').textContent=CATNAME[s.cat]||s.cat;$('#ctitle').textContent=s.n;$('#cphoto').innerHTML='';$('#tips').hidden=true;
@@ -610,7 +660,7 @@ $('#bNight').onclick=()=>setNight(!night);
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.28,dist=10,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(pos.y<=0.001){vy=6.3}};
-function teleport(f){pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
+function teleport(f){if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
 
 const keys={};let near=null;
 const act=()=>{if(!near)return;near.f?openFeat(near.f):openShop(near.s)};
@@ -646,7 +696,7 @@ function drawMap(){mg.drawImage(base,0,0);FEAT.forEach(f=>{mg.fillStyle=visited.
   mg.save();mg.translate(mx(pos.x),mz(pos.z));mg.rotate(-heading);mg.fillStyle='#111';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.moveTo(0,11);mg.lineTo(-7,-7);mg.lineTo(7,-7);mg.closePath();mg.fill();mg.stroke();mg.restore()}
 
 // ---------- loop ----------
-const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
+const tmpV=new THREE.Vector3();const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let mapT=0,camD=dist;
 function tick(){
@@ -665,6 +715,15 @@ function tick(){
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
   for(const c of cars){c.s+=c.sp*dt*c.dir;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
+  for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);
+    if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
+    else if(a.act==='write'){P.arms[1].rotation.x=-1.25+.25*Math.sin(t*1.6);P.arms[1].rotation.z=.1*Math.sin(t*3.2)}
+    else{const k=(Math.sin(t*.8)+1)/2;P.arms[1].rotation.x=-1.4*Math.max(0,k*1.6-.6);P.arms[0].rotation.x=-.5}
+    const show=d<26;if(show){a.t+=dt;if(a.t>4.5){a.t=0;a.i=(a.i+1)%a.f.lines.length}
+      tmpV.set(a.f.px,P.g.position.y+(P.hy+.55)*P.g.scale.y,a.f.pz).project(camera);
+      if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(a.f.name.replace(/ \(.*\)/,''))}</b>${esc(l)}<small>출처: ${esc(SRC[s0][0])}</small>`}
+        a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}
+    else a.el.hidden=true}
   // nearest place or shop
   let best=null,bd=7;for(const fe of FEAT){const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
   if(!best){bd=4.5;for(const sh of shops){const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
