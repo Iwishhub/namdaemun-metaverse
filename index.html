@@ -55,6 +55,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #tips[hidden]{display:none}
 #goods{list-style:none;margin:0 0 8px;padding:0;border-top:1px solid var(--line)}
 #goods .src{font-size:12px;color:var(--mute);margin:-2px 0 4px}#goods .src a{color:var(--mute)}
+.item.sel{grid-template-columns:auto minmax(0,1fr) auto auto}.item.sel input{width:20px;height:20px;accent-color:#c4302b}#citems .selall{list-style:none;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#citems .selall input{width:18px;height:18px;vertical-align:-3px;accent-color:#c4302b}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .item b{font-size:14.5px;font-weight:600}
 .item span.d{font-size:12.5px;color:var(--mute);display:block;line-height:1.4}
@@ -150,7 +151,8 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #cbar{position:fixed;left:16px;bottom:36px;width:min(340px,calc(100vw - 32px));z-index:4;display:flex;gap:6px;margin:0}#cbar input{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid #0002;background:rgba(250,250,247,.92);padding:0 14px;font-size:16px;box-shadow:0 2px 10px #0002}#cbar button{height:38px;border-radius:999px;padding:0 14px;background:var(--ink);color:#fff;font-weight:700;font-size:14px}
 #cfeed{position:fixed;left:16px;bottom:84px;width:min(62vw,320px);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}#cfeed li{background:rgba(29,29,31,.72);color:#fff;font-size:13px;line-height:1.35;padding:5px 10px;border-radius:12px;transition:opacity .6s;word-break:break-word}#cfeed li b{color:#f2c230;margin-right:5px}#cfeed li.me b{color:#9fd3ff}#cfeed li.old{opacity:0}
 @media (pointer:coarse){#chat{top:60px!important;bottom:auto!important;max-height:38vh!important}#cbar{left:10px;bottom:156px;width:calc(100vw - 122px)}#cfeed{left:10px;bottom:204px}#prompt{bottom:208px!important}body.sheet #cbar{visibility:hidden}}
-@media (pointer:coarse){body.sheet #joy,body.sheet #jump,body.sheet #map,body.sheet #mapZ,body.sheet #prompt{visibility:hidden}}
+@media (pointer:coarse){body.sheet #joy,body.sheet #map,body.sheet #mapZ,body.sheet #prompt,body.sheet #bDrive{visibility:hidden}}
+body.sheet #jump{visibility:hidden!important}
 #coin{position:fixed;left:50%;top:132px;transform:translateX(-50%);background:#1d1d1f;color:#f2c230;font-weight:700;padding:8px 16px;border-radius:999px;z-index:9;text-align:center;font-size:16px;pointer-events:none}#coin small{display:block;color:#ddd;font-weight:400;font-size:12px}#coin.on{animation:coinf 2.6s ease-out forwards}@keyframes coinf{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}#cinv{list-style:none;margin:10px 0 0;padding:0}#cinv h3{font-size:15px;margin:8px 0 4px}#bWallet{color:#a66f00}
 </style>
 </head>
@@ -199,7 +201,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v7.7.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v7.8</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -385,11 +387,17 @@ const pick=(r,arr)=>{let a=0;for(const[v,w]of arr){a+=w;if(r<a)return v}return a
 function facadeOf(b,i){const lv=b.h/3.3,inM=pip(b.cx,b.cz,market),r=hash(i,41);
   const pat=lv>=10?pick(r,[[3,.65],[1,.35]]):inM?(lv<=6?pick(r,[[5,.45],[4,.18],[0,.2],[2,.17]]):pick(r,[[5,.3],[1,.3],[0,.25],[3,.15]])):pick(r,[[0,.25],[1,.25],[2,.18],[4,.17],[3,.15]]);
   const col=TINT[pat]?TINT[pat][Math.floor(hash(i,3)*2)]:BC[Math.floor(hash(i,3)*BC.length)];return bucket(pat,col)}
+// a few famous shops get a glass ground floor so you can look inside
+const GLASS_IDS={galchi:'r_galchi',mandu:'r_gamegol',hyoja:'r_hyoja',bwon:'r_bwon',opt007:'r_007',flower:'r_flower'};const GLASS_XY={galchi:[-19,1],mandu:[15,119],hyoja:[27,-12],bwon:[6,100],opt007:[165,-164],flower:[58,36]};
+{const used=new Set();for(const id in GLASS_IDS){const f={id,x:GLASS_XY[id][0],z:GLASS_XY[id][1]};let best=null,bd=16;
+  for(const b of blds){if(used.has(b)||(b.lv&&b.lv>14))continue;let d=pip(f.x,f.z,b.p)?0:1e9;if(d)for(let k=0;k<b.p.length;k++){const dd=segDist(f.x,f.z,b.p[k],b.p[(k+1)%b.p.length])[0];if(dd<d)d=dd}if(d<bd){bd=d;best=b}}
+  if(best){best.glass=id;best.gf=f;used.add(best)}}}
+const shopGlassM=new THREE.MeshLambertMaterial({color:'#cfe6ef',transparent:true,opacity:.22,depthWrite:false});
 const roofB={p:[],n:[],u:[]};
 blds.forEach((b,i)=>{
   const lv=b.lv||(2+Math.floor(hash(b.cx|0,b.cz|0)*4));b.h=Math.min(lv,32)*3.3;
   const shape=new THREE.Shape(b.p.map(([x,z])=>new THREE.Vector2(x,-z)));
-  const g=new THREE.ExtrudeGeometry(shape,{depth:b.h,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);
+  const gh=b.glass?3.4:0;const g=new THREE.ExtrudeGeometry(shape,{depth:b.h-gh,bevelEnabled:false,curveSegments:1});g.rotateX(-Math.PI/2);if(gh){g.translate(0,gh,0);const gg=new THREE.ExtrudeGeometry(shape,{depth:gh,bevelEnabled:false,curveSegments:1});gg.rotateX(-Math.PI/2);const gm=new THREE.Mesh(gg,shopGlassM);gm.renderOrder=3;scene.add(gm)}
   const pos=g.attributes.position.array,nor=g.attributes.normal.array,uv=g.attributes.uv.array;
   const wall=facadeOf(b,i);
   g.groups.forEach(gr=>{const T=gr.materialIndex===0?roofB:wall;for(let k=gr.start;k<gr.start+gr.count;k++){T.p.push(pos[k*3],pos[k*3+1],pos[k*3+2]);T.n.push(nor[k*3],nor[k*3+1],nor[k*3+2]);T.u.push(uv[k*2],uv[k*2+1])}});
@@ -416,7 +424,7 @@ const front=new Batch(),awn=new Batch(),hs=new Batch(),vs=new Batch();
 const off=(p,n,o,y)=>[p[0]+n[0]*o,y,p[1]+n[1]*o];
 edges.forEach((e,ei)=>{
   const{a,c,len,d,n}=e,u1=len/4;
-  front.quad(off(a,n,.06,0),off(c,n,.06,0),off(c,n,.06,3),off(a,n,.06,3),[0,0],[u1,0],[u1,1],[0,1]);
+  if(!e.b.glass)front.quad(off(a,n,.06,0),off(c,n,.06,0),off(c,n,.06,3),off(a,n,.06,3),[0,0],[u1,0],[u1,1],[0,1]);
   if(hash(ei,11)<.85){const row=Math.floor(hash(ei,5)*5),v0=1-(row+1)/5+.01,v1=1-row/5-.01,a1=[a[0]+d[0]*.2,a[1]+d[1]*.2],c1=[c[0]-d[0]*.2,c[1]-d[1]*.2];
     awn.quad(off(a1,n,.08,3.15),off(c1,n,.08,3.15),off(c1,n,1.7,2.6),off(a1,n,1.7,2.6),[0,v1],[len,v1],[len,v0],[0,v0])}
   if(!e.kind)e.kind=nearestKind(e.m[0],e.m[1]);
@@ -437,6 +445,35 @@ const frontMat=scene.children[scene.children.length-1].material;
 awn.mesh(M('#ffffff',{map:stripeTex,side:THREE.DoubleSide}),true);
 hs.mesh(new THREE.MeshBasicMaterial({map:hAtlas.texture()}));
 vs.mesh(new THREE.MeshBasicMaterial({map:vAtlas.texture(),side:THREE.DoubleSide}));
+// interiors behind the glass, laid out after the real shops (tables and simmering pots in the hairtail-stew alley, steamer stacks at the dumpling shops, display cases at the optician, buckets at the flower market)
+const INTG=new THREE.Group();scene.add(INTG);
+function buildInteriors(){const IM=c=>{const m=new THREE.MeshLambertMaterial({color:c});return m};const glow=new THREE.MeshBasicMaterial({color:'#fff1cf'});
+ function boardTex(title,ck){const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d');g.fillStyle='#2b2118';g.fillRect(0,0,512,320);g.strokeStyle='#d9b36a';g.lineWidth=8;g.strokeRect(8,8,496,304);
+  g.fillStyle='#f2c230';g.font='bold 40px sans-serif';g.textAlign='center';g.fillText(title,256,58);g.font='28px sans-serif';g.textAlign='left';
+  (CAT[ck]||[]).slice(0,5).forEach((r,i)=>{const[n,p]=r.split('|');g.fillStyle='#fff';g.fillText(n.length>13?n.slice(0,13)+'…':n,30,112+i*44);if(+p){g.textAlign='right';g.fillStyle='#ffd98a';g.fillText((+p).toLocaleString()+'원',486,112+i*44);g.textAlign='left'}});
+  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})}
+ for(const b of blds){if(!b.glass)continue;const f=b.gf,ck=GLASS_IDS[b.glass];let e=null,bd=1e9;for(const q of edges){if(q.b!==b)continue;const d=segDist(f.x,f.z,q.a,q.c)[0]-q.len*.05;if(d<bd){bd=d;e=q}}if(!e)continue;
+  const G=new THREE.Group(),d=e.d,n=e.n,ry=Math.atan2(-d[1],d[0]);G.position.set(e.m[0],0,e.m[1]);G.rotation.y=ry;INTG.add(G);const F=FEAT.find(q=>q.id===b.glass)||f;
+  // local frame: +x along the front, -z toward the street? find which local z goes inward
+  const inZ=(()=>{const lz=[Math.sin(ry),Math.cos(ry)];return(lz[0]*-n[0]+lz[1]*-n[1])>0?1:-1})();
+  let depth=1.5;while(depth<6&&pip(e.m[0]-n[0]*(depth+.6),e.m[1]-n[1]*(depth+.6),b.p))depth+=.5;const W=Math.min(e.len/2-.4,4.2);
+  const put=(w,h,dp,mat,x,y,z,parent=G)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),mat);m.position.set(x,y,z*inZ);parent.add(m);return m};
+  const cy=(r,h,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),mat);m.position.set(x,y,z*inZ);G.add(m);return m};
+  put(W*2,.04,depth,IM('#cdb89a'),0,.02,depth/2+.1);put(W*2,.08,.3,glow,0,3.3,depth*.5);put(W*2,3.3,.1,IM('#efe7da'),0,1.65,depth+.05);
+  const bm=boardTex((F.name||'').replace(/ \(.*\)/,''),ck);put(Math.min(2.6,W*1.3),1.6,.05,bm,0,2.25,depth-.02).rotation.y=inZ>0?Math.PI:0;
+  const staff=person(b.glass==='opt007'?'#f4f4f2':'#f4f1ea',b.glass==='flower'?'#3f6b45':'#2a2a2a',1,hash(b.cx|0,7)<.5,false);staff.g.position.set(-W*.55,0,(depth-.9)*inZ);staff.g.rotation.y=inZ>0?Math.PI:0;staff.arms[1].rotation.x=-.9;G.add(staff.g);
+  const wood=IM('#8a5a36'),steel=IM('#c9ced1'),red=IM('#9a2a22');
+  if(b.glass==='galchi'||b.glass==='bwon'){for(const[x,z]of[[-W*.1,1.1],[W*.55,1.1],[W*.2,2.4]]){if(z>depth-.8)continue;put(1.1,.06,.7,wood,x,.72,z);put(.08,.7,.08,wood,x,.36,z);
+     for(const sx of[-.38,.38])for(const sz of[-.55,.55])cy(.14,.42,IM('#b53a2a'),x+sx,.21,z+sz);
+     if(b.glass==='galchi'){cy(.2,.1,IM('#2a2a2a'),x-.2,.8,z);cy(.17,.12,red,x-.2,.89,z);cy(.2,.1,IM('#2a2a2a'),x+.25,.8,z);cy(.17,.12,red,x+.25,.89,z)}else{cy(.16,.1,steel,x-.25,.8,z);cy(.16,.1,steel,x+.25,.8,z)}}
+   put(1.6,1,.6,wood,-W*.55,.5,depth-1.6)}
+  else if(b.glass==='mandu'||b.glass==='hyoja'){put(W*1.6,.95,.7,steel,0,.48,.55);for(let k=0;k<3;k++){const x=-W*.5+k*.75;for(let j=0;j<4;j++)cy(.3,.16,IM(j%2?'#c9a467':'#b8915a'),x,1.03+j*.17,.55);const st=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35,depthWrite:false}));st.position.set(x,1.85,.55*inZ);G.add(st)}
+   if(depth>2.6){put(1,.06,.6,wood,W*.4,.72,2.1);for(const sx of[-.35,.35])cy(.14,.42,IM('#3a6ea5'),W*.4+sx,.21,2.6)}}
+  else if(b.glass==='opt007'){for(const x of[-W*.45,W*.35]){put(1.4,.9,.55,IM('#f4f4f2'),x,.45,1.2);const top=put(1.4,.04,.55,new THREE.MeshLambertMaterial({color:'#bfe0ee',transparent:true,opacity:.5}),x,.92,1.2);for(let k=0;k<5;k++)put(.16,.04,.06,IM(['#1d1d1f','#7a4a2a','#c4302b','#2b5aa8','#c9a45c'][k]),x-.5+k*.25,.85,1.2)}
+   put(.6,1.4,.05,IM('#a9c9d9'),W*.7,1.5,depth-.1);put(.5,1.1,.5,IM('#e8e8e8'),W*.7,.55,depth-.8);put(.3,.25,.3,IM('#2a2a2a'),W*.7,1.22,depth-.8)}
+  else if(b.glass==='flower'){const cols=['#e0475b','#f2c230','#f08fb0','#ffffff','#9b6bd6','#ff8a3d'];let k=0;for(let r=0;r<2;r++)for(let x=-W*.8;x<=W*.8;x+=.55){const z=.6+r*.6;cy(.18,.35+r*.25,IM('#6b7b88'),x,(.35+r*.25)/2,z);const bl=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),IM(cols[k++%cols.length]));bl.position.set(x,.5+r*.25,z*inZ);bl.scale.y=.8;G.add(bl)}
+   put(1.4,.9,.6,wood,W*.4,.45,depth-1)}
+  G.traverse(o=>{o.castShadow=false;o.receiveShadow=false})}}
 // rooftop clutter: water tanks and small penthouses
 const tankM=M('#5b8fb8'),penM=M('#d8d2c6');
 blds.forEach((b,i)=>{if(b.h<6||hash(i,23)>.45)return;const[x,z]=[b.cx,b.cz];if(!bldAt(x,z))return;if(hash(i,29)<.5)cyl(1.1,1.8,tankM,x,b.h+.9,z,scene,10);else box(3,2.6,3,penM,x,b.h+1.3,z)});
@@ -908,17 +945,18 @@ const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 let deal=load('ndm-deal',{}),tried=load('ndm-tried',{});if(typeof deal!=='object'||!deal)deal={};if(typeof tried!=='object'||!tried)tried={};
 const priceOf=id=>{const it=item(id);return Math.round(it.p*(1-(deal[id]||0))/100)*100};
 const cartSum=()=>Object.entries(cart).reduce((s,[id,q])=>s+priceOf(id)*q,0);
+const unsel=new Set();const selIds=()=>Object.keys(cart).filter(id=>!unsel.has(id));const selSum=()=>selIds().reduce((s,id)=>s+priceOf(id)*cart[id],0);
 function renderCart(){
-  $('#bCart').textContent=`${tr('장바구니')} ${cartCount()}`;const ids=Object.keys(cart);
-  $('#citems').innerHTML=ids.length?ids.map(id=>{const it=item(id);return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">${esc(TC(CATNAME[it.shop]||it.shop))}</span></div><em>${won(priceOf(id)*cart[id])}</em><div class="qty"><button data-q="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><span>${cart[id]}</span><button data-q="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div></li>`}).join(''):'<li><small>'+TC('아직 담은 상품이 없습니다. 가게 앞에서 E를 누르거나 간판을 클릭해 구경해 보세요.')+'</small></li>';
-  $('#csum').textContent=won(cartSum());if(window.__wearReady){$('#cwal').textContent=TC('지갑')+' '+won(wallet);renderInv();renderWallet()}}
+  $('#bCart').textContent=`${tr('장바구니')} ${cartCount()}`;const ids=Object.keys(cart);for(const u of[...unsel])if(!cart[u])unsel.delete(u);
+  $('#citems').innerHTML=(ids.length?`<li class="selall"><label><input type="checkbox" id="cselAll" ${unsel.size?'':'checked'}> ${TC('전체 선택')}</label></li>`:'')+(ids.length?ids.map(id=>{const it=item(id);return`<li class="item sel"><input type="checkbox" class="csel" data-sel="${esc(id)}" ${unsel.has(id)?'':'checked'} aria-label="${esc(TC('구입할 상품 선택'))}"><div><b>${esc(it.n)}</b><span class="d">${esc(TC(CATNAME[it.shop]||it.shop))}</span></div><em>${won(priceOf(id)*cart[id])}</em><div class="qty"><button data-q="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><span>${cart[id]}</span><button data-q="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div></li>`}).join(''):'<li><small>'+TC('아직 담은 상품이 없습니다. 가게 앞에서 E를 누르거나 간판을 클릭해 구경해 보세요.')+'</small></li>');
+  $('#csum').textContent=won(selSum());{const b=$('#cbuy'),n=selIds().length;if(b){b.disabled=!n;b.textContent=!ids.length||!unsel.size?TC('전부 구입')+(ids.length?' · '+won(cartSum()):''):TCF('선택한 상품만 구입 · {0}개 {1}',n,won(selSum()))}}if(window.__wearReady){$('#cwal').textContent=TC('지갑')+' '+won(wallet);renderInv();renderWallet()}}
 let openKey=null,openPos=null,hagOpen=null,hagMsg='';
 const FOOD=/^(r_galchi|r_kal|r_gamegol|r_hyoja|r_bwon|r_hotteok|r_eomuk|r_scarf|galchi|kalguksu|hotteok|분식|한식|카페|편의점)$/;
 const canHaggle=ck=>!FOOD.test(ck);
 const hagHTML=it=>`<div class="haggle">${hagMsg?esc(hagMsg):esc(TCF('상인: "{0}, {1}이에요. 얼마면 사시겠어요?"',it.n,won(it.p)))}${hagMsg?'':`<div class="opts">${[5,10,20].map(p=>`<button data-off="${p}" data-id="${esc(it.id)}">${TCF('{0}% 깎아 주세요 · {1}',p,won(Math.round(it.p*(1-p/100)/100)*100))}</button>`).join('')}</div>`}</div>`;
 function renderGoods(ck){if(!ck||!CAT[ck]){goods.innerHTML='';return}const meta=CATSRC[ck];
   const head=meta?`<h3>${TC('메뉴·가격')}</h3><p class="src">${esc(TCF('{0} 기준 · 출처',TC(meta[1])))} <a href="${SRC[meta[0]][1]}" target="_blank" rel="noopener">${esc(SRC[meta[0]][0])}</a></p>`:`<h3>${TC('상품')} <span class="badge ex">${TC('예시')}</span></h3><p class="src">${TC('업종별 예시 가격이며, 이 가게의 실제 상품이나 가격이 아닙니다.')}</p>`;
-  goods.innerHTML=head+CAT[ck].map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">'+tr('추천')+'</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${deal[it.id]?`<s>${won(it.p)}</s>`:''}${won(priceOf(it.id))}</em><div class="acts">${canHaggle(ck)&&!tried[it.id]?`<button class="hg" data-id="${esc(it.id)}">${TC('흥정')}</button>`:''}<button class="add${cart[it.id]?' on':''}" data-id="${esc(it.id)}">${cart[it.id]?TCF('담음 {0}',cart[it.id]):TC('담기')}</button></div>`:`<em class="q">${TC('매장 문의')}</em><span></span>`}${hagOpen===it.id?hagHTML(it):''}</li>`).join('')}
+  goods.innerHTML=head+CAT[ck].slice(0,5).map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">'+tr('추천')+'</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${deal[it.id]?`<s>${won(it.p)}</s>`:''}${won(priceOf(it.id))}</em><div class="acts">${canHaggle(ck)&&!tried[it.id]?`<button class="hg" data-id="${esc(it.id)}">${TC('흥정')}</button>`:''}<button class="add${cart[it.id]?' on':''}" data-id="${esc(it.id)}">${cart[it.id]?TCF('담음 {0}',cart[it.id]):TC('담기')}</button></div>`:`<em class="q">${TC('매장 문의')}</em><span></span>`}${hagOpen===it.id?hagHTML(it):''}</li>`).join('')}
 renderList();renderCart();
 function mark(id){if(id&&!visited.has(id)){visited.add(id);save('ndm-visited',[...visited]);renderList();checkQuests()}}
 let curFeat=null;
@@ -1175,10 +1213,10 @@ function eat(id){const n=rawName(id);if(!player)return;if(eating&&eating.m)playe
   const m=bowl?new THREE.Mesh(new THREE.CylinderGeometry(.09,.06,.07,10),M(FOODC(n))):new THREE.Mesh(/커피|라떼|생수|차/.test(n)?new THREE.CylinderGeometry(.035,.03,.12,8):new THREE.SphereGeometry(.06,8,6),M(FOODC(n)));m.position.set(0,-.68,.06);player.arms[1].add(m);
   eating={t:0,m,n};toast(TCF('{0}을(를) 먹어요. 냠냠!',TC(n)))}
 function eatTick(dt,t){if(!eating||!player)return;eating.t+=dt;const k=Math.sin(eating.t*5);player.arms[1].rotation.x=-1.9-.6*Math.max(0,k);player.arms[1].rotation.z=-.25;if(eating.t>6){player.arms[1].remove(eating.m);eating=null;toast(TC('잘 먹었습니다!'))}}
-function buyCart(){const ids=Object.keys(cart);if(!ids.length)return;const sum=cartSum();if(sum>wallet){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}
+function buyCart(){const ids=selIds();if(!ids.length){toast(TC('구입할 상품을 체크해 주세요'));return}const sum=selSum();if(sum>wallet){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}
   wallet-=sum;save('ndm-money',wallet);let ate=null;
   for(const id of ids){inv[id]=(inv[id]||0)+cart[id];const kd=itemKind(rawName(id));if(kd[0]==='eat'){if(!ate)ate=id}else wear[kd[0]]=id}
-  cart={};save('ndm-cart',cart);save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);renderCart();renderWallet();confetti();toast(TCF('{0} 결제했어요. 지갑에 {1} 남았어요.',won(sum),won(wallet)));if(ate){setTimeout(()=>eat(ate),900);inv[ate]--;if(inv[ate]<=0)delete inv[ate];save('ndm-inv',inv)}renderInv()}
+  for(const id of ids)delete cart[id];save('ndm-cart',cart);save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);renderCart();try{refreshGoods()}catch(e){}renderWallet();confetti();toast(TCF('{0} 결제했어요. 지갑에 {1} 남았어요.',won(sum),won(wallet)));if(ate){setTimeout(()=>eat(ate),900);inv[ate]--;if(inv[ate]<=0)delete inv[ate];save('ndm-inv',inv)}renderInv()}
 function renderInv(){const el=$('#cinv');if(!el)return;const ids=Object.keys(inv).filter(id=>inv[id]>0&&rawName(id));
   el.innerHTML=ids.length?`<h3>${TC('내 물건')}</h3>`+ids.map(id=>{const it=item(id),kd=itemKind(rawName(id)),on=kd[0]!=='eat'&&wear[kd[0]]===id;return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">×${inv[id]}</span></div><span></span><div class="acts"><button class="hg" data-inv="${esc(id)}">${TC(kd[0]==='eat'?'먹기':on?'벗기':'착용')}</button></div></li>`}).join(''):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b){const id=b.dataset.inv,kd=itemKind(rawName(id));if(kd[0]==='eat'){eat(id);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}else{if(wear[kd[0]]===id)delete wear[kd[0]];else wear[kd[0]]=id;save('ndm-wear',wear);applyWear(player)}renderInv();return}
@@ -1357,6 +1395,7 @@ function endTour(){tour=null;doc.g.visible=false;docBub.hidden=true;tourEl.hidde
 const toursDone=new Set(load('ndm-tours',[]));
 $('#cartClose').onclick=()=>cartEl.hidden=true;
 const refreshGoods=()=>{if(!card.hidden&&openKey)renderGoods(openKey)};
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cselAll'){unsel.clear();if(!t.checked)Object.keys(cart).forEach(id=>unsel.add(id));renderCart()}else if(t.dataset&&t.dataset.sel){if(t.checked)unsel.delete(t.dataset.sel);else unsel.add(t.dataset.sel);renderCart()}});
 $('#citems').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const id=b.dataset.id;cart[id]=(cart[id]||0)+ +b.dataset.q;if(cart[id]<=0)delete cart[id];save('ndm-cart',cart);renderCart();refreshGoods()};
 $('#cclear').onclick=()=>{cart={};save('ndm-cart',cart);renderCart();refreshGoods()};
 $('#bList').onclick=()=>{list.hidden=!list.hidden;$('#bList').setAttribute('aria-expanded',!list.hidden)};
@@ -1769,8 +1808,9 @@ Object.assign(I18N.CT,{
  '경찰관: 순찰차를 들이받으셨네요! 면허증 좀… 아, 이번만 봐 드릴게요. 천천히 운전하세요.':["Officer: You rammed a police car! License, please… oh, I'll let it go this once. Drive slowly.","警察官:パトカーにぶつけましたね!免許証を…まあ、今回だけは見逃します。ゆっくり運転してください。","警察:您撞了警车!请出示驾照……算了,这次放过您。慢点开。"],
  '경찰관: 접촉 사고네요. 앞차와 거리를 두고 천천히 운전하세요. 구급대원: 다친 분은 없어요!':["Officer: A fender bender. Keep your distance and drive slowly. Paramedic: Nobody's hurt!","警察官:接触事故ですね。車間距離をとってゆっくり運転を。救急隊員:けが人はいません!","警察:剐蹭事故。请保持车距慢慢开。急救员:没人受伤!"]});
 
+try{buildInteriors()}catch(e){console.error(e)}
 // ---------- loop ----------
-setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
+setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let mapT=0,camD=dist;const perf={n:0,t:0};
@@ -1842,7 +1882,7 @@ $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.d
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
 // ---------- language ----------
-const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','장바구니'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cbuy','지갑으로 사기'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
+const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','장바구니'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
 function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$('#lang').value=LANG;document.querySelectorAll('#langL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
  STATIC.forEach(([sel,ko])=>{const el=$(sel);if(el)el.textContent=tr(ko)});if($('#modeNote'))$('#modeNote').innerHTML=LANG==='ko'?modeKo:tr('모드 안내');
