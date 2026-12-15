@@ -145,6 +145,8 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 @media (pointer:coarse){.docb{display:none!important}#tb button{font-size:12.5px;padding:0 10px;min-height:32px}#tour{top:62px;bottom:auto;left:8px;right:8px;width:auto;transform:none;padding:9px 12px}#tour p{font-size:13.5px}.bubble{max-width:200px;font-size:12.5px}}
 @media (max-width:760px){#tours,#eras,#rec,#snd,#chat,#quest,#pick{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:56vh}#card,#cart{max-height:52vh}#clog{height:min(160px,22vh)}}
 #hitFx{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:8;opacity:0}#hitFx.on{animation:hitf .7s ease-out}@keyframes hitf{0%{opacity:.85}100%{opacity:0}}.bubble.cb small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+@media (pointer:coarse){body.sheet #joy,body.sheet #jump,body.sheet #map,body.sheet #mapZ,body.sheet #prompt{visibility:hidden}}
+#coin{position:fixed;left:50%;top:132px;transform:translateX(-50%);background:#1d1d1f;color:#f2c230;font-weight:700;padding:8px 16px;border-radius:999px;z-index:9;text-align:center;font-size:16px;pointer-events:none}#coin small{display:block;color:#ddd;font-weight:400;font-size:12px}#coin.on{animation:coinf 2.6s ease-out forwards}@keyframes coinf{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}#cinv{list-style:none;margin:10px 0 0;padding:0}#cinv h3{font-size:15px;margin:8px 0 4px}#bWallet{color:#a66f00}
 </style>
 </head>
 <body>
@@ -153,7 +155,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <header id="hud">
   <h1>남대문<b>.</b></h1>
   <button class="tab" id="bList" aria-expanded="false">명소·가게</button>
-  <button class="tab" id="bCart">장바구니 0</button>
+  <button class="tab" id="bCart">장바구니 0</button><button id="bWallet">지갑</button>
   <button class="tab" id="bQuest">미션 0/5</button>
   <button class="tab" id="bTour">도슨트</button>
   <button class="tab" id="bEra">시간여행</button>
@@ -171,7 +173,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <canvas id="map" width="440" height="372" aria-label="미니맵"></canvas>
 <button id="prompt" hidden></button>
 <aside id="card" class="panel" hidden><button class="x" id="close" aria-label="닫기">×</button><div class="k" id="ccat"></div><h2 id="ctitle"></h2><div id="cphoto"></div><div id="kidbox" class="kid" hidden></div><div id="quiz" class="quiz" hidden></div><p id="cdesc"></p><section id="tips" hidden><h3>방문 꿀팁</h3><ul id="tiplist"></ul></section><ul id="goods"></ul><small id="cnote"></small></aside>
-<aside id="cart" class="panel" hidden><button class="x" id="cartClose" aria-label="닫기">×</button><div class="k">장바구니</div><h2>담은 상품</h2><ul id="citems"></ul><div id="ctotal"><span>합계</span><span id="csum">0원</span></div><button id="cclear">비우기</button><small style="margin-top:8px">결제 기능이 없는 데모입니다. 담은 목록은 이 브라우저에만 저장됩니다.</small></aside>
+<aside id="cart" class="panel" hidden><button class="x" id="cartClose" aria-label="닫기">×</button><div class="k">장바구니</div><h2>담은 상품</h2><ul id="citems"></ul><div id="ctotal"><span>합계</span><span id="csum">0원</span></div><div class="mrow"><button id="cbuy" class="pri">지갑으로 사기</button><button id="cclear">비우기</button></div><p id="cwal" style="margin:8px 0 0;font-size:14px"></p><ul id="cinv"></ul><small style="margin-top:8px">게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.</small></aside>
 <aside id="pick" class="panel" hidden><button class="x" id="pickClose" aria-label="닫기">×</button><div class="k">캐릭터</div><h2>누구로 걸어 볼까요?</h2><div class="who6"></div><small style="margin-top:10px">어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.</small></aside>
 <aside id="eras" class="panel" hidden><button class="x" id="erasClose" aria-label="닫기">×</button><div class="k">시간여행</div><h2>남대문의 네 시대</h2><ul id="elist"></ul><small>건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.</small></aside>
 <div id="eraFx" hidden></div>
@@ -281,7 +283,7 @@ const BOUND=[-300,330,-250,290];
 function blocked(x,z){
   if(x<BOUND[0]||x>BOUND[1]||z<BOUND[2]||z>BOUND[3])return true;
   if(bldAt(x,z))return true;
-  if(pip(x,z,gateFoot)){const[,lz]=toGate(x,z);if(Math.abs(lz)>2.5)return true}
+  if(pip(x,z,gateFoot)){const[lx,lz]=toGate(x,z);if(Math.abs(lz)>2.5)return true;if(window.__doorShut&&Math.abs(lx+3)<.5)return true}
   for(const w of walls)for(let i=0;i<w.length-1;i++)if(segDist(x,z,w[i],w[i+1])[0]<2.4)return true;
   for(const c of carts)if(Math.hypot(x-c[0],z-c[1])<1.5)return true;
   return false}
@@ -555,7 +557,7 @@ function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',whi
   if(k[1]==='y'){P.legs.forEach(l=>l.children[1].material=white);if(k==='by')part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);else part(new THREE.BoxGeometry(.16,.2,.07),M('#d8cfc0'),.18,1.02,.12,P.b)}
   if(k[1]==='a')part(new THREE.BoxGeometry(.2,.17,.08),M('#5e4330'),fem?.13:.15,1.0,fem?.19:.17,P.b);
   if(window.__OUT){P.tm.color.set(__OUT[0]);P.bm.color.set(__OUT[1]);P.c0=[...__OUT]}
-  P.g.position.copy(pos);P.g.rotation.y=heading;if(window.__era&&window.__era!=='now')dress(P,window.__era,{i:0,kid:k[1]==='k',young:k[1]==='y'})}
+  P.g.position.copy(pos);P.g.rotation.y=heading;if(window.__era&&window.__era!=='now')dress(P,window.__era,{i:0,kid:k[1]==='k',young:k[1]==='y'});if(window.__wearReady)applyWear(P)}
 const walkPaths=roadNet.filter(n=>/footway|service|pedestrian/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0],nm:n.r.n||''}}).filter(c=>c.L>25);
 const laneW=w=>{const m=w.P[Math.floor(w.P.length/2)];return w.L*(/남대문시장/.test(w.nm)?3:1)*(pip(m[0],m[1],market)?2:.4)},wpick=a=>{let T=0;for(const w of a)T+=laneW(w);let r=rnd()*T;for(const w of a){r-=laneW(w);if(r<=0)return w}return a[a.length-1]};
 const pc=['#3b4a5c','#7a6a58','#2f2f33','#a89f91','#5c6b5a','#8b3a32','#c9c2b5','#4a5568','#6d5d6e','#b5a48a'],bc=['#26292e','#3d3d42','#55504a','#2c3a4a','#6b665e'];
@@ -666,7 +668,7 @@ function crowdTick(dt,t){chatCD-=dt;
    if(bd<6){const pr={g:best.fem?'f':'m',a:best.talk==='rs'?'senior':best.g.scale.x<.95?'young':'adult',i:best.k||0};say(ln.txt,ln.own,1,1,pr)}}}else chatCD=2}
  for(const e of cBub){if(e.hidden)continue;e._t-=dt;const p=e._p;if(e._t<=0||!p.g.visible){e.hidden=true;continue}
   tmpV.set(p.g.position.x,(p.hy+.6)*p.g.scale.y,p.g.position.z).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1){e.style.opacity=0;continue}
-  e.style.opacity=Math.min(1,e._t);e.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`}}
+  e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
 
 // ---------- places: photos, tips with sources ----------
 const SRC={
@@ -882,7 +884,7 @@ const cartSum=()=>Object.entries(cart).reduce((s,[id,q])=>s+priceOf(id)*q,0);
 function renderCart(){
   $('#bCart').textContent=`${tr('장바구니')} ${cartCount()}`;const ids=Object.keys(cart);
   $('#citems').innerHTML=ids.length?ids.map(id=>{const it=item(id);return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">${esc(TC(CATNAME[it.shop]||it.shop))}</span></div><em>${won(priceOf(id)*cart[id])}</em><div class="qty"><button data-q="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><span>${cart[id]}</span><button data-q="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div></li>`}).join(''):'<li><small>'+TC('아직 담은 상품이 없습니다. 가게 앞에서 E를 누르거나 간판을 클릭해 구경해 보세요.')+'</small></li>';
-  $('#csum').textContent=won(cartSum())}
+  $('#csum').textContent=won(cartSum());if(window.__wearReady){$('#cwal').textContent=TC('지갑')+' '+won(wallet);renderInv();renderWallet()}}
 let openKey=null,openPos=null,hagOpen=null,hagMsg='';
 const FOOD=/^(r_galchi|r_kal|r_gamegol|r_hyoja|r_bwon|r_hotteok|r_eomuk|r_scarf|galchi|kalguksu|hotteok|분식|한식|카페|편의점)$/;
 const canHaggle=ck=>!FOOD.test(ck);
@@ -897,7 +899,7 @@ function openFeat(f){curFeat=f;cartEl.hidden=true;openKey=f.cat2||null;openPos=[
   $('#ccat').textContent=f.hot?`${tr(f.cat)} · ${tr('추천')}`:tr(f.cat);$('#ctitle').textContent=fN(f);$('#cdesc').textContent=fD(f);$('#kidbox').hidden=!(kidMode()&&KID[f.id]);$('#kidbox').innerHTML=kidMode()&&KID[f.id]?`<b>${TC('쉽게 알아보기')}</b>${esc(TC(KID[f.id]))}`:'';renderQuiz(f);
   $('#cphoto').innerHTML=f.ph.map(k=>{const[src,cap,url]=PH[k];return`<figure><img src="${src}" alt="${esc(cap.split(' · ')[0])}" loading="lazy"><figcaption>${esc(cap)} · <a href="${url}" target="_blank" rel="noopener">${TC('원본')}</a></figcaption></figure>`}).join('');
   const tips=(f.lines?f.lines.map(([t,s])=>['“'+t+'”',s]):[]).concat(f.tips||[]);$('#tips').hidden=!tips.length;$('#tips h3').textContent=tr(f.person?'말풍선과 이야기':'방문 꿀팁');$('#tiplist').innerHTML=tips.map(([t,s])=>`<li>${esc(t[0]==='“'?'“'+TC(t.slice(1,-1))+'”':TC(t))}<cite>${tr('출처')}: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></li>`).join('');
-  $('#kidbox').insertAdjacentHTML('afterend','');{const ex=$('#cact');if(ex)ex.remove();const a=f.id==='hotteok'?['hot',tr('호떡 직접 굽기')]:f.id==='info'?['pic',tr('숨은 그림 찾기')]:null;const gtxt=f.id==='guard'?cerText():'';if(a||gtxt||f.lines){const d=document.createElement('div');d.id='cact';d.innerHTML=(f.lines?`<button class="cardbtn" id="listen">🔊 ${tr('말풍선 듣기')}</button>`:'')+(gtxt?`<p style="margin:0 0 8px;font-weight:600">${esc(gtxt)}</p>`:'')+(a?`<button class="cardbtn" data-game="${a[0]}">${a[1]}</button>`:'')+(f.id==='guard'?'<button class="cardbtn" id="cerDemo">'+tr('의식 지금 보기')+'</button>':'');$('#cdesc').after(d);d.onclick=e=>{const g=e.target.closest('[data-game]');if(g)openGame(g.dataset.game);if(e.target.id==='cerDemo'){cerDemo=60;closeCard()}if(e.target.closest('#listen')){unlock();const v=VOICE[f.id]||[1,1,{g:'m',a:'adult'}];sayList(f.lines.map(x=>x[0]),'ko',v[0],v[1],true,v[2])}}}}
+  $('#kidbox').insertAdjacentHTML('afterend','');{const ex=$('#cact');if(ex)ex.remove();const a=f.id==='hotteok'?['hot',tr('호떡 직접 굽기')]:f.id==='info'?['pic',tr('숨은 그림 찾기')]:null;const gtxt=f.id==='guard'?cerText():'';if(a||gtxt||f.lines){const d=document.createElement('div');d.id='cact';d.innerHTML=(f.lines?`<button class="cardbtn" id="listen">🔊 ${tr('말풍선 듣기')}</button>`:'')+(gtxt?`<p style="margin:0 0 8px;font-weight:600">${esc(gtxt)}</p>`:'')+(a?`<button class="cardbtn" data-game="${a[0]}">${a[1]}</button>`:'')+(f.id==='guard'?'<button class="cardbtn" id="cerDemo">'+tr('의식 지금 보기')+'</button>':'');$('#cdesc').after(d);d.onclick=e=>{const g=e.target.closest('[data-game]');if(g)openGame(g.dataset.game);if(e.target.id==='cerDemo'){cerDemoStart();closeCard()}if(e.target.closest('#listen')){unlock();const v=VOICE[f.id]||[1,1,{g:'m',a:'adult'}];sayList(f.lines.map(x=>x[0]),'ko',v[0],v[1],true,v[2])}}}}
   renderGoods(openKey);$('#cnote').textContent=openKey&&CATSRC[openKey]?TC('가격은 조사 시점 기준이며 바뀔 수 있습니다. 방문 전에 확인하세요.'):'';card.hidden=false;mark(f.id)}
 function openShop(s){curFeat=null;$('#kidbox').hidden=true;$('#quiz').hidden=true;cartEl.hidden=true;openKey=s.cat;openPos=[s.px,s.pz];
   $('#ccat').textContent=TC(CATNAME[s.cat]||s.cat);$('#ctitle').textContent=s.n;$('#cphoto').innerHTML='';$('#tips').hidden=true;
@@ -910,7 +912,7 @@ function renderQuiz(f,ans){const Q=QUIZ[f.id],el=$('#quiz');if(!Q){el.hidden=tru
   el.hidden=false;el.innerHTML=`<h3>${TC(kidMode()?'역사 퀴즈':'남대문 상식 퀴즈')} <small style="display:inline;font-weight:400">${Math.min(k+1,Q.length)}/${Q.length}</small></h3><p>${esc(TC(q[0]))}</p><div class="opts">${q[1].map((o,j)=>`<button data-k="${k}" data-j="${j}" class="${ans?(j===q[2]?'ok':j===ans.j?'no':''):''}">${esc(TC(o))}</button>`).join('')}</div>`+
     (ans?`<div class="ex">${ans.j===q[2]?TC('정답이에요! '):esc(TCF('아쉬워요. 정답은 「{0}」. ',TC(q[1][q[2]])))}${esc(TC(q[3]))}<cite>${tr('출처')}: <a href="${SRC[q[4]][1]}" target="_blank" rel="noopener">${esc(SRC[q[4]][0])}</a></cite>${k<Q.length-1?`<button data-next="${k+1}" class="hg" style="margin-top:6px">${TC('다음 문제')}</button>`:''}</div>`:'')}
 $('#quiz').onclick=e=>{const f=curFeat;if(!f)return;const n=e.target.closest('[data-next]');if(n){renderQuiz(f);return}const b=e.target.closest('[data-j]');if(!b||b.closest('.opts').dataset.done)return;
-  const k=+b.dataset.k,j=+b.dataset.j,q=QUIZ[f.id][k];if(j===q[2]&&!quizOk.has(f.id+k)){quizOk.add(f.id+k);save('ndm-quiz',[...quizOk]);toast(TCF('퀴즈 정답! {0}/{1}',quizOk.size,QN));checkQuests()}renderQuiz(f,{k,j})};
+  const k=+b.dataset.k,j=+b.dataset.j,q=QUIZ[f.id][k];if(j===q[2]&&!quizOk.has(f.id+k)){quizOk.add(f.id+k);save('ndm-quiz',[...quizOk]);toast(TCF('퀴즈 정답! {0}/{1}',quizOk.size,QN));earn(rndWon(1000,3000),'퀴즈 정답');checkQuests()}renderQuiz(f,{k,j})};
 $('#close').onclick=closeCard;
 goods.onclick=e=>{const h=e.target.closest('.hg');if(h){hagOpen=h.dataset.id;hagMsg='';renderGoods(openKey);return}
   const o=e.target.closest('[data-off]');if(o){const id=o.dataset.id,off=+o.dataset.off,ok=rnd()<({5:.9,10:.6,20:.28})[off];tried[id]=1;save('ndm-tried',tried);
@@ -941,7 +943,7 @@ const QUESTS=[
 const QS=()=>QUESTS.filter(q=>kidMode()?!q.adult:!q.kid);
 function renderQuest(){const L=QS(),n=L.filter(q=>q.got()>=q.need).length;$('#bQuest').textContent=`${tr('미션')} ${n}/${L.length}`;
   $('#qlist').innerHTML=L.map(q=>{const g=Math.min(q.got(),q.need),dn=g>=q.need;return`<li class="${dn?'done':''}"><b>${esc(qN(q))}<em>${dn?tr('완료'):q.race?(best?TCF('최고 {0}초',best.toFixed(1)):TC('기록 없음')):`${g}/${q.need}`}</em></b><p>${esc(qD(q))}</p><div class="bar"><i style="width:${q.race?(dn?100:0):g/q.need*100}%"></i></div>${q.chips?`<div class="chips">${q.chips().map(([t,on])=>`<span class="${on?'on':''}">${esc(t)}</span>`).join('')}</div>`:''}${q.race?`<button id="raceGo">${TC(race?'다시 출발':'도전 시작')}</button>`:''}${q.game?`<button data-game="${q.game}" class="hg" style="margin-top:8px">${TC(q.game==='pic'?'그림 열기':'철판 앞으로')}</button>`:''}</li>`}).join('')}
-function checkQuests(){QS().forEach(q=>{if(q.got()>=q.need&&!qdone.has(q.id)){qdone.add(q.id);save('ndm-qdone',[...qdone]);toast(TCF('미션 완료: {0}',qN(q)));confetti()}});renderQuest()}
+function checkQuests(){QS().forEach(q=>{if(q.got()>=q.need&&!qdone.has(q.id)){qdone.add(q.id);save('ndm-qdone',[...qdone]);toast(TCF('미션 완료: {0}',qN(q)));confetti();if(window.__wearReady)setTimeout(()=>earn(rndWon(10000,30000),'미션 완료'),1200)}});renderQuest()}
 $('#bQuest').onclick=()=>{if(questEl.hidden){card.hidden=true;cartEl.hidden=true;renderQuest();questEl.hidden=false}else questEl.hidden=true};
 $('#questClose').onclick=()=>questEl.hidden=true;
 // lucky pouches along the market lanes
@@ -960,11 +962,97 @@ questEl.addEventListener('click',e=>{if(e.target.id==='raceGo')startRace();const
 const CER=[[600,'개문 의식'],[610,'교대 의식'],[640,'교대 의식'],[680,'교대 의식'],[780,'교대 의식'],[820,'교대 의식'],[860,'교대 의식'],[900,'교대 의식'],[930,'폐문 의식']];
 const kst=()=>{const d=new Date(Date.now()+9*3600e3);return{day:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60}};
 function cerState(){const{day,m}=kst();const open=day!==1&&m>=600&&m<940;const now=CER.find(([t])=>m>=t&&m<t+10);const next=CER.find(([t])=>t>m);return{open,now:open&&now?now[1]:null,next:day!==1&&next?next:null,mon:day===1,m}}
-const guards=[];let cerDemo=0;{const ux=-27/42,uz=32/42,bx=GC[0]+ux*10,bz=GC[1]+uz*10,blackM=M('#151515'),redM=M('#a83a30'),pole=M('#6b4a2e'),steel=M('#c9ced1');
- for(let i=0;i<7;i++){const lead=i===3,P=person(lead?'#8a2f28':'#2f4a7a',lead?'#2a2a2a':'#e8e1d4',1,false,true);
-  part(new THREE.CylinderGeometry(.24,.24,.02,16),blackM,0,P.hy+.1,0,P.b);part(new THREE.CylinderGeometry(.09,.11,.14,12),blackM,0,P.hy+.17,0,P.b);part(new THREE.SphereGeometry(.035,8,6),redM,0,P.hy+.26,0,P.b);
-  if(!lead){part(new THREE.CylinderGeometry(.015,.015,2.3,6),pole,0,-.5,.05,P.arms[1]);part(new THREE.ConeGeometry(.03,.16,6),steel,0,.72,.05,P.arms[1])}
-  const off=(i-3)*1.5,x=bx-uz*off,z=bz+ux*off;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(-ux,-uz)+Math.PI;P.g.visible=false;guards.push({P,x,z,ux,uz,i})}}
+// ---------- Sungnyemun gate ceremony (개문·교대·폐문), after the Seoul Metropolitan Government's reenactment ----------
+// Order of the real rite: guards take position, 금루관 announces 파루 (dawn) or 인정 (dusk), 나각·나발 sound,
+// 선전관 shows the 선전표신 and 부험 and the key box (약시함) is confirmed, then the 호군 orders the gate opened or shut.
+// At each change the second unit relieves the first. Local frame: lx along the passage (plaza at lx<-10.3), lz across it.
+const GA=[Math.cos(GPHI),-Math.sin(GPHI)],GB=[Math.sin(GPHI),Math.cos(GPHI)];
+const G2W=(lx,lz)=>[GC[0]+GA[0]*lx+GB[0]*lz,GC[1]+GA[1]*lx+GB[1]*lz];
+const FACE={g:Math.atan2(GA[0],GA[1]),o:Math.atan2(-GA[0],-GA[1]),l:Math.atan2(GB[0],GB[1]),r:Math.atan2(-GB[0],-GB[1])};
+let cerDemo=0,cerDemoT=-1;const guards=[];
+// gate doors: two leaves inside the arch, hinged at the passage walls
+const doors=[];{const wood=M('#5a3a24'),iron=M('#2a2a2a');for(const sd of[-1,1]){const h=new THREE.Group();const[x,z]=G2W(-3,sd*2.45);h.position.set(x,0,z);h.rotation.y=FACE.g;
+  const leaf=new THREE.Group();h.add(leaf);box(.18,4.2,2.42,wood,0,2.1,-sd*1.21,leaf);for(const y of[.8,2.1,3.4])box(.2,.12,2.3,iron,0,y,-sd*1.21,leaf,false);scene.add(h);doors.push({h,leaf,sd})}}
+let doorOpen=0;const setDoors=k=>{doorOpen=k;window.__doorShut=k<.5;for(const d of doors)d.leaf.rotation.y=-d.sd*k*Math.PI/2*.92};
+// cast
+const CERC={dk:M('#151515'),red:M('#a83a30'),pole:M('#6b4a2e'),steel:M('#c9ced1'),scroll:M('#efe6cf'),horn:M('#d8c7a4'),brass:M('#b58b3a'),tally:M('#c9a45c'),box:M('#7a2a22')};
+function cerPerson(top,bot,kind){const P=person(top,bot,1,false,true);P.g.traverse(o=>o.castShadow=false);
+  part(new THREE.CylinderGeometry(.24,.24,.02,16),CERC.dk,0,P.hy+.1,0,P.b);part(new THREE.CylinderGeometry(.09,.11,.14,12),CERC.dk,0,P.hy+.17,0,P.b);
+  if(kind!=='official')part(new THREE.SphereGeometry(.035,8,6),CERC.red,0,P.hy+.26,0,P.b);
+  if(kind==='spear'){part(new THREE.CylinderGeometry(.015,.015,2.3,6),CERC.pole,0,-.5,.05,P.arms[1]);part(new THREE.ConeGeometry(.03,.16,6),CERC.steel,0,.72,.05,P.arms[1])}
+  if(kind==='scroll')part(new THREE.CylinderGeometry(.03,.03,.36,8),CERC.scroll,0,-.66,.08,P.arms[1]);
+  if(kind==='tally'){box(.12,.18,.02,CERC.tally,0,-.68,.09,P.arms[1],false);box(.26,.16,.18,CERC.box,0,-.62,.16,P.arms[0],false)}
+  if(kind==='conch')part(new THREE.ConeGeometry(.07,.26,8),CERC.horn,0,-.7,.1,P.arms[1]);
+  if(kind==='horn')part(new THREE.CylinderGeometry(.012,.06,.8,8),CERC.brass,0,-.9,.1,P.arms[1]);
+  P.g.visible=false;scene.add(P.g);return P}
+const UNIT=[[0,1,2,3,4,5].map(()=>cerPerson('#2f4a7a','#e8e1d4','spear')),[0,1,2,3,4,5].map(()=>cerPerson('#3c5a3a','#e8e1d4','spear'))];
+const HOGUN=cerPerson('#8a2f28','#2a2a2a','official'),SEONJ=cerPerson('#3a2e4a','#2a2a2a','tally'),GEUMRU=cerPerson('#2a3a4a','#e8e1d4','scroll'),NAGAK=cerPerson('#6b4a2e','#e8e1d4','conch'),NABAL=cerPerson('#6b4a2e','#e8e1d4','horn');
+const CAST=[...UNIT[0],...UNIT[1],HOGUN,SEONJ,GEUMRU,NAGAK,NABAL];CAST.forEach((P,i)=>guards.push({P,i}));
+const POST=k=>[-11.3,[-6.2,-4.8,-3.4,3.4,4.8,6.2][k]];
+const STAGE=(k,sd)=>[-14-(k%2)*1.2,sd*(15+Math.floor(k/2)*1.4)];
+// keyframes: [t, lx, lz, face, pose]
+function track(P,kf){return{P,kf}}
+function seqOpen(u){const T=[];
+  UNIT[u].forEach((P,k)=>{const st=STAGE(k,-1),ln=[-14.5,-5+2*k],door=k===2||k===3;const kf=[[0,...st,'m'],[10,...ln,'g'],[40,...ln,'g']];
+    if(door){const d=[-4.4,(k===2?-1:1)*1.5];kf.push([46,...d,'g','push'],[52,...d,'g','push'],[57,...ln,'o'])}else kf.push([57,...ln,'g']);
+    kf.push([63,...POST(k),'o']);T.push(track(P,kf))});
+  T.push(track(HOGUN,[[0,-15,15,'m'],[10,-19,0,'g'],[30,-19,0,'g','check'],[36,-19,0,'g','cmd'],[40,-19,0,'g'],[63,-19,0,'g'],[72,-15,15,'m','hide']]));
+  T.push(track(GEUMRU,[[0,-15.5,16.5,'m'],[12,-17,-7.5,'g'],[13,-17,-7.5,'g','announce'],[19,-17,-7.5,'g'],[63,-17,-7.5,'g'],[74,-15.5,16.5,'m','hide']]));
+  T.push(track(SEONJ,[[0,-16.5,16,'m'],[12,-17.5,2.6,'g'],[26,-17.5,2.6,'g'],[29,-18,1,'l','tally'],[36,-18,1,'l','tally'],[39,-17.5,2.6,'g'],[63,-17.5,2.6,'g'],[73,-16.5,16,'m','hide']]));
+  T.push(track(NAGAK,[[0,-17,17.5,'m'],[13,-17.5,6.4,'g'],[20,-17.5,6.4,'g','blow'],[26,-17.5,6.4,'g'],[63,-17.5,6.4,'g'],[75,-17,17.5,'m','hide']]));
+  T.push(track(NABAL,[[0,-18,18,'m'],[13,-17.5,7.8,'g'],[20,-17.5,7.8,'g','blow'],[26,-17.5,7.8,'g'],[63,-17.5,7.8,'g'],[75,-18,18,'m','hide']]));
+  return{T,dur:76,doors:[[46,0],[52,1]],say:[[1,'drum'],[13,GEUMRU,'파루(罷漏)요! 문을 열 때가 되었소.'],[20,'horn'],[30,SEONJ,'선전표신과 부험, 약시함을 확인하시오.'],[36,HOGUN,'개문하라!']]}}
+function seqChange(p){const q=1-p,T=[];
+  UNIT[q].forEach((P,k)=>T.push(track(P,[[0,...STAGE(k,1),'m'],[12,-16.5,-5+2*k,'g'],[14,-16.5,-5+2*k,'g','salute'],[20,-16.5,-5+2*k,'g'],[30,...POST(k),'o']])));
+  UNIT[p].forEach((P,k)=>T.push(track(P,[[0,...POST(k),'o'],[9,-13.2,-5+2*k,'o'],[14,-13.2,-5+2*k,'o','salute'],[20,-13.2,-5+2*k,'o'],[34,...STAGE(k,-1),'m','hide']])));
+  T.push(track(HOGUN,[[0,-15,15,'m'],[11,-15,-8,'l'],[13,-15,-8,'l','cmd'],[18,-15,-8,'l'],[30,-15,-8,'l'],[40,-15,15,'m','hide']]));
+  return{T,dur:41,say:[[1,'drum'],[13,HOGUN,'교대하라! 2번 파수는 자리를 넘겨받으시오.']]}}
+function seqClose(p){const T=[];
+  UNIT[p].forEach((P,k)=>{const ln=[-14.5,-5+2*k],door=k===2||k===3;const kf=[[0,...POST(k),'o'],[8,...ln,'g'],[32,...ln,'g']];
+    if(door){const d=[-4.4,(k===2?-1:1)*1.5];kf.push([38,...d,'g','push'],[44,...d,'g','push'],[49,...ln,'o'])}else kf.push([49,...ln,'g']);
+    kf.push([62,...STAGE(k,-1),'m','hide']);T.push(track(P,kf))});
+  T.push(track(HOGUN,[[0,-15,15,'m'],[8,-19,0,'g'],[22,-19,0,'g','check'],[28,-19,0,'g','cmd'],[32,-19,0,'g'],[50,-19,0,'g'],[60,-15,15,'m','hide']]));
+  T.push(track(GEUMRU,[[0,-15.5,16.5,'m'],[6,-17,-7.5,'g','announce'],[13,-17,-7.5,'g'],[50,-17,-7.5,'g'],[61,-15.5,16.5,'m','hide']]));
+  T.push(track(SEONJ,[[0,-16.5,16,'m'],[8,-17.5,2.6,'g'],[19,-17.5,2.6,'g'],[21,-18,1,'l','tally'],[28,-18,1,'l','tally'],[30,-17.5,2.6,'g'],[50,-17.5,2.6,'g'],[60,-16.5,16,'m','hide']]));
+  T.push(track(NAGAK,[[0,-17,17.5,'m'],[8,-17.5,6.4,'g'],[14,-17.5,6.4,'g','blow'],[20,-17.5,6.4,'g'],[50,-17.5,6.4,'g'],[62,-17,17.5,'m','hide']]));
+  T.push(track(NABAL,[[0,-18,18,'m'],[8,-17.5,7.8,'g'],[14,-17.5,7.8,'g','blow'],[20,-17.5,7.8,'g'],[50,-17.5,7.8,'g'],[62,-18,18,'m','hide']]));
+  return{T,dur:63,doors:[[38,1],[44,0]],say:[[1,'drum'],[7,GEUMRU,'인정(人定)이오! 문을 닫을 때가 되었소.'],[14,'horn'],[22,SEONJ,'선전표신과 부험, 약시함을 확인하시오.'],[28,HOGUN,'폐문하라!']]}}
+// sample a track at time t
+function sampleKF(kf,t){if(t<=kf[0][0])return{a:kf[0],b:kf[0],f:0};for(let i=0;i<kf.length-1;i++){const a=kf[i],b=kf[i+1];if(t<=b[0])return{a,b,f:(t-a[0])/Math.max(.001,b[0]-a[0])}}const l=kf[kf.length-1];return{a:l,b:l,f:1}}
+function pose(P,ps,t){const A=P.arms;if(ps==='push'){A[0].rotation.x=A[1].rotation.x=-1.5}
+  else if(ps==='salute'){A[1].rotation.x=-2.3;A[0].rotation.x=-.3}
+  else if(ps==='check'){A[0].rotation.x=A[1].rotation.x=-1.1}
+  else if(ps==='cmd'){A[1].rotation.x=-2.6+.1*Math.sin(t*6)}
+  else if(ps==='announce'){A[1].rotation.x=-1.5;A[0].rotation.x=-1.5}
+  else if(ps==='tally'){A[1].rotation.x=-1.35;A[0].rotation.x=-1}
+  else if(ps==='blow'){A[1].rotation.x=-2.2;A[0].rotation.x=-1.9}
+  else if(P.arms&&ps!=='walk'){A[1].rotation.x=-.25}}
+const cerBub=[0,1].map(()=>{const e=document.createElement('div');e.className='bubble';e.hidden=true;document.body.appendChild(e);return e});
+function cerSay(P,txt){const e=cerBub.find(b=>b.hidden)||cerBub[0];e._P=P;e._t=5;e.innerHTML=`<b>${esc(TC(P===HOGUN?'호군':P===SEONJ?'선전관':P===GEUMRU?'금루관':'파수군'))}</b>${esc(TC(txt))}`;e.hidden=false}
+function cerDrum(){if(!AC||SND.vol<=0)return;const now=AC.currentTime;for(let k=0;k<3;k++){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(110,now+k*.55);o.frequency.exponentialRampToValueAtTime(48,now+k*.55+.35);g.gain.setValueAtTime(.0001,now+k*.55);g.gain.exponentialRampToValueAtTime(.12*SND.vol,now+k*.55+.01);g.gain.exponentialRampToValueAtTime(.0001,now+k*.55+.5);o.connect(g);g.connect(AC.destination);o.start(now+k*.55);o.stop(now+k*.55+.55)}}
+function conch(){if(!AC||SND.vol<=0)return;const now=AC.currentTime,g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.05*SND.vol,now+.4);g.gain.setValueAtTime(.05*SND.vol,now+2.6);g.gain.linearRampToValueAtTime(0,now+3.2);
+  for(const[f,ty]of[[196,'sawtooth'],[294,'triangle']]){const o=AC.createOscillator();o.type=ty;o.frequency.setValueAtTime(f*.97,now);o.frequency.linearRampToValueAtTime(f,now+.5);o.connect(lp);o.start(now);o.stop(now+3.3)}}
+// which act is on: real Korean time, or the demo (opening, a change, closing)
+const kstSec=()=>((Date.now()/1000+9*3600)%86400+86400)%86400;
+let cerAct=null,cerLastKey='',postedU=0;
+function cerSchedule(){const{day}=kst(),sec=kstSec();if(cerDemoT>=0){const D=[['o',76],['c',41],['x',63]];let t=cerDemoT;for(const[k,d]of D){if(t<d)return{key:'demo'+k,kind:k,t,p:0};t-=d}cerDemoT=-1;return null}
+  if(day===1)return null;for(const[m,name]of CER){const t=sec-m*60,kind=m===600?'o':m===930?'x':'c',dur=kind==='o'?76:kind==='c'?41:63;if(t>=0&&t<dur){const idx=CER.filter(c=>c[0]<m&&c[0]!==600).length;return{key:'r'+m,kind,t,p:idx%2}}}return null}
+function cerSteady(){if(cerDemoT>=0)return null;const{day}=kst(),sec=kstSec();if(era==='1897')return{u:0,open:true};if(era!=='now'||day===1)return null;const m=sec/60;if(m<600+76/60||m>=930)return null;const idx=CER.filter(c=>c[0]!==600&&c[0]!==930&&c[0]*60+41<=sec).length;return{u:idx%2,open:true}}
+function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==='1897';
+  const act=show&&era==='now'?cerSchedule():null;
+  if(act){if(act.key!==cerLastKey){cerLastKey=act.key;const p=act.kind==='o'?0:act.kind==='c'?(cerDemoT>=0?0:act.p):(cerDemoT>=0?1:act.p);cerAct=act.kind==='o'?seqOpen(p):act.kind==='c'?seqChange(p):seqClose(p);cerAct.fired=new Set();cerAct.on=new Set(cerAct.T.map(x=>x.P))}
+    CAST.forEach(P=>{if(!cerAct.on.has(P))P.g.visible=false});
+    for(const tr2 of cerAct.T){const{a,b,f}=sampleKF(tr2.kf,act.t);const lx=a[1]+(b[1]-a[1])*f,lz=a[2]+(b[2]-a[2])*f;const[x,z]=G2W(lx,lz);const P=tr2.P;
+      const moving=f>0&&f<1&&Math.hypot(b[1]-a[1],b[2]-a[2])>.2;const hid=(a[4]==='hide'&&f>=1)||(b===a&&a[4]==='hide');P.g.visible=!hid;
+      const px=P.g.position.x,pz=P.g.position.z;P.g.position.set(x,0,z);
+      if(moving){const dx=x-px,dz=z-pz;if(Math.hypot(dx,dz)>1e-4)P.g.rotation.y=Math.atan2(dx,dz);animate(P,1.1,dt)}else{const fc=(f>=1?b:a)[3];if(FACE[fc]!=null)P.g.rotation.y=FACE[fc];animate(P,0,dt);pose(P,(f>=1?b:a)[4],t)}}
+    if(cerAct.doors){let k=null;for(const[tt,v]of cerAct.doors)if(act.t>=tt)k=v;const d0=cerAct.doors[0],d1=cerAct.doors[1];if(act.t>=d0[0]&&act.t<d1[0])setDoors(d0[1]+(d1[1]-d0[1])*((act.t-d0[0])/(d1[0]-d0[0])));else if(act.t>=d1[0])setDoors(d1[1]);else setDoors(d0[1])}
+    for(const s of cerAct.say){const id=s[0]+':'+cerLastKey;if(act.t>=s[0]&&!cerAct.fired.has(id)){cerAct.fired.add(id);const nearG=Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<90;if(s[1]==='drum'){if(nearG)cerDrum()}else if(s[1]==='horn'){if(nearG)conch()}else if(nearG){cerSay(s[1],s[2]);if(Math.hypot(s[1].g.position.x-pos.x,s[1].g.position.z-pos.z)<30)say(TC(s[2]),LANG,1,1,{g:'m',a:s[1]===HOGUN?'middle':'adult',i:s[1]===HOGUN?0:1})}}}}
+  else{cerAct=null;cerLastKey='';const st=show?cerSteady():null;CAST.forEach(P=>P.g.visible=false);
+    if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
+    setDoors(st&&st.open?1:0)}
+  for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
+function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 FEAT.push({id:'guard',name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
  tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다.','kt2'],['2022년 공개 일정은 개문 10:00, 교대 10:10·10:40·11:20·13:00·13:40·14:20·15:00, 폐문 15:30입니다. 2026년 안내에는 교대가 하루 6회로 적혀 있어 방문 전에 확인하세요.','mh7'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
 Object.assign(SRC,{kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
@@ -1014,6 +1102,97 @@ function accTick(dt,t){if(!crash)return false;crash.t+=dt;if(crash.t>1.2&&crash.
   if(a>17.5){player.b.rotation.x=0;player.b.position.y=0;crash.stars.visible=false;scene.remove(crash.stars);crash=null}
   return a<3.4}
 const onRoad=(x,z)=>carPaths.some(cp=>{const P=cp.P;for(let i=0;i<P.length-1;i++)if(segDist(x,z,P[i],P[i+1])[0]<cp.w*.5)return true;return false});
+// ---------- wallet, shopping, wearing what you buy, eating what you buy ----------
+let wallet=+load('ndm-money',-1);if(wallet<0){wallet=10000;save('ndm-money',wallet)}
+let inv=load('ndm-inv',{});if(typeof inv!=='object'||!inv)inv={};let wear=load('ndm-wear',{});if(typeof wear!=='object'||!wear)wear={};
+const coinEl=document.createElement('div');coinEl.id='coin';coinEl.hidden=true;document.body.appendChild(coinEl);let coinT=0;
+function earn(n,why){n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);coinEl.innerHTML=`+${won(n)}<small>${esc(TC(why))} · ${esc(TC('지갑'))} ${won(wallet)}</small>`;coinEl.hidden=false;coinEl.classList.remove('on');void coinEl.offsetWidth;coinEl.classList.add('on');clearTimeout(coinT);coinT=setTimeout(()=>coinEl.hidden=true,2600);renderWallet()}
+const rndWon=(a,b)=>a+Math.random()*(b-a);
+function renderWallet(){const b=$('#bWallet');if(b)b.textContent=`${TC('지갑')} ${won(wallet)}`}
+// what a bought item does
+const EDIBLE=/조림|구이|계란찜|보리밥|칼국수|수제비|찰밥|만두|찐빵|꽈배기|냉면|빈대떡|무침|호떡|어묵|떡볶이|튀김|초콜릿|인삼 캔디|과일|김밥|백반|순대국|아메리카노|라떼|유자차|생수|컵라면/;
+function itemKind(raw){const n=raw;if(EDIBLE.test(n))return['eat'];
+  if(/볼캡/.test(n))return['hat','cap'];if(/버킷햇/.test(n))return['hat','bucket'];if(/털모자/.test(n))return['hat','beanie'];
+  if(/선글라스/.test(n))return['glasses','sun'];if(/안경/.test(n))return['glasses','clear'];
+  if(/스카프/.test(n))return['scarf'];if(/백팩/.test(n))return['bag','pack'];if(/에코백|목욕 가방|때밀이/.test(n))return['bag','tote'];if(/크로스백/.test(n))return['bag','cross'];
+  if(/니트|원피스|카디건|맨투맨|바람막이|내복/.test(n))return['top',n];if(/운동화|구두|슬리퍼/.test(n))return['shoes',n];
+  if(/옥반지|반지/.test(n))return['ring',/옥/.test(n)?(/보랏/.test(n)?'#8e6bb5':'#3f8f5f'):'#d8d8d8'];if(/귀걸이|머리핀/.test(n))return['ear'];
+  if(/꽃다발|꽃 한 단|장미|조화/.test(n))return['hand','flower'];if(/화분/.test(n))return['hand','pot'];if(/우산/.test(n))return['hand','umbrella'];
+  if(/카메라|렌즈|삼각대/.test(n))return['cam'];return['hand','shop']}
+const rawName=id=>{const[k,i]=String(id).split('#');return CAT[k]&&CAT[k][+i]?CAT[k][+i].split('|')[0]:''};
+const TOPC={'니트':'#b5543c','원피스':'#6b4e8a','카디건':'#d9c8a9','맨투맨':'#3d6e9e','바람막이':'#2f7a5a','내복':'#e8b7c0'},SHOEC={'운동화':'#f2f2f0','구두':'#3a2418','슬리퍼':'#2f6690'};
+function applyWear(P){if(!P)return;if(P.wear){P.b.remove(P.wear);P.wear.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const W=new THREE.Group();P.wear=W;P.b.add(W);const H=new THREE.Group();W.add(H);P.cOrig=P.cOrig||[...P.c0];P.shoeOrig=P.shoeOrig||P.legs.map(l=>l.children[1]&&l.children[1].material);P.tm.color.set(P.cOrig[0]);P.c0[0]=P.cOrig[0];P.legs.forEach((l,i)=>{if(l.children[1])l.children[1].material=P.shoeOrig[i]});[P.arms[0],P.arms[1]].forEach(a=>{for(const c of[...a.children])if(c.userData.wear)a.remove(c)});if(window.__era&&window.__era!=='now')return;
+  // the head group follows the head mesh (kids have bigger heads)
+  H.position.copy(P.head.position);H.scale.copy(P.head.scale);
+  const k=id=>id?itemKind(rawName(id)):null;const hy=P.hy;
+  const hat=k(wear.hat),gl=k(wear.glasses),sc=k(wear.scarf),bg=k(wear.bag),tp=k(wear.top),sh=k(wear.shoes),rg=k(wear.ring),ea=k(wear.ear),hd=k(wear.hand),cm=k(wear.cam);
+  if(hat){const m=M(hat[1]==='beanie'?'#7a2a22':hat[1]==='bucket'?'#c9b48a':'#26364d');if(hat[1]==='beanie')part(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.55),m,0,.02,0,H,[1,1.1,1]);
+    else{part(new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI/2),m,0,.03,0,H);if(hat[1]==='bucket')part(new THREE.CylinderGeometry(.2,.2,.015,16),m,0,.03,0,H);else box(.2,.02,.14,m,0,.03,.13,H,false)}}
+  if(gl){const m=M(gl[1]==='sun'?'#111':'#2a2a2a'),lens=gl[1]==='sun'?M('#1a1a22'):new THREE.MeshBasicMaterial({color:'#cfe6f2',transparent:true,opacity:.35});for(const x of[-.045,.045]){box(.07,.045,.01,lens,x,.01,.112,H,false);box(.075,.01,.012,m,x,.035,.113,H,false)}box(.02,.01,.012,m,0,.02,.114,H,false)}
+  if(sc){const m=M(['#c4302b','#e9c46a','#2f6690','#8e5572'][Object.keys(inv).length%4]);part(new THREE.TorusGeometry(.085,.035,6,14),m,0,hy-.18,0,W).rotation.x=Math.PI/2;box(.07,.22,.03,m,.05,hy-.32,.1,W,false)}
+  if(bg){const m=M(bg[1]==='pack'?'#2d3540':bg[1]==='tote'?'#e8e0d0':'#7a4b2e');if(bg[1]==='pack')box(.32,.4,.16,m,0,1.2,-.2,W,false);else if(bg[1]==='tote')box(.26,.3,.06,m,.27,.86,0,W,false);else{box(.2,.16,.06,m,-.2,.98,.12,W,false);box(.02,.6,.02,M('#3a2a1e'),0,1.25,.14,W,false).rotation.z=.7}}
+  if(tp&&P.tm){const c=Object.entries(TOPC).find(([k2])=>tp[1].includes(k2));if(c){P.tm.color.set(c[1]);P.c0[0]=c[1]}}
+  if(sh){const c=Object.entries(SHOEC).find(([k2])=>sh[1].includes(k2));if(c)P.legs.forEach(l=>{const s=l.children[1];if(s){s.material=M(c[1])}})}
+  if(rg){const g=new THREE.Mesh(new THREE.TorusGeometry(.03,.01,6,10),M(rg[1]));g.position.set(0,-.62,.04);g.userData.wear=1;P.arms[1].add(g)}
+  if(ea){for(const x of[-.115,.115]){const e=new THREE.Mesh(new THREE.SphereGeometry(.018,6,4),M('#f2efe8'));e.position.set(x,-.03,0);H.add(e)}}
+  if(cm)box(.14,.09,.06,M('#1a1a1a'),0,1.24,.18,W,false);
+  if(hd){const g=new THREE.Group();g.position.set(0,-.7,.08);g.userData.wear=1;P.arms[0].add(g);
+    if(hd[1]==='flower'){part(new THREE.ConeGeometry(.07,.22,8),M('#e8e0d0'),0,-.02,0,g).rotation.x=Math.PI;for(let i=0;i<5;i++)part(new THREE.SphereGeometry(.035,6,5),M(['#c4302b','#f2a2b8','#f2c230','#ffffff','#c4302b'][i]),Math.cos(i*1.26)*.04,.12,Math.sin(i*1.26)*.04,g)}
+    else if(hd[1]==='pot'){part(new THREE.CylinderGeometry(.06,.045,.08,8),M('#b5683c'),0,0,0,g);part(new THREE.SphereGeometry(.05,6,5),M('#5c8a4a'),0,.06,0,g)}
+    else if(hd[1]==='umbrella'){const u=new THREE.Group();u.position.set(0,.05,0);g.add(u);part(new THREE.CylinderGeometry(.01,.01,.9,5),M('#222'),0,.45,0,u);part(new THREE.ConeGeometry(.55,.22,10),M('#2f6690'),0,.95,0,u)}
+    else box(.24,.28,.1,M(['#e8e0d0','#c4302b','#1f6f5c','#f2c230'][Object.keys(inv).length%4]),0,-.12,0,g,false)}
+}
+// eating: a bite every half second for a few seconds, with a bubble
+let eating=null;const FOODC=n=>/호떡/.test(n)?'#c98a3a':/만두|찐빵/.test(n)?'#f2ead8':/떡볶이/.test(n)?'#d9442b':/어묵|튀김/.test(n)?'#d9a441':/커피|아메리카노|라떼/.test(n)?'#6b4a2e':/생수/.test(n)?'#cfe6f2':/냉면|국|칼국수|수제비|백반|조림|구이|찜|보리밥|찰밥|라면/.test(n)?'#f4f1de':'#e9c46a';
+function eat(id){const n=rawName(id);if(!player)return;if(eating&&eating.m)player.arms[1].remove(eating.m);const bowl=/냉면|국|칼국수|수제비|백반|조림|구이|찜|보리밥|찰밥|라면|떡볶이/.test(n);
+  const m=bowl?new THREE.Mesh(new THREE.CylinderGeometry(.09,.06,.07,10),M(FOODC(n))):new THREE.Mesh(/커피|라떼|생수|차/.test(n)?new THREE.CylinderGeometry(.035,.03,.12,8):new THREE.SphereGeometry(.06,8,6),M(FOODC(n)));m.position.set(0,-.68,.06);player.arms[1].add(m);
+  eating={t:0,m,n};toast(TCF('{0}을(를) 먹어요. 냠냠!',TC(n)))}
+function eatTick(dt,t){if(!eating||!player)return;eating.t+=dt;const k=Math.sin(eating.t*5);player.arms[1].rotation.x=-1.9-.6*Math.max(0,k);player.arms[1].rotation.z=-.25;if(eating.t>6){player.arms[1].remove(eating.m);eating=null;toast(TC('잘 먹었습니다!'))}}
+function buyCart(){const ids=Object.keys(cart);if(!ids.length)return;const sum=cartSum();if(sum>wallet){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}
+  wallet-=sum;save('ndm-money',wallet);let ate=null;
+  for(const id of ids){inv[id]=(inv[id]||0)+cart[id];const kd=itemKind(rawName(id));if(kd[0]==='eat'){if(!ate)ate=id}else wear[kd[0]]=id}
+  cart={};save('ndm-cart',cart);save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);renderCart();renderWallet();confetti();toast(TCF('{0} 결제했어요. 지갑에 {1} 남았어요.',won(sum),won(wallet)));if(ate){setTimeout(()=>eat(ate),900);inv[ate]--;if(inv[ate]<=0)delete inv[ate];save('ndm-inv',inv)}renderInv()}
+function renderInv(){const el=$('#cinv');if(!el)return;const ids=Object.keys(inv).filter(id=>inv[id]>0&&rawName(id));
+  el.innerHTML=ids.length?`<h3>${TC('내 물건')}</h3>`+ids.map(id=>{const it=item(id),kd=itemKind(rawName(id)),on=kd[0]!=='eat'&&wear[kd[0]]===id;return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">×${inv[id]}</span></div><span></span><div class="acts"><button class="hg" data-inv="${esc(id)}">${TC(kd[0]==='eat'?'먹기':on?'벗기':'착용')}</button></div></li>`}).join(''):''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b){const id=b.dataset.inv,kd=itemKind(rawName(id));if(kd[0]==='eat'){eat(id);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}else{if(wear[kd[0]]===id)delete wear[kd[0]];else wear[kd[0]]=id;save('ndm-wear',wear);applyWear(player)}renderInv();return}
+  if(e.target.id==='cbuy')buyCart();if(e.target.id==='bWallet'){$('#bCart').click()}});
+Object.assign(I18N.CT,{'지갑':['Wallet','財布','钱包'],'고양이를 찾았어요':['Found a cat','猫を見つけた','找到猫了'],'복주머니':['Lucky pouch','福袋','福袋'],'미션 완료':['Mission complete','ミッション完了','任务完成'],'퀴즈 정답':['Quiz correct','クイズ正解','答对了'],'호떡 굽기':['Hotteok','ホットク焼き','烤糖饼'],'숨은 그림 찾기':['Hidden picture','隠し絵','找隐藏图案'],'달리기 성공':['Race won','ラン成功','赛跑成功'],
+ '{0}을(를) 먹어요. 냠냠!':['Eating {0}. Yum!','{0}を食べます。もぐもぐ!','正在吃{0}。好吃!'],'잘 먹었습니다!':['That was delicious!','ごちそうさまでした!','吃饱啦!'],
+ '돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.':['Not enough money. Find cats and lucky pouches or finish missions to earn more.','お金が足りません。猫や福袋を見つけたりミッションをするとお金がもらえます。','钱不够。找猫、找福袋或完成任务就能赚钱。'],
+ '{0} 결제했어요. 지갑에 {1} 남았어요.':['Paid {0}. {1} left in your wallet.','{0}支払いました。財布に{1}残っています。','已付款{0},钱包里还剩{1}。'],'내 물건':['My things','持ち物','我的物品'],'먹기':['Eat','食べる','吃'],'착용':['Wear','身につける','穿戴'],'벗기':['Take off','外す','取下'],'지갑으로 사기':['Buy with wallet','財布で買う','用钱包购买'],
+ '게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.':['Shopping with play money. No real payment: your character wears or eats what you buy. Earn money from missions, cats, lucky pouches, quizzes and mini-games.','ゲーム内のお金で買う遊びです。実際の決済はなく、買った物はキャラクターが身につけたり食べたりします。ミッション、猫、福袋、クイズ、ミニゲームでお金がもらえます。','这是用游戏币购物的玩法,没有真实付款,买的东西角色会穿戴或吃掉。完成任务、找猫、找福袋、答题和小游戏都能赚钱。']});
+
+window.__wearReady=1;
+// ---------- people doing things: eating at famous food stalls, queueing, chatting, taking photos, looking at phones ----------
+const idlers=[];
+{const phoneM=M('#1b1b1f');const add=(x,z,o={})=>{const fem=o.fem!=null?o.fem:rnd()<.55,P=person(o.top||pc[Math.floor(rnd()*pc.length)],bc[Math.floor(rnd()*bc.length)],.94+rnd()*.1,fem);P.g.traverse(m=>m.castShadow=false);
+   if(o.nat){const n=NAT[o.nat];setLook(P,n.sk[Math.floor(rnd()*n.sk.length)],n.hr[Math.floor(rnd()*n.hr.length)])}
+   P.g.position.set(x,0,z);P.g.rotation.y=o.face||0;P.act=o.act;P.ph2=rnd()*6;P.cx=o.cx;P.cz=o.cz;
+   if(o.act==='eat'){const m=new THREE.Mesh(o.cup?new THREE.CylinderGeometry(.035,.03,.12,8):new THREE.SphereGeometry(.055,8,6),M(o.food||'#c98a3a'));m.position.set(0,-.68,.06);P.arms[1].add(m)}
+   if(o.act==='photo'||o.act==='selfie'){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.012),phoneM);m.position.set(0,-.68,.05);P.arms[1].add(m)}
+   if(o.acc)acc(P,o.acc);idlers.push(P);return P};
+ const around=(f,n,r,cb)=>{for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rnd()*.5,[x,z]=nearFree(f.px+Math.cos(a)*r,f.pz+Math.sin(a)*r,6);if(!free(x,z))continue;cb(x,z,a,k)}};
+ // eating right outside the famous food places
+ const FOODS=[['hotteok','#c98a3a',5],['mandu','#f2ead8',4],['hyoja','#f2ead8',2],['kal','#f4f1de',2],['galchi','#d9442b',2],['bwon','#f4f1de',2]];
+ for(const[id,col,n]of FOODS){const f=FP[id];if(!f)continue;around(f,n,3.2+rnd(),(x,z,a,k)=>add(x,z,{act:'eat',food:col,cup:k%4===3,face:Math.atan2(f.px-x,f.pz-z)+Math.PI*.6,nat:k===1&&id==='hotteok'?'JP':k===2&&id==='mandu'?'CN':null}))}
+ // queues at the hotteok stall and the dumpling shop
+ for(const id of['hotteok','mandu']){const f=FP[id];if(!f)continue;let dir=null;for(let a=0;a<16&&!dir;a++){const t=a/16*Math.PI*2,ok=[1,2,3,4,5,6].every(k=>free(f.px+Math.cos(t)*(1.6+k*.75),f.pz+Math.sin(t)*(1.6+k*.75)));if(ok)dir=t}
+   if(dir!=null)for(let k=0;k<6;k++){const x=f.px+Math.cos(dir)*(1.6+k*.75),z=f.pz+Math.sin(dir)*(1.6+k*.75);add(x,z,{act:'queue',face:Math.atan2(-Math.cos(dir),-Math.sin(dir)),acc:k%3===0?'shop':null,nat:k===4?'TW':null})}}
+ // people standing and chatting in twos and threes
+ for(const id of['main','west','daedo','flower','station','scarf','sauna']){const f=FP[id];if(!f)continue;const[cx,cz]=nearFree(f.px+4,f.pz-3,10);const n=2+(rnd()<.5?1:0);
+   for(let k=0;k<n;k++){const a=k/n*Math.PI*2,x=cx+Math.cos(a)*.75,z=cz+Math.sin(a)*.75;if(!free(x,z))continue;add(x,z,{act:'chat',face:Math.atan2(cx-x,cz-z),cx,cz,acc:rnd()<.4?'shop':null,nat:id==='scarf'&&k===0?'US':null})}}
+ // photos: in front of the gate, at the market entrance and on the main street
+ for(const[id,n,face]of[['gate',4,'g'],['west',2,null],['main',2,null]]){const f=FP[id];if(!f)continue;around(f,n,id==='gate'?14:5,(x,z,a,k)=>{const P=add(x,z,{act:k%2?'selfie':'photo',face:id==='gate'?Math.atan2(GC[0]-x,GC[1]-z):a+Math.PI,nat:k===0?'EU':k===1?'CN':null,acc:'pack'});if(P.act==='selfie')P.g.rotation.y+=Math.PI})}
+ // a share of passers-by look at their phones while walking
+ for(const p of crowd)if(rnd()<.14&&!p.carry&&!p.lead){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.012),phoneM);m.position.set(0,-.68,.05);p.arms[1].add(m);p.phone=1}}
+function idleTick(dt,t){const show=era==='now';for(const P of idlers){const near=show&&Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z)<110;P.g.visible=near;if(!near)continue;animate(P,0,dt);const A=P.arms,ph=t+P.ph2;
+  if(P.act==='eat'){const k=Math.max(0,Math.sin(ph*1.3));A[1].rotation.x=-1.2-.8*k;A[1].rotation.z=-.2;P.head.rotation.x=.12*k}
+  else if(P.act==='queue'){P.b.rotation.y=Math.sin(ph*.4)*.12;P.head.rotation.y=Math.sin(ph*.27)*.4;if(Math.sin(ph*.2)>.8)A[1].rotation.x=-1.1}
+  else if(P.act==='chat'){const talk=Math.sin(ph*.5+P.ph2)>0;if(talk){A[1].rotation.x=-.7-.35*Math.abs(Math.sin(ph*3));A[0].rotation.x=-.3-.2*Math.sin(ph*2.2);P.head.rotation.x=.08*Math.sin(ph*4)}else{P.head.rotation.x=.12*Math.max(0,Math.sin(ph*2.5))}}
+  else if(P.act==='photo'){A[1].rotation.x=-1.75;A[0].rotation.x=-1.6;A[0].rotation.z=.35}
+  else if(P.act==='selfie'){A[1].rotation.x=-2.3;A[1].rotation.z=-.35;P.head.rotation.z=.15*Math.sin(ph)}}
+ for(const p of crowd)if(p.phone&&p.g.visible){p.arms[1].rotation.x=-1.3;p.head.rotation.x=.25}}
+
 let honkT=0;
 function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
   peds.push([pos.x,pos.z,1]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.P&&P.P.g.visible)peds.push([P.P.g.position.x,P.P.g.position.z,0]);
@@ -1032,7 +1211,13 @@ function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='197
     c.v=c.v<tgt?Math.min(tgt,c.v+3*dt):Math.max(tgt,c.v-dec*dt);c.s+=c.v*dt*c.dir;
     const[x2,z2,dx2,dz2]=onPath(c);c.g.position.set(x2,0,z2);c.g.rotation.y=Math.atan2(dx2,dz2)-Math.PI/2}}
 
-Object.assign(I18N.CT,{'쿵! 차랑 부딪혔어요':["Bonk! You bumped into a car","ドン!車にぶつかっちゃった","咚!和车撞上了"],'쿵! 차에 부딪혔어요':["Bonk! A car bumped into you","ドン!車にぶつかりました","咚!被车撞到了"],
+Object.assign(I18N.CT,{'호군':['Commander (Hogun)','護軍','护军'],'선전관':['Royal messenger (Seonjeongwan)','宣伝官','宣传官'],'금루관':['Timekeeper (Geumrugwan)','禁漏官','禁漏官'],'파수군':['Gate guard','把守軍','把守军'],
+ '파루(罷漏)요! 문을 열 때가 되었소.':['Paru! The night is over, it is time to open the gate.','罷漏なり!門を開く時が来た。','罢漏!开城门的时辰到了。'],
+ '선전표신과 부험, 약시함을 확인하시오.':['Check the royal tally, the pass and the key box.','宣伝標信と符験、鑰匙函を確かめよ。','请查验宣传标信、符验与钥匙匣。'],
+ '개문하라!':['Open the gate!','開門せよ!','开门!'],'폐문하라!':['Close the gate!','閉門せよ!','关门!'],
+ '인정(人定)이오! 문을 닫을 때가 되었소.':['Injeong! Night has come, it is time to close the gate.','人定なり!門を閉じる時が来た。','人定!关城门的时辰到了。'],
+ '교대하라! 2번 파수는 자리를 넘겨받으시오.':['Change the guard! The second watch takes over the posts.','交代せよ!二番の把守は持ち場を引き継げ。','换岗!第二班接管岗位。'],
+ '쿵! 차랑 부딪혔어요':["Bonk! You bumped into a car","ドン!車にぶつかっちゃった","咚!和车撞上了"],'쿵! 차에 부딪혔어요':["Bonk! A car bumped into you","ドン!車にぶつかりました","咚!被车撞到了"],
  '구급대원: 다친 데 없어요! 경찰관: 길은 초록불에 횡단보도로 건너요.':["Paramedic: You're not hurt! Police officer: Cross at the crosswalk when it's green.","救急隊員:けがはないよ!警察官:道は青信号で横断歩道をわたろうね。","急救员:没有受伤!警察:要在绿灯时走人行横道过马路哦。"],
  '구급대원: 다친 곳은 없습니다. 경찰관: 무단횡단은 위험해요. 초록불에 횡단보도로 건너세요.':["Paramedic: No injuries. Police officer: Jaywalking is dangerous. Cross at the crosswalk on green.","救急隊員:けがはありません。警察官:信号無視の横断は危険です。青信号で横断歩道を渡ってください。","急救员:没有受伤。警察:闯红灯横穿马路很危险,请在绿灯时走人行横道。"],
  '시장 사람들':["People in the market","市場の人々","市场里的人们"],
@@ -1080,7 +1265,7 @@ function picGame(){$('#mk').textContent=tr('숨은 그림 찾기');$('#mt').text
   function draw(){sd=base;scene();sp.forEach((p,i)=>icon(ITEMS[i][1],p.x,p.y));sp.forEach(p=>{if(p.f){g.strokeStyle='#c4302b';g.lineWidth=4;g.beginPath();g.arc(p.x,p.y,26,0,7);g.stroke()}});if(flash>=0&&performance.now()<ft){g.strokeStyle='#ffffffcc';g.lineWidth=3;g.beginPath();g.arc(sp[flash].x,sp[flash].y,80,0,7);g.stroke()}}
   const list=()=>$('#pl').innerHTML=ITEMS.map((it,i)=>`<span class="${sp[i].f?'on':''}">${esc(TC(it[0]))}</span>`).join('');list();
   cv.onclick=e=>{const R2=cv.getBoundingClientRect(),x=(e.clientX-R2.left)/R2.width*960,y=(e.clientY-R2.top)/R2.height*600;const i=sp.findIndex(p=>!p.f&&Math.hypot(p.x-x,p.y-y)<30);if(i<0)return;sp[i].f=true;list();draw();
-    if(sp.every(p=>p.f)){const sec=Math.round((performance.now()-t0)/1000);toast(TCF('숨은 그림 모두 찾기 성공! {0}초',sec));confetti();picDone=true;save('ndm-pic',true);checkQuests()}};
+    if(sp.every(p=>p.f)){const sec=Math.round((performance.now()-t0)/1000);toast(TCF('숨은 그림 모두 찾기 성공! {0}초',sec));earn(rndWon(3000,8000),'숨은 그림 찾기');confetti();picDone=true;save('ndm-pic',true);checkQuests()}};
   $('#pHint').onclick=()=>{const i=sp.findIndex(p=>!p.f);if(i<0||!hints)return;hints--;$('#pHint').textContent=TCF('힌트 ({0})',hints);flash=i;ft=performance.now()+1500;draw();setTimeout(draw,1600)};
   draw();const tick2=()=>{if(mini.hidden)return;if(!sp.every(p=>p.f))$('#pTime').textContent=TCF('{0}초',Math.round((performance.now()-t0)/1000));gameLoop=setTimeout(tick2,500)};tick2()}
 function hotGame(){$('#mk').textContent=TC('호떡 굽기');$('#mt').textContent=TC('남대문 야채호떡을 직접 구워 보세요');
@@ -1102,7 +1287,7 @@ function hotGame(){$('#mk').textContent=TC('호떡 굽기');$('#mt').textContent
     else if(b.dataset.a==='sauce'){sauce=true;st='done';finish()}
     else if(b.dataset.a==='again')hotGame()};
   function finish(){const pressed=flat<.95?1:0,stars=Math.min(3,Math.round((score[0]+score[1])/2)+(pressed&&score[0]+score[1]>=4?0:0));const sv=Math.max(0,Math.min(3,Math.round((score[0]+score[1])/2)));
-    if(sv>hotBest){hotBest=sv;save('ndm-hot',sv)}msg.textContent=`${'★'.repeat(sv)}${'☆'.repeat(3-sv)} ${TC(['타거나 덜 익었어요. 다시 도전!','먹을 만해요.','맛있게 구웠어요!','시장 사장님도 놀랄 솜씨예요!'][sv])} ${pressed?'':TC('(다음엔 누르개로 납작하게 눌러 보세요)')}`;
+    if(sv>hotBest){hotBest=sv;save('ndm-hot',sv)}if(sv>0)earn(sv*rndWon(800,1600),'호떡 굽기');msg.textContent=`${'★'.repeat(sv)}${'☆'.repeat(3-sv)} ${TC(['타거나 덜 익었어요. 다시 도전!','먹을 만해요.','맛있게 구웠어요!','시장 사장님도 놀랄 솜씨예요!'][sv])} ${pressed?'':TC('(다음엔 누르개로 납작하게 눌러 보세요)')}`;
     row.innerHTML='<button class="pri" data-a="again">'+TC('한 번 더')+'</button>';if(sv===3){confetti();toast(TC('호떡 장인 등극!'))}checkQuests()}
   loop()}
 // ---------- A* on a 2 m grid, for the docent ----------
@@ -1121,7 +1306,7 @@ function astar(sx,sz,tx,tz){const si=Math.floor((sx-BOUND[0])/AG),sj=Math.floor(
 // ---------- docent tours ----------
 const TOURS=[{"n": "역사 산책", "sub": "600년 남쪽 대문과 시장", "who": "역사에 관심 있는 어른", "d": "숭례문이 세워진 1398년부터 성벽이 헐린 근대, 전쟁과 화재를 딛고 일어선 시장까지 기록으로 따라갑니다.", "t": "약 15분", "intro": ["안녕하세요, 오늘 역사 산책을 맡은 도슨트입니다.", "기록으로 확인되는 사실과, 옛 책이나 해석으로 '전해지는' 이야기를 구분해서 말씀드릴게요."], "stops": [{"id": "gate", "say": [["지금 보시는 숭례문은 태조 7년, 1398년에 완공된 한양도성의 남쪽 정문입니다.", "ar"], ["1898년 12월, 종로와 용산을 잇는 전차 선로가 이 문을 관통했고, 1907년부터 1909년 사이 전차 사고가 잦다는 이유로 양옆 성곽이 헐렸습니다.", "ar"], ["그때 선로를 놓으며 흙을 약 1m 쌓는 바람에 원래의 기단과 박석이 묻혔고, 2006년 3월에야 문 앞이 다시 열렸습니다.", "mh8"]], "ask": "1962년 국보 1호, 2008년 화재, 2013년 복원. 이 세 해를 기억하며 2층 누각을 올려다보세요."}, {"id": "p_jeong", "say": [["동대문, 서대문, 남대문. 이 문들의 이름은 정도전이 유교의 덕목인 인의예지에서 따왔습니다.", "sc9"], ["동쪽 흥인지문은 인(仁), 서쪽 돈의문은 의(義), 그리고 남쪽 숭례문이 예(禮)입니다.", "sc9"]], "ask": "현판에서 '禮' 자를 찾아보세요."}, {"id": "p_yang", "say": [["숭례문 현판은 세로로 걸려 있습니다. 관악산의 불기운을 막으려 했다는 풍수 해석이 전합니다.", "mh6"], ["글씨를 양녕대군이 썼다는 설은 『지봉유설』에 실린 전승입니다.", "ar"], ["임진왜란 때 잃은 현판을 광해군 때 청파동 도랑에서 찾았다는 이야기도 전해집니다.", "mh6"], ["2008년 화재로 훼손된 현판은 지덕사에 남은 탁본으로 복원되었습니다.", "mh6"]], "ask": "세로 현판, 풍수 때문일까요, 다른 까닭일까요? 직접 올려다보며 생각해 보세요."}, {"id": "guard", "say": [["숭례문 앞에서 문을 여닫던 의식은 1907년에 끊겼다가, 2022년에 재현되었습니다.", "mh7"], ["오늘날 파수의식은 월요일을 빼고 10시부터 15시 40분까지 열리며, 무료로 볼 수 있습니다.", "kt2"]], "ask": "파수군 옷차림에서 눈에 띄는 색을 하나 골라 보세요."}, {"id": "west", "say": [["시장의 기록은 1414년, 태종 14년에 시작됩니다. 남대문 언덕길 양편에 정부가 지어 상인에게 빌려준 가게, 곧 시전이 섰습니다.", "na"], ["1608년 남창동에 선혜청이 설치되자 객주와 여각이 모여들며 저잣거리가 생겼습니다.", "na"], ["근처 칠패는 조선 후기 서울의 3대 시장 가운데 하나로, 한 기사에 따르면 용산·마포와 가까워 어물 도매로 출발했다고 합니다.", "mh9"]]}, {"id": "main", "say": [["1897년 남대문로를 정비하면서 남문내 시장과 칠패를 선혜청 안으로 옮겼고, 이 '선혜청 창내장'이 지금 남대문시장의 직접적인 기원입니다.", "na"], ["한 신문 기사는 이를 점포 85개 규모의 최초 근대적 상설시장으로 소개합니다.", "hk"], ["일제강점기에는 일본 상인이 상권을 장악했고, 1922년 이후 일본인 회사 중앙물산주식회사가 시장을 맡았습니다.", "na"], ["이에 맞서 상인들이 남대문시장상인연합회를 조직했다고 전합니다.", "mh9"]]}, {"id": "dokkaebi", "say": [["한국전쟁 뒤 점포는 거의 사라졌고, 상인들은 노점으로 장사를 이어 갔습니다.", "na"], ["미군 물자가 돌아 '양키시장', 단속을 피해 숨겼다 펼쳐 '도깨비시장', 피란민이 많아 '아바이시장'이라 불렸습니다.", "na"], ["1954년 대화재로 점포 약 1,000곳이 불탔고, 1968년 화재 뒤 1969년 1월 지하 1층, 지상 3층 건물이 완공되었습니다.", "na"]], "ask": "세 별명 중 지금 이 골목에 가장 어울리는 이름은 무엇일까요?"}], "outro": ["숭례문과 시장은 불타고 다시 세우기를 거듭해 왔습니다. 오늘 걸으신 길이 바로 그 기록의 현장입니다."], "id": "hist"}, {"n": "먹방 골목", "sub": "줄 서는 맛집 순례", "who": "먹는 즐거움을 찾는 분", "d": "갈치조림, 칼국수, 왕만두, 냉면을 지나 야채호떡을 직접 구워 봐요.", "t": "약 20분", "intro": ["배고프시죠? 오늘은 남대문 맛 골목을 한 바퀴 돕니다.", "가격과 영업시간은 최근 방문기 기준이니 가시기 전에 한 번 더 확인해 주세요."], "stops": [{"id": "galchi", "say": [["코끝이 매콤해지셨다면 제대로 오신 겁니다. 1988년 전후로 조성된 갈치조림골목이에요.", "na"], ["혼자라면 1인분을 파는 희락이나 중앙식당이 편하고, 오전 11시 전에는 한산합니다.", "mg2"]], "ask": "밥 한 공기로 끝낼 자신 있으세요?"}, {"id": "kal", "say": [["칼국수 시키면 보리밥, 냉면까지 따라 나오는 골목, 들어 보셨어요? 40년 이어진 칼국수골목입니다.", "mh9"], ["세 가지 세트가 10,000원이고, 현금이나 계좌이체만 받는 집도 있으니 현금을 챙기세요.", "mg1"]], "ask": "보리밥, 칼국수, 냉면 중 무엇부터 드실지 정해 보세요."}, {"id": "mandu", "say": [["만두 좋아하시죠? 여기는 가메골 왕만두입니다.", "bk"], ["김치만두와 고기만두가 있고, 피가 얇은 게 특징이에요.", "bk"]], "ask": "김치파인가요, 고기파인가요?"}, {"id": "hyoja", "say": [["바로 옆 효자손 왕만두는 가메골과 비교해 보면 재미있어요.", "bk"], ["10개 단위로 사면 값이 싸다는 방문기가 있고, 피는 도톰한 편이에요.", "bk"]], "ask": "얇은 피와 도톰한 피, 어느 쪽이 내 취향일까요?"}, {"id": "bwon", "say": [["여기서는 메뉴판보다 고소한 냄새를 먼저 따라가 보세요. 부원면옥입니다.", ""], ["여기선 돼지기름에 부친 빈대떡을 꼭 드셔 보라는 추천이 있어요.", "dc"]], "ask": "빈대떡 한 장, 일행과 몇 조각으로 나눌지 정해 보세요."}, {"id": "hotteok", "say": [["마지막 디저트는 야채호떡, 하나에 2,500원입니다.", "tvh"], ["줄이 30~40분이어도 금방 줄어들고, 월요일부터 토요일까지 아침 8시부터 저녁 6시 30분까지 엽니다.", "tvh"], ["이제 우리가 직접 구워 볼까요? 뒤집는 타이밍이 승부예요!", ""]]}], "outro": ["배부르셨나요? 남은 칼로리는 시장 한 바퀴로 태워 주세요!"], "id": "food"}, {"n": "쇼핑·핫플", "sub": "요즘 남대문에서 뭐 사지?", "who": "구경과 흥정을 즐기는 분", "d": "스카프 아저씨 가게, 사우나용품, 옥반지, 그릇 상가, 꽃상가, 아동복까지. 그릇 상가에서는 흥정도 해 봐요.", "t": "약 25분", "intro": ["쇼핑 투어에 오신 걸 환영해요! 지갑은 단단히, 눈은 크게 뜨세요.", "오늘 미션은 둘, 옥반지 색 하나 고르기와 웃으면서 흥정 한 번 성공하기입니다."], "stops": [{"id": "scarf", "say": [["사장님이 손님을 말리는 가게, 들어 보셨어요? \"사지 마세요\" 반대 화법으로 화제가 된 스카프 가게예요.", "ss"], ["스카프 6장에 10,000원. 임시휴업한 적도 있으니 가기 전에 영업 여부를 꼭 확인하세요.", "ss"]], "ask": "6장으로 가족 모두에게 하나씩 돌린다면, 누구 것부터 고를까요?"}, {"id": "p_scarf", "say": [["사장님을 모티브로 한 캐릭터예요. 말풍선은 기사에 실린 말만 옮겼어요.", "wt1"], ["\"사지 마! 어차피 안 어울려!\" 그리고 \"돈 쓰지 마. 기운만 받고 가.\"", "wk"], ["기운은 공짜니까 마음껏 받아 가세요!", ""]]}, {"id": "sauna", "say": [["E동 지하 1층 중앙사는 사우나용품 가게로 알려진 곳이에요.", "al"], ["옥반지도 구경해 보세요. 2,000원짜리부터 3만 원대까지 있어요.", "dl"]], "ask": "옥반지 색 골라 보기! 진한 초록과 연한 초록 중 내 손에 맞는 건?"}, {"id": "daedo", "say": [["그릇 좋아하는 분들, 여기서 지갑 조심하세요. 그릇 사러 평일에 휴가를 내는 2030도 있대요.", "kt"], ["반도상사 같은 그릇 가게가 손님을 기다립니다.", "al"], ["흥정은 인사 먼저, 그리고 여러 개 살 때 웃으며 한 번만 물어보는 게 예의예요.", ""]], "ask": "오늘의 흥정 문장: \"사장님, 두 개 사면 조금 깎아 주실 수 있어요?\""}, {"id": "flower", "say": [["꽃상가는 월요일부터 토요일까지, 새벽 5시 30분부터 오후 5시 30분까지 엽니다.", "mh4"], ["꽃은 10송이 한 단으로 팔아요.", "mh4"]], "ask": "한 단을 산다면 어떤 색으로 채우고 싶으세요?"}, {"id": "kids", "say": [["전국 아동복의 90% 이상을 이 시장이 차지한다는 기록이 있어요.", "na"], ["오전 9시 30분부터 오후 5시까지는 소매, 밤에는 도매예요. 오후 4시쯤 떨이가 있고, 현금을 반기니 낱장 판매부터 물어보세요.", "yg2"]], "ask": "선물할 아이의 키, 기억나세요?"}], "outro": ["장바구니 확인해 보세요! 옥반지 색을 골랐고 흥정까지 성공했다면 오늘의 승자입니다."], "id": "shop"}, {"n": "시장 사람들 이야기", "sub": "생활 문화로 보는 남대문", "who": "시장 사람들의 삶이 궁금한 분", "d": "새벽 꽃상가에서 한밤 도매까지, 별명 셋 달린 시장과 그곳을 지켜 온 사람들 이야기를 들어요.", "t": "약 20분", "intro": ["반가워요. 오늘은 물건보다 사람 이야기를 해 볼게요.", "남대문시장 하루는 새벽에 시작해서 한밤에 끝나지 않거든요."], "stops": [{"id": "flower", "say": [["남대문의 하루는 꽃상가가 엽니다. 새벽 5시 30분, 아직 어두울 때 셔터가 올라가요.", "mh4"], ["꽃은 10송이씩 한 단으로 묶여 나가요.", "mh4"]], "ask": "새벽 5시 반에 이곳에 와 본다면 어떤 소리가 들릴까요?"}, {"id": "west", "say": [["\"벌거벗고 와도 나설 땐 다 갖추고 나간다\", \"고양이 뿔 빼고 다 있다\". 이 시장을 두고 전해 오는 말이에요.", "hk"], ["그 시작은 1414년, 나라가 지어 상인에게 빌려준 가게들이었어요.", "na"]], "ask": "여러분이라면 이 시장에 어떤 별명을 붙이고 싶으세요?"}, {"id": "dokkaebi", "say": [["전쟁 뒤 이 시장에는 별명이 셋 붙었어요.", "na"], ["미군 물자가 돌아 양키시장, 단속을 피해 숨겼다 펼쳐 도깨비시장, 피란민이 많아 아바이시장이에요.", "na"], ["도깨비시장에서는 몰래 들여온 사진기, 시계 같은 사치품이 오갔다고 해요.", "mh9"]]}, {"id": "main", "say": [["이 시장은 1954년과 1968년, 두 번의 큰불을 겪고도 다시 일어섰어요.", "na"], ["보따리상, 화교, 일본 상인까지, 이 시장을 오간 사람들도 참 다양했어요.", "hk"]], "ask": "지나가는 상인분 한 분과 눈인사를 나눠 보세요."}, {"id": "kal", "say": [["점심때면 이 골목이 시장 사람들의 식당이 돼요.", ""], ["보리밥에 칼국수, 냉면까지 한 상. 40년 동안 이어져 온 칼국수골목이에요.", "mh9"]], "ask": "옆자리 손님은 무엇을 드시고 있나요?"}, {"id": "kids", "say": [["해가 지면 시장의 얼굴이 바뀌어요. 낮에는 소매, 밤에는 도매예요.", "hk"], ["밤 10시 30분부터 새벽 2시까지, 전국의 중간도매상들이 물건을 떼러 옵니다.", "hk"], ["우리가 잠든 사이에도 이 골목은 깨어 있는 셈이지요.", ""]]}], "outro": ["오늘 들은 이야기를 떠올리며 상인분께 \"수고하세요\" 한마디 건네 보세요. 시장이 조금 더 가까워질 거예요."], "id": "culture"}, {"n": "어린이 탐험", "sub": "퀴즈 풀며 역사 탐험", "who": "초등학생 친구", "d": "숭례문 퀴즈를 풀고, 시장의 역사를 듣고, 호떡을 구워요. 가는 길에 고양이도 찾아보세요.", "t": "약 15분", "kid": 1, "intro": ["안녕, 탐험대 친구들! 나를 따라오면 600살 된 대문과 시장의 비밀을 알려 줄게.", "장소마다 퀴즈가 있으니 잘 들어 봐!"], "stops": [{"id": "gate", "say": [["이 큰 문이 숭례문이야. 옛날 서울을 빙 둘러싼 담, 성벽의 남쪽 대문이라서 남대문이라고도 불러.", "ar"], ["1398년에 다 지었으니까 600살이 넘었어!", "ar"], ["2008년에 불이 났지만 2013년에 다시 고쳐서 우뚝 섰어.", "ar"]], "ask": "숭례문은 몇 층일까? 손가락으로 세어 봐!"}, {"id": "p_jeong", "say": [["이분은 정도전이야. 서울의 큰 문들에 좋은 마음을 뜻하는 글자를 넣어 이름을 지었어.", "sc9"], ["숭례문의 '례'는 예절, 그러니까 서로 아끼고 인사 잘하는 마음이야.", "sc9"]], "ask": "오늘 누구한테 인사했어?"}, {"id": "p_yang", "say": [["문 위에 이름이 적힌 판, 보여? 이걸 '현판'이라고 해. 숭례문 현판은 세로로 서 있어.", "mh6"], ["불이 나지 않게 막으려는 뜻이었다는 이야기가 있어.", "mh6"], ["옛날 책에는 이 글씨를 이분, 양녕대군이 썼다고 적혀 있어.", "ar"]], "ask": "다른 간판들은 가로일까, 세로일까? 찾아봐!"}, {"id": "west", "say": [["여기부터 남대문시장이야. 1414년에 나라에서 가게를 지어 상인들에게 빌려줬어.", "na"], ["이런 가게를 '시전'이라고 해. 나라가 빌려준 시장 가게라는 뜻이야.", "na"]], "ask": "600년 전 시장에서는 뭘 팔았을 것 같아?"}, {"id": "main", "say": [["옛날에는 물건을 숨겼다가 다시 꺼내 팔아서 '도깨비시장'이라는 별명도 있었어.", "na"], ["지금은 뭐든 다 있대. 고양이 뿔만 빼고!", "hk"]], "ask": "고양이한테 뿔이 있어? 없지! 그럼 이 말은 무슨 뜻일까?"}, {"id": "hotteok", "say": [["냠냠, 여기는 남대문 야채호떡집이야. 하나에 2,500원이야.", "tvh"], ["이제 우리가 직접 구워 볼까? 타지 않게 타이밍을 잘 맞춰 봐!", ""]]}], "outro": ["탐험 끝! 오늘 배운 것 중에 제일 신기했던 걸 가족에게 이야기해 줘."], "id": "kids"}, {"n": "첫 방문 하이라이트", "sub": "처음 온 여행자를 위한 핵심", "who": "남대문이 처음인 여행자·외국인", "d": "숭례문과 파수의식, 시장 중앙 거리, 대표 간식과 요즘 핫플을 짧게 둘러보고, 꼭 알아야 할 팁을 챙겨요.", "t": "약 10분", "intro": ["Welcome! 남대문이 처음이시죠? 꼭 봐야 할 곳만 짧게 안내할게요.", "팁 하나 먼저: 현금을 조금 챙기시고, 일요일엔 쉬는 가게가 많아요."], "stops": [{"id": "gate", "say": [["여기가 숭례문, 1398년에 지은 서울 성곽의 남쪽 대문입니다.", "ar"], ["2008년 화재로 크게 탔고, 2013년에 복구됐어요.", "ar"]], "ask": "사진은 문 정면에서 한 장 찍어 보세요."}, {"id": "guard", "say": [["숭례문 앞에서는 파수의식을 볼 수 있어요.", "kt2"], ["월요일만 빼고 10시부터 15시 40분까지, 무료예요.", "kt2"]]}, {"id": "west", "say": [["여기서 시장으로 들어갑니다. 게이트와 상가 입구에 안내 지도가 있으니, 길을 잃으면 지도를 찾으세요.", "sm"], ["가게는 대체로 9시부터 18시까지 열고, 일요일엔 쉬는 곳이 많아요.", "tv"]]}, {"id": "main", "say": [["여기가 시장의 중앙 거리예요. 이 시장은 1414년에 시작돼 600년이 넘었어요.", "na"], ["가운데 노점 수레를 구경하며 천천히 걸어 보세요.", ""]]}, {"id": "hotteok", "say": [["남대문 대표 간식, 야채호떡은 2,500원이에요.", "tvh"], ["줄이 길어도 빨리 줄고, 월요일부터 토요일까지 열어요.", "tvh"]]}, {"id": "scarf", "say": [["요즘 화제인 스카프 가게예요. 6장에 10,000원입니다.", "ss"], ["사장님이 \"사지 마!\"라고 해도 놀라지 마세요. 유명한 반대 화법이에요.", "ss"]]}, {"id": "info", "say": [["마지막 팁! 게이트와 상가 입구의 안내 지도를 이용하세요.", "sm"], ["지하철역은 회현역 5번 출구가 가까워요.", "tv"]]}], "outro": ["즐거운 여행 되세요! 더 깊게 보고 싶다면 역사 산책이나 먹방 골목 코스를 추천해요."], "id": "quick"}];
 TOURS.forEach(T=>{T.S=T.stops;T.stops=T.S.map(x=>x.id)});
-const ACT={hotteok:['호떡 직접 굽기',()=>openGame('hot')],info:['숨은 그림 찾기',()=>openGame('pic')],guard:['의식 지금 보기',()=>{cerDemo=60}],daedo:['흥정해 보기',()=>openFeat(FP.daedo)]};
+const ACT={hotteok:['호떡 직접 굽기',()=>openGame('hot')],info:['숨은 그림 찾기',()=>openGame('pic')],guard:['의식 지금 보기',()=>{cerDemoStart()}],daedo:['흥정해 보기',()=>openFeat(FP.daedo)]};
 Object.keys(QUIZ).forEach(k=>{if(!ACT[k])ACT[k]=['퀴즈 풀기',()=>openFeat(FP[k])]});
 const toursEl=$('#tours'),tourEl=$('#tour');let tour=null;
 const doc=person('#1f2a2e','#2a2c30',1,true);part(new THREE.CylinderGeometry(.012,.012,.9,6),M('#555'),0,-.4,.05,doc.arms[1]);{const fl=part(new THREE.BoxGeometry(.02,.22,.32),M('#c4302b'),0,.0,.21,doc.arms[1]);}doc.g.visible=false;
@@ -1299,7 +1484,7 @@ function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}const kid=opt.kid
  if(e==='1950'){if(p.fem){if(!kid&&r<.35)part(new THREE.CylinderGeometry(.32,.24,.12,14),M('#8a6a4a'),0,hy+.2,0,g)}else if(!kid){if(r<.3){part(new THREE.CylinderGeometry(.13,.13,.08,12),M('#4b4a3a'),0,hy+.1,0,g);part(new THREE.BoxGeometry(.2,.015,.1),M('#4b4a3a'),0,hy+.07,.12,g)}else if(r<.5){part(new THREE.CylinderGeometry(.2,.2,.015,14),M('#3a2e26'),0,hy+.09,0,g);part(new THREE.CylinderGeometry(.11,.12,.12,12),M('#3a2e26'),0,hy+.16,0,g)}}}
  if(e==='1970'){if(p.fem&&!kid){if(r<.5)part(new THREE.CylinderGeometry(.17,.26,.5,12),M(c[0]),0,.78,0,g,[1,1,.75])}else if(kid&&!p.fem){part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),dk,0,hy+.03,0,g);part(new THREE.BoxGeometry(.2,.02,.14),dk,0,hy+.03,.14,g)}
    else if(kid&&p.fem)part(new THREE.CylinderGeometry(.17,.24,.42,12),M('#2c3a5a'),0,.8,0,g,[1,1,.75]);if(opt.porter)part(new THREE.BoxGeometry(.6,.6,.4),M('#d9cfb8'),0,1.35,-.33,g)}}
-function dressAll(e){npcs.forEach((n,i)=>dress(n,e,{i,porter:i%6===0&&!n.fem}));plazaWalkers.forEach((n,i)=>dress(n,e,{i:i+3}));dress(doc,e,{i:1});if(player)dress(player,e,{i:0,kid:who[1]==='k',young:who[1]==='y'})}
+function dressAll(e){npcs.forEach((n,i)=>dress(n,e,{i,porter:i%6===0&&!n.fem}));plazaWalkers.forEach((n,i)=>dress(n,e,{i:i+3}));dress(doc,e,{i:1});if(player)dress(player,e,{i:0,kid:who[1]==='k',young:who[1]==='y'});if(window.__wearReady&&player)applyWear(player)}
 function setEra(id,quiet){if(id===era&&!quiet)return;era=id;window.__era=id;const E=ERAS.find(x=>x.id===id),now=id==='now';if(!now&&!ERA_G[id])buildEra(id);
  for(const k in ERA_G)ERA_G[k].visible=k===id;
  EO.town.forEach(o=>o.visible=now);EO.mgates.forEach(o=>o.visible=now);EO.exit.forEach(o=>o.visible=now);EO.trees.forEach(o=>o.visible=now||id==='1897');EO.walls.forEach(o=>o.visible=now||id==='1897');
@@ -1458,11 +1643,12 @@ function mpTick(dt){if(wsOk){mpSend(false);if((pingT+=dt)>25){pingT=0;ws.send(ne
  myBubT=Math.max(0,myBubT-dt);if(myBubT>0&&player){tmpV.set(pos.x,pos.y+(player.hy+.6)*player.g.scale.y,pos.z).project(camera);myBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;myBub.hidden=false}else myBub.hidden=true}
 if(MPS.on)setTimeout(mpConnect,1500);
 // ---------- loop ----------
+setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#chat','#pick','#list','#mini'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let mapT=0,camD=dist;const perf={n:0,t:0};
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('그래픽 메모리가 부족해 화면을 다시 그립니다…')}catch(_){}},false);renderer.domElement.addEventListener('webglcontextrestored',()=>{try{toast('화면을 다시 그렸어요')}catch(_){}},false);
-let tickErr=0;const SAFE=f=>{try{f()}catch(e){if(tickErr++<3)console.error(e)}};window.CULL=COARSE?70:110;
+let tickErr=0;window.CULL=COARSE?70:110;const SAFE=f=>{try{f()}catch(e){if(tickErr++<3)console.error(e)}};
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -1480,10 +1666,10 @@ function tickBody(){
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
-  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;accTick(dt,t);
-  for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
+  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));
+  for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  SAFE(()=>carsTick(dt));SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));
+  SAFE(()=>carsTick(dt));SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
@@ -1495,15 +1681,14 @@ function tickBody(){
       if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(TC(l))}<small>${tr('출처')}: ${esc(SRC[s0][0])}</small>`}
         a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}
     else a.el.hidden=true}
-  for(const b of bags){if(!b.g.visible)continue;b.g.rotation.y=t*1.5;b.g.position.y=.9+Math.sin(t*2+b.x)*.12;if(Math.hypot(b.x-pos.x,b.z-pos.z)<1.7&&pos.y<1.2){b.g.visible=false;bagGot.add(b.id);save('ndm-bok',[...bagGot]);toast(TCF('복주머니 {0}/12 · {1}이 들어왔어요',bagGot.size,TC(['재물 복','건강 복','웃음 복','장사 복','인연 복','합격 복'][bagGot.size%6])));checkQuests()}}
+  for(const b of bags){if(!b.g.visible)continue;b.g.rotation.y=t*1.5;b.g.position.y=.9+Math.sin(t*2+b.x)*.12;if(Math.hypot(b.x-pos.x,b.z-pos.z)<1.7&&pos.y<1.2){b.g.visible=false;bagGot.add(b.id);save('ndm-bok',[...bagGot]);toast(TCF('복주머니 {0}/12 · {1}이 들어왔어요',bagGot.size,TC(['재물 복','건강 복','웃음 복','장사 복','인연 복','합격 복'][bagGot.size%6])));earn(rndWon(2000,8000),'복주머니');checkQuests()}}
   if(race){race.t+=dt;if(race.t<0)raceEl.innerHTML=`${Math.ceil(-race.t)}<br><small>${TC('숭례문까지 달리세요')}</small>`;else{raceEl.innerHTML=`${TCF('{0}초',race.t.toFixed(1))}<br><small>${TCF('목표 45초 · 최고 {0}',best?TCF('{0}초',best.toFixed(1)):TC('없음'))}</small>`;
-    if(Math.hypot(FP.gate.px-pos.x,FP.gate.pz-pos.z)<16){const r=race.t;race=null;if(!best||r<best){best=r;save('ndm-best',best)}raceEl.innerHTML=`${TCF('{0}초 도착!',r.toFixed(1))}<br><small>${TC(r<=45?'목표 달성':'45초 안에 다시 도전해 보세요')} · ${TCF('최고 {0}초',best.toFixed(1))}</small>`;setTimeout(()=>{if(!race)raceEl.hidden=true},4000);if(r<=45)confetti();checkQuests()}}}
-  {const c=cerState();cerDemo=Math.max(0,cerDemo-dt);const show=era==='1897'||(era==='now'&&(c.open||cerDemo>0)),march=era==='now'&&(!!c.now||cerDemo>0);
-   for(const gd of guards){gd.P.g.visible=show;if(!show)continue;const ph=march?Math.sin(t*.9+gd.i*.2)*3:0;gd.P.g.position.set(gd.x+gd.ux*ph,0,gd.z+gd.uz*ph);animate(gd.P,march?1.1:0,dt);if(gd.i===3&&march)gd.P.arms[1].rotation.x=-1.6}}
+    if(Math.hypot(FP.gate.px-pos.x,FP.gate.pz-pos.z)<16){const r=race.t;race=null;if(!best||r<best){best=r;save('ndm-best',best)}raceEl.innerHTML=`${TCF('{0}초 도착!',r.toFixed(1))}<br><small>${TC(r<=45?'목표 달성':'45초 안에 다시 도전해 보세요')} · ${TCF('최고 {0}초',best.toFixed(1))}</small>`;setTimeout(()=>{if(!race)raceEl.hidden=true},4000);if(r<=45){confetti();earn(rndWon(3000,6000),'달리기 성공')}checkQuests()}}}
+  SAFE(()=>cerTick(dt,t));
   {const ph=(t%24);const red=ph>=14;if(red!==carRed){carRed=red;carL.color.set(red?'#c4302b':'#2fa84f');pedM.color.set(red?'#2fa84f':'#c4302b')}
    if(!red&&(era==='now'||era==='1970')&&onCrosswalk(pos.x,pos.z)&&!crossWarn){crossWarn=1;toast(TC(kidMode()?'빨간불이에요! 초록불에 건너요':'보행 신호가 빨간불입니다'))}if(!onCrosswalk(pos.x,pos.z))crossWarn=0}
   for(const c of cats){if(!c.g.visible)continue;if(c.leave>0){c.leave-=dt;const a=c.g.rotation.y;c.g.position.x+=Math.sin(a)*4.2*dt;c.g.position.z+=Math.cos(a)*4.2*dt;c.g.position.y=Math.abs(Math.sin(c.leave*14))*.08;c.tail.rotation.z=Math.sin(t*12)*.6;if(c.heart){c.heart.position.y+=dt*.5;c.heart.material.opacity=Math.min(1,c.leave)}if(c.leave<=0)c.g.visible=false;continue}const d=Math.hypot(c.x-pos.x,c.z-pos.z);if(d>60)continue;c.tail.rotation.z=Math.sin(t*2+c.x)*.5;if(d<6)c.head.rotation.y=Math.atan2(pos.x-c.x,pos.z-c.z)-c.g.rotation.y;
-    if(!c.found&&d<2.2){c.found=true;c.leave=3.2;c.g.rotation.y=Math.atan2(c.x-pos.x,c.z-pos.z);const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthTest:false}));hs.scale.set(.45,.45,1);hs.position.set(0,.95,0);c.g.add(hs);c.heart=hs;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(TCF('야옹~ 고양이를 찾았어요 {0}/9',catGot.size));checkQuests()}}
+    if(!c.found&&d<2.2){c.found=true;c.leave=3.2;c.g.rotation.y=Math.atan2(c.x-pos.x,c.z-pos.z);const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthTest:false}));hs.scale.set(.45,.45,1);hs.position.set(0,.95,0);c.g.add(hs);c.heart=hs;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(TCF('야옹~ 고양이를 찾았어요 {0}/9',catGot.size));earn(rndWon(1000,5000),'고양이를 찾았어요');checkQuests()}}
   if(tour){const T=tour;const tgtF=FP[T.T.stops[T.i]];const dp=Math.hypot(T.x-pos.x,T.z-pos.z);
     if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}{const lt=T.trail[T.trail.length-1];if(!lt||Math.hypot(lt[0]-T.x,lt[1]-T.z)>1)T.trail.push([T.x,T.z])}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
       if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt)}
@@ -1530,7 +1715,7 @@ $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.d
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
 // ---------- language ----------
-const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','장바구니'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','결제 기능이 없는 데모입니다. 담은 목록은 이 브라우저에만 저장됩니다.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
+const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','장바구니'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cbuy','지갑으로 사기'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
 function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$('#lang').value=LANG;document.querySelectorAll('#langL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
  STATIC.forEach(([sel,ko])=>{const el=$(sel);if(el)el.textContent=tr(ko)});if($('#modeNote'))$('#modeNote').innerHTML=LANG==='ko'?modeKo:tr('모드 안내');
