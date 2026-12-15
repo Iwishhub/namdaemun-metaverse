@@ -1016,7 +1016,7 @@ function accTick(dt,t){if(!crash)return false;crash.t+=dt;if(crash.t>1.2&&crash.
 const onRoad=(x,z)=>carPaths.some(cp=>{const P=cp.P;for(let i=0;i<P.length-1;i++)if(segDist(x,z,P[i],P[i+1])[0]<cp.w*.5)return true;return false});
 let honkT=0;
 function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
-  peds.push([pos.x,pos.z,1]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.g.visible)peds.push([P.g.position.x,P.g.position.z,0]);
+  peds.push([pos.x,pos.z,1]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.P&&P.P.g.visible)peds.push([P.P.g.position.x,P.P.g.position.z,0]);
   for(const n of npcs)if(n.g.visible)peds.push([n.g.position.x,n.g.position.z,0]);
   for(const c of cars){const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
     if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
@@ -1462,7 +1462,7 @@ const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let mapT=0,camD=dist;const perf={n:0,t:0};
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{toast('그래픽 메모리가 부족해 화면을 다시 그립니다…')}catch(_){}},false);renderer.domElement.addEventListener('webglcontextrestored',()=>{try{toast('화면을 다시 그렸어요')}catch(_){}},false);
-let tickErr=0;window.CULL=COARSE?70:110;
+let tickErr=0;const SAFE=f=>{try{f()}catch(e){if(tickErr++<3)console.error(e)}};window.CULL=COARSE?70:110;
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -1483,8 +1483,8 @@ function tickBody(){
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;accTick(dt,t);
   for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x,z,dx,dz]=walkPos(n);n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  carsTick(dt);crossTick(dt);crowdTick(dt,t);
-  ambTick(dt);mpTick(dt);
+  SAFE(()=>carsTick(dt));SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));
+  SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
     if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
