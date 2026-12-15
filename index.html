@@ -145,7 +145,8 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 @media (pointer:coarse){.docb{display:none!important}#tb button{font-size:12.5px;padding:0 10px;min-height:32px}#tour{top:62px;bottom:auto;left:8px;right:8px;width:auto;transform:none;padding:9px 12px}#tour p{font-size:13.5px}.bubble{max-width:200px;font-size:12.5px}}
 @media (max-width:760px){#tours,#eras,#rec,#snd,#chat,#quest,#pick{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:56vh}#card,#cart{max-height:52vh}#clog{height:min(160px,22vh)}}
 #hitFx{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:8;opacity:0}#hitFx.on{animation:hitf .7s ease-out}@keyframes hitf{0%{opacity:.85}100%{opacity:0}}.bubble.cb small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
-#bDrive{position:fixed;right:24px;bottom:130px;z-index:4;height:46px;padding:0 18px;border-radius:999px;background:#2b5aa8;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 14px #0004}@media (pointer:coarse){#bDrive{bottom:236px;right:16px}}
+#ver{position:fixed;right:6px;top:58px;font-size:10px;color:#fff;opacity:.7;text-shadow:0 1px 2px #0008;pointer-events:none;z-index:3}
+#bDrive{position:fixed;right:24px;bottom:130px;z-index:8;height:46px;padding:0 18px;border-radius:999px;background:#2b5aa8;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 14px #0004}@media (pointer:coarse){#bDrive{bottom:236px;right:16px}}
 #cbar{position:fixed;left:16px;bottom:36px;width:min(340px,calc(100vw - 32px));z-index:4;display:flex;gap:6px;margin:0}#cbar input{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid #0002;background:rgba(250,250,247,.92);padding:0 14px;font-size:16px;box-shadow:0 2px 10px #0002}#cbar button{height:38px;border-radius:999px;padding:0 14px;background:var(--ink);color:#fff;font-weight:700;font-size:14px}
 #cfeed{position:fixed;left:16px;bottom:84px;width:min(62vw,320px);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}#cfeed li{background:rgba(29,29,31,.72);color:#fff;font-size:13px;line-height:1.35;padding:5px 10px;border-radius:12px;transition:opacity .6s;word-break:break-word}#cfeed li b{color:#f2c230;margin-right:5px}#cfeed li.me b{color:#9fd3ff}#cfeed li.old{opacity:0}
 @media (pointer:coarse){#chat{top:60px!important;bottom:auto!important;max-height:38vh!important}#cbar{left:10px;bottom:156px;width:calc(100vw - 122px)}#cfeed{left:10px;bottom:204px}#prompt{bottom:208px!important}body.sheet #cbar{visibility:hidden}}
@@ -198,7 +199,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v7.6.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1660,7 +1661,7 @@ bDrive.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()
 const carF=g=>[Math.cos(g.rotation.y),-Math.sin(g.rotation.y)];
 const toCarLocal=(g,x,z)=>{const[fx,fz]=carF(g),rx=x-g.position.x,rz=z-g.position.z;return[rx*fx+rz*fz,rx*-fz+rz*fx]};
 function carAt(){if(drive||crash||pos.y>.5||race)return null;let best=null,bd=9;
-  for(const c of cars){if(!c.g.visible)continue;const[f,l]=toCarLocal(c.g,pos.x,pos.z);const al=Math.abs(l);if(Math.abs(f)<2.1&&al>.7&&al<2.1&&al<bd){bd=al;best=c}}return best}
+  for(const c of cars){if(!c.g.visible)continue;const d=Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z);if(d<5&&d<bd){bd=d;best=c}}return best}
 function toggleDrive(){if(drive)exitCar();else if(driveHint)enterCar(driveHint)}
 function enterCar(c){const[fx,fz]=carF(c.g);drive={c,h:Math.atan2(fx,fz),v:0};c.driven=true;c.parked=false;c.v=0;
   c.glass=c.g.children[1];c.glassM=c.glass.material;c.glass.material=glassT;c.g.add(wheelRing);wheelRing.position.set(.12,1.22,.42);
@@ -1695,7 +1696,7 @@ function driveTick(dt,f,s){const D=drive,c=D.c;if(crash&&crash.drive&&crash.t<2.
   pos.y=0;vy=0;heading=D.h;c.g.position.set(pos.x,0,pos.z);c.g.rotation.y=D.h-Math.PI/2;wheelRing.rotation.z=-s*.8;
   if(!drag){const cy=D.h+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*(Math.abs(D.v)>1?2.4:.6))}
   try{engine(true,Math.abs(D.v))}catch(e){}}
-function driveHintTick(){driveHint=drive?null:carAt();const show=!!(drive||driveHint);if(bDrive.hidden===show)bDrive.hidden=!show;const txt=drive?TC('내리기')+(COARSE?'':' (F)'):'🚗 '+TC('운전석에 타기')+(COARSE?'':' (F)');if(bDrive.textContent!==txt)bDrive.textContent=txt}
+function driveHintTick(){driveHint=drive?null:carAt();if(driveHint){driveHint.stall=Math.max(driveHint.stall||0,2.5)}const show=!!(drive||driveHint);if(bDrive.hidden===show)bDrive.hidden=!show;const txt=drive?TC('내리기')+(COARSE?'':' (F)'):'🚗 '+TC('운전석에 타기')+(COARSE?'':' (F)');if(bDrive.textContent!==txt)bDrive.textContent=txt}
 // a soft engine hum while driving
 let engO=null,engG=null;function engine(on,v=0){if(!AC||SND.vol<=0)return;if(on&&!engO){engO=AC.createOscillator();engO.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;engG=AC.createGain();engG.gain.value=0;engO.connect(lp);lp.connect(engG);engG.connect(AC.destination);engO.start()}
   if(!engO)return;if(!on){engG.gain.setTargetAtTime(0,AC.currentTime,.1);const o=engO;engO=null;setTimeout(()=>{try{o.stop()}catch(e){}},500);return}
