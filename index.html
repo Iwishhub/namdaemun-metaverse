@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.4</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -803,7 +803,7 @@ function crowdTick(dt,t){chatCD-=dt;
  if(chatCD<=0&&era==='now'&&!tour){let best=null,bd=7;for(const p of crowd){if(!p.g.visible||!p.talk||p.said>t-40)continue;const d=Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z);if(d<bd){bd=d;best=p}}
   if(best){const fb=cBub.find(e=>e.hidden);const ln=crowdLine(best);if(fb&&ln){best.said=t;chatCD=6+rnd()*6;fb._p=best;fb._t=6;const who=(CNAME[best.talk]||CNAME.kr)[LCODE[LANG]]+(best.foreign?' · '+NATN[best.nat][LCODE[LANG]]:'');
    fb.innerHTML=`<b>${esc(who)}</b>${esc(ln.txt)}${ln.tr&&ln.tr!==ln.txt?`<small>${esc(ln.tr)}</small>`:''}`;fb.hidden=false;
-   if(bd<6){const pr={g:best.fem?'f':'m',a:best.talk==='rs'?'senior':best.g.scale.x<.95?'young':'adult',i:best.k||0};say(ln.txt,ln.own,1,1,pr)}}}else chatCD=2}
+   if(bd<6){const pr={g:best.fem?'f':'m',a:best.talk==='rs'?'senior':best.g.scale.x<.95?'young':'adult',i:best.k||0};pr.at=[best.g.position.x,best.g.position.z,6];say(ln.txt,ln.own,1,1,pr)}}}else chatCD=2}
  for(const e of cBub){if(e.hidden)continue;e._t-=dt;const p=e._p;if(e._t<=0||!p.g.visible){e.hidden=true;continue}
   tmpV.set(p.g.position.x,(p.hy+.6)*p.g.scale.y,p.g.position.z).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1){e.style.opacity=0;continue}
   e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
@@ -1264,7 +1264,7 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
       const px=P.g.position.x,pz=P.g.position.z;P.g.position.set(x,0,z);
       if(moving){const dx=x-px,dz=z-pz;if(Math.hypot(dx,dz)>1e-4)P.g.rotation.y=Math.atan2(dx,dz);animate(P,1.1,dt)}else{const fc=(f>=1?b:a)[3];if(FACE[fc]!=null)P.g.rotation.y=FACE[fc];animate(P,0,dt);pose(P,(f>=1?b:a)[4],t)}}
     if(cerAct.doors){let k=null;for(const[tt,v]of cerAct.doors)if(act.t>=tt)k=v;const d0=cerAct.doors[0],d1=cerAct.doors[1];if(act.t>=d0[0]&&act.t<d1[0])setDoors(d0[1]+(d1[1]-d0[1])*((act.t-d0[0])/(d1[0]-d0[0])));else if(act.t>=d1[0])setDoors(d1[1]);else setDoors(d0[1])}
-    for(const s of cerAct.say){const id=s[0]+':'+cerLastKey;if(act.t>=s[0]&&!cerAct.fired.has(id)){cerAct.fired.add(id);const nearG=Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<90;if(s[1]==='drum'){if(nearG)cerDrum()}else if(s[1]==='horn'){if(nearG)conch()}else if(nearG){cerSay(s[1],s[2]);if(Math.hypot(s[1].g.position.x-pos.x,s[1].g.position.z-pos.z)<30)say(TC(s[2]),LANG,1,1,{g:'m',a:s[1]===HOGUN?'middle':'adult',i:s[1]===HOGUN?0:1})}}}}
+    for(const s of cerAct.say){const id=s[0]+':'+cerLastKey;if(act.t>=s[0]&&!cerAct.fired.has(id)){cerAct.fired.add(id);const nearG=Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<90;if(s[1]==='drum'){if(nearG)cerDrum()}else if(s[1]==='horn'){if(nearG)conch()}else if(nearG){cerSay(s[1],s[2]);if(Math.hypot(s[1].g.position.x-pos.x,s[1].g.position.z-pos.z)<30)say(TC(s[2]),LANG,1,1,{g:'m',a:s[1]===HOGUN?'middle':'adult',i:s[1]===HOGUN?0:1,at:[s[1].g.position.x,s[1].g.position.z,30]})}}}}
   else{cerAct=null;cerLastKey='';const st=show?cerSteady():null;CAST.forEach(P=>P.g.visible=false);
     if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
     setDoors(st?(st.open?1:0):1)}
@@ -1556,7 +1556,7 @@ let night=false;
 function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
 $('#bNight').onclick=()=>setNight(!night);
 
-const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.28,dist=10,heading=yaw+Math.PI,vy=0;
+const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.42,dist=(COARSE&&innerHeight>innerWidth)?5.8:6.2,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(drive||ride)return;if(pos.y<=0.001){vy=6.3}};
 function teleport(f){teleport0(f);const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
 function teleport0(f){if(window.__in){window.__in=null;try{IN.grp.visible=false;setNight(night)}catch(e){}}if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
@@ -3686,7 +3686,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.c
  try{const b=await (await fetch(a.href)).blob();await DLNS.save({filename:a.getAttribute('download')||'namdaemun.jpg',data:b});toast(TC('사진을 저장했어요'))}catch(err){if(err&&err.code==='declined')return;if(err&&err.code==='rate_limited'){toast(TC('잠시 뒤 다시 눌러 주세요'));return}toast(TC('이 화면에서는 저장할 수 없어요. 브라우저에서 열어 주세요.'))}},true);
 // ---------- v9.1 mascot photo: both in frame, heights matched, posing together ----------
 // photo faces for the player: same painter as pFace, with a few fun expressions
-function pFaceX(fem,kind){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(2,2);g.lineCap='round';g.lineJoin='round';
+function pFaceX(fem,kind){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(2,2);g.translate(0,16);g.lineCap='round';g.lineJoin='round';
  const open=x=>{g.fillStyle='#fff';g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,0,7);g.fill();const gr=g.createLinearGradient(0,90,0,145);gr.addColorStop(0,'#2b1a12');gr.addColorStop(1,fem?'#8a5a3c':'#6b4a36');g.fillStyle=gr;g.beginPath();g.ellipse(x+2,120,fem?19:17,fem?25:22,0,0,7);g.fill();
   g.fillStyle='#120b08';g.beginPath();g.ellipse(x+2,122,9,12,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-6,106,7,0,7);g.fill();g.beginPath();g.arc(x+9,132,3.5,0,7);g.fill();
   g.strokeStyle='#1c1210';g.lineWidth=fem?6:5;g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,Math.PI*1.08,Math.PI*1.92);g.stroke();if(fem){g.lineWidth=4;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*21,98);g.lineTo(x+k*30,90);g.stroke()}}};
@@ -3797,57 +3797,68 @@ function guGeo(){if(GUX.ok)return GUX;GUX.ok=1;const lat=(pts,seg)=>new THREE.La
  GUX.thigh=new THREE.CylinderGeometry(.07,.06,.45,14);GUX.shin=new THREE.CylinderGeometry(.06,.053,.45,14);GUX.knee=new THREE.SphereGeometry(.061,14,10);
  GUX.uarm=new THREE.CylinderGeometry(.052,.046,.33,12);GUX.farm=new THREE.CylinderGeometry(.046,.041,.31,12);GUX.elbow=new THREE.SphereGeometry(.047,12,8);
  const c=document.createElement('canvas');c.width=4;c.height=1;const g=c.getContext('2d');['#6e6e6e','#9a9a9a','#c4c4c4','#d6d6d6'].forEach((v,i)=>{g.fillStyle=v;g.fillRect(i,0,1,1)});GUX.grad=new THREE.CanvasTexture(c);GUX.grad.minFilter=GUX.grad.magFilter=THREE.NearestFilter;
- GUX.out=new THREE.MeshBasicMaterial({color:'#3a2430',side:THREE.BackSide});return GUX}
+ GUX.out=new THREE.MeshBasicMaterial({color:'#3a2a2a',side:THREE.BackSide});return GUX}
 function guStripe(a,b,n,rep){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=a;g.fillRect(0,0,64,64);g.fillStyle=b;for(let i=0;i<n;i++)g.fillRect(0,i*64/n,64,64/n/2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep||3,rep||3);return t}
-const GU_LS=.62,GU_TS=.78;
-// ① proportions: short legs, a shorter body, a much bigger head (about 3 heads tall)
-function guMapper(P,k){const kid=k[1]==='k',hs=kid?1.3:1.85,sh=P.fem?1.44:1.5,hyO=P.hy0||P.hy,shN=.9*GU_LS+(sh-.9)*GU_TS,hyN=shN+.07+.15*hs*.95;
- const isHead=o=>o===P.head||P.hair.includes(o);
- const xf=o=>{if(P.legs.includes(o)){o.position.y=.9*GU_LS;o.scale.setScalar(GU_LS);o.traverse(m=>{if(m.isMesh){m.scale.x*=1.5;m.scale.z*=1.5;if(m===o.shoe)m.scale.y*=1.35}});return}
-  if(P.arms.includes(o)){o.position.y=shN;o.position.x*=1.02;o.scale.setScalar(.8);o.traverse(m=>{if(m.isMesh&&!m.userData.held){m.scale.x*=1.28;m.scale.z*=1.28}});return}
+// ① proportions by age (NPCs are 1.7 m): kid 2.5 heads 0.95 m, young 3.3 heads 1.38 m, adult 3.9 heads 1.55 m
+// head radius r, neck, legs and torso lengths in metres; TW = shoulder width factor; AS = arm length factor; leg/arm radius; shoe size
+const GU_AGE={k:{r:.19,neck:0,leg:.253,tor:.317,TWm:.7,TWf:.72,legR:.05,armR:.036,shoe:[.13,.09,.2],bounce:1.3},
+ y:{r:.21,neck:.02,leg:.513,tor:.427,TWm:1.09,TWf:1.02,legR:.052,armR:.04,shoe:[.15,.095,.25],bounce:1},
+ a:{r:.2,neck:.04,leg:.638,tor:.472,TWm:1.2,TWf:1.08,legR:.056,armR:.043,shoe:[.14,.085,.25],bounce:.55}};
+function guAge(P,k){const A=GU_AGE[k[1]]||GU_AGE.y,sh=P.fem?1.44:1.5,kid=k[1]==='k';const r0=.112*1.12*(kid?1.28:1.1);
+ const o={A,sh,LS:A.leg/.9,TS:A.tor/(sh-.9),TW:P.fem?A.TWf:A.TWm,AS:A.tor*1.12/.64,hs:A.r/r0};o.shN=.9*o.LS+(sh-.9)*o.TS;o.hyN=o.shN+A.neck+A.r*.92;o.H=o.hyN+A.r;return o}
+function guMapper(P,k){const G=P.guA||(P.guA=guAge(P,k)),A=G.A,sh=G.sh,hyO=P.hy0||P.hy,hs=G.hs,shN=G.shN,hyN=G.hyN,LS=G.LS,TS=G.TS,TW=G.TW;
+ const isHead=o=>o===P.head||P.hair.includes(o);const body=[GEO.torso,GEO.coat,GEO.hip];
+ const xf=o=>{if(P.legs.includes(o)){o.position.y=.9*LS;o.position.x*=Math.max(.8,TW);o.scale.setScalar(LS);const f=A.legR/(.065*LS);o.traverse(m=>{if(m.isMesh&&m!==o.shoe){m.scale.x*=f;m.scale.z*=f}});o.userData.guShoe=1;return}
+  if(P.arms.includes(o)){o.position.y=shN-.01;o.position.x*=TW;o.scale.setScalar(G.AS);const f=A.armR/(.048*G.AS);o.traverse(m=>{if(m.isMesh&&!m.userData.held&&!m.userData.wear){m.scale.x*=f;m.scale.z*=f}});return}
   if(o.isGroup&&!o.isMesh&&Math.abs(o.position.y)<1e-6&&o.children.length&&!isHead(o)){o.children.slice().forEach(xf);return}
   if(o.isMesh&&o.geometry===GEO.neck){o.visible=false;return}
   const y=o.position.y;if(isHead(o)||y>hyO-.12){o.position.y=hyN+(y-hyO)*hs;o.position.x*=hs;o.position.z*=hs;o.scale.multiplyScalar(hs);return}
-  const F=v=>v<.9?v*GU_LS:v<=sh+.03?.9*GU_LS+(v-.9)*GU_TS:shN+(v-sh);
+  const F=v=>v<.9?v*LS:v<=sh+.03?.9*LS+(v-.9)*TS:shN+(v-sh);o.position.x*=TW;if(o.isMesh&&body.includes(o.geometry)){o.scale.x*=TW;o.scale.z*=TW}
   // a mesh keeps its bottom and top on the new body (long robes, skirts, coats)
   if(o.isMesh&&o.geometry&&!o.rotation.x&&!o.rotation.z){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const sy=o.scale.y,lo=g.boundingBox.min.y,hi=g.boundingBox.max.y,b0=y+lo*sy,t0=y+hi*sy;if(t0-b0>.02){const b1=F(b0),t1=F(t0),ns=sy*(t1-b1)/(t0-b0);o.scale.y=ns;o.position.y=b1-lo*ns;return}}
   o.position.y=F(y)};
  return{xf,hs,hyN}}
-function guShape(P,k){P.hy0=P.hy;const X=guMapper(P,k);P.b.children.slice().forEach(X.xf);P.hy=X.hyN;P.guHs=X.hs;
+function guShape(P,k){P.hy0=P.hy;P.guA=guAge(P,k);P.g.scale.setScalar(1);const X=guMapper(P,k);P.b.children.slice().forEach(X.xf);P.hy=X.hyN;P.guHs=X.hs;P.guH=P.guA.H;
  // glasses would cover the bigger face: keep them small
  if(P.hairX)P.hairX.children.forEach(c=>{if(c.geometry&&c.geometry.type==='TorusGeometry'){c.scale.multiplyScalar(.72);c.position.x*=.8}})}
 // ② rounded silhouette: rounder geometry for the same parts
 function guRound(P){const G=guGeo(),sw=new Map([[GEO.torso,G.torso],[GEO.coat,G.coat],[GEO.hip,G.hip],[GEO.hand,G.hand],[GEO.thigh,G.thigh],[GEO.shin,G.shin],[GEO.knee,G.knee],[GEO.uarm,G.uarm],[GEO.farm,G.farm],[GEO.elbow,G.elbow]]);
- P.g.traverse(m=>{if(!m.isMesh)return;if(m.geometry===GEO.shoe){m.geometry=G.shoe;m.scale.set(m.scale.x*.82,m.scale.y*.6,m.scale.z*1.75);m.position.y+=.01;return}const n=sw.get(m.geometry);if(n)m.geometry=n})}
+ P.g.traverse(m=>{if(!m.isMesh)return;if(m.geometry===GEO.shoe){const A=P.guA,L=A?A.LS:1,d=A?A.A.shoe:[.11,.08,.24];m.geometry=G.shoe;m.scale.set(d[0]/(.14*L),d[1]/(.14*L),d[2]/(.14*L));m.position.y=-.43-.0/L+d[1]*.15/L;m.position.z=.035/L;return}const n=sw.get(m.geometry);if(n)m.geometry=n})}
 // ④ outfits for today's market: each character gets its own look
 const GU_FIT={gy:{top:'#ffffff',stripe:'#ff9cc4',bot:'#ff7fb0',shoe:'#ffffff',legs:'skin',skirt:'#ff7fb0',bag:'#ff5d93'},
  by:{top:'#8fb9ff',bot:'#34405c',shoe:'#ffffff',hood:1,cap:'#ff5d5d',bag:'#ff8a3d'},
  gk:{top:'#ffd84a',bot:'#ffd84a',shoe:'#ff6f9a',legs:'skin',skirt:'#ff9f6b',hbag:1},
- bk:{top:'#ffffff',stripe:'#4f8fe0',bot:'#34405c',shoe:'#ffd84a',cap:'#ffd23f'},
- ga:{top:'#d9a77a',bot:'#3a3440',shoe:'#7a4a3a',scarf:'#e0435f',bag:'#7a3f2c'},
- ba:{top:'#2f3b4c',bot:'#3a3a40',shoe:'#5a3a2a',shirt:1,bag:'#5e4330'}};
+ bk:{top:'#ffffff',stripe:'#4f8fe0',bot:'#34405c',shoe:'#ffd84a',cap:'#ffd23f',bag:'#e04848'},
+ ga:{top:'#8a4a72',bot:'#3a3440',shoe:'#7a4a3a',scarf:'#f2b84b',bag:'#c0392b',bob:1},
+ ba:{top:'#3b5b8c',bot:'#3a3a40',shoe:'#5a3a2a',shirt:1,bag:'#5e4330',fedora:'#6b4a35'}};
 function guOutfit(P,k){if(window.__era&&window.__era!=='now')return;const F=GU_FIT[k];if(!F)return;const fem=k[0]==='g',hs=P.guHs||1;
  if(F.stripe){P.tm.map=guStripe(F.top,F.stripe,8,3);P.tm.color.set('#ffffff');P.tm.needsUpdate=true}else{P.tm.map=null;P.tm.color.set(F.top);P.tm.needsUpdate=true}P.guMap=P.tm.map;
  P.bm.color.set(F.bot);P.c0=[F.top,F.bot];P.cOrig=[F.top,F.bot];const shoeM=M(F.shoe);P.legs.forEach(l=>{if(l.shoe)l.shoe.material=shoeM});P.shoeOrig=P.legs.map(l=>l.shoe&&l.shoe.material);
  if(F.legs==='skin'){const sk=M('#ffd9c0'),sock=M('#ffffff');P.legs.forEach(l=>{l.traverse(m=>{if(m.isMesh&&m.material===P.bm)m.material=sk});const kn=l.kn;if(kn){const s=part(new THREE.CylinderGeometry(.062,.058,.16,12),sock,0,-.33,0,kn);s.scale.set(1.42,1,1.42)}})}
- const hipY=.9*GU_LS,top=.9*GU_LS+((P.fem?1.44:1.5)-.9)*GU_TS+.05;
- if(F.skirt)P.b.children.forEach(o=>{if(o.isMesh&&o.geometry===GEO.coat){o.scale.y*=.62;o.position.y+=.8*GU_TS*(1-.62)/2}});
+ const GA=P.guA,hipY=GA.shN-GA.A.tor,top=GA.shN+.05;
+ if(F.skirt)P.b.children.forEach(o=>{if(o.isMesh&&o.geometry===GEO.coat){o.scale.y*=.62;o.position.y+=.8*GA.TS*(1-.62)/2}});
  if(F.skirt){const sk=part(new THREE.CylinderGeometry(.2,.29,.24,20,1,true),M(F.skirt),0,hipY,0,P.b);sk.material.side=THREE.DoubleSide;sk.scale.z=.8;for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const pl=part(new THREE.BoxGeometry(.012,.22,.012),M('#e8558f'),Math.sin(a)*.245,hipY,Math.cos(a)*.245*.8,P.b);pl.rotation.y=a}}
  // bags already on the body: recolour; add a strap for the small bag
  P.b.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&!P.hair.includes(o)&&o.material!==P.tm&&o.material!==P.bm){const p=o.geometry.parameters;if(p.width>.15&&p.width<.36&&p.depth<.2&&F.bag){o.material=M(F.bag);if(p.width<.2&&p.height<.25){const st=part(new THREE.TorusGeometry(.27,.008,6,40,Math.PI*1.05),M('#5a3424'),0,o.position.y+.2,.02,P.b);st.rotation.set(0,0,-.95);st.scale.z=.55}}if(F.hbag&&p.width>.3){o.visible=false;const hb=part(new THREE.SphereGeometry(.17,16,12),M('#ff9cc8'),0,o.position.y,o.position.z-.02,P.b,[1,1.1,.7]);for(const s of[-1,1])part(new THREE.SphereGeometry(.04,10,8),M('#5fc9e8'),s*.11,o.position.y+.16,o.position.z-.02,P.b)}}});
  if(F.hood){const hd=part(new THREE.TorusGeometry(.13,.05,10,22),P.tm,0,top-.02,-.05,P.b);hd.rotation.x=Math.PI/2;for(const s of[-1,1])part(new THREE.CylinderGeometry(.006,.006,.16,6),M('#ffffff'),s*.04,top-.12,.15,P.b);part(new THREE.BoxGeometry(.2,.08,.02),M('#7aa6f0'),0,hipY+.16,.155,P.b)}
  if(F.scarf){const sc=part(new THREE.TorusGeometry(.1,.035,10,22),M(F.scarf),0,top-.02,0,P.b);sc.rotation.x=Math.PI/2;part(new THREE.BoxGeometry(.06,.16,.03),M(F.scarf),.05,top-.12,.12,P.b).rotation.z=.2}
  if(F.shirt){part(new THREE.BoxGeometry(.09,.2,.02),M('#f4f4f0'),0,top-.12,.165,P.b);part(new THREE.BoxGeometry(.028,.15,.022),M('#c0392b'),0,top-.13,.172,P.b)}
+ // back view: long hair split up so the clothes show; adults get a bob or a hat
+ if(fem)P.b.children.forEach(o=>{if(o.isMesh&&o.geometry===GEO.back)o.visible=false});
+ if(F.bob&&P.hairX){const HMt=P.hair[0].material;P.hairX.children.forEach(c=>{if(c.isMesh&&c.scale.y>1.5&&c.position.y<0)c.visible=false});const bob=new THREE.Mesh(new THREE.SphereGeometry(.13,22,14,Math.PI*.95,Math.PI*1.1,0,Math.PI*.72),HMt);bob.position.set(0,-.005,-.004);bob.scale.set(1.1,1.12,1.08);P.hairX.add(bob);P.hair.push(bob);bob.userData.guKeep=1;
+  for(const sd of[-1,1]){const cu=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),HMt);cu.position.set(sd*.118,-.075,.01);cu.scale.set(.75,1.1,1);P.hairX.add(cu);P.hair.push(cu);cu.userData.guKeep=1}}
+ if(F.fedora){const H=P.head,fm=M(F.fedora);const cr=part(new THREE.CylinderGeometry(.1,.118,.09,22),fm,0,.115,-.005,H);cr.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.19,.19,.012,26),fm,0,.075,0,H);br.userData.guCap=1;const bd=part(new THREE.CylinderGeometry(.119,.12,.025,22),M('#2a1d16'),0,.085,-.005,H);bd.userData.guCap=1;
+  if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06){c.visible=false;c.userData.guUnderCap=1}})}
  if(F.cap){if(k==='bk')P.b.children.forEach(o=>{if(!o.isMesh||o.position.y<P.hy-.1)return;const g=o.geometry,q=g.parameters||{};if((g.type==='SphereGeometry'&&Math.abs(q.radius-.15)<1e-3)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.02)<1e-3))o.visible=false});
  // a cap on the head: in the head's own units
   const H=P.head,cm=M(F.cap);H.children.filter(c=>c.userData.guCap).forEach(c=>H.remove(c));const cp=part(new THREE.SphereGeometry(.132,22,12,0,Math.PI*2,0,Math.PI*.46),cm,0,.018,-.004,H,[1.02,.92,1.04]);part(new THREE.SphereGeometry(.014,8,6),cm,0,.14,0,H).userData.guCap=1;cp.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.08,.08,.01,18,1,false,-Math.PI/2,Math.PI),cm,0,.05,.095,H);br.rotation.x=-.18;br.userData.guCap=1;if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06){c.visible=false;c.userData.guUnderCap=1}});
   }}
 // ③ toon shading and a thin outline
 const GU_MAT=new Map();
-function guToon(P){const G=guGeo();const conv=m=>{if(!m||m.isMeshBasicMaterial||m.transparent||m.isShaderMaterial)return m;let n=GU_MAT.get(m);if(n)return n;n=new THREE.MeshToonMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,gradientMap:G.grad,side:m.side});n.userData.src=m;GU_MAT.set(m,n);return n};
- const swap=m=>{const n=conv(m);if(m===skin&&n!==m)n.color.set('#ffdcc6');return n};const meshes=[];P.g.traverse(o=>{if(o.isMesh&&!o.userData.guOut)meshes.push(o)});
+function guToon(P){const G=guGeo();const conv=m=>{if(!m||m.isMeshBasicMaterial||m.transparent||m.isShaderMaterial)return m;let n=GU_MAT.get(m);if(n)return n;n=new THREE.MeshToonMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,gradientMap:G.grad,side:m.side});n.emissive=n.color.clone().multiplyScalar(.12);n.userData.src=m;GU_MAT.set(m,n);return n};
+ const swap=m=>{const n=conv(m);if(m===skin&&n!==m){n.color.set('#f6c9a8');n.emissive=n.color.clone().multiplyScalar(.12)}return n};const meshes=[];P.g.traverse(o=>{if(o.isMesh&&!o.userData.guOut)meshes.push(o)});
  for(const o of meshes){if(Array.isArray(o.material))continue;o.material=swap(o.material);
-  if(o.material.isMeshToonMaterial&&o.visible&&!o.userData.guNoOut&&!o.children.some(c=>c.userData.guOut)){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;if(r<.012)continue;const l=new THREE.Mesh(o.geometry,G.out);l.userData.guOut=1;l.scale.setScalar(1+Math.min(.22,.011/r));l.castShadow=false;o.add(l)}}
+  if(o.material.isMeshToonMaterial&&o.visible&&!o.userData.guNoOut&&!o.children.some(c=>c.userData.guOut)){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;if(r<.012)continue;const l=new THREE.Mesh(o.geometry,G.out);l.userData.guOut=1;l.scale.setScalar(1+Math.min(.25,.014/r));l.castShadow=false;o.add(l)}}
  P.tm=swap(P.tm);P.bm=swap(P.bm);if(P.shoeOrig)P.shoeOrig=P.shoeOrig.map(swap)}
 // ⑤ expressions and moves: breathing, a little head bob, quick poses from the 😊 button
 function guFace(P){const H=P.head;H.children.forEach(c=>{if(c.geometry===NOSEG)c.visible=false});const fm=H.children.find(o=>o.geometry===FACEG);if(!fm)return;
@@ -3861,7 +3872,25 @@ function guHair(P,k){const HG=P.hairX;if(!HG)return;const fem=k[0]==='g',age=k[1
  if(fem&&age!=='k'){for(const s of[-1,1])for(let i=0;i<3;i++){clump(s*(.105+i*.006),-.04-i*.05,-.01-i*.012,.028,.055,.03,.08,s*.12)}}
  // shine on the hair
  const hc=HM.color?HM.color.clone().lerp(new THREE.Color('#ffffff'),.42):new THREE.Color('#a08070');const sh=new THREE.Mesh(new THREE.TorusGeometry(.118,.006,6,28,1.5),new THREE.MeshBasicMaterial({color:hc}));sh.rotation.set(-1.05,0,Math.PI/2-.75);sh.position.set(0,.03,.0);HG.add(sh);sh.userData.guOut=1;sh.userData.guKeep=1}
-function glowUp(P,k){if(!P||P.gu)return;P.gu=1;if(k[0]==='g'&&P.hairX&&P.hairX.children[0])P.hairX.children[0].rotation.x-=.16;if(k[0]==='b'&&P.hairX&&P.hair[0]){const bh=new THREE.Mesh(new THREE.SphereGeometry(.119,20,10,Math.PI*1.05,Math.PI*.9,Math.PI*.25,Math.PI*.4),P.hair[0].material);bh.position.y=.005;P.hairX.add(bh);P.hair.push(bh);bh.userData.guKeep=1}if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guFace(P);guToon(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
+// faces by age: kids round eyes and a wide forehead, young bigger eyes with lashes, adults narrower almond eyes and stronger brows
+function pFaceAge(fem,age,closed){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(2,2);g.lineCap='round';g.lineJoin='round';
+ const E={k:{rx:26,ry:31,ey:128,lash:0,hl:2,by:88,bw:4,bs:24},y:{rx:fem?25:22,ry:fem?29:25,ey:134,lash:fem?1:0,hl:2,by:94,bw:fem?5:8,bs:26},a:{rx:fem?24:22,ry:fem?19:16,ey:136,lash:fem?1:0,hl:1,by:108,bw:fem?6:10,bs:24}}[age]||{};
+ const X=[76,180];
+ for(const x of X){if(closed){g.strokeStyle='#2a1d17';g.lineWidth=7;g.beginPath();g.arc(x,E.ey-4,E.rx*.9,.15*Math.PI,.85*Math.PI);g.stroke();continue}
+  g.fillStyle='#fff';g.beginPath();g.ellipse(x,E.ey,E.rx,E.ry,0,0,7);g.fill();
+  const gr=g.createLinearGradient(0,E.ey-E.ry,0,E.ey+E.ry);gr.addColorStop(0,'#2b1a12');gr.addColorStop(1,age==='k'?'#9a6a48':fem?'#8a5a3c':'#6b4a36');g.fillStyle=gr;g.beginPath();g.ellipse(x+2,E.ey+3,E.rx*.8,E.ry*.86,0,0,7);g.fill();
+  g.fillStyle='#120b08';g.beginPath();g.ellipse(x+2,E.ey+5,E.rx*.38,E.ry*.42,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-E.rx*.28,E.ey-E.ry*.38,E.rx*.3,0,7);g.fill();if(E.hl>1){g.beginPath();g.arc(x+E.rx*.38,E.ey+E.ry*.5,E.rx*.15,0,7);g.fill()}
+  // upper lid line, thicker so it reads at small size
+  g.strokeStyle='#1c1210';g.lineWidth=age==='a'?8:7;g.beginPath();g.ellipse(x,E.ey,E.rx+1,E.ry+1,0,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  if(E.lash){g.lineWidth=5;const o=x<128?-1:1;for(const t of[0,1]){g.beginPath();g.moveTo(x+o*E.rx*(.82+t*.12),E.ey-E.ry*(.55-t*.25));g.lineTo(x+o*(E.rx+8+t*3),E.ey-E.ry*(.78-t*.3));g.stroke()}}}
+ g.strokeStyle=age==='a'?'#2e2018':'#4a3426';g.lineWidth=E.bw;for(const sd of[-1,1]){g.beginPath();if(age==='a'&&!fem){g.moveTo(128+sd*24,E.by-E.ry*.2);g.lineTo(128+sd*70,E.by-E.ry*.6)}else{g.moveTo(128+sd*E.bs,E.by-E.ry*.35);g.quadraticCurveTo(128+sd*50,E.by-E.ry*.35-10,128+sd*72,E.by-E.ry*.35)}g.stroke()}
+ g.fillStyle=age==='k'?'rgba(255,105,130,.55)':age==='a'?'rgba(225,110,120,.3)':'rgba(255,110,140,.45)';for(const x of[56,200]){g.beginPath();g.ellipse(x,E.ey+40,age==='k'?24:20,12,0,0,7);g.fill()}
+ g.strokeStyle='#a33a45';g.lineWidth=7;const my=E.ey+(age==='k'?66:56);g.beginPath();if(age==='k'){g.fillStyle='#8a2a33';g.moveTo(110,my);g.quadraticCurveTo(128,my+20,146,my);g.closePath();g.fill()}else{g.moveTo(112,my);g.quadraticCurveTo(128,my+14,144,my);g.stroke()}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})}
+const PFAGE={};
+function guBlob(P){if(!GUX.blobT){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(40,25,30,.45)');gr.addColorStop(.6,'rgba(40,25,30,.22)');gr.addColorStop(1,'rgba(40,25,30,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);GUX.blobT=new THREE.CanvasTexture(c)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:GUX.blobT,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.015;const s=.55+(P.guH||1.4)*.25;m.scale.set(s,s*.8,1);m.userData.guOut=1;m.renderOrder=1;P.g.add(m);P.blob=m}
+function glowUp(P,k){if(!P||P.gu)return;P.gu=1;{const key=(k[0]==='g'?'f':'m')+k[1];PFAGE[key]=PFAGE[key]||[pFaceAge(k[0]==='g',k[1],false),pFaceAge(k[0]==='g',k[1],true)];P.blinkM=PFAGE[key];const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0]}if(k[0]==='g'&&P.hairX&&P.hairX.children[0])P.hairX.children[0].rotation.x-=(k[1]==='k'?.16:.3);if(k[0]==='b'&&P.hairX&&P.hair[0]){const bh=new THREE.Mesh(new THREE.SphereGeometry(.119,20,10,Math.PI*1.05,Math.PI*.9,Math.PI*.25,Math.PI*.4),P.hair[0].material);bh.position.y=.005;P.hairX.add(bh);P.hair.push(bh);bh.userData.guKeep=1}if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guFace(P);guToon(P);guBlob(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
 {const _mp=makePlayer;makePlayer=function(k){_mp(k);try{glowUp(player,k)}catch(e){console.error(e)}}}
 // an era change dresses the player again: rebuild so the clothes fit the new body
 {const _dr=dress;dress=function(p,e,opt){const r=_dr(p,e,opt);if(p&&p===player&&p.gu&&who){try{makePlayer(who)}catch(err){console.error(err)}}return r}}
@@ -3914,11 +3943,53 @@ function guPose(id){const pp=PPOSE.find(q=>q.id===id);if(!pp||!player)return;GU_
 function guTick(dt,t){const P=player;if(!P||!P.gu)return;const ui=$('#guEmo');if(ui){const hide=!!(drive||MPH);ui.style.display=hide?'none':'';const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
  // the curved face follows whatever face is showing (blinks, photo faces)
  if(P.faceD){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm&&P.faceD.material!==fm.material)P.faceD.material=fm.material}
+ const A=P.guA&&P.guA.A,moving=!drive&&Math.abs(P.legs[0].rotation.x)>.03;
+ if(A&&moving&&!GU_P&&!MPH){const a=P.legs[0].rotation.x;P.arms[0].rotation.x=-a*1.15;P.arms[1].rotation.x=a*1.15;P.b.position.y=Math.abs(Math.cos(P.ph||0))*.05*A.bounce*((P.guH||1.4)/1.38);P.head.rotation.z=Math.sin(P.ph||0)*.05*A.bounce}
+ P.guIdle=moving||drive?0:(P.guIdle||0)+dt;{const want=(P.guIdle>2&&!GU_P&&!MPH&&!drive&&!(typeof eating!=='undefined'&&eating))?((((yaw-.5-heading)%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI):0;P.guTurn=(P.guTurn||0)+(want-(P.guTurn||0))*Math.min(1,dt*(want?2.5:8));if(Math.abs(P.guTurn)>.002)P.g.rotation.y=heading+P.guTurn}
+ if(P.blob)P.blob.visible=!drive;
  const still=!P.legs[0].rotation.x&&!drive;if(P.torsoM){const s0=P.torsoM.userData.sy0||(P.torsoM.userData.sy0=P.torsoM.scale.y);P.torsoM.scale.y=s0*(1+(still?Math.sin(t*2.2)*.018:0))}
  if(still&&!MPH&&!GU_P)P.head.rotation.z=Math.sin(t*.9)*.035;else if(!GU_P&&!MPH)P.head.rotation.z*=.9;
  if(GU_P){const S=GU_P;S.t+=dt;const moved=Math.hypot(pos.x-S.x,pos.z-S.z)>.08;if(moved||S.t>3||MPH){GU_P=null;guOff(P);return}
   const w=Math.min(1,S.t*4)*Math.min(1,(3-S.t)*4);guApply(P,S.pp,w,S.t)}}
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);try{guTick(dt,t)}catch(e){}}}
+// ---------- v9.4 voices: real male voices first, robotic voices out, age-fitted pitch and rate, volume by distance ----------
+// Apple's Eloquence and novelty voices (Eddy, Rocko, Grandpa...) are listed for Korean too; they sound robotic, so they are never picked.
+const VBAD=/\b(eddy|flo|grandma|grandpa|jacques|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph)\b|espeak/i;
+// Korean voices by platform (Edge natural, Apple, Android/ChromeOS "Google 한국어 1-4", Windows)
+const VMALE=/injoon|hyunsu|minsu|한국어 ?[34](?!\d)|ko-kr-x-ko[cd]|bongjin|gookmin|\bmale\b|남성|남자/i;
+const VFEM=/sunhi|google 한국의|yuna|jian|suhyun|sora|heami|한국어 ?[12](?!\d)|ko-kr-x-(kob|ism)|female|여성|여자|seoyeon|jimin/i;
+function vG2(v){const n=v.name+' '+(v.voiceURI||'');if(VMALE.test(n))return'm';if(VFEM.test(n))return'f';return vGender(v)}
+const vQ=v=>/natural|online|neural/i.test(v.name)?0:/premium|고품질/i.test(v.name)?.2:/google/i.test(v.name)?.3:/enhanced|향상/i.test(v.name)?.4:.8;
+pickV=function(lang,g,i,pref){if(!voices.length)loadV();let L=voices.filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(VCODE[lang].slice(0,2)));if(!L.length)return null;
+ const ok=L.filter(v=>!VBAD.test(v.name+' '+(v.voiceURI||'')));if(ok.length)L=ok;
+ const rank=v=>(vG2(v)===g?0:vG2(v)==='?'?1.5:3)+vQ(v)+(v.localService?0:.05);const S=L.slice().sort((a,b)=>rank(a)-rank(b)),same=S.filter(v=>vG2(v)===g);
+ if(pref&&same.length){const p=same.find(v=>pref.test(v.name+' '+(v.voiceURI||'')));if(p)return p}
+ if(same.length>1){const best=same.filter(v=>vQ(v)===vQ(same[0]));return best[(i||0)%best.length]}return same[0]||S[0]};
+// who speaks how: age and sex at the height of their fame
+// 양녕대군 (1394-1462): famous as the free-spirited crown prince who gave way to Sejong, a man in his twenties to thirties: clear male voice, natural pitch, lively pace
+// 정도전 (1342-1398): designed Hanyang and named its gates at 52-56: a mature statesman, a little lower and slower
+// 스카프 아저씨: a brisk market man in his sixties; guards: young soldiers
+Object.assign(VOICE,{p_yang:[1,.98,{g:'m',a:'adult',i:1,pref:/hyunsu|한국어 ?3(?!\d)|ko-kr-x-koc|minsu/i}],p_jeong:[.97,.9,{g:'m',a:'middle',i:0,pref:/injoon|한국어 ?4(?!\d)|ko-kr-x-kod|minsu/i}],
+ p_scarf:[1,1.08,{g:'m',a:'middle',i:0,pref:/injoon|한국어 ?4(?!\d)|ko-kr-x-kod|minsu/i}],guard:[1,1.02,{g:'m',a:'young',i:1}]});
+// volume: full within 3 m, then fading only a little (to 60%) toward the edge of the hearing range
+const vAt=at=>{if(!at)return 1;const d=Math.hypot(at[0]-pos.x,at[1]-pos.z),n=Math.min(3,at[2]*.4);return 1-.4*Math.max(0,Math.min(1,(d-n)/Math.max(.1,at[2]-n)))};
+let vWarned=false;
+mkU=function(text,lang,pitch,rate,prof){const u=new SpeechSynthesisUtterance(text.replace(/[『』「」“”"]/g,''));u.lang=VCODE[lang];prof=prof||{g:'f',a:'adult'};
+ const v=pickV(lang,prof.g,prof.i,prof.pref);if(v)u.voice=v;const vg=v?vG2(v):'?';
+ // a real voice of the right sex is kept near its own pitch so it stays natural; only when none exists is another voice bent
+ let P=prof.g==='m'?(vg==='m'?1:.62):prof.a==='child'?(vg==='m'?1.6:1.22):(vg==='m'?1.5:1);
+ const age={child:[1.04,1.05],young:[1.02,1.03],adult:[1,1],middle:[.95,.97],senior:[.9,.9]}[prof.a]||[1,1];
+ u.pitch=Math.max(.1,Math.min(2,P*age[0]*(pitch||1)));u.rate=Math.max(.5,Math.min(1.6,age[1]*(rate||1)));u.volume=vAt(prof.at);
+ if(prof.g==='m'&&lang==='ko'&&vg!=='m'&&!vWarned&&window.__gest&&LANG==='ko'){vWarned=true;setTimeout(()=>toast('이 기기에는 한국어 남성 음성이 없어 다른 음성을 낮춰 읽어요. iPhone·Mac은 설정의 음성 콘텐츠에서 Minsu를 내려받거나, PC는 Edge 브라우저로 열면 자연스러운 남성 목소리로 들려요.'),400)}
+ return u};
+// remember where the current line comes from, and go quiet once the player walks out of range
+let VSPK=null;{const _say=say;say=function(text,lang,pitch,rate,prof){VSPK=prof&&prof.at?prof.at:null;return _say(text,lang,pitch,rate,prof)}}
+{const _sl=sayList;sayList=function(){VSPK=null;return _sl.apply(null,arguments)}}
+function vTick(){if(!VSPK||!window.speechSynthesis)return;if(!speechSynthesis.speaking&&!speechSynthesis.pending){VSPK=null;return}if(Math.hypot(VSPK[0]-pos.x,VSPK[1]-pos.z)>VSPK[2]+2){VSPK=null;try{speechSynthesis.cancel()}catch(e){}}}
+{const _mt=mTick;mTick=function(dt,t){_mt(dt,t);try{vTick()}catch(e){}}}
+// sound panel says which Korean male voice this device has
+{const _rs=renderSnd;renderSnd=function(){_rs();if(LANG!=='ko'||!TTS)return;const v=pickV('ko','m',0);$('#sthm').textContent+=' · 남성 목소리: '+(v&&vG2(v)==='m'?v.name.replace(/ - Korean.*| \(Natural\)|Microsoft |Android Speech Recognition and Synthesis from Google /g,''):'이 기기에 없음')}}
+window.__vt={pickV,vG2,vAt,mkU,VOICE};
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
@@ -3955,7 +4026,7 @@ function tickBody(){
     if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
     else if(a.act==='write'){P.arms[1].rotation.x=-1.25+.25*Math.sin(t*1.6);P.arms[1].rotation.z=.1*Math.sin(t*3.2)}
     else{const k=(Math.sin(t*.8)+1)/2;P.arms[1].rotation.x=-1.4*Math.max(0,k*1.6-.6);P.arms[0].rotation.x=-.5}
-    const show=d<26&&!tour;if(show){a.t+=dt;if(a.t>(SND.voice&&window.speechSynthesis&&speechSynthesis.speaking&&a.sp?9:4.5)){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<11&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],v[2])}
+    const show=d<26&&!tour;if(show){a.t+=dt;if(a.t>(SND.voice&&window.speechSynthesis&&speechSynthesis.speaking&&a.sp?9:4.5)){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<11&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],Object.assign({},v[2],{at:[a.f.px,a.f.pz,11]}))}
       tmpV.set(a.f.px,P.g.position.y+(P.hy+.55)*P.g.scale.y,a.f.pz).project(camera);
       if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(TC(l))}<small>${tr('출처')}: ${esc(SRC[s0][0])}</small>`}
         a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}
@@ -3972,7 +4043,7 @@ function tickBody(){
     if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}{const lt=T.trail[T.trail.length-1];if(!lt||Math.hypot(lt[0]-T.x,lt[1]-T.z)>1)T.trail.push([T.x,T.z])}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
       if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt);SAFE(()=>docGesture(T,dt,t))}
     doc.g.position.set(T.x,0,T.z);
-    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,DOCV)}return ss[T.li%ss.length]})();
+    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}return ss[T.li%ss.length]})();
     tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`;const c=$('#tt .cur');if(c)c.textContent=line}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
   SAFE(()=>awareTick(dt,t));SAFE(()=>byeTick(dt,t));
   SAFE(()=>gTick(dt,t));SAFE(()=>inTick(dt,t));SAFE(()=>festTick(dt,t));SAFE(()=>mTick(dt,t));SAFE(()=>t91Tick(dt,t));
@@ -3982,7 +4053,7 @@ function tickBody(){
   if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
-  tgt.set(pos.x,(player&&player.gu&&!drive?Math.min(1.45,player.hy*player.g.scale.y+.12):1.45)+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  tgt.set(pos.x,(player&&player.gu&&!drive?Math.max(.75,Math.min(1.1,(player.guH||1.4)*.72)):1.45)+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
   if(player&&!drive&&!ride)player.g.visible=camD>.95;
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);SAFE(()=>focusCam(dt));
