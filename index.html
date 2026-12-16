@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.4</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.4.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3826,11 +3826,11 @@ function guRound(P){const G=guGeo(),sw=new Map([[GEO.torso,G.torso],[GEO.coat,G.
  P.g.traverse(m=>{if(!m.isMesh)return;if(m.geometry===GEO.shoe){const A=P.guA,L=A?A.LS:1,d=A?A.A.shoe:[.11,.08,.24];m.geometry=G.shoe;m.scale.set(d[0]/(.14*L),d[1]/(.14*L),d[2]/(.14*L));m.position.y=-.43-.0/L+d[1]*.15/L;m.position.z=.035/L;return}const n=sw.get(m.geometry);if(n)m.geometry=n})}
 // ④ outfits for today's market: each character gets its own look
 const GU_FIT={gy:{top:'#ffffff',stripe:'#ff9cc4',bot:'#ff7fb0',shoe:'#ffffff',legs:'skin',skirt:'#ff7fb0',bag:'#ff5d93'},
- by:{top:'#8fb9ff',bot:'#34405c',shoe:'#ffffff',hood:1,cap:'#ff5d5d',bag:'#ff8a3d'},
+ by:{top:'#8fb9ff',bot:'#34405c',shoe:'#ffffff',hood:1,bag:'#ff8a3d'},
  gk:{top:'#ffd84a',bot:'#ffd84a',shoe:'#ff6f9a',legs:'skin',skirt:'#ff9f6b',hbag:1},
- bk:{top:'#ffffff',stripe:'#4f8fe0',bot:'#34405c',shoe:'#ffd84a',cap:'#ffd23f',bag:'#e04848'},
+ bk:{top:'#ffffff',stripe:'#4f8fe0',bot:'#34405c',shoe:'#ffd84a',kidNoCap:1,bag:'#e04848'},
  ga:{top:'#8a4a72',bot:'#3a3440',shoe:'#7a4a3a',scarf:'#f2b84b',bag:'#c0392b',bob:1},
- ba:{top:'#3b5b8c',bot:'#3a3a40',shoe:'#5a3a2a',shirt:1,bag:'#5e4330',fedora:'#6b4a35'}};
+ ba:{top:'#3b5b8c',bot:'#3a3a40',shoe:'#5a3a2a',shirt:1,bag:'#5e4330'}};
 function guOutfit(P,k){if(window.__era&&window.__era!=='now')return;const F=GU_FIT[k];if(!F)return;const fem=k[0]==='g',hs=P.guHs||1;
  if(F.stripe){P.tm.map=guStripe(F.top,F.stripe,8,3);P.tm.color.set('#ffffff');P.tm.needsUpdate=true}else{P.tm.map=null;P.tm.color.set(F.top);P.tm.needsUpdate=true}P.guMap=P.tm.map;
  P.bm.color.set(F.bot);P.c0=[F.top,F.bot];P.cOrig=[F.top,F.bot];const shoeM=M(F.shoe);P.legs.forEach(l=>{if(l.shoe)l.shoe.material=shoeM});P.shoeOrig=P.legs.map(l=>l.shoe&&l.shoe.material);
@@ -3849,7 +3849,8 @@ function guOutfit(P,k){if(window.__era&&window.__era!=='now')return;const F=GU_F
   for(const sd of[-1,1]){const cu=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),HMt);cu.position.set(sd*.118,-.075,.01);cu.scale.set(.75,1.1,1);P.hairX.add(cu);P.hair.push(cu);cu.userData.guKeep=1}}
  if(F.fedora){const H=P.head,fm=M(F.fedora);const cr=part(new THREE.CylinderGeometry(.1,.118,.09,22),fm,0,.115,-.005,H);cr.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.19,.19,.012,26),fm,0,.075,0,H);br.userData.guCap=1;const bd=part(new THREE.CylinderGeometry(.119,.12,.025,22),M('#2a1d16'),0,.085,-.005,H);bd.userData.guCap=1;
   if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06){c.visible=false;c.userData.guUnderCap=1}})}
- if(F.cap){if(k==='bk')P.b.children.forEach(o=>{if(!o.isMesh||o.position.y<P.hy-.1)return;const g=o.geometry,q=g.parameters||{};if((g.type==='SphereGeometry'&&Math.abs(q.radius-.15)<1e-3)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.02)<1e-3))o.visible=false});
+ if(F.cap||F.kidNoCap){if(k==='bk')P.b.children.forEach(o=>{if(!o.isMesh||o.position.y<P.hy-.1)return;const g=o.geometry,q=g.parameters||{};if((g.type==='SphereGeometry'&&Math.abs(q.radius-.15)<1e-3)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.02)<1e-3))o.visible=false});
+ if(!F.cap)return;
  // a cap on the head: in the head's own units
   const H=P.head,cm=M(F.cap);H.children.filter(c=>c.userData.guCap).forEach(c=>H.remove(c));const cp=part(new THREE.SphereGeometry(.132,22,12,0,Math.PI*2,0,Math.PI*.46),cm,0,.018,-.004,H,[1.02,.92,1.04]);part(new THREE.SphereGeometry(.014,8,6),cm,0,.14,0,H).userData.guCap=1;cp.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.08,.08,.01,18,1,false,-Math.PI/2,Math.PI),cm,0,.05,.095,H);br.rotation.x=-.18;br.userData.guCap=1;if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06){c.visible=false;c.userData.guUnderCap=1}});
   }}
