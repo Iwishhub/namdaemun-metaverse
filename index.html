@@ -4407,7 +4407,7 @@ const VIDX={"ko":{"가메골 만두 줄 길어도 금방 빠지더라. 기다려
 // ---------- v9.9 people's voices: real recorded speech ----------
 // Every line a person in the market says was read aloud ahead of time by a neural speech model (Korean and
 // English: Supertonic; Japanese and Chinese: Kokoro) and shipped with the page as small MP3 clips, one pack per
-// language (vox/ko.bin, vox/en.bin, vox/ja.bin, vox/zh.bin). Each person gets a voice that fits them (woman or
+// language (vox/ko.mp3 ... vox/zh.mp3: the clips laid end to end). Each person gets a voice that fits them (woman or
 // man; child, young, adult, middle-aged or old), so they sound the same on every device. VIDX maps a line to its
 // clips: {text:{voice:[offset,length]}}.
 let VOX=load('ndm-vox2',{npc:'rec',doc:'tts'});
@@ -4415,7 +4415,7 @@ let VXG=null,VXCUR=null;const VXB={},VXD={};
 function vxInit(){if(!AC)audioInit();if(!AC)return null;if(VXG)return VXG;
  const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=3;c.attack.value=.005;c.release.value=.2;c.connect(AC.destination);
  VXG=AC.createGain();VXG.connect(c);return VXG}
-function vxLoad(lg){if(!VIDX[lg])return null;if(!VXB[lg])VXB[lg]=fetch('vox/'+lg+'.bin').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).catch(e=>{console.warn('vox',lg,e);setTimeout(()=>{VXB[lg]=null},20000);return null});return VXB[lg]}
+function vxLoad(lg){if(!VIDX[lg])return null;if(!VXB[lg])VXB[lg]=fetch('vox/'+lg+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).catch(e=>{console.warn('vox',lg,e);setTimeout(()=>{VXB[lg]=null},20000);return null});return VXB[lg]}
 // which recorded voice suits this person
 const VXWANT=p=>{const f=p.g==='f',a=p.a||'adult';if(a==='child')return f?'fc':'my';if(a==='young')return f?'fy':'my';if(a==='senior')return f?'fs':'ms';if(a==='middle')return f?'fa':'mm';return f?'fa':'ma'};
 const VXNEAR={fc:['fy','fa','fs'],fy:['fa','fc','fs'],fa:['fy','fs','fc'],fs:['fa','fy','fc'],my:['ma','mm','ms','cmd'],ma:['mm','my','ms','cmd'],mm:['ma','ms','cmd','my'],ms:['mm','ma','cmd','my'],cmd:['mm','ma','ms','my']};
