@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3791,6 +3791,93 @@ function mPhotoTick(dt,t){const S=MPH;if(!S)return;const m=S.m,g=m.g,P=player;S.
   const[y,mo,da]=mDate();g.fillStyle='#ff8a2a';g.font='700 36px "Courier New",monospace';g.textAlign='right';g.fillText(`'${String(y).slice(2)} ${String(mo).padStart(2,'0')} ${String(da).padStart(2,'0')}`,930,630);
   g.textAlign='center';g.fillStyle='#e2468f';g.font='700 68px Gaegu, "Noto Sans KR", sans-serif';g.fillText(jo(nick,'이랑','랑')+' '+TC(pp.name)+' '+pp.emo,W/2,790);g.fillStyle='#9a7f8c';g.font='32px Jua, "Noto Sans KR", sans-serif';g.fillText(TC('남대문시장 · 해치와 친구들 찾기'),W/2,850);
   g.fillStyle=D.col;g.beginPath();g.arc(W/2,975,62,0,7);g.fill();g.font='64px sans-serif';g.fillText(D.emoji,W/2,998);cb(c.toDataURL('image/jpeg',.9))};im.src=url}}
+// ---------- v9.2 player glow-up: proportions, rounded silhouette, toon shading, outfits, expressions ----------
+const GUX={};
+function guGeo(){if(GUX.ok)return GUX;GUX.ok=1;const lat=(pts,seg)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||22);
+ GUX.torso=lat([[0,-.31],[.16,-.31],[.172,-.24],[.188,-.04],[.212,.19],[.208,.27],[.165,.31],[0,.32]]);
+ GUX.coat=lat([[0,-.4],[.248,-.4],[.252,-.35],[.222,-.1],[.185,.18],[.172,.32],[.135,.39],[0,.4]]);
+ GUX.hip=lat([[0,-.09],[.16,-.09],[.172,-.04],[.172,.06],[.16,.09],[0,.09]],18);
+ GUX.shoe=new THREE.SphereGeometry(.07,16,12);GUX.hand=new THREE.SphereGeometry(.052,14,10);
+ GUX.thigh=new THREE.CylinderGeometry(.07,.06,.45,14);GUX.shin=new THREE.CylinderGeometry(.06,.053,.45,14);GUX.knee=new THREE.SphereGeometry(.061,14,10);
+ GUX.uarm=new THREE.CylinderGeometry(.052,.046,.33,12);GUX.farm=new THREE.CylinderGeometry(.046,.041,.31,12);GUX.elbow=new THREE.SphereGeometry(.047,12,8);
+ const c=document.createElement('canvas');c.width=4;c.height=1;const g=c.getContext('2d');['#6e6e6e','#9a9a9a','#c4c4c4','#d6d6d6'].forEach((v,i)=>{g.fillStyle=v;g.fillRect(i,0,1,1)});GUX.grad=new THREE.CanvasTexture(c);GUX.grad.minFilter=GUX.grad.magFilter=THREE.NearestFilter;
+ GUX.out=new THREE.MeshBasicMaterial({color:'#3a2430',side:THREE.BackSide});return GUX}
+function guStripe(a,b,n,rep){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=a;g.fillRect(0,0,64,64);g.fillStyle=b;for(let i=0;i<n;i++)g.fillRect(0,i*64/n,64,64/n/2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep||3,rep||3);return t}
+const GU_LS=.62,GU_TS=.78;
+// ① proportions: short legs, a shorter body, a much bigger head (about 3 heads tall)
+function guMapper(P,k){const kid=k[1]==='k',hs=kid?1.3:1.85,sh=P.fem?1.44:1.5,hyO=P.hy0||P.hy,shN=.9*GU_LS+(sh-.9)*GU_TS,hyN=shN+.07+.15*hs*.95;
+ const isHead=o=>o===P.head||P.hair.includes(o);
+ const xf=o=>{if(P.legs.includes(o)){o.position.y=.9*GU_LS;o.scale.setScalar(GU_LS);o.traverse(m=>{if(m.isMesh){m.scale.x*=1.5;m.scale.z*=1.5;if(m===o.shoe)m.scale.y*=1.35}});return}
+  if(P.arms.includes(o)){o.position.y=shN;o.position.x*=1.02;o.scale.setScalar(.8);o.traverse(m=>{if(m.isMesh&&!m.userData.held){m.scale.x*=1.28;m.scale.z*=1.28}});return}
+  if(o.isGroup&&!o.isMesh&&Math.abs(o.position.y)<1e-6&&o.children.length&&!isHead(o)){o.children.slice().forEach(xf);return}
+  if(o.isMesh&&o.geometry===GEO.neck){o.visible=false;return}
+  const y=o.position.y;if(isHead(o)||y>hyO-.2){o.position.y=hyN+(y-hyO)*hs;o.position.x*=hs;o.position.z*=hs;o.scale.multiplyScalar(hs);return}
+  const F=v=>v<.9?v*GU_LS:v<=sh+.03?.9*GU_LS+(v-.9)*GU_TS:shN+(v-sh);
+  // a mesh keeps its bottom and top on the new body (long robes, skirts, coats)
+  if(o.isMesh&&o.geometry&&!o.rotation.x&&!o.rotation.z){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const sy=o.scale.y,lo=g.boundingBox.min.y,hi=g.boundingBox.max.y,b0=y+lo*sy,t0=y+hi*sy;if(t0-b0>.02){const b1=F(b0),t1=F(t0),ns=sy*(t1-b1)/(t0-b0);o.scale.y=ns;o.position.y=b1-lo*ns;return}}
+  o.position.y=F(y)};
+ return{xf,hs,hyN}}
+function guShape(P,k){P.hy0=P.hy;const X=guMapper(P,k);P.b.children.slice().forEach(X.xf);P.hy=X.hyN;P.guHs=X.hs;
+ // glasses would cover the bigger face: keep them small
+ if(P.hairX)P.hairX.children.forEach(c=>{if(c.geometry&&c.geometry.type==='TorusGeometry'){c.scale.multiplyScalar(.72);c.position.x*=.8}})}
+// ② rounded silhouette: rounder geometry for the same parts
+function guRound(P){const G=guGeo(),sw=new Map([[GEO.torso,G.torso],[GEO.coat,G.coat],[GEO.hip,G.hip],[GEO.hand,G.hand],[GEO.thigh,G.thigh],[GEO.shin,G.shin],[GEO.knee,G.knee],[GEO.uarm,G.uarm],[GEO.farm,G.farm],[GEO.elbow,G.elbow]]);
+ P.g.traverse(m=>{if(!m.isMesh)return;if(m.geometry===GEO.shoe){m.geometry=G.shoe;m.scale.set(m.scale.x*.82,m.scale.y*.6,m.scale.z*1.75);m.position.y+=.01;return}const n=sw.get(m.geometry);if(n)m.geometry=n})}
+// ④ outfits for today's market: each character gets its own look
+const GU_FIT={gy:{top:'#ffffff',stripe:'#ff9cc4',bot:'#ff7fb0',shoe:'#ffffff',legs:'skin',skirt:'#ff7fb0',bag:'#ff5d93'},
+ by:{top:'#8fb9ff',bot:'#34405c',shoe:'#ffffff',hood:1,cap:'#ff5d5d',bag:'#ff8a3d'},
+ gk:{top:'#ffd84a',bot:'#ffd84a',shoe:'#ff6f9a',legs:'skin',skirt:'#ff9f6b',hbag:1},
+ bk:{top:'#ffffff',stripe:'#4f8fe0',bot:'#34405c',shoe:'#ffd84a',cap:'#ffd23f'},
+ ga:{top:'#d9a77a',bot:'#3a3440',shoe:'#7a4a3a',scarf:'#e0435f',bag:'#7a3f2c'},
+ ba:{top:'#2f3b4c',bot:'#3a3a40',shoe:'#5a3a2a',shirt:1,bag:'#5e4330'}};
+function guOutfit(P,k){if(window.__era&&window.__era!=='now')return;const F=GU_FIT[k];if(!F)return;const fem=k[0]==='g',hs=P.guHs||1;
+ if(F.stripe){P.tm.map=guStripe(F.top,F.stripe,8,3);P.tm.color.set('#ffffff');P.tm.needsUpdate=true}else{P.tm.map=null;P.tm.color.set(F.top);P.tm.needsUpdate=true}
+ P.bm.color.set(F.bot);P.c0=[F.top,F.bot];P.cOrig=[F.top,F.bot];const shoeM=M(F.shoe);P.legs.forEach(l=>{if(l.shoe)l.shoe.material=shoeM});P.shoeOrig=P.legs.map(l=>l.shoe&&l.shoe.material);
+ if(F.legs==='skin'){const sk=M('#ffd9c0'),sock=M('#ffffff');P.legs.forEach(l=>{l.traverse(m=>{if(m.isMesh&&m.material===P.bm)m.material=sk});const kn=l.kn;if(kn){const s=part(new THREE.CylinderGeometry(.062,.058,.16,12),sock,0,-.33,0,kn);s.scale.set(1.42,1,1.42)}})}
+ const hipY=.9*GU_LS,top=.9*GU_LS+((P.fem?1.44:1.5)-.9)*GU_TS+.05;
+ if(F.skirt)P.b.children.forEach(o=>{if(o.isMesh&&o.geometry===GEO.coat){o.scale.y*=.62;o.position.y+=.8*GU_TS*(1-.62)/2}});
+ if(F.skirt){const sk=part(new THREE.CylinderGeometry(.2,.29,.24,20,1,true),M(F.skirt),0,hipY,0,P.b);sk.material.side=THREE.DoubleSide;sk.scale.z=.8;for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const pl=part(new THREE.BoxGeometry(.012,.22,.012),M('#e8558f'),Math.sin(a)*.245,hipY,Math.cos(a)*.245*.8,P.b);pl.rotation.y=a}}
+ // bags already on the body: recolour; add a strap for the small bag
+ P.b.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&!P.hair.includes(o)&&o.material!==P.tm&&o.material!==P.bm){const p=o.geometry.parameters;if(p.width>.15&&p.width<.36&&p.depth<.2&&F.bag){o.material=M(F.bag);if(p.width<.2&&p.height<.25){const st=part(new THREE.TorusGeometry(.27,.008,6,40,Math.PI*1.05),M('#5a3424'),0,o.position.y+.2,.02,P.b);st.rotation.set(0,0,-.95);st.scale.z=.55}}if(F.hbag&&p.width>.3){o.visible=false;const hb=part(new THREE.SphereGeometry(.17,16,12),M('#ff9cc8'),0,o.position.y,o.position.z-.02,P.b,[1,1.1,.7]);for(const s of[-1,1])part(new THREE.SphereGeometry(.04,10,8),M('#5fc9e8'),s*.11,o.position.y+.16,o.position.z-.02,P.b)}}});
+ if(F.hood){const hd=part(new THREE.TorusGeometry(.13,.05,10,22),P.tm,0,top-.02,-.05,P.b);hd.rotation.x=Math.PI/2;for(const s of[-1,1])part(new THREE.CylinderGeometry(.006,.006,.16,6),M('#ffffff'),s*.04,top-.12,.15,P.b);part(new THREE.BoxGeometry(.2,.08,.02),M('#7aa6f0'),0,hipY+.16,.155,P.b)}
+ if(F.scarf){const sc=part(new THREE.TorusGeometry(.1,.035,10,22),M(F.scarf),0,top-.02,0,P.b);sc.rotation.x=Math.PI/2;part(new THREE.BoxGeometry(.06,.16,.03),M(F.scarf),.05,top-.12,.12,P.b).rotation.z=.2}
+ if(F.shirt){part(new THREE.BoxGeometry(.09,.2,.02),M('#f4f4f0'),0,top-.12,.165,P.b);part(new THREE.BoxGeometry(.028,.15,.022),M('#c0392b'),0,top-.13,.172,P.b)}
+ if(F.cap){if(k==='bk')P.b.children.forEach(o=>{if(!o.isMesh||o.position.y<P.hy-.1)return;const g=o.geometry,q=g.parameters||{};if((g.type==='SphereGeometry'&&Math.abs(q.radius-.15)<1e-3)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.02)<1e-3))o.visible=false});
+ // a cap on the head: in the head's own units
+  const H=P.head,cm=M(F.cap);H.children.filter(c=>c.userData.guCap).forEach(c=>H.remove(c));const cp=part(new THREE.SphereGeometry(.15,20,10,0,Math.PI*2,0,Math.PI*.4),cm,0,.03,0,H);cp.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.085,.085,.012,18,1,false,-Math.PI/2,Math.PI),cm,0,.055,.085,H);br.rotation.x=-.15;br.userData.guCap=1;
+  }}
+// ③ toon shading and a thin outline
+const GU_MAT=new Map();
+function guToon(P){const G=guGeo();const conv=m=>{if(!m||m.isMeshBasicMaterial||m.transparent||m.isShaderMaterial)return m;let n=GU_MAT.get(m);if(n)return n;n=new THREE.MeshToonMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,gradientMap:G.grad,side:m.side});n.userData.src=m;GU_MAT.set(m,n);return n};
+ const swap=m=>{const n=conv(m);return n};const meshes=[];P.g.traverse(o=>{if(o.isMesh&&!o.userData.guOut)meshes.push(o)});
+ for(const o of meshes){if(Array.isArray(o.material))continue;o.material=swap(o.material);
+  if(o.material.isMeshToonMaterial&&o.visible){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;if(r<.012)continue;const l=new THREE.Mesh(o.geometry,G.out);l.userData.guOut=1;l.scale.setScalar(1+Math.min(.22,.011/r));l.castShadow=false;o.add(l)}}
+ P.tm=swap(P.tm);P.bm=swap(P.bm);if(P.shoeOrig)P.shoeOrig=P.shoeOrig.map(swap)}
+// ⑤ expressions and moves: breathing, a little head bob, quick poses from the 😊 button
+function glowUp(P,k){if(!P||P.gu)return;P.gu=1;if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guToon(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
+{const _mp=makePlayer;makePlayer=function(k){_mp(k);try{glowUp(player,k)}catch(e){console.error(e)}}}
+// an era change dresses the player again: rebuild so the clothes fit the new body
+{const _dr=dress;dress=function(p,e,opt){const r=_dr(p,e,opt);if(p&&p===player&&p.gu&&who){try{makePlayer(who)}catch(err){console.error(err)}}return r}}
+// wear bought in shops is rebuilt later: fit it to the new body too
+{const _aw=applyWear;applyWear=function(P){_aw(P);try{if(P&&P.gu&&P.wear){const X=guMapper(P,P.guK);P.wear.children.slice().forEach(X.xf);const keep=P.gu;guToon(P);P.gu=keep}}catch(e){console.error(e)}}}
+if(player&&who)try{glowUp(player,who)}catch(e){console.error(e)}
+// quick poses: reuse the photo poses and faces
+const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
+{const st=document.createElement('style');st.textContent=`#guEmo{position:fixed;left:12px;bottom:max(150px,22vh);z-index:6;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start}
+#guEmo button{border:0;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.18);font:600 14px "Noto Sans KR",sans-serif;color:#7a2a55;padding:7px 12px;cursor:pointer}
+#guEmo .main{width:46px;height:46px;padding:0;font-size:24px;border-radius:50%}#guEmo .l{display:none}#guEmo.open .l{display:block}`;document.head.appendChild(st)}
+{const d=document.createElement('div');d.id='guEmo';d.innerHTML=`<button class="main" aria-label="${TC('포즈')}" title="${TC('포즈')}">😊</button>`+GU_EMO.map(id=>{const p=PPOSE.find(q=>q.id===id);return`<button class="l" data-p="${id}">${p.emo} ${TC(p.name)}</button>`}).join('');document.body.appendChild(d);
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('main')){d.classList.toggle('open');return}d.classList.remove('open');guPose(b.dataset.p)}}
+function guPose(id){const pp=PPOSE.find(q=>q.id===id);if(!pp||!player)return;GU_P={pp,t:0,x:pos.x,z:pos.z};emote(player,pp.emo,1.6)}
+function guApply(P,pp,w){[pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.x=A[0]*w;arm.rotation.z=A[1]*w;if(arm.el)arm.el.rotation.x=A[2]*w});if(P.b)P.b.rotation.z=pp.tz*w;
+ if(P.blinkM){P.blinkT=9;const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=pFaceGet(!!P.fem,pp.face)}}
+function guTick(dt,t){const P=player;if(!P||!P.gu)return;const ui=$('#guEmo');if(ui){const hide=!!(drive||window.__in&&false||MPH||(typeof G!=='undefined'&&G&&G.kind==='quiz'));ui.style.display=hide?'none':'';const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
+ // breathing and a little sway while standing
+ const still=!P.legs[0].rotation.x&&!drive;if(P.torsoM){const s0=P.torsoM.userData.sy0||(P.torsoM.userData.sy0=P.torsoM.scale.y);P.torsoM.scale.y=s0*(1+(still?Math.sin(t*2.2)*.018:0))}
+ if(still&&!MPH&&!GU_P)P.head.rotation.z=Math.sin(t*.9)*.035;else if(!GU_P)P.head.rotation.z*=.9;
+ if(GU_P){const S=GU_P;S.t+=dt;const moved=Math.hypot(pos.x-S.x,pos.z-S.z)>.08;if(moved||S.t>2.8||MPH){GU_P=null;if(P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0];P.blinkT=1}if(P.b)P.b.rotation.z=0;return}
+  const w=Math.min(1,S.t*4)*Math.min(1,(2.8-S.t)*4);guApply(P,S.pp,w);P.head.rotation.z=Math.sin(S.t*5)*.06}}
+{const _mT=mTick;mTick=function(dt,t){_mT(dt,t);try{guTick(dt,t)}catch(e){}}}
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
