@@ -214,7 +214,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.0</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1976,6 +1976,88 @@ function camClear(tgt,dir,far){let best=far;camSide.crossVectors(dir,WUP).normal
  for(const[a,b]of[[0,0],[.32,.22],[-.32,.22],[.32,-.22],[-.32,-.22]]){camO.copy(tgt).addScaledVector(camSide,a).addScaledVector(camUp,b);camRay.set(camO,dir);camRay.far=best;const h=camRay.intersectObjects(occluders,false)[0];if(h)best=Math.min(best,h.distance-.35)}
  for(let d=.3;d<best;d+=.25){const x=tgt.x+dir.x*d,z=tgt.z+dir.z*d,y=tgt.y+dir.y*d;const b=bldAt(x,z);if(b&&!inPass(x,z)&&y<(b.h||10)+.5){best=d-.35;break}}
  return Math.max(.45,best)}
+// ---------- v8.1 landmarks: tourist information kiosk, the scarf shop and its waiting area ----------
+const LMG=[],LMC=[];
+function facadeX(z,x0,x1){for(let x=x0;x<x1;x+=.1)if(bldAt(x,z))return x;return x1}
+function txtCanvas(w,h,fn){const t=canvasTex(w,h,fn);t.anisotropy=4;return t}
+function planeT(tex,w,h,par,x,y,z,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=ry;par.add(m);return m}
+function dirSign(arrow,ko,en,dist,bg){return txtCanvas(512,256,g=>{g.fillStyle=bg||'#1f3f99';g.fillRect(0,0,512,256);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(12,12,488,232);g.fillStyle='#fff';g.textBaseline='middle';
+ g.font='bold 92px sans-serif';g.textAlign='left';g.fillText(arrow,34,104);g.font='bold 26px sans-serif';g.fillText(dist,40,196);
+ g.textAlign='right';g.font='bold '+(ko.length>8?40:52)+'px "Noto Sans KR",sans-serif';g.fillText(ko,478,100);g.font='24px sans-serif';g.fillText(en,478,170)})}
+function buildLandmarks(){
+ const red=M('#c8202a'),grey=M('#dfe2e5'),dgrey=M('#6c7278'),win=new THREE.MeshLambertMaterial({color:'#9fb8c8',transparent:true,opacity:.35,depthWrite:false}),white=M('#f6f6f4');
+ // ---- 남대문시장 관광안내소: a booth against the east facade, facing the street ----
+ {const f=FP.info,zc=f.pz+.6,fx=facadeX(zc,f.px-3,f.px+6);const G=new THREE.Group();G.position.set(fx-1.05,0,zc);G.rotation.y=-Math.PI/2;scene.add(G);LMG.push(G);
+  box(2.8,2.3,1.9,grey,0,1.15,0,G);box(3.0,.12,2.3,white,0,2.36,.15,G);
+  // red frame round the service window, the window, counter shelf, the clerk inside
+  box(2.5,.1,.06,red,0,2.18,.96,G,false);box(2.5,.1,.06,red,0,.95,.96,G,false);for(const x of[-1.25,1.25])box(.1,1.33,.06,red,x,1.56,.96,G,false);
+  const glass=box(2.4,1.1,.02,win,0,1.56,.95,G,false);glass.castShadow=false;box(2.5,.06,.35,white,0,1.0,1.1,G,false);
+  const clerk=person('#2f4a7a','#2c2c30',.95,true);clerk.g.traverse(m=>m.castShadow=false);G.add(clerk.g);clerk.g.position.set(.2,0,.25);LMC.push(clerk);
+  // brochures: red MAP leaflets and a yellow guide on the shelf, an OPEN sign
+  const mapT=txtCanvas(64,96,g=>{g.fillStyle='#c4302b';g.fillRect(0,0,64,96);g.fillStyle='#fff';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText('MAP',32,30);g.fillRect(10,44,44,36)});
+  for(let i=0;i<3;i++){const m=planeT(mapT,.16,.24,G,.45+i*.2,1.16,1.2);m.rotation.x=-.25}
+  const guideT=txtCanvas(64,96,g=>{g.fillStyle='#f2c230';g.fillRect(0,0,64,96);g.fillStyle='#1f3f99';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('KOREA',32,24);g.fillText('GUIDE',32,44)});planeT(guideT,.16,.24,G,1.05,1.16,1.2).rotation.x=-.25;
+  planeT(txtCanvas(128,64,g=>{g.fillStyle='#1f3f99';g.fillRect(0,0,128,64);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText('OPEN',64,42)}),.42,.21,G,.3,1.45,.97);
+  // top sign: red board with the white i
+  planeT(txtCanvas(1024,192,g=>{g.fillStyle='#c8202a';g.fillRect(0,0,1024,192);g.fillStyle='#fff';g.fillRect(22,22,148,148);g.fillStyle='#c8202a';g.font='italic bold 130px serif';g.textAlign='center';g.fillText('i',96,148);g.fillStyle='#fff';g.textAlign='left';g.font='bold 74px "Noto Sans KR",sans-serif';g.fillText('남대문시장 관광안내소',196,92);g.font='bold 46px sans-serif';g.fillText('Tourist Information',198,160)}),3.0,.56,G,0,2.72,1.06);
+  box(3.0,.58,.08,red,0,2.72,1.0,G,false);
+  // blue direction boards below the window and on both sides; brown heritage panel for the gate
+  planeT(dirSign('←','남대문시장 2번 출입구','Namdaemun Market Gate 2','220m'),1.3,.62,G,-.68,.5,.96);
+  planeT(dirSign('↙','숭례문','Sungnyemun Gate','210m','#6b3f25'),1.3,.62,G,.68,.5,.96);
+  planeT(dirSign('→','회현역 (4호선)','Hoehyeon Stn. (Line 4)','90m'),1.75,.85,G,1.42,1.4,0,Math.PI/2);
+  planeT(dirSign('↙','갈치조림 골목','Galchijorim Alley','120m'),1.75,.85,G,1.42,.5,0,Math.PI/2);
+  planeT(dirSign('←','시청역 방향','City Hall Stn. (Line 1, 2)','460m'),1.75,.85,G,-1.42,1.4,0,-Math.PI/2);
+  planeT(dirSign('↑','신세계 백화점','Shinsegae Department Store','440m'),1.75,.85,G,-1.42,.5,0,-Math.PI/2);
+  carts.push(Object.assign([G.position.x,G.position.z],{st:{ux:0,uz:1,a0:-1.55,a1:1.55,l0:-1.15,l1:1.15}}));
+  f.px=G.position.x-2.6;f.pz=zc}
+ // ---- 스카프 아저씨 가게: scarf walls under a red-striped awning against the east facade ----
+ {const f=FP.scarf,a=actors.find(a=>a.f.id==='p_scarf'),zc=f.pz-.5,fx=facadeX(zc,f.px-3,f.px+8);const G=new THREE.Group();G.position.set(fx-.05,0,zc);G.rotation.y=-Math.PI/2;scene.add(G);LMG.push(G);
+  const pal=['#c4302b','#e2c27a','#36578c','#7b4a7c','#2f6a5a','#e8e1d4','#b56b45','#5c6b7a','#e07a5f','#81b29a','#f2cc8f','#3d405b','#d4a5a5','#9a8c98'];
+  const wallT=txtCanvas(1024,512,g=>{g.fillStyle='#3b3430';g.fillRect(0,0,1024,512);for(let r=0;r<3;r++)for(let i=0;i<26;i++){const x=8+i*39+(r%2)*14,y=12+r*166,c=pal[(i*7+r*3)%pal.length];g.fillStyle=c;g.fillRect(x,y,34,150);g.fillStyle='rgba(255,255,255,.35)';
+   if((i+r)%3===0)for(let k=0;k<6;k++)g.fillRect(x,y+10+k*24,34,7);else if((i+r)%3===1)for(let k=0;k<5;k++)for(let j=0;j<2;j++)g.fillRect(x+4+j*16,y+8+k*28,10,10);else{g.beginPath();for(let k=0;k<4;k++)g.arc(x+17,y+24+k*34,8,0,7);g.fill()}
+   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y+144,34,6)}});
+  planeT(wallT,5.2,2.5,G,0,1.35,.06);box(5.4,.08,.6,dgrey,0,2.62,.3,G,false);
+  // the striped awning
+  const awT=txtCanvas(512,64,g=>{for(let i=0;i<16;i++){g.fillStyle=i%2?'#f4efe6':'#c8453a';g.fillRect(i*32,0,32,64)}});awT.wrapS=THREE.RepeatWrapping;
+  const aw=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.9),new THREE.MeshLambertMaterial({map:awT,side:THREE.DoubleSide}));aw.position.set(0,2.85,1.0);aw.rotation.x=-Math.PI/2+.32;G.add(aw);
+  planeT(awT,5.6,.32,G,0,2.5,1.92);
+  // hanging scarves on a front rail and a table of folded packs
+  box(5,.04,.04,dgrey,0,2.32,.75,G,false);for(let i=0;i<18;i++){const s=box(.2,.95,.015,M(pal[i%pal.length]),-2.3+i*.27,1.84,.75,G,false);s.rotation.y=(i%3-1)*.25}
+  box(2.2,.06,.9,M('#d8d2c6'),-1.1,.82,1.55,G);for(const x of[-2.1,-.1])for(const z of[1.15,1.95])cyl(.025,.8,dgrey,x,.41,z,G,5);
+  for(let i=0;i<12;i++)box(.3,.05,.22,M(pal[(i*5)%pal.length]),-2.0+(i%6)*.33,.88+Math.floor(i/6)*.05,1.35+Math.floor(i/6)*.35,G,false);
+  // signs: the price and "국산 면 스카프 MADE IN KOREA"
+  sign('스카프 6장 10,000원','#fafaf7','#111',1.7,.42,G,1.2,2.95,1.95);
+  planeT(txtCanvas(512,160,g=>{g.fillStyle='#f2c230';g.fillRect(0,0,512,160);g.fillStyle='#111';g.font='bold 56px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('국산 면 스카프',256,72);g.font='bold 40px sans-serif';g.fillText('MADE IN KOREA',256,132)}),1.4,.44,G,-1.6,2.95,1.95);
+  // a big blue stock sack by the stall and two bulbs
+  const sack=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),M('#2f7fd1'));sack.scale.set(1,1.15,.8);sack.position.set(2.45,.5,1.3);G.add(sack);box(.6,.08,.3,M('#e2c23a'),2.45,.72,1.62,G,false);
+  for(const x of[-1.2,1.2]){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:'#ffd27a'}));b.position.set(x,2.45,.9);G.add(b)}
+  carts.push(Object.assign([G.position.x,G.position.z],{st:{ux:0,uz:1,a0:-2.7,a1:2.7,l0:-2.3,l1:.15}}));
+  // move the 스카프 아저씨 actor in front of his stall: black cap, a scarf in hand, waving people off
+  if(a){const P=a.P;for(const c of[...P.g.children])if(c!==P.b&&c.isGroup&&Math.abs(c.position.z+1.1)<.01)P.g.remove(c);
+   const x=fx-2.55,z=zc+1.2;const old=carts.find(c=>c[0]===a.f.px&&c[1]===a.f.pz);if(old){old[0]=x;old[1]=z}
+   P.g.position.set(x,0,z);P.g.rotation.y=-Math.PI/2;a.f.x=a.f.px=x;a.f.z=a.f.pz=z;a.f.ry=-Math.PI/2;acc(P,'cap',M('#1b1b1d'));
+   const hs=new THREE.Mesh(new THREE.PlaneGeometry(.26,.7),new THREE.MeshLambertMaterial({color:'#7b4a7c',side:THREE.DoubleSide}));hs.position.set(0,-.95,.05);P.arms[1].add(hs);
+   f.px=x-1.6;f.pz=z-1.4}}
+ // ---- 대기장소: a fenced waiting pen up the street, with a banner, the queue and a steward ----
+ {const f=FP.scarf;const z0=f.pz-10.5,zl=8.4,wx=facadeX(z0,f.px-14,f.px-2);let xw=null;for(let x=f.px-14;x<f.px;x+=.1){if(!bldAt(x,z0)&&!bldAt(x,z0-zl/2)&&!bldAt(x,z0+zl/2)){xw=x;break}}
+  const cx=(xw||f.px-6)+1.6,G=new THREE.Group();G.position.set(cx,0,z0);scene.add(G);LMG.push(G);
+  const fenceM=M('#b8bcc0'),yel=M('#e8c22a');const W=2.4,L=zl;
+  const rail=(x1,z1,x2,z2,y)=>{const l=Math.hypot(x2-x1,z2-z1),m=box(.05,.05,l,fenceM,(x1+x2)/2,y,(z1+z2)/2,G,false);m.rotation.y=Math.atan2(x2-x1,z2-z1)};
+  const side=(x1,z1,x2,z2,open)=>{const l=Math.hypot(x2-x1,z2-z1),n=Math.round(l/1.2);for(let i=0;i<=n;i++){const u=i/n,x=x1+(x2-x1)*u,z=z1+(z2-z1)*u;cyl(.03,1.05,fenceM,x,.53,z,G,6)}
+   rail(x1,z1,x2,z2,1.02);rail(x1,z1,x2,z2,.25);for(let i=0;i<n;i++){const u=(i+.5)/n;if(i%2===0){const p=box(.02,.35,1.0,yel,x1+(x2-x1)*u,.62,z1+(z2-z1)*u,G,false);p.rotation.y=Math.atan2(x2-x1,z2-z1)}}};
+  side(-W/2,-L/2,-W/2,L/2);side(W/2,-L/2,W/2,L/2-1.2);side(-W/2,-L/2,W/2,-L/2);
+  // banner on the street side: "남대문 스카프 아저씨 대기장소"
+  const banT=txtCanvas(1024,384,g=>{g.fillStyle='#fdfdfb';g.fillRect(0,0,1024,384);g.strokeStyle='#2a9d8f';g.lineWidth=16;g.strokeRect(10,10,1004,364);g.textAlign='center';g.textBaseline='middle';
+   const w=['남대문','스카프','아저씨'],c=['#2a9d8f','#e76f51','#2a9d8f'];g.font='bold 96px "Noto Sans KR",sans-serif';let x=170;w.forEach((t,i)=>{g.fillStyle=c[i];g.fillText(t,x,120);x+=345});g.fillStyle='#264653';g.font='bold 140px "Noto Sans KR",sans-serif';g.fillText('대기장소',512,272)});
+  planeT(banT,3.0,1.1,G,W/2+.04,.95,-.6,Math.PI/2);planeT(banT,3.0,1.1,G,W/2+.02,.95,-.6,-Math.PI/2);
+  // queue: two lines facing the shop, a steward in a yellow vest at the open end
+  const vest=M('#e8f046');
+  for(let i=0;i<14;i++){const row=i%2,k=Math.floor(i/2),x=cx+(row?.55:-.55),z=z0+L/2-1.2-k*1.05;if(z<z0-L/2+.4)break;const P=person(pc[Math.floor(rnd()*pc.length)],bc[Math.floor(rnd()*bc.length)],.94+rnd()*.1,rnd()<.6);P.g.traverse(m=>m.castShadow=false);
+   P.g.position.set(x,0,z);P.g.rotation.y=0;P.act='queue';P.ph2=rnd()*6;if(rnd()<.4)acc(P,rnd()<.5?'shop':'pack');idlers.push(P)}
+  const S=person('#2f2f33','#26292e',1,false);S.g.traverse(m=>m.castShadow=false);part(new THREE.BoxGeometry(.4,.5,.3),vest,0,1.22,0,S.b);S.g.position.set(cx+W/2+.7,0,z0+L/2-.3);S.g.rotation.y=-Math.PI/2;S.act='staff';S.ph2=2;idlers.push(S);
+  carts.push(Object.assign([cx,z0],{st:{ux:0,uz:1,a0:-L/2-.15,a1:L/2+.15,l0:-W/2-.15,l1:W/2+.15}}));
+  FP.scarf.queue=[cx,z0]}}
+function lmTick(dt,t){const now=era==='now';for(const G of LMG)G.visible=now;if(now)for(const c of LMC){const k=Math.floor((t+3)/5)%3;pose(c,k===1?'point':k===2?'phone':'look',t)}}
 // ---------- v8.0 life: varied poses, fans round famous places, item effects, showcase, camera snapshots ----------
 // emotes: small speech-bubble sprites that rise and fade above someone
 const EMO=[],emoTex={};
@@ -2004,7 +2086,7 @@ function pose(P,k,ph){const A=P.arms,H=P.head;A.forEach(a=>{a.rotation.set(0,0,0
  case'bow':P.b.rotation.x=.35*Math.max(0,s(ph*1.2));H.rotation.x=.2;break;
  case'pocket':A[0].rotation.z=.12;A[1].rotation.z=-.12;A[0].rotation.x=.08;A[1].rotation.x=.08;break}}
 const MODES={eat:['bite','bite','chew','point','laugh','look','share','chew','bite'],queue:['look','phone','stretch','chin','shrug','look','phone','point'],
- fan:['film','clap','point','laugh','cheer','look','film','wave'],stop:['look','chin','point','phone','shrug','look']};
+ fan:['film','clap','point','laugh','cheer','look','film','wave'],staff:['look','point','wave','look','point'],stop:['look','chin','point','phone','shrug','look']};
 const EMOS={film:'📸',clap:'👏',laugh:'ㅋㅋㅋ',cheer:'와!',point:'저기!',bite:'냠냠',wave:'👋',share:'먹어봐',chin:'음…',shrug:'글쎄',stretch:'아함~'};
 // fans: at least three onlookers at every famous shop and around each famous person, each doing something
 const FAME=[['gate',4],['p_scarf',4],['p_yang',3],['p_jeong',3],['mandu',3],['hyoja',2],['hotteok',3],['galchi',2],['bwon',2],['kal',2],['scarf',2],['flower',2],['opt007',2]];
@@ -2013,7 +2095,7 @@ function buildFans(){for(const[id,n]of FAME){const f=FP[id];if(!f)continue;const
    const fem=rnd()<.55,P=person(pc[Math.floor(rnd()*pc.length)],bc[Math.floor(rnd()*bc.length)],.94+rnd()*.1,fem);P.g.traverse(m=>m.castShadow=false);
    P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(cx-x,cz-z);P.act='fan';P.ph2=rnd()*6;P.fan=id;if(rnd()<.35)acc(P,rnd()<.5?'shop':'pack');idlers.push(P);made++}}}
 function lifeTick(dt,t){emoTick(dt);if(era!=='now')return;
- for(const P of idlers){if(!P.g.visible)continue;const m=P.act==='eat'?MODES.eat:P.act==='queue'?MODES.queue:P.act==='fan'?MODES.fan:null;if(!m)continue;
+ for(const P of idlers){if(!P.g.visible)continue;const m=P.act==='stop'?null:MODES[P.act]||null;if(!m)continue;
   if(!P.food8&&P.act==='eat')P.food8=P.arms[1].children.find(c=>c.isMesh&&c!==P.ph8)||1;
   if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=m[Math.floor(rnd()*m.length)];if(rnd()<.45&&EMOS[P.pk]&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,EMOS[P.pk])}
   pose(P,P.pk||m[0],t+P.ph2)}
@@ -2059,7 +2141,7 @@ function snapNow(){const src=renderer.domElement,W=1080,iw=W-80,ih=Math.round(iw
  g.fillStyle='#777';g.font='28px "Noto Sans KR",sans-serif';g.textAlign='right';g.fillText(ds,W-48,ih+110);g.textAlign='left';
  const url=c.toDataURL('image/jpeg',.9);$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='namdaemun-'+ds.replace(/[. :]/g,'')+'.jpg';
  const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');shutter();$('#snapv').hidden=false}
-try{buildFans()}catch(e){console.error(e)}
+try{buildLandmarks()}catch(e){console.error(e)}try{buildFans()}catch(e){console.error(e)}
 $('#bBag').onclick=()=>{const el=$('#bag');if(el.hidden){card.hidden=true;cartEl.hidden=true;renderBag();el.hidden=false}else el.hidden=true};
 $('#bagClose').onclick=()=>$('#bag').hidden=true;$('#snapClose').onclick=()=>$('#snapv').hidden=true;$('#snapAgain').onclick=()=>{$('#snapv').hidden=true;takeSnap()};
 $('#bSnap').onclick=takeSnap;$('#showSnap').onclick=takeSnap;$('#showClose').onclick=endShow;setTimeout(()=>{try{renderBag()}catch(e){}},400);
@@ -2090,7 +2172,7 @@ function tickBody(){
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));
   try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
-  SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));
+  SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>lmTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
   markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
