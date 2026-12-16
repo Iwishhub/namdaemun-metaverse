@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.8</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.9</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3104,11 +3104,8 @@ function festBuild(){if(FEST.built)return;FEST.built=true;const grp=new THREE.Gr
  const bim=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:'#ffd27a'}),bulbs.length);bulbs.forEach((p,i)=>{dummy.position.set(...p);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();bim.setMatrixAt(i,dummy.matrix)});grp.add(bim);
  // big screen on a truss beside the stage
  {const sc=new THREE.Group();put(sc,68,13,0,fRY+Math.PI+.35);box(.3,7,.3,M('#9aa0a8'),0,3.5,-.3,sc);box(7.6,4.5,.25,M('#111'),0,5,0,sc);FEST.scrTex=txtCanvas(1024,576,scrDraw);const pl=planeT(FEST.scrTex,7.2,4.05,sc,0,5,-.14,Math.PI);FEST.scr=pl;FEST.rects.push([66.5,69.5,11.5,14.5])}
- // 해치 costume character for photos
- {const h=new THREE.Group();const fur=M('#f3b23a'),mane=M('#c46a1f');box(.9,1.1,.7,fur,0,.95,0,h);const head=new THREE.Group();head.position.y=2.05;h.add(head);part(new THREE.SphereGeometry(.62,16,12),mane,0,0,-.05,head);part(new THREE.SphereGeometry(.5,16,12),fur,0,0,.12,head);
-  for(const s of[-1,1]){part(new THREE.SphereGeometry(.09,8,8),M('#1b1b1b'),s*.18,.08,.58,head);part(new THREE.SphereGeometry(.12,8,8),fur,s*.42,.38,0,head)}part(new THREE.SphereGeometry(.12,8,8),M('#c4302b'),0,-.12,.6,head);
-  for(const s of[-1,1]){box(.26,.7,.26,fur,s*.32,.35,0,h);const arm=new THREE.Group();arm.position.set(s*.55,1.4,0);h.add(arm);box(.22,.7,.22,fur,0,-.3,0,arm);h.userData['arm'+(s>0?'R':'L')]=arm}
-  put(h,46,-6,0,fRY+Math.PI*.8);FEST.hae=h;sign(TC('해치와 사진 찍기'),'#fff','#c4302b',1.6,.4,grp,...[at(46,-7.6)[0],2.6,at(46,-7.6)[2]],fRY+Math.PI)}
+ // 해치: Seoul's character, built from the 2024 design (see t89)
+ {const h=haeBuild();put(h,46,-6,0,fRY+Math.PI*.8);h.userData.ry0=h.rotation.y;FEST.hae=h;FEST.rects.push([45.2,46.8,-6.8,-5.2]);sign(TC('해치와 사진 찍기'),'#fff','#c4302b',1.6,.4,grp,...[at(46,-7.9)[0],2.6,at(46,-7.9)[2]],fRY+Math.PI)}
  FEST.rects.push([45,47,-7,-5])}
 function festDress(T){FEST.perf.forEach((P,i)=>{P.g.visible=i<T[2]});for(const k in FEST.ins)FEST.ins[k].visible=false;const n=T[2],kind=T[3],at=(a,c)=>fAt(a,c),place=(P,a,c,ry=fRY)=>{const[x,z]=at(a,c);P.g.position.set(x,1.12,z);P.g.rotation.y=ry};
  const putI=(k,a,c,y=1.12)=>{const[x,z]=at(a,c);const g=FEST.ins[k];g.position.set(x,y,z);g.rotation.y=fRY;g.visible=true};
@@ -3137,7 +3134,7 @@ function festTick(dt,t){const want=era==='now'&&night&&!window.__in;if(want&&!FE
  for(const P of FEST.aud){const s=Math.sin(t*(kind==='kpop'||kind==='band'?4:1.6)+P.ph3);P.b.rotation.z=s*.05;if(P.stick){P.arms[1].rotation.x=-2.4+s*.35;P.arms[1].rotation.z=.2*s}else if(P.ph8)P.arms[1].rotation.x=-1.5;else if(kind==='kpop'||kind==='band')P.arms[0].rotation.x=-2.6*Math.max(0,s)}
  for(const P of FEST.eat){const s=Math.sin(t*.9+P.ph3);P.arms[1].rotation.x=-.9-.5*Math.max(0,s);P.head.rotation.y=Math.sin(t*.3+P.ph3)*.4}
  FEST.beams.forEach((b,i)=>{b.rotation.z=Math.sin(t*.8+i*1.7)*.55;b.rotation.x=.35+Math.cos(t*.6+i)*.25});
- if(FEST.hae){const h=FEST.hae,R=h.userData.armR;if(R)R.rotation.z=1.9+Math.sin(t*5)*.4;h.position.y=Math.abs(Math.sin(t*2.2))*.05;if(Math.hypot(h.position.x-pos.x,h.position.z-pos.z)<6&&(FEST.ht=(FEST.ht||0)-dt)<=0){FEST.ht=4;emote({g:h,hy:2.3},'📸',1.4)}}}
+ if(FEST.hae)haeTick(dt,t)}
 // the screen card lists the videos; on GitHub Pages they play here, inside the Claude preview they open on YouTube
 const FEST_EMBED=/github\.io$|^localhost$|^127\./.test(location.hostname);
 function festVideo(i){const v=FEST_VID[i]||FEST_VID[0];closeCard();closeGame();mini.hidden=false;$('#mk').textContent=TC('제1회 남산 달빛축제 · 2026.11.16');$('#mt').textContent=TC(v[1]);
@@ -3148,6 +3145,132 @@ function festVideo(i){const v=FEST_VID[i]||FEST_VID[0];closeCard();closeGame();m
  $('#mbody').onclick=e=>{const b=e.target.closest('[data-fv]');if(b)festVideo(+b.dataset.fv)}}
 GAMES.fest=[['festnight','밤으로 바꿔 축제 보기',()=>{if(era!=='now')setEra('now');if(!night)setNight(true);const[x,z]=openSpot(...fAt(48,-2));pos.x=x;pos.z=z;heading=fRY;yaw=fRY+Math.PI;toast(TC('숭례문 앞 광장에서 달빛축제가 열리고 있어요'))}],['festvid','공연 영상 보기',()=>festVideo(0)]];
 GAMES.fest_scr=FEST_VID.map(([id,n],j)=>['fv'+j,n,()=>festVideo(j)]);
+// ---------- v8.9 해치 (서울특별시 캐릭터 「해치&소울프렌즈」, 2024.2 새 단장) ----------
+// Design per Seoul's 2024 renewal: pink reinterpreting dancheong, indigo-blue (쪽빛) on the ears, arms and tail; wing, body scales, big nose and teeth kept.
+// Poses follow the captions of the official 3D/2D application poses (seoul.go.kr symbol_ca), plus the guardian role (재앙을 막고 복을 가져다주는 신수).
+Object.assign(SRC,{shae:['내 손안에 서울, 「서울 캐릭터 ‘해치’ 15년 만에 새 단장…‘친구들’도 공개」(2024.2.1)','https://mediahub.seoul.go.kr/archives/2010142'],
+ shae2:['서울특별시, 「해치&소울프렌즈」 상징 캐릭터 소개와 응용동작','https://www.seoul.go.kr/seoul/symbol_ca.do'],
+ shae3:['서울특별시, 「해치와 소울프렌즈」 세계관 소개 그림 (사용자 제공 자료)','https://www.seoul.go.kr/seoul/symbol_ca.do']});
+const HPINK='#f58cc6',HBLUE='#4f9fbd',HDARK='#d2559a';
+function haeR(y){if(y<.3)return 0;if(y<.42)return .62+(y-.3)/.12*.14;if(y<.9)return .76+(y-.42)/.48*.06;if(y<1.4)return .82-(y-.9)*.04;if(y<2.2)return .8-(y-1.4)*.15;const k=(y-2.2)/.42;return k>=1?0:.68*Math.sqrt(1-k*k)}
+const haeZ=(y,x=0)=>.82*Math.sqrt(Math.max(0,haeR(y)**2-x*x));
+function haeSkin(g,w,h){g.fillStyle=HPINK;g.fillRect(0,0,w,h);
+ for(let i=0;i<420;i++){g.fillStyle=hash(i,3)<.5?'rgba(255,255,255,.07)':'rgba(190,60,120,.06)';g.beginPath();g.arc(hash(i,1)*w,hash(i,2)*h,4+hash(i,4)*14,0,7);g.fill()}
+ const V=y=>h*(1-(y-.3)/2.32),U=u=>u*w;
+ // white belly: an arch on the front (u=.5)
+ g.fillStyle='#fbf6f0';const cx=U(.5),rx=w*.072,top=V(1.36),bot=V(.46),ry=rx*1.05;g.beginPath();g.moveTo(cx-rx,bot);g.lineTo(cx-rx,top+ry);g.ellipse(cx,top+ry,rx,ry,0,Math.PI,0);g.lineTo(cx+rx,bot);g.closePath();g.fill();
+ // body scales (비늘) on the side, drawn as little hearts as in the character sheet
+ g.fillStyle=HDARK;for(const[u,y,s]of[[.37,.95,1],[.385,.72,.85],[.62,1.05,.8]]){const x=U(u),yy=V(y),r=13*s;g.beginPath();g.moveTo(x,yy+r*1.2);g.bezierCurveTo(x-r*1.6,yy,x-r*.9,yy-r*1.1,x,yy-r*.35);g.bezierCurveTo(x+r*.9,yy-r*1.1,x+r*1.6,yy,x,yy+r*1.2);g.fill()}
+ // mouth: a long lip line across the face
+ g.strokeStyle='#c24a85';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(U(.37),V(1.79));g.quadraticCurveTo(U(.5),V(1.74),U(.63),V(1.79));g.stroke();
+ // the curly mark on the forehead
+ g.lineWidth=4;g.strokeStyle='#c24a85';g.beginPath();g.arc(U(.488),V(2.4),9,Math.PI*.1,Math.PI*1.1,true);g.arc(U(.512),V(2.4),9,Math.PI*-.1,Math.PI*.9,true);g.stroke();
+ // a blue wavy hem at the bottom, as on the inflatable Haechi
+ g.fillStyle='#8fc8e0';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,V(.4)+Math.sin(x*.05)*6);g.lineTo(w,h);g.fill()}
+function haeBuild(){const h=new THREE.Group(),U={};h.userData=U;const pink=M(HPINK),blue=M(HBLUE),white=M('#fbf6f0'),dark=M('#1b1b1f');
+ const bd=new THREE.Group();bd.position.y=.32;h.add(bd);const inn=new THREE.Group();inn.position.y=-.32;bd.add(inn);U.bd=bd;
+ const pts=[new THREE.Vector2(0,.3)];for(let j=0;j<=30;j++){const y=.3+2.3*j/30;pts.push(new THREE.Vector2(Math.max(.001,haeR(Math.min(y,2.6))),y))}pts.push(new THREE.Vector2(0,2.62));
+ const body=new THREE.Mesh(new THREE.LatheGeometry(pts,40,Math.PI),new THREE.MeshLambertMaterial({map:txtCanvas(1024,512,haeSkin)}));body.scale.z=.82;body.castShadow=true;inn.add(body);
+ // eyes, nose, teeth, the blue bead on the chest
+ U.eyes=[];for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.2,2.03,haeZ(2.03,.2)+.01);inn.add(e);box(.15,.22,.05,white,0,0,0,e);box(.05,.12,.02,dark,-s*.015,-.01,.03,e,false);U.eyes.push(e)}
+ part(new THREE.SphereGeometry(.1,14,10),M('#e3313f'),0,1.92,haeZ(1.92)+.04,inn,[1.5,.8,.9]);
+ for(const x of[-.27,-.1,.1,.27]){const c=new THREE.Mesh(new THREE.ConeGeometry(.045,.11,6),white);c.rotation.x=Math.PI;c.position.set(x,1.705,haeZ(1.72,x)+.015);inn.add(c)}
+ U.mouth=part(new THREE.SphereGeometry(.2,16,10),M('#7d1f3d'),0,1.67,haeZ(1.67)-.03,inn,[1.3,.5,.4]);U.mouth.visible=false;
+ U.blush=[-1,1].map(s=>{const m=part(new THREE.SphereGeometry(.07,10,8),M('#ff6f9a'),s*.36,1.86,haeZ(1.86,.36)-.01,inn,[1,.6,.3]);m.visible=false;return m});
+ const bead=part(new THREE.SphereGeometry(.15,16,12),M('#4cc3b5'),.1,1.47,haeZ(1.47,.1)+.07,inn);const arc=new THREE.Mesh(new THREE.TorusGeometry(.08,.014,6,14,Math.PI*1.2),dark);arc.position.set(.1,1.45,haeZ(1.47,.1)+.215);arc.rotation.z=Math.PI*1.05;inn.add(arc);
+ // ears with indigo tips
+ for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.38,2.46,0);e.rotation.z=-s*.55;inn.add(e);cyl(.12,.24,pink,0,.1,0,e,12);part(new THREE.SphereGeometry(.16,14,10),blue,0,.28,0,e,[1,.75,.9])}
+ // arms: pink and indigo stripes, a pink hand
+ for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.72,1.44,0);inn.add(a);for(let i=0;i<5;i++)cyl(.13-i*.005,.205,i%2?blue:pink,0,-.1-.2*i,0,a,12);part(new THREE.SphereGeometry(.135,12,10),pink,0,-1.02,0,a);a.rotation.z=s*.35;U[s>0?'armP':'armM']=a}
+ // the little wing on the back
+ {const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.1,.28,.46,.36,.52,.18);sh.bezierCurveTo(.56,.07,.47,0,.38,0);sh.bezierCurveTo(.5,-.1,.4,-.22,.27,-.15);sh.bezierCurveTo(.17,-.1,.08,-.05,0,0);
+  const w=new THREE.Group();w.position.set(-.5,1.78,-.38);inn.add(w);const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2}),M('#d9539b'));m.position.z=-.03;m.castShadow=true;w.add(m);w.rotation.y=Math.PI-.35;U.wing=w}
+ // striped tail, curling up behind
+ {let p=new THREE.Group();p.position.set(-.25,.55,-.55);p.rotation.x=-1.25;h.add(p);U.tail=p;for(let i=0;i<6;i++){cyl(.1-i*.008,.2,i%2?blue:pink,0,.1,0,p,10);const n=new THREE.Group();n.position.y=.2;n.rotation.x=.38;n.rotation.z=.12;p.add(n);p=n}part(new THREE.SphereGeometry(.07,10,8),pink,0,.02,0,p)}
+ // short legs with round feet
+ U.legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.3,.36,.02);h.add(l);cyl(.22,.32,pink,0,-.17,0,l,14);part(new THREE.SphereGeometry(.23,14,10),pink,0,-.3,.07,l,[1,.4,1.25]);part(new THREE.CircleGeometry(.12,14),white,0,-.33,.33,l).rotation.x=-.4;return l});
+ // props from the official poses: heart board, phone, binoculars, a snack to toss
+ const hb=new THREE.Group();hb.position.set(0,1.38,.98);hb.visible=false;h.add(hb);{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#ff5f9e';g.beginPath();g.moveTo(128,232);g.bezierCurveTo(-30,120,40,10,128,72);g.bezierCurveTo(216,10,286,120,128,232);g.fill();g.fillStyle='#fff';g.font='700 56px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('해치',128,128);const t=new THREE.CanvasTexture(cv);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.75,.75),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));hb.add(pl);cyl(.02,.5,M('#e0d6c8'),0,-.5,-.02,hb,6)}
+ const ph=new THREE.Group();ph.visible=false;U.armM.add(ph);ph.position.set(0,-1.12,.08);box(.13,.04,.24,M('#22242a'),0,0,0,ph,false);box(.11,.01,.2,M('#7ad8ff'),0,.025,0,ph,false);
+ const bi=new THREE.Group();bi.visible=false;bi.position.set(0,2.03,haeZ(2.03)+.22);inn.add(bi);for(const s of[-1,1]){const c=cyl(.07,.24,M('#2b2b30'),s*.12,0,0,bi,10);c.rotation.x=Math.PI/2}box(.12,.06,.06,M('#2b2b30'),0,0,0,bi,false);
+ const ck=part(new THREE.CylinderGeometry(.09,.09,.04,12),M('#c98b45'),0,0,0,h);ck.visible=false;
+ U.props={heart:hb,phone:ph,bino:bi,cookie:ck};
+ return h}
+// poses: label shown on the card, emoji, and Haechi's line; f sets the targets for a time s into the pose
+const HPOSE={
+ signature:['시그니처 동작','✨','안녕! 나는 해치야. 오늘도 파워 긍정!',(s,T)=>{T.P=2.5;T.M=1.05;T.legP=-.55;T.legPz=.25;T.sway=-.06;T.smile=1}],
+ wave:['오른손 들고 인사','👋','반가워요! 남대문에 온 걸 환영해요!',(s,T)=>{T.M=2.55+Math.sin(s*9)*.35;T.smile=1}],
+ open:['양팔 벌려 웃기','🤗','이리 와요, 꼬옥 안아 줄게요!',(s,T)=>{T.P=T.M=1.35+Math.sin(s*3)*.1;T.smile=1}],
+ heart:['하트판 들기','💗','서울을 사랑해 주셔서 고마워요!',(s,T)=>{T.P=T.M=-.3;T.px=T.mx=-1.25;T.prop='heart';T.smile=1;T.sway=Math.sin(s*2)*.05}],
+ cheer:['양팔 들고 만세','🎉','파워 긍정 만세! 좋은 일만 생길 거예요!',(s,T)=>{T.P=T.M=2.75+Math.sin(s*10)*.12;T.hop=Math.abs(Math.sin(s*6))*.22;T.flapA=.45;T.flapS=11;T.smile=1}],
+ folded:['양팔 깍지 끼기','😌','음, 오늘 공연 정말 멋지다!',(s,T)=>{T.P=T.M=-.62;T.px=T.mx=-1.3;T.sway=Math.sin(s*1.5)*.04}],
+ phone:['휴대폰 보기','📱','달빛 야장 맛집을 찾아보는 중이에요.',(s,T)=>{T.M=-.4;T.mx=-2.05;T.P=.5;T.tilt=.1;T.prop='phone'}],
+ bino:['쌍안경 보기','🔭','저 멀리 남산까지 잘 보여요!',(s,T)=>{T.P=T.M=-.45;T.px=T.mx=-2.35;T.prop='bino';T.turn=Math.sin(s*1.2)*.5}],
+ run:['달려가기','💨','늦지 않게 공연 보러 가요!',(s,T)=>{const b=Math.sin(s*12);T.px=b*.9;T.mx=-b*.9;T.P=T.M=.3;T.legP=-b*.6;T.legM=b*.6;T.tilt=.15;T.hop=Math.abs(b)*.1}],
+ tilt:['기우뚱','🙃','어이쿠, 기우뚱!',(s,T)=>{T.sway=Math.sin(s*1.6)*.28;T.P=T.M=1.2;T.legP=Math.max(0,Math.sin(s*1.6))*-.4;T.legM=Math.max(0,-Math.sin(s*1.6))*-.4}],
+ surprise:['깜짝 놀라기','😲','어머, 깜짝이야!',(s,T)=>{T.P=T.M=2.2;T.hop=s<.5?Math.sin(s/.5*Math.PI)*.35:0;T.eye=1.25;T.smile=.6;T.flapA=.6;T.flapS=16}],
+ wink:['윙크하며 손 들기','😉','찰칵! 예쁘게 찍어 주세요!',(s,T)=>{T.P=2.6+Math.sin(s*4)*.15;T.wink=1;T.smile=1}],
+ shy:['수줍게 웃기','☺️','헤헤, 부끄러워요.',(s,T)=>{T.P=T.M=-.35;T.px=T.mx=-.55;T.sway=Math.sin(s*2.2)*.08;T.blush=1;T.smile=.7;T.turn=-.25}],
+ snack:['과자 던져 받아먹기','🍪','야장 간식 냠냠!',(s,T)=>{const u=(s%1.6)/1.6;T.P=.3+(u<.25?u*8:0);T.px=-.5;T.prop='cookie';T.ck=u;T.smile=u>.7?1:.5;T.tilt=-.12*Math.sin(u*Math.PI)}],
+ idea:['아이디어 떠올리기','💡','좋은 생각이 났어요!',(s,T)=>{T.P=2.95;T.M=.2;T.mx=-.8;T.hop=s<.4?Math.sin(s/.4*Math.PI)*.15:0;T.smile=1}],
+ forward:['앞으로 나란히','🙌','앞으로 나란히! 줄 서서 사진 찍어요.',(s,T)=>{T.P=T.M=-.22;T.px=T.mx=-1.55;T.smile=1}],
+ dance:['신나게 춤추기','🎵','공연 신난다! 같이 춤춰요!',(s,T)=>{const b=Math.sin(s*5);T.P=1.3+b*.7;T.M=1.3-b*.7;T.sway=b*.13;T.hop=Math.abs(Math.sin(s*10))*.07;T.legP=b>0?-.3*b:0;T.legM=b<0?.3*b:0;T.smile=1}],
+ fly:['날개로 파닥파닥','🪽','작은 날개로 파닥파닥, 날아 볼까?',(s,T)=>{T.P=T.M=1.45+Math.sin(s*14)*.3;T.flapA=.75;T.flapS=18;T.hop=.35+Math.sin(s*3)*.1;T.smile=1}],
+ guard:['재앙 막기','🛡️','불과 재앙은 물렀거라! 해치가 서울을 지켜요.',(s,T)=>{const p=Math.sin(s*6);T.P=T.M=.05;T.px=T.mx=-1.5+p*.12;T.tilt=.1+p*.03;T.legP=-.25;T.eye=1.1}],
+ luck:['복 나눠 주기','🍀','복 받으세요! 좋은 일만 가득하길!',(s,T)=>{const b=Math.max(0,Math.sin(s*4));T.P=T.M=.6+b*1.6;T.px=T.mx=-.9+b*.3;T.smile=1;T.sparkle=1}],
+ bow:['배꼽 인사','🙇','와 주셔서 고맙습니다!',(s,T)=>{const k=Math.min(1,s/.6)*Math.min(1,Math.max(0,(3-s)/.6));T.tilt=.5*k;T.px=T.mx=-.45*k;T.P=T.M=-.25*k+.12}]};
+// what Haechi says about itself and its four Soul Friends (from the character sheet)
+const HLINES=['나는 해치! 화재나 재앙을 물리치고 복을 가져다주는 파워 긍정 신수야.',
+ '내 친구 댕댕청룡은 나무·봄·동쪽을 다스려. 우리 모두가 함께 돌봐 주는 친구야.',
+ '뾰로현무는 물·겨울·북쪽을 다스려. 무슨 생각을 하는지 아무도 몰라!',
+ '삐친주작은 불·여름·남쪽을 다스려. 되는 일이 없다며 늘 시니컬하지만 소중한 친구야.',
+ '돌격백호는 쇠·가을·서쪽을 다스려. 태권도에 누구보다 진심이지!',
+ '숭례문은 한양 도성의 남쪽 큰 문이야. 남쪽을 맡은 친구는 삐친주작이지.',
+ '2024년에 새 모습이 됐어. 단청에서 따온 분홍색에 쪽빛 줄무늬가 내 자랑이야!'];
+const HIDLE=['signature','wave','dance','cheer','open','tilt','bino','fly','snack','bow','luck','guard','run','heart','phone','shy','idea','wink','surprise','folded','forward'],
+ HNEAR=['heart','signature','luck','wink','cheer','guard','open','shy','idea'];
+const HAE={k:'signature',t:0,i:0,j:0,near:false,talk:6,li:0,req:0,photo:0,cur:{}};
+const haeBub=(()=>{const e=document.createElement('div');e.className='bubble';e.hidden=true;document.body.appendChild(e);return e})();
+function haeSay(txt){haeBub.innerHTML=`<b>${esc(TC('해치'))}</b>${esc(TC(txt))}`;haeBub._t=5;haeBub.hidden=false}
+function haeSet(k,line){const P=HPOSE[k];if(!P||!FEST.hae)return;HAE.k=k;HAE.t=0;emote({g:FEST.hae,hy:2.75},P[1],1.6);if(line)haeSay(P[2])}
+function haeTick(dt,t){const h=FEST.hae,U=h.userData;HAE.t+=dt;const d=Math.hypot(h.position.x-pos.x,h.position.z-pos.z),near=d<6;
+ if(near&&!HAE.near){HAE.near=true;haeSet('wave',false);haeSay(HAE.li?HLINES[HAE.li++%HLINES.length]:(HAE.li++,'안녕! 나는 해치야. 화재나 재앙을 물리치고 복을 가져다주는 서울의 수호 신수지. 가까이 와서 E를 눌러 봐!'));HAE.talk=9;if(player)emote(player,'😄',1.4)}
+ if(HAE.near&&d>9)HAE.near=false;
+ if(HAE.near&&!HAE.req&&!HAE.photo&&(HAE.talk-=dt)<=0){HAE.talk=10;haeSay(HLINES[HAE.li++%HLINES.length]);if(player&&d<7)emote(player,['😄','👍','😮','🤔'][HAE.li%4],1.3)}
+ const dur=HAE.k==='bow'?3.1:HAE.k==='surprise'?2.4:HAE.req?6:3.8;
+ if(HAE.t>dur&&!HAE.photo){HAE.req=0;if(HAE.near)haeSet(HNEAR[HAE.j++%HNEAR.length],HAE.j%3===0);else haeSet(HIDLE[HAE.i++%HIDLE.length],false)}
+ if(HAE.photo){HAE.photo-=dt;if(HAE.photo<=0){HAE.photo=0;snapReq=1;toast(TC('해치와 함께 찰칵! 기록에서 사진을 볼 수 있어요.'))}}
+ const T={P:.35,M:.35,px:0,mx:0,tilt:0,sway:0,hop:0,legP:0,legM:0,legPz:0,flapA:.18,flapS:3,smile:0,eye:1,wink:0,blush:0,prop:null,turn:0,ck:0,sparkle:0};HPOSE[HAE.k][3](HAE.t,T);
+ const C=HAE.cur,k=Math.min(1,dt*9),L=(n,v)=>C[n]=(C[n]===undefined?v:C[n]+(v-C[n])*k);
+ U.armP.rotation.z=L('P',T.P);U.armM.rotation.z=-L('M',T.M);U.armP.rotation.x=L('px',T.px);U.armM.rotation.x=L('mx',T.mx);
+ U.bd.rotation.x=L('tilt',T.tilt);U.bd.rotation.z=L('sway',T.sway);h.position.y=L('hop',T.hop);
+ U.legs[1].rotation.x=L('legP',T.legP);U.legs[0].rotation.x=L('legM',T.legM);U.legs[1].rotation.z=L('legPz',T.legPz);
+ U.wing.rotation.y=Math.PI-(.35+Math.sin(t*T.flapS)*T.flapA);U.tail.rotation.z=Math.sin(t*2.6)*.35;
+ U.mouth.visible=T.smile>.3;U.mouth.scale.y=.5*Math.max(.4,T.smile);U.blush.forEach(b=>b.visible=!!T.blush);
+ const blink=(t%4.3)<.12?.12:1;U.eyes[0].scale.set(T.eye,T.eye*(T.wink?.12:blink),1);U.eyes[1].scale.set(T.eye,T.eye*blink,1);
+ for(const n in U.props)U.props[n].visible=T.prop===n;
+ if(T.prop==='cookie'){const u=T.ck,c=U.props.cookie;c.position.set(.55*(1-u),1.6+Math.sin(u*Math.PI)*1.3,.75);c.rotation.x=u*12}
+ if(T.sparkle&&(HAE.sp=(HAE.sp||0)-dt)<=0){HAE.sp=.7;emote({g:{position:{x:h.position.x+(rnd()-.5)*1.6,y:h.position.y,z:h.position.z+(rnd()-.5)*1.6},visible:true,scale:{y:1}},hy:2},['✨','🍀','💰','🌟'][Math.floor(rnd()*4)],1.2)}
+ // face the player when near, the camera for a photo, otherwise look over the plaza; spin and look around in some poses
+ let ty=HAE.photo?Math.atan2(camera.position.x-h.position.x,camera.position.z-h.position.z):near?Math.atan2(pos.x-h.position.x,pos.z-h.position.z):U.ry0+Math.sin(t*.25)*.6;ty+=T.turn;
+ if(HAE.k==='run')ty+=Math.sin(HAE.t*.8)*.6;
+ let dA=((ty-h.rotation.y)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;h.rotation.y+=dA*Math.min(1,dt*4);
+ if(!haeBub.hidden){haeBub._t-=dt;if(haeBub._t<=0||!FEST.on||d>30){haeBub.hidden=true}else{tmpV.set(h.position.x,h.position.y+3.2,h.position.z).project(camera);if(tmpV.z>1){haeBub.style.opacity=0}else{haeBub.style.opacity=Math.min(1,haeBub._t);const bw=Math.min(haeBub.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));haeBub.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}}}
+// the card when the player stands next to Haechi: who Haechi and the Soul Friends are, pick a pose, take a photo together
+const HAEF={id:'in_haechi',name:'해치',cat:'서울특별시 캐릭터 · 해치&소울프렌즈',eras:['now'],ph:[],
+ desc:'해치는 재앙을 막고 복을 가져다주는 신수(神獸)로, 서울특별시의 상징 캐릭터예요. 2024년 2월, 15년 만에 새 모습이 되었어요. 단청색을 재해석한 분홍색 몸에 귀·팔·꼬리는 쪽빛 줄무늬이고, 고유의 날개와 몸의 비늘, 큰 코와 이빨은 그대로 이어받았어요. 사방신 청룡·백호·주작·현무가 「소울프렌즈」로 함께 공개됐습니다. 달빛축제 날에도 방문객과 사진을 찍었어요.',
+ tips:[['새 해치는 분홍색과 쪽빛을 쓰고, 날개·비늘·큰 코·이빨을 지켰어요. 머리는 몸과 이어지는 두툼한 모양이에요.','shae'],
+  ['소울해치: 화재나 재앙을 물리치고 복을 가져다주는 파워 긍정 신수.','shae3'],
+  ['댕댕청룡: 해치와 친구들의 공동육아 대상. 나무·봄·동쪽을 다스리는 신.','shae3'],
+  ['뾰로현무: 무슨 생각을 하는지 알 수 없는 물·겨울·북쪽을 다스리는 신.','shae3'],
+  ['삐친주작: 되는 일이 없어 괴롭고 시니컬한 불·여름·남쪽을 다스리는 신.','shae3'],
+  ['돌격백호: 태권도에 누구보다 진심인 쇠·가을·서쪽을 다스리는 신.','shae3'],
+  ['해치의 동작은 서울시가 공개한 응용동작(하트 들기, 쌍안경 보기, 과자 받아먹기 등)을 따라 만들었어요. 축제 현장에서 이 동작을 했는지는 기사에 나오지 않습니다.','shae2']]};
+window.__nearF=()=>{if(!FEST.on||!FEST.hae)return null;const h=FEST.hae;if(Math.hypot(h.position.x-pos.x,h.position.z-pos.z)>4.2)return null;HAEF.px=h.position.x;HAEF.pz=h.position.z;return{f:HAEF,key:HAEF}};
+function haePhoto(){const h=FEST.hae;if(!h)return;const a=h.rotation.y,sx=Math.cos(a),sz=-Math.sin(a);const[x,z]=openSpot(h.position.x+sx*1.3+Math.sin(a)*.3,h.position.z+sz*1.3+Math.cos(a)*.3);pos.x=x;pos.z=z;heading=a;yaw=a;pitch=.08;dist=6.5;
+ haeSet('heart',false);HAE.req=1;HAE.photo=2.2;haeSay('하나, 둘, 셋! 김치~');if(player)emote(player,'✌️',2)}
+GAMES.in_haechi=[['hphoto','해치와 함께 사진 찍기',haePhoto]].concat(['signature','heart','wave','cheer','guard','luck','bino','snack','fly','dance','wink','bow'].map(k=>['hp_'+k,HPOSE[k][0],()=>{haeSet(k,true);HAE.req=1}]));
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
@@ -3207,7 +3330,7 @@ function tickBody(){
   SAFE(()=>gTick(dt,t));SAFE(()=>inTick(dt,t));SAFE(()=>festTick(dt,t));
   // nearest place or shop
   let best=null,bd=7;for(const fe of FEAT){if(!inEra(fe))continue;const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
-  if(!best&&window.__in)best=inNear();if(!best&&!window.__in){bd=4.5;for(const sh of shops){if((sh.era8||'now')!==era)continue;const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
+  if(!best&&window.__in)best=inNear();if(!best&&window.__nearF)best=window.__nearF();if(!best&&!window.__in){bd=4.5;for(const sh of shops){if((sh.era8||'now')!==era)continue;const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
   if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
