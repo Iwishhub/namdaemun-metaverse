@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3645,7 +3645,7 @@ function fjTick(dt,t){const P=player;if(!P)return;const inZone=FEST.on&&!window.
   if(FJ.stick&&kind!=='kpop'){P.arms[1].rotation.x=-2.4+s*.35}
   if((FJ.cheer=(FJ.cheer||0)-dt)<=0){FJ.cheer=5+rnd()*3;emote(P,['🎵','✨','💃','🕺','💖'][Math.floor(rnd()*5)],1.3)}}}
 // a prettier player: a slightly bigger head, sparkly eyes that blink, styled hair for each of the six characters
-function pFace(fem,closed){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap='round';
+function pFace(fem,closed){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(2,2);g.lineCap='round';
  for(const x of[76,180]){if(closed){g.strokeStyle='#2a1d17';g.lineWidth=7;g.beginPath();g.arc(x,112,22,.15*Math.PI,.85*Math.PI);g.stroke();if(fem){g.lineWidth=4;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*20,124);g.lineTo(x+k*27,131);g.stroke()}}continue}
   g.fillStyle='#fff';g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,0,7);g.fill();
   const gr=g.createLinearGradient(0,90,0,145);gr.addColorStop(0,'#2b1a12');gr.addColorStop(1,fem?'#8a5a3c':'#6b4a36');g.fillStyle=gr;g.beginPath();g.ellipse(x+2,120,fem?19:17,fem?25:22,0,0,7);g.fill();
@@ -3686,7 +3686,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.c
  try{const b=await (await fetch(a.href)).blob();await DLNS.save({filename:a.getAttribute('download')||'namdaemun.jpg',data:b});toast(TC('사진을 저장했어요'))}catch(err){if(err&&err.code==='declined')return;if(err&&err.code==='rate_limited'){toast(TC('잠시 뒤 다시 눌러 주세요'));return}toast(TC('이 화면에서는 저장할 수 없어요. 브라우저에서 열어 주세요.'))}},true);
 // ---------- v9.1 mascot photo: both in frame, heights matched, posing together ----------
 // photo faces for the player: same painter as pFace, with a few fun expressions
-function pFaceX(fem,kind){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';
+function pFaceX(fem,kind){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(2,2);g.lineCap='round';g.lineJoin='round';
  const open=x=>{g.fillStyle='#fff';g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,0,7);g.fill();const gr=g.createLinearGradient(0,90,0,145);gr.addColorStop(0,'#2b1a12');gr.addColorStop(1,fem?'#8a5a3c':'#6b4a36');g.fillStyle=gr;g.beginPath();g.ellipse(x+2,120,fem?19:17,fem?25:22,0,0,7);g.fill();
   g.fillStyle='#120b08';g.beginPath();g.ellipse(x+2,122,9,12,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-6,106,7,0,7);g.fill();g.beginPath();g.arc(x+9,132,3.5,0,7);g.fill();
   g.strokeStyle='#1c1210';g.lineWidth=fem?6:5;g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,Math.PI*1.08,Math.PI*1.92);g.stroke();if(fem){g.lineWidth=4;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*21,98);g.lineTo(x+k*30,90);g.stroke()}}};
@@ -3776,13 +3776,9 @@ function mPhotoTick(dt,t){const S=MPH;if(!S)return;const m=S.m,g=m.g,P=player;S.
  const k=Math.min(1,dt*6);
  if(end){m.S.photo=0;MPH=null;S.ending=1}
  const ts=end?1:S.sc;g.scale.setScalar(g.scale.x+(ts-g.scale.x)*(end?1:k));
- if(end){if(P&&P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0];P.blinkT=1}if(P&&P.b)P.b.rotation.z=0;return}
+ if(end){if(typeof guOff==='function')guOff(P);else if(P&&P.b)P.b.rotation.z=0;return}
  g.rotation.y=S.a;if(!P)return;P.g.rotation.y=heading=S.a;
- if(S.t>.5){const pp=S.pp,w=Math.min(1,(S.t-.5)*3),L=(o,p,v)=>o.rotation[p]+=(v-o.rotation[p])*w;
-  [pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.x=A[0]*w;arm.rotation.z=A[1]*w;arm.rotation.y=0;if(arm.el){arm.el.rotation.x=A[2]*w;arm.el.rotation.z=0}});
-  if(P.legs)P.legs.forEach((l,i)=>{l.rotation.x=0;l.rotation.z=(i?-1:1)*.06;if(l.kn)l.kn.rotation.x=0});
-  if(P.b){P.b.rotation.z=pp.tz*w+(pp.hop?0:Math.sin(S.t*3)*.02);P.b.position.y=pp.hop?Math.abs(Math.sin(S.t*7))*.06:0}
-  if(P.blinkM){P.blinkT=9;const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=pFaceGet(!!P.fem,pp.face)}}}
+ if(S.t>.5){const w=Math.min(1,(S.t-.5)*3);if(typeof guApply==='function')guApply(P,S.pp,w,S.t)}}
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);mPhotoTick(dt,t)}}
 // captions follow the pose
 {const _mp=mPop;mPop=function(m,url,first){_mp(m,url,first);const pp=m.pp;if(!pp)return;const c=$('#mpv .mpcap');if(c&&c.firstChild)c.firstChild.textContent=jo(m.D.nick,'이랑','랑')+' '+TC(pp.name)+' '+pp.emo+' '}}
@@ -3811,7 +3807,7 @@ function guMapper(P,k){const kid=k[1]==='k',hs=kid?1.3:1.85,sh=P.fem?1.44:1.5,hy
   if(P.arms.includes(o)){o.position.y=shN;o.position.x*=1.02;o.scale.setScalar(.8);o.traverse(m=>{if(m.isMesh&&!m.userData.held){m.scale.x*=1.28;m.scale.z*=1.28}});return}
   if(o.isGroup&&!o.isMesh&&Math.abs(o.position.y)<1e-6&&o.children.length&&!isHead(o)){o.children.slice().forEach(xf);return}
   if(o.isMesh&&o.geometry===GEO.neck){o.visible=false;return}
-  const y=o.position.y;if(isHead(o)||y>hyO-.2){o.position.y=hyN+(y-hyO)*hs;o.position.x*=hs;o.position.z*=hs;o.scale.multiplyScalar(hs);return}
+  const y=o.position.y;if(isHead(o)||y>hyO-.12){o.position.y=hyN+(y-hyO)*hs;o.position.x*=hs;o.position.z*=hs;o.scale.multiplyScalar(hs);return}
   const F=v=>v<.9?v*GU_LS:v<=sh+.03?.9*GU_LS+(v-.9)*GU_TS:shN+(v-sh);
   // a mesh keeps its bottom and top on the new body (long robes, skirts, coats)
   if(o.isMesh&&o.geometry&&!o.rotation.x&&!o.rotation.z){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const sy=o.scale.y,lo=g.boundingBox.min.y,hi=g.boundingBox.max.y,b0=y+lo*sy,t0=y+hi*sy;if(t0-b0>.02){const b1=F(b0),t1=F(t0),ns=sy*(t1-b1)/(t0-b0);o.scale.y=ns;o.position.y=b1-lo*ns;return}}
@@ -3831,7 +3827,7 @@ const GU_FIT={gy:{top:'#ffffff',stripe:'#ff9cc4',bot:'#ff7fb0',shoe:'#ffffff',le
  ga:{top:'#d9a77a',bot:'#3a3440',shoe:'#7a4a3a',scarf:'#e0435f',bag:'#7a3f2c'},
  ba:{top:'#2f3b4c',bot:'#3a3a40',shoe:'#5a3a2a',shirt:1,bag:'#5e4330'}};
 function guOutfit(P,k){if(window.__era&&window.__era!=='now')return;const F=GU_FIT[k];if(!F)return;const fem=k[0]==='g',hs=P.guHs||1;
- if(F.stripe){P.tm.map=guStripe(F.top,F.stripe,8,3);P.tm.color.set('#ffffff');P.tm.needsUpdate=true}else{P.tm.map=null;P.tm.color.set(F.top);P.tm.needsUpdate=true}
+ if(F.stripe){P.tm.map=guStripe(F.top,F.stripe,8,3);P.tm.color.set('#ffffff');P.tm.needsUpdate=true}else{P.tm.map=null;P.tm.color.set(F.top);P.tm.needsUpdate=true}P.guMap=P.tm.map;
  P.bm.color.set(F.bot);P.c0=[F.top,F.bot];P.cOrig=[F.top,F.bot];const shoeM=M(F.shoe);P.legs.forEach(l=>{if(l.shoe)l.shoe.material=shoeM});P.shoeOrig=P.legs.map(l=>l.shoe&&l.shoe.material);
  if(F.legs==='skin'){const sk=M('#ffd9c0'),sock=M('#ffffff');P.legs.forEach(l=>{l.traverse(m=>{if(m.isMesh&&m.material===P.bm)m.material=sk});const kn=l.kn;if(kn){const s=part(new THREE.CylinderGeometry(.062,.058,.16,12),sock,0,-.33,0,kn);s.scale.set(1.42,1,1.42)}})}
  const hipY=.9*GU_LS,top=.9*GU_LS+((P.fem?1.44:1.5)-.9)*GU_TS+.05;
@@ -3844,24 +3840,70 @@ function guOutfit(P,k){if(window.__era&&window.__era!=='now')return;const F=GU_F
  if(F.shirt){part(new THREE.BoxGeometry(.09,.2,.02),M('#f4f4f0'),0,top-.12,.165,P.b);part(new THREE.BoxGeometry(.028,.15,.022),M('#c0392b'),0,top-.13,.172,P.b)}
  if(F.cap){if(k==='bk')P.b.children.forEach(o=>{if(!o.isMesh||o.position.y<P.hy-.1)return;const g=o.geometry,q=g.parameters||{};if((g.type==='SphereGeometry'&&Math.abs(q.radius-.15)<1e-3)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.02)<1e-3))o.visible=false});
  // a cap on the head: in the head's own units
-  const H=P.head,cm=M(F.cap);H.children.filter(c=>c.userData.guCap).forEach(c=>H.remove(c));const cp=part(new THREE.SphereGeometry(.15,20,10,0,Math.PI*2,0,Math.PI*.4),cm,0,.03,0,H);cp.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.085,.085,.012,18,1,false,-Math.PI/2,Math.PI),cm,0,.055,.085,H);br.rotation.x=-.15;br.userData.guCap=1;
+  const H=P.head,cm=M(F.cap);H.children.filter(c=>c.userData.guCap).forEach(c=>H.remove(c));const cp=part(new THREE.SphereGeometry(.132,22,12,0,Math.PI*2,0,Math.PI*.46),cm,0,.018,-.004,H,[1.02,.92,1.04]);part(new THREE.SphereGeometry(.014,8,6),cm,0,.14,0,H).userData.guCap=1;cp.userData.guCap=1;const br=part(new THREE.CylinderGeometry(.08,.08,.01,18,1,false,-Math.PI/2,Math.PI),cm,0,.05,.095,H);br.rotation.x=-.18;br.userData.guCap=1;if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06){c.visible=false;c.userData.guUnderCap=1}});
   }}
 // ③ toon shading and a thin outline
 const GU_MAT=new Map();
 function guToon(P){const G=guGeo();const conv=m=>{if(!m||m.isMeshBasicMaterial||m.transparent||m.isShaderMaterial)return m;let n=GU_MAT.get(m);if(n)return n;n=new THREE.MeshToonMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,gradientMap:G.grad,side:m.side});n.userData.src=m;GU_MAT.set(m,n);return n};
- const swap=m=>{const n=conv(m);return n};const meshes=[];P.g.traverse(o=>{if(o.isMesh&&!o.userData.guOut)meshes.push(o)});
+ const swap=m=>{const n=conv(m);if(m===skin&&n!==m)n.color.set('#ffdcc6');return n};const meshes=[];P.g.traverse(o=>{if(o.isMesh&&!o.userData.guOut)meshes.push(o)});
  for(const o of meshes){if(Array.isArray(o.material))continue;o.material=swap(o.material);
-  if(o.material.isMeshToonMaterial&&o.visible){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;if(r<.012)continue;const l=new THREE.Mesh(o.geometry,G.out);l.userData.guOut=1;l.scale.setScalar(1+Math.min(.22,.011/r));l.castShadow=false;o.add(l)}}
+  if(o.material.isMeshToonMaterial&&o.visible&&!o.userData.guNoOut&&!o.children.some(c=>c.userData.guOut)){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere.radius;if(r<.012)continue;const l=new THREE.Mesh(o.geometry,G.out);l.userData.guOut=1;l.scale.setScalar(1+Math.min(.22,.011/r));l.castShadow=false;o.add(l)}}
  P.tm=swap(P.tm);P.bm=swap(P.bm);if(P.shoeOrig)P.shoeOrig=P.shoeOrig.map(swap)}
 // ⑤ expressions and moves: breathing, a little head bob, quick poses from the 😊 button
-function glowUp(P,k){if(!P||P.gu)return;P.gu=1;if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guToon(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
+function guFace(P){const H=P.head;H.children.forEach(c=>{if(c.geometry===NOSEG)c.visible=false});const fm=H.children.find(o=>o.geometry===FACEG);if(!fm)return;
+ GUX.faceG=GUX.faceG||new THREE.SphereGeometry(.1135,32,24,Math.PI*.12,Math.PI*.76,Math.PI*.22,Math.PI*.58);const d=new THREE.Mesh(GUX.faceG,fm.material);d.renderOrder=2;d.userData.guOut=1;H.add(d);P.faceD=d;fm.visible=false;fm.userData.guOut=1}
+function guHair(P,k){const HG=P.hairX;if(!HG)return;const fem=k[0]==='g',age=k[1];const HM=P.hair[0]&&P.hair[0].material;if(!HM)return;GUX.cl=GUX.cl||new THREE.SphereGeometry(1,12,10);
+ const clump=(x,y,z,w,l,d,rx,rz,ry)=>{const m=new THREE.Mesh(GUX.cl,HM);m.position.set(x,y,z);m.scale.set(w,l,d);m.rotation.set(rx||0,ry||0,rz||0);m.userData.guNoOut=1;HG.add(m);P.hair.push(m);return m};
+ // fringe: soft locks along the hairline, tips pointing down
+ const n=fem?7:6,side=k==='gy'?.35:k==='ga'?-.25:0;for(let i=0;i<n;i++){const a=(i/(n-1)-.5)*1.9+side*.3,r=.112;const x=Math.sin(a)*r*.95,z=Math.cos(a)*r*.92;
+  const c=clump(x,.088-Math.abs(a)*.01,z*1.02,.03,fem?.034:.03,.02,-.5,-a*.45+side*.5,a);c.userData.guKeep=1}
+ // crown volume
+ if(fem&&age!=='k'){for(const s of[-1,1])for(let i=0;i<3;i++){clump(s*(.105+i*.006),-.04-i*.05,-.01-i*.012,.028,.055,.03,.08,s*.12)}}
+ // shine on the hair
+ const hc=HM.color?HM.color.clone().lerp(new THREE.Color('#ffffff'),.42):new THREE.Color('#a08070');const sh=new THREE.Mesh(new THREE.TorusGeometry(.118,.006,6,28,1.5),new THREE.MeshBasicMaterial({color:hc}));sh.rotation.set(-1.05,0,Math.PI/2-.75);sh.position.set(0,.03,.0);HG.add(sh);sh.userData.guOut=1;sh.userData.guKeep=1}
+function glowUp(P,k){if(!P||P.gu)return;P.gu=1;if(k[0]==='g'&&P.hairX&&P.hairX.children[0])P.hairX.children[0].rotation.x-=.16;if(k[0]==='b'&&P.hairX&&P.hair[0]){const bh=new THREE.Mesh(new THREE.SphereGeometry(.119,20,10,Math.PI*1.05,Math.PI*.9,Math.PI*.25,Math.PI*.4),P.hair[0].material);bh.position.y=.005;P.hairX.add(bh);P.hair.push(bh);bh.userData.guKeep=1}if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guFace(P);guToon(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
 {const _mp=makePlayer;makePlayer=function(k){_mp(k);try{glowUp(player,k)}catch(e){console.error(e)}}}
 // an era change dresses the player again: rebuild so the clothes fit the new body
 {const _dr=dress;dress=function(p,e,opt){const r=_dr(p,e,opt);if(p&&p===player&&p.gu&&who){try{makePlayer(who)}catch(err){console.error(err)}}return r}}
 // wear bought in shops is rebuilt later: fit it to the new body too
-{const _aw=applyWear;applyWear=function(P){_aw(P);try{if(P&&P.gu&&P.wear){const X=guMapper(P,P.guK);P.wear.children.slice().forEach(X.xf);const keep=P.gu;guToon(P);P.gu=keep}}catch(e){console.error(e)}}}
+{const _aw=applyWear;applyWear=function(P){const on=P&&P.gu;const hyN=on?P.hy:0;if(on)P.hy=P.hy0;_aw(P);if(!on)return;P.hy=hyN;try{if(P.wear){const X=guMapper(P,P.guK),H=P.wear.children[0];P.wear.children.slice().forEach(c=>{if(c!==H)X.xf(c)});
+  if(H){H.position.copy(P.head.position);H.scale.copy(P.head.scale);
+   // hats were made for the old face: sit them higher so the eyes stay visible
+   H.children.forEach(c=>{const g=c.geometry,q=g&&g.parameters||{};const isHat=g&&((g.type==='SphereGeometry'&&q.radius>.1)||(g.type==='CylinderGeometry'&&q.radiusTop>.15)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&q.depth>.1));if(isHat){c.position.y+=.045;if(g.type==='SphereGeometry'){c.scale.x*=1.08;c.scale.z*=1.08;c.scale.y*=.86;if(q.thetaLength>Math.PI*.52){c.position.y+=.03;c.scale.y*=.85}}if(g.type==='BoxGeometry')c.position.z+=.012}})}}
+  // a long umbrella: the arm is shorter now, so lift the canopy above the head
+  P.arms.forEach(a=>a.traverse(o=>{if(o.isMesh&&o.geometry.type==='ConeGeometry'&&o.geometry.parameters.radius>.5&&o.parent&&!o.parent.userData.guLift){o.parent.userData.guLift=1;o.parent.position.y+=.62;o.parent.children.forEach(c=>{if(c.geometry&&c.geometry.type==="CylinderGeometry"){c.scale.y=1.7;c.position.y-=.31}})}}));
+  const hat=!!(typeof wear!=='undefined'&&wear.hat),top=!!(typeof wear!=='undefined'&&wear.top);P.head.children.forEach(c=>{if(c.userData.guCap)c.visible=!hat});if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06&&!c.userData.guKeep)c.visible=!hat&&!c.userData.guUnderCap});
+  if(P.guMap!==undefined){P.tm.map=top?null:P.guMap;P.tm.needsUpdate=true;const t=GU_MAT.get(P.tm)||P.tm;if(t.map!==P.tm.map){t.map=P.tm.map;t.needsUpdate=true}}
+  guToon(P)}catch(e){console.error(e)}}}
 if(player&&who)try{glowUp(player,who)}catch(e){console.error(e)}
-// quick poses: reuse the photo poses and faces
+// ⑤ poses read from the front: arms open to the side and elbows bend in the picture plane, plus little props
+// arm = [forward, side, elbow forward, elbow side]; arms[0] is on the left of the picture
+PPOSE.length=0;PPOSE.push(
+ {id:'v',name:'브이',emo:'✌️',face:'wink',a0:[-.25,-.38,0,-2.5],a1:[0,.62,0,-1.6],tz:.06,hz:-.14,l1:[.25,1.0],prop:'v'},
+ {id:'heart',name:'머리 하트',emo:'💖',face:'happy',a0:[0,-2.75,0,-1.3],a1:[0,2.75,0,1.3],tz:0,hz:0,prop:'heart'},
+ {id:'manse',name:'만세',emo:'🙌',face:'grin',a0:[0,-2.55,0,.35],a1:[0,2.55,0,-.35],tz:0,hz:.06,hop:1,prop:'stars'},
+ {id:'cheek',name:'볼 콕',emo:'☺️',face:'cute',a0:[-.25,-.28,0,-2.78],a1:[-.25,.28,0,2.78],tz:.08,hz:.14,l1:[.3,1.15],prop:'poke'},
+ {id:'cool',name:'멋짐 폭발',emo:'😎',face:'cool',a0:[-1.35,-.55,0,0],a1:[0,.62,0,-1.6],tz:-.07,hz:-.08,prop:'gun'},
+ {id:'wow',name:'깜짝',emo:'😲',face:'o',a0:[0,-.6,0,-2.35],a1:[0,.6,0,2.35],tz:0,hz:0,hop:1,prop:'bang'},
+ {id:'thumb',name:'엄지 척',emo:'👍',face:'star',a0:[-.5,-.32,0,-1.95],a1:[0,.62,0,-1.6],tz:.05,hz:-.1,prop:'thumb'});
+function guProp(P,kind){guPropOff(P);const G=new THREE.Group();G.userData.guProp=1;const sk=GU_MAT.get(skin)||skin;
+ const hand=i=>P.arms[i]&&P.arms[i].el;const finger=(par,ang,len)=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,len,8),sk);f.position.set(Math.sin(ang)*len*.5,-.33-.05-Math.cos(ang)*len*.5,0);f.rotation.z=ang;par.add(f);f.userData.guProp=1;const t=new THREE.Mesh(new THREE.SphereGeometry(.016,8,6),sk);t.position.set(Math.sin(ang)*len,-.33-.05-Math.cos(ang)*len,0);par.add(t);t.userData.guProp=1};
+ if(kind==='v'){finger(hand(0),.28,.1);finger(hand(0),-.28,.1)}
+ if(kind==='thumb'||kind==='gun'){finger(hand(0),kind==='gun'?0:-.2,.09)}
+ if(kind==='poke'){finger(hand(0),0,.07);finger(hand(1),0,.07)}
+ if(kind==='heart'||kind==='stars'||kind==='bang'){const H=P.head;const g=new THREE.Group();g.userData.guProp=1;g.position.set(0,kind==='bang'?.2:.24,kind==='heart'?.02:0);H.add(g);P.guFx=g;
+  if(kind==='heart'){const m=new THREE.MeshBasicMaterial({color:'#ff4f8b'});for(const s of[-1,1]){const b=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),m);b.position.set(s*.036,.02,0);g.add(b)}const c=new THREE.Mesh(new THREE.ConeGeometry(.071,.1,4),m);c.rotation.z=Math.PI;c.rotation.y=Math.PI/4;c.position.y=-.035;c.scale.z=.55;g.add(c)}
+  if(kind==='stars'){const m=new THREE.MeshBasicMaterial({color:'#ffd23f'});for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.OctahedronGeometry(.035),m);st.position.set((i-1)*.12,(i===1?.05:0),0);g.add(st)}}
+  if(kind==='bang'){const m=new THREE.MeshBasicMaterial({color:'#ff5d5d'});const a=new THREE.Mesh(new THREE.BoxGeometry(.03,.09,.02),m);a.position.y=.03;g.add(a);const d=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),m);d.position.y=-.04;g.add(d);g.position.x=.15}}
+ P.guProps=true}
+function guPropOff(P){if(!P||!P.guProps)return;const rm=[];P.g.traverse(o=>{if(o.userData.guProp&&o.parent)rm.push(o)});rm.forEach(o=>o.parent.remove(o));P.guFx=null;P.guProps=false}
+function guApply(P,pp,w,t){if(!P)return;if(P.guPP!==pp){P.guPP=pp;guProp(P,pp.prop)}
+ [pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.set(A[0]*w,0,A[1]*w+(1-w)*arm.rotation.z*0);if(arm.el)arm.el.rotation.set(A[2]*w,0,(A[3]||0)*w)});
+ P.legs.forEach((l,i)=>{const L=i===1&&pp.l1;l.rotation.x=L?L[0]*w:0;l.rotation.z=(i?-1:1)*.04;if(l.kn)l.kn.rotation.x=L?L[1]*w:0});
+ if(P.b){P.b.rotation.z=pp.tz*w;P.b.position.y=pp.hop?Math.abs(Math.sin((t||0)*7))*.07*w:0}P.head.rotation.z=(pp.hz||0)*w+Math.sin((t||0)*4)*.03*w;
+ if(P.guFx){P.guFx.rotation.y=(t||0)*2;P.guFx.position.y=(pp.prop==='bang'?.2:.24)+Math.sin((t||0)*5)*.015;P.guFx.scale.setScalar(Math.min(1,w*1.3))}
+ if(P.blinkM){P.blinkT=9;const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm){fm.material=pFaceGet(!!P.fem,pp.face);if(P.faceD)P.faceD.material=fm.material}}}
+function guOff(P){if(!P)return;P.guPP=null;guPropOff(P);if(P.b){P.b.rotation.z=0;P.b.position.y=0}P.head.rotation.z=0;P.legs.forEach(l=>{l.rotation.z=0});if(P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm){fm.material=P.blinkM[0];if(P.faceD)P.faceD.material=fm.material}P.blinkT=1}}
 const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
 {const st=document.createElement('style');st.textContent=`#guEmo{position:fixed;left:12px;bottom:max(150px,22vh);z-index:6;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start}
 #guEmo button{border:0;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.18);font:600 14px "Noto Sans KR",sans-serif;color:#7a2a55;padding:7px 12px;cursor:pointer}
@@ -3869,14 +3911,13 @@ const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
 {const d=document.createElement('div');d.id='guEmo';d.innerHTML=`<button class="main" aria-label="${TC('포즈')}" title="${TC('포즈')}">😊</button>`+GU_EMO.map(id=>{const p=PPOSE.find(q=>q.id===id);return`<button class="l" data-p="${id}">${p.emo} ${TC(p.name)}</button>`}).join('');document.body.appendChild(d);
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('main')){d.classList.toggle('open');return}d.classList.remove('open');guPose(b.dataset.p)}}
 function guPose(id){const pp=PPOSE.find(q=>q.id===id);if(!pp||!player)return;GU_P={pp,t:0,x:pos.x,z:pos.z};emote(player,pp.emo,1.6)}
-function guApply(P,pp,w){[pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.x=A[0]*w;arm.rotation.z=A[1]*w;if(arm.el)arm.el.rotation.x=A[2]*w});if(P.b)P.b.rotation.z=pp.tz*w;
- if(P.blinkM){P.blinkT=9;const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=pFaceGet(!!P.fem,pp.face)}}
-function guTick(dt,t){const P=player;if(!P||!P.gu)return;const ui=$('#guEmo');if(ui){const hide=!!(drive||window.__in&&false||MPH||(typeof G!=='undefined'&&G&&G.kind==='quiz'));ui.style.display=hide?'none':'';const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
- // breathing and a little sway while standing
+function guTick(dt,t){const P=player;if(!P||!P.gu)return;const ui=$('#guEmo');if(ui){const hide=!!(drive||MPH);ui.style.display=hide?'none':'';const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
+ // the curved face follows whatever face is showing (blinks, photo faces)
+ if(P.faceD){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm&&P.faceD.material!==fm.material)P.faceD.material=fm.material}
  const still=!P.legs[0].rotation.x&&!drive;if(P.torsoM){const s0=P.torsoM.userData.sy0||(P.torsoM.userData.sy0=P.torsoM.scale.y);P.torsoM.scale.y=s0*(1+(still?Math.sin(t*2.2)*.018:0))}
- if(still&&!MPH&&!GU_P)P.head.rotation.z=Math.sin(t*.9)*.035;else if(!GU_P)P.head.rotation.z*=.9;
- if(GU_P){const S=GU_P;S.t+=dt;const moved=Math.hypot(pos.x-S.x,pos.z-S.z)>.08;if(moved||S.t>2.8||MPH){GU_P=null;if(P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0];P.blinkT=1}if(P.b)P.b.rotation.z=0;return}
-  const w=Math.min(1,S.t*4)*Math.min(1,(2.8-S.t)*4);guApply(P,S.pp,w);P.head.rotation.z=Math.sin(S.t*5)*.06}}
+ if(still&&!MPH&&!GU_P)P.head.rotation.z=Math.sin(t*.9)*.035;else if(!GU_P&&!MPH)P.head.rotation.z*=.9;
+ if(GU_P){const S=GU_P;S.t+=dt;const moved=Math.hypot(pos.x-S.x,pos.z-S.z)>.08;if(moved||S.t>3||MPH){GU_P=null;guOff(P);return}
+  const w=Math.min(1,S.t*4)*Math.min(1,(3-S.t)*4);guApply(P,S.pp,w,S.t)}}
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);try{guTick(dt,t)}catch(e){}}}
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
@@ -3941,7 +3982,7 @@ function tickBody(){
   if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
-  tgt.set(pos.x,1.45+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  tgt.set(pos.x,(player&&player.gu&&!drive?Math.min(1.45,player.hy*player.g.scale.y+.12):1.45)+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
   if(player&&!drive&&!ride)player.g.visible=camD>.95;
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);SAFE(()=>focusCam(dt));
