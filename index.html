@@ -34,6 +34,7 @@ a{color:var(--ink)}
 #list button span{font-size:12px;color:var(--mute)}
 #list button.done span{color:var(--ink)}
 #list .hot{color:var(--red);font-weight:700}
+#list button.off{opacity:.5;cursor:help}#list button.off span{color:var(--mute)}#list li.sep{font-size:12px;color:var(--mute);padding:10px 8px 4px;border-top:1px solid #ddd8cc;margin-top:4px;line-height:1.4}
 #map{position:fixed;top:72px;left:16px;width:220px;height:186px;border-radius:6px;box-shadow:0 4px 16px #0002;background:var(--bg)}
 #prompt{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:600;box-shadow:0 6px 20px #0004;font-size:15px;padding:0 18px;min-height:44px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 #prompt kbd{background:var(--red);color:#fff;border-radius:4px;padding:1px 7px;margin-inline-end:10px;font:700 12px inherit}
@@ -214,7 +215,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -907,6 +908,72 @@ const QUIZ={
  main:[['오늘날 남대문시장의 직접적인 시작이 된 1897년의 시장은?',['선혜청 창내장','칠패 어시장','중앙물산시장'],0,'1897년 길을 고치면서 시장들을 선혜청 안으로 옮겨 창내장을 열었어요.','na']],
  kal:[['칼국수 골목에서는 칼국수와 함께 무엇을 주는 상차림으로 유명할까요?',['보리밥','피자','떡케이크'],0,'보리밥과 냉면을 함께 내는 세트가 인기예요.','mg1']],
  flower:[['꽃시장에서는 꽃을 보통 몇 송이씩 한 단으로 팔까요?',['3송이','10송이','100송이'],1,'꽃은 10송이 단위로 팔아요.','mh4']]};
+// ---------- v8.3 places by era: which places existed when, and places that only existed in a past era ----------
+// eras each modern place belongs to (default: every era). Restaurants and shops that opened later are 'now' only.
+const FEAT_ERAS={west:['now'],main:['now'],galchi:['now'],kal:['now'],mandu:['now'],hyoja:['now'],bwon:['now'],hotteok:['now'],daedo:['now'],flower:['now'],dokkaebi:['now'],scarf:['now'],sauna:['now'],wine:['now'],opt007:['now'],kids:['now'],optic:['now'],camera:['now'],info:['now'],station:['now'],guard:['now'],p_scarf:['now']};
+const ERA_FEAT=[
+ // 1897
+ {id:'e97_chang',eras:['1897'],name:'선혜청 창내장',cat:'시장 · 1897',x:40,z:-46,ph:['e97street','e97gate'],desc:'1897년 1월, 남대문로를 넓히며 길가의 가게(가가)를 헐고 상인들을 비어 있던 선혜청 창고 터로 옮겨 연 상설 시장입니다. 창고 안의 장이라 「창내장(倉內場)」이라 불렀고, 많은 연구자가 지금 남대문시장의 직접적인 시작으로 봅니다.',
+  tips:[['1899년 2월 창내장에는 어물전 36곳, 담뱃가게 22곳, 쌀가게 14곳, 행상 10곳, 과일가게 3곳, 생선가게 3곳이 있었습니다. 이 시대 좌판도 이 비율로 놓았어요.','na'],['객주들이 돗자리째 물건을 넘기는 「도떼기」 거래를 해서 도떼기시장이라고도 불렸습니다. 도떼기는 「도매」의 어원으로도 이야기됩니다.','op1'],['선혜청은 1608년 대동법을 맡아 세운 관청으로, 남창동에 있었습니다. 1894년 갑오개혁으로 없어지며 창고 터가 비었습니다.','op1']]},
+ {id:'e97_chil',eras:['1897'],name:'칠패 시장',cat:'시장 · 1897',x:-176,z:-6,ph:[],desc:'남대문 밖에서 지금의 서울역 쪽까지 이어지던 조선 후기의 큰 시장입니다. 마포·용산 나루와 가까워 생선을 받는 어물 도매로 이름났고, 종로 시전·이현(배오개)과 함께 「도성 3대 시장」으로 꼽혔습니다. 1897년 이 상인들 상당수가 선혜청 창내장으로 옮겨 갔습니다.',
+  tips:[['칠패의 생선은 한강 나루를 통해 들어왔습니다. 이 시대 장면의 어물전이 많은 이유예요.','mh10'],['20세기 초 철도가 놓이며 남은 칠패 상인들도 남대문시장으로 옮겨 왔습니다.','op1']]},
+ {id:'e97_namji',eras:['1897'],name:'숭례문 앞 연못 남지',cat:'국가유산 · 1897',x:-149,z:-12,ph:[],desc:'숭례문 앞에 있던 네모난 연못입니다. 관악산의 불기운을 막으려 팠다는 이야기가 전하며, 1910년에 메워졌습니다. 이 시대 장면에서는 문 앞에 연못을 다시 그렸어요.',
+  tips:[['숭례문 양옆 성벽은 1907~1909년에 헐렸고, 남지는 1910년에 메워졌습니다.','ar']]},
+ {id:'e97_wall',eras:['1897'],name:'한양도성 성벽',cat:'국가유산 · 1897',x:-118,z:-29,ph:['e97gate'],desc:'1897년의 숭례문은 아직 성벽과 이어진 진짜 성문이었습니다. 성벽 안쪽이 도성, 바깥이 성 밖이었고, 사람과 물건이 이 문을 지나 시장으로 들어왔습니다. 성벽은 1907~1909년 길을 넓히며 헐렸습니다.',
+  tips:[['성벽이 헐린 뒤 숭례문은 길 한가운데 홀로 남았습니다. 1950년대·1970년대 장면과 비교해 보세요.','ar']]},
+ // 1950s
+ {id:'e50_yankee',eras:['1950'],name:'양키시장',cat:'시장 · 1950년대',x:58,z:-84,ph:[],desc:'한국전쟁 뒤 미군 부대에서 흘러나온 물건과 구호물자가 이곳에서 팔렸습니다. 초콜릿, 껌, 통조림, 커피 같은 미국 물건이 많아 「양키시장」이라 불렸습니다. 이 시대 천막 노점에 「U.S.」가 찍힌 상자와 통조림을 쌓아 둔 이유예요.',
+  tips:[['군복, 담요, 텐트, 군화 같은 군수품도 많이 팔렸습니다.','sl1'],['상인들 증언으로는 지금 신세계백화점 본점 자리에 미군 PX가 있었고, 그 물건이 시장으로 이어졌다고 합니다.','sl1']]},
+ {id:'e50_dok',eras:['1950'],name:'도깨비시장',cat:'시장 · 1950년대',x:86,z:-51,ph:[],desc:'양담배와 외국 화장품 같은 밀수품이 넘쳐 경찰과 세관 단속이 잦았습니다. 단속반이 오면 순식간에 물건을 감추고 가게를 닫았다가, 떠나면 다시 펼쳤다고 해서 「도깨비시장」이라는 별명이 붙었습니다.',
+  tips:[['그 전통은 지금 D동·E동 지하 수입상가가 잇고 있습니다. 「현재」 시대의 남대문 도깨비시장과 비교해 보세요.','op1'],['양키 물자를 사고파는 상인과 세관 단속원의 숨바꼭질은 1970년대까지 이어졌습니다.','dm1']]},
+ {id:'e50_abai',eras:['1950'],name:'아바이시장',cat:'시장 · 1950년대',x:4,z:-24,ph:[],desc:'전쟁 때 북에서 내려온 피란민들이 이곳에 많이 자리를 잡아 「아바이시장」이라고도 불렸습니다. 아바이는 함경도 말로 아버지·나이 든 남자를 부르는 말입니다.',
+  tips:[['전쟁으로 시장 점포가 거의 남지 않아 상인들은 노점을 펼쳐 장사를 이어 갔습니다.','na']]},
+ {id:'e50_dye',eras:['1950'],name:'군복 염색집',cat:'가게 · 1950년대',x:-36,z:-64,ph:[],desc:'빼돌린 군복을 검게 물들여 평상복으로 팔았습니다. 옷감이 귀하던 때라 탈색·염색집이 호황이었습니다. 이 시대 사람들이 짙은 국방색·검정 옷을 많이 입은 이유예요.',
+  tips:[['『근현대 서울의 복식』은 이 무렵 탈색·염색집이 호황이었다고 전합니다.','sl1'],['지금 D동과 E동 사이의 「군복 골목」이 그 전통을 잇습니다.','op1']]},
+ {id:'e50_fire',eras:['1950'],name:'1954년 대화재 터',cat:'역사 · 1950년대',x:30,z:30,ph:[],desc:'1954년 6월 23일 큰불이 나 점포 1,000여 곳이 탔습니다. 이 화재로 남대문시장은 한동안 서울 1위 시장 자리를 동대문시장에 내주었습니다. 전쟁 직후에는 252개 점포가 모두 부서졌고, 그 뒤 점포 약 150곳과 노점 500여 곳이 되살아났습니다.',
+  tips:[['이 시대 장면의 불탄 벽돌 건물 잔해는 전쟁과 화재의 흔적을 표현한 것이에요(위치는 연출).','na'],['1957년 서울시가 시장 운영권을 남대문시장상인연합회에 넘겼습니다.','bs1']]},
+ {id:'e50_tram',eras:['1950'],name:'숭례문 앞 전찻길',cat:'교통 · 1950년대',x:-124,z:-66,ph:[],desc:'서울의 전차는 1899년 5월 4일 처음 달렸고, 1968년 11월 29일 운행을 멈췄습니다. 1950년대 숭례문 앞에도 전찻길이 지났습니다. 이 시대 장면에 전차와 미군 지프가 다니는 이유예요.',
+  tips:[['돈만 내면 신분과 관계없이 탈 수 있어 전차는 신분 의식을 허무는 계기가 되었다고 평가됩니다.','mh11']]},
+ // 1970s
+ {id:'e70_central',eras:['1970'],name:'중앙상가 (1969년 완공)',cat:'상가 · 1970년대',x:40,z:-30,ph:[],desc:'1968년 11월 23일 화재로 C·D·E동과 국제시장 점포 775곳이 탔습니다. 서울시 현대화 계획에 따라 1969년 1월 지하 1층, 지상 3층 콘크리트 상가가 들어섰고, 지주가 400명이 넘는 공유 건물이 되었습니다. 1970년대 장면의 3~4층 흰 상가 건물과 층마다 붙은 간판이 이 모습이에요.',
+  tips:[['1975년 10월에는 추가 개설 허가로 점포 667곳이 새로 생겼습니다.','na'],['1977년 중앙상가에 큰불이 났던 사진이 서울역사박물관에 남아 있습니다.','sd1'],['새 건물이 서면서 1968년 남대문시장은 다시 서울 1위 시장 자리를 되찾았습니다.','bs1']]},
+ {id:'e70_dok',eras:['1970'],name:'대도상가 지하 도깨비시장',cat:'시장 · 1970년대',x:62,z:-20,ph:[],desc:'수입품 판매가 불법이던 때, 대도상가 지하에서 시계·카메라 같은 「사치품」과 양담배, 양주가 팔렸습니다. 「경찰이 뜬다」는 말이 돌면 상인들은 물건을 감추고 흩어졌습니다.',
+  tips:[['1970년대 초 『코리아헤럴드』 사진기자가 플래시를 터뜨렸다가 붙잡혀 곤욕을 치렀다는 증언이 있습니다.','sl1'],['1980년대 수입 자유화가 넓어지며 암거래는 사라지고 「남대문 수입상가」로 양성화되었습니다.','dm1']]},
+ {id:'e70_kids',eras:['1970'],name:'아동복 도매 골목',cat:'의류 · 1970년대',x:150,z:-70,ph:[],desc:'남대문시장은 전국 아동복의 90% 이상을 다루는 아동복 도매의 중심으로 알려졌습니다. 이 시대 장면의 리어카 노점과 가게 앞에 걸린 옷, 「아동복 도매」 간판과 옷 보따리를 나르는 사람들이 그 분위기를 보여 줍니다.',
+  tips:[['여성 의류는 「남문패션」, 「남싸롱」이라 불리며 유행을 이끌었습니다. 서울역사박물관은 숙녀복이 주요 품목으로 떠오른 때를 1980년대로 봅니다.','sd1'],['1980년대에는 지방 상인들이 새벽에 전세버스를 타고 와 옷을 한 짐씩 떼어 갔습니다.','kh1']]},
+ {id:'e70_gate',eras:['1970'],name:'잔디 섬 위의 숭례문',cat:'국가유산 · 1970년대',x:-128,z:-44,ph:[],desc:'1961~1963년 해체 보수를 마친 숭례문은 1962년 국보 1호가 되었습니다. 1970년대에는 차가 빙 돌아가는 길 한가운데 잔디와 소나무를 심은 섬 위에 서 있었고, 철책에 둘러싸여 2006년까지 가까이 갈 수 없었습니다. 둘레로 버스와 승용차가 가득 다녔어요.',
+  tips:[['1973년에는 서울시청과 숭례문 일대에서 지하철 1호선 공사가 한창이었습니다.','sl1'],['2006년 3월 남쪽에 광장이 생기며 100년 만에 시민이 다시 문을 지나갈 수 있게 되었습니다.','mh8']]}];
+FEAT.push(...ERA_FEAT);
+for(const f of FEAT)if(!f.eras)f.eras=FEAT_ERAS[f.id]||null;
+const ERA_LBL={'1897':'1897','1950':'1950년대','1970':'1970년대','now':'현재'};
+function curEra(){try{return era}catch(_){return 'now'}}
+function inEra(f){return !f||!f.eras||f.eras.includes(curEra())}
+const eraLbl=f=>f.eras.map(e=>yT(ERA_LBL[e])).join(' · ');
+Object.assign(PH,{e97street:['img/e97street.jpg','남대문 안 아침 시장, 지게에 물건을 얹어 두고 손님을 기다리는 상인들 (1904) · George Rose 입체사진, 서울역사박물관 · 퍼블릭 도메인','https://commons.wikimedia.org/wiki/File:%EC%95%84%EC%B9%A8%EC%8B%9C%EC%9E%A5%EC%9D%B4_%ED%98%95%EC%84%B1%EB%90%9C_%EB%82%A8%EB%8C%80%EB%AC%B8_%EC%95%88_%EA%B1%B0%EB%A6%AC_%ED%92%8D%EA%B2%BD.jpg'],e97gate:['img/e97gate.jpg','숭례문과 성벽, 성문 앞 거리의 좌판과 초가 가게 (1904) · Cornell University Library, 저작권 제한 없음','https://commons.wikimedia.org/wiki/File:(Namdaemun,_Seoul)_(4096132124).jpg']});
+Object.assign(SRC,{op1:['오피니언뉴스, 「도시탐험 서울이야기(77) 원조 도떼기·도깨비시장」','https://www.opinionnews.co.kr/news/articleView.html?idxno=100131'],
+ sl1:['서울&, 「박격포도 판다 하던 그곳… 남대문시장」','https://www.seouland.com/arti/culture/culture_general/3917.html'],
+ dm1:['다음 뉴스, 「커피·통조림·양담배·골프채… ‘거리의 PX’」(2025.6)','https://v.daum.net/v/20250607003927528'],
+ bs1:['백세시대, 「밀수품 거래 ‘도깨비시장’에서 서민시장으로」','https://www.100ssd.co.kr/news/articleView.html?idxno=26285'],
+ sd1:['서울경제, 「‘원조 전통시장’ 남대문시장 120년 역사를 걷다」','https://www.sedaily.com/article/11582087'],
+ kh1:['경향신문, 「[반세기, 기록의 기억] 도떼기시장, 도깨비시장, 남문패션…」(2022.6)','https://www.khan.co.kr/article/202206170300015'],
+ mh10:['내 손안에 서울, 「남대문시장의 재미있는 역사 이야기」','https://mediahub.seoul.go.kr/archives/2000817'],
+ mh11:['내 손안에 서울, 「전차 개통 120주년」','https://mediahub.seoul.go.kr/archives/1262485'],
+ jg:['한국민족문화대백과사전, 「장옷」','https://encykorea.aks.ac.kr/Article/E0048702']});
+Object.assign(QUIZ,{
+ e97_chang:[['1897년 선혜청 창고 터에 연 시장을 무엇이라 불렀을까요?',['창내장','칠패장','양키시장'],0,'창고 안에 선 장이라 창내장이라 불렀어요.','na'],['1899년 창내장에 가장 많았던 가게는?',['어물전','담뱃가게','과일가게'],0,'어물전이 36곳으로 가장 많았어요. 담뱃가게 22곳, 쌀가게 14곳이 뒤를 이었어요.','na']],
+ e97_chil:[['칠패 시장은 특히 무엇으로 이름났을까요?',['생선(어물)','비단','책'],0,'한강 나루에서 들어오는 생선을 받는 어물 도매로 유명했어요.','mh10']],
+ e97_namji:[['숭례문 앞 연못 남지는 언제 메워졌을까요?',['1910년','1950년','2008년'],0,'1910년에 메워져 지금은 볼 수 없어요.','ar']],
+ e50_yankee:[['양키시장이라는 이름은 어디서 왔을까요?',['미군 부대에서 나온 물건을 팔아서','양을 많이 팔아서','상인 이름이 양키여서'],0,'초콜릿·통조림·커피 같은 미군 물자가 많이 팔렸어요.','sl1']],
+ e50_dok:[['도깨비시장이라는 별명이 붙은 까닭은?',['단속 때 물건을 감췄다가 다시 펼쳐서','도깨비 인형을 팔아서','밤에만 열려서'],0,'단속반이 오면 사라졌다 나타나는 모습이 도깨비 같다고 했어요.','op1']],
+ e50_dye:[['전쟁 뒤 군복 염색집이 잘된 까닭은?',['옷감이 귀해 군복을 물들여 입어서','군인이 염색을 좋아해서','법으로 정해서'],0,'군복을 검게 물들여 평상복으로 입었어요.','sl1']],
+ e50_fire:[['1954년 6월 남대문시장 화재로 탄 점포는 대략 몇 곳일까요?',['100곳','1,000곳','10,000곳'],1,'점포 1,000여 곳이 탔어요.','na']],
+ e50_tram:[['서울 전차가 운행을 멈춘 해는?',['1910년','1968년','1999년'],1,'1899년에 시작해 1968년 11월에 멈췄어요.','mh11']],
+ e70_central:[['1968년 화재 뒤 1969년에 들어선 상가 건물은 몇 층이었을까요?',['지하 1층, 지상 3층','지상 10층','단층'],0,'지하 1층, 지상 3층 콘크리트 상가였어요.','na']],
+ e70_kids:[['남대문시장이 특히 유명한 도매 품목은?',['아동복','자동차','가구'],0,'전국 아동복의 대부분이 이곳을 거쳐 간다고 알려졌어요.','na']],
+ e70_gate:[['숭례문이 국보 1호로 지정된 해는?',['1962년','1897년','2013년'],0,'1961~1963년 해체 보수 중이던 1962년에 국보 1호가 되었어요.','ar']]});
+// some brick buildings outside the market become burnt-out shells in the 1950s scene
+blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let k=0;k<P.length;k++){const p=P[k],q=P[(k+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]}A=Math.abs(A)/2;if(A<90||A>700)return;if(Math.hypot(b.cx-40,b.cz+40)>260)return;if(hash(i,301)<.24)b.ruin50=1});
+
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 const FP=Object.fromEntries(FEAT.map(f=>[f.id,f]));
 FEAT.forEach(f=>{const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z});
@@ -935,7 +1002,7 @@ const actors=[];
  function sign2(t,parent){const tex=canvasTex(128,384,(g,w,h)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,w,h);g.strokeStyle='#c9a45c';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#e8d9b0';g.textAlign='center';g.textBaseline='middle';g.font='900 92px "Noto Serif KR",serif';[...t].forEach((c,i)=>g.fillText(c,w/2,70+i*120))});
   const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.5),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(0,1.05,.0);m.rotation.y=Math.PI;parent.add(m)}
 }
-FEAT.forEach(f=>{if(f.person)return;const m=new THREE.Mesh(pinGeo,markerMat);m.position.set(f.px,f.id==='gate'?14:4.4,f.pz);m.userData.base=m.position.y;scene.add(m);markers.push(m)});
+FEAT.forEach(f=>{if(f.person)return;const m=new THREE.Mesh(pinGeo,markerMat);m.position.set(f.px,f.id==='gate'?14:4.4,f.pz);m.userData.base=m.position.y;m.userData.f=f;scene.add(m);markers.push(m)});
 
 // shops from OpenStreetMap, with a product category for browsing
 const catOf=p=>{const k=p.k,n=p.n;
@@ -1003,7 +1070,7 @@ let cart=load('ndm-cart',{});if(typeof cart!=='object'||!cart)cart={};
 const item=id=>{const[k,i]=String(id).split('#');const raw=CAT[k]&&CAT[k][+i];if(!raw)return null;const[n,p,d,f]=raw.split('|');return{id,n:TC(n),p:+p,d:TC(d||''),rec:/R/.test(f||''),shop:k}};
 Object.keys(cart).forEach(id=>{const it=item(id);if(!it||!it.p||!(cart[id]>0))delete cart[id]});
 const list=$('#list'),card=$('#card'),prompt=$('#prompt'),cartEl=$('#cart'),goods=$('#goods');
-function renderList(){list.innerHTML=FEAT.map(p=>`<li><button data-id="${p.id}" class="${visited.has(p.id)?'done':''}">${esc(fN(p))}<span class="${p.hot&&!visited.has(p.id)?'hot':''}">${visited.has(p.id)?tr('방문함'):esc(tr(p.cat))}</span></button></li>`).join('');$('#stamp').textContent=`${tr('탐방')} ${FEAT.filter(f=>visited.has(f.id)).length}/${FEAT.length}`}
+function renderList(){const offs=FEAT.filter(f=>!inEra(f));list.innerHTML=FEAT.filter(inEra).map(p=>`<li><button data-id="${p.id}" class="${visited.has(p.id)?'done':''}">${esc(fN(p))}<span class="${p.hot&&!visited.has(p.id)?'hot':''}">${visited.has(p.id)?tr('방문함'):esc(tr(p.cat))}</span></button></li>`).join('')+(offs.length?`<li class="sep">${esc(TC('다른 시대의 명소 · 시간여행으로 그 시대로 바꾸면 갈 수 있어요'))}</li>`+offs.map(p=>`<li><button data-id="${p.id}" class="off" aria-disabled="true">${esc(fN(p))}<span>${esc(eraLbl(p))}</span></button></li>`).join(''):'');$('#stamp').textContent=`${tr('탐방')} ${FEAT.filter(f=>visited.has(f.id)).length}/${FEAT.length}`}
 const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 let deal=load('ndm-deal',{}),tried=load('ndm-tried',{});if(typeof deal!=='object'||!deal)deal={};if(typeof tried!=='object'||!tried)tried={};
 const priceOf=id=>{const it=item(id);return Math.round(it.p*(1-(deal[id]||0))/100)*100};
@@ -1017,7 +1084,7 @@ let openKey=null,openPos=null,hagOpen=null,hagMsg='';
 const FOOD=/^(r_galchi|r_kal|r_gamegol|r_hyoja|r_bwon|r_hotteok|r_eomuk|r_scarf|galchi|kalguksu|hotteok|분식|한식|카페|편의점)$/;
 const canHaggle=ck=>!FOOD.test(ck);
 const hagHTML=it=>`<div class="haggle">${hagMsg?esc(hagMsg):esc(TCF('상인: "{0}, {1}이에요. 얼마면 사시겠어요?"',it.n,won(it.p)))}${hagMsg?'':`<div class="opts">${[5,10,20].map(p=>`<button data-off="${p}" data-id="${esc(it.id)}">${TCF('{0}% 깎아 주세요 · {1}',p,won(Math.round(it.p*(1-p/100)/100)*100))}</button>`).join('')}</div>`}</div>`;
-function renderGoods(ck){if(!ck||!CAT[ck]){goods.innerHTML='';return}const meta=CATSRC[ck];
+function renderGoods(ck){if(ck&&typeof ECAT!=='undefined'&&ECAT[ck]){eraGoods(ck);return}if(!ck||!CAT[ck]){goods.innerHTML='';return}const meta=CATSRC[ck];
   const head=meta?`<h3>${TC('메뉴·가격')}</h3><p class="src">${esc(TCF('{0} 기준 · 출처',TC(meta[1])))} <a href="${SRC[meta[0]][1]}" target="_blank" rel="noopener">${esc(SRC[meta[0]][0])}</a></p>`:`<h3>${TC('상품')} <span class="badge ex">${TC('예시')}</span></h3><p class="src">${TC('업종별 예시 가격이며, 이 가게의 실제 상품이나 가격이 아닙니다.')}</p>`;
   goods.innerHTML=head+CAT[ck].slice(0,5).map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">'+tr('추천')+'</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${deal[it.id]?`<s>${won(it.p)}</s>`:''}${won(priceOf(it.id))}</em><div class="acts">${canHaggle(ck)&&!tried[it.id]?`<button class="hg" data-id="${esc(it.id)}">${TC('흥정')}</button>`:''}<button class="add${cart[it.id]?' on':''}" data-id="${esc(it.id)}">${cart[it.id]?TCF('담음 {0}',cart[it.id]):TC('담기')}</button></div>`:`<em class="q">${TC('매장 문의')}</em><span></span>`}${hagOpen===it.id?hagHTML(it):''}</li>`).join('')}
 renderList();renderCart();
@@ -1031,8 +1098,8 @@ function openFeat(f){curFeat=f;cartEl.hidden=true;openKey=f.cat2||null;openPos=[
   renderGoods(openKey);$('#cnote').textContent=openKey&&CATSRC[openKey]?TC('가격은 조사 시점 기준이며 바뀔 수 있습니다. 방문 전에 확인하세요.'):'';card.hidden=false;mark(f.id)}
 function openShop(s){curFeat=null;$('#kidbox').hidden=true;$('#quiz').hidden=true;cartEl.hidden=true;openKey=s.cat;openPos=[s.px,s.pz];
   $('#ccat').textContent=TC(CATNAME[s.cat]||s.cat);$('#ctitle').textContent=s.n;$('#cphoto').innerHTML='';$('#tips').hidden=true;
-  $('#cdesc').textContent=s.stall?TC('남대문시장 중앙 거리의 길거리 음식 노점입니다. 노점 위치와 모습은 연출이고, 메뉴와 가격은 근처 가게의 실제 메뉴와 후기로 조사한 시세입니다.'):TC(CATSRC[s.cat]?'OpenStreetMap에 실제 위치로 등록된 가게입니다. 아래는 블로그·기사로 조사한 메뉴와 가격입니다.':'OpenStreetMap에 실제 위치로 등록된 가게입니다.');
-  renderGoods(s.cat);$('#cnote').textContent=s.stall?'':TC('가게 이름과 위치: © OpenStreetMap 기여자');card.hidden=false}
+  $('#cdesc').textContent=s.eraStall?TC({'1897':'1899년 선혜청 창내장의 점포 구성(어물전 36, 담배 22, 쌀 14, 행상 10, 과일 3, 생선 3곳)에 맞춰 중앙 거리에 놓은 좌판입니다. 자리와 모습은 연출이며, 물건은 그 무렵 시장의 대표 품목입니다.','1950':'한국전쟁 뒤 점포가 불타 노점 500여 곳이 장사를 이어 가던 때의 천막 노점입니다. 자리와 모습은 연출이며, 물건은 기사와 상인 증언에 나오는 그 시절 품목입니다.','1970':'의류 도매로 북적이던 1970년대 거리의 리어카 노점입니다. 자리와 모습은 연출이며, 물건은 그 시절 남대문시장의 대표 의류입니다.'}[s.era8]):s.stall?TC('남대문시장 중앙 거리의 길거리 음식 노점입니다. 노점 위치와 모습은 연출이고, 메뉴와 가격은 근처 가게의 실제 메뉴와 후기로 조사한 시세입니다.'):TC(CATSRC[s.cat]?'OpenStreetMap에 실제 위치로 등록된 가게입니다. 아래는 블로그·기사로 조사한 메뉴와 가격입니다.':'OpenStreetMap에 실제 위치로 등록된 가게입니다.');
+  renderGoods(s.cat);$('#cnote').textContent=s.stall||s.eraStall?'':TC('가게 이름과 위치: © OpenStreetMap 기여자');card.hidden=false}
 const closeCard=()=>{card.hidden=true;openKey=null;hagOpen=null;curFeat=null};
 function renderQuiz(f,ans){const Q=QUIZ[f.id],el=$('#quiz');if(!Q){el.hidden=true;return}
   const i=Q.findIndex((_,k)=>!quizOk.has(f.id+k));const k=ans?ans.k:(i<0?Q.length-1:i),q=Q[k];
@@ -1181,7 +1248,7 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
     setDoors(st?(st.open?1:0):1)}
   for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
-FEAT.push({id:'guard',name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
+FEAT.push({id:'guard',eras:['now','1897'],name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
  tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다.','kt2'],['2022년 공개 일정은 개문 10:00, 교대 10:10·10:40·11:20·13:00·13:40·14:20·15:00, 폐문 15:30입니다. 2026년 안내에는 교대가 하루 6회로 적혀 있어 방문 전에 확인하세요.','mh7'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
 Object.assign(SRC,{kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
 {const f=FEAT[FEAT.length-1];const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z;FP.guard=f}
@@ -1313,7 +1380,7 @@ const idlers=[];
  for(const[id,n,face]of[['gate',4,'g'],['west',2,null],['main',2,null]]){const f=FP[id];if(!f)continue;around(f,n,id==='gate'?14:5,(x,z,a,k)=>{const P=add(x,z,{act:k%2?'selfie':'photo',face:id==='gate'?Math.atan2(GC[0]-x,GC[1]-z):a+Math.PI,nat:k===0?'EU':k===1?'CN':null,acc:'pack'});if(P.act==='selfie')P.g.rotation.y+=Math.PI})}
  // a share of passers-by look at their phones while walking
  for(const p of crowd)if(rnd()<.14&&!p.carry&&!p.lead){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.012),phoneM);m.position.set(0,-.68,.05);p.arms[1].add(m);p.phone=1}}
-function idleTick(dt,t){const show=era==='now';for(const P of idlers){const near=show&&Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z)<110;P.g.visible=near;if(!near)continue;animate(P,0,dt);const A=P.arms,ph=t+P.ph2;
+function idleTick(dt,t){for(const P of idlers){const near=(P.era8||'now')===era&&Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z)<110;P.g.visible=near;if(!near)continue;animate(P,0,dt);const A=P.arms,ph=t+P.ph2;
   if(P.act==='eat'){const k=Math.max(0,Math.sin(ph*1.3));A[1].rotation.x=-1.2-.8*k;A[1].rotation.z=-.2;P.head.rotation.x=.12*k}
   else if(P.act==='queue'){P.b.rotation.y=Math.sin(ph*.4)*.12;P.head.rotation.y=Math.sin(ph*.27)*.4;if(Math.sin(ph*.2)>.8)A[1].rotation.x=-1.1}
   else if(P.act==='chat'){const talk=Math.sin(ph*.5+P.ph2)>0;if(talk){A[1].rotation.x=-.7-.35*Math.abs(Math.sin(ph*3));A[0].rotation.x=-.3-.2*Math.sin(ph*2.2);P.head.rotation.x=.08*Math.sin(ph*4)}else{P.head.rotation.x=.12*Math.max(0,Math.sin(ph*2.5))}}
@@ -1462,7 +1529,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='cselAll'){uns
 $('#citems').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const id=b.dataset.id;cart[id]=(cart[id]||0)+ +b.dataset.q;if(cart[id]<=0)delete cart[id];save('ndm-cart',cart);renderCart();refreshGoods()};
 $('#cclear').onclick=()=>{cart={};save('ndm-cart',cart);renderCart();refreshGoods()};
 $('#bList').onclick=()=>{list.hidden=!list.hidden;$('#bList').setAttribute('aria-expanded',!list.hidden)};
-list.onclick=e=>{const b=e.target.closest('button');if(!b)return;teleport(FP[b.dataset.id]);list.hidden=true;$('#bList').setAttribute('aria-expanded','false')};
+list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('off')){const f=FP[b.dataset.id];toast(TCF('{0}: {1} 시대로 시간여행하면 갈 수 있어요',fN(f),eraLbl(f)));list.hidden=true;$('#bList').setAttribute('aria-expanded','false');if(erasEl.hidden)$('#bEra').click();return}teleport(FP[b.dataset.id]);list.hidden=true;$('#bList').setAttribute('aria-expanded','false')};
 let night=false;
 function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
 $('#bNight').onclick=()=>setNight(!night);
@@ -1505,7 +1572,7 @@ const base=document.createElement('canvas');base.width=map.width;base.height=map
   g.fillStyle='#333';g.font='700 14px "Noto Sans KR",sans-serif';g.textAlign='center';[['퇴계로',-60,236],['남대문로',150,-200],['세종대로',-235,-40],['숭례문',-150,-82]].forEach(([t,x,z])=>{g.strokeStyle='#f1efe9';g.lineWidth=4;g.strokeText(t,mx(x),mz(z));g.fillText(t,mx(x),mz(z))})}
 let mapK=+load('ndm-mapk',1)||1;const MAPK=[1,1.6,2.6,4];
 function drawMap(){const k=mapK,W=map.width,H=map.height;let cx=W/2,cy=H/2;mg.fillStyle='#f1efe9';mg.fillRect(0,0,W,H);mg.save();if(k>1){const px=Math.max(W/2/k,Math.min(W-W/2/k,mx(pos.x))),pz=Math.max(H/2/k,Math.min(H-H/2/k,mz(pos.z)));mg.translate(W/2,H/2);mg.scale(k,k);mg.translate(-px,-pz);cx=W/2+(mx(pos.x)-px)*k;cy=H/2+(mz(pos.z)-pz)*k}else{cx=mx(pos.x);cy=mz(pos.z)}
-  mg.drawImage(base,0,0);mg.save();mg.strokeStyle='#e0a100';mg.lineWidth=2/Math.sqrt(k);mg.setLineDash([5/k,4/k]);mg.strokeRect(mx(BOUND[0]+1),mz(BOUND[2]+1),mx(BOUND[1]-1)-mx(BOUND[0]+1),mz(BOUND[3]-1)-mz(BOUND[2]+1));mg.restore();FEAT.forEach(f=>{mg.fillStyle=visited.has(f.id)?'#8a8680':'#c4302b';mg.beginPath();mg.arc(mx(f.px),mz(f.pz),5/Math.sqrt(k),0,7);mg.fill()});mg.restore();
+  mg.drawImage(base,0,0);mg.save();mg.strokeStyle='#e0a100';mg.lineWidth=2/Math.sqrt(k);mg.setLineDash([5/k,4/k]);mg.strokeRect(mx(BOUND[0]+1),mz(BOUND[2]+1),mx(BOUND[1]-1)-mx(BOUND[0]+1),mz(BOUND[3]-1)-mz(BOUND[2]+1));mg.restore();FEAT.forEach(f=>{if(!inEra(f))return;mg.fillStyle=visited.has(f.id)?'#8a8680':'#c4302b';mg.beginPath();mg.arc(mx(f.px),mz(f.pz),5/Math.sqrt(k),0,7);mg.fill()});mg.restore();
   mg.save();mg.translate(cx,cy);mg.rotate(-heading);mg.fillStyle='#111';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.moveTo(0,11);mg.lineTo(-7,-7);mg.lineTo(7,-7);mg.closePath();mg.fill();mg.stroke();mg.restore()}
 
 // ---------- time travel: four eras of Sungnyemun and the market ----------
@@ -1513,18 +1580,18 @@ Object.assign(SRC,{ar2:SRC.ar});
 const ERAS=[
  {id:'1897',y:'1897',n:'대한제국, 근대 시장의 시작',css:'sepia(.38) saturate(.85)',
   d:[['1897년 남대문로를 정비하며 길가 시장과 칠패를 선혜청 안으로 옮겨 「선혜청 창내장」을 열었습니다. 지금 남대문시장의 직접적인 기원입니다. 당시 점포는 85개쯤이었고 쌀가게, 어물전, 담뱃가게가 있었습니다.','na'],
-     ['숭례문 양옆으로 성벽이 이어지고, 문 앞에는 연못 남지가 있었습니다. 성벽은 1907~1909년에 헐렸고 남지는 1910년에 메워졌습니다. 전차는 이듬해인 1898년 12월부터 숭례문을 지나갔습니다.','ar'],
+     ['숭례문 양옆으로 성벽이 이어지고, 문 앞에는 연못 남지가 있었습니다. 성벽은 1907~1909년에 헐렸고 남지는 1910년에 메워졌습니다. 1899년 5월 서울에 전차가 처음 달렸고, 그해 12월 남대문을 지나 용산으로 가는 노선이 생겼습니다.','mh11'],
      ['가게에는 간판이 거의 없었습니다. 「간판」이라는 말은 1909년 신문 광고에서 본격적으로 쓰였고, 간판이 널리 퍼진 것은 1920년대입니다. 그래서 이 시대에는 간판 대신 물건을 내놓은 모습으로 보여 줍니다.','enc']],
-  ch:'성벽·남지 · 흙길 · 기와와 초가 행랑 · 물건을 펼친 좌판 · 한복과 갓 · 성문을 지키는 군사'},
+  ch:'성벽·남지 · 흙길 · 기와와 초가 행랑 · 1899년 비율대로 놓은 어물·담배·쌀·과일·짚신 좌판과 앉아서 파는 상인 · 한복과 갓·장옷 · 지게꾼 · 성문을 지키는 군사'},
  {id:'1950',y:'1950년대',n:'해방과 전쟁 뒤, 도깨비시장',css:'grayscale(.5) sepia(.25) contrast(1.05)',
   d:[['성벽이 헐린 뒤 숭례문은 사방으로 뻗은 길 한가운데 섬처럼 남았고, 철책이 둘러졌습니다. 1953년에는 전쟁 중 입은 박격포 피해를 긴급 보수했습니다. 숭례문 앞으로 전찻길이 지났습니다.','ar'],
      ['한국전쟁으로 점포가 거의 불타 상인들은 노점으로 장사를 이어 갔습니다. 미군 물자를 팔아 양키시장, 단속을 피해 물건을 숨겼다 펼쳐 도깨비시장, 피란민이 많아 아바이시장이라 불렸습니다. 1954년 6월 대화재로 점포 약 1,000곳이 탔습니다.','na']],
-  ch:'성벽 없는 숭례문과 철책 · 전찻길과 전차 · 판잣집과 천막 노점 · 손으로 쓴 나무 간판 · 군복을 고쳐 입은 옷 · 몸뻬 · 미군 지프'},
+  ch:'성벽 없는 숭례문과 철책 · 전찻길과 전차 · 판잣집 · 미제 물건·통조림·담요·양담배를 파는 국방색 천막 노점 · 국밥 솥과 군복 염색 통 · 불탄 벽돌 건물 잔해 · 나무 전봇대와 전깃줄 · 아이스케키 파는 아이 · 군복을 고쳐 입은 옷 · 미군 지프'},
  {id:'1970',y:'1970년대',n:'의류 도매로 북적이던 시장',css:'sepia(.2) saturate(1.1) contrast(1.03)',
   d:[['1968년 11월 화재 뒤 1969년 1월 지하 1층, 지상 3층 상가 건물이 완공되었습니다. 여성 의류가 유명해 「남문패션」으로 불렸고, 전국 아동복 대부분이 이곳을 거쳤습니다.','na'],
      ['숭례문은 1961~1963년 해체 보수를 거쳐 1962년 국보 1호가 되었습니다. 철책에 둘러싸여 2006년까지 가까이 들어갈 수 없었습니다.','ar'],
-     ['1973년 석유 위기 전까지 서울 간판의 절반 이상은 페인트로 칠한 도장간판이었습니다.','enc']],
-  ch:'3층 콘크리트 상가 · 페인트 간판 · 옷 보따리를 나르는 사람들 · 양장과 나팔바지 · 철책 속 숭례문 · 버스와 승용차'},
+     ['1973년 석유 위기 전까지 서울 간판의 절반 이상은 페인트로 칠한 도장간판이었습니다.','enc'],['1975년 10월에는 점포 667곳이 새로 허가를 받을 만큼 시장이 커졌습니다.','na'],['상인들 기억으로는 대도상가 지하에서 단속을 피해 시계·카메라·양담배 같은 수입품이 거래되었습니다.','sl1']],
+  ch:'3~4층 콘크리트 상가와 층층이 붙은 세로 간판 · 흰 천막 차양 · 옷을 산더미처럼 실은 리어카와 「골라 골라」 · 가게 앞 옷걸이와 옷 보따리 · 거리를 가로지른 현수막 · 전봇대와 전깃줄 · 잔디와 소나무 섬 위 철책 속 숭례문 · 시내버스'},
  {id:'now',y:'현재',n:'지금의 남대문',css:'',
   d:[['2008년 2월 화재로 2층 누각이 불탄 숭례문은 2013년 5월 복구되었습니다. 2006년 남쪽에 광장이 생기며 시민에게 다시 열렸습니다.','ar']],
   ch:'복원된 성벽 일부와 광장 · 디자인 아케이드 · 파수의식(재현 행사) · 요즘 화제의 가게'}];
@@ -1556,7 +1623,7 @@ function townMesh(items,mat,cast=true){const P=[],N=[],U=[];items.forEach(([pts,
 const ERA_G={};
 function signLayer(grp,words,cols,opt){const at=new Atlas(256,64,8,16,false),B=new Batch();edges.forEach((e,ei)=>{if(hash(ei,opt.seed)>opt.p)return;const w=words[Math.floor(hash(ei,7)*words.length)],c=cols[Math.floor(hash(ei,8)*cols.length)],r=at.add(w,c[0],c[1]);
   const sw=Math.min(e.len-.4,opt.w),d=e.d,n=e.n,s0=[e.m[0]-d[0]*sw/2,e.m[1]-d[1]*sw/2],s1=[e.m[0]+d[0]*sw/2,e.m[1]+d[1]*sw/2],tilt=(hash(ei,3)-.5)*opt.tilt;
-  B.quad(off(s0,n,opt.o,opt.y0+tilt),off(s1,n,opt.o,opt.y0-tilt),off(s1,n,opt.o,opt.y1-tilt),off(s0,n,opt.o,opt.y1+tilt),[r[2],r[1]],[r[0],r[1]],[r[0],r[3]],[r[2],r[3]])});
+  const fl=d[0]*n[1]-d[1]*n[0]>0,u0=fl?r[0]:r[2],u1=fl?r[2]:r[0];B.quad(off(s0,n,opt.o,opt.y0+tilt),off(s1,n,opt.o,opt.y0-tilt),off(s1,n,opt.o,opt.y1-tilt),off(s0,n,opt.o,opt.y1+tilt),[u0,r[1]],[u1,r[1]],[u1,r[3]],[u0,r[3]])});
   const m=B.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:THREE.DoubleSide}));scene.remove(m);grp.add(m)}
 function awnLayer(grp,col,p,seed,y=2.9){const B=new Batch();edges.forEach((e,ei)=>{if(hash(ei,seed)>p)return;const{a,c,len,d,n}=e,a1=[a[0]+d[0]*.2,a[1]+d[1]*.2],c1=[c[0]-d[0]*.2,c[1]-d[1]*.2];B.quad(off(a1,n,.08,y),off(c1,n,.08,y),off(c1,n,1.8,y-.6),off(a1,n,1.8,y-.6),[0,0],[len/4,0],[len/4,1],[0,1])});
   const m=B.mesh(M(col,{side:THREE.DoubleSide}),true);scene.remove(m);grp.add(m)}
@@ -1571,7 +1638,7 @@ function buildEra(id){eraTex();const grp=new THREE.Group();grp.visible=false;sce
  const W=[],R1=[],R2=[],R3=[],T1=[],T2=[],T3=[],X=[],Y=[];
  blds.forEach((b,i)=>{const lv=b.lv||(2+Math.floor(hash(b.cx|0,b.cz|0)*4)),inM=pip(b.cx,b.cz,market),A=area(b.p),r=hash(i,57),c=[b.cx,b.cz];
   if(id==='1897'){const big=A>700,h=big?3.8:2.9;W.push([b.p,h,0,1,...c]);const L=r<.38&&!big?T1:R1;L.push([b.p,.35,h,1.12,...c]);(L===T1?T2:R2).push([b.p,.5,h+.35,.76,...c]);(L===T1?T3:R3).push([b.p,.35,h+.85,.42,...c])}
-  else if(id==='1950'){if(inM){const h=r<.3?5.2:2.7;W.push([b.p,h,0,1,...c]);(r<.5?R1:R2).push([b.p,.15,h,1.06,...c])}else{const h=Math.min(Math.max(lv,1),4)*3.3;X.push([b.p,h,0,1,...c]);R3.push([b.p,.3,h,1,...c])}}
+  else if(id==='1950'){if(inM){const h=r<.3?5.2:2.7;W.push([b.p,h,0,1,...c]);(r<.5?R1:R2).push([b.p,.15,h,1.06,...c])}else if(!b.ruin50){const h=Math.min(Math.max(lv,1),4)*3.3;X.push([b.p,h,0,1,...c]);R3.push([b.p,.3,h,1,...c])}}
   else{const h=(inM?Math.min(Math.max(lv,2),4):Math.min(Math.max(lv,1),8))*3.3;(r<.75?X:Y).push([b.p,h,0,1,...c]);R1.push([b.p,.35,h,1,...c]);if(h>6&&r<.3)R2.push([b.p,1.6,h,.25,...c])}});
  const add=(L,mat,cast)=>{const m=townMesh(L,mat,cast);if(m)grp.add(m)};
  if(id==='1897'){add(W,ETX.hanok);add(R1,ETX.tile);add(R2,ETX.tile);add(R3,ETX.tile);add(T1,ETX.thatch);add(T2,ETX.thatch);add(T3,ETX.thatch)}
@@ -1591,11 +1658,12 @@ function buildEra(id){eraTex();const grp=new THREE.Group();grp.visible=false;sce
    const rails=new Batch();carPaths.forEach(cp=>{if(!/primary/.test(roadNet.find(n=>n.pts===cp.P)?.r.t||''))return;const P=cp.P;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(Math.hypot(a[0]-GC[0],a[1]-GC[1])>320)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L,(b[0]-a[0])/L];
      for(const o of[-2.2,-.8,.8,2.2]){const q=(p,k)=>[p[0]+n[0]*(o+k),.06,p[1]+n[1]*(o+k)];rails.quad(q(a,-.05),q(b,-.05),q(b,.05),q(a,.05),[0,0],[1,0],[1,1],[0,1])}}});const rm=rails.mesh(M('#3a3a3c'));scene.remove(rm);grp.add(rm)}
  if(id==='1970'){signLayer(grp,['양장점','라사','양품점','주단·포목','아동복 도매','숙녀복','남문 숙녀복','다방','미싱','시계·라디오','전파사','양화점','모자','메리야스'],[['#ffffff','#b8322a'],['#ffffff','#1f4fa8'],['#f2d64a','#2a1a10'],['#1f4fa8','#ffffff'],['#b8322a','#ffffff'],['#e8e2d0','#222222']],{seed:75,p:.8,w:5.5,o:.12,y0:3.0,y1:3.9,tilt:0});
-   awnLayer(grp,'#b98a5a',.45,77,3.0);fenceLayer(grp)}
+   awnLayer(grp,'#ece8dc',.55,77,3.0);fenceLayer(grp)}
  // traffic of the period
  if(id==='1950'){for(let i=0;i<6;i++){const tram=i<2,g=new THREE.Group();if(tram){box(8,2.4,2.3,M('#d9cfae'),0,1.6,0,g);box(8.1,.5,2.35,M('#3f5a46'),0,.6,0,g);box(7.4,.7,2.36,M('#3a3f44'),0,2.1,0,g);cyl(.03,1.4,M('#222'),0,3.4,0,g)}
    else{box(3.2,.9,1.6,M('#55583e'),0,.85,0,g);box(1.4,.5,1.5,M('#55583e'),-.4,1.55,0,g);for(const x of[-1.1,1.1])for(const z of[-.8,.8]){const w=cyl(.36,.28,M('#1d1d1f'),x,.36,z,g,10);w.rotation.x=Math.PI/2}}
    scene.remove(g);grp.add(g);const prim=carPaths.filter(cp=>Math.hypot(cp.P[0][0]-GC[0],cp.P[0][1]-GC[1])<400);cars.push({g,path:prim[i%prim.length]||carPaths[i],s:rnd()*300,dir:i%2?1:-1,sp:tram?5:8,era:'1950'})}}
+ buildEraLife(id,grp);
  return grp}
 // era clothing on the shared stylised figures
 const CL={
@@ -1611,6 +1679,7 @@ function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}const kid=opt.kid
    else{if(!kid&&!opt.young){part(new THREE.CylinderGeometry(.27,.27,.015,18),dk,0,hy+.1,0,g);part(new THREE.CylinderGeometry(.075,.095,.17,12),dk,0,hy+.19,0,g);if(r<.5)part(GEO.robe,M(r<.25?'#f1ede4':'#c9cdd0'),0,.86,0,g,[.95,1,.7])}
      else part(GEO.back,hairM,0,hy-.2,-.08,g,[.5,1.6,1]);if(opt.porter){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.25,6),w,s*.17,.86,-.27,g);part(new THREE.BoxGeometry(.42,.04,.3),w,0,.72,-.4,g);part(new THREE.BoxGeometry(.46,.4,.3),M('#b8945a'),0,1.0,-.44,g)}}}
  if(e==='1950'){if(p.fem){if(!kid&&r<.35){part(new THREE.TorusGeometry(.08,.03,6,12),M('#d8cfb8'),0,hy+.13,0,g).rotation.x=Math.PI/2;part(new THREE.CylinderGeometry(.27,.2,.13,14),M('#8a6a4a'),0,hy+.22,0,g);['#c9a13a','#7a8a5a','#e0dccf','#a84a32'].forEach((cc,j)=>part(new THREE.SphereGeometry(.07,8,6),M(cc),Math.cos(j*1.6)*.12,hy+.3,Math.sin(j*1.6)*.12,g))}}else if(!kid){if(r<.3){part(new THREE.CylinderGeometry(.13,.13,.08,12),M('#4b4a3a'),0,hy+.1,0,g);part(new THREE.BoxGeometry(.2,.015,.1),M('#4b4a3a'),0,hy+.07,.12,g)}else if(r<.5){part(new THREE.CylinderGeometry(.2,.2,.015,14),M('#3a2e26'),0,hy+.09,0,g);part(new THREE.CylinderGeometry(.11,.12,.12,12),M('#3a2e26'),0,hy+.16,0,g)}}}
+ if(e==='1950'&&opt.porter&&!p.fem&&!kid){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.25,6),w,s*.17,.86,-.27,g);part(new THREE.BoxGeometry(.42,.04,.3),w,0,.72,-.4,g);part(new THREE.BoxGeometry(.46,.4,.3),M('#6b6a48'),0,1.0,-.44,g)}
  if(e==='1970'){if(p.fem&&!kid){if(r<.5)part(new THREE.CylinderGeometry(.17,.26,.5,12),M(c[0]),0,.78,0,g,[1,1,.75])}else if(kid&&!p.fem){part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),dk,0,hy+.03,0,g);part(new THREE.BoxGeometry(.2,.02,.14),dk,0,hy+.03,.14,g)}
    else if(kid&&p.fem)part(new THREE.CylinderGeometry(.17,.24,.42,12),M('#2c3a5a'),0,.8,0,g,[1,1,.75]);if(opt.porter)part(new THREE.BoxGeometry(.52,.46,.34),M('#d9cfb8'),0,1.12,-.42,g)}}
 function dressAll(e){npcs.forEach((n,i)=>dress(n,e,{i,porter:i%6===0&&!n.fem}));plazaWalkers.forEach((n,i)=>dress(n,e,{i:i+3}));dress(doc,e,{i:1});if(player)dress(player,e,{i:0,kid:who[1]==='k',young:who[1]==='y'});if(window.__wearReady&&player)applyWear(player)}
@@ -1622,11 +1691,11 @@ function setEra(id,quiet){if(id===era&&!quiet)return;era=id;window.__era=id;cons
  const[aM,pM]=EO.roads,[mF,plF,gF]=EO.fills;aM.material=id==='1897'?ETX.dirt:id==='1950'?ETX.oldAsph:aM.userData.m0;pM.material=id==='1897'?ETX.dirt2:id==='1950'?ETX.dirt:id==='1970'?ETX.cement:pM.userData.m0;
  mF.material=id==='1897'||id==='1950'?ETX.dirt:id==='1970'?ETX.cement:mF.userData.m0;plF.visible=now;plF.material=id==='1897'?ETX.dirt2:plF.userData.m0;gF.visible=id!=='1897';
  ground.material.color.set(id==='1897'?'#6f5f47':id==='1950'?'#55565a':'#686c6c');
- [cartBody,cartTop,cartGoods].forEach(m=>m.visible=id!=='1897');memMesh.visible=now;frames.length&&EO.mgates.forEach(o=>o.visible=now);
+ [cartBody,cartTop,cartGoods].forEach(m=>m.visible=now);memMesh.visible=now;frames.length&&EO.mgates.forEach(o=>o.visible=now);
  cartTop.material.color.set(id==='1950'?'#8a8a6a':'#ffffff');
  cars.forEach(c=>c.g.visible=c.era?c.era===id:(now||id==='1970'));if(id==='1970')cars.forEach((c,i)=>{if(!c.era&&c.g.children[0])c.g.children[0].material.color.set(['#e8e2d0','#2f4a7a','#8a2a22','#d9b23c','#3a3a3a','#4a6a4a'][i%6])});
  if(now)cars.forEach((c,i)=>{if(!c.era&&c.g.children[0])c.g.children[0].material.color.set(['#f2f0ea','#2b5aa8','#c8322a','#3a3a3a','#e8a317','#7a8b99','#1f6f5c','#5a5a62'][i%8])});
- renderer.domElement.style.filter=E.css;if(window.__es){__es.add(id);save('ndm-eras-seen',[...__es])}dressAll(id);$('#bEra').textContent=now?tr('시간여행'):yT(E.y);$('#bEra').classList.toggle('on',!now);save('ndm-era',id);
+ renderer.domElement.style.filter=E.css;if(window.__es){__es.add(id);save('ndm-eras-seen',[...__es])}dressAll(id);$('#bEra').textContent=now?tr('시간여행'):yT(E.y);$('#bEra').classList.toggle('on',!now);save('ndm-era',id);renderList();
  if(!quiet){const fx=$('#eraFx');fx.innerHTML=`<b>${esc(yT(E.y))}</b><span>${esc(eT(E,0))}</span>`;fx.hidden=false;fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');setTimeout(()=>fx.hidden=true,2300)}}
 const erasEl=$('#eras');
 function renderEras(){$('#elist').innerHTML=ERAS.map(E=>`<li class="${E.id===era?'on':''}"><button data-e="${E.id}"><b>${esc(yT(E.y))}</b> ${esc(eT(E,0))}</button>${LANG==='ko'?E.d.map(([t,s])=>`<p>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></p>`).join(''):`<p>${esc(eT(E,1))}<cite>${tr('출처')}: ${[...new Set(E.d.map(x=>x[1]))].map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite></p>`}<p class="chg">${tr('달라지는 것')}: ${esc(eT(E,2))}</p></li>`).join('')}
@@ -2089,23 +2158,31 @@ function pose(P,k,ph){const A=P.arms,H=P.head;A.forEach(a=>{a.rotation.set(0,0,0
  case'film':A[1].rotation.x=-1.25;E1.rotation.x=-.75;A[0].rotation.x=-1.1;E0.rotation.x=-.95;A[0].rotation.z=.3;H.rotation.x=-.05;break;
  case'shrug':A[0].rotation.z=.35;A[1].rotation.z=-.35;A[0].rotation.x=-.15;A[1].rotation.x=-.15;E0.rotation.x=E1.rotation.x=-1.45;H.rotation.z=.18;H.rotation.x=-.05;break;
  case'bow':P.b.rotation.x=.35*Math.max(0,s(ph*1.2));H.rotation.x=.2;P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=.12*Math.max(0,s(ph*1.2))});break;
+ case'call':A[1].rotation.x=-1.25;A[1].rotation.z=-.35;E1.rotation.x=-2.1;E1.rotation.z=.3;H.rotation.x=-.12;H.rotation.y=.25*s(ph*.6);break;
+ case'offer':A[1].rotation.x=-1.2-.1*s(ph*1.5);E1.rotation.x=-.35;A[0].rotation.x=-.3;E0.rotation.x=-.9;P.b.rotation.x=.08;break;
+ case'count':A[0].rotation.x=A[1].rotation.x=-.55;E0.rotation.x=E1.rotation.x=-1.1;E1.rotation.z=.25*s(ph*5);H.rotation.x=.38;break;
+ case'fold':{const u=s(ph*2.4);A[0].rotation.x=A[1].rotation.x=-.75;E0.rotation.x=-.9-.4*u;E1.rotation.x=-.9+.4*u;A[0].rotation.z=-.15;A[1].rotation.z=.15;H.rotation.x=.35;break}
+ case'pick':P.b.rotation.x=.3;A[1].rotation.x=-1.0-.15*s(ph*2);E1.rotation.x=-.35;A[0].rotation.x=-.4;H.rotation.x=.25;break;
+ case'haggle':A[1].rotation.x=-.85;E1.rotation.x=-1.25;E1.rotation.z=.4*s(ph*6);A[0].rotation.x=-.2;H.rotation.z=.08*s(ph*2);H.rotation.x=-.05;break;
+ case'hold':A[0].rotation.x=A[1].rotation.x=-.95;E0.rotation.x=E1.rotation.x=-.2;A[0].rotation.z=-.2;A[1].rotation.z=.2;H.rotation.x=.15;break;
  case'pocket':A[0].rotation.z=.12;A[1].rotation.z=-.12;A[0].rotation.x=.08;A[1].rotation.x=.08;break}}
 const MODES={eat:['bite','bite','chew','point','laugh','look','share','chew','bite'],queue:['look','phone','stretch','chin','shrug','look','phone','point'],
- fan:['film','clap','point','laugh','cheer','look','film','wave'],staff:['look','point','wave','look','point'],stop:['look','chin','point','phone','shrug','look']};
-const EMOS={film:'📸',clap:'👏',laugh:'ㅋㅋㅋ',cheer:'와!',point:'저기!',bite:'냠냠',wave:'👋',share:'먹어봐',chin:'음…',shrug:'글쎄',stretch:'아함~'};
+ fan:['film','clap','point','laugh','cheer','look','film','wave'],staff:['look','point','wave','look','point'],stop:['look','chin','point','phone','shrug','look'],
+ vend:['call','offer','count','look','fold','call','chin','offer'],browse:['pick','look','haggle','point','chin','pick','hold','shrug']};
+const EMOS={film:'📸',clap:'👏',laugh:'ㅋㅋㅋ',cheer:'와!',point:'저기!',bite:'냠냠',wave:'👋',share:'먹어봐',chin:'음…',shrug:'글쎄',stretch:'아함~',call:'구경하세요~',haggle:'조금만 깎아 주세요',offer:'이거 좋아요',count:'하나, 둘…'};
 // fans: at least three onlookers at every famous shop and around each famous person, each doing something
 const FAME=[['gate',4],['p_scarf',4],['p_yang',3],['p_jeong',3],['mandu',3],['hyoja',2],['hotteok',3],['galchi',2],['bwon',2],['kal',2],['scarf',2],['flower',2],['opt007',2]];
 function buildFans(){for(const[id,n]of FAME){const f=FP[id];if(!f)continue;const cx=f.px,cz=f.pz;let made=0;
   for(let k=0;k<24&&made<n;k++){const a=k/24*Math.PI*2*3.1+rnd()*.4,r=(id==='gate'?9:2.6)+rnd()*1.6,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(!free(x,z))continue;
    const fem=rnd()<.55,P=person(pc[Math.floor(rnd()*pc.length)],bc[Math.floor(rnd()*bc.length)],.94+rnd()*.1,fem);P.g.traverse(m=>m.castShadow=false);
    P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(cx-x,cz-z);P.act='fan';P.ph2=rnd()*6;P.fan=id;if(rnd()<.35)acc(P,rnd()<.5?'shop':'pack');idlers.push(P);made++}}}
-function lifeTick(dt,t){emoTick(dt);if(era!=='now')return;
+function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);
  for(const P of idlers){if(!P.g.visible)continue;const m=P.act==='stop'?null:MODES[P.act]||null;if(!m)continue;
   if(!P.food8&&P.act==='eat')P.food8=P.arms[1].children.find(c=>c.isMesh&&c!==P.ph8)||1;
-  if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=m[Math.floor(rnd()*m.length)];if(rnd()<.45&&EMOS[P.pk]&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,EMOS[P.pk])}
-  pose(P,P.pk||m[0],t+P.ph2)}
+  if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=m[Math.floor(rnd()*m.length)];const tx=emoTxt(P);if(rnd()<(P.call8?.6:.45)&&tx&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,tx)}
+  let k=P.pk||m[0];if(old&&(k==='phone'||k==='film'))k='look';if(P.sit8&&(k==='pick'||k==='stretch'||k==='cheer'||k==='bow'))k='look';pose(P,k,t+P.ph2);if(P.sit8)sitPose(P)}
  for(const n of npcs){if(!n.g.visible)continue;
-  if(n.stop>0){if(!n.pk8){n.pk8=MODES.stop[Math.floor(rnd()*MODES.stop.length)];n.ph8=rnd()*6}pose(n,n.pk8,t+n.ph8)}
+  if(n.stop>0){if(!n.pk8){n.pk8=MODES.stop[Math.floor(rnd()*MODES.stop.length)];n.ph8=rnd()*6}pose(n,old&&n.pk8==='phone'?'look':n.pk8,t+n.ph8)}
   else{if(n.pk8){n.pk8=null;phoneOf(n,false)}if(n.pocket8==null)n.pocket8=!n.carry&&!n.phone&&!n.lead&&rnd()<.18;if(n.pocket8){n.arms.forEach((a,i)=>{a.rotation.x=.06;a.rotation.z=i?-.12:.12})}
    else if(n.grp&&!n.carry&&!n.lead&&!n.phone){const g=Math.sin(t*.35+n.s*.1+n.k);if(g>.93){n.arms[1].rotation.x=-.9-.3*Math.abs(Math.sin(t*5));n.head.rotation.y=(n.k%2?.4:-.4)}else n.head.rotation.y=0}}}
  if(BOOST>0){BOOST-=dt;if((boostE-=dt)<=0&&player){boostE=1.4;emote(player,'💨',1)}if(BOOST<=0)toast(TC('든든한 기운이 다 됐어요'))}}
@@ -2150,6 +2227,162 @@ try{buildLandmarks()}catch(e){console.error(e)}try{buildFans()}catch(e){console.
 $('#bBag').onclick=()=>{const el=$('#bag');if(el.hidden){card.hidden=true;cartEl.hidden=true;renderBag();el.hidden=false}else el.hidden=true};
 $('#bagClose').onclick=()=>$('#bag').hidden=true;$('#snapClose').onclick=()=>$('#snapv').hidden=true;$('#snapAgain').onclick=()=>{$('#snapv').hidden=true;takeSnap()};
 $('#bSnap').onclick=takeSnap;$('#showSnap').onclick=takeSnap;$('#showClose').onclick=endShow;setTimeout(()=>{try{renderBag()}catch(e){}},400);
+// ---------- v8.3 era life: period stalls with vendors and customers, 1950s ruins, poles and wires, the 1970s clothing wholesale street ----------
+const ESTEAM=[];
+const ECAT={
+ e97_fish:{n:'어물전 좌판',src:'na',it:[['굴비 한 두름','말린 조기 20마리를 짚으로 엮은 묶음'],['북어 한 쾌','북어 20마리 묶음'],['미역·다시마','말린 바다풀'],['새우젓','항아리에 담아 파는 젓갈']]},
+ e97_fresh:{n:'생선 좌판',src:'mh10',it:[['조기','한강 나루로 들어온 생선'],['숭어','소금에 절이지 않은 날생선'],['민어','여름 보양 생선']]},
+ e97_tob:{n:'담뱃가게 좌판',src:'na',it:[['잎담배','말린 담뱃잎 묶음'],['장죽','긴 담뱃대'],['쌈지','담배를 넣는 주머니'],['부싯돌·부시','불을 붙이는 도구']]},
+ e97_rice:{n:'쌀가게 좌판',src:'na',it:[['쌀 한 섬','짚으로 짠 섬에 담은 쌀'],['보리','되로 달아 파는 곡식'],['콩·팥','잡곡'],['됫박','곡식을 다는 나무 되']]},
+ e97_fruit:{n:'과일 좌판',src:'na',it:[['감·곶감','가을과 겨울 과일'],['배','바구니에 담아 파는 과일'],['대추·밤','제사상에도 오르는 과일']]},
+ e97_misc:{n:'행상 좌판',src:'na',it:[['짚신','짚으로 삼은 신'],['미투리','삼 껍질로 삼은 신'],['참빗','머리를 빗는 대나무 빗'],['갓·망건','남자 어른의 머리 차림']]},
+ e50_us:{n:'미제 물건 천막',src:'sl1',it:[['초콜릿·껌','미군 부대에서 흘러나온 과자'],['커피·분유','깡통에 든 미제 식품'],['군용 담요','겨울을 나는 데 귀한 물건'],['군화','튼튼해서 인기였던 신발']]},
+ e50_can:{n:'통조림 천막',src:'dm1',it:[['고기 통조림','미군 전투식량에서 나온 깡통'],['과일 통조림','달콤한 미제 깡통'],['비스킷','상자째 팔기도 함']]},
+ e50_soup:{n:'국밥 천막',src:'na',it:[['국밥','솥에서 바로 떠 주는 한 그릇'],['막걸리','사발로 파는 술'],['빈대떡','녹두를 갈아 부친 전']],note:'노점 모습은 연출이며, 시장 사람들이 끼니를 해결하던 음식입니다.'},
+ e50_mil:{n:'군복·담요 천막',src:'sl1',it:[['검게 물들인 군복','평상복으로 고쳐 입던 옷'],['미군 야전 상의','두꺼운 겉옷'],['군용 담요','이불과 외투 감으로 씀'],['텐트 천','천막과 가방 감']]},
+ e50_cig:{n:'양담배·화장품 좌판',src:'op1',it:[['양담배','단속 대상이던 외국 담배'],['외국 화장품','크림과 분'],['라이터','미제 기름 라이터']]},
+ e50_shoe:{n:'고무신·잡화 천막',src:'na',it:[['고무신','검정·흰 고무신'],['양은 냄비','가볍고 싼 냄비'],['성냥·양초','살림 필수품']],note:'노점 모습은 연출입니다.'},
+ e50_dye:{n:'군복 염색 천막',src:'sl1',it:[['군복 검정 물들이기','미군 군복을 검게 물들여 평상복으로'],['탈색','군용 표시를 빼는 일'],['수선','몸에 맞게 줄이기']]},
+ e70_kids:{n:'아동복 리어카',src:'na',it:[['아동 티셔츠','도매로 한 묶음씩'],['원피스','여자아이 나들이옷'],['멜빵바지','남자아이 옷'],['아동 내복','겨울 필수품']]},
+ e70_lady:{n:'숙녀복 리어카',src:'sd1',it:[['블라우스','「남문패션」 유행 옷'],['나팔바지','1970년대 유행'],['투피스','나들이 정장'],['롱스커트','긴 치마']]},
+ e70_mer:{n:'메리야스 리어카',src:'na',it:[['러닝셔츠','면 속옷'],['메리야스 내복','겨울 속옷'],['양말','나일론 양말']],note:'리어카 모습은 연출입니다.'},
+ e70_mom:{n:'몸빼·작업복 리어카',src:'na',it:[['몸빼 바지','일할 때 입는 헐렁한 바지'],['작업복','공장·시장 일복'],['앞치마','상인 필수품']],note:'리어카 모습은 연출입니다.'},
+ e70_sock:{n:'양말·잡화 리어카',src:'na',it:[['나일론 양말','묶음으로 팜'],['스타킹','숙녀용'],['손수건','선물용']],note:'리어카 모습은 연출입니다.'},
+ e70_tee:{n:'티셔츠 리어카',src:'kh1',it:[['면 티셔츠','도매 묶음'],['남방','남자 셔츠'],['추리닝','운동복']]}};
+Object.assign(CATNAME,Object.fromEntries(Object.entries(ECAT).map(([k,v])=>[k,v.n])));
+function eraGoods(ck){const E=ECAT[ck],s=SRC[E.src];
+ goods.innerHTML=`<h3>${TC('그 시절 물건')}</h3><p class="src">${TC('품목 출처')} <a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>${E.note?' · '+esc(TC(E.note)):''}</p>`+E.it.map(([n,d])=>`<li class="item"><div><b>${esc(TC(n))}</b><span class="d">${esc(TC(d))}</span></div><em class="q">${TC('당시 값 기록 없음')}</em><span></span></li>`).join('')}
+const EMO_ERA={'1897':{laugh:'허허',call:'사려~',haggle:'에누리 좀…',offer:'이거 보시오',count:'한 푼, 두 푼…',cheer:'얼씨구!',shrug:'글쎄올시다'},
+ '1950':{laugh:'하하',call:'미제요, 미제!',haggle:'좀 싸게 해 줘요',offer:'진짜 미제예요',count:'하나, 둘…'},
+ '1970':{laugh:'하하',call:'골라 골라!',haggle:'떼면 얼마요?',offer:'요즘 유행이에요',count:'한 장, 두 장…'}};
+function emoTxt(P){const k=P.pk;if(k==='call'&&P.call8)return P.call8;const E=EMO_ERA[era];return(E&&E[k])||EMOS[k]||null}
+function sitPose(P){const s=P.sit8;P.b.position.y=s.h+.05-.9;P.b.rotation.x=Math.min(P.b.rotation.x,.12);P.legs.forEach(l=>{l.rotation.x=-1.5;if(l.kn)l.kn.rotation.x=s.cross?2.75:1.5})}
+function eraSteam(t){for(const s of ESTEAM){if(s.userData.era!==era)continue;const u=(t*.45+s.userData.ph)%1;s.position.y=s.userData.y+u*.9;s.position.x=s.userData.x+Math.sin(t+u*6)*.06;s.material.opacity=.45*(1-u);const sc=.3+u*.6;s.scale.set(sc,sc,sc)}}
+let eraSteamTex=null;
+function eraPerson(id,x,z,face,o={}){const fem=o.fem!=null?o.fem:rnd()<.5,P=person('#888888','#555555',o.kid?.72:(.94+rnd()*.1),fem);P.g.traverse(m=>m.castShadow=false);
+ if(o.kid)[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.25));
+ P.g.position.set(x,0,z);P.g.rotation.y=face;P.era8=id;P.act=o.act||'browse';P.ph2=rnd()*6;P.pt=rnd()*3;
+ dress(P,id,{i:o.i!=null?o.i:Math.floor(rnd()*8),kid:o.kid,porter:o.porter});
+ if(o.sit)P.sit8=o.sit;if(o.call)P.call8=o.call;P.g.visible=false;idlers.push(P);return P}
+// instanced boxes with their own size and rotation
+function instBox(grp,mat,list,colors,shadow=true){if(!list.length)return;const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,list.length);
+ list.forEach(([x,y,z,rx,ry,rz,sx,sy,sz],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(colors)im.setColorAt(i,tc.set(colors[i%colors.length]))});
+ im.castShadow=shadow;im.receiveShadow=true;grp.add(im);return im}
+function buildEraLife(id,grp){
+ if(!eraSteamTex)eraSteamTex=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,30);r.addColorStop(0,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+ const steam=(G,x,y,z)=>{for(let q=0;q<3;q++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:eraSteamTex,transparent:true,opacity:.5,depthWrite:false}));s.position.set(x,y,z);s.userData={x,y,ph:q/3,era:id};G.add(s);ESTEAM.push(s)}};
+ const C=(c)=>M(c),B=(w,h,d,c,x,y,z,G,sh=false)=>box(w,h,d,typeof c==='string'?M(c):c,x,y,z,G,sh),Y=(r,h,c,x,y,z,G,seg=10)=>{const m=cyl(r,h,typeof c==='string'?M(c):c,x,y,z,G,seg);m.castShadow=false;return m};
+ const usTex=canvasTex(128,96,(g,w,h)=>{g.fillStyle='#5b5e3c';g.fillRect(0,0,w,h);g.strokeStyle='#454830';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#e8e4d0';g.font='900 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('U.S.',w/2,h/2)}),usM=M('#ffffff',{map:usTex});
+ const armyTex=canvasTex(128,96,(g,w,h)=>{g.fillStyle='#a8875a';g.fillRect(0,0,w,h);g.fillStyle='#2a2016';g.font='900 22px sans-serif';g.textAlign='center';g.fillText('U.S. ARMY',w/2,40);g.font='700 16px sans-serif';g.fillText('RATIONS',w/2,66)}),armyM=M('#ffffff',{map:armyTex});
+ const T97=['e97_fish','e97_tob','e97_fish','e97_rice','e97_fish','e97_tob','e97_misc','e97_fish','e97_tob','e97_rice','e97_fish','e97_fruit','e97_tob','e97_fish','e97_rice','e97_fresh'];
+ const T50=['e50_us','e50_can','e50_soup','e50_mil','e50_cig','e50_shoe','e50_us','e50_dye','e50_can','e50_soup','e50_mil','e50_cig','e50_us','e50_shoe','e50_can','e50_mil'];
+ const T70=['e70_kids','e70_lady','e70_mer','e70_kids','e70_mom','e70_sock','e70_kids','e70_lady','e70_tee','e70_kids','e70_mer','e70_lady','e70_kids','e70_mom','e70_sock','e70_tee'];
+ const CALL={e97_fish:'굴비 사려~',e97_fresh:'생선 사려~',e97_tob:'담배 사려~',e97_rice:'쌀 사려~',e97_fruit:'감 사려~',e97_misc:'짚신 사려~',e50_us:'미제요, 미제!',e50_can:'통조림 있어요!',e50_soup:'국밥 한 그릇 하고 가요',e50_mil:'담요 있어요!',e50_cig:'양담배 있어요',e50_shoe:'고무신 사세요',e50_dye:'군복 물들여 드려요',
+  e70_kids:'골라 골라!',e70_lady:'싸요 싸!',e70_mer:'골라 골라!',e70_mom:'몸빼 있어요!',e70_sock:'세 켤레 묶음!',e70_tee:'골라 골라!'};
+ const SIGN50={e50_us:'미제 물건',e50_can:'통조림',e50_soup:'국밥',e50_mil:'군용 담요',e50_cig:'양담배',e50_shoe:'고무신',e50_dye:'군복 염색'};
+ const SIGN70={e70_kids:'아동복 도매',e70_lady:'숙녀복',e70_mer:'메리야스',e70_mom:'몸빼',e70_sock:'양말 묶음',e70_tee:'티셔츠'};
+ const cloth70=['#c46a2e','#c9a23a','#7a4b8c','#d8d2c4','#3f6a8a','#b8322a','#f2efe8','#2c3a5a','#6a8a4a','#e8a0a8'];
+ const sitV=id==='1897'?{h:.06,cross:1}:null;
+ cartPts.forEach(([p,d],i)=>{const G=new THREE.Group();G.position.set(p[0],0,p[1]);G.rotation.y=Math.atan2(d[0],d[1]);grp.add(G);
+  const lat=[d[1],-d[0]],W=(lx,lz)=>[p[0]+lat[0]*lx+d[0]*lz,p[1]+lat[1]*lx+d[1]*lz],toV=Math.atan2(lat[0],lat[1]),toC=Math.atan2(-lat[0],-lat[1]);
+  const ck=(id==='1897'?T97:id==='1950'?T50:T70)[i%16];
+  if(id==='1897'){
+   B(1.5,.03,2.3,'#c8b27a',0,.015,0,G);B(.5,.12,2.0,'#8a6a44',-.45,.06,0,G);
+   if(i%3===0){for(const z of[-1.1,1.1])Y(.03,2.1,'#6a4a30',-.7,1.05,z,G,5);const sh=B(1.8,.02,2.6,'#ece6d8',-.1,2.0,0,G);sh.rotation.z=.18}
+   if(ck==='e97_fish'){for(let q=0;q<12;q++)B(.08,.04,.32,q%3?'#b89a6a':'#a88450',-.6+(q%4)*.17,.1,-.75+Math.floor(q/4)*.5,G);
+    for(const z of[-1.05,1.05])Y(.025,1.5,'#6a4a30',-.75,.75,z,G,5);B(.03,.03,2.1,'#6a4a30',-.75,1.48,0,G);for(let q=0;q<7;q++){B(.06,.34,.04,'#a88a5a',-.75,1.22,-.85+q*.28,G)}
+    for(let q=0;q<2;q++){Y(.16,.32,'#5a3b26',.05,.16,-.7+q*1.4,G)}}
+   else if(ck==='e97_fresh'){for(let q=0;q<2;q++){Y(.36,.08,'#c9a86a',-.35,.06,-.5+q*1.0,G,14);for(let k=0;k<5;k++){const f=B(.07,.03,.32,'#9aa3a8',-.35+(k-2)*.12,.12,-.5+q*1.0,G);f.rotation.y=(k-2)*.15}}}
+   else if(ck==='e97_tob'){for(let q=0;q<9;q++)B(.3,.1,.16,q%2?'#7a5a2e':'#8a6a38',-.5+(q%3)*.32,.08+Math.floor(q/3)*.1,-.4,G);
+    for(let q=0;q<4;q++){const s=Y(.012,1.0,'#5a3a20',-.3,.16,.35+q*.12,G,5);s.rotation.x=Math.PI/2;Y(.025,.04,'#c9a13a',-.3,.18,-.15+q*.12,G,6)}
+    for(let q=0;q<3;q++)B(.12,.06,.1,['#8a2f2a','#2f3f63','#3b5a4a'][q],.05,.06,.55+q*.2,G)}
+   else if(ck==='e97_rice'){for(let q=0;q<2;q++){const s=Y(.25,.7,'#c9b07a',-.35,.25,-.6+q*.55,G,12);s.rotation.z=Math.PI/2}
+    Y(.22,.35,'#c9b07a',-.3,.17,.6,G,12);Y(.2,.02,'#f2eee4',-.3,.355,.6,G,12);B(.24,.14,.24,'#8a6a44',.05,.1,.25,G)}
+   else if(ck==='e97_fruit'){const fc=['#e07a2a','#d9c26a','#8a2a22'];for(let q=0;q<3;q++){Y(.22,.15,'#b8945a',-.35,.08,-.7+q*.7,G,12);for(let k=0;k<6;k++){const f=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),C(fc[q]));f.position.set(-.35+Math.cos(k)*.1,.19+(k>3?.05:0),-.7+q*.7+Math.sin(k)*.1);G.add(f)}}}
+   else{for(let q=0;q<8;q++)B(.1,.05,.26,'#c9b07a',-.6+(q%4)*.15,.07,-.8+Math.floor(q/4)*.4,G);
+    for(let q=0;q<2;q++){Y(.27,.015,'#151515',-.3,.1+q*.03,.45,G,16);}Y(.08,.16,'#151515',-.3,.2,.45,G,10);for(let q=0;q<5;q++)B(.08,.02,.05,'#c9a86a',.05,.08,.6+q*.08,G)}
+   const V=eraPerson(id,...W(.62,0),toC,{act:'vend',sit:sitV,call:CALL[ck],i:i});
+   const nC=1+(i%2),cust=[];for(let q=0;q<nC;q++){const P=eraPerson(id,...W(-1.25,-.5+q*.9),toV,{act:'browse',porter:q===1&&i%4===1,fem:q===0?(i%3!==0):false});cust.push(P)}}
+  else if(id==='1950'){
+   const canvas=C(i%3?'#6b6a48':'#7a6e52');for(const x of[-.88,1.25])for(const z of[-1.2,1.2])Y(.035,x<0?2.1:2.45,'#5a4632',x,x<0?1.05:1.22,z,G,5);
+   const roof=B(2.35,.04,2.7,canvas,.18,2.3,0,G,true);roof.rotation.z=-.15;B(.03,2.3,2.6,canvas,1.26,1.15,0,G);B(.03,.32,2.6,canvas,-.9,1.95,0,G);
+   sign(SIGN50[ck],'#d8c9a8','#2a2220',1.3,.27,G,-.93,1.95,0,-Math.PI/2);
+   if(ck!=='e50_soup')B(1.0,.75,2.2,'#6b5a44',0,.375,0,G);const T=.77;
+   if(ck==='e50_us'){for(let q=0;q<3;q++)B(.5,.32,.36,usM,-.1,T+.16,-.7+q*.6,G);B(.5,.32,.36,usM,.85,.16,.8,G);B(.5,.32,.36,usM,.85,.48,.8,G);B(.17,.45,.33,'#4b5a3a',.85,.23,-.6,G);
+    for(let q=0;q<6;q++)B(.12,.02,.08,['#5a3020','#e8e4d0','#c8322a'][q%3],.3,T+.01,-.8+q*.3,G)}
+   else if(ck==='e50_can'){const cc=['#c9c9c9','#b8322a','#2f6a3a','#d9b23c'];let q=0;for(let r=0;r<3;r++)for(let k=0;k<5-r;k++){Y(.045,.1,cc[q++%4],-.15,T+.05+r*.1,-.45+k*.1+r*.05,G,8)}
+    for(let k=0;k<3;k++)B(.4,.3,.3,armyM,.15,T+.15,.4+k*.0,G);B(.4,.3,.3,armyM,.85,.15,.6,G)}
+   else if(ck==='e50_soup'){Y(.32,.35,'#5a4a3a',.35,.17,-.6,G,12);Y(.36,.4,'#2a2a2a',.35,.55,-.6,G,14);Y(.33,.02,'#d8c9a0',.35,.76,-.6,G,14);steam(G,.35,.95,-.6);
+    B(.7,.7,1.2,'#6b5a44',.1,.35,.55,G);for(let q=0;q<5;q++)Y(.07,.05,'#e8e4d8',-.05+(q%2)*.15,.73,.1+q*.22,G,10);B(.3,.4,1.8,'#5a4632',-1.05,.2,0,G)}
+   else if(ck==='e50_mil'){for(let q=0;q<5;q++)B(.5,.08,.36,q%2?'#55583e':'#6b604f',-.1,T+.04+q*.08,-.5,G);
+    B(.04,.04,1.8,'#5a4632',.9,1.85,0,G);for(let q=0;q<5;q++)B(.05,.62,.38,['#4b4a3a','#232323','#55583e'][q%3],.9,1.5,-.75+q*.38,G)}
+   else if(ck==='e50_cig'){B(.7,.06,1.4,'#3a2e26',-.05,T+.03,0,G);const pc=['#c8322a','#f2efe8','#1f4fa8','#d9b23c'];for(let q=0;q<20;q++)B(.07,.025,.1,pc[q%4],-.3+(q%5)*.13,T+.075,-.55+Math.floor(q/5)*.3,G);for(let q=0;q<5;q++)Y(.03,.1,['#f2d8e0','#e8e4d0','#c9a13a'][q%3],.25,T+.05,.5+q*.08,G,8)}
+   else if(ck==='e50_shoe'){for(let q=0;q<12;q++)B(.09,.06,.26,q%3?'#1d1d1f':'#e8e4dc',-.35+(q%4)*.2,T+.03,-.7+Math.floor(q/4)*.45,G);for(let q=0;q<2;q++)Y(.14,.1,'#c9c9c9',.3,T+.05,.5+q*.35,G,12)}
+   else{for(let q=0;q<2;q++){Y(.32,.6,'#3a3a3c',.85,.3,-.6+q*.8,G,12);Y(.29,.02,'#111111',.85,.61,-.6+q*.8,G,12)}steam(G,.85,.8,-.6);
+    for(let q=0;q<4;q++)B(.45,.06,.3,'#1d1d1f',-.1,T+.03+q*.06,-.4,G);B(.02,.02,2.2,'#2a2a2a',-.9,1.7,0,G);for(let q=0;q<4;q++)B(.04,.55,.34,'#1d1d1f',-.9,1.4,-.75+q*.5,G)}
+   const V=eraPerson(id,...W(.68,0),toC,{act:'vend',call:CALL[ck],i:i});
+   if(ck==='e50_soup'){for(let q=0;q<2;q++){const P=eraPerson(id,...W(-1.05,-.45+q*.9),toV,{act:'eat',sit:{h:.4},i:i+q});const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.05,.06,10),C('#e8e4d8'));m.position.set(0,-.68,.06);P.arms[1].add(m)}}
+   else{const nC=1+(i%3?1:0);for(let q=0;q<nC;q++)eraPerson(id,...W(-1.3,-.5+q*.9),toV,{act:'browse',porter:q===1&&i%4===1,fem:q===0})}}
+  else{ // 1970 handcart (리어카) piled with clothes
+   B(1.1,.06,1.9,'#7a5a3a',0,.78,.15,G,true);for(const x of[-.55,.55])B(.04,.18,1.9,'#6a4a30',x,.9,.15,G);
+   for(const x of[-.62,.62]){const w=Y(.34,.06,'#1d1d1f',x,.34,.3,G,14);w.rotation.z=Math.PI/2;Y(.08,.08,'#8a8a8a',x,.34,.3,G,8).rotation.z=Math.PI/2}
+   for(const x of[-.42,.42]){const h=Y(.025,.9,'#6a4a30',x,.8,-1.2,G,5);h.rotation.x=Math.PI/2}Y(.025,.7,'#6a4a30',0,.4,-.9,G,5);
+   for(let q=0;q<14;q++)B(.3,.06,.24,cloth70[(q*3+i)%cloth70.length],-.35+(q%3)*.35,.84+Math.floor(q/9)*.07,-.6+((q%9)/3|0)*.45+(q>8?.2:0),G);
+   for(const z of[-.75,1.0])Y(.02,1.3,'#9a9a9a',0,1.45,z,G,5);B(.025,.025,1.8,'#9a9a9a',0,2.08,.12,G);for(let q=0;q<5;q++)B(.04,.55,.32,cloth70[(q*7+i*2)%cloth70.length],0,1.75,-.55+q*.34,G);
+   sign(SIGN70[ck],'#e8d9b8','#b8322a',.9,.4,G,-.58,1.15,.75,-Math.PI/2);if(i%3===0)sign('골라 골라','#f2d64a','#2a1a10',.8,.3,G,-.58,1.15,-.25,-Math.PI/2);
+   const V=eraPerson(id,...W(.85,0),toC,{act:'vend',call:CALL[ck],i:i});const nC=2+(i%3===0?1:0);for(let q=0;q<nC;q++)eraPerson(id,...W(-1.25,-.7+q*.7),toV,{act:'browse',fem:q!==2,i:i+q})}
+  const[sx,sz]=W(-1.9,0);shops.push({n:ECAT[ck].n,cat:ck,px:sx,pz:sz,era8:id,eraStall:1})});
+ // 1897: sellers sitting by the goods spread in front of the shops
+ if(id==='1897'){let n=0;edges.forEach((e,ei)=>{if(n>=18||hash(ei,61)>.55||hash(ei,407)>.3)return;if(Math.hypot(e.m[0]-40,e.m[1]+60)>170)return;const p=off(e.m,e.n,.35,0);if(!free(p[0],p[2]))return;eraPerson(id,p[0],p[2],Math.atan2(e.n[0],e.n[1]),{act:'vend',sit:{h:.02,cross:1},call:'사려~',i:ei});n++;
+   if(n%2){const q=off(e.m,e.n,2.3,0);if(free(q[0],q[2]))eraPerson(id,q[0],q[2],Math.atan2(-e.n[0],-e.n[1]),{act:'browse',i:ei+1})}})}
+ // poles and wires (1950s wooden, 1970s concrete)
+ if(id==='1950'||id==='1970'){const poles=[];const tryP=(x,z)=>{if(bldAt(x,z))return false;for(const q of poles)if(Math.hypot(q[0]-x,q[1]-z)<9)return false;poles.push([x,z]);return true};
+  along(mainPath,15,(p,d)=>{const n=[-d[1],d[0]];for(const s of[-1,1])for(const o of[4.3,3.9,3.5])if(tryP(p[0]+n[0]*s*o,p[1]+n[1]*s*o))break});
+  edges.forEach((e,ei)=>{if(hash(ei,405)>.16||!pip(e.m[0],e.m[1],market))return;const q=off(e.m,e.n,1.0,0);if(free(q[0],q[2]))tryP(q[0],q[2])});
+  const H=id==='1950'?7.6:8.4,pm=M(id==='1950'?'#5a4632':'#a39e94');inst(grp,new THREE.CylinderGeometry(id==='1950'?.11:.13,id==='1950'?.14:.17,H,7),pm,poles.map(([x,z])=>[x,H/2,z]));
+  const arms=[],tr=[];poles.forEach(([x,z],k)=>{arms.push([x,H-.35,z,0,hash(k,9)*3,0,1.5,.09,.09]);if(id==='1970'&&k%3===0)tr.push([x+.25,H-1.4,z,0,0,0,.36,.7,.36])});instBox(grp,pm,arms);if(tr.length)instBox(grp,M('#7d8288'),tr);
+  const L=[],seen=new Set();poles.forEach((a,ia)=>{const nb=poles.map((b,ib)=>[Math.hypot(b[0]-a[0],b[1]-a[1]),ib]).filter(([dd,ib])=>ib!==ia&&dd<32).sort((u,v)=>u[0]-v[0]).slice(0,2);
+   for(const[dd,ib]of nb){const key=Math.min(ia,ib)+'_'+Math.max(ia,ib);if(seen.has(key))continue;seen.add(key);const b=poles[ib];for(const[hy,sag]of[[H-.38,.55],[H-.6,.7],[H-1.1,.9]]){let pr=null;for(let s=0;s<=8;s++){const u=s/8,pt=[a[0]+(b[0]-a[0])*u,hy-sag*4*u*(1-u),a[1]+(b[1]-a[1])*u];if(pr)L.push(...pr,...pt);pr=pt}}}});
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(L,3));grp.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:'#1b1b1b'})));
+  if(id==='1970'){const BN=[['아동복 도매 직매장','#f2efe8','#b8322a'],['불조심 강조 기간','#b8322a','#ffffff'],['근검 절약 저축하는 국민','#1f4fa8','#ffffff'],['남대문시장 상가 준공','#f2efe8','#1f4fa8'],['친절 봉사 남대문시장','#f2d64a','#2a1a10']];let k=0;const RP=[];
+   along(mainPath,30,(p,d)=>{const t=BN[k++%BN.length],ry=Math.atan2(d[0],d[1]);for(const s of[0,1])sign(t[0],t[1],t[2],6.4,.8,grp,p[0]+d[0]*(s?.02:-.02),5.2,p[1]+d[1]*(s?.02:-.02),ry+(s?0:Math.PI));
+    const n=[-d[1],d[0]];for(const s of[-1,1])for(const y of[4.8,5.6])RP.push(p[0]+n[0]*s*3.2,y,p[1]+n[1]*s*3.2,p[0]+n[0]*s*4.4,y+.9,p[1]+n[1]*s*4.4)});const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));grp.add(new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:'#d8d2c4'})))}}
+ // 1950: burnt-out shells, rubble and the site of the 1954 fire
+ if(id==='1950'){const walls=[],rub=[];blds.forEach((b,bi)=>{if(!b.ruin50)return;const P=b.p;for(let k=0;k<P.length;k++){const a=P[k],c=P[(k+1)%P.length],len=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.round(len/2.4)),ry=Math.atan2(c[0]-a[0],c[1]-a[1]);
+    for(let s=0;s<n;s++){const r=hash(bi*31+k,s+3);if(r<.22)continue;const u=(s+.5)/n,h=r>.8?4+hash(bi,s)*5:1+r*3.2;walls.push([a[0]+(c[0]-a[0])*u,h/2,a[1]+(c[1]-a[1])*u,0,ry,0,.35,h,len/n*.98])}}
+   for(let s=0;s<9;s++){const x=b.cx+(hash(bi,s+40)-.5)*(b.bb[1]-b.bb[0])*.8,z=b.cz+(hash(bi,s+60)-.5)*(b.bb[3]-b.bb[2])*.8;if(!pip(x,z,P))continue;const w=.4+hash(bi,s+80)*1.1;rub.push([x,w*.3,z,hash(s,bi)*.6,hash(bi,s)*3,0,w,w*.6,w*.8])}
+   for(let s=0;s<2;s++)rub.push([b.cx+s,.8,b.cz,0,hash(bi,s+90)*3,.9,.18,.18,3.2])});
+  instBox(grp,M('#ffffff'),walls,['#7a5444','#3a302a','#8a6a54','#2e2622','#6b4a3a']);instBox(grp,M('#ffffff'),rub,['#6b6660','#4a3a30','#8a7a6a','#2a2420'],false);
+  const f=FP.e50_fire;if(f){const g=new THREE.Mesh(new THREE.CircleGeometry(6,20),new THREE.MeshLambertMaterial({color:'#2a2622',transparent:true,opacity:.75,depthWrite:false}));g.rotation.x=-Math.PI/2;g.position.set(f.px+3,.03,f.pz+2);grp.add(g);
+   const bm=[];for(let s=0;s<10;s++)bm.push([f.px+3+(hash(s,7)-.5)*8,.1+hash(s,8)*.2,f.pz+2+(hash(s,9)-.5)*8,hash(s,10)*.5,hash(s,11)*3,0,.2,.2,1.5+hash(s,12)*2]);instBox(grp,M('#1d1a18'),bm,null,false)}
+  // boys selling ice lollies (아이스케키) and shining shoes
+  const kidsAt=[[18,-78],[70,-92],[-100,-60],[-60,-70]];kidsAt.forEach(([x,z],k)=>{const[qx,qz]=nearFree(x,z,8);const P=eraPerson(id,qx,qz,rnd()*6,{act:k<2?'vend':'vend',kid:1,fem:false,call:k<3?'아이스케키~':'구두 닦아요~',sit:k===3?{h:.25}:null,i:k});
+   const bx=new THREE.Mesh(new THREE.BoxGeometry(.32,.24,.2),M(k<3?'#5a8ab0':'#6a4a30'));bx.position.set(k<3?.24:0,k<3?.78:.15,k<3?0:.35);P.eg.add(bx)})}
+ // 1970: clothes racks and cloth bundles at the shopfronts, vertical signboards, the grass island with pines, city buses
+ if(id==='1970'){const posts=[],bars=[],gar=[],bund=[];let staff=0;const at=new Atlas(64,256,16,2,true),VB=new Batch();
+  const VW=['가방','고무신','양품점','아동복','숙녀복','상가 3층','주단','양장점','모자','메리야스','라사','다방','도매','시계','전파사','지하상가'],VC=[['#ffffff','#b8322a'],['#1f4fa8','#ffffff'],['#f2d64a','#2a1a10'],['#ffffff','#1f4fa8'],['#b8322a','#ffffff']];
+  edges.forEach((e,ei)=>{if(!pip(e.m[0],e.m[1],market))return;const r=hash(ei,401),ry=Math.atan2(-e.d[1],e.d[0]);
+   if(r<.3&&e.len>3){const c=off(e.m,e.n,.95,0);if(!free(c[0],c[2]))return;for(const s of[-.8,.8])posts.push([c[0]+e.d[0]*s,.8,c[2]+e.d[1]*s]);bars.push([c[0],1.62,c[2],0,ry,0,1.7,.03,.03]);
+    for(let q=0;q<5;q++)gar.push([c[0]+e.d[0]*(-.64+q*.32),1.28,c[2]+e.d[1]*(-.64+q*.32),0,ry+(hash(ei,q)-.5)*.3,0,.3,.6,.04]);
+    if(staff<16&&hash(ei,409)<.35){staff++;const v=off(e.m,e.n,.45,0);eraPerson(id,v[0]+e.d[0]*1.2,v[2]+e.d[1]*1.2,Math.atan2(e.n[0],e.n[1]),{act:'vend',call:'골라 골라!',i:ei});const q=off(e.m,e.n,1.9,0);if(free(q[0],q[2]))eraPerson(id,q[0],q[2],Math.atan2(-e.n[0],-e.n[1]),{act:'browse',i:ei+2})}}
+   else if(r<.45){const c=off(e.m,e.n,.7,0);for(let q=0;q<3;q++)bund.push([c[0]+e.d[0]*(q-1)*.75,.3,c[2]+e.d[1]*(q-1)*.75,hash(ei,q+5)*3,.9+hash(ei,q)*.4])}
+   if(hash(ei,403)<.42){const w=VW[Math.floor(hash(ei,404)*VW.length)],cc=VC[Math.floor(hash(ei,406)*VC.length)],u=at.add(w,cc[0],cc[1]),t=Math.min(1,e.len*.2),q=[e.a[0]+e.d[0]*t,e.a[1]+e.d[1]*t],y0=3.9,y1=y0+2.6+hash(ei,408)*.8;
+    for(const sg of[-1,1]){const o=[q[0]+e.d[0]*sg*.02,q[1]+e.d[1]*sg*.02],A=[o[0]+e.n[0]*.15,o[1]+e.n[1]*.15],Bq=[o[0]+e.n[0]*1.0,o[1]+e.n[1]*1.0];const[ua,ub]=sg<0?[u[0],u[2]]:[u[2],u[0]];VB.quad([A[0],y0,A[1]],[Bq[0],y0,Bq[1]],[Bq[0],y1,Bq[1]],[A[0],y1,A[1]],[ua,u[1]],[ub,u[1]],[ub,u[3]],[ua,u[3]])}}});
+  inst(grp,new THREE.CylinderGeometry(.025,.025,1.6,6),M('#9a9a9a'),posts);instBox(grp,M('#9a9a9a'),bars,null,false);instBox(grp,M('#ffffff'),gar,cloth70,false);
+  const bg=new THREE.SphereGeometry(.42,10,7);bg.scale(1,.72,1);inst(grp,bg,M('#ffffff'),bund,['#c94a3a','#3a5a9a','#d9b84a','#e8e2d0','#6a8a4a','#8a3a6a']);
+  const vm=VB.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:THREE.DoubleSide}));scene.remove(vm);grp.add(vm);
+  // the Central Arcade (1969) gets its name on the front
+  {const f=FP.e70_central;if(f){let be=null,bd=40;for(const e of edges){if(e.len<6)continue;const dd=Math.hypot(e.m[0]-f.px,e.m[1]-f.pz);if(dd<bd){bd=dd;be=e}}if(be)sign('중앙상가','#1f4fa8','#ffffff',Math.min(be.len-1,7),1.1,grp,be.m[0]+be.n[0]*.16,7.4,be.m[1]+be.n[1]*.16,Math.atan2(be.n[0],be.n[1]))}}
+  // grass and pine island round the gate
+  {const isl=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.85,GC[1]+(z-GC[1])*1.85]);const sh=new THREE.Shape(isl.map(([x,z])=>new THREE.Vector2(x,-z)));const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh),M('#5f7a3c'));gm.rotation.x=-Math.PI/2;gm.position.y=.04;gm.receiveShadow=true;grp.add(gm);
+   const tr=[],cn=[];for(let k=0;k<36&&tr.length<14;k++){const v=isl[k%isl.length],w=isl[(k+1)%isl.length],u=hash(k,501),x0=v[0]+(w[0]-v[0])*u,z0=v[1]+(w[1]-v[1])*u,f=.8+hash(k,502)*.1,x=GC[0]+(x0-GC[0])*f,z=GC[1]+(z0-GC[1])*f;if(pip(x,z,gateFoot)||!pip(x,z,isl))continue;const s=.85+hash(k,503)*.4;tr.push([x,1.6*s,z,0,s]);for(let c=0;c<3;c++)cn.push([x+(hash(k,c+5)-.5)*1.2,(2.8+c*.55)*s,z+(hash(k,c+9)-.5)*1.2,hash(k,c)*3,s*(1.1-c*.2)])}
+   inst(grp,new THREE.CylinderGeometry(.1,.16,3.2,6),M('#7a4a32'),tr);const cg=new THREE.SphereGeometry(1,9,6);cg.scale(1.5,.55,1.5);inst(grp,cg,M('#2f4a2a'),cn)}
+  // city buses of the period
+  const prim=carPaths.filter(cp=>Math.hypot(cp.P[0][0]-GC[0],cp.P[0][1]-GC[1])<400);for(let i=0;i<6;i++){const g=new THREE.Group();
+   box(9,1.2,2.4,M(i%2?'#2f6a6a':'#3a5a8a'),0,1.0,0,g);box(9,1.0,2.42,M('#e8e0c8'),0,2.1,0,g);box(8.4,.55,2.46,M('#2a3036'),.2,2.15,0,g,false);box(9.02,.14,2.3,M('#d8d2c4'),0,2.67,0,g);
+   for(const x of[-3.2,3.0])for(const z of[-1.05,1.05]){const w=cyl(.45,.3,M('#1d1d1f'),x,.45,z,g,10);w.rotation.x=Math.PI/2}
+   g.userData.len=9;grp.add(g);cars.push({g,path:prim[(i*3+1)%prim.length]||carPaths[i],s:rnd()*300,dir:i%2?1:-1,sp:6,era:'1970'})}}}
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -2179,7 +2412,7 @@ function tickBody(){
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
   SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>lmTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
-  markers.forEach(mk=>{mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
+  markers.forEach(mk=>{mk.visible=inEra(mk.userData.f);mk.rotation.y=t*1.6;mk.position.y=mk.userData.base+Math.sin(t*2.4)*.3});
   for(const a of actors){const P=a.P,d=Math.hypot(a.f.px-pos.x,a.f.pz-pos.z);if(a.f.id==='p_scarf'){P.g.visible=era==='now';if(era!=='now'){a.el.hidden=true;continue}}
     if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
     else if(a.act==='write'){P.arms[1].rotation.x=-1.25+.25*Math.sin(t*1.6);P.arms[1].rotation.z=.1*Math.sin(t*3.2)}
@@ -2204,8 +2437,8 @@ function tickBody(){
     const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const ss=stopSay().map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>5&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;say(ss[T.li%ss.length],LANG,1,1,DOCV)}return ss[T.li%ss.length]})();
     tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`;const c=$('#tt .cur');if(c)c.textContent=line}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
   // nearest place or shop
-  let best=null,bd=7;for(const fe of FEAT){const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
-  if(!best){bd=4.5;for(const sh of shops){const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
+  let best=null,bd=7;for(const fe of FEAT){if(!inEra(fe))continue;const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
+  if(!best){bd=4.5;for(const sh of shops){if((sh.era8||'now')!==era)continue;const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
   if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
