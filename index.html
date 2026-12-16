@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.4.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.5</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1772,7 +1772,7 @@ const THEMES={
  bouncy:{bpm:128,bass:1,dens:.85,root:62,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'pluck',pad:'soft',beat:'x.hhs.h.x.hhs.hh',sw:0},
  kids:{bpm:126,bass:1,dens:.8,root:67,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[4,1,3]],lead:'bell',pad:'none',beat:'x.h.s.h.x.h.s.h.',sw:0},
  warm:{bpm:96,bass:1,root:57,sc:[0,2,4,7,9],ch:[[0,2,4],[3,0,2],[1,3,4]],lead:'pluck',pad:'soft',beat:'x.....x.....',sw:1}};
-const themeNow=()=>{if(tour)return{hist:'trad',food:'bouncy',shop:'bouncy',culture:'warm',kids:'kids',quick:'modern'}[tour.T.id];return{'1897':'trad','1950':'post','1970':'retro',now:kidMode()?'kids':'modern'}[era]};
+const themeNow=()=>{if(tour)return{hist:'trad',food:'bouncy',shop:'bouncy',culture:'warm',kids:'kids',quick:'modern'}[tour.T.id]||({'1897':'trad','1950':'post','1970':'retro'})[tour.T.era]||'modern';return{'1897':'trad','1950':'post','1970':'retro',now:kidMode()?'kids':'modern'}[era]};
 const THEME_NAME={trad:'전통 가락',post:'전후의 골목',retro:'1970년대 시장',modern:'오늘의 남대문',bouncy:'신나는 장보기',kids:'어린이 탐험',warm:'시장 사람들'};
 function noiseBuf(kind){const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=kind==='brown'?(l+.02*w)/1.02:w;d[i]=kind==='brown'?l*3.5:w}return b}
 function loopNoise(kind,dest){const s=AC.createBufferSource();s.buffer=noiseBuf(kind);s.loop=true;s.connect(dest);s.start();return s}
@@ -3740,20 +3740,25 @@ function mPhoto(m){if(!mVis()){toast(TC('해치와 친구들은 낮에 시장에
  const kid=!!(P&&P.kid);const ph=P?(P.guH||mHeight(P.g)[0]):1.8;const[h0,wAll,w0]=mHeight(g);
  const NC=PPOSE.filter(q=>!q.close),CL=PPOSE.filter(q=>q.close),L=window.__forcePP?PPOSE.filter(q=>q.id===window.__forcePP):(Math.random()<.55?CL:NC);let pp=L[Math.floor(Math.random()*L.length)];if(m.lastPP&&pp.id===m.lastPP&&L.length>1)pp=L[(L.indexOf(pp)+1)%L.length];m.lastPP=pp.id;m.pp=pp;
  // stand close: the mascot's half width plus the player's shoulder, overlapping a little for hugs
- const sc=Math.max(.55,Math.min(1.2,ph*1.05/h0)),pw=.2*((P&&P.guA&&P.guA.TW)||1),hr=(P&&P.guA&&P.guA.A&&P.guA.A.r)||.2,sep=Math.max(.45,w0*sc*.5*(pp.close?.84:.95)+(pp.close?Math.max(pw*.55,hr*1.25):Math.max(pw*.95,hr*1.4)+.05)),SW=sep+w0*sc*.5+pw+.55;
+ const sc=1,pw=.2*((P&&P.guA&&P.guA.TW)||1),hr=(P&&P.guA&&P.guA.A&&P.guA.A.r)||.2,sep=Math.max(.45,w0*sc*.5*(pp.close?.84:.95)+(pp.close?Math.max(pw*.55,hr*1.25):Math.max(pw*.95,hr*1.4)+.05)),SW=sep+w0*sc*.5+pw+.55;
  const H=Math.max(ph,h0*sc),D=Math.max(2.8,H*1.75);
  const a0=Math.atan2(pos.x-g.position.x,pos.z-g.position.z)-Math.PI/2;const dir=mPhotoDir(g.position.x,g.position.z,a0,sep,D)||{a:a0,px:g.position.x+Math.cos(a0)*sep,pz:g.position.z-Math.sin(a0)*sep,clear:D};
  const a=dir.a;pos.x=dir.px;pos.z=dir.pz;heading=a;yaw=a+.1;pitch=.1;dist=Math.max(3.6,D+1);if(pp.close){const fw=Math.min(.26,.13*H);pos.x+=Math.sin(a)*fw;pos.z+=Math.cos(a)*fw}
  m.act=null;m.mode=m.mode==='walk'?'paused':m.mode;m.path=null;const key=(MPAIR[m.D.id]||{})[pp.id];mSet(m,m.poses[key]?key:m.D.photo,false);m.S.photo=5.2;m.S.t=0;
- MPH={m,a,sc,pp,t:0,x:pos.x,z:pos.z,D:Math.min(D,Math.max(2.4,dir.clear)),H,kid,W:SW};
- mSay(m,TC(sc<.9?'키 맞춰 줄게! 쏙~':sc>1.05?'까치발 들기! 영차~':'나란히 서자!'));
+ const SH=pp.close?['medium','selfie','medium','low','full']:['full','low','medium','high','full'];let shot=SH[Math.floor(Math.random()*SH.length)];if(window.__forceShot)shot=window.__forceShot;
+ MPH={m,a,sc,pp,t:0,x:pos.x,z:pos.z,D:Math.min(D,Math.max(2.4,dir.clear)),H,kid,W:SW,ph,h0,w0,shot};
+ mSay(m,TC(h0>ph*1.35&&pp.close?'내가 살짝 숙여 줄게!':h0<ph*.8?'까치발 들기! 영차~':'꼭 붙어 서자!'));
  let n=5;const iv=setInterval(()=>{if(MPH&&MPH.m!==m){clearInterval(iv);return}n--;if(n===4)mSay(m,TC(pp.name+' 포즈! '+pp.emo));else if(n>0)mSay(m,TC(['','하나!','둘!','셋!'][n]));else{clearInterval(iv);mSay(m,TC('찰칵~'));
   window.__mpCap=()=>mCapture(m);snapReq=1}},850)}
 // render the shot on its own 3:2 target, so the frame is the same on a phone held upright and on a wide screen
 function mCapture(m){const S=MPH;const W=1200,Hh=800,a=S.a,f=[Math.sin(a),Math.cos(a)],r=[Math.cos(a),-Math.sin(a)],g=m.g;
- const mx=(g.position.x+pos.x)/2,mz=(g.position.z+pos.z)/2,H=S.H,fov=42,need=Math.max((H*1.22/2)/Math.tan(fov*Math.PI/360),((S.W||2.9)/2)/(Math.tan(fov*Math.PI/360)*1.5));
- let D=Math.min(need,S.D),fv=fov;if(D<need)fv=Math.min(70,2*Math.atan((H*1.22/2)/D)*180/Math.PI);
- const cam=new THREE.PerspectiveCamera(fv,1.5,.1,600);cam.position.set(mx+f[0]*D,H*.62,mz+f[1]*D);cam.lookAt(mx,H*.5,mz);cam.updateMatrixWorld(true);
+ const mx=(g.position.x+pos.x)/2,mz=(g.position.z+pos.z)/2,H=S.H,ph=S.ph||1.6,h0=S.h0||H,shot=S.shot||'full';
+ // the shot: full body, low angle, waist-up, a little from above, or a tilted selfie; every head and hand stays inside the frame
+ const SP={full:[.1,40,0,0],low:[-.1,46,.18,0],medium:[.05,34,0,0],high:[.34,42,-.15,0],selfie:[.24,48,.28,.07]}[shot]||[.1,40,0,0];
+ const kp=[];for(const[sx,sz,hh,ww]of[[g.position.x,g.position.z,h0,Math.max(.5,(S.w0||.8))],[pos.x,pos.z,ph,.5]]){const lo=shot==='full'||shot==='low'?.02:shot==='medium'?hh*.4:hh*.5;for(const u of[-ww/2,ww/2]){kp.push(new THREE.Vector3(sx+r[0]*u,lo,sz+r[1]*u));kp.push(new THREE.Vector3(sx+r[0]*u,hh+.1,sz+r[1]*u))}}
+ const C=shotCenter(kp),ya=a+SP[2],dir=new THREE.Vector3(Math.sin(ya)*Math.cos(SP[0]),Math.sin(SP[0]),Math.cos(ya)*Math.cos(SP[0]));
+ let fv=SP[1],D=fitD(C,dir,kp,fv,1.5,.88,.86,-.88,.8,40);while(D>S.D+.6&&fv<70){fv+=4;D=fitD(C,dir,kp,fv,1.5,.88,.86,-.88,.8,40)}
+ const cam=new THREE.PerspectiveCamera(fv,1.5,.1,600);cam.position.copy(C).addScaledVector(dir,D);if(cam.position.y<.3)cam.position.y=.3;cam.lookAt(C);if(SP[3])cam.rotateZ(SP[3]*(Math.random()<.5?1:-1));cam.updateMatrixWorld(true);D=Math.hypot(cam.position.x-mx,cam.position.z-mz);
  const hid=[];const hide=o=>{if(o.visible){o.visible=false;hid.push(o)}};MASC.forEach(o=>{if(o!==m)hide(o.g)});
  if(typeof crowd!=='undefined')crowd.forEach(c=>{if(!c.g||!c.g.visible)return;const dx=c.g.position.x-mx,dz=c.g.position.z-mz,df=dx*f[0]+dz*f[1],dr=dx*r[0]+dz*r[1];if(df>-2.2&&df<D+.6&&Math.abs(dr)<2.4+Math.max(0,df)*.45)hide(c.g)});
  // hide small things (pillars, signs, people) standing between the camera and the pair
@@ -3780,7 +3785,7 @@ function mPhotoTick(dt,t){const S=MPH;if(!S)return;const m=S.m,g=m.g,P=player;S.
  if(end){m.S.photo=0;MPH=null;S.ending=1}
  const ts=end?1:S.sc;g.scale.setScalar(g.scale.x+(ts-g.scale.x)*(end?1:k));
  if(end){g.rotation.z=0;if(typeof guOff==='function')guOff(P);else if(P&&P.b)P.b.rotation.z=0;return}
- g.rotation.y=S.a;g.rotation.z=S.pp&&S.pp.close?-.1*Math.min(1,S.t*2):0;if(!P)return;P.g.rotation.y=heading=S.a;
+ g.rotation.y=S.a;g.rotation.z=S.pp&&S.pp.close?-(.1+Math.min(.12,Math.max(0,(S.h0||1)/(S.ph||1)-1.2)*.1))*Math.min(1,S.t*2):0;if(!P)return;P.g.rotation.y=heading=S.a;
  if(S.t>.5){const w=Math.min(1,(S.t-.5)*3);if(typeof guApply==='function')guApply(P,S.pp,w,S.t)}}
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);mPhotoTick(dt,t)}}
 // captions follow the pose
@@ -4002,6 +4007,186 @@ window.__vt={pickV,vG2,vAt,mkU,VOICE};
 {const st=document.createElement('style');st.textContent='body.far .npcb{visibility:hidden!important}';document.head.appendChild(st)}
 let farT=0;function farTick(dt){if((farT+=dt)<.2)return;farT=0;const B=[...cBub,...cerBub,haeBub,...actors.map(a=>a.el),...(typeof MASC!=='undefined'?MASC.map(m=>m.bub):[])];B.forEach(e=>{if(e&&!e.classList.contains('npcb'))e.classList.add('npcb')});document.body.classList.toggle('far',dist>10)}
 {const _mt2=mTick;mTick=function(dt,t){_mt2(dt,t);try{farTick(dt)}catch(e){}}}
+// ---------- v9.5 docent shots: device-aware framing, arrival / target / photo / talk shots, livelier reactions ----------
+// a shot keeps every key point inside the screen of THIS device (portrait phone, landscape tablet, desktop), then eases back
+let CINE=load('ndm-cine',true),SHOT=null,SHOTQ=[],ARRV=null;const SC_CAM=new THREE.PerspectiveCamera(50,1,.1,900),_sv=new THREE.Vector3(),_sc=new THREE.Vector3(),_sd=new THREE.Vector3(),_sp=new THREE.Vector3();
+let lastInput=-9;addEventListener('keydown',e=>{if(/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright| )$/i.test(e.key))lastInput=performance.now()/1000});
+const userMoving=()=>(typeof joy!=='undefined'&&joy.m>.05)||performance.now()/1000-lastInput<.4;
+function safeWin(){const W=innerWidth,H=innerHeight;let top=0,bot=H;
+ document.querySelectorAll('body > *').forEach(e=>{if(e.tagName==='CANVAS'&&e===renderer.domElement)return;if(/^(stage|flash|toast|ver|credit|cfeed|loading)$/.test(e.id)||/bubble|docb|npcb/.test(e.className))return;if(e.hidden)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.1)return;const r=e.getBoundingClientRect();if(r.width<W*.15||r.height<4||r.height>H*.6)return;
+  if(r.bottom<H*.5)top=Math.max(top,r.bottom);else if(r.top>H*.5)bot=Math.min(bot,r.top)});
+ return[Math.min(.85,1-2*(top+14)/H),Math.max(-.85,1-2*(bot-14)/H)]}
+function shotProf(){const por=innerHeight>innerWidth;
+ if(COARSE&&por)return{id:'P',fov:62,mx:.74,mt:.60,mb:-.46,sp:1.05,dur:1.2};// phone upright: wider lens, leave room for the bubble on top and the tour bar below, slower moves
+ if(COARSE)return{id:'L',fov:54,mx:.76,mt:.64,mb:-.52,sp:1.3,dur:1.08};// phone/tablet sideways
+ return{id:'D',fov:48,mx:.84,mt:.72,mb:-.62,sp:1.6,dur:1}}// desktop
+function shotProfW(){const P=shotProf();try{const[t,b]=safeWin();if(t-b>.5){P.mt=Math.min(P.mt,t);P.mb=Math.max(P.mb,b)}}catch(e){}return P}
+// camera hangs off an anchor (usually just behind the player); it turns to the angular middle of what must be seen, and backs off only as far as needed
+function fitA(A,dir,pts,P,asp,lo,hi,out){SC_CAM.fov=P.fov;SC_CAM.aspect=asp;SC_CAM.updateProjectionMatrix();const hf=P.fov*Math.PI/360,cp=new THREE.Vector3(),L=new THREE.Vector3();
+ const aim=d=>{cp.copy(A).addScaledVector(dir,d);if(cp.y<.4)cp.y=.4;const ry=Math.atan2(-dir.x,-dir.z);let y0=1e9,y1=-1e9,p0=1e9,p1=-1e9;for(const p of pts){const vx=p.x-cp.x,vy=p.y-cp.y,vz=p.z-cp.z,h=Math.hypot(vx,vz),yy=ang(Math.atan2(vx,vz),ry),pp=Math.atan2(vy,h);y0=Math.min(y0,yy);y1=Math.max(y1,yy);p0=Math.min(p0,pp);p1=Math.max(p1,pp)}
+  const yc=ry+(y0+y1)/2,pc=(p0+p1)/2-Math.atan(Math.tan(hf)*(P.mt+P.mb)/2);L.set(cp.x+Math.sin(yc)*Math.cos(pc),cp.y+Math.sin(pc),cp.z+Math.cos(yc)*Math.cos(pc));SC_CAM.position.copy(cp);SC_CAM.lookAt(L);SC_CAM.updateMatrixWorld(true)};
+ const ok=d=>{aim(d);for(const p of pts){_sv.copy(p).project(SC_CAM);if(_sv.z>1||Math.abs(_sv.x)>P.mx||_sv.y>P.mt||_sv.y<P.mb)return false}return true};
+ let a=lo,b=hi,d=b;if(ok(a))d=a;else if(!ok(b))d=b;else{for(let i=0;i<13;i++){const m=(a+b)/2;if(ok(m))b=m;else a=m}d=b}aim(d);if(out){out.d=d;out.cp=cp.clone();out.L=L.clone()}return d}
+function fitD(C,dir,pts,fov,asp,mx,mt,mb,lo,hi){SC_CAM.fov=fov;SC_CAM.aspect=asp;SC_CAM.updateProjectionMatrix();
+ const ok=D=>{SC_CAM.position.copy(C).addScaledVector(dir,D);SC_CAM.lookAt(C);SC_CAM.updateMatrixWorld(true);for(const p of pts){_sv.copy(p).project(SC_CAM);if(_sv.z>1||Math.abs(_sv.x)>mx||_sv.y>mt||_sv.y<mb)return false}return true};
+ let a=lo,b=hi;if(ok(a))return a;if(!ok(b))return b;for(let i=0;i<14;i++){const m=(a+b)/2;if(ok(m))b=m;else a=m}return b}
+const shotDir=(yw,el,o)=>(o||new THREE.Vector3()).set(Math.sin(yw)*Math.cos(el),Math.sin(el),Math.cos(yw)*Math.cos(el));
+function shotCenter(pts,o){const b=new THREE.Box3();pts.forEach(p=>b.expandByPoint(p));return b.getCenter(o||new THREE.Vector3())}
+// a clear line from the camera to what we must see (walls, stalls, buildings)
+function sightOK(a,b){const d=_sd.copy(b).sub(a),L=d.length();if(L<.5)return true;d.divideScalar(L);camRay.set(a,d);camRay.far=L-.4;if(camRay.intersectObjects(occluders,false)[0])return false;
+ for(let s=.6;s<L-.6;s+=.5){const x=a.x+d.x*s,z=a.z+d.z*s,y=a.y+d.y*s,B=bldAt(x,z);if(B&&!inPass(x,z)&&y<(B.h||10)+.3)return false}return true}
+const pHead=()=>new THREE.Vector3(pos.x,(player&&player.guH?player.guH:1.6)+.05,pos.z),pFeet=()=>new THREE.Vector3(pos.x,.05,pos.z),pMid=()=>new THREE.Vector3(pos.x,(player&&player.guH?player.guH:1.6)*.55,pos.z);
+const dHead=k=>new THREE.Vector3(doc.g.position.x,2.0+(k||0),doc.g.position.z);
+const ang=(a,b)=>{let d=a-b;return Math.atan2(Math.sin(d),Math.cos(d))},ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+// choose a yaw near the wanted one where the camera can see both the player and the subject
+function shotPick(S){const P=S.P,asp=innerWidth/innerHeight,pts=S.pts(),A=S.anc(),offs=[0,.3,-.3,.6,-.6,.9,-.9,1.3,-1.3],o2={};let best=null;
+ for(const o of offs){const yw=S.yaw+o*(S.side||1),dir=shotDir(yw,(S.el0+S.el1)/2,_sp);fitA(A,dir,pts,P,asp,S.minD||1.6,S.maxD||40,o2);const cp=o2.cp;
+  const okP=sightOK(cp,pHead()),okS=sightOK(cp,S.key?S.key():A),sc=(okP?0:2)+(okS?0:1.5)+Math.abs(o)*.6+(o2.d>=(S.maxD||40)-.1?1:0);if(!best||sc<best.sc)best={o,sc,yw};if(sc===0)break}
+ if(best.sc>=3.5)return false;S.yaw=best.yw;return true}
+function shotStart(S){const P=shotProfW();S.t=0;S.k=SHOT?SHOT.k:0;S.on=true;S.d0=dist;S.P=P;S.dur*=P.dur;if(!S.anc)S.anc=pHead;if(!shotPick(S))return false;S.C=null;S.D=null;SHOT=S;return true}
+function shotQ(S){if(!CINE||!tour)return;S.qt=performance.now()/1000;SHOTQ.push(S);if(SHOTQ.length>3)SHOTQ.shift()}
+function shotBlocked(){return !tour||!CINE||drive||ride||window.__in||(typeof MPH!=='undefined'&&MPH)||SHOW||!player||(card&&!card.hidden)}
+// the kinds of shot
+function placeTop(f){if(f.id==='gate'||f.id==='e70_gate')return GPT.top();const a=actors.find(a=>a.f===f);if(a)return new THREE.Vector3(a.P.g.position.x,(a.P.hy||1.6)+.4,a.P.g.position.z);return new THREE.Vector3(f.px,3.2,f.pz)}
+const mid=(a,b,y)=>()=>new THREE.Vector3((a().x+b().x)/2,y,(a().z+b().z)/2),docP=()=>doc.g.position;
+function mkArrive(T){const f=FP[T.T.stops[T.i]],gate=f.id==='gate'||f.id==='e70_gate',top=placeTop(f),base=gate?GPT.base():new THREE.Vector3(f.px,.2,f.pz),side=T.i%2?1:-1;
+ const yw=Math.atan2(pos.x-top.x,pos.z-top.z)+side*(gate?.45:.6);// behind us, a little to the side: the place, the docent and us in one frame
+ return{kind:'est',dur:gate?5.2:4.4,yaw:yw,side,el0:gate?.3:.42,el1:gate?.16:.26,orbit:side*-.04,minD:gate?3:2.4,maxD:gate?55:26,
+  pts:()=>[top.clone().add(new THREE.Vector3(0,gate?3.2:.5,0)),dHead(.9),pHead(),pFeet()],key:()=>top}}
+function mkPoint(T,a){const p=T.ptP.clone(),hi=a.pt==='top'||a.pt==='plaque',side=T.li%2?1:-1,yw=Math.atan2(pos.x-p.x,pos.z-p.z)+side*(hi?.3:.5);
+ return hi?{kind:'crane',dur:6.2,yaw:yw,side,el0:-.25,el1:.28,orbit:side*.03,minD:1.6,maxD:45,pts:()=>[p.clone().add(new THREE.Vector3(0,a.pt==='top'?3.2:1.8,0)),pHead().add(new THREE.Vector3(0,.15,0)),pMid()],key:()=>p}// low behind us, rising: look up at it with us
+  :{kind:'ots',dur:5.6,yaw:yw,side,el0:.25,el1:.14,dolly:[1.1,.95],minD:1.6,maxD:16,pts:()=>[p.clone().add(new THREE.Vector3(0,1.2,0)),p.clone().add(new THREE.Vector3(0,-.5,0)),pHead(),pMid()],key:()=>p}}
+function mkPhoto(T){const dx=doc.g.position.x-pos.x,dz=doc.g.position.z-pos.z,perp=Math.atan2(dx,dz)+Math.PI/2,a1=ang(yaw,perp),yw=Math.abs(a1)<Math.PI/2?perp:perp+Math.PI;
+ const bd=new THREE.Vector3();return{kind:'two',dur:5,yaw:yw,side:1,el0:.16,el1:.1,dolly:[1.12,.94],minD:1.4,maxD:9,anc:mid(pHead,docP,1.4),pts:()=>{docBoard.getWorldPosition(bd);return[dHead(.55),bd.clone().add(new THREE.Vector3(0,.35,0)),bd.clone().add(new THREE.Vector3(0,-.35,0)),pHead(),pMid()]},key:()=>dHead()}}
+function mkTalk(T){const ov=T.i%2,dpa=Math.atan2(pos.x-doc.g.position.x,pos.z-doc.g.position.z);
+ return ov?{kind:'ots2',dur:4.2,yaw:dpa+.42,side:1,el0:.22,el1:.16,dolly:[1.05,.96],minD:1.2,maxD:9,pts:()=>[dHead(.95),dHead(-1.2),pHead()],key:()=>dHead()}
+  :{kind:'wide2',dur:4.2,yaw:dpa+Math.PI/2*(T.i%4<2?1:-1),side:1,el0:.32,el1:.24,orbit:.04,minD:2,maxD:12,anc:mid(pHead,docP,1.2),pts:()=>[dHead(.95),pHead(),pFeet(),new THREE.Vector3(doc.g.position.x,.05,doc.g.position.z)],key:()=>dHead()}}
+function mkReact(){const yw=heading+(Math.random()<.5?.45:-.45);return{kind:'react',dur:2.6,yaw:yw,side:1,el0:.1,el1:.06,dolly:[1.05,.98],minD:.9,maxD:5,anc:pMid,pts:()=>[pHead().add(new THREE.Vector3(0,.2,0)),pMid()],key:()=>pHead()}}
+const _fo={};
+// runs after the normal follow camera has been placed: blend toward the shot
+focusCam=function(dt){FOCUS=null;const now=performance.now()/1000;
+ if(!SHOT&&!shotBlocked()&&!drag&&!userMoving()){
+  if(ARRV&&tour&&ARRV.k===tour.T.id+':'+tour.i){ARRV.t+=dt;const dp=Math.hypot(tour.x-pos.x,tour.z-pos.z);if(dp<18&&ARRV.t>.5&&tour.state==='here'){const S=mkArrive(tour);ARRV=null;shotStart(S)}else if(ARRV&&ARRV.t>7)ARRV=null}
+  else{while(SHOTQ.length){const S=SHOTQ.shift();if(now-S.qt>14||!tour||S.ti!==tour.i||(S.li!==undefined&&S.li!==tour.li))continue;if(S.need&&!S.need())continue;if(shotStart(S))break}}}
+ const S=SHOT;if(!S)return;S.t+=dt;
+ if(drag||Math.abs(dist-S.d0)>.05||userMoving()||shotBlocked())S.on=false;if(S.t>S.dur)S.on=false;
+ const P=S.P;S.k+=((S.on?1:0)-S.k)*Math.min(1,dt*(S.on?P.sp:P.sp*1.25));const e=ease(S.k);
+ if(!S.on&&S.k<.01){SHOT=null;if(Math.abs(camera.fov-60)>.01){camera.fov=60;camera.updateProjectionMatrix()}return}
+ const u=Math.min(1,S.t/S.dur),pts=S.pts(),asp=innerWidth/innerHeight,A=S.anc();
+ const yw=S.yaw+(S.orbit||0)*S.t,el=S.el0+(S.el1-S.el0)*ease(u),dir=shotDir(yw,el,_sd);
+ let D=fitA(A,dir,pts,P,asp,S.minD||1.6,S.maxD||40,_fo);if(S.dolly){D*=S.dolly[0]+(S.dolly[1]-S.dolly[0])*ease(u);fitA(A,dir,pts,P,asp,D,D,_fo)}
+ if(!S.cp){S.cp=_fo.cp.clone();S.L=_fo.L.clone()}else{const k=Math.min(1,dt*2.4);S.cp.lerp(_fo.cp,k);S.L.lerp(_fo.L,k)}
+ // the follow camera turns with the shot, so letting go feels like one move
+ if(S.on&&S.kind!=='react'&&S.kind!=='two'){yaw+=ang(Math.atan2(S.cp.x-pos.x,S.cp.z-pos.z),yaw)*Math.min(1,dt*.7)}
+ SC_CAM.position.copy(S.cp);SC_CAM.lookAt(S.L);camera.position.lerp(S.cp,e);camera.quaternion.slerp(SC_CAM.quaternion,e);const fv=60+(P.fov-60)*e;if(Math.abs(camera.fov-fv)>.02){camera.fov=fv;camera.updateProjectionMatrix()}
+ if(player&&e>.3)player.g.visible=true}
+// queue shots from what the docent says (only the first time a line is heard)
+{const _dl=docLine;docLine=function(T,li){if(T._hk!==T.T.id+':'+T.i){T._hk=T.T.id+':'+T.i;T.hereT=0;ARRV={k:T._hk,t:0}}const first=!(T.seen&&T.seen.has(T.i+':'+li));_dl(T,li);FOCUS=null;if(!first||!tour)return;const a=T.act;
+ let S=null;if(a&&a.pt&&T.ptP)S=mkPoint(T,a);else if(a&&a.ph)S=mkPhoto(T);else if(li===1||li===3)S=mkTalk(T);if(S){S.ti=T.i;S.li=li;shotQ(S)}}}
+// the docent stands off the gate's passage, out on the open side we come from, where the whole gate fits in view
+{const _ds=docSpot;docSpot=function(f,fx,fz){if(f.id!=='gate')return _ds(f,fx,fz);const sd=((fx-GC[0])*GU[0]+(fz-GC[1])*GU[1])>=0?1:-1,sv=((fx-GC[0])*GV[0]+(fz-GC[1])*GV[1])>=0?1:-1;
+  for(const[u,v]of[[15,5],[13,8],[17,3],[12,10],[19,6],[15,0]]){const cx=GC[0]+GU[0]*u*sd+GV[0]*v*sv,cz=GC[1]+GU[1]*u*sd+GV[1]*v*sv;for(const r of[0,1.5,3])for(let k=0;k<(r?10:1);k++){const x=cx+Math.cos(k/10*6.283)*r,z=cz+Math.sin(k/10*6.283)*r;if(free(x,z)&&!(typeof onCrosswalk==='function'&&onCrosswalk(x,z)))return[x,z]}}
+  return _ds(f,fx,fz)}}
+// cinema toggle on the tour bar
+{const _rt=renderTourBar;renderTourBar=function(){_rt();const tb=$('#tb');if(!tb||!tour)return;const b=document.createElement('button');b.dataset.x='cine';b.className=CINE?'on':'';b.textContent='🎬 '+TC(CINE?'연출 켬':'연출 끔');const end=tb.querySelector('[data-x=end]');tb.insertBefore(b,end)}
+ $('#tb').addEventListener('click',e=>{const b=e.target.closest('[data-x=cine]');if(!b)return;CINE=!CINE;save('ndm-cine',CINE);if(!CINE){SHOTQ.length=0;if(SHOT)SHOT.on=false}renderTourBar();toast(TC(CINE?'카메라 연출을 켰어요':'카메라 연출을 껐어요'))})}
+// ---------- the docent: welcome on arrival, lean in for questions, a finger for dates, both hands for stories ----------
+{const _dg=docGesture;docGesture=function(T,dt,t){if(T._hk!==T.T.id+':'+T.i){T._hk=T.T.id+':'+T.i;T.hereT=0;ARRV={k:T._hk,t:0}}T.hereT+=dt;const A=doc.arms,a=T.act;
+  A.forEach(x=>{x.rotation.z=0;x.rotation.y=0;if(x.el)x.el.rotation.set(0,0,0)});if(doc.b){doc.b.rotation.x=0;doc.b.rotation.z=0}doc.head.rotation.set(0,0,0);
+  if(T.hereT<2){doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);const w=Math.sin(Math.min(1,T.hereT/2)*Math.PI);A[0].rotation.set(-.55*w,0,.9*w);A[1].rotation.set(-.55*w,0,-.9*w);if(A[0].el)A[0].el.rotation.x=-.35*w;if(A[1].el)A[1].el.rotation.x=-.35*w;doc.head.rotation.x=-.12*w;if(doc.b)doc.b.rotation.x=-.05*w;return}
+  _dg(T,dt,t);if(a&&(a.pt||a.ph))return;const ss=stopSay(),line=(ss[T.li%ss.length]||[''])[0],u=T.actT||0;
+  if(/\?|까요|볼까|일까|세어|찾아|골라/.test(line)){if(doc.b)doc.b.rotation.x=.12*Math.min(1,u*2);A[1].rotation.x=-.95;A[1].rotation.z=-.25;if(A[1].el)A[1].el.rotation.x=-.4;doc.head.rotation.z=.12}
+  else if(/[0-9]{3,4}년|[0-9]+(곳|개|원|명|%)/.test(line)&&u<2.4){const k=Math.min(1,u*3);A[1].rotation.x=-2.3*k;A[1].rotation.z=-.15;if(A[1].el)A[1].el.rotation.x=-.5*k;doc.head.rotation.x=-.06}
+  else if(T.li%3===1){const s=Math.sin(t*2.2);A[0].rotation.x=-.65-.12*s;A[1].rotation.x=-.65+.12*s;A[0].rotation.z=.25;A[1].rotation.z=-.25;if(A[0].el)A[0].el.rotation.x=-.8;if(A[1].el)A[1].el.rotation.x=-.8;doc.head.rotation.y=.15*Math.sin(t*.8)}
+  else if(T.li%3===2){A[1].rotation.x=-.55-.2*Math.max(0,Math.sin(t*2.4));A[1].rotation.z=-.2;A[0].rotation.x=-.2;if(A[0].el)A[0].el.rotation.x=-1.3;doc.head.rotation.z=.06*Math.sin(t*1.3)}}}
+// ---------- the player: more ways to react, and always back to rest afterwards ----------
+let RXL='';
+function rxPick(line,a,li,n){const C=[];
+ if(/불|화재|전쟁|무너|헐|부서|탔/.test(line))C.push(['wow','😮'],['shock','😱']);
+ if(/\?|까요|볼까|일까|세어|찾아|골라/.test(line))C.push(['chin','🤔'],['count','☝️']);
+ if(a&&a.pt)C.push(a.pt==='top'||a.pt==='plaque'?['lookup','👀']:['point','👉'],['snap','📸']);
+ if(a&&a.ph)C.push(['look8','👀'],['lean','🧐']);
+ if(/최초|가장|유일|국보|1호|대단|600|최고|90%/.test(line))C.push(['clap','👏'],['cheer','🙌']);
+ if(/맛|먹|호떡|만두|칼국수|빈대떡|갈치|냉면|보리밥/.test(line))C.push(['yum','😋']);
+ if(/[0-9]{3,4}년/.test(line))C.push(['nod','💡']);
+ if(li===n-1&&n>1)C.push(['bow','🙇']);
+ if(!C.length)C.push(['nod','🙂'],['lean','😊'],['look','👀'],['nod','👍']);
+ let p=C[Math.floor(Math.random()*C.length)];if(p[0]===RXL&&C.length>1)p=C[(C.indexOf(p)+1)%C.length];RXL=p[0];return p}
+function rxReset(){const P=player;if(!P)return;if(typeof guOff==='function'&&P.gu)guOff(P);P.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});P.head.rotation.set(0,0,0);if(P.b){P.b.rotation.x=0;P.b.rotation.z=0;P.b.position.y=0}
+ if(P.head.userData.mouth)P.head.userData.mouth.visible=false;P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=0});try{phoneOf(P,false)}catch(e){}}
+reactTick=function(dt,t,moving){const P=player;if(!tour||tour.state!=='here'||moving||drive||ride||!P||(typeof MPH!=='undefined'&&MPH)){if(REACT&&!REACT.done)rxReset();REACT=null;return}
+ const T=tour,dp=Math.hypot(T.x-pos.x,T.z-pos.z);if(dp>10){if(REACT&&!REACT.done){rxReset();REACT.done=1}return}
+ const key=T.i+':'+T.li;if(!REACT||REACT.key!==key){if(REACT&&!REACT.done)rxReset();const ss=stopSay(),line=(ss[T.li%ss.length]||[''])[0];const[k,e]=rxPick(line,T.act,T.li%ss.length,ss.length);
+  const first=!(T.rxs&&T.rxs.has(T.T.id+key));(T.rxs=T.rxs||new Set()).add(T.T.id+key);REACT={key,k,t:0,dur:k==='bow'?2:k==='snap'?3.2:2.8};
+  setTimeout(()=>{if(tour&&REACT&&REACT.key===key){emote(P,e,1.4);if(k==='snap')setTimeout(()=>{if(REACT&&REACT.key===key)emote(P,'✨',.7)},900)}},650);
+  if(first&&/wow|shock|clap|cheer/.test(k)&&Math.random()<.6&&!SHOT&&!SHOTQ.length){const S=mkReact();S.ti=T.i;S.need=()=>!!REACT&&REACT.key===key;shotQ(S)}}
+ REACT.t+=dt;const tg=T.act&&T.act.pt&&T.ptP&&T.actT<4.5?T.ptP:doc.g.position;let want=Math.atan2(tg.x-pos.x,tg.z-pos.z);heading+=ang(want,heading)*Math.min(1,dt*3);P.g.rotation.y=heading;
+ const u=REACT.t-.5;if(u<0)return;if(REACT.done)return;if(u>REACT.dur){rxReset();REACT.done=1;return}
+ const H=P.head,A=P.arms,E=i=>A[i].el||{rotation:{set(){},x:0,z:0}},fade=Math.min(1,u*4,(REACT.dur-u)*3);
+ switch(REACT.k){
+  case'nod':H.rotation.x=.22*Math.max(0,Math.sin(u*6))*fade;break;
+  case'wow':H.rotation.x=-.2*fade;A.forEach((a,i)=>{a.rotation.x=-.5*fade;a.rotation.z=(i?-.35:.35)*fade});if(H.userData.mouth){H.userData.mouth.visible=true;H.userData.mouth.scale.set(.6,.9,1)}if(P.b)P.b.position.y=u<.35?Math.sin(u/.35*Math.PI)*.08:0;break;
+  case'shock':A.forEach((a,i)=>{a.rotation.x=-.9*fade;a.rotation.z=(i?.18:-.18)*fade;E(i).rotation.x=-2.1*fade});H.rotation.z=.07*Math.sin(u*14)*fade;if(H.userData.mouth){H.userData.mouth.visible=true;H.userData.mouth.scale.set(.6,1,1)}break;
+  case'chin':pose(P,'chin',t);break;
+  case'count':pose(P,'count',u*2);break;
+  case'lookup':H.rotation.x=-.5*fade;A[1].rotation.x=-2.2*fade;A[1].rotation.z=-.15;E(1).rotation.x=-1.5*fade;if(P.b)P.b.rotation.x=-.06*fade;break;
+  case'point':pose(P,'point',u);H.rotation.x=-.25*fade;break;
+  case'snap':pose(P,'phone',u);H.rotation.x=-.1;A[0].rotation.x=-1.25;A[1].rotation.x=-1.25;break;
+  case'look8':H.rotation.x=.12*fade;if(P.b)P.b.rotation.x=.08*fade;break;
+  case'lean':if(P.b){P.b.rotation.x=.14*fade;P.b.rotation.z=.06*Math.sin(u*1.5)*fade}H.rotation.z=.15*fade;A[0].rotation.x=-.3*fade;E(0).rotation.x=-1.2*fade;break;
+  case'clap':pose(P,'clap',u);break;
+  case'cheer':if(u<1.6)pose(P,'cheer',u);else{rxReset()}break;
+  case'yum':pose(P,'chew',u);break;
+  case'bow':pose(P,'bow',Math.min(u,1.3));break;
+  case'look':pose(P,'look',u*1.6);break}}
+// tour state changes: put the docent's arms down when walking, drop old shots, catch arrivals
+{const _mt=mTick;mTick=function(dt,t){_mt(dt,t);if(!tour){SHOTQ.length=0;ARRV=null;return}if(tour.state==='walk'&&tour._wk!==tour.i){tour._wk=tour.i;SHOTQ.length=0;doc.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});if(doc.b)doc.b.rotation.x=0;doc.head.rotation.set(0,0,0)}if(tour.state==='here')tour._wk=-1}}
+// ---------- people meeting people: nobody walks through anybody ----------
+// the player keeps a small personal space from people standing around; passers-by and mascots side-step each other
+function spaceTick(dt){if(!player||drive||ride||(typeof MPH!=='undefined'&&MPH)||pos.y>.2)return;const pr=.24*((player.guA&&player.guA.TW)||1)+.06;
+ const bump=(x,z,r)=>{const dx=pos.x-x,dz=pos.z-z,d=Math.hypot(dx,dz),m=pr+r;if(d<m&&d>1e-3){const k=Math.min(1,dt*10)*(m-d)/d,nx=pos.x+dx*k,nz=pos.z+dz*k;if(free(nx,nz)){pos.x=nx;pos.z=nz}}};
+ for(const a of[idlers,crowd])for(const P of a){if(!P.g||!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)<2)bump(x,z,.26*(P.g.scale.x||1))}
+ for(const a of actors){const P=a.P;if(!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)<2)bump(x,z,.28*(P.g.scale.x||1))}
+ if(doc.g.visible&&Math.abs(doc.g.position.x-pos.x)+Math.abs(doc.g.position.z-pos.z)<2)bump(doc.g.position.x,doc.g.position.z,.3);
+ for(const n of npcs){if(!n.g.visible)continue;const x=n.g.position.x,z=n.g.position.z,d=Math.hypot(x-pos.x,z-pos.z);if(d<2.4&&n.stop<=0&&Math.abs(n.lat)<2.2){const sg=n.lat>=0?1:-1;n.lat+=sg*dt*1.4}if(d<.7)bump(x,z,.24)}
+ if(typeof MASC!=='undefined')for(const m of MASC){if(!m.g.visible)continue;for(const n of npcs){if(!n.g.visible)continue;const d=Math.abs(n.g.position.x-m.g.position.x)+Math.abs(n.g.position.z-m.g.position.z);if(d<2.6&&n.stop<=0&&Math.abs(n.lat)<2.2){const sg=n.lat>=0?1:-1;n.lat+=sg*dt*1.4}}
+  for(const o of MASC){if(o===m||!o.g.visible)continue;const dx=m.g.position.x-o.g.position.x,dz=m.g.position.z-o.g.position.z,d=Math.hypot(dx,dz);if(d<1.3&&d>1e-3){const k=dt*1.5*(1.3-d)/d,nx=m.g.position.x+dx*k,nz=m.g.position.z+dz*k;if(free(nx,nz)){m.g.position.x=nx;m.g.position.z=nz}}}}}
+{const _mt=mTick;mTick=function(dt,t){_mt(dt,t);SAFE(()=>spaceTick(dt))}}
+// ---------- photo contact: hands rest ON the mascot (around its back, on its shoulder) instead of passing through it ----------
+function mProfile(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),m4=new THREE.Matrix4(),bb=new THREE.Box3(),L=[];let mv=0;
+ g.traverse(c=>{if(!c.isMesh||!c.visible||c.userData.guOut||(c.material&&c.material.side===THREE.BackSide))return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();m4.multiplyMatrices(inv,c.matrixWorld);const b=bb.copy(c.geometry.boundingBox).applyMatrix4(m4).clone(),v=(b.max.x-b.min.x)*(b.max.y-b.min.y)*(b.max.z-b.min.z);mv=Math.max(mv,v);L.push([b,v])});
+ const R=new Float32Array(80);for(const[b,v]of L){if(v<mv*.05)continue;const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,hx=(b.max.x-b.min.x)/2,hz=(b.max.z-b.min.z)/2,rr=(Math.hypot(cx,cz)+Math.min(hx,hz)*.5+Math.max(hx,hz)*.45),cy=(b.min.y+b.max.y)/2,hy=(b.max.y-b.min.y)/2||1;
+  for(let i=Math.max(0,Math.floor(b.min.y/.05));i<=Math.min(79,Math.floor(b.max.y/.05));i++){const t=(i*.05+.025-cy)/hy,f=Math.sqrt(Math.max(0,1-.8*t*t));R[i]=Math.max(R[i],rr*f)}}return R}
+const _cv=new THREE.Vector3();
+function mPen(g,R,p){_cv.copy(p);g.worldToLocal(_cv);const i=Math.floor(_cv.y/.05);if(i<0||i>79||!R[i])return 0;return R[i]+.05-Math.hypot(_cv.x,_cv.z)}
+function handOf(arm){if(!arm.el)return null;if(arm._hand===undefined){let best=null;arm.el.traverse(c=>{if(c.isMesh&&c.geometry&&c.geometry.type==='SphereGeometry'&&!c.userData.guProp){if(!best||c.position.y<best.position.y)best=c}});arm._hand=best}return arm._hand}
+function armSolve(S){const P=player,m=S.m,g=m.g;if(!P||!P.arms||!S.pp)return null;guApply(P,S.pp,1,S.t);P.g.updateMatrixWorld(true);const R=mProfile(g);S.R=R;
+ const f=new THREE.Vector3(Math.sin(S.a),0,Math.cos(S.a)),toP=new THREE.Vector3(pos.x-g.position.x,0,pos.z-g.position.z).normalize(),gp=g.position,sw=[0,1].map(i=>P.arms[i].getWorldPosition(new THREE.Vector3()));
+ const dA=sw.map(v=>Math.hypot(v.x-gp.x,v.z-gp.z)),inner=dA[0]<dA[1]?0:1,shY=sw[inner].y;
+ const surf=(dx,dz,y,out)=>{const d=new THREE.Vector3(dx,0,dz).normalize(),i=Math.max(0,Math.min(79,Math.floor(y/.05))),rad=(R[i]||.3)+(out||.03);return new THREE.Vector3(gp.x+d.x*rad,y,gp.z+d.z*rad)};
+ const id=S.pp.id,T=[null,null];
+ if(id==='hug'){T[inner]=surf(-f.x*.8+toP.x*.6,-f.z*.8+toP.z*.6,Math.max(.25,shY-.14));T[1-inner]=surf(f.x*.85+toP.x*.55,f.z*.85+toP.z*.55,Math.max(.22,shY-.3))}
+ else if(id==='shoulder'){T[inner]=surf(-f.x*.55+toP.x*.4,-f.z*.55+toP.z*.4,Math.max(.3,Math.min(shY+.12,(()=>{let k=79;while(k>0&&!R[k])k--;return k*.05-.05})())))}
+ else if(id==='cheek2'){T[inner]=surf(-f.x*.6+toP.x*.8,-f.z*.6+toP.z*.8,Math.max(.25,shY-.05))}
+ const out=[null,null],hv=new THREE.Vector3(),ev=new THREE.Vector3(),sv=new THREE.Vector3(),tv=new THREE.Vector3();
+ for(let i=0;i<2;i++){const arm=P.arms[i],el=arm.el,hd=handOf(arm),p0=[arm.rotation.x,arm.rotation.y,arm.rotation.z,el?el.rotation.x:0,el?el.rotation.z:0];
+  const set=p=>{arm.rotation.set(p[0],p[1],p[2]);if(el)el.rotation.set(p[3],0,p[4]);arm.updateMatrixWorld(true)};
+  const cost=p=>{set(p);arm.getWorldPosition(sv);if(el)el.getWorldPosition(ev);else ev.copy(sv);if(hd)hd.getWorldPosition(hv);else if(el)el.localToWorld(hv.set(0,-.34,0));else hv.copy(ev);let c=0;
+   for(let k=1;k<=4;k++){tv.lerpVectors(sv,ev,k/4);const q=mPen(g,R,tv);if(q>0)c+=q*q*500}for(let k=1;k<=4;k++){tv.lerpVectors(ev,hv,k/4);const q=mPen(g,R,tv);if(q>0)c+=q*q*500}
+   if(T[i])c+=hv.distanceToSquared(T[i])*10;for(let k=0;k<5;k++)c+=(p[k]-p0[k])*(p[k]-p0[k])*(T[i]?.04:.25);if(el&&p[3]>.15)c+=(p[3]-.15)*(p[3]-.15)*20;return c};
+  let p=p0.slice(),best=cost(p);if(best<1e-4&&!T[i]){out[i]=p;continue}
+  for(const st of[.5,.25,.12,.06,.03]){for(let pass=0;pass<6;pass++){let imp=false;for(let k=0;k<5;k++){if(!el&&k>2)continue;for(const sg of[1,-1]){const q=p.slice();q[k]+=sg*st;const c=cost(q);if(c<best){best=c;p=q;imp=true}}}if(!imp)break}}
+  set(p);out[i]=p}
+ S.solP=[pos.x,pos.z];return out}
+// the mascot's own arms must not sink into the player either: step the player out a little while the pose settles
+const _mv=new THREE.Vector3();
+function mBodyPush(S,dt){const g=S.m.g,P=player;if(!P)return;const pr=.2*((P.guA&&P.guA.TW)||1)+.05,ph=S.ph||1.5;let pen=0;
+ g.traverse(c=>{if(!c.isMesh||!c.visible||c.userData.guOut)return;const pa=c.geometry.attributes.position;if(!pa)return;const n=pa.count,st=Math.max(1,Math.floor(n/40));for(let k=0;k<n;k+=st){_mv.fromBufferAttribute(pa,k);c.localToWorld(_mv);if(_mv.y>ph*.98||_mv.y<.05)continue;const d=Math.hypot(_mv.x-pos.x,_mv.z-pos.z);if(d<pr)pen=Math.max(pen,pr-d)}});
+ if(pen>.015){const dx=pos.x-g.position.x,dz=pos.z-g.position.z,L=Math.hypot(dx,dz)||1,s=Math.min(pen,dt*1.2),nx=pos.x+dx/L*s,nz=pos.z+dz/L*s;if(free(nx,nz)){pos.x=nx;pos.z=nz;S.x=pos.x;S.z=pos.z;P.g.position.copy(pos)}}}
+{const _pt=mPhotoTick;mPhotoTick=function(dt,t){const S=MPH;_pt(dt,t);if(!S||MPH!==S||!player||!player.gu||S.t<=.5||S.done!==undefined&&S.done<=0)return;
+  if(S.t<3.2)mBodyPush(S,dt);
+  if(!S.sol||(S.solP&&Math.hypot(pos.x-S.solP[0],pos.z-S.solP[1])>.03)){const keep=player.arms.map(a=>[a.rotation.clone(),a.el?a.el.rotation.clone():null]);S.sol=armSolve(S)||[null,null];player.arms.forEach((a,i)=>{a.rotation.copy(keep[i][0]);if(a.el&&keep[i][1])a.el.rotation.copy(keep[i][1])})}
+  const w=Math.min(1,(S.t-.5)*3);player.arms.forEach((a,i)=>{const p=S.sol[i];if(!p)return;a.rotation.set(p[0]*w,p[1]*w,p[2]*w);if(a.el)a.el.rotation.set(p[3]*w,0,p[4]*w)})}}
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
