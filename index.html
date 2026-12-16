@@ -171,6 +171,7 @@ body.sheet #jump{visibility:hidden!important}
 .gnote{font-size:12.5px;color:#666;margin:10px 0 0;line-height:1.5}.cgame{margin:4px 0 8px}.cgame b{display:block;font-size:12.5px;color:#c4302b;margin-bottom:4px}
 @media(max-width:600px){#gHud{top:56px;font-size:13px}}
 #gHud[hidden]{display:none}
+.fvid{position:relative;padding-top:56.25%;margin:0 0 10px}.fvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;background:#000}.cardbtn.on{background:#1d1d1f;color:#fff}a.cardbtn.fyt{display:inline-flex;align-items:center;padding:0 16px;background:#c4302b;color:#fff;border-color:#c4302b;text-decoration:none;font-weight:700}
 </style>
 </head>
 <body>
@@ -222,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.8</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -316,6 +317,7 @@ const PASS=[[-31.8,-78.8],[63.1,-122.8],[62.1,-122.8],[61.1,-122.8],[60.1,-122.8
 let edgeT=0;function edgeTick(dt){if(window.__in)return;edgeT-=dt;const m=Math.min(pos.x-BOUND[0],BOUND[1]-pos.x,pos.z-BOUND[2],BOUND[3]-pos.z);if(m<6&&edgeT<=0){toast(TC('여기가 갈 수 있는 지도의 끝이에요 (노란 선)'));edgeT=8}}
 function blocked(x,z){
   if(window.__in)return inBlocked(x,z);
+  if(window.__fb&&window.__fb(x,z))return true;
   if(x<BOUND[0]||x>BOUND[1]||z<BOUND[2]||z>BOUND[3])return true;
   if(bldAt(x,z)&&!inPass(x,z))return true;
   if(pip(x,z,gateFoot)){const[lx,lz]=toGate(x,z);if(Math.abs(lz)>2.5)return true;if(window.__doorShut&&Math.abs(lx+3)<.5)return true}
@@ -3041,6 +3043,111 @@ Object.entries(GAMES).forEach(([id,L])=>{ACT[id]=[L[L.length>1&&id==='e70_centra
 {const _dm=drawMap;drawMap=function(){if(window.__in)return drawInMap();return _dm()}}
 {const _cc=camClear;camClear=function(a,b,c){const r=_cc(a,b,c);return window.__in?Math.min(r,4.2):r}}
 window.__GREC=GREC;
+// ---------- v8.8 제1회 남산 달빛축제 (2026.11.16 18~21시, 남대문시장 일원) and 남대문 달빛 야장 (2026.11.2부터 매일 17~23시, 숭례문 앞 남대문광장) ----------
+// The articles name the six acts in order and the slogan; they do not describe the stage, the stalls or the menus, so those are staged.
+Object.assign(SRC,{hk1:['헤럴드경제, 「남대문시장에 울려 퍼진 가을밤의 선율… ‘제1회 남산 달빛축제’ 개최」(2026.11.19)','https://biz.heraldcorp.com/article/10941936'],
+ hki1:['데일리한국, 남산 달빛축제 기사 (2026.11.18)','https://daily.hankooki.com/news/articleView.html?idxno=1426354'],
+ su1:['스타트업엔, 「숭례문 야경 아래 즐기는 한국식 포차 낭만… ‘남대문 달빛 야장’ 열려」(2026.11.10)','https://www.startupn.kr/news/articleView.html?idxno=60633']});
+const FEST_TEAMS=[['엣하트(AtHeart)','K-POP · 7인조 · 개막 무대',7,'kpop'],['소프라노 이문경 · 테너 최원진','팝페라 듀엣',2,'sing'],['한씬 (윤채린·류형민)','뮤지컬',2,'musical'],['플로우인','재즈 · 3인조',3,'jazz'],['소묘','어쿠스틱 듀오',2,'acoustic'],['코지캣밴드','라이브 밴드 · 마무리 무대',4,'band']];
+// performance videos (YouTube ids); more can be added here later
+const FEST_VID=[['fCIADk3fFco','엣하트(AtHeart) 「good girl」 직캠'],['XghjbNqsG20','소프라노 이문경 직캠'],['tCwkxShZPMI','소프라노 이문경 · 테너 최원진 직캠'],['bW8-swgOG2k','한씬 윤채린 · 류형민 뮤지컬 직캠'],['5c9qwEDzZy0','공연 영상']];
+const FEST={grp:null,built:false,on:false,team:-1,tt:0,perf:[],aud:[],eat:[],hae:null,scr:null,scrTex:null,ledTex:null,lights:[],rects:[]};
+const FGV=[Math.sin(GPHI),Math.cos(GPHI)],FGU=[-27/42,32/42],fAt=(a,c)=>[GC[0]+FGU[0]*a+FGV[0]*c,GC[1]+FGU[1]*a+FGV[1]*c],fRY=Math.atan2(-FGU[0],-FGU[1]);
+const fLoc=(x,z)=>{const dx=x-GC[0],dz=z-GC[1];return[dx*FGU[0]+dz*FGU[1],dx*FGV[0]+dz*FGV[1]]};
+window.__fb=(x,z)=>{if(!FEST.on)return false;const[a,c]=fLoc(x,z);for(const r of FEST.rects)if(a>r[0]&&a<r[1]&&c>r[2]&&c<r[3])return true;return false};
+FEAT.push({id:'fest',eras:['now'],name:'제1회 남산 달빛축제',cat:'문화 행사 · 2026.11.16 밤',x:fAt(56,0)[0],z:fAt(56,0)[1],ph:[],
+  desc:'2026년 11월 16일 오후 6시부터 9시까지 남대문시장 일원에서 열린 축제입니다. 슬로건은 「달빛이 흐르는 서울, 함께 빛나는 오늘」. 엣하트의 개막 무대부터 코지캣밴드의 마무리 무대까지 여섯 팀이 공연했어요. 같은 무렵 숭례문 앞 남대문광장에서는 「남대문 달빛 야장」이 열렸습니다. 밤(N)으로 바꾸면 숭례문 앞 광장에서 다시 볼 수 있어요.',
+  tips:[['공연 순서: 엣하트(K-POP) → 소프라노 이문경·테너 최원진(팝페라) → 한씬 윤채린·류형민(뮤지컬) → 플로우인(재즈) → 소묘(어쿠스틱) → 코지캣밴드(밴드).','hk1'],['서울시 캐릭터 해치가 방문객과 사진을 찍었습니다.','hki1'],['달빛 야장은 11월 2일부터 매일 오후 5시~11시, 숭례문을 배경으로 한국식 포장마차 분위기에서 먹거리와 음료를 즐기는 야시장입니다. 남대문시장상인회가 주관했습니다.','su1'],['무대 모양, 포장마차 배치와 메뉴, 관객 모습은 기사에 나오지 않아 연출로 그렸습니다. 행사 장소도 기사에는 「남대문시장 일원」으로만 나와, 숭례문 앞 광장에 모아 재현했습니다.','hk1']]},
+ {id:'fest_scr',eras:['now'],name:'달빛축제 대형 스크린',cat:'공연 영상 · 2026.11.16',x:fAt(66,13)[0],z:fAt(66,13)[1],ph:[],desc:'남산 달빛축제 공연을 찍은 영상을 볼 수 있어요.',tips:[]});
+for(const id of['fest','fest_scr']){const f=FEAT.find(x=>x.id===id);FP[id]=f;const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z;const m=new THREE.Mesh(pinGeo,markerMat);m.position.set(f.px,4.4,f.pz);m.userData.base=4.4;m.userData.f=f;scene.add(m);markers.push(m)}
+function ledDraw(g,w,h){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0b1640');gr.addColorStop(1,'#26124a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle='#fff6c8';g.shadowColor='#ffe58a';g.shadowBlur=60;g.beginPath();g.arc(w*.82,h*.3,h*.2,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#0b164088';g.beginPath();g.arc(w*.86,h*.26,h*.17,0,7);g.fill();
+ for(let i=0;i<60;i++){g.fillStyle=`rgba(255,255,255,${.3+hash(i,7)*.6})`;g.fillRect(hash(i,1)*w,hash(i,2)*h*.6,3,3)}
+ g.fillStyle='#ffe9a8';g.font=`900 ${h*.15}px "Noto Sans KR",sans-serif`;g.fillText(TC('제1회 남산 달빛축제'),w*.05,h*.3);g.fillStyle='#fff';g.font=`600 ${h*.075}px "Noto Sans KR",sans-serif`;g.fillText(TC('달빛이 흐르는 서울, 함께 빛나는 오늘'),w*.05,h*.45);
+ const T=FEST_TEAMS[Math.max(0,FEST.team)];g.fillStyle='#ffcf33';g.font=`800 ${h*.1}px "Noto Sans KR",sans-serif`;g.fillText(TC(T[0]),w*.05,h*.75);g.fillStyle='#d8d0ff';g.font=`600 ${h*.065}px "Noto Sans KR",sans-serif`;g.fillText(TC(T[1]),w*.05,h*.87)}
+function scrDraw(g,w,h){g.fillStyle='#05060a';g.fillRect(0,0,w,h);g.fillStyle='#16203a';g.fillRect(10,10,w-20,h-20);g.fillStyle='#ffcf33';g.font=`800 ${h*.1}px "Noto Sans KR",sans-serif`;g.fillText(TC('공연 영상 상영관'),30,h*.18);
+ g.fillStyle='#fff';g.font=`500 ${h*.065}px "Noto Sans KR",sans-serif`;FEST_VID.slice(0,4).forEach(([,n],i)=>g.fillText('▶ '+TC(n),30,h*(.36+i*.13)));g.fillStyle='#9fb0d0';g.font=`500 ${h*.055}px "Noto Sans KR",sans-serif`;g.fillText(TC('가까이 와서 E(탭)를 누르면 영상을 볼 수 있어요'),30,h*.92)}
+function festBuild(){if(FEST.built)return;FEST.built=true;const grp=new THREE.Group();grp.visible=false;scene.add(grp);FEST.grp=grp;
+ const at=(a,c,y=0)=>{const[x,z]=fAt(a,c);return[x,y,z]},put=(o,a,c,y=0,ry=fRY)=>{const[x,,z]=at(a,c);o.position.set(x,y,z);o.rotation.y=ry;grp.add(o);return o};
+ // stage: deck, steps, truss, LED backdrop, speakers
+ const st=new THREE.Group();put(st,74,0);box(13,1.1,6,M('#1b1b20'),0,.55,0,st);box(13.2,.08,6.2,M('#2a2a33'),0,1.12,0,st);box(4,.4,1,M('#222'),0,.2,3.4,st);
+ const truss=M('#9aa0a8');for(const s of[-1,1])box(.35,7.5,.35,truss,s*6.8,3.75,-2.6,st);box(14,.35,.35,truss,0,7.4,-2.6,st);box(12.8,6,.2,M('#0b0b10'),0,4.25,-2.95,st);
+ FEST.ledTex=txtCanvas(1024,512,ledDraw);planeT(FEST.ledTex,12.4,5.6,st,0,4.25,-2.8,0);
+ for(const s of[-1,1]){box(1.1,2.2,1,M('#111'),s*7.4,1.1,1.8,st);box(1,3,1,M('#111'),s*7.6,5,-1.8,st)}
+ FEST.rects.push([71,77.4,-7.2,7.2]);
+ // stage lights: two coloured lamps and sweeping beams
+ for(const[s,col]of[[-1,'#9b7bff'],[1,'#ff7ab8']]){const l=new THREE.PointLight(col,0,34,1.6);l.position.set(...at(68,s*4,6));grp.add(l);FEST.lights.push(l)}
+ {const l=new THREE.PointLight('#ffe7b0',0,40,1.4);l.position.set(...at(60,0,7));grp.add(l);FEST.lights.push(l)}
+ FEST.beams=[];for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.ConeGeometry(1.4,12,16,1,true),new THREE.MeshBasicMaterial({color:['#9b7bff','#ff7ab8','#7ad8ff','#ffe58a'][i],transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));b.geometry.translate(0,-6,0);const g2=new THREE.Group();g2.add(b);g2.position.set(...at(75,-5+i*3.3,7.3));grp.add(g2);FEST.beams.push(g2)}
+ // performers: up to seven, re-dressed for each act; instruments shown per act
+ const PC=['#f2f2f2','#ff5d8f','#7ad8ff','#ffe58a','#b18cff','#ff9f43','#2ee6a6'];
+ for(let i=0;i<7;i++){const P=person(PC[i],'#1b1b20',1,true);scene.remove(P.g);grp.add(P.g);FEST.perf.push(P)}
+ const ins={};const mk=(n,f)=>{const g=new THREE.Group();f(g);grp.add(g);g.visible=false;ins[n]=g;return g};
+ mk('mic',g=>{cyl(.02,1.5,M('#222'),0,.75,0,g,6);cyl(.04,.12,M('#333'),0,1.52,0,g,8)});mk('mic2',g=>{cyl(.02,1.5,M('#222'),0,.75,0,g,6);cyl(.04,.12,M('#333'),0,1.52,0,g,8)});
+ mk('piano',g=>{box(1.6,.9,.6,M('#0d0d0f'),0,.45,0,g);box(1.4,.04,.22,M('#f4f4f4'),0,.92,-.2,g)});mk('drums',g=>{const d=M('#c4302b');cyl(.32,.4,d,0,.3,0,g,16);cyl(.22,.25,d,.5,.75,.15,g,14);cyl(.22,.25,d,-.5,.75,.15,g,14);cyl(.3,.02,M('#d9b24a'),.8,1.1,.3,g,16);cyl(.25,.5,M('#ddd'),-.3,.45,-.5,g,12)});
+ mk('bass',g=>{box(.45,1.6,.18,M('#7a4a26'),0,.95,0,g)});FEST.ins=ins;
+ // audience facing the stage, some with light sticks
+ const AC=['#3a4a6a','#6a3a4a','#2f2f33','#c9c2b5','#4a6a5a','#8a6a4a','#1f1f22','#5a5a8a'];
+ for(let r=0;r<5;r++)for(let k=0;k<8;k++){const a=52+r*2.4+rnd()*.6,c=-7.5+k*2.1+rnd()*.8-(r%2)*.9;const[x,,z]=at(a,c);if(!free(x,z))continue;const P=person(AC[(r*3+k)%8],'#2a2a2e',.94+rnd()*.1,rnd()<.55);scene.remove(P.g);P.g.position.set(x,0,z);P.g.rotation.y=fRY+Math.PI+(rnd()-.5)*.3;grp.add(P.g);
+  if(rnd()<.45){const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.32,6),new THREE.MeshBasicMaterial({color:['#ffe58a','#9b7bff','#7ad8ff','#ff7ab8'][k%4]}));s.position.set(0,-.62,.05);P.arms[1].add(s);P.stick=s}
+  else if(rnd()<.4)try{phoneOf(P,true)}catch(e){}P.ph3=rnd()*6;FEST.aud.push(P)}
+ // 남대문 달빛 야장: orange pojangmacha tents with plastic tables, stools and string lights along both sides
+ const tarp=M('#e8722c',{side:THREE.DoubleSide}),pole=M('#bbbbbb'),tab=M('#c8c8c8'),stoolM=[M('#c4302b'),M('#2f7dd6'),M('#2fa84f')];const bulbs=[];
+ for(const s of[-1,1])for(let i=0;i<5;i++){const a=40+i*6.6,c=s*16.5;const[x,,z]=at(a,c);if(!free(x,z))continue;const t=new THREE.Group();put(t,a,c,0,fRY+(s>0?-Math.PI/2:Math.PI/2));
+  for(const[px,pz]of[[-1.9,-1.4],[1.9,-1.4],[-1.9,1.4],[1.9,1.4]])box(.06,2.3,.06,pole,px,1.15,pz,t,false);const roof=box(4,.06,3,tarp,0,2.35,0,t,false);for(const sz of[-1,1]){const w=box(4,1.6,.04,tarp,0,1.6,sz*1.5,t,false)}box(.04,1.6,3,tarp,-2,1.6,0,t,false);
+  sign(TC(['떡볶이 · 어묵','전 · 막걸리','순대 · 튀김','꼬치 · 오뎅탕','국수 · 주먹밥'][i]),'#fff3d0','#a3261f',2.2,.45,t,0,2.05,-1.52,0).material.side=THREE.DoubleSide;
+  for(const tx of[-.9,.9]){const tb=new THREE.Group();tb.position.set(tx,0,.4);t.add(tb);cyl(.45,.04,tab,0,.72,0,tb,14);cyl(.04,.7,pole,0,.36,0,tb,6);
+   for(const ang of[0,Math.PI]){const sx=Math.sin(ang)*.75,sz=Math.cos(ang)*.75;cyl(.17,.42,stoolM[(i+(tx>0?1:0))%3],sx,.21,sz,tb,10);if(rnd()<.8){const P=person(AC[(i*2+(ang?1:0))%8],'#333',.96,rnd()<.5);scene.remove(P.g);P.sit8={h:.42};P.g.position.set(sx*1.08,0,sz*1.08);P.g.rotation.y=ang+Math.PI;tb.add(P.g);try{sitPose(P)}catch(e){}P.ph3=rnd()*6;FEST.eat.push(P)}}
+   for(let q=0;q<3;q++)cyl(.08,.05,M(['#c4302b','#f2f2f2','#7a5230'][q]),-.2+q*.2,.77,0,tb,8)}
+  for(let b=0;b<9;b++)bulbs.push(at(a-2+b*.5,c+(s>0?-1.6:1.6),2.5))}
+ {const ent=new THREE.Group();put(ent,36,0,0,fRY+Math.PI);for(const s of[-1,1])box(.25,4.2,.25,M('#2b2b30'),s*5,2.1,0,ent);sign(TC('남대문 달빛 야장'),'#1d2b4a','#ffe58a',8,1.1,ent,0,4.4,0,0).material.side=THREE.DoubleSide;for(let b=0;b<20;b++)bulbs.push(at(36,-5+b*.5,3.85))}
+ const bim=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:'#ffd27a'}),bulbs.length);bulbs.forEach((p,i)=>{dummy.position.set(...p);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();bim.setMatrixAt(i,dummy.matrix)});grp.add(bim);
+ // big screen on a truss beside the stage
+ {const sc=new THREE.Group();put(sc,68,13,0,fRY+Math.PI+.35);box(.3,7,.3,M('#9aa0a8'),0,3.5,-.3,sc);box(7.6,4.5,.25,M('#111'),0,5,0,sc);FEST.scrTex=txtCanvas(1024,576,scrDraw);const pl=planeT(FEST.scrTex,7.2,4.05,sc,0,5,-.14,Math.PI);FEST.scr=pl;FEST.rects.push([66.5,69.5,11.5,14.5])}
+ // 해치 costume character for photos
+ {const h=new THREE.Group();const fur=M('#f3b23a'),mane=M('#c46a1f');box(.9,1.1,.7,fur,0,.95,0,h);const head=new THREE.Group();head.position.y=2.05;h.add(head);part(new THREE.SphereGeometry(.62,16,12),mane,0,0,-.05,head);part(new THREE.SphereGeometry(.5,16,12),fur,0,0,.12,head);
+  for(const s of[-1,1]){part(new THREE.SphereGeometry(.09,8,8),M('#1b1b1b'),s*.18,.08,.58,head);part(new THREE.SphereGeometry(.12,8,8),fur,s*.42,.38,0,head)}part(new THREE.SphereGeometry(.12,8,8),M('#c4302b'),0,-.12,.6,head);
+  for(const s of[-1,1]){box(.26,.7,.26,fur,s*.32,.35,0,h);const arm=new THREE.Group();arm.position.set(s*.55,1.4,0);h.add(arm);box(.22,.7,.22,fur,0,-.3,0,arm);h.userData['arm'+(s>0?'R':'L')]=arm}
+  put(h,46,-6,0,fRY+Math.PI*.8);FEST.hae=h;sign(TC('해치와 사진 찍기'),'#fff','#c4302b',1.6,.4,grp,...[at(46,-7.6)[0],2.6,at(46,-7.6)[2]],fRY+Math.PI)}
+ FEST.rects.push([45,47,-7,-5])}
+function festDress(T){FEST.perf.forEach((P,i)=>{P.g.visible=i<T[2]});for(const k in FEST.ins)FEST.ins[k].visible=false;const n=T[2],kind=T[3],at=(a,c)=>fAt(a,c),place=(P,a,c,ry=fRY)=>{const[x,z]=at(a,c);P.g.position.set(x,1.12,z);P.g.rotation.y=ry};
+ const putI=(k,a,c,y=1.12)=>{const[x,z]=at(a,c);const g=FEST.ins[k];g.position.set(x,y,z);g.rotation.y=fRY;g.visible=true};
+ FEST.perf.forEach((P,i)=>{P.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});P.b.rotation.set(0,0,0)});
+ if(kind==='kpop')FEST.perf.slice(0,7).forEach((P,i)=>place(P,73-(i%2)*1.4,-4.5+i*1.5));
+ else if(kind==='sing'||kind==='musical'){place(FEST.perf[0],72.5,-1.2);place(FEST.perf[1],72.5,1.2);if(kind==='sing'){putI('mic',72,-1.2);putI('mic2',72,1.2)}}
+ else if(kind==='jazz'){place(FEST.perf[0],73,-3);place(FEST.perf[1],74.5,0);place(FEST.perf[2],73,3);putI('piano',73.7,-3.1);putI('bass',73.2,3.5)}
+ else if(kind==='acoustic'){place(FEST.perf[0],72.6,-1);place(FEST.perf[1],72.6,1.2);putI('mic',72.1,-1);putI('bass',72.5,1.55)}
+ else if(kind==='band'){place(FEST.perf[0],72.3,0);place(FEST.perf[1],73.2,-3.2);place(FEST.perf[2],73.2,3.2);place(FEST.perf[3],75.6,0);putI('mic',71.8,0);putI('drums',75,0);putI('bass',72.8,3.6)}
+ // dress colours per act
+ const DC={kpop:['#f2f2f2','#f2f2f2','#f2f2f2','#f2f2f2','#f2f2f2','#f2f2f2','#f2f2f2'],sing:['#f2e6f0','#1b1b20'],musical:['#c4302b','#2b3a5a'],jazz:['#1b1b20','#2b2b30','#3a3a40'],acoustic:['#e9dcc5','#6a8a6a'],band:['#1b1b20','#3a3a5a','#5a2a2a','#2a2a2a']}[kind];
+ DC.forEach((c,i)=>{const P=FEST.perf[i];if(P&&P.tm)P.tm.color.set(c)})}
+function festTick(dt,t){const want=era==='now'&&night&&!window.__in;if(want&&!FEST.built)festBuild();if(!FEST.built)return;if(!FEST.trees){const inF=(x,z)=>{const[a,c]=fLoc(x,z);return a>34&&a<84&&Math.abs(c)<24};FEST.trees=EO.trees.filter(o=>o.isMesh&&inF(o.position.x,o.position.z));for(const c of carts)if(c.on===WALLE&&inF(c[0],c[1]))c.on=E=>WALLE(E)&&!FEST.on}if(FEST.on!==want){FEST.on=want;FEST.grp.visible=want;FEST.lights.forEach(l=>l.intensity=want?1.6:0)}// the plaza pines stand where the stage and the stalls go: they are set aside during the festival night
+ for(const o of FEST.trees)o.visible=(era==='now'||era==='1897')&&!want;if(!want)return;
+ const d=Math.hypot(FP.fest.px-pos.x,FP.fest.pz-pos.z);if(d>140)return;
+ // each act plays for 40 seconds, in the order of the evening
+ const ti=Math.floor(t/40)%FEST_TEAMS.length;if(ti!==FEST.team){FEST.team=ti;festDress(FEST_TEAMS[ti]);const g=FEST.ledTex.image.getContext('2d');ledDraw(g,1024,512);FEST.ledTex.needsUpdate=true;if(d<60)toast(TCF('달빛축제 무대 · 지금 공연: {0}',TC(FEST_TEAMS[ti][0])))}
+ const T=FEST_TEAMS[ti],kind=T[3],beat=t*Math.PI*2*(kind==='kpop'||kind==='band'?2:1);
+ FEST.perf.forEach((P,i)=>{if(!P.g.visible)return;const A=P.arms,b=Math.sin(beat+i*.4);
+  if(kind==='kpop'){const m=Math.floor(t/2)%4;P.b.position.y=Math.abs(b)*.08;A[0].rotation.x=m===0?-2.8+b*.3:m===1?-1.4*Math.abs(b):-.4+b*.6;A[1].rotation.x=m===0?-2.8-b*.3:m===2?-1.6*Math.abs(b):-.4-b*.6;A[0].rotation.z=-.5-.4*Math.abs(b);A[1].rotation.z=.5+.4*Math.abs(b);P.legs[0].rotation.x=b*.35;P.legs[1].rotation.x=-b*.35;P.g.rotation.y=fRY+Math.sin(t*1.3+i)*.35}
+  else if(kind==='sing'){A[1].rotation.x=-1.9;A[1].el&&(A[1].el.rotation.x=-1.2);A[0].rotation.x=-.6-.5*Math.abs(Math.sin(t*.8+i));A[0].rotation.z=-.4;P.b.rotation.z=Math.sin(t*.9+i)*.05}
+  else if(kind==='musical'){P.g.rotation.y=fRY+(i?-.6:.6)*(.5+.5*Math.sin(t*.4));A[0].rotation.x=-1.2-Math.sin(t*1.1+i)*.6;A[1].rotation.x=-.8;A[0].rotation.z=-.6}
+  else if(kind==='jazz'){if(i===0){A[0].rotation.x=A[1].rotation.x=-1.1;A[0].el&&(A[0].el.rotation.x=-.4+Math.sin(t*9)*.15);A[1].el&&(A[1].el.rotation.x=-.4+Math.cos(t*8)*.15)}else if(i===1){A[0].rotation.x=A[1].rotation.x=-1.4;A[0].rotation.z=-.3;A[1].rotation.z=.3;P.b.rotation.x=.08+Math.sin(t*2)*.05}else{A[1].rotation.x=-1.2+Math.sin(t*6)*.15;A[0].rotation.x=-2.2}}
+  else if(kind==='acoustic'){if(i===1){A[1].rotation.x=-.9+Math.sin(t*7)*.25;A[0].rotation.x=-1.4}else{A[1].rotation.x=-1.9;A[1].el&&(A[1].el.rotation.x=-1.2)}P.b.rotation.z=Math.sin(t*.7+i)*.04}
+  else if(kind==='band'){if(i===3){A[0].rotation.x=-1.2+Math.sin(t*12)*.4;A[1].rotation.x=-1.2+Math.cos(t*12)*.4}else if(i===0){A[1].rotation.x=-1.9;A[1].el&&(A[1].el.rotation.x=-1.2);A[0].rotation.x=-2.6*Math.max(0,Math.sin(t*1.5))}else{A[1].rotation.x=-.9+Math.sin(t*8)*.25;A[0].rotation.x=-1.4;P.b.position.y=Math.abs(b)*.04}}});
+ for(const P of FEST.aud){const s=Math.sin(t*(kind==='kpop'||kind==='band'?4:1.6)+P.ph3);P.b.rotation.z=s*.05;if(P.stick){P.arms[1].rotation.x=-2.4+s*.35;P.arms[1].rotation.z=.2*s}else if(P.ph8)P.arms[1].rotation.x=-1.5;else if(kind==='kpop'||kind==='band')P.arms[0].rotation.x=-2.6*Math.max(0,s)}
+ for(const P of FEST.eat){const s=Math.sin(t*.9+P.ph3);P.arms[1].rotation.x=-.9-.5*Math.max(0,s);P.head.rotation.y=Math.sin(t*.3+P.ph3)*.4}
+ FEST.beams.forEach((b,i)=>{b.rotation.z=Math.sin(t*.8+i*1.7)*.55;b.rotation.x=.35+Math.cos(t*.6+i)*.25});
+ if(FEST.hae){const h=FEST.hae,R=h.userData.armR;if(R)R.rotation.z=1.9+Math.sin(t*5)*.4;h.position.y=Math.abs(Math.sin(t*2.2))*.05;if(Math.hypot(h.position.x-pos.x,h.position.z-pos.z)<6&&(FEST.ht=(FEST.ht||0)-dt)<=0){FEST.ht=4;emote({g:h,hy:2.3},'📸',1.4)}}}
+// the screen card lists the videos; on GitHub Pages they play here, inside the Claude preview they open on YouTube
+const FEST_EMBED=/github\.io$|^localhost$|^127\./.test(location.hostname);
+function festVideo(i){const v=FEST_VID[i]||FEST_VID[0];closeCard();closeGame();mini.hidden=false;$('#mk').textContent=TC('제1회 남산 달빛축제 · 2026.11.16');$('#mt').textContent=TC(v[1]);
+ const list=FEST_VID.map(([id,n],j)=>`<button class="cardbtn${j===i?' on':''}" data-fv="${j}">${esc(TC(n))}</button>`).join('');
+ $('#mbody').innerHTML=(FEST_EMBED?`<div class="fvid"><iframe src="https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0" title="${esc(v[1])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`:
+  `<p style="font-size:14.5px;margin:0 0 10px">${TC('이 미리보기 화면에서는 외부 영상을 바로 틀 수 없어요. 아래 버튼을 누르면 YouTube에서 열려요.')}</p><p><a class="cardbtn fyt" href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener">▶ ${TC('YouTube에서 보기')}</a></p>`)+
+  `<div class="mrow" style="flex-wrap:wrap">${list}</div>`+gNote('공연 영상은 관객이 찍어 YouTube에 올린 직캠입니다. 영상 목록은 앞으로 더 늘어날 수 있어요.','hk1');
+ $('#mbody').onclick=e=>{const b=e.target.closest('[data-fv]');if(b)festVideo(+b.dataset.fv)}}
+GAMES.fest=[['festnight','밤으로 바꿔 축제 보기',()=>{if(era!=='now')setEra('now');if(!night)setNight(true);const[x,z]=openSpot(...fAt(48,-2));pos.x=x;pos.z=z;heading=fRY;yaw=fRY+Math.PI;toast(TC('숭례문 앞 광장에서 달빛축제가 열리고 있어요'))}],['festvid','공연 영상 보기',()=>festVideo(0)]];
+GAMES.fest_scr=FEST_VID.map(([id,n],j)=>['fv'+j,n,()=>festVideo(j)]);
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
@@ -3097,7 +3204,7 @@ function tickBody(){
     const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,DOCV)}return ss[T.li%ss.length]})();
     tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`;const c=$('#tt .cur');if(c)c.textContent=line}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
   SAFE(()=>awareTick(dt,t));SAFE(()=>byeTick(dt,t));
-  SAFE(()=>gTick(dt,t));SAFE(()=>inTick(dt,t));
+  SAFE(()=>gTick(dt,t));SAFE(()=>inTick(dt,t));SAFE(()=>festTick(dt,t));
   // nearest place or shop
   let best=null,bd=7;for(const fe of FEAT){if(!inEra(fe))continue;const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
   if(!best&&window.__in)best=inNear();if(!best&&!window.__in){bd=4.5;for(const sh of shops){if((sh.era8||'now')!==era)continue;const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
