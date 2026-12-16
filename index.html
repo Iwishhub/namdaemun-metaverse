@@ -224,8 +224,8 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.9</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
-<script src="data.js"></script>
+<div id="ver">v10.0</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -679,6 +679,50 @@ function person(top,bottom,scale=1,fem=false,robe=false){
   part(GEO.neck,skin,0,sh+.07,0,b);const hy=sh+.24;const head=part(GEO.head,skin,0,hy,0,b,[1,1.12,1]);addFace(head);
   const hair=fem?[part(GEO.capF,hairM,0,hy+.01,-.005,b),part(GEO.back,hairM,0,hy-.16,-.07,b)]:[part(GEO.capM,hairM,0,hy+.02,-.005,b,[1,.95,1.02])];
   g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length}}
+// ---------- v10 new characters: low-poly meshes baked from the character engine (namdaemun/char12) ----------
+// Each baked body is cut at the same joints as person() (hips, knees, shoulders, elbows, head), so every existing walk, sit, carry and pose still drives it.
+// Top, bottom, shoes, skin and hair keep the shared materials, so era clothes, shop colours and setLook() still recolour them.
+const NC={ph:new Map(),phH:new Map(),on:!!window.NCV&&!/[?&#]chars=old/.test(location.href)&&load('ndm-chars','new')!=='old',k:0,geo:new Map(),faceM:new Map(),fixM:new Map(),hairM:new Map(),
+ V:{},F:[],Mx:[],K:{f:[],m:[]},R:[]};
+if(NC.on){for(const v of NCV){NC.V[v.id]=v;if(/^f\d/.test(v.id))NC.F.push(v);else if(/^m\d/.test(v.id))NC.Mx.push(v);else if(/^r/.test(v.id))NC.R.push(v)}NC.K.f=[NC.V.gk];NC.K.m=[NC.V.bk]}
+const NC_HAIR={grey:'#9b9896',white:'#d8d5cf',ash:'#8c8580',chestnut:'#5a3022',brown:'#4a3426'};
+function ncDec(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
+function ncGeo(c){let g=NC.geo.get(c);if(g)return g;g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(ncDec(c.p,Int16Array),x=>x/16000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(ncDec(c.n,Int8Array),x=>x/127),3));
+ g.setIndex(new THREE.BufferAttribute(ncDec(c.i,Uint16Array),1));if(c.uv)g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(ncDec(c.uv,Uint16Array),x=>x/65535),2));
+ g.computeBoundingSphere();NC.geo.set(c,g);return g}
+function ncFace(V){let m=NC.faceM.get(V.id);if(m)return m;const t=new THREE.TextureLoader().load(V.face);t.anisotropy=4;
+ m=new THREE.MeshPhongMaterial({map:t,transparent:true,depthWrite:false,shininess:6,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});NC.faceM.set(V.id,m);return m}
+// per-pixel lighting: the baked bodies have larger triangles than the old cylinders, and per-vertex (Lambert) light shows them
+function ncP(c,o){return new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:6,specular:0x0c0c0c},o||{}))}
+function ncPh(m){if(!m||!m.isMeshLambertMaterial)return m;let p=NC.ph.get(m);if(!p){p=ncP(m.color.clone());p.userData.ncSrc=m;NC.ph.set(m,p)}return p}
+// hair sits on the scalp and tops on the skirt: a small depth bias keeps the outer layer in front where the low-poly layers touch
+const NC_OFS=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-3*k});
+function ncPhH(m){if(!m)return m;let p=NC.phH.get(m);if(!p){p=ncP(m.color.clone(),NC_OFS(2));p.userData.ncSrc=m;NC.phH.set(m,p)}return p}
+function ncFix(c){let m=NC.fixM.get(c);if(!m){m=ncP(c);NC.fixM.set(c,m)}return m}
+function ncHair(V){const c=NC_HAIR[V.hc];if(!c)return ncPhH(hairM);let m=NC.hairM.get(c);if(!m){m=ncP(c,NC_OFS(2));NC.hairM.set(c,m)}return m}
+// which body: kids below 0.85 scale, robes for hanbok callers, otherwise a fixed hash so the world's random sequence stays the same
+function ncPick(scale,fem,robe,want){if(want&&NC.V[want])return NC.V[want];const h=hash(++NC.k,577);
+ if(scale<.85)return (fem?NC.K.f:NC.K.m)[0];if(robe&&!fem)return NC.R[Math.floor(h*NC.R.length)];const L=fem?NC.F:NC.Mx;return L[Math.floor(h*L.length)]}
+function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&o.v);
+ const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tm=ncP(top,NC_OFS(1)),bm=ncP(bottom),hm=ncHair(V);
+ const mat=c=>c.m==='top'?tm:c.m==='bottom'?bm:c.m==='shoes'?ncPh(shoeM):c.m==='skin'?ncPh(skin):c.m==='hair'?hm:c.m==='face'?ncFace(V):ncFix(c.c);
+ const put=(s,par)=>{let shoe=null;for(const c of V.ch)if(c.s===s){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.m==='face'){m.renderOrder=2;m.castShadow=false}par.add(m);if(c.m==='shoes')shoe=m}return shoe};
+ put('b',b);
+ const legs=[['R',0],['L',1]].map(([S])=>{const p=new THREE.Group();p.position.set(...V.G['l'+S]);put('l'+S,p);const kn=new THREE.Group();kn.position.set(...V.G['k'+S]);p.add(kn);p.shoe=put('k'+S,kn)||kn.children[0];p.kn=kn;b.add(p);return p});
+ const arms=[['R',0],['L',1]].map(([S])=>{const p=new THREE.Group();p.position.set(...V.G['a'+S]);put('a'+S,p);const el=new THREE.Group();el.position.set(...V.G['e'+S]);p.add(el);put('e'+S,el);p.el=el;
+  const elY=V.G['e'+S][1];
+  p.add=function(...o){for(const c of o){if(c!==el&&c.position&&c.position.y<-.5){c.position.y+=.31;c.userData.held=1;el.add(c)}else THREE.Group.prototype.add.call(this,c)}return this};
+  p.remove=function(...o){for(const c of o){if(c.parent===el)el.remove(c);else THREE.Group.prototype.remove.call(this,c)}return this};b.add(p);return p});
+ const hy=V.G.h[1],hz=V.G.h[2];let head=null;const hair=[];
+ for(const c of V.ch)if(c.s==='h'&&c.m==='skin'){head=new THREE.Mesh(ncGeo(c),ncPh(skin));head.castShadow=true;head.position.set(0,hy,hz);b.add(head)}
+ for(const c of V.ch)if(c.s==='h'&&c.m!=='skin'){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=c.m!=='face';if(c.m==='face'){m.renderOrder=2;head.add(m)}else{head.add(m);if(c.m==='hair')hair.push(m)}}
+ if(!hair.length){const m=new THREE.Object3D();m.material=hm;head.add(m);hair.push(m)}
+ // hair rides on the head so head tilts and nods carry it
+ // chewing mouth, same as the old face
+ const mo=new THREE.Mesh(MOUTHG,MOUTHM);mo.position.set(V.mouth[0],V.mouth[1]-.004,V.mouth[2]+.002);mo.scale.setScalar(.8);mo.renderOrder=3;mo.visible=false;head.add(mo);head.userData.mouth=mo;
+ g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id}}
+{const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
  p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=.55*k+.75*run;if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
@@ -690,8 +734,8 @@ let player=null,who=load('ndm-avatar',null);if(who==='f')who='ga';if(who==='m')w
 const kidMode=()=>who[1]==='k';
 function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',white=M('#eeeeea');
   const spec={gk:['#c98a8f','#3a4a6a',.7],bk:['#4f7aa6','#3a3a3e',.72],gy:['#b9c4cc','#2c3a4a',.97],by:['#5c6b5a','#2c3a4a',1.01],ga:['#7d2f2a','#2a2c30',1],ba:['#2f3b4c','#3a3a3e',1.03]}[k];
-  player=person(spec[0],spec[1],spec[2],fem);const P=player;
-  if(k[1]==='k'){[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.28));part(new THREE.BoxGeometry(.34,.38,.16),M('#c9a45c'),0,1.18,-.2,P.b);
+  player=person(spec[0],spec[1],spec[2],fem,false,{v:{gk:'gk',bk:'bk',gy:'f8',by:'m2',ga:'f4',ba:'m4'}[k]});const P=player;
+  if(k[1]==='k'){if(!P.nc)[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.28));part(new THREE.BoxGeometry(.34,.38,.16),M('#c9a45c'),0,1.18,-.2,P.b);
     if(k==='bk'){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
   if(k[1]==='y'){P.legs.forEach(l=>l.shoe.material=white);if(k==='by')part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);else part(new THREE.BoxGeometry(.16,.2,.07),M('#d8cfc0'),.18,1.02,.12,P.b)}
   if(k[1]==='a')part(new THREE.BoxGeometry(.2,.17,.08),M('#5e4330'),fem?.13:.15,1.0,fem?.19:.17,P.b);
@@ -717,7 +761,7 @@ const CROWD_SRC=[['visitkorea','한국관광공사, 남대문시장 소개(하�
  ['kcalc','행정동 회현동 인구 4,020명(2026.10)','https://k-calc.com/region/Seoul/Jung-gu/Hoehyeondong2-ga']];
 const SKINS=[skin,M('#d8ae88'),M('#b98660'),M('#8a5a3c'),M('#f1d6c2'),M('#e2b998')],HAIRS=[hairM,M('#3b2a20'),M('#6b4a2e'),M('#b08a52'),M('#d9c08a'),M('#8a8a8a'),M('#c9c6c0')];
 const accM={bag:M('#2d3540'),bag2:M('#7a4b2e'),cam:M('#1a1a1a'),flagR:new THREE.MeshBasicMaterial({color:'#e0473a',side:THREE.DoubleSide}),flagY:new THREE.MeshBasicMaterial({color:'#f2c230',side:THREE.DoubleSide}),flagB:new THREE.MeshBasicMaterial({color:'#2f7fd1',side:THREE.DoubleSide}),pole:M('#cfcfcf'),box:M('#b58b5a'),cart:M('#5b6f86'),shop:[M('#e8e0d0'),M('#c4302b'),M('#1f6f5c'),M('#f2c230')],cap:M('#26364d'),visor:M('#f0ede4')};
-function setLook(p,sk,hr){p.g.traverse(o=>{if(o.material===skin)o.material=SKINS[sk];});p.hair.forEach(h=>h.material=HAIRS[hr])}
+function setLook(p,sk,hr){if(p.nc){const S0=ncPh(skin),S1=ncPh(SKINS[sk]);p.g.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.ncSrc&&SKINS.includes(o.material.userData.ncSrc))o.material=S1});p.hair.forEach(h=>h.material=ncPhH(HAIRS[hr]));return}p.g.traverse(o=>{if(o.material===skin)o.material=SKINS[sk];});p.hair.forEach(h=>h.material=HAIRS[hr])}
 function acc(p,kind,m){const a=new THREE.Group();p.b.add(a);(p.acc=p.acc||[]).push(a);const hy=p.hy;
  if(kind==='pack')box(.32,.4,.16,m||accM.bag,0,1.2,-.2,a,false);
  else if(kind==='cam')box(.14,.09,.06,accM.cam,0,1.24,.17,a,false);
@@ -1857,7 +1901,7 @@ const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,'').slice(0,120)
 const chatLog=[];
 function mpOn(m){if(!m||m.id===myId)return;if(m.t==='l'){dropPeer(m.id);return}if(m.t==='h'){onHandoff(m);return}
  if(m.t==='p'){if(!WHO[m.w]||!Array.isArray(m.c))return;let P=peers.get(m.id);const col=m.c.map(c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#777777');
-  if(!P||P.w!==m.w){if(P)dropPeer(m.id);const k=m.w,av=person(col[0],col[1],k[1]==='k'?.72:k[1]==='y'?.98:1.02,k[0]==='g');if(k[1]==='k')[av.head,...av.hair].forEach(o=>o.scale.multiplyScalar(1.28));av.g.traverse(o=>o.castShadow=false);
+  if(!P||P.w!==m.w){if(P)dropPeer(m.id);const k=m.w,av=person(col[0],col[1],k[1]==='k'?.72:k[1]==='y'?.98:1.02,k[0]==='g');if(k[1]==='k'&&!av.nc)[av.head,...av.hair].forEach(o=>o.scale.multiplyScalar(1.28));av.g.traverse(o=>o.castShadow=false);
    const tag=document.createElement('div');tag.className='ntag';document.body.appendChild(tag);const bub=document.createElement('div');bub.className='bubble';bub.hidden=true;document.body.appendChild(bub);
    P={P:av,w:k,tag,bub,x:m.x,z:m.z,h:m.h,met:false,bubT:0};peers.set(m.id,P);av.g.position.set(m.x,0,m.z);if(!P.met&&peers.size)toast(`${clean(m.n)} ${tr('님이 들어왔어요')}`)}
   Object.assign(P,{dk:typeof m.k==='string'?m.k.slice(0,12):'',d:(m.d|0)>0,dc:Math.max(0,Math.min(cars.length-1,(m.d|0)-1)),r:typeof m.r==='string'?m.r.slice(0,12):'',s:(m.s|0)>0&&(m.s|0)<8?m.s|0:1,tx:+m.x||0,tz:+m.z||0,th:+m.h||0,e:m.e,n:clean(m.n).slice(0,16),last:performance.now()});P.tag.textContent=P.n;if(P.dressed!==era+'|'+P.e){P.dressed=era+'|'+P.e;dress(P.P,P.e==='now'||!ERAS.find(x=>x.id===P.e)?'now':P.e,{i:3,kid:P.w[1]==='k'})}renderMpState()}
@@ -3900,7 +3944,7 @@ function pFaceAge(fem,age,closed){const c=document.createElement('canvas');c.wid
 const PFAGE={};
 function guBlob(P){if(!GUX.blobT){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(40,25,30,.45)');gr.addColorStop(.6,'rgba(40,25,30,.22)');gr.addColorStop(1,'rgba(40,25,30,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);GUX.blobT=new THREE.CanvasTexture(c)}
  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:GUX.blobT,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.015;const s=.55+(P.guH||1.4)*.25;m.scale.set(s,s*.8,1);m.userData.guOut=1;m.renderOrder=1;P.g.add(m);P.blob=m}
-function glowUp(P,k){if(!P||P.gu)return;P.gu=1;{const key=(k[0]==='g'?'f':'m')+k[1];PFAGE[key]=PFAGE[key]||[pFaceAge(k[0]==='g',k[1],false),pFaceAge(k[0]==='g',k[1],true)];P.blinkM=PFAGE[key];const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0]}if(k[0]==='g'&&P.hairX&&P.hairX.children[0])P.hairX.children[0].rotation.x-=(k[1]==='k'?.16:.3);if(k[0]==='b'&&P.hairX&&P.hair[0]){const bh=new THREE.Mesh(new THREE.SphereGeometry(.119,20,10,Math.PI*1.05,Math.PI*.9,Math.PI*.25,Math.PI*.4),P.hair[0].material);bh.position.y=.005;P.hairX.add(bh);P.hair.push(bh);bh.userData.guKeep=1}if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guFace(P);guToon(P);guBlob(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
+function glowUp(P,k){if(!P||P.gu||P.nc)return;P.gu=1;{const key=(k[0]==='g'?'f':'m')+k[1];PFAGE[key]=PFAGE[key]||[pFaceAge(k[0]==='g',k[1],false),pFaceAge(k[0]==='g',k[1],true)];P.blinkM=PFAGE[key];const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0]}if(k[0]==='g'&&P.hairX&&P.hairX.children[0])P.hairX.children[0].rotation.x-=(k[1]==='k'?.16:.3);if(k[0]==='b'&&P.hairX&&P.hair[0]){const bh=new THREE.Mesh(new THREE.SphereGeometry(.119,20,10,Math.PI*1.05,Math.PI*.9,Math.PI*.25,Math.PI*.4),P.hair[0].material);bh.position.y=.005;P.hairX.add(bh);P.hair.push(bh);bh.userData.guKeep=1}if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guFace(P);guToon(P);guBlob(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
 {const _mp=makePlayer;makePlayer=function(k){_mp(k);try{glowUp(player,k)}catch(e){console.error(e)}}}
 // an era change dresses the player again: rebuild so the clothes fit the new body
 {const _dr=dress;dress=function(p,e,opt){const r=_dr(p,e,opt);if(p&&p===player&&p.gu&&who){try{makePlayer(who)}catch(err){console.error(err)}}return r}}

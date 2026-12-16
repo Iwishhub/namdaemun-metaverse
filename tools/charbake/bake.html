@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script src="three.min.js"></script><script src="core.js"></script><script src="anat.js"></script><script src="head.js"></script><script src="face.js"></script><script src="hair.js"></script><script src="render.js"></script><script src="wear.js"></script><script src="build.js"></script><script src="lib.js"></script>
+<script>
+// Bake: build each variant, pose arms down, dump posed triangles per bone segment and material slot
+window.OUT=[];window.LOG=[];
+const SEG={root:'b',hips:'b',spine:'b',chest:'b',neck:'b',clL:'b',clR:'b',head:'h',uaL:'aL',uaR:'aR',faL:'eL',hdL:'eL',faR:'eR',hdR:'eR',thL:'lL',thR:'lR',shnL:'kL',ftL:'kL',shnR:'kR',ftR:'kR'};
+function slotOf(name){const it=name.split('_')[0];const c=WEAR.CAT[it];if(!c)return 'fix';return c.slot}
+function boneOf(o){while(o&&!o.isBone)o=o.parent;return o}
+async function run(){try{await run0()}catch(e){LOG.push("ERR "+e.message+e.stack)}window.DONE=1}
+async function run0(){const V=window.VARS;
+ for(const v of V){const t0=performance.now();let ch;try{ch=CG.build(v.prof,{lod:v.lod!=null?v.lod:2,outline:false})}catch(e){LOG.push('fail '+v.id+' '+e.message);continue}
+  const B=ch.bones;CG.applyPose(ch,{b:{uaL:[0,0,-(42-v.armOut)],uaR:[0,0,(42-v.armOut)]},hands:{L:'relax',R:'relax'}});ch.group.updateMatrixWorld(true);
+  const wp=b=>{const x=new THREE.Vector3();B[b].getWorldPosition(x);return x.toArray()};
+  const J={hipL:wp('thL'),hipR:wp('thR'),knL:wp('shnL'),knR:wp('shnR'),anL:wp('ftL'),anR:wp('ftR'),shL:wp('uaL'),shR:wp('uaR'),elL:wp('faL'),elR:wp('faR'),wrL:wp('hdL'),wrR:wp('hdR'),neck:wp('neck'),head:wp('head')};
+  const hw=new THREE.Vector3();ch.head.getWorldPosition(hw);const hf=ch.hf;
+  const chunks=[];const v3=new THREE.Vector3();
+  ch.group.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.index||!o.visible)return;if(o.material&&o.material.isShaderMaterial&&o.material.uniforms&&o.material.side===THREE.BackSide)return;
+   const g=o.geometry,pa=g.attributes.position,n=pa.count,idx=Array.from(g.index.array);const pos=new Float32Array(n*3);const seg=new Array(n);
+   let mat;const nm=o.name||'';
+   if(nm==='body'||/^hand/.test(nm))mat='skin';else if(nm==='head')mat='head';else if(nm==='hair'||nm==='beard')mat='hair';else if(/^hat_/.test(nm))return;else if(nm&&WEAR.CAT[nm.split('_')[0]])mat=slotOf(nm);else mat='fix';
+   if(o.isSkinnedMesh){const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;const bl=o.skeleton.bones;
+    for(let i=0;i<n;i++){v3.fromBufferAttribute(pa,i);o.boneTransform(i,v3);v3.applyMatrix4(o.matrixWorld);pos.set([v3.x,v3.y,v3.z],i*3);
+     let bi=0,bw=-1;for(let k=0;k<4;k++){const w=sw.array[i*4+k];if(w>bw){bw=w;bi=si.array[i*4+k]}}seg[i]=SEG[bl[bi].name]||'b'}}
+   else{const bn=boneOf(o);const s=SEG[bn?bn.name:'root']||'b';for(let i=0;i<n;i++){v3.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);pos.set([v3.x,v3.y,v3.z],i*3);seg[i]=s}}
+   const c=o.material&&o.material.uniforms&&o.material.uniforms.uColor?'#'+o.material.uniforms.uColor.value.getHexString():(o.material&&o.material.color?'#'+o.material.color.getHexString():'#888888');
+   const ch0={name:nm,mat,color:c,pos:Array.from(pos,x=>Math.round(x*1e5)/1e5),idx,seg:seg.join('')==''?[]:seg};
+   if(mat==='head'){ch0.nor=Array.from(g.attributes.normal.array,x=>Math.round(x*1e3)/1e3);const fu=g.attributes.fuv,fm=g.attributes.fmask;ch0.uv=Array.from(fu.array,x=>Math.round(x*1e4)/1e4);ch0.fm=Array.from(fm.array,x=>Math.round(x*100)/100)}
+   chunks.push(ch0)});
+  // face texture (features only, transparent)
+  const cv=document.createElement('canvas');cv.width=cv.height=v.face||256;FACE.paint(cv,ch.face,hf,ch.X,{style:ch.Q.st.key,fem:ch.Q.fem,kid:ch.Q.kid,age:ch.Q.age});
+  const cv2=document.createElement('canvas');cv2.width=cv2.height=cv.width;const X2=FACE.mix([['neutral',1]]);X2.eyeBlinkL=X2.eyeBlinkR=1;
+  OUT.push({id:v.id,sex:v.prof.sex,age:v.prof.age,hairStyle:v.prof.hair&&v.prof.hair.style,hairColor:v.prof.hair&&v.prof.hair.color,J,headO:hw.toArray(),h:hf.h,win:hf.win,mY:hf.mY,ey:hf.ey,face:cv.toDataURL('image/png'),chunks,ms:Math.round(performance.now()-t0),tris:Math.round(ch.stats.tris)});
+  LOG.push(v.id+' '+Math.round(performance.now()-t0)+'ms');await new Promise(r=>setTimeout(r,0))}
+ window.DONE=1}
+const s=document.createElement('script');s.src='jobs/'+location.hash.slice(1)+'.js';s.onload=run;document.head.appendChild(s);
+</script></body></html>

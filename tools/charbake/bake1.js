@@ -1,0 +1,31 @@
+// Game NPC variants. Colors of top/bottom/shoes are replaced in game; skin and hair are recoloured there too.
+const R=id=>JSON.parse(JSON.stringify(LIB.REPS.find(r=>r.id===id)));
+const P=(base,patch)=>{const p=typeof base==='string'?R(base):base;delete p.hat;delete p.acc;delete p.hold;return Object.assign(p,patch)};
+const mk=(sex,age,o)=>Object.assign({sex,age,face:{type:o.ft||'oval'},eyes:{eyeType:o.eye||'almond',iris:'darkbrown'},brows:{browType:o.brow||'straight'},skin:{tone:o.skin||'light'},skinFx:{blush:o.blush||.25},hair:{style:o.hair,color:o.hc||'darkbrown'},outfit:o.outfit,expression:[[o.ex||'relaxed',1]],seed:o.seed||1},o.body?{body:o.body}:{});
+window.VARS=[
+ // women
+ {id:'f1',prof:P('C01',{expression:[['lightSmile',1]],outfit:[{item:'blouse',color:'#f4efe6'},{item:'pleated',color:'#4a5a78'},{item:'loafers',color:'#3b2a22'}]})},
+ {id:'f2',prof:P('C12',{skin:{tone:'light'},hair:{style:'longStraight',color:'black'},outfit:[{item:'tshirt',color:'#f0b429'},{item:'jeans',color:'#2f4a6d'},{item:'sneakers',color:'#f2f2ee'}],expression:[['relaxed',1]]})},
+ {id:'f3',prof:mk('f','young',{hair:'bob',hc:'black',eye:'round',ft:'egg',blush:.4,outfit:[{item:'sweater',color:'#a8b6c4'},{item:'skirt',color:'#3a3a3e'},{item:'boots',color:'#2a2220'}],ex:'lightSmile',seed:31})},
+ {id:'f4',prof:mk('f','adult',{hair:'ponytail',hc:'darkbrown',eye:'almond',ft:'oval',outfit:[{item:'longtee',color:'#7a2f2a'},{item:'pants',color:'#2a2c30'},{item:'sneakers',color:'#e8e4dc'}],ex:'relaxed',seed:41})},
+ {id:'f5',prof:mk('f','adult',{hair:'updo',hc:'brown',eye:'upturned',ft:'heart',brow:'arch',outfit:[{item:'shirt',color:'#eef1f5'},{item:'longskirt',color:'#55504a'},{item:'loafers',color:'#1e1a18'}],ex:'lightSmile',seed:51})},
+ {id:'f6',prof:P('C07',{outfit:[{item:'sweater',color:'#b5525a'},{item:'pants',color:'#3f3a44'},{item:'sneakers',color:'#e0dcd5'}],expression:[['lightSmile',1]]})},
+ {id:'f7',prof:P('C09',{outfit:[{item:'blouse',color:'#e9e4f2'},{item:'longskirt',color:'#5a4e60'},{item:'loafers',color:'#4a3a34'}],expression:[['relaxed',1]]})},
+ {id:'f8',prof:P('C05',{outfit:[{item:'blouse',color:'#fbfbf8'},{item:'pleated',color:'#3a4466'},{item:'loafers',color:'#2a1d18'}],expression:[['lightSmile',1]]})},
+ {id:'f9',prof:mk('f','middle',{hair:'medium',hc:'black',eye:'calm',ft:'round',outfit:[{item:'blouse',color:'#efe9dc'},{item:'cardigan',color:'#6a7a5a'},{item:'pants',color:'#3d3d42'},{item:'loafers',color:'#2a2220'}],ex:'relaxed',seed:91,body:{build:['chubby']}})},
+ // men
+ {id:'m1',prof:P('C02',{outfit:[{item:'shirt',color:'#e9eef2'},{item:'pants',color:'#4b463e'},{item:'sneakers',color:'#dad6cf'}]})},
+ {id:'m2',prof:P('C06',{expression:[['relaxed',1]]})},
+ {id:'m3',prof:mk('m','young',{hair:'sports',hc:'black',eye:'narrow',ft:'square',outfit:[{item:'tshirt',color:'#3e5a7a'},{item:'jeans',color:'#2f4a6d'},{item:'sneakers',color:'#f2f2ee'}],ex:'relaxed',seed:13,skin:'warm'})},
+ {id:'m4',prof:P('C08',{outfit:[{item:'shirt',color:'#eef1f5'},{item:'jacket',color:'#35404f'},{item:'pants',color:'#35404f'},{item:'loafers',color:'#1e1a18'}],expression:[['relaxed',1]]})},
+ {id:'m5',prof:mk('m','adult',{hair:'curly',hc:'darkbrown',eye:'calm',ft:'oval',outfit:[{item:'jumper',color:'#3a4a3a'},{item:'pants',color:'#2c2c30'},{item:'sneakers',color:'#3a3a3e'}],ex:'neutral',seed:23,body:{build:['broad']}})},
+ {id:'m6',prof:mk('m','middle',{hair:'elderShort',hc:'black',eye:'mature',ft:'square',outfit:[{item:'shirt',color:'#d8d4ca'},{item:'pants',color:'#3a3a3e'},{item:'loafers',color:'#1e1a18'}],ex:'relaxed',seed:33,body:{build:['chubby']}})},
+ {id:'m7',prof:P('C10',{outfit:[{item:'shirt',color:'#e6e1d4'},{item:'jacket',color:'#7a6a52'},{item:'pants',color:'#5a5448'},{item:'loafers',color:'#2a2420'}],expression:[['content',1]]})},
+ {id:'m8',prof:mk('m','young',{hair:'medium',hc:'black',eye:'almond',ft:'egg',outfit:[{item:'hoodie',color:'#2a2a2e'},{item:'pants',color:'#26292e'},{item:'sneakers',color:'#e8e4dc'}],ex:'lightSmile',seed:43})},
+ // kids
+ {id:'gk',prof:P('C03',{outfit:[{item:'hoodie',color:'#f6c453'},{item:'skirt',color:'#e86a5e'},{item:'sneakers',color:'#ff8fa3'}]})},
+ {id:'bk',prof:P('C04',{outfit:[{item:'tshirt',color:'#3e8fd6'},{item:'shorts',color:'#c9a46b'},{item:'sneakers',color:'#2c3a52'}]})},
+ // hanbok robes (scholars, ceremonies)
+ {id:'r1',prof:mk('m','adult',{hair:'sangtu',hc:'black',eye:'calm',ft:'oval',outfit:[{item:'durumagi',color:'#f1ede4'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],ex:'neutral',seed:61})},
+ {id:'r2',prof:mk('m','middle',{hair:'sangtu',hc:'black',eye:'mature',ft:'square',outfit:[{item:'durumagi',color:'#c9cdd0'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],ex:'relaxed',seed:71})}
+].map(v=>Object.assign({armOut:8,lod:2,face:256},v));
