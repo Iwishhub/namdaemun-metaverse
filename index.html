@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.0</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -4344,7 +4344,7 @@ function walkLine(T,dt){if(LANG!=='ko'&&!window.WALK_I18N)return null;const f=FP
    const tz=(W.lead||{})[f.id];if(tz)L.push(...lxk(T.lv==='kid'&&tz.k?tz.k:tz.a||tz));
    const th=(T.lv==='kid'&&W.themeK)||W.theme||[];if(th.length){T.tb8=(T.tb8||0);L.push(...lxk([th[T.tb8%th.length]]));T.tb8++}}
   T.wk8={i:T.i,L,k:0,t:0,said:-1}}
- const W8=T.wk8;W8.t+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;
+ const W8=T.wk8;W8.t+=dt;const busy=SND.voice&&talkBusy()&&W8.t<40;
  if(W8.k<W8.L.length){if(W8.said!==W8.k){W8.said=W8.k;W8.t=0;say(W8.L[W8.k],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}
   if(W8.t>Math.max(4.2,W8.L[W8.k].length*({en:.062,ja:.11,zh:.15}[LANG]||.13))&&!busy)W8.k++;return W8.L[Math.min(W8.k,W8.L.length-1)]}
  return LANG==='ko'?`「${fN(f)}」까지 조금만 더 가요.`:TCF('「{0}」까지 조금만 더 가요.',fN(f))}
@@ -4465,14 +4465,23 @@ const VXWANT=p=>{const f=p.g==='f',a=p.a||'adult';if(a==='child')return f?'fc':'
 const VXNEAR={fc:['fy','fa','fs'],fy:['fa','fc','fs'],fa:['fy','fs','fc'],fs:['fa','fy','fc'],my:['ma','mm','ms','cmd'],ma:['mm','my','ms','cmd'],mm:['ma','ms','cmd','my'],ms:['mm','ma','cmd','my'],cmd:['mm','ma','ms','my']};
 function vxClip(lg,text,prof){const E=VIDX[lg]&&VIDX[lg][String(text).trim()];if(!E)return null;const w=VXWANT(prof||{});
  for(const k of[w,...VXNEAR[w]])if(E[k])return E[k];return E[Object.keys(E)[0]]}
-function vxStop(){const c=VXCUR;VXCUR=null;if(!c)return;try{c.g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>{try{c.src.stop()}catch(e){}},250)}catch(e){}}
+// v10.1: a new line waits for the clip that is playing instead of cutting it off; talkBusy() tells the line timers
+// that a voice is still speaking (or about to), so bubbles and tours move on only after the sentence is finished
+let VXQ=0;const VXPEND=new Map();
+function readT(text){return String(text||'').length*({en:.062,ja:.11,zh:.15}[LANG]||.13)}
+function talkBusy(){try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))return true}catch(e){}if(VXCUR)return true;const now=performance.now();for(const t of VXPEND.values())if(now-t<8000)return true;return false}
+function vxDone(c){if(!c||!c.wait)return;const w=c.wait;c.wait=[];w.forEach(f=>{try{f()}catch(e){}})}
+function vxStop(){const c=VXCUR;VXCUR=null;vxDone(c);if(!c)return;try{c.g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>{try{c.src.stop()}catch(e){}},250)}catch(e){}}
 const vxGain=at=>.95*SND.vol*(typeof vAt==='function'?vAt(at):1);
 // play one recorded line; resolves true when it has been played, false when there is no recording
 function vxPlay(lg,text,prof){const c=vxClip(lg,text,prof);if(!c||!vxInit())return Promise.resolve(false);if(AC.state==='suspended')try{AC.resume().catch(()=>{})}catch(e){}
- const id=lg+':'+c[0],t0=performance.now();
- const go=buf=>new Promise(res=>{if(!buf){res(false);return}if(prof&&!prof.doc&&performance.now()-t0>5000){res(true);return}
-  vxStop();const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;g.gain.value=vxGain(prof&&prof.at);src.connect(g);g.connect(VXG);
-  const cur={src,g,at:prof&&prof.at};VXCUR=cur;src.onended=()=>{if(VXCUR===cur)VXCUR=null;res(true)};src.start()});
+ const id=lg+':'+c[0],t0=performance.now(),tok=++VXQ,who=prof&&prof.who;VXPEND.set(tok,t0);
+ const go=buf=>new Promise(res=>{const fin=v=>{VXPEND.delete(tok);res(v)};if(!buf){fin(false);return}if(prof&&!prof.doc&&performance.now()-t0>5000){fin(true);return}
+  const start=()=>{if(tok!==VXQ){fin(false);return}
+   const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;g.gain.value=vxGain(prof&&prof.at);src.connect(g);g.connect(VXG);
+   const cur={src,g,at:prof&&prof.at,who,wait:[]};VXCUR=cur;VXPEND.delete(tok);src.onended=()=>{if(VXCUR===cur)VXCUR=null;if(who)who.vEnd=performance.now();vxDone(cur);res(true)};src.start()};
+  // someone is still talking: let them finish (the newest waiting line goes next, older waiting lines are dropped)
+  if(VXCUR&&VXCUR.wait)VXCUR.wait.push(()=>setTimeout(start,250));else start()});
  if(!VXD[id]){const p=vxLoad(lg);if(!p)return Promise.resolve(false);
   VXD[id]=p.then(ab=>{if(!ab)return null;return new Promise(r=>{try{const q=AC.decodeAudioData(ab.slice(c[0],c[0]+c[1]),r,()=>r(null));if(q&&q.catch)q.catch(()=>r(null))}catch(e){r(null)}})});
   VXD[id].then(b=>{if(!b)delete VXD[id]})}
@@ -4553,7 +4562,7 @@ function tickBody(){
     if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
     else if(a.act==='write'){P.arms[1].rotation.x=-1.25+.25*Math.sin(t*1.6);P.arms[1].rotation.z=.1*Math.sin(t*3.2)}
     else{const k=(Math.sin(t*.8)+1)/2;P.arms[1].rotation.x=-1.4*Math.max(0,k*1.6-.6);P.arms[0].rotation.x=-.5}
-    const show=d<26&&!tour;if(show){a.t+=dt;if(a.t>(SND.voice&&window.speechSynthesis&&speechSynthesis.speaking&&a.sp?9:4.5)){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<11&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],Object.assign({},v[2],{at:[a.f.px,a.f.pz,11]}))}
+    const show=d<26&&!tour;if(show){a.t+=dt;const ln=a.f.lines[a.i][0],hold=a.sp&&(talkBusy()||performance.now()-(a.vEnd||0)<600)&&a.t<25;if(a.t>Math.max(4.5,readT(ln)+1.5)&&!hold){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<11&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],Object.assign({},v[2],{at:[a.f.px,a.f.pz,11],who:a}))}
       tmpV.set(a.f.px,P.g.position.y+(P.hy+.55)*P.g.scale.y,a.f.pz).project(camera);
       if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(TC(l))}<small>${tr('출처')}: ${esc(SRC[s0][0])}</small>`}
         a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}
@@ -4570,7 +4579,7 @@ function tickBody(){
     if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*(window.__docK||1)*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}{const lt=T.trail[T.trail.length-1];if(!lt||Math.hypot(lt[0]-T.x,lt[1]-T.z)>1)T.trail.push([T.x,T.z])}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
       if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt);SAFE(()=>docGesture(T,dt,t))}
     doc.g.position.set(T.x,0,T.z);
-    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):((()=>{try{return walkLine(T,dt)}catch(e){console.error(e);return null}})()||tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`))):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy&&!T.hold8){T.lt=0;if(T.li+1<ss.length)T.li++;else if(T.done8!==T.i){T.done8=T.i;SAFE(()=>docDone(T))}}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}return T.done8===T.i&&T.wrapL?T.wrapL:ss[T.li%ss.length]})();
+    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):((()=>{try{return walkLine(T,dt)}catch(e){console.error(e);return null}})()||tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`))):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&talkBusy()&&T.lt<40;if(T.lt>Math.max(actOf(sr,T.li)?8:5.5,readT(ss[T.li%ss.length])+1.2)&&!busy&&!T.hold8){T.lt=0;if(T.li+1<ss.length)T.li++;else if(T.done8!==T.i){T.done8=T.i;SAFE(()=>docDone(T))}}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}return T.done8===T.i&&T.wrapL?T.wrapL:ss[T.li%ss.length]})();
     tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`;const c=$('#tt .cur');if(c)c.textContent=line}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
   SAFE(()=>awareTick(dt,t));SAFE(()=>byeTick(dt,t));
   SAFE(()=>gTick(dt,t));SAFE(()=>inTick(dt,t));SAFE(()=>festTick(dt,t));SAFE(()=>mTick(dt,t));SAFE(()=>t91Tick(dt,t));
