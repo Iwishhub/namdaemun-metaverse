@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.0</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.0.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3552,7 +3552,7 @@ function mPop(m,url,first){let el=$('#mpv');if(!el){el=document.createElement('d
  el.innerHTML=`<div class="mpb"></div><div class="mpt"></div>${mConf()}<div class="mpti">📸 ${esc((first?'찰칵! '+jo(m.D.nick,'을','를')+' 만났어요':'찰칵! '+jo(m.D.nick,'이랑','랑')+' 한 장 더'))}</div>
  <div class="mpo" style="--c:${m.D.col}"><img src="${url}" alt=""><div class="mpd">'${String(y).slice(2)} ${String(mo).padStart(2,'0')} ${String(da).padStart(2,'0')}</div><div class="mptp a"></div><div class="mptp b"></div>
  <div class="mpcap">${esc(jo(m.D.nick,'이랑','랑')+' 찰칵')} ♥<small>${esc(TC(FP[m.spot]?FP[m.spot].name:'남대문시장'))}</small></div><div class="mps bd"><em>${m.D.emoji}</em><b>${esc(TC(m.D.nick))} GET!</b></div><div class="mps h">💖</div><div class="mps s">⭐</div></div>
- ${mChips()}<div class="mpbt"><a class="w" id="mpSave" href="${url}" download="namdaemun-${m.D.id}.jpg">💾 ${TC('사진 저장')}</a>${all?`<button class="p" data-mp="film">🎞️ ${TC('다섯 친구 기념 필름')}</button>`:`<button class="p" data-mp="close">🔍 ${TC(G&&G.mascot?'다음 친구 찾으러 가기':'닫기')}</button>`}</div><div class="mpf"></div>`;
+ ${mChips()}<div class="mpbt"><a class="w" id="mpSave" href="${url}" download="namdaemun-${m.D.id}.jpg">💾 ${TC('사진 저장')}</a>${all?`<button class="p" data-mp="close">🎉 ${TC('다섯 친구 모두 만났어요!')}</button>`:`<button class="p" data-mp="close">🔍 ${TC(G&&G.mascot?'다음 친구 찾으러 가기':'닫기')}</button>`}</div><div class="mpf"></div>`;
  el.hidden=false;mPolaroidURL(m,url,u=>{const a=$('#mpSave');if(a)a.href=u});
  el.onclick=e=>{const b=e.target.closest('[data-mp]');if(!b)return;el.hidden=true;if(b.dataset.mp==='film')mFilm()}}
 function mFilmURL(cb){const W=560,FH=330,H=120+FH*5+120,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#ff7eb6';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='44px Jua, "Noto Sans KR", sans-serif';g.fillText(TC('남대문 × 해치와 친구들'),W/2,78);
