@@ -15,7 +15,7 @@ window.VARS=[
  {id:'f9',prof:mk('f','middle',{hair:'medium',hc:'black',eye:'calm',ft:'round',outfit:[{item:'blouse',color:'#efe9dc'},{item:'cardigan',color:'#6a7a5a'},{item:'pants',color:'#3d3d42'},{item:'loafers',color:'#2a2220'}],ex:'relaxed',seed:91,body:{build:['chubby']}})},
  // men
  {id:'m1',prof:P('C02',{outfit:[{item:'shirt',color:'#e9eef2'},{item:'pants',color:'#4b463e'},{item:'sneakers',color:'#dad6cf'}]})},
- {id:'m2',prof:P('C06',{expression:[['relaxed',1]]})},
+ {id:'m2',prof:P('C06',{hair:{style:'sidepart',color:'black'},seed:77,expression:[['relaxed',1]]})},
  {id:'m3',prof:mk('m','young',{hair:'sports',hc:'black',eye:'narrow',ft:'square',outfit:[{item:'tshirt',color:'#3e5a7a'},{item:'jeans',color:'#2f4a6d'},{item:'sneakers',color:'#f2f2ee'}],ex:'relaxed',seed:13,skin:'warm'})},
  {id:'m4',prof:P('C08',{outfit:[{item:'shirt',color:'#eef1f5'},{item:'jacket',color:'#35404f'},{item:'pants',color:'#35404f'},{item:'loafers',color:'#1e1a18'}],expression:[['relaxed',1]]})},
  {id:'m5',prof:mk('m','adult',{hair:'curly',hc:'darkbrown',eye:'calm',ft:'oval',outfit:[{item:'jumper',color:'#3a4a3a'},{item:'pants',color:'#2c2c30'},{item:'sneakers',color:'#3a3a3e'}],ex:'neutral',seed:23,body:{build:['broad']}})},
@@ -24,7 +24,7 @@ window.VARS=[
  {id:'m8',prof:mk('m','young',{hair:'medium',hc:'black',eye:'almond',ft:'egg',outfit:[{item:'hoodie',color:'#2a2a2e'},{item:'pants',color:'#26292e'},{item:'sneakers',color:'#e8e4dc'}],ex:'lightSmile',seed:43})},
  // kids
  {id:'gk',prof:P('C03',{outfit:[{item:'hoodie',color:'#f6c453'},{item:'skirt',color:'#e86a5e'},{item:'sneakers',color:'#ff8fa3'}]})},
- {id:'bk',prof:P('C04',{outfit:[{item:'tshirt',color:'#3e8fd6'},{item:'shorts',color:'#c9a46b'},{item:'sneakers',color:'#2c3a52'}]})},
+ {id:'bk',prof:P('C04',{hair:{style:'short',color:'black'},outfit:[{item:'tshirt',color:'#3e8fd6'},{item:'shorts',color:'#c9a46b'},{item:'sneakers',color:'#2c3a52'}]})},
  // hanbok robes (scholars, ceremonies)
  {id:'r1',prof:mk('m','adult',{hair:'sangtu',hc:'black',eye:'calm',ft:'oval',outfit:[{item:'durumagi',color:'#f1ede4'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],ex:'neutral',seed:61})},
  {id:'r2',prof:mk('m','middle',{hair:'sangtu',hc:'black',eye:'mature',ft:'square',outfit:[{item:'durumagi',color:'#c9cdd0'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],ex:'relaxed',seed:71})}

@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -682,7 +682,7 @@ function person(top,bottom,scale=1,fem=false,robe=false){
 // ---------- v10 new characters: low-poly meshes baked from the character engine (namdaemun/char12) ----------
 // Each baked body is cut at the same joints as person() (hips, knees, shoulders, elbows, head), so every existing walk, sit, carry and pose still drives it.
 // Top, bottom, shoes, skin and hair keep the shared materials, so era clothes, shop colours and setLook() still recolour them.
-const NC={ph:new Map(),phH:new Map(),on:!!window.NCV&&!/[?&#]chars=old/.test(location.href)&&load('ndm-chars','new')!=='old',k:0,geo:new Map(),faceM:new Map(),fixM:new Map(),hairM:new Map(),
+const NC={sk:new WeakMap(),ph:new Map(),phH:new Map(),on:!!window.NCV&&!/[?&#]chars=old/.test(location.href)&&load('ndm-chars','new')!=='old',k:0,geo:new Map(),faceM:new Map(),fixM:new Map(),hairM:new Map(),
  V:{},F:[],Mx:[],K:{f:[],m:[]},R:[]};
 if(NC.on){for(const v of NCV){NC.V[v.id]=v;if(/^f\d/.test(v.id))NC.F.push(v);else if(/^m\d/.test(v.id))NC.Mx.push(v);else if(/^r/.test(v.id))NC.R.push(v)}NC.K.f=[NC.V.gk];NC.K.m=[NC.V.bk]}
 const NC_HAIR={grey:'#9b9896',white:'#d8d5cf',ash:'#8c8580',chestnut:'#5a3022',brown:'#4a3426'};
@@ -690,11 +690,15 @@ function ncDec(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.l
 function ncGeo(c){let g=NC.geo.get(c);if(g)return g;g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(ncDec(c.p,Int16Array),x=>x/16000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(ncDec(c.n,Int8Array),x=>x/127),3));
  g.setIndex(new THREE.BufferAttribute(ncDec(c.i,Uint16Array),1));if(c.uv)g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(ncDec(c.uv,Uint16Array),x=>x/65535),2));
- g.computeBoundingSphere();NC.geo.set(c,g);return g}
+ if(c.w){const w=ncDec(c.w,Uint8Array),n=w.length/3,I=new Uint16Array(n*4),W=new Float32Array(n*4);for(let k=0;k<n;k++){I[k*4]=w[k*3];I[k*4+1]=w[k*3+1];const a=w[k*3+2]/255;W[k*4]=a;W[k*4+1]=1-a}
+  g.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4))}
+ g.computeBoundingSphere();if(c.w)g.boundingSphere.radius*=1.35;NC.geo.set(c,g);return g}
 function ncFace(V){let m=NC.faceM.get(V.id);if(m)return m;const t=new THREE.TextureLoader().load(V.face);t.anisotropy=4;
  m=new THREE.MeshPhongMaterial({map:t,transparent:true,depthWrite:false,shininess:6,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});NC.faceM.set(V.id,m);return m}
 // per-pixel lighting: the baked bodies have larger triangles than the old cylinders, and per-vertex (Lambert) light shows them
 function ncP(c,o){return new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:6,specular:0x0c0c0c},o||{}))}
+// three r128 keeps one compiled program per material, so a skinned mesh needs its own material; it shares the colour object, so recolouring the original recolours it
+function ncSk(m){if(!m||m.skinning)return m;let p=NC.sk.get(m);if(!p){p=m.clone();p.skinning=true;p.color=m.color;p.userData=m.userData;NC.sk.set(m,p)}return p}
 function ncPh(m){if(!m||!m.isMeshLambertMaterial)return m;let p=NC.ph.get(m);if(!p){p=ncP(m.color.clone());p.userData.ncSrc=m;NC.ph.set(m,p)}return p}
 // hair sits on the scalp and tops on the skirt: a small depth bias keeps the outer layer in front where the low-poly layers touch
 const NC_OFS=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-3*k});
@@ -718,6 +722,9 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  for(const c of V.ch)if(c.s==='h'&&c.m==='skin'){head=new THREE.Mesh(ncGeo(c),ncPh(skin));head.castShadow=true;head.position.set(0,hy,hz);b.add(head)}
  for(const c of V.ch)if(c.s==='h'&&c.m!=='skin'){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=c.m!=='face';if(c.m==='face'){m.renderOrder=2;head.add(m)}else{head.add(m);if(c.m==='hair')hair.push(m)}}
  if(!hair.length){const m=new THREE.Object3D();m.material=hm;head.add(m);hair.push(m)}
+ // v10.2: the clothes and skin are one skinned mesh per material, weighted across hips, knees, shoulders and elbows, so armpits, elbows and knees bend without gaps
+ g.updateMatrixWorld(true);const skel=new THREE.Skeleton([b,legs[0],legs[0].kn,legs[1],legs[1].kn,arms[0],arms[0].el,arms[1],arms[1].el]);
+ for(const c of V.ch)if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(skel);g.add(m)}
  // hair rides on the head so head tilts and nods carry it
  // chewing mouth, same as the old face
  const mo=new THREE.Mesh(MOUTHG,MOUTHM);mo.position.set(V.mouth[0],V.mouth[1]-.004,V.mouth[2]+.002);mo.scale.setScalar(.8);mo.renderOrder=3;mo.visible=false;head.add(mo);head.userData.mouth=mo;
@@ -736,7 +743,7 @@ function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',whi
   const spec={gk:['#c98a8f','#3a4a6a',.7],bk:['#4f7aa6','#3a3a3e',.72],gy:['#b9c4cc','#2c3a4a',.97],by:['#5c6b5a','#2c3a4a',1.01],ga:['#7d2f2a','#2a2c30',1],ba:['#2f3b4c','#3a3a3e',1.03]}[k];
   player=person(spec[0],spec[1],spec[2],fem,false,{v:{gk:'gk',bk:'bk',gy:'f8',by:'m2',ga:'f4',ba:'m4'}[k]});const P=player;
   if(k[1]==='k'){if(!P.nc)[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.28));part(new THREE.BoxGeometry(.34,.38,.16),M('#c9a45c'),0,1.18,-.2,P.b);
-    if(k==='bk'){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
+    if(k==='bk'&&!P.nc){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
   if(k[1]==='y'){P.legs.forEach(l=>l.shoe.material=white);if(k==='by')part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);else part(new THREE.BoxGeometry(.16,.2,.07),M('#d8cfc0'),.18,1.02,.12,P.b)}
   if(k[1]==='a')part(new THREE.BoxGeometry(.2,.17,.08),M('#5e4330'),fem?.13:.15,1.0,fem?.19:.17,P.b);
   if(window.__OUT){P.tm.color.set(__OUT[0]);P.bm.color.set(__OUT[1]);P.c0=[...__OUT]}
@@ -761,7 +768,7 @@ const CROWD_SRC=[['visitkorea','한국관광공사, 남대문시장 소개(하�
  ['kcalc','행정동 회현동 인구 4,020명(2026.10)','https://k-calc.com/region/Seoul/Jung-gu/Hoehyeondong2-ga']];
 const SKINS=[skin,M('#d8ae88'),M('#b98660'),M('#8a5a3c'),M('#f1d6c2'),M('#e2b998')],HAIRS=[hairM,M('#3b2a20'),M('#6b4a2e'),M('#b08a52'),M('#d9c08a'),M('#8a8a8a'),M('#c9c6c0')];
 const accM={bag:M('#2d3540'),bag2:M('#7a4b2e'),cam:M('#1a1a1a'),flagR:new THREE.MeshBasicMaterial({color:'#e0473a',side:THREE.DoubleSide}),flagY:new THREE.MeshBasicMaterial({color:'#f2c230',side:THREE.DoubleSide}),flagB:new THREE.MeshBasicMaterial({color:'#2f7fd1',side:THREE.DoubleSide}),pole:M('#cfcfcf'),box:M('#b58b5a'),cart:M('#5b6f86'),shop:[M('#e8e0d0'),M('#c4302b'),M('#1f6f5c'),M('#f2c230')],cap:M('#26364d'),visor:M('#f0ede4')};
-function setLook(p,sk,hr){if(p.nc){const S0=ncPh(skin),S1=ncPh(SKINS[sk]);p.g.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.ncSrc&&SKINS.includes(o.material.userData.ncSrc))o.material=S1});p.hair.forEach(h=>h.material=ncPhH(HAIRS[hr]));return}p.g.traverse(o=>{if(o.material===skin)o.material=SKINS[sk];});p.hair.forEach(h=>h.material=HAIRS[hr])}
+function setLook(p,sk,hr){if(p.nc){const S0=ncPh(skin),S1=ncPh(SKINS[sk]);p.g.traverse(o=>{if(o.material&&o.material.userData&&o.material.userData.ncSrc&&SKINS.includes(o.material.userData.ncSrc))o.material=o.isSkinnedMesh?ncSk(S1):S1});p.hair.forEach(h=>h.material=ncPhH(HAIRS[hr]));return}p.g.traverse(o=>{if(o.material===skin)o.material=SKINS[sk];});p.hair.forEach(h=>h.material=HAIRS[hr])}
 function acc(p,kind,m){const a=new THREE.Group();p.b.add(a);(p.acc=p.acc||[]).push(a);const hy=p.hy;
  if(kind==='pack')box(.32,.4,.16,m||accM.bag,0,1.2,-.2,a,false);
  else if(kind==='cam')box(.14,.09,.06,accM.cam,0,1.24,.17,a,false);
@@ -2256,6 +2263,37 @@ function pose(P,k,ph){const A=P.arms,H=P.head;A.forEach(a=>{a.rotation.set(0,0,0
  case'haggle':A[1].rotation.x=-.85;E1.rotation.x=-1.25;E1.rotation.z=.4*s(ph*6);A[0].rotation.x=-.2;H.rotation.z=.08*s(ph*2);H.rotation.x=-.05;break;
  case'hold':A[0].rotation.x=A[1].rotation.x=-.95;E0.rotation.x=E1.rotation.x=-.2;A[0].rotation.z=-.2;A[1].rotation.z=.2;H.rotation.x=.15;break;
  case'pocket':A[0].rotation.z=.12;A[1].rotation.z=-.12;A[0].rotation.x=.08;A[1].rotation.x=.08;break}}
+// v10.2 hand targets for the new bodies: clap, overhead clap and folded arms are solved per body so the hands really meet
+// (fixed angles made long arms cross into an X and short arms miss). Solutions are cached per body and pose.
+const NCIK={c:new Map(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),w:new THREE.Vector3()};
+function ncHand(P,i,p,out){const V=NC.V[P.nc],S=i?'L':'R',G=V.G,e=G['e'+S],L=Math.hypot(...e),h=V.hand[i];
+ // hand centre in the arm's frame: elbow rotation (x, z) applied to the forearm, which hangs along the upper arm in the bind pose
+ NCIK.e.set(p[3],0,p[4],'XYZ');NCIK.q.setFromEuler(NCIK.e);NCIK.w.set(e[0]/L*h,e[1]/L*h,e[2]/L*h).applyQuaternion(NCIK.q).add(NCIK.v.set(e[0],e[1],e[2]));
+ NCIK.e.set(p[0],p[1],p[2],'XYZ');NCIK.q.setFromEuler(NCIK.e);out.copy(NCIK.w).applyQuaternion(NCIK.q);const a=G['a'+S];out.x+=a[0];out.y+=a[1];out.z+=a[2];return out}
+function ncElbow(P,i,p,out){const V=NC.V[P.nc],S=i?'L':'R',e=V.G['e'+S];NCIK.e.set(p[0],p[1],p[2],'XYZ');NCIK.q.setFromEuler(NCIK.e);out.set(e[0],e[1],e[2]).applyQuaternion(NCIK.q);const a=V.G['a'+S];out.x+=a[0];out.y+=a[1];out.z+=a[2];return out}
+function ncSolve(P,i,T,p0){const h=new THREE.Vector3(),el=new THREE.Vector3(),sg=i?1:-1,V=NC.V[P.nc],sh=V.G[i?'aL':'aR'];
+ const cost=p=>{ncHand(P,i,p,h);ncElbow(P,i,p,el);let c=h.distanceToSquared(T)*40;
+  if(p[3]>0)c+=p[3]*p[3]*20;if(p[3]<-2.5)c+=(p[3]+2.5)**2*20;// the elbow bends one way only
+  const out=sg*(el.x-sh[0]);if(out<.02)c+=(.02-out)**2*60;// elbows stay out to the side, never tucked across the chest
+  if(el.z<-.04)c+=(el.z+.04)**2*40;const tz=Math.hypot(h.x,(h.z-.02)/.8);if(h.y>.8&&h.y<sh[1]+.05&&tz<.17)c+=(.17-tz)**2*200;// hands stay in front of the body
+  for(let k=0;k<5;k++)c+=(p[k]-p0[k])**2*.01;return c};
+ let p=p0.slice(),best=cost(p);for(const st of[.4,.2,.1,.05,.025,.012]){for(let pass=0;pass<12;pass++){let imp=false;for(let k=0;k<5;k++)for(const s of[1,-1]){const q=p.slice();q[k]+=s*st;const c=cost(q);if(c<best){best=c;p=q;imp=true}}if(!imp)break}}return p}
+// targets in body space (the character faces +z). R is arm 0 (x<0), L is arm 1.
+function ncIKSet(P,key){const k=P.nc+'|'+key;let r=NCIK.c.get(k);if(r)return r;const V=NC.V[P.nc],G=V.G,sy=G.aR[1],hy=V.hy,sw=Math.min(1.15,Math.max(.7,Math.abs(G.aR[0])/.145)),T=(x,y,z)=>new THREE.Vector3(x*sw,y,z*sw),hw=.03;
+ const P0={clap:[-1,0,-.2,-1.3,0],up:[-2.9,0,-.25,-.5,0],fold:[-.5,0,-.15,-1.9,0]};
+ const mk=(t0,t1,g)=>[ncSolve(P,0,t0,g),ncSolve(P,1,t1,[g[0],-g[1],-g[2],g[3],-g[4]])];
+ if(key==='clapIn')r=mk(T(-hw,sy-.2,.27),T(hw,sy-.2,.27),P0.clap);
+ if(key==='clapOut')r=mk(T(-.15,sy-.19,.25),T(.15,sy-.19,.25),P0.clap);
+ if(key==='upIn')r=mk(T(-hw,hy+.3,.06),T(hw,hy+.3,.06),P0.up);
+ if(key==='upOut')r=mk(T(-.17,hy+.25,.06),T(.17,hy+.25,.06),P0.up);
+ // folded arms: forearms laid across the chest, the right one in front and a little lower, each hand tucked at the other elbow
+ if(key==='fold')r=mk(T(.11,sy-.3,.2),T(-.11,sy-.25,.15),P0.fold);
+ NCIK.c.set(k,r);return r}
+function ncIKApply(P,a,b,u){const A=P.arms;for(let i=0;i<2;i++){const p=a[i],q=b?b[i]:p,m=k=>p[k]+(q[k]-p[k])*(u||0);A[i].rotation.set(m(0),m(1),m(2));if(A[i].el)A[i].el.rotation.set(m(3),0,m(4))}}
+{const _pose=pose;pose=function(P,k,ph){_pose(P,k,ph);if(!P||!P.nc||!NC.V[P.nc])return;const s=Math.sin;
+ if(k==='clap'){const c=Math.max(0,s(ph*13));ncIKApply(P,ncIKSet(P,'clapOut'),ncIKSet(P,'clapIn'),c)}
+ else if(k==='cheer'){const c=Math.max(0,s(ph*9));ncIKApply(P,ncIKSet(P,'upOut'),ncIKSet(P,'upIn'),c)}
+ else if(k==='fold'){ncIKApply(P,ncIKSet(P,'fold'));P.head.rotation.x=.12+.04*s(ph*2.4)}}}
 const MODES={eat:['bite','bite','chew','point','laugh','look','share','chew','bite'],queue:['look','phone','stretch','chin','shrug','look','phone','point'],
  fan:['film','clap','point','laugh','cheer','look','film','wave'],staff:['look','point','wave','look','point'],stop:['look','chin','point','phone','shrug','look'],
  vend:['call','offer','count','look','fold','call','chin','offer'],browse:['pick','look','haggle','point','chin','pick','hold','shrug'],rest:['look','chin','laugh','look','stretch','look']};
@@ -4210,13 +4248,15 @@ function armSolve(S){const P=player,m=S.m,g=m.g;if(!P||!P.arms||!S.pp)return nul
  const dA=sw.map(v=>Math.hypot(v.x-gp.x,v.z-gp.z)),inner=dA[0]<dA[1]?0:1,shY=sw[inner].y;
  const surf=(dx,dz,y,out)=>{const d=new THREE.Vector3(dx,0,dz).normalize(),i=Math.max(0,Math.min(79,Math.floor(y/.05))),rad=(R[i]||.3)+(out||.03);return new THREE.Vector3(gp.x+d.x*rad,y,gp.z+d.z*rad)};
  const id=S.pp.id,T=[null,null];
- if(id==='hug'){T[inner]=surf(-f.x*.8+toP.x*.6,-f.z*.8+toP.z*.6,Math.max(.25,shY-.14));T[1-inner]=surf(f.x*.85+toP.x*.55,f.z*.85+toP.z*.55,Math.max(.22,shY-.3))}
+ if(id==='hug'){T[inner]=surf(-f.x*.8+toP.x*.6,-f.z*.8+toP.z*.6,Math.max(.25,shY-.14));T[1-inner]=surf(f.x*.6+toP.x*.8,f.z*.6+toP.z*.8,Math.max(.22,shY-.32))}
  else if(id==='shoulder'){T[inner]=surf(-f.x*.55+toP.x*.4,-f.z*.55+toP.z*.4,Math.max(.3,Math.min(shY+.12,(()=>{let k=79;while(k>0&&!R[k])k--;return k*.05-.05})())))}
  else if(id==='cheek2'){T[inner]=surf(-f.x*.6+toP.x*.8,-f.z*.6+toP.z*.8,Math.max(.25,shY-.05))}
+ // v10.2: no target beyond 85% of the arm's reach, so the far arm in a hug rests on the mascot's near side instead of stretching across the chest
+ const fore=i=>P.nc&&NC.V[P.nc]?NC.V[P.nc].hand[i]:.34;for(let i=0;i<2;i++)if(T[i]){const el=P.arms[i].el,L=(el?el.position.length():.33)+fore(i),d=T[i].distanceTo(sw[i]);if(d>L*.85)T[i].sub(sw[i]).multiplyScalar(L*.85/d).add(sw[i])}
  const out=[null,null],hv=new THREE.Vector3(),ev=new THREE.Vector3(),sv=new THREE.Vector3(),tv=new THREE.Vector3();
  for(let i=0;i<2;i++){const arm=P.arms[i],el=arm.el,hd=handOf(arm),p0=[arm.rotation.x,arm.rotation.y,arm.rotation.z,el?el.rotation.x:0,el?el.rotation.z:0];
   const set=p=>{arm.rotation.set(p[0],p[1],p[2]);if(el)el.rotation.set(p[3],0,p[4]);arm.updateMatrixWorld(true)};
-  const cost=p=>{set(p);arm.getWorldPosition(sv);if(el)el.getWorldPosition(ev);else ev.copy(sv);if(hd)hd.getWorldPosition(hv);else if(el)el.localToWorld(hv.set(0,-.34,0));else hv.copy(ev);let c=0;
+  const cost=p=>{set(p);arm.getWorldPosition(sv);if(el)el.getWorldPosition(ev);else ev.copy(sv);if(hd)hd.getWorldPosition(hv);else if(el){if(P.nc&&NC.V[P.nc]){const e=el.position,l=e.length()||1,h=fore(i);hv.set(e.x/l*h,e.y/l*h,e.z/l*h)}else hv.set(0,-.34,0);el.localToWorld(hv)}else hv.copy(ev);let c=0;
    for(let k=1;k<=4;k++){tv.lerpVectors(sv,ev,k/4);const q=mPen(g,R,tv);if(q>0)c+=q*q*500}for(let k=1;k<=4;k++){tv.lerpVectors(ev,hv,k/4);const q=mPen(g,R,tv);if(q>0)c+=q*q*500}
    if(T[i])c+=hv.distanceToSquared(T[i])*10;for(let k=0;k<5;k++)c+=(p[k]-p0[k])*(p[k]-p0[k])*(T[i]?.04:.25);if(el&&p[3]>.15)c+=(p[3]-.15)*(p[3]-.15)*20;return c};
   let p=p0.slice(),best=cost(p);if(best<1e-4&&!T[i]){out[i]=p;continue}
@@ -4225,11 +4265,13 @@ function armSolve(S){const P=player,m=S.m,g=m.g;if(!P||!P.arms||!S.pp)return nul
  S.solP=[pos.x,pos.z];return out}
 // the mascot's own arms must not sink into the player either: step the player out a little while the pose settles
 const _mv=new THREE.Vector3();
-function mBodyPush(S,dt){const g=S.m.g,P=player;if(!P)return;const pr=.2*((P.guA&&P.guA.TW)||1)+.05,ph=S.ph||1.5;let pen=0;
- g.traverse(c=>{if(!c.isMesh||!c.visible||c.userData.guOut)return;const pa=c.geometry.attributes.position;if(!pa)return;const n=pa.count,st=Math.max(1,Math.floor(n/40));for(let k=0;k<n;k+=st){_mv.fromBufferAttribute(pa,k);c.localToWorld(_mv);if(_mv.y>ph*.98||_mv.y<.05)continue;const d=Math.hypot(_mv.x-pos.x,_mv.z-pos.z);if(d<pr)pen=Math.max(pen,pr-d)}});
- if(pen>.015){const dx=pos.x-g.position.x,dz=pos.z-g.position.z,L=Math.hypot(dx,dz)||1,s=Math.min(pen,dt*1.2),nx=pos.x+dx/L*s,nz=pos.z+dz/L*s;if(free(nx,nz)){pos.x=nx;pos.z=nz;S.x=pos.x;S.z=pos.z;P.g.position.copy(pos)}}}
+// v10.2: only the first moments settle the player clear of the mascot's body, and by at most 12 cm in all.
+// After that nothing moves the player: a mascot waving its arms in its photo pose must never shove the player sideways.
+function mBodyPush(S,dt){const g=S.m.g,P=player;if(!P||S.t>.9||(S.pushed||0)>=.12)return;const pr=.2*((P.guA&&P.guA.TW)||1)+.05,ph=S.ph||1.5;let pen=0;
+ g.traverse(c=>{if(!c.isMesh||!c.visible||c.userData.guOut)return;const pa=c.geometry.attributes.position;if(!pa)return;const n=pa.count,st=Math.max(1,Math.floor(n/40));for(let k=0;k<n;k+=st){_mv.fromBufferAttribute(pa,k);c.localToWorld(_mv);if(_mv.y>ph*.98||_mv.y<.05)continue;if(Math.hypot(_mv.x-g.position.x,_mv.z-g.position.z)>(S.core||(S.core=Math.max(.25,mHeight(g)[2]*g.scale.x*.42))))continue;const d=Math.hypot(_mv.x-pos.x,_mv.z-pos.z);if(d<pr)pen=Math.max(pen,pr-d)}});
+ if(pen>.015){const dx=pos.x-g.position.x,dz=pos.z-g.position.z,L=Math.hypot(dx,dz)||1,s=Math.min(pen,dt*1.2),nx=pos.x+dx/L*s,nz=pos.z+dz/L*s;if(free(nx,nz)){pos.x=nx;pos.z=nz;S.x=pos.x;S.z=pos.z;S.pushed=(S.pushed||0)+s;P.g.position.copy(pos)}}}
 {const _pt=mPhotoTick;mPhotoTick=function(dt,t){const S=MPH;_pt(dt,t);if(!S||MPH!==S||!player||!(player.gu||player.nc)||S.t<=.5||S.done!==undefined&&S.done<=0)return;
-  if(S.t<3.2)mBodyPush(S,dt);
+  mBodyPush(S,dt);
   if(!S.sol||(S.solP&&Math.hypot(pos.x-S.solP[0],pos.z-S.solP[1])>.03)){const keep=player.arms.map(a=>[a.rotation.clone(),a.el?a.el.rotation.clone():null]);S.sol=armSolve(S)||[null,null];player.arms.forEach((a,i)=>{a.rotation.copy(keep[i][0]);if(a.el&&keep[i][1])a.el.rotation.copy(keep[i][1])})}
   const w=Math.min(1,(S.t-.5)*3);player.arms.forEach((a,i)=>{const p=S.sol[i];if(!p)return;a.rotation.set(p[0]*w,p[1]*w,p[2]*w);if(a.el)a.el.rotation.set(p[3]*w,0,p[4]*w)})}}
 // v9.6: "one more" button on the polaroid: closes it and takes another photo with the same friend (new pose and shot)
