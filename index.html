@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.5</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.6</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -4187,6 +4187,14 @@ function mBodyPush(S,dt){const g=S.m.g,P=player;if(!P)return;const pr=.2*((P.guA
   if(S.t<3.2)mBodyPush(S,dt);
   if(!S.sol||(S.solP&&Math.hypot(pos.x-S.solP[0],pos.z-S.solP[1])>.03)){const keep=player.arms.map(a=>[a.rotation.clone(),a.el?a.el.rotation.clone():null]);S.sol=armSolve(S)||[null,null];player.arms.forEach((a,i)=>{a.rotation.copy(keep[i][0]);if(a.el&&keep[i][1])a.el.rotation.copy(keep[i][1])})}
   const w=Math.min(1,(S.t-.5)*3);player.arms.forEach((a,i)=>{const p=S.sol[i];if(!p)return;a.rotation.set(p[0]*w,p[1]*w,p[2]*w);if(a.el)a.el.rotation.set(p[3]*w,0,p[4]*w)})}}
+// v9.6: "one more" button on the polaroid: closes it and takes another photo with the same friend (new pose and shot)
+{const st=document.createElement('style');st.textContent=`.mpbt{flex-wrap:wrap;justify-content:center;max-width:94vw}.mpbt .ag{background:#ffd23f;color:#7a3b00}.mpg span{white-space:nowrap}
+@media (max-width:640px){.mpbt{width:92vw;gap:8px}.mpbt a,.mpbt button{font-size:16px;padding:10px 14px}.mpbt .w,.mpbt .ag{flex:1 1 40%}.mpbt .p{flex:1 1 100%}#mpv .mpg{bottom:136px}#mpv .mpo{top:42%}}`;document.head.appendChild(st)}
+function mAgain(m){if(!m)return;let n=0;const go=()=>{if(MPH){MPH.done=0;if(++n<40)return setTimeout(go,50)}if(!MPH)mPhoto(m)};setTimeout(go,120)}
+{const _mp=mPop;mPop=function(m,url,first){_mp(m,url,first);const el=$('#mpv'),row=el&&el.querySelector('.mpbt');if(!row)return;
+ const b=document.createElement('button');b.className='ag';b.dataset.ag='1';b.textContent='📸 '+TC('한 장 더 찍기');const sv=row.querySelector('#mpSave');sv?sv.after(b):row.prepend(b);
+ const oc=el.onclick;el.onclick=e=>{if(e.target.closest('[data-ag]')){el.hidden=true;mAgain(m);return}if(oc)oc(e)}}}
+window.__mAgain=mAgain;
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
