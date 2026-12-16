@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.0.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3375,7 +3375,7 @@ const MP={
   surprise:['깜짝 놀라기','😲','멍?! 깜짝이야!',(s,T)=>{T.e='surprise';T.P=T.M=2.4;T.hop=s<.5?Math.sin(s/.5*Math.PI)*.4:0}],
   moved:['감동하기','🥹','우와… 나 지금 감동했어.',(s,T)=>{T.e='sparkle';T.px=T.mx=-1.3;T.P=T.M=-.2;T.sway=Math.sin(s*3)*.05}],
   run:['뛰어다니기','💨','같이 뛰어놀자!',(s,T)=>{const b=Math.sin(s*14);T.legP=-b*.7;T.legM=b*.7;T.px=b*.9;T.mx=-b*.9;T.hop=Math.abs(b)*.12;T.tilt=.15;T.turn=Math.sin(s*.9)*.8;T.tailS=14}],
-  roll:['데굴데굴 구르기','🌀','데굴데굴~ 어지러워!',(s,T)=>{T.sway=Math.min(1,s/2)*Math.PI*2;T.hop=Math.sin(Math.min(1,s/2)*Math.PI)*.3;T.e=s>2?'surprise':'happy'}]},
+  roll:['데굴데굴 구르기','🌀','데굴데굴~ 어지러워!',(s,T)=>{const th=Math.min(1,s/2)*Math.PI*2;T.sway=th;T.hop=Math.sin(Math.min(1,s/2)*Math.PI)*.3+.58*(1-Math.cos(th));T.e=s>2?'surprise':'happy'}]},
  BH:{signature:['돌격 포즈','🐯','돌격! 오늘도 가 보자고!',(s,T)=>{T.P=2.7;T.M=2.7;T.legP=-.9;T.hop=Math.abs(Math.sin(s*4))*.1;T.e='happy'}],
   punch:['정권 지르기','👊','얍! 얍! 얍!',(s,T)=>{const b=Math.sin(s*9)>0;T.px=b?-1.6:-.4;T.mx=b?-.4:-1.6;T.P=T.M=.05;T.legP=-.15;T.sway=b?.05:-.05;T.e='serious'}],
   kick:['앞차기','🦵','이얍! 앞차기!',(s,T)=>{const k=Math.max(0,Math.sin(s*3.5));T.legP=-1.6*k;T.tilt=-.15*k;T.P=T.M=.5;T.px=T.mx=-.9;T.e=k>.6?'angry':'serious'}],
@@ -3437,7 +3437,7 @@ function mInit(){if(MASC.length)return;
  for(const D of MDEF){const g=D.id==='hae'?haeBuild():D.id==='CR'?buildCR():D.id==='BH'?buildBH():D.id==='JJ'?buildJJ():buildHM();scene.add(g);g.visible=false;
   const sp=FP[D.spots[0]];const[x,z]=sp?openSpot(...nearFree(sp.px,sp.pz)):[0,0];g.position.set(x,0,z);
   const m={D,g,U:g.userData,S:{cur:{},k:D.id==='hae'?'signature':'signature',t:0,i:0,j:0},x,z,path:null,pi:0,mode:'stay',stay:6+MASC.length*3,spot:D.spots[0],near:false,talk:4,li:0,bub:null,act:null};
-  m.U.ry0=0;m.poses=D.id==='hae'?HPOSE:MP[D.id];m.idle=Object.keys(m.poses);MASC.push(m);
+  m.U.ry0=0;m.poses=D.id==='hae'?HPOSE:MP[D.id];m.idle=Object.keys(m.poses);m.nearIdle=m.idle.filter(k=>!['run','roll','sleep','sulk','fly','belly','bino','phone','future','scout','sniff','book','sit','folded'].includes(k));MASC.push(m);
   const e=document.createElement('div');e.className='bubble';e.hidden=true;document.body.appendChild(e);m.bub=e}}
 function mSay(m,txt){m.bub.innerHTML=`<b>${esc(TC(m.D.name))}</b>${esc(TC(txt))}`;m.bub._t=5;m.bub.hidden=false}
 function mSet(m,k,line){const P=m.poses[k];if(!P)return;m.S.k=k;m.S.t=0;emote({g:m.g,hy:m.U.hy||2},P[1],1.5);if(line&&P[2])mSay(m,P[2]);if(m.D.id==='JJ'&&k==='fact'&&line){const F=m.D.facts;mSay(m,F[(m.li++)%F.length])}}
@@ -3472,13 +3472,13 @@ function mTick(dt,t){const on=mVis();if(on&&!MASC.length)mInit();if(!MASC.length
   let walking=false;
   if(m.act){m.act.t+=dt;if(m.act.tick(m,dt)===false)m.act=null}
   else if(m.S.photo){m.S.photo-=dt}
-  else if(m.mode==='walk'&&m.path){const p=m.path[m.pi];if(!p){m.mode='stay';m.stay=14+rnd()*12;m.S.t=99}else{const dx=p[0]-g.position.x,dz=p[1]-g.position.z,L2=Math.hypot(dx,dz);if(L2<.35)m.pi++;else{const v=Math.min(L2,m.D.sp*dt);g.position.x+=dx/L2*v;g.position.z+=dz/L2*v;m.face=Math.atan2(dx,dz);walking=true}}}
-  else if(m.mode==='stay'){if((m.stay-=dt)<=0)mGo(m)}
+  else if(m.mode==='walk'&&m.path&&!m.near){const p=m.path[m.pi];if(!p){m.mode='stay';m.stay=14+rnd()*12;m.S.t=99}else{const dx=p[0]-g.position.x,dz=p[1]-g.position.z,L2=Math.hypot(dx,dz);if(L2<.35)m.pi++;else{const v=Math.min(L2,m.D.sp*dt);g.position.x+=dx/L2*v;g.position.z+=dz/L2*v;m.face=Math.atan2(dx,dz);walking=true}}}
+  else if(m.mode==='stay'&&!m.near){if((m.stay-=dt)<=0)mGo(m)}
   // pose sequence while standing
-  if(!walking&&!m.act&&!m.S.photo){const dur=m.S.k==='roll'||m.S.k==='bow'?2.9:m.S.k==='fire'?3.4:4;if(m.S.t>dur){const L=m.idle;mSet(m,L[(m.near?++m.S.j:++m.S.i)%L.length],m.near&&m.S.j%2===0)}}
+  if(!walking&&!m.act&&!m.S.photo){const dur=m.S.k==='roll'||m.S.k==='bow'?2.9:m.S.k==='fire'?3.4:4;if(m.S.t>dur){const L=m.near?m.nearIdle:m.idle;mSet(m,L[(m.near?++m.S.j:++m.S.i)%L.length],m.near&&m.S.j%2===0)}}
   // facing: the path when walking, the player when near, the camera for a photo
   let ty=m.S.photo?Math.atan2(camera.position.x-g.position.x,camera.position.z-g.position.z):walking?m.face:near?Math.atan2(pos.x-g.position.x,pos.z-g.position.z):(m.face||0)+Math.sin(t*.3+m.D.sp)*.5;
-  const T=mApply(m,dt,t,walking);ty+=T.turn||0;if(m.act&&m.act.face!==undefined)ty=m.act.face;
+  const T=mApply(m,dt,t,walking);if(!(near&&!m.act))ty+=T.turn||0;if(m.act&&m.act.face!==undefined)ty=m.act.face;
   const dA=((ty-g.rotation.y)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;g.rotation.y+=dA*Math.min(1,dt*(walking?6:4));
   // keep the player from walking through them
   if(d<.9&&!drive){const k2=(.9-d)/Math.max(.01,d);pos.x+=(pos.x-g.position.x)*k2;pos.z+=(pos.z-g.position.z)*k2}
@@ -3684,6 +3684,113 @@ function SAFE2(f){try{f()}catch(e){if(!SAFE2.n||SAFE2.n<5){SAFE2.n=(SAFE2.n||0)+
 let DLNS=null;(async()=>{try{if(window.claude&&typeof claude.use==='function')DLNS=await claude.use('downloads')}catch(e){}})();
 document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.closest('a[download]');if(!a||!DLNS)return;e.preventDefault();
  try{const b=await (await fetch(a.href)).blob();await DLNS.save({filename:a.getAttribute('download')||'namdaemun.jpg',data:b});toast(TC('사진을 저장했어요'))}catch(err){if(err&&err.code==='declined')return;if(err&&err.code==='rate_limited'){toast(TC('잠시 뒤 다시 눌러 주세요'));return}toast(TC('이 화면에서는 저장할 수 없어요. 브라우저에서 열어 주세요.'))}},true);
+// ---------- v9.1 mascot photo: both in frame, heights matched, posing together ----------
+// photo faces for the player: same painter as pFace, with a few fun expressions
+function pFaceX(fem,kind){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';
+ const open=x=>{g.fillStyle='#fff';g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,0,7);g.fill();const gr=g.createLinearGradient(0,90,0,145);gr.addColorStop(0,'#2b1a12');gr.addColorStop(1,fem?'#8a5a3c':'#6b4a36');g.fillStyle=gr;g.beginPath();g.ellipse(x+2,120,fem?19:17,fem?25:22,0,0,7);g.fill();
+  g.fillStyle='#120b08';g.beginPath();g.ellipse(x+2,122,9,12,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-6,106,7,0,7);g.fill();g.beginPath();g.arc(x+9,132,3.5,0,7);g.fill();
+  g.strokeStyle='#1c1210';g.lineWidth=fem?6:5;g.beginPath();g.ellipse(x,116,fem?24:21,fem?30:26,0,Math.PI*1.08,Math.PI*1.92);g.stroke();if(fem){g.lineWidth=4;for(const k of[-1,1]){g.beginPath();g.moveTo(x+k*21,98);g.lineTo(x+k*30,90);g.stroke()}}};
+ const smileEye=x=>{g.strokeStyle='#2a1d17';g.lineWidth=8;g.beginPath();g.arc(x,124,20,1.15*Math.PI,1.85*Math.PI);g.stroke()};
+ const wink=x=>{g.strokeStyle='#2a1d17';g.lineWidth=8;g.beginPath();g.moveTo(x-20,108);g.lineTo(x+14,118);g.lineTo(x-20,128);g.stroke()};
+ const star=(x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fill()};
+ // eyes
+ if(kind==='wink'){open(76);wink(180)}else if(kind==='happy'||kind==='cute'){smileEye(76);smileEye(180)}
+ else if(kind==='cool'){g.fillStyle='#14141c';for(const x of[72,184]){g.beginPath();g.roundRect?g.roundRect(x-38,88,76,50,[8,8,22,22]):g.rect(x-38,88,76,50);g.fill()}g.fillRect(108,96,40,9);g.fillStyle='rgba(255,255,255,.55)';for(const x of[56,168]){g.beginPath();g.ellipse(x,102,10,5,-.5,0,7);g.fill()}}
+ else if(kind==='star'){g.fillStyle='#ffbf1f';star(76,116,30);star(180,116,30);g.fillStyle='#fff7c2';star(76,116,12);star(180,116,12)}
+ else{open(76);open(180)}
+ // brows
+ if(kind!=='cool'){g.strokeStyle='#3a2a20';g.lineWidth=fem?5:8;const up=kind==='o'||kind==='star'?-12:0;for(const s of[-1,1]){g.beginPath();g.moveTo(128+s*28,70+up);g.quadraticCurveTo(128+s*50,58+up,128+s*72,68+up);g.stroke()}}
+ // blush
+ g.fillStyle=kind==='cute'?'rgba(255,90,130,.6)':'rgba(255,120,140,.42)';for(const x of[60,196]){g.beginPath();g.ellipse(x,160,kind==='cute'?24:20,kind==='cute'?13:11,0,0,7);g.fill()}
+ if(kind==='cute'){g.strokeStyle='rgba(230,60,100,.7)';g.lineWidth=3;for(const x of[60,196])for(const d of[-10,0,10]){g.beginPath();g.moveTo(x+d-4,166);g.lineTo(x+d+4,154);g.stroke()}}
+ // mouth
+ g.strokeStyle='#8a2a33';g.lineWidth=6;
+ if(kind==='o'){g.fillStyle='#7a2030';g.beginPath();g.ellipse(128,190,14,18,0,0,7);g.fill()}
+ else if(kind==='grin'||kind==='happy'||kind==='star'){g.fillStyle='#7a2030';g.beginPath();g.moveTo(98,176);g.quadraticCurveTo(128,222,158,176);g.closePath();g.fill();g.fillStyle='#ff8fa3';g.beginPath();g.ellipse(128,198,15,8,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(104,176,48,7)}
+ else if(kind==='cool'){g.beginPath();g.moveTo(108,188);g.quadraticCurveTo(136,196,152,178);g.stroke()}
+ else if(kind==='wink'){g.fillStyle='#7a2030';g.beginPath();g.moveTo(104,178);g.quadraticCurveTo(128,208,152,178);g.closePath();g.fill();g.fillStyle='#ff6f8a';g.beginPath();g.ellipse(140,194,9,10,.3,0,7);g.fill()}
+ else{g.beginPath();g.moveTo(108,182);g.quadraticCurveTo(118,194,128,184);g.quadraticCurveTo(138,194,148,182);g.stroke()}
+ const t=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})}
+const PFX={};function pFaceGet(fem,kind){const k=(fem?'f':'m')+kind;return PFX[k]||(PFX[k]=pFaceX(fem,kind))}
+// player photo poses: arms [x,z,elbowX] for arms[0] and arms[1], body tilt, face, caption
+// arms[0] is the player's right arm, arms[1] the left (seen from the front: left and right of the picture)
+const PPOSE=[
+ {id:'v',name:'브이',emo:'✌️',face:'wink',a0:[-2.75,-.35,-1.6],a1:[.15,.25,0],tz:.08},
+ {id:'heart',name:'머리 하트',emo:'💖',face:'happy',a0:[-2.85,.55,-1.35],a1:[-2.85,-.55,-1.35],tz:0},
+ {id:'manse',name:'만세',emo:'🙌',face:'grin',a0:[-2.9,-.45,0],a1:[-2.9,.45,0],tz:0,hop:1},
+ {id:'cheek',name:'볼 콕',emo:'☺️',face:'cute',a0:[-1.9,.6,-2.2],a1:[-1.9,-.6,-2.2],tz:.12},
+ {id:'cool',name:'멋짐 폭발',emo:'😎',face:'cool',a0:[-1.5,-.05,-.15],a1:[.25,.55,-1.3],tz:-.06},
+ {id:'wow',name:'깜짝',emo:'😲',face:'o',a0:[-1.6,-.3,-2.4],a1:[-1.6,.3,-2.4],tz:0},
+ {id:'thumb',name:'엄지 척',emo:'👍',face:'star',a0:[-1.45,-.15,-.5],a1:[.1,.2,0],tz:.06}];
+// what each mascot does next to each player pose
+const MPAIR={hae:{v:'wink',heart:'heart',manse:'cheer',cheek:'shy',cool:'guard',wow:'surprise',thumb:'luck'},
+ CR:{v:'signature',heart:'moved',manse:'wag',cheek:'moved',cool:'point',wow:'surprise',thumb:'bone'},
+ BH:{v:'signature',heart:'shy',manse:'cheer',cheek:'shy',cool:'smug',wow:'surprise',thumb:'punch'},
+ JJ:{v:'proud',heart:'shy',manse:'signature',cheek:'shy',cool:'proud',wow:'surprise',thumb:'fact'},
+ HM:{v:'wink',heart:'flower',manse:'dance',cheek:'wink',cool:'signature',wow:'surprise',thumb:'sikhye'}};
+let MPH=null;
+function mHeight(o){const s=o.scale.x;o.scale.setScalar(1);o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o);o.scale.setScalar(s);o.updateMatrixWorld(true);return[b.max.y-b.min.y,Math.max(b.max.x-b.min.x,b.max.z-b.min.z)]}
+// pick a direction where the camera has open ground in front of the pair
+function mPhotoDir(mx,mz,a0,sep,D){let best=null;for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8,f=[Math.sin(a),Math.cos(a)],r=[Math.cos(a),-Math.sin(a)];
+  const px=mx+r[0]*sep,pz=mz+r[1]*sep,cx=(mx+px)/2,cz=(mz+pz)/2;if(!free(px,pz))continue;let clear=0;for(let d=.6;d<=D+.6;d+=.4){if(free(cx+f[0]*d,cz+f[1]*d)&&free(cx+f[0]*d+r[0]*.8,cz+f[1]*d+r[1]*.8)&&free(cx+f[0]*d-r[0]*.8,cz+f[1]*d-r[1]*.8))clear=d;else break}
+  const sc=Math.min(clear,D)-i*.03;if(!best||sc>best.sc)best={a,px,pz,clear,sc};if(clear>=D+.5)break}return best}
+function mPhoto(m){if(!mVis()){toast(TC('해치와 친구들은 낮에 시장에서 만날 수 있어요'));return}if(MPH)return;closeCard();if(drive)return;const g=m.g,P=player;
+ const kid=!!(P&&P.kid);const[ph]=P?mHeight(P.g):[1.8];const[h0,w0]=mHeight(g);
+ const sc=Math.max(.55,Math.min(1.2,ph*1.05/h0)),sep=Math.max(1.0,Math.min(1.55,.5+w0*sc*.45));
+ const H=Math.max(ph,h0*sc),D=Math.max(2.8,H*1.75);
+ const a0=Math.atan2(pos.x-g.position.x,pos.z-g.position.z)-Math.PI/2;const dir=mPhotoDir(g.position.x,g.position.z,a0,sep,D)||{a:a0,px:g.position.x+Math.cos(a0)*sep,pz:g.position.z-Math.sin(a0)*sep,clear:D};
+ const a=dir.a;pos.x=dir.px;pos.z=dir.pz;heading=a;yaw=a+.1;pitch=.1;dist=Math.max(3.6,D+1);
+ let pp=window.__forcePP?PPOSE.find(q=>q.id===window.__forcePP):PPOSE[Math.floor(Math.random()*PPOSE.length)];if(m.lastPP&&pp.id===m.lastPP)pp=PPOSE[(PPOSE.indexOf(pp)+1)%PPOSE.length];m.lastPP=pp.id;m.pp=pp;
+ m.act=null;m.mode=m.mode==='walk'?'paused':m.mode;m.path=null;const key=(MPAIR[m.D.id]||{})[pp.id];mSet(m,m.poses[key]?key:m.D.photo,false);m.S.photo=5.2;m.S.t=0;
+ MPH={m,a,sc,pp,t:0,x:pos.x,z:pos.z,D:Math.min(D,Math.max(2.4,dir.clear)),H,kid};
+ mSay(m,TC(sc<.9?'키 맞춰 줄게! 쏙~':sc>1.05?'까치발 들기! 영차~':'나란히 서자!'));
+ let n=5;const iv=setInterval(()=>{if(MPH&&MPH.m!==m){clearInterval(iv);return}n--;if(n===4)mSay(m,TC(pp.name+' 포즈! '+pp.emo));else if(n>0)mSay(m,TC(['','하나!','둘!','셋!'][n]));else{clearInterval(iv);mSay(m,TC('찰칵~'));
+  window.__mpCap=()=>mCapture(m);snapReq=1}},850)}
+// render the shot on its own 3:2 target, so the frame is the same on a phone held upright and on a wide screen
+function mCapture(m){const S=MPH;const W=1200,Hh=800,a=S.a,f=[Math.sin(a),Math.cos(a)],r=[Math.cos(a),-Math.sin(a)],g=m.g;
+ const mx=(g.position.x+pos.x)/2,mz=(g.position.z+pos.z)/2,H=S.H,fov=42,need=Math.max((H*1.22/2)/Math.tan(fov*Math.PI/360),(2.9/2)/(Math.tan(fov*Math.PI/360)*1.5));
+ let D=Math.min(need,S.D),fv=fov;if(D<need)fv=Math.min(70,2*Math.atan((H*1.22/2)/D)*180/Math.PI);
+ const cam=new THREE.PerspectiveCamera(fv,1.5,.1,600);cam.position.set(mx+f[0]*D,H*.62,mz+f[1]*D);cam.lookAt(mx,H*.5,mz);cam.updateMatrixWorld(true);
+ const hid=[];const hide=o=>{if(o.visible){o.visible=false;hid.push(o)}};MASC.forEach(o=>{if(o!==m)hide(o.g)});
+ if(typeof crowd!=='undefined')crowd.forEach(c=>{if(!c.g||!c.g.visible)return;const dx=c.g.position.x-mx,dz=c.g.position.z-mz,df=dx*f[0]+dz*f[1],dr=dx*r[0]+dz*r[1];if(df>-2.2&&df<D+.6&&Math.abs(dr)<2.4+Math.max(0,df)*.45)hide(c.g)});
+ // hide small things (pillars, signs, people) standing between the camera and the pair
+ const vis=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};const keep=new Set();[g,player.g].forEach(o=>o.traverse(c=>keep.add(c)));const rc=new THREE.Raycaster();rc.camera=cam;
+ // anything small standing just in front of either of them (passers-by, bollards, poles)
+ {const v=new THREE.Vector3(),bx=new THREE.Box3(),sz=new THREE.Vector3(),cand=new Set();scene.traverse(o=>{if(!o.isMesh||keep.has(o))return;o.getWorldPosition(v);if(v.y>H+.4)return;
+   for(const[sx,sz2]of[[g.position.x,g.position.z],[pos.x,pos.z]]){const dx=v.x-sx,dz=v.z-sz2,df=dx*f[0]+dz*f[1],dr=dx*r[0]+dz*r[1];if((df>.3&&df<D-.15&&Math.abs(dr)<.9)||(o.userData.mouth&&df>-1.8&&df<=.3&&Math.abs(dr)<1.2)){cand.add(o);break}}});
+  for(const o of cand){if(!vis(o))continue;let q=o;while(q.parent&&q.parent!==scene){bx.setFromObject(q.parent);bx.getSize(sz);if(Math.max(sz.x,sz.y,sz.z)<2.6)q=q.parent;else break}bx.setFromObject(q);bx.getSize(sz);if(Math.max(sz.x,sz.z)<3.5)hide(q)}}
+ const pts=[];for(const[sx,sz]of[[g.position.x,g.position.z],[pos.x,pos.z]])for(const u of[-.35,0,.35])for(const v of[.15,.4,.65,.9])pts.push([sx+r[0]*u,H*v,sz+r[1]*u]);
+ for(const[tx,ty,tz]of pts){
+  const dv=new THREE.Vector3(tx-cam.position.x,ty-cam.position.y,tz-cam.position.z),L=dv.length();rc.set(cam.position,dv.normalize());rc.far=L-.45;
+  for(let k=0;k<6;k++){let hs=[];try{hs=rc.intersectObjects(scene.children,true)}catch(e){break}const hit=hs.find(h=>!keep.has(h.object)&&h.object.isMesh&&vis(h.object));if(!hit)break;const o=hit.object;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const rad=o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z);if(rad>7)break;hide(o)}}
+ let url;try{const isMS=renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget;const rt=isMS?new THREE.WebGLMultisampleRenderTarget(W,Hh):new THREE.WebGLRenderTarget(W,Hh);
+  renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);const px=new Uint8Array(W*Hh*4);renderer.readRenderTargetPixels(rt,0,0,W,Hh,px);renderer.setRenderTarget(null);rt.dispose();
+  const c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),id=x.createImageData(W,Hh);for(let y=0;y<Hh;y++)id.data.set(px.subarray((Hh-1-y)*W*4,(Hh-y)*W*4),y*W*4);x.putImageData(id,0,0);url=c.toDataURL('image/jpeg',.85)}
+ catch(e){renderer.setRenderTarget(null);console.error(e)}
+ hid.forEach(o=>o.visible=true);if(!url)return;
+ const first=!MSV.f[m.D.id];MSV.f[m.D.id]=Date.now();MSV.p[m.D.id]=url;try{save('ndm-masc',MSV)}catch(e){MSV.p={[m.D.id]:url};try{save('ndm-masc',MSV)}catch(e2){}}
+ const got=MDEF.filter(D=>MSV.f[D.id]).length;gRec('mascot',got);if(G&&G.mascot)G.onShot(m,first);mClick();mPop(m,url,first);MPH.done=1.2;window.__hidN=hid.length}
+// the old hook still gets the canvas; ours ignores it
+function mPhotoTick(dt,t){const S=MPH;if(!S)return;const m=S.m,g=m.g,P=player;S.t+=dt;
+ const moved=Math.hypot(pos.x-S.x,pos.z-S.z)>.15;const end=moved||(S.done!==undefined&&(S.done-=dt)<=0)||S.t>12;
+ const k=Math.min(1,dt*6);
+ if(end){m.S.photo=0;MPH=null;S.ending=1}
+ const ts=end?1:S.sc;g.scale.setScalar(g.scale.x+(ts-g.scale.x)*(end?1:k));
+ if(end){if(P&&P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0];P.blinkT=1}if(P&&P.b)P.b.rotation.z=0;return}
+ g.rotation.y=S.a;if(!P)return;P.g.rotation.y=heading=S.a;
+ if(S.t>.5){const pp=S.pp,w=Math.min(1,(S.t-.5)*3),L=(o,p,v)=>o.rotation[p]+=(v-o.rotation[p])*w;
+  [pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.x=A[0]*w;arm.rotation.z=A[1]*w;arm.rotation.y=0;if(arm.el){arm.el.rotation.x=A[2]*w;arm.el.rotation.z=0}});
+  if(P.legs)P.legs.forEach((l,i)=>{l.rotation.x=0;l.rotation.z=(i?-1:1)*.06;if(l.kn)l.kn.rotation.x=0});
+  if(P.b){P.b.rotation.z=pp.tz*w+(pp.hop?0:Math.sin(S.t*3)*.02);P.b.position.y=pp.hop?Math.abs(Math.sin(S.t*7))*.06:0}
+  if(P.blinkM){P.blinkT=9;const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=pFaceGet(!!P.fem,pp.face)}}}
+{const _mT=mTick;mTick=function(dt,t){_mT(dt,t);mPhotoTick(dt,t)}}
+// captions follow the pose
+{const _mp=mPop;mPop=function(m,url,first){_mp(m,url,first);const pp=m.pp;if(!pp)return;const c=$('#mpv .mpcap');if(c&&c.firstChild)c.firstChild.textContent=jo(m.D.nick,'이랑','랑')+' '+TC(pp.name)+' '+pp.emo+' '}}
+{const _pu=mPolaroidURL;mPolaroidURL=function(m,url,cb){const pp=m.pp;if(!pp)return _pu(m,url,cb);const D=m.D,nick=D.nick;
+ const im=new Image();im.onload=()=>{const W=1000,H=1120,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fffdf8';g.fillRect(0,0,W,H);g.drawImage(im,40,40,920,613);
+  const[y,mo,da]=mDate();g.fillStyle='#ff8a2a';g.font='700 36px "Courier New",monospace';g.textAlign='right';g.fillText(`'${String(y).slice(2)} ${String(mo).padStart(2,'0')} ${String(da).padStart(2,'0')}`,930,630);
+  g.textAlign='center';g.fillStyle='#e2468f';g.font='700 68px Gaegu, "Noto Sans KR", sans-serif';g.fillText(jo(nick,'이랑','랑')+' '+TC(pp.name)+' '+pp.emo,W/2,790);g.fillStyle='#9a7f8c';g.font='32px Jua, "Noto Sans KR", sans-serif';g.fillText(TC('남대문시장 · 해치와 친구들 찾기'),W/2,850);
+  g.fillStyle=D.col;g.beginPath();g.arc(W/2,975,62,0,7);g.fill();g.font='64px sans-serif';g.fillText(D.emoji,W/2,998);cb(c.toDataURL('image/jpeg',.9))};im.src=url}}
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
