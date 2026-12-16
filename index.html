@@ -215,7 +215,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.4</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.4.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1713,7 +1713,6 @@ $('#bEra').onclick=()=>{if(erasEl.hidden){closeCard();questEl.hidden=true;cartEl
 $('#erasClose').onclick=()=>erasEl.hidden=true;
 $('#elist').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;setEra(b.dataset.e);renderEras()};
 
-setEra(load('ndm-era','now'),true);
 // ---------- records: progress of the bonus games ----------
 const erasSeen=window.__es=new Set(load('ndm-eras-seen',['now']));erasSeen.add(era);
 function renderRec(){const rows=[
@@ -2497,6 +2496,8 @@ function tramModel(g,k){const cream=M('#e6dcbc'),green=M('#3d6b4c'),dk=M('#2a2a2
  // trolley pole from the roof up to the overhead wire, trailing behind
  box(.5,.15,.4,dk,-2.4,3.3,0,g);const rise=TRAM_H-3.35,len=3.4,ang=Math.asin(Math.min(1,rise/len)),pl=cyl(.03,len,dk,-2.4-Math.cos(ang)*len/2,3.35+rise/2,0,g,5);pl.rotation.z=Math.PI/2-ang;const sh=cyl(.05,.14,dk,-2.4-Math.cos(ang)*len,TRAM_H,0,g,6);sh.rotation.x=Math.PI/2;
  g.userData.len=8.6}
+// the saved era is applied once everything it builds has been declared
+setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
