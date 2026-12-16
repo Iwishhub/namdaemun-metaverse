@@ -164,6 +164,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 @media (pointer:coarse){body.sheet #joy,body.sheet #map,body.sheet #mapZ,body.sheet #prompt,body.sheet #bDrive{visibility:hidden}}
 body.sheet #jump{visibility:hidden!important}
 #coin{position:fixed;left:50%;top:132px;transform:translateX(-50%);background:#1d1d1f;color:#f2c230;font-weight:700;padding:8px 16px;border-radius:999px;z-index:9;text-align:center;font-size:16px;pointer-events:none}#coin small{display:block;color:#ddd;font-weight:400;font-size:12px}#coin.on{animation:coinf 2.6s ease-out forwards}@keyframes coinf{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}#cinv{list-style:none;margin:10px 0 0;padding:0}#cinv h3{font-size:15px;margin:8px 0 4px}#bWallet{color:#a66f00}
+#docPh{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9;width:min(340px,84vw);background:#fff;border-radius:12px;padding:8px;box-shadow:0 8px 28px #0005}#docPh[hidden]{display:none}#docPh img{width:100%;display:block;border-radius:8px;cursor:zoom-in}#docPh small{display:block;font-size:11px;color:#555;margin-top:5px;line-height:1.4}#docPh small a{color:#2b5aa8}#docPh.big{width:min(900px,96vw)}#docPh.big img{cursor:zoom-out}#docPh .x{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:30px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -215,7 +216,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.5.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.6</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -228,7 +229,7 @@ const LI=()=>({en:0,ja:1,zh:2})[LANG];
 const tr=k=>{if(LANG==='ko')return k;const v=I18N.UI[k];return v?v[LI()]:k};
 const tf=(k,a,ko)=>LANG==='ko'?ko:(I18N.UI[k]?I18N.UI[k][LI()].replace('{0}',a):ko);
 const fN=f=>LANG!=='ko'&&I18N.FT[f.id]?I18N.FT[f.id][0][LI()]:f.name,fD=f=>LANG!=='ko'&&I18N.FT[f.id]?I18N.FT[f.id][1][LI()]:f.desc;
-const tT=(t,i)=>LANG==='ko'?[t.n,t.sub,t.d,t.who][i]:I18N.TT[t.id][i][LI()];
+const tT=(t,i)=>LANG==='ko'||!I18N.TT[t.id]?[t.n,t.sub,t.d,t.who][i]:I18N.TT[t.id][i][LI()];
 const tTime=x=>LANG==='ko'?x:x.replace(/약 (\d+)분/,['about $1 min','約$1分','约$1分钟'][LI()]);
 const qN=q=>LANG!=='ko'&&I18N.QN[q.n]?I18N.QN[q.n][0][LI()]:q.n,qD=q=>LANG!=='ko'&&I18N.QN[q.n]?I18N.QN[q.n][1][LI()]:q.d;
 const eT=(E,i)=>LANG==='ko'?[E.n,null,E.ch][i]:I18N.ET[E.id][i][LI()];
@@ -1518,22 +1519,22 @@ Object.keys(QUIZ).forEach(k=>{if(!ACT[k])ACT[k]=['퀴즈 풀기',()=>openFeat(FP
 const toursEl=$('#tours'),tourEl=$('#tour');let tour=null;
 const doc=person('#1f2a2e','#2a2c30',1,true);part(new THREE.CylinderGeometry(.012,.012,.9,6),M('#555'),0,-.4,.05,doc.arms[1]);{const fl=part(new THREE.BoxGeometry(.02,.22,.32),M('#c4302b'),0,.0,.21,doc.arms[1]);}doc.g.visible=false;
 const docBub=document.createElement('div');docBub.className='bubble docb';docBub.hidden=true;document.body.appendChild(docBub);
-function renderTours(){$('#tlist').innerHTML=TOURS.map(t=>`<li><b>${esc(tT(t,0))}</b> <small style="display:inline">${esc(tT(t,1))} · ${esc(tTime(t.t))} · ${t.stops.length}${LANG==='en'?' ':''}${tr('곳')}</small><p>${esc(tT(t,2))}</p><p class="who">${tr('추천')}: ${esc(tT(t,3))}</p><button data-t="${t.id}">${tr('이 코스로 출발')}</button></li>`).join('')}
+function renderTours(){$('#tlist').innerHTML=TOURS.filter(t=>(t.era||'now')===era).map(t=>`<li><b>${esc(tT(t,0))}</b> <small style="display:inline">${esc(tT(t,1))} · ${esc(tTime(t.t))} · ${t.stops.length}${LANG==='en'?' ':''}${tr('곳')}</small><p>${esc(tT(t,2))}</p><p class="who">${tr('추천')}: ${esc(tT(t,3))}</p><button data-t="${t.id}">${tr('이 코스로 출발')}</button></li>`).join('')}
 $('#bTour').onclick=()=>{if(toursEl.hidden){closeCard();$('#eras').hidden=true;questEl.hidden=true;cartEl.hidden=true;$('#pick').hidden=true;renderTours();toursEl.hidden=false}else toursEl.hidden=true};
 $('#toursClose').onclick=()=>toursEl.hidden=true;
 $('#tlist').onclick=e=>{const b=e.target.closest('[data-t]');if(b)startTour(TOURS.find(t=>t.id===b.dataset.t))};
-function startTour(T){toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0,trail:[[x,z]],follow:load('ndm-follow',matchMedia('(pointer:coarse)').matches)};doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
-function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=astar(tour.x,tour.z,f.px,f.pz);tour.pi=0;tour.li=0;tour.lt=0;renderTourBar()}
-function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?st.say:(fD(FP[st.id]).match(/[^.。!?]+[.。!?]?/g)||[]).map(x=>x.trim()).filter(Boolean).map(x=>[x,''])}
+function startTour(T){toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0,trail:[[x,z]],follow:load('ndm-follow',matchMedia('(pointer:coarse)').matches),lv:kidMode()?'kid':'adult'};docBye=null;doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
+function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=docRoute(f,tour.x,tour.z);tour.act=null;try{docBoard.visible=false;pin8.visible=false;phBox.hidden=true}catch(e){}tour.pi=0;tour.li=0;tour.lt=0;renderTourBar()}
+function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?((tour.lv==='kid'&&st.sayK)||st.say):(fD(FP[st.id]).match(/[^.。!?]+[.。!?]?/g)||[]).map(x=>x.trim()).filter(Boolean).map(x=>[x,''])}
 function stopText(f){return stopSay().map(x=>x[0]).join(' ')}
 function srcLine(say){const ks=[...new Set(say.map(x=>x[1]).filter(k=>k&&SRC[k]))];return ks.length?`<cite>${tr('출처')}: ${ks.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite>`:''}
 function renderTourBar(){if(!tour)return;const f=FP[tour.T.stops[tour.i]],n=tour.T.stops.length;$('#tk').textContent=`${tr('도슨트')} · ${tT(tour.T,0)} · ${tour.i+1}/${n}`;
-  const st=tour.T.S[tour.i];$('#tt').innerHTML='<span class="cur"></span><span class="full">'+(tour.state==='walk'?(tour.i===0?esc(LANG==='ko'?tour.T.intro.join(' '):I18N.TIO.intro[LI()])+'<br>':'')+esc(tf('로 안내할게요. 저를 따라오세요.',fN(f),`「${f.name}」(으)로 안내할게요. 저를 따라오세요.`)):esc(stopText(f))+(st.ask&&LANG==='ko'?`<span class="ask">${esc(st.ask)}</span>`:'')+srcLine(st.say))+'</span>';$('#tt .cur').textContent=tour.state==='walk'?tf('로 안내할게요. 저를 따라오세요.',fN(f),`「${f.name}」(으)로 안내할게요. 저를 따라오세요.`):(docBub._l?docBub._l.replace(/^.*?<\/b>/,''):stopSay()[0][0]);$('#tFold').textContent=tr(tourEl.classList.contains('open')?'접기':'펼치기');
-  const a=ACT[f.id];$('#tb').innerHTML=(tour.state==='here'?`${a?`<button class="pri" data-x="act">${esc(tr(a[0]))}</button>`:''}<button data-x="info">${tr('자세히 보기')}</button><button ${a?'':'class="pri"'} data-x="next">${tr(tour.i<n-1?'다음 장소':'투어 마치기')}</button>`:'')+`<button data-x="listen">🔊 ${tr('듣기')}</button><button data-x="follow" class="${tour.follow?'on':''}">${tr(tour.follow?'따라가기 켬':'따라가기 끔')}</button><button data-x="end">■ ${tr('그만')}</button>`}
+  const st=tour.T.S[tour.i];$('#tt').innerHTML='<span class="cur"></span><span class="full">'+(tour.state==='walk'?(tour.i===0?esc(LANG==='ko'?((tour.lv==='kid'&&tour.T.introK)||tour.T.intro).join(' '):I18N.TIO.intro[LI()])+'<br>':'')+esc(tf('로 안내할게요. 저를 따라오세요.',fN(f),`「${f.name}」(으)로 안내할게요. 저를 따라오세요.`)):esc(stopText(f))+((tour.lv==='kid'&&st.askK||st.ask)&&LANG==='ko'?`<span class="ask">${esc(tour.lv==='kid'&&st.askK||st.ask)}</span>`:'')+srcLine(st.say))+'</span>';$('#tt .cur').textContent=tour.state==='walk'?tf('로 안내할게요. 저를 따라오세요.',fN(f),`「${f.name}」(으)로 안내할게요. 저를 따라오세요.`):(docBub._l?docBub._l.replace(/^.*?<\/b>/,''):stopSay()[0][0]);$('#tFold').textContent=tr(tourEl.classList.contains('open')?'접기':'펼치기');
+  const a=ACT[f.id];$('#tb').innerHTML=(tour.state==='here'?`${a?`<button class="pri" data-x="act">${esc(tr(a[0]))}</button>`:''}<button data-x="info">${tr('자세히 보기')}</button><button ${a?'':'class="pri"'} data-x="next">${tr(tour.i<n-1?'다음 장소':'투어 마치기')}</button>`:'')+`<button data-x="listen">🔊 ${tr('듣기')}</button>${tour.T.S.some(x=>x.sayK)?`<button data-x="lv" class="${tour.lv==='kid'?'on':''}">${tr(tour.lv==='kid'?'쉬운 말 켬':'쉬운 말 끔')}</button>`:''}<button data-x="follow" class="${tour.follow?'on':''}">${tr(tour.follow?'따라가기 켬':'따라가기 끔')}</button><button data-x="end">■ ${tr('그만')}</button>`}
 $('#tFold').onclick=()=>{tourEl.classList.toggle('open');renderTourBar()};
 $('#tb').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||!tour)return;const x=b.dataset.x,f=FP[tour.T.stops[tour.i]];
-  if(x==='listen'){unlock();sayList(stopSay().map(q=>q[0]),LANG,1,1,true,DOCV)}else if(x==='follow'){tour.follow=!tour.follow;save('ndm-follow',tour.follow);renderTourBar()}else if(x==='act')ACT[f.id][1]();else if(x==='info')openFeat(f);else if(x==='next'){mark(f.id);if(tour.i<tour.T.stops.length-1)legTo(tour.i+1);else{toast(LANG==='ko'?tour.T.outro.join(' '):I18N.TIO.outro[LI()]);confetti();toursDone.add(tour.T.id);save('ndm-tours',[...toursDone]);endTour();checkQuests()}}else if(x==='end')endTour()};
-function endTour(){tour=null;doc.g.visible=false;docBub.hidden=true;tourEl.hidden=true}
+  if(x==='listen'){unlock();sayList(stopSay().map(q=>q[0]),LANG,1,1,true,DOCV)}else if(x==='follow'){tour.follow=!tour.follow;save('ndm-follow',tour.follow);renderTourBar()}else if(x==='lv'){tour.lv=tour.lv==='kid'?'adult':'kid';tour.li=0;tour.lt=0;tour.spk='';tour.seen=null;renderTourBar();toast(tr(tour.lv==='kid'?'쉬운 말로 설명할게요':'자세히 설명할게요'))}else if(x==='act')ACT[f.id][1]();else if(x==='info')openFeat(f);else if(x==='next'){mark(f.id);if(tour.i<tour.T.stops.length-1)legTo(tour.i+1);else{toast(LANG==='ko'?((tour.lv==='kid'&&tour.T.outroK)||tour.T.outro).join(' '):I18N.TIO.outro[LI()]);confetti();toursDone.add(tour.T.id);save('ndm-tours',[...toursDone]);endTour();checkQuests()}}else if(x==='end')endTour()};
+function endTour(quick){const kid=tour&&tour.lv==='kid',was=!!tour;tour=null;tourEl.hidden=true;try{docBoard.visible=false;pin8.visible=false;phBox.hidden=true;if(FOCUS)FOCUS.on=false}catch(e){}if(quick||!was){doc.g.visible=false;docBub.hidden=true;try{docBye=null}catch(e){}return}try{docFarewell(kid)}catch(e){doc.g.visible=false;docBub.hidden=true}}
 const toursDone=new Set(load('ndm-tours',[]));
 $('#cartClose').onclick=()=>cartEl.hidden=true;
 const refreshGoods=()=>{if(!card.hidden&&openKey)renderGoods(openKey)};
@@ -1692,7 +1693,7 @@ function buildEra(id){eraTex();const grp=new THREE.Group();grp.visible=false;sce
  if(id==='1950'){for(let i=0;i<11;i++){const tram=i<4,g=new THREE.Group();if(tram)tramModel(g,i);else if(i<6)oldBus(g,i);else if(i<10)oldCar(g,i)
    else{box(3.2,.9,1.6,M('#55583e'),0,.85,0,g);box(1.4,.5,1.5,M('#55583e'),-.4,1.55,0,g);for(const x of[-1.1,1.1])for(const z of[-.8,.8]){const w=cyl(.36,.28,M('#1d1d1f'),x,.36,z,g,10);w.rotation.x=Math.PI/2}}
    scene.remove(g);grp.add(g);const prim=carPaths.filter(cp=>Math.hypot(cp.P[0][0]-GC[0],cp.P[0][1]-GC[1])<400);cars.push({g,path:(tram&&tramPaths()[i%2])||prim[i%prim.length]||carPaths[i],s:rnd()*300,dir:tram?(i<2?-1:1):(i%2?1:-1),sp:tram?5:i<6?6:8,era:'1950',k8:'1950_'+i})}}
- buildEraLife(id,grp);
+ buildEraLife(id,grp);if(id==='1970')crowd70(grp);if(id==='1950')crowd50(grp);
  return grp}
 // era clothing on the shared stylised figures
 const CL={
@@ -1712,7 +1713,7 @@ function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}const kid=opt.kid
  if(e==='1970'){if(p.fem&&!kid){if(r<.5)part(new THREE.CylinderGeometry(.17,.26,.5,12),M(c[0]),0,.78,0,g,[1,1,.75])}else if(kid&&!p.fem){part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),dk,0,hy+.03,0,g);part(new THREE.BoxGeometry(.2,.02,.14),dk,0,hy+.03,.14,g)}
    else if(kid&&p.fem)part(new THREE.CylinderGeometry(.17,.24,.42,12),M('#2c3a5a'),0,.8,0,g,[1,1,.75]);if(opt.porter)part(new THREE.BoxGeometry(.52,.46,.34),M('#d9cfb8'),0,1.12,-.42,g)}}
 function dressAll(e){npcs.forEach((n,i)=>dress(n,e,{i,porter:i%6===0&&!n.fem}));plazaWalkers.forEach((n,i)=>dress(n,e,{i:i+3}));dress(doc,e,{i:1});if(player)dress(player,e,{i:0,kid:who[1]==='k',young:who[1]==='y'});if(window.__wearReady&&player)applyWear(player)}
-function setEra(id,quiet){if(id===era&&!quiet)return;era=id;window.__era=id;const E=ERAS.find(x=>x.id===id),now=id==='now';if(!now&&!ERA_G[id])buildEra(id);
+function setEra(id,quiet){if(id===era&&!quiet)return;era=id;window.__era=id;if(tour&&(tour.T.era||'now')!==id)endTour(true);try{walk.fill(-1)}catch(e){}const E=ERAS.find(x=>x.id===id),now=id==='now';if(!now&&!ERA_G[id])buildEra(id);
  for(const k in ERA_G)ERA_G[k].visible=k===id;
  EO.town.forEach(o=>o.visible=now);EO.mgates.forEach(o=>o.visible=now);EO.exit.forEach(o=>o.visible=now);EO.trees.forEach(o=>o.visible=now||id==='1897');EO.walls.forEach(o=>o.visible=now||id==='1897');
  EO.sky.forEach(o=>{if(o.userData.y0===undefined)o.userData.y0=o.position.y;o.visible=now||id==='1970';o.scale.y=id==='1970'?.45:1;o.position.y=o.userData.y0*o.scale.y});EO.tower.forEach(o=>o.visible=now||id==='1970');
@@ -2449,6 +2450,18 @@ function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{f
  for(let k=0;k<(o.chat||0);k++){const p=pick(2.4);if(!p)break;const n=2+(k%2);for(let q=0;q<n;q++){const a=q/n*6.283,x=p[0]+Math.cos(a)*.7,z=p[1]+Math.sin(a)*.7;if(!free(x,z))continue;const P=eraPerson(id,x,z,Math.atan2(p[0]-x,p[1]-z),{act:'chat',i:k*3+q});P.cx=p[0];P.cz=p[1]}}
  walkers(id,cx,cz,R,o.walk||0,{porter:1});
  for(let k=0;k<(o.ox||0);k++){const p=pick(3);if(!p)break;const ry=rnd()*6.283;ox97(grp,p[0],p[1],ry);const lx=p[0]+Math.cos(ry)*1.9,lz=p[1]-Math.sin(ry)*1.9;eraPerson(id,lx,lz,ry+Math.PI/2,{act:'vend',call:'장작 사려~',i:k,fem:false})}}
+// ---------- v8.6 busier streets in the 1950s and 1970s: shoppers, people carrying cloth bundles, browsers at the shopfronts ----------
+function bundleOn(P,k){const cols=['#c94a3a','#3a5a9a','#d9b84a','#e8e2d0','#6a8a4a','#8a3a6a'],m=M(cols[k%cols.length]),g=new THREE.SphereGeometry(.3,10,8);
+ if(P.fem&&k%2===0){part(g,m,0,P.hy+.24,0,P.b,[1.15,.62,1.05]);P.arms[0].rotation.x=-2.6;P.arms[0].userData.hold8=1}else{part(g,m,0,1.25,-.3,P.b,[1.1,1.15,.75])}}
+function crowd70(grp){const id='1970',n0=EWALK.length;
+ for(const p of mainPath)walkers(id,p[0],p[1],12,10,{});
+ for(const k of['e70_central','e70_kids','e70_dok']){const f=FP[k];if(f)walkers(id,f.px,f.pz,10,8,{})}
+ EWALK.slice(n0).forEach((P,k)=>{if(k%4===1)bundleOn(P,k)});
+ // shoppers at the shopfronts on both sides of the main street, and people stopping for a chat
+ let q=0;along(mainPath,6.5,(p,d)=>{const n=[-d[1],d[0]];for(const s of[-1,1]){const c=[p[0]+n[0]*s*4.6,p[1]+n[1]*s*4.6];const m=1+(q++%3);for(let j=0;j<m;j++){const x=c[0]+d[0]*(j-1)*.75,z=c[1]+d[1]*(j-1)*.75;if(!free(x,z))continue;const P=eraPerson(id,x,z,Math.atan2(n[0]*s,n[1]*s),{act:'browse',i:q+j});if((q+j)%5===0)bundleOn(P,q+j)}}});
+ for(const p of mainPath){for(let k=0;k<2;k++){const[x,z]=nearFree(p[0]+(rnd()-.5)*10,p[1]+(rnd()-.5)*10,6);for(let j=0;j<2;j++){const a=j*Math.PI,px=x+Math.cos(a)*.6,pz=z+Math.sin(a)*.6;if(free(px,pz)){const P=eraPerson(id,px,pz,Math.atan2(x-px,z-pz),{act:'chat',i:k*2+j});P.cx=x;P.cz=z}}}}}
+function crowd50(grp){const id='1950',n0=EWALK.length;for(const p of mainPath)walkers(id,p[0],p[1],11,6,{porter:1});{const f=FP.e50_yankee;if(f)walkers(id,f.px,f.pz,9,6,{porter:1})}
+ EWALK.slice(n0).forEach((P,k)=>{if(k%5===2)bundleOn(P,k)})}
 function crowd97(grp){
  const f1=FP.e97_chang,f2=FP.e97_chil,f3=FP.e97_namji,f4=FP.e97_wall;
  if(f1)market97(grp,f1.px,f1.pz,16,{jige:16,kinds:['fish','veg','rice','fruit','fish','wood','pots','veg'],chat:5,walk:14,ox:2});
@@ -2589,6 +2602,191 @@ function railDrive(D,f,dt){const c=D.c;bumpT-=dt;if(f>0)D.v+=(D.v<0?8:3.5)*f*dt;
  const o={path:c.path,s:ns,dir:c.dir},[x,z,dx,dz]=onPath(o),sg=D.v<0?-1:1,hl=(c.g.userData.len||4)/2;
  if(D.v!==0&&(vehAhead(x,z,dx*sg,dz*sg,c,hl)||pedNear(x,z,dx*sg,dz*sg,hl))){D.v=0;if(dHonkT<=0){try{honk(6)}catch(e){}dHonkT=2.5;toast(TC('땡땡! 앞에 사람이나 차가 있어요'))}}else{c.s=ns;pos.x=x;pos.z=z}
  dHonkT-=dt;D.h=Math.atan2(dx,dz);pos.y=0;vy=0;heading=D.h;c.g.position.set(pos.x,0,pos.z);c.g.rotation.y=D.h-Math.PI/2;camFollow(D,dt);try{engine(true,Math.abs(D.v))}catch(e){}}
+// ---------- v8.6 docent programmes by era and by listener (children get simpler words) ----------
+Object.assign(SRC,{ek1:['한국민족문화대백과사전, 「한성전기회사」','https://encykorea.aks.ac.kr/Article/E0061752'],
+ std1:['국립국어원 표준국어대사전, 「아바이」','https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=%EC%95%84%EB%B0%94%EC%9D%B4']});
+// photos the docent can hold up (all free to reuse; credit shown with the photo)
+const DOCPH={e97gate:PH.e97gate,gate:PH.gate,e97street:PH.e97street};
+// kid wording for the stops of the modern courses (the 'kids' course is already written for children)
+const KIDSAY={
+ hist:{
+  gate:{sayK:[['이 큰 문이 숭례문이야. 옛날 서울을 빙 둘러싼 성벽의 남쪽 대문이라서 남대문이라고도 불러.','ar',{pt:'top'}],['이 사진 좀 봐! 120년쯤 전, 1904년의 숭례문이야. 문 양옆으로 높은 성벽이 이어져 있지?','ar',{ph:'e97gate'}],['그런데 전차가 다니면서 사고가 자주 나자, 1907년부터 1909년 사이에 양옆 성벽을 허물었어. 저기 문 옆이 성벽이 이어지던 자리야.','ar',{pt:'wall'}],['전찻길을 놓으면서 땅을 1m쯤 높였더니 원래 바닥이 흙 속에 묻혔대. 2006년에야 다시 문 앞을 걸을 수 있게 됐어.','mh8',{pt:'base'}],['문 위에 이름표, 현판 보여? 2008년에 불이 났지만 2013년에 다시 고쳐서 이렇게 서 있어.','ar',{pt:'plaque',ph:'gate'}]],askK:'숭례문은 몇 층일까? 손가락으로 세어 봐!'},
+  p_jeong:{sayK:[['이분은 정도전이야. 서울의 큰 문들에 좋은 마음을 뜻하는 글자를 넣어 이름을 지었어.','sc9'],["숭례문의 '례'는 예절, 그러니까 서로 아끼고 인사 잘하는 마음이야.",'sc9']],askK:'오늘 누구한테 인사했어?'},
+  p_yang:{sayK:[["문 위에 이름이 적힌 판을 '현판'이라고 해. 숭례문 현판은 세로로 서 있어.",'mh6'],['불이 나지 않게 막으려는 뜻이었다는 이야기가 있어.','mh6'],['옛날 책에는 이 글씨를 양녕대군이 썼다고 적혀 있어.','ar']],askK:'다른 간판들은 가로일까, 세로일까? 찾아봐!'},
+  guard:{sayK:[['옛날에는 숭례문을 아침에 열고 밤에 닫는 의식이 있었어. 1907년에 끊겼다가 2022년에 다시 보여 주기 시작했어.','mh7'],['지금은 월요일만 빼고 볼 수 있어.','kt2']],askK:'파수꾼 옷에서 무슨 색이 보여?'},
+  west:{sayK:[['여기부터 남대문시장이야. 1414년에 나라에서 가게를 지어 상인들에게 빌려줬어.','na'],["이런 가게를 '시전'이라고 해. 나라가 빌려준 시장 가게라는 뜻이야.",'na']],askK:'600년 전 시장에서는 뭘 팔았을 것 같아?'},
+  main:{sayK:[['1897년, 나라 창고가 있던 빈터에 시장을 열었어. 이게 지금 남대문시장의 시작이야.','na'],['처음에는 가게가 85개쯤이었대. 지금 이 거리와 비교해 봐!','hk']],askK:'지금 이 거리에 가게가 몇 개나 보여?'},
+  dokkaebi:{sayK:[['전쟁이 끝난 뒤 이 시장에는 별명이 세 개나 붙었어. 양키시장, 도깨비시장, 아바이시장!','na'],['1954년에는 큰불이 나서 가게 1,000곳쯤이 탔지만, 상인들은 다시 시장을 일으켰어.','na']],askK:'세 별명 중에 제일 재미있는 건 뭐야?'}},
+ food:{
+  galchi:{sayK:[['매콤한 냄새 나지? 갈치라는 생선을 맵게 졸인 갈치조림 골목이야.','na'],['1988년쯤부터 이런 가게들이 모였대.','na']],askK:'갈치는 어떻게 생긴 생선일까? 길쭉할까, 동글동글할까?'},
+  kal:{sayK:[['칼국수를 시키면 보리밥이랑 냉면까지 조금씩 나오는 골목이야.','mh9']],askK:'셋 중에 뭐가 제일 먹고 싶어?'},
+  mandu:{sayK:[['여기는 왕만두 가게야. 김치만두랑 고기만두가 있어.','bk']],askK:'김치만두, 고기만두 중에 뭐가 좋아?'},
+  hyoja:{sayK:[['옆집도 왕만두 가게야. 여기 만두는 껍질이 조금 더 두툼하대.','bk']],askK:'얇은 껍질이 좋아, 두툼한 껍질이 좋아?'},
+  bwon:{sayK:[['여기는 냉면과 빈대떡으로 알려진 부원면옥이야.','dc']],askK:'빈대떡 한 장을 몇 조각으로 나누면 좋을까?'},
+  hotteok:{sayK:[['냠냠, 여기는 남대문 야채호떡집이야. 하나에 2,500원이야.','tvh'],['이제 우리가 직접 구워 볼까? 타지 않게 타이밍을 잘 맞춰 봐!','']]}},
+ shop:{
+  scarf:{sayK:[['"사지 마!" 하고 말하는 재미있는 스카프 가게야. 반대로 말해서 유명해졌어.','ss']],askK:'스카프 6장을 누구누구에게 줄까?'},
+  p_scarf:{sayK:[['이 캐릭터는 스카프 가게 사장님을 보고 만들었어. 말풍선은 기사에 나온 말만 옮겼어.','wt1']]},
+  sauna:{sayK:[['목욕할 때 쓰는 물건과 반짝이는 옥반지를 파는 곳이야.','al']],askK:'초록 옥반지, 진한 색이 좋아 연한 색이 좋아?'},
+  daedo:{sayK:[['여기는 그릇을 파는 상가야. 예쁜 그릇이 정말 많아.','al'],['값을 깎을 때는 먼저 인사하고, 웃으면서 한 번만 물어보는 게 예의야.','']],askK:'"사장님, 안녕하세요!" 먼저 인사해 볼까?'},
+  flower:{sayK:[['꽃 상가는 해가 뜨기도 전인 새벽 5시 반에 문을 열어.','mh4'],['꽃은 10송이씩 한 단으로 묶어서 팔아.','mh4']],askK:'꽃다발을 만든다면 무슨 색으로 할래?'},
+  kids:{sayK:[['여기는 어린이 옷 가게가 모인 곳이야. 우리나라 어린이 옷 대부분이 여기를 거쳐 간대!','na']],askK:'내 옷 크기는 몇일까? 엄마 아빠한테 물어봐!'}},
+ culture:{
+  flower:{sayK:[['남대문의 하루는 꽃 상가가 열어. 새벽 5시 반, 아직 깜깜할 때야.','mh4'],['꽃은 10송이씩 한 단으로 묶어서 팔아.','mh4']],askK:'새벽 시장에서는 어떤 소리가 날까?'},
+  west:{sayK:[['"고양이 뿔 빼고 다 있다"는 말이 있을 만큼 물건이 많은 시장이야.','hk'],['600년 전에는 나라에서 가게를 지어 상인에게 빌려줬어.','na']],askK:'이 시장에 별명을 붙인다면?'},
+  dokkaebi:{sayK:[['전쟁이 끝난 뒤 이 시장에는 별명이 세 개 붙었어. 양키시장, 도깨비시장, 아바이시장!','na'],['단속하는 사람이 오면 물건을 싹 감췄다가 다시 꺼내서 도깨비시장이라고 불렀대.','na']]},
+  main:{sayK:[['이 시장은 1954년과 1968년, 큰불이 두 번이나 났는데도 다시 일어섰어.','na'],['여러 지역, 여러 나라 사람들이 이 시장을 오갔어.','hk']],askK:'지나가는 상인분께 눈인사해 볼까?'},
+  kal:{sayK:[['점심때면 시장에서 일하는 사람들이 여기서 밥을 먹어.',''],['보리밥, 칼국수, 냉면을 한 번에 먹을 수 있어.','mh9']],askK:'옆 사람은 뭘 먹고 있어?'},
+  kids:{sayK:[['밤이 되면 다른 도시 상인들이 옷을 사러 와. 낮에는 하나씩, 밤에는 잔뜩 파는 거야.','hk'],['우리가 잠든 사이에도 이 골목은 깨어 있어.','']]}},
+ quick:{
+  gate:{sayK:[['여기가 숭례문이야. 1398년에 다 지었으니까 600살이 넘었어!','ar'],['2008년에 불이 났지만 2013년에 다시 고쳐서 우뚝 섰어.','ar']],askK:'문 앞에서 사진 한 장 찍어 볼까?'},
+  guard:{sayK:[['숭례문 앞에서는 문을 지키는 파수꾼 의식을 볼 수 있어.','kt2'],['월요일만 빼고 매일, 공짜야.','kt2']]},
+  west:{sayK:[['여기서 시장으로 들어가. 길을 잃으면 입구에 있는 안내 지도를 찾아!','sm']]},
+  main:{sayK:[['여기가 시장 한가운데 길이야. 600년이 넘은 시장이래.','na']]},
+  hotteok:{sayK:[['남대문 대표 간식, 야채호떡이야. 하나에 2,500원!','tvh']]},
+  scarf:{sayK:[['요즘 화제인 스카프 가게야. 6장에 10,000원이래.','ss']]},
+  info:{sayK:[['길을 잃으면 안내 지도를 찾거나 가까운 어른에게 도움을 청해.','sm']]}}};
+// the modern history walk: the gate stop becomes a staged scene with photos and pointing, and the tram date follows the encyclopaedia
+{const H=TOURS.find(t=>t.id==='hist');if(H){const g=H.S.find(s=>s.id==='gate');if(g)g.say=[
+ ['지금 보시는 숭례문은 태조 7년, 1398년에 완공된 한양도성의 남쪽 정문입니다. 세종 때인 1447년부터 2년 동안 크게 고쳐 지었습니다.','ar',{pt:'top'}],
+ ['이 사진은 1904년의 숭례문입니다. 문 양옆으로 성벽이 이어지고, 문 앞 길가에 좌판과 초가 가게가 늘어서 있었습니다.','ar',{ph:'e97gate'}],
+ ['1899년 12월 종로와 용산을 잇는 전차 노선이 개통되어 이 문 앞을 지났고, 1907년부터 1909년 사이 전차 사고가 잦다는 이유로 양옆 성곽이 헐렸습니다. 지금 가리키는 문 옆이 성벽이 이어지던 자리입니다.','ek1',{pt:'wall'}],
+ ['그때 선로를 놓으며 흙을 약 1m 쌓는 바람에 원래의 기단과 박석이 묻혔고, 2006년 3월에야 문 앞이 다시 시민에게 열렸습니다.','mh8',{pt:'base'}],
+ ['1962년 12월 국보 1호로 지정된 숭례문은 2008년 2월 10일 화재로 2층 누각이 탔고, 5년의 공사 끝에 2013년 5월 지금의 모습으로 돌아왔습니다.','ar',{pt:'plaque',ph:'gate'}]]}}
+Object.entries(KIDSAY).forEach(([tid,m])=>{const T=TOURS.find(t=>t.id===tid);if(T)T.S.forEach(s=>{if(m[s.id])Object.assign(s,m[s.id])})});
+// courses that run only in a past era
+const ERA_TOURS=[
+ {id:'e1897',era:'1897',n:'1897 성문 앞 시장 길',sub:'성벽, 남지, 칠패, 창내장',who:'1897년 남대문이 궁금한 분',t:'약 12분',
+  d:'성벽과 연못이 남아 있던 1897년, 숭례문 앞에서 칠패를 지나 지금 남대문시장의 시작인 선혜청 창내장까지 걸어요.',
+  intro:['1897년, 대한제국이 선포된 해의 숭례문 앞입니다.','성벽과 연못이 남아 있던 시절, 지금의 남대문시장이 어떻게 시작되었는지 기록으로 따라가 보겠습니다.'],
+  introK:['안녕! 지금부터 120년도 더 전, 1897년으로 시간 여행을 왔어.','성벽과 연못, 그리고 시장이 처음 생기는 모습을 같이 보자!'],
+  outro:['성벽은 곧 헐리고 연못도 메워지지만, 창내장은 오늘의 남대문시장으로 이어졌습니다.'],outroK:['오늘 본 시장이 자라서 지금의 남대문시장이 됐어. 현재로 돌아가서 비교해 봐!'],
+  stops:[
+   {id:'gate',say:[['지금은 1897년입니다. 숭례문은 1398년에 세운 한양도성의 남쪽 정문이에요.','ar',{pt:'top'}],['세종 때인 1447년부터 2년 동안 크게 고쳐 지었고, 성종 때에도 다시 손봤다는 기록이 있습니다.','ar'],['2년 뒤인 1899년 12월에는 종로와 용산을 잇는 전차 노선이 개통되어 이 문 앞을 지나게 됩니다.','ek1']],ask:'성문 양옆 성벽이 어디까지 이어지는지 눈으로 따라가 보세요.',
+    sayK:[['여기는 1897년이야. 숭례문은 그때도 벌써 500살이 다 된 대문이었어.','ar',{pt:'top'}],['밤이 되면 문을 닫고 아침에 다시 여는 의식이 있었어.','mh7'],['2년 뒤에는 이 문 앞으로 전차가 다니기 시작해.','ek1']],askK:'문 옆에 이어진 벽을 따라가 봐. 끝이 보여?'},
+   {id:'e97_wall',say:[['숭례문 양옆으로 한양도성 성벽이 이어집니다. 성벽 안이 도성, 바깥이 성 밖이었어요.','ar'],['이 성벽은 1907년부터 1909년 사이, 전차 사고가 잦다는 이유로 헐렸습니다.','ar'],['성벽이 헐린 뒤 1910년에는 문 둘레에 둥근 돌 기단이 쌓였습니다.','ar']],ask:'성벽 위 여장(낮은 담)의 모양을 살펴보세요.',
+    sayK:[['이 긴 벽이 서울을 빙 둘러싼 성벽이야. 문을 지나야 서울 안으로 들어갈 수 있었어.','ar'],['그런데 10년쯤 뒤에 이 벽을 허물어 버렸어.','ar']],askK:'성벽 위에 울퉁불퉁한 모양이 보여?'},
+   {id:'e97_namji',say:[['문 앞의 네모난 연못이 남지입니다. 남쪽 관악산의 불기운을 물로 누르려 팠다는 풍수 해석이 전해집니다.','ar'],['불이 났을 때 쓸 물을 담아 두는 구실도 했다고 합니다. 남지는 1910년에 메워졌습니다.','ar']],ask:'연못에서 연잎과 물고기를 찾아보세요.',
+    sayK:[['문 앞에 연못이 있지? 이름은 남지야. 남쪽 산의 불 기운을 물로 막으려고 팠다는 옛이야기가 있어.','ar'],['지금은 메워져서 볼 수 없어. 1910년에 흙으로 덮었거든.','ar']],askK:'연못에 물고기가 몇 마리 보여?'},
+   {id:'e97_chil',say:[['남대문 밖 칠패는 종로 시전, 이현(배오개)과 함께 조선 후기 서울의 3대 시장으로 꼽혔습니다.','mh9'],['용산·마포 나루와 가까워 생선을 받는 어물 도매로 출발했다고 합니다.','mh9'],['1897년, 이곳 상인 상당수가 선혜청 창고 터에 새로 연 시장으로 옮겨 갑니다.','na']],ask:'어물전 좌판에서 어떤 생선이 보이나요?',
+    sayK:[['여기는 칠패 시장이야. 서울에서 손꼽히게 큰 시장이었어.','mh9'],['강가 나루와 가까워서 생선 가게가 많았대.','mh9']],askK:'생선 좌판을 몇 개 찾을 수 있어?'},
+   {id:'e97_chang',say:[["1897년 남대문로를 정비하면서 상인들을 비어 있던 선혜청 창고 터로 옮겼습니다. 창고 안에 선 장이라 '창내장'이라 불렀어요.",'na'],['선혜청은 1608년 대동법을 맡아 세운 관청이었고, 1894년 갑오개혁으로 없어졌습니다.','op1'],['1899년 2월 기록에는 어물전 36곳, 담뱃가게 22곳, 쌀가게 14곳이 있었습니다. 이것이 지금 남대문시장의 직접적인 시작입니다.','na']],ask:'좌판에서 가장 많이 보이는 물건이 무엇인지 세어 보세요.',
+    sayK:[['여기가 선혜청 창내장이야. 나라 창고가 있던 빈터에 시장을 열었어.','na'],['이 시장이 자라서 지금의 남대문시장이 되었어. 남대문시장의 아기 때 모습이야!','na'],['생선 가게가 가장 많았고, 그다음이 담배 가게, 쌀가게였대.','na']],askK:'생선, 담배, 쌀 중에 뭐가 제일 많이 보여?'}]},
+ {id:'e1950',era:'1950',n:'1950년대 전쟁 뒤의 시장',sub:'전찻길, 양키·도깨비·아바이시장, 대화재',who:'1950년대 남대문이 궁금한 분',t:'약 15분',
+  d:'전쟁이 끝난 뒤 노점과 천막으로 다시 선 시장. 전찻길에서 시작해 별명이 셋 붙은 까닭과 1954년 대화재까지 기록으로 따라가요.',
+  intro:['1950년대, 전쟁이 막 끝난 남대문입니다.','무너진 건물 사이로 노점과 천막이 들어선 시장, 별명이 셋이나 붙은 이유를 기록으로 따라가 보겠습니다.'],
+  introK:['안녕! 여기는 70년쯤 전, 전쟁이 끝난 뒤의 남대문이야.','무너진 집도 많지만 사람들은 씩씩하게 시장을 열었어. 같이 가 보자!'],
+  outro:['불타고 무너져도 상인들은 다시 좌판을 폈습니다. 1969년 이 자리에 새 상가가 들어섭니다. 1970년대로 넘어가 확인해 보세요.'],outroK:['오늘 들은 별명 세 개, 기억나? 양키, 도깨비, 아바이! 1970년대로 가서 시장이 어떻게 바뀌었는지 봐!'],
+  stops:[
+   {id:'e50_tram',say:[['서울의 전차는 1899년 5월 4일 처음 달렸고, 1968년 11월 29일 운행을 멈춥니다.','mh11'],['숭례문 앞으로는 1899년 12월 개통한 종로~용산 노선이 지났습니다.','ek1'],['돈만 내면 신분과 관계없이 탈 수 있어 신분 의식을 허무는 계기가 되었다는 평가도 있습니다.','mh11']],ask:'전차가 전기를 받는 전선을 찾아보세요.',
+    sayK:[['저기 전차 보여? 레일 위를 달리고, 위에 걸린 전선에서 전기를 받아.',''],['서울에서는 1899년부터 1968년까지 전차가 다녔어.','mh11']],askK:'전차 번호를 읽어 볼까?'},
+   {id:'gate',say:[['한국전쟁 때 숭례문도 피해를 입어, 1953년 4월부터 9월까지 부서진 곳만 급히 고쳤습니다.','ar',{pt:'top'}],['일제강점기에 보물로 지정되었던 숭례문은 1955년 국보가 되었습니다.','ar']],ask:'문에서 전쟁의 흔적이 보일지 살펴보세요.',
+    sayK:[['전쟁 때 숭례문도 다쳤어. 1953년에 급하게 고쳤대.','ar',{pt:'top'}],['문 앞으로는 전차가 땡땡 소리를 내며 지나갔어.','mh11']],askK:'숭례문 지붕은 몇 겹이야?'},
+   {id:'e50_dye',say:[['옷감이 귀하던 때, 빼돌린 군복을 검게 물들여 평상복으로 팔았습니다.','sl1'],['그래서 이 무렵 탈색·염색집이 호황이었다고 전합니다.','sl1'],['지금 D동과 E동 사이의 군복 골목이 그 흔적입니다.','op1']],ask:'지나가는 사람들 옷 색을 살펴보세요. 짙은 색이 많지요?',
+    sayK:[['군인 옷을 까맣게 물들여서 평소 옷으로 입었어. 새 옷감이 귀했거든.','sl1']],askK:'까만 옷 입은 사람이 몇 명 보여?'},
+   {id:'e50_yankee',say:[['한국전쟁 뒤 미군 부대에서 흘러나온 물건과 구호물자가 이곳에서 팔렸습니다.','sl1'],["초콜릿, 껌, 통조림, 커피 같은 미국 물건이 많아 '양키시장'이라 불렸어요.",'sl1'],['상인들 증언으로는 지금 신세계백화점 본점 자리에 미군 PX가 있었다고 합니다.','sl1']],ask:'천막 안에서 U.S. 글자가 찍힌 상자를 찾아보세요.',
+    sayK:[['여기는 양키시장이야. 미국 군인들이 쓰던 물건을 많이 팔아서 이런 이름이 붙었어.','sl1'],['초콜릿이랑 껌, 통조림도 있었대.','sl1']],askK:'U.S. 글자가 쓰인 상자를 찾아봐!'},
+   {id:'e50_dok',say:[['밀수품이 넘쳐 경찰과 세관 단속이 잦았습니다.','op1'],["단속반이 오면 순식간에 물건을 감췄다가 떠나면 다시 펼쳐 '도깨비시장'이라는 별명이 붙었어요.",'op1'],['상인과 세관 단속원의 숨바꼭질은 1970년대까지 이어졌습니다.','dm1']],ask:'단속반이 온다면 어디에 물건을 숨길지 골라 보세요.',
+    sayK:[['단속하는 사람이 오면 물건이 싹 사라졌다가, 가고 나면 짠 하고 다시 나타났대. 그래서 도깨비시장!','op1']],askK:'너라면 물건을 어디에 숨길래?'},
+   {id:'e50_abai',say:[["전쟁 때 북에서 내려온 피란민이 많이 자리 잡아 '아바이시장'이라고도 불렸습니다.",'na'],['아바이는 함경도 말로 아버지를 이르는 말입니다.','std1'],['시장 점포가 거의 남지 않아 상인들은 노점을 펼쳐 장사를 이어 갔어요.','na']],ask:'노점과 가게, 어느 쪽이 더 많이 보이나요?',
+    sayK:[['피란 온 사람들이 많아서 아바이시장이라고도 불렀어. 아바이는 함경도 말로 아버지라는 뜻이야.','std1']],askK:'노점이 몇 개 보여?'},
+   {id:'e50_fire',say:[['1954년 6월 23일 큰불로 점포 1,000여 곳이 탔습니다.','na'],['전쟁 직후 252개 점포가 모두 부서졌고, 그 뒤 점포 약 150곳과 노점 500여 곳이 되살아난 참이었어요.','na'],['1957년 서울시는 시장 운영권을 남대문시장상인연합회에 넘겼습니다.','bs1']],ask:'불탄 건물 잔해를 보며 그때 상인들의 마음을 떠올려 보세요.',
+    sayK:[['1954년에 큰불이 나서 가게 1,000곳 정도가 타 버렸어.','na'],['그래도 상인들은 포기하지 않고 다시 시장을 일으켰어.','na']],askK:'불에 탄 벽을 찾아볼까?'}]},
+ {id:'e1970',era:'1970',n:'1970년대 상가와 도매의 시대',sub:'국보 1호 숭례문, 중앙상가, 도깨비시장, 아동복',who:'1970년대 남대문이 궁금한 분',t:'약 10분',
+  d:'두 번의 큰불 뒤 콘크리트 상가가 들어서고 의류 도매가 시장의 얼굴이 되던 때를 걸어요.',
+  intro:['1970년대 남대문입니다.','두 번의 큰불 뒤 콘크리트 상가가 들어서고, 옷 도매가 시장의 얼굴이 되어 가던 때를 따라가 보겠습니다.'],
+  introK:['안녕! 여기는 50년쯤 전, 1970년대야.','시장에 큰 건물이 생기고 옷 가게가 가득했어. 같이 가 보자!'],
+  outro:['1977년에도 중앙상가에 큰불이 났지만 시장은 다시 일어섰습니다. 이제 현재로 돌아가 오늘의 시장과 비교해 보세요.'],outroK:['옛날 시장과 지금 시장, 뭐가 제일 달라? 현재로 돌아가서 찾아봐!'],
+  stops:[
+   {id:'e70_gate',say:[['1961년부터 1963년까지 숭례문을 해체해 고쳤고, 그사이 1962년 12월 국보 1호로 지정되었습니다.','ar',{pt:'top'}],['이 무렵 숭례문은 차가 빙 돌아가는 길 한가운데 서 있었고, 2006년까지 가까이 갈 수 없었습니다.','mh8'],['2006년 3월 남쪽에 광장이 생기며 시민이 다시 문을 지날 수 있게 됩니다.','mh8']],ask:'숭례문 둘레를 도는 차들을 살펴보세요.',
+    sayK:[['숭례문은 1962년에 우리나라 국보 1호가 되었어.','ar',{pt:'top'}],['그런데 이때는 둘레를 차가 빙빙 돌아서 가까이 갈 수 없었어.','mh8']],askK:'숭례문 둘레에 버스가 몇 대 보여?'},
+   {id:'e70_central',say:[['1968년 11월 23일 화재로 점포 775곳이 탔습니다.','na'],['서울시 계획에 따라 1969년 1월 지하 1층, 지상 3층 콘크리트 상가가 들어섰어요.','na'],['1975년 10월에는 점포 667곳이 새로 문을 열었습니다.','na']],ask:'상가 건물에 붙은 간판을 세어 보세요.',
+    sayK:[['또 큰불이 났었어. 그래서 1969년에 콘크리트로 3층짜리 상가 건물을 새로 지었어.','na']],askK:'이 건물은 몇 층이야? 세어 봐!'},
+   {id:'e70_dok',say:[['수입품 판매가 막혀 있던 때, 양키 물자를 사고파는 상인과 세관 단속원의 숨바꼭질이 이어졌습니다.','dm1'],['1970년대 초 한 사진기자가 플래시를 터뜨렸다가 붙잡혀 곤욕을 치렀다는 증언도 있어요.','sl1'],["1980년대 수입 자유화가 넓어지며 '남대문 수입상가'로 양성화됩니다.",'dm1']],ask:'여기서 팔았을 물건을 하나 떠올려 보세요.',
+    sayK:[['외국 물건을 몰래 파는 가게들이 있었어. 단속반이 오면 얼른 숨겼대.','dm1']],askK:'외국 물건 하면 뭐가 떠올라?'},
+   {id:'e70_kids',say:[['남대문시장은 전국 아동복의 90% 이상을 다루는 도매 중심지로 알려졌습니다.','na'],['1980년대에는 지방 상인들이 새벽 전세버스를 타고 와 옷을 한 짐씩 떼어 갔습니다.','kh1'],['서울역사박물관은 숙녀복이 주요 품목으로 떠오른 때를 1980년대로 봅니다.','sd1']],ask:'아동복 도매 간판을 찾아보세요.',
+    sayK:[['여기는 어린이 옷을 많이 파는 골목이야. 우리나라 어린이 옷 대부분이 여기를 거쳐 갔대!','na'],['조금 뒤에는 다른 도시 상인들이 새벽 버스를 타고 와서 옷을 잔뜩 사 갔어.','kh1']],askK:'아동복 간판을 찾아봐!'}]}];
+ERA_TOURS.forEach(T=>{T.S=T.stops;T.stops=T.S.map(x=>x.id);TOURS.push(T)});
+// ---------- v8.6 docent engine: level, stand spots, staged scenes (photo, pointing, camera zoom), reactions, farewell ----------
+const tourLv=()=>tour&&tour.lv?tour.lv:(kidMode()?'kid':'adult');
+// where the docent stands at a stop: beside the place, never on top of a character or a stall, on the side we come from
+function docSpot(f,fromX,fromZ){const occ=[];for(const a of actors)if(a.P.g.visible!==false)occ.push([a.P.g.position.x,a.P.g.position.z]);for(const a of[idlers,crowd])for(const p of a)if(p.g&&p.g.visible&&Math.abs(p.g.position.x-f.px)+Math.abs(p.g.position.z-f.pz)<12)occ.push([p.g.position.x,p.g.position.z]);
+ const person=actors.some(a=>a.f===f),R0=person?2.3:f.id==='gate'||f.id==='e70_gate'?0:2.6;let best=null,bs=1e9;
+ for(const r of R0?[R0,R0+.9,R0+1.8,R0+3]:[0,3,6])for(let k=0;k<(r?18:1);k++){const a=k/18*Math.PI*2,x=f.px+Math.cos(a)*r,z=f.pz+Math.sin(a)*r;if(!free(x,z))continue;let crowded=false;for(const o of occ)if(Math.hypot(o[0]-x,o[1]-z)<1.35){crowded=true;break}if(crowded)continue;
+  const sc=Math.hypot(x-fromX,z-fromZ)*.6+r*2;if(sc<bs){bs=sc;best=[x,z]}}
+ return best||nearFree(f.px,f.pz,8)}
+// points of the gate the docent can point at (gate is turned and scaled; its front faces the pond side)
+const GPT={};{const v=new THREE.Vector3(),pc=new THREE.Vector3(GC[0]+GU[0]*34,0,GC[1]+GU[1]*34);let s=1;{gate.updateMatrixWorld(true);const a=gate.localToWorld(v.set(3.75,0,0)).clone(),b=gate.localToWorld(v.set(-3.75,0,0)).clone();s=a.distanceTo(pc)<b.distanceTo(pc)?1:-1}
+ const L=(x,y,z)=>()=>{gate.updateMatrixWorld(true);return gate.localToWorld(new THREE.Vector3(x,y,z))};
+ Object.assign(GPT,{top:L(0,13.5,0),plaque:L(s*3.8,7.5+6.6,0),arch:L(s*7,3,0),base:L(s*7.6,.6,4),wall:()=>new THREE.Vector3(GC[0]+GV[0]*GHW,4,GC[1]+GV[1]*GHW)})}
+// a route the docent can really walk: if the stand spot is boxed in by stalls, take the nearest reachable spot round the place
+function docRoute(f,x,z){const ok=P=>P.length>1||Math.hypot(P[0][0]-x,P[0][1]-z)<3;let sp=docSpot(f,x,z),P=astar(x,z,sp[0],sp[1]);if(ok(P))return P;
+ for(const r of[4,6,8,10,13,16])for(let k=0;k<12;k++){const a=k/12*Math.PI*2,px=f.px+Math.cos(a)*r,pz=f.pz+Math.sin(a)*r;if(!free(px,pz))continue;const i=Math.floor((px-BOUND[0])/AG),j=Math.floor((pz-BOUND[2])/AG);if(!wOk(i,j))continue;P=astar(x,z,px,pz);if(ok(P))return P}
+ return P}
+const actOf=(ss,li)=>{const x=ss[li%ss.length];return x&&x[2]||null};
+// what the docent does for the line being said
+let FOCUS=null;const docBoard=new THREE.Mesh(new THREE.PlaneGeometry(.78,.54),new THREE.MeshBasicMaterial({color:'#ffffff',side:THREE.DoubleSide}));docBoard.visible=false;doc.g.add(docBoard);docBoard.position.set(0,1.42,.46);
+{const fr=new THREE.Mesh(new THREE.BoxGeometry(.84,.6,.02),M('#3a2a1c'));fr.position.z=-.012;docBoard.add(fr)}
+const pin8=new THREE.Mesh(new THREE.ConeGeometry(.28,.7,10),new THREE.MeshBasicMaterial({color:'#e8432f'}));pin8.rotation.x=Math.PI;pin8.visible=false;scene.add(pin8);
+const phBox=document.createElement('div');phBox.id='docPh';phBox.hidden=true;document.body.appendChild(phBox);
+const texCache={};function photoTex(src){if(!texCache[src]){texCache[src]=new THREE.TextureLoader().load(src)}return texCache[src]}
+function docLine(T,li){const ss=stopSay(),a=actOf(ss,li);T.act=a;T.actT=0;docBoard.visible=false;pin8.visible=false;phBox.hidden=true;
+ if(!a)return;const first=!T.seen||!T.seen.has(T.i+':'+li);(T.seen=T.seen||new Set()).add(T.i+':'+li);
+ if(a.ph&&DOCPH[a.ph]){const P=DOCPH[a.ph];docBoard.material.map=photoTex(P[0]);docBoard.material.needsUpdate=true;docBoard.visible=true;
+  phBox.innerHTML=`<button class="x" aria-label="${tr('닫기')}">×</button><img alt="" src="${P[0]}"><small>${esc(P[1])} · <a href="${P[2]}" target="_blank" rel="noopener">${tr('출처')}</a></small>`;phBox.classList.remove('big');phBox.hidden=false;
+  phBox.querySelector('img').onclick=()=>phBox.classList.toggle('big');phBox.querySelector('.x').onclick=()=>phBox.hidden=true}
+ if(a.pt&&GPT[a.pt]){T.ptP=GPT[a.pt]();pin8.position.copy(T.ptP).add(new THREE.Vector3(0,1.1,0));pin8.visible=true;if(first&&tour.follow!==null)FOCUS={p:T.ptP.clone(),k:0,on:true,t:0}}else T.ptP=null}
+// the docent's body while explaining: point, hold up a photo, or talk with a hand
+function docGesture(T,dt,t){const a=T.act;T.actT=(T.actT||0)+dt;const A=doc.arms;
+ if(a&&a.ph&&!a.pt){doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);A[0].rotation.x=A[1].rotation.x=-1.25;A[0].rotation.z=-.25;A[1].rotation.z=.25;return}
+ if(a&&a.pt&&T.ptP){const p=T.ptP,h=Math.atan2(p.x-T.x,p.z-T.z),ph=T.actT<4?1:0;// first look and point at the place, then turn back to us
+  const want=ph?h:Math.atan2(pos.x-T.x,pos.z-T.z);let d=want-doc.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));doc.g.rotation.y+=d*Math.min(1,dt*4);
+  const el=Math.atan2(p.y-1.5,Math.hypot(p.x-T.x,p.z-T.z));A[0].rotation.x=-(Math.PI/2+Math.min(1.1,el))*(ph?1:.55);A[0].rotation.z=-.15;doc.head.rotation.x=ph?-Math.min(.5,el*.6):0;
+  if(a.ph){docBoard.visible=!ph;if(!ph){A[1].rotation.x=-1.25}}return}
+ // talking hand
+ A[0].rotation.x=-.5-.25*Math.max(0,Math.sin(t*2.6));A[0].rotation.z=-.15;doc.head.rotation.y=.12*Math.sin(t*.9)}
+// the player reacts to what is said: nod, think, look surprised, look closely at a photo
+const REACT_RE=[[/불|화재|전쟁|무너|헐|부서|탔/,'wow','😮'],[/\?|까요|볼까|일까/,'chin','🤔'],[/사진/,'look8','👀'],[/[0-9]{3,4}년/,'nod','💡']];
+function reactPick(line){for(const[re,k,e]of REACT_RE)if(re.test(line))return[k,e];return['nod','🙂']}
+let REACT=null;
+function reactTick(dt,t,moving){if(!tour||tour.state!=='here'||moving||drive||ride||!player){REACT=null;return}const T=tour,dp=Math.hypot(T.x-pos.x,T.z-pos.z);if(dp>10)return;
+ const key=T.i+':'+T.li;if(!REACT||REACT.key!==key){const line=docBub._l||'';const[k,e]=reactPick(line);REACT={key,k,t:0};setTimeout(()=>{if(tour&&REACT&&REACT.key===key)emote(player,e,1.3)},600)}
+ REACT.t+=dt;// turn to the docent, or to where the docent points
+ const tgt=T.act&&T.act.pt&&T.ptP&&T.actT<4?T.ptP:doc.g.position;const want=Math.atan2(tgt.x-pos.x,tgt.z-pos.z);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*3);player.g.rotation.y=heading;
+ const H=player.head,u=REACT.t;if(u>3)return;
+ if(REACT.k==='nod'){H.rotation.x=.22*Math.max(0,Math.sin(u*6))}
+ else if(REACT.k==='wow'){H.rotation.x=-.18;player.arms.forEach((a,i)=>{a.rotation.x=-.45;a.rotation.z=i?-.25:.25});if(H.userData.mouth){H.userData.mouth.visible=true;H.userData.mouth.scale.set(.6,.9,1)}}
+ else if(REACT.k==='chin'){pose(player,'chin',t)}
+ else if(REACT.k==='look8'){H.rotation.x=.12;player.b.rotation.x=.08}}
+// people around notice the docent group: they look at us, walkers step a little aside, and the character at a stop greets us
+function awareTick(dt,t){if(!tour&&!docBye)return;const gx=doc.g.position.x,gz=doc.g.position.z;
+ const look=(P,x,z,k=1)=>{const a=Math.atan2(x-P.g.position.x,z-P.g.position.z)-P.g.rotation.y;const w=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(w)<2.2)P.head.rotation.y=Math.max(-1,Math.min(1,w))*k};
+ for(const n of npcs){if(!n.g.visible)continue;const dx=n.g.position.x-gx,dz=n.g.position.z-gz,d=Math.hypot(dx,dz);if(d>9)continue;look(n,gx,gz,.8);
+  const dpl=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if((d<2.4||dpl<2.2)&&n.stop<=0){const sg=n.lat>=0?1:-1;if(Math.abs(n.lat)<2.2)n.lat+=sg*dt*1.3}}
+ for(const a of[idlers,crowd])for(const P of a){if(!P.g||!P.g.visible)continue;const d=Math.abs(P.g.position.x-gx)+Math.abs(P.g.position.z-gz);if(d<8)look(P,gx,gz,.7)}
+ for(const a of actors){const P=a.P;if(!P.g.visible)continue;const d=Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z);if(d>10)continue;look(P,pos.x,pos.z,.9);
+  if(tour&&tour.state==='here'&&FP[tour.T.stops[tour.i]]===a.f){if(!a.greet8||a.greet8.k!==tour.T.id+tour.i){a.greet8={k:tour.T.id+tour.i,t:0};emote(P,a.f.id==='p_scarf'?'👋':'🙇',1.6)}a.greet8.t+=dt;if(a.greet8.t<1.6)pose(P,'bow',a.greet8.t*1.6)}}}
+// saying goodbye: a smile and a bow, then the docent walks off and disappears
+let docBye=null;
+function docFarewell(kid){if(!doc.g.visible)return;const x=doc.g.position.x,z=doc.g.position.z,away=Math.atan2(x-pos.x,z-pos.z);docBye={t:0,a:away};const l=LANG==='ko'?(kid?'함께해 줘서 고마워! 즐거운 시간 보내!':'감사합니다. 행복한 시간 되세요!'):tr('감사합니다. 행복한 시간 되세요!');docBub._l=l;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(l)}`;say(l,LANG,1,1,DOCV)}
+function byeTick(dt,t){const B=docBye;if(!B)return;B.t+=dt;const H=doc.head;
+ if(B.t<2.4){doc.g.rotation.y=Math.atan2(pos.x-doc.g.position.x,pos.z-doc.g.position.z);pose(doc,'bow',Math.min(B.t,1.3));if(H.userData.mouth){H.userData.mouth.visible=true;H.userData.mouth.scale.set(1.1,.32,1)}}
+ else{if(H.userData.mouth)H.userData.mouth.visible=false;doc.b.rotation.x=0;let a=B.a;const sp=1.7*dt;let ok=false;for(const r of[0,.5,-.5,1,-1,1.6,-1.6,2.4]){const nx=doc.g.position.x+Math.sin(a+r)*sp,nz=doc.g.position.z+Math.cos(a+r)*sp;if(free(nx,nz)){doc.g.position.x=nx;doc.g.position.z=nz;B.a=a+r;ok=true;break}}doc.g.rotation.y=B.a;animate(doc,ok?1:0,dt);
+  if(B.t>2.8&&B.t<3.1){const ar=doc.arms[0];ar.rotation.x=-2.5}}
+ const p=doc.g.position;tmpV.set(p.x,2.35,p.z).project(camera);if(B.t<4.5&&tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true;
+ if(B.t>7||Math.hypot(p.x-pos.x,p.z-pos.z)>16){doc.g.visible=false;docBub.hidden=true;docBye=null}}
+// camera: look at and zoom into the place being pointed at, then ease back; dragging the view cancels it
+function focusCam(dt){const F=FOCUS;if(!F)return;F.t+=dt;if(drag)F.on=false;if(F.t>6.5)F.on=false;F.k+=((F.on?1:0)-F.k)*Math.min(1,dt*(F.on?1.6:2.4));
+ if(F.on){const wy=Math.atan2(pos.x-F.p.x,pos.z-F.p.z);let d=wy-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*1.8);pitch+=(Math.max(.06,Math.min(.25,pitch))-pitch)*Math.min(1,dt*2)}
+ const L=tmpV.copy(tgt).lerp(F.p,F.k*.8);camera.lookAt(L);const fv=60-F.k*22;if(Math.abs(camera.fov-fv)>.05){camera.fov=fv;camera.updateProjectionMatrix()}
+ if(!F.on&&F.k<.01){FOCUS=null;camera.fov=60;camera.updateProjectionMatrix()}}
+// ---------- pinch to zoom on phones and tablets; the reach depends on the screen size ----------
+const ZR=(()=>{const s=Math.min(screen.width||innerWidth,screen.height||innerHeight);return s<380?[2.2,40]:s<500?[2.6,46]:s<900?[3.2,54]:[4,60]})();
+{const pts=new Map();let P0=null;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];P0={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,dist};drag=null}},true);
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(P0&&pts.size>=2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1])||1;dist=Math.min(ZR[1],Math.max(ZR[0],P0.dist*P0.d/d));drag=null}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)P0=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+// the page itself can be pinch-zoomed too (menus and text), more on small screens
+{const m=document.querySelector('meta[name=viewport]'),s=Math.min(screen.width||innerWidth,screen.height||innerHeight);if(m&&matchMedia('(pointer:coarse)').matches)m.setAttribute('content',`width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=${s<380?3:s<500?2.5:s<900?2:1.6},user-scalable=yes`)}
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
@@ -2610,12 +2808,12 @@ function tickBody(){
   if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
   if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
-  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!drag&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
-   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}
+  let followAnim=0;if(tour&&tour.follow&&m<=.05&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
+   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
-  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));
+  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
   try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
   SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>lmTick(dt,t));
@@ -2640,10 +2838,11 @@ function tickBody(){
     if(!c.found&&d<2.2){c.found=true;c.leave=3.2;c.g.rotation.y=Math.atan2(c.x-pos.x,c.z-pos.z);const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthTest:false}));hs.scale.set(.45,.45,1);hs.position.set(0,.95,0);c.g.add(hs);c.heart=hs;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(TCF('야옹~ 고양이를 찾았어요 {0}/9',catGot.size));earn(rndWon(1000,5000),'고양이를 찾았어요');checkQuests()}}
   if(tour){const T=tour;const tgtF=FP[T.T.stops[T.i]];const dp=Math.hypot(T.x-pos.x,T.z-pos.z);
     if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}{const lt=T.trail[T.trail.length-1];if(!lt||Math.hypot(lt[0]-T.x,lt[1]-T.z)>1)T.trail.push([T.x,T.z])}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
-      if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt)}
+      if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt);SAFE(()=>docGesture(T,dt,t))}
     doc.g.position.set(T.x,0,T.z);
-    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const ss=stopSay().map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>5&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;say(ss[T.li%ss.length],LANG,1,1,DOCV)}return ss[T.li%ss.length]})();
+    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,DOCV)}return ss[T.li%ss.length]})();
     tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`;const c=$('#tt .cur');if(c)c.textContent=line}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
+  SAFE(()=>awareTick(dt,t));SAFE(()=>byeTick(dt,t));
   // nearest place or shop
   let best=null,bd=7;for(const fe of FEAT){if(!inEra(fe))continue;const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
   if(!best){bd=4.5;for(const sh of shops){if((sh.era8||'now')!==era)continue;const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
@@ -2653,7 +2852,7 @@ function tickBody(){
   tgt.set(pos.x,1.45+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
   if(player&&!drive&&!ride)player.g.visible=camD>.95;
-  camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);
+  camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);SAFE(()=>focusCam(dt));
   if(SHOW)SAFE(()=>showCam(dt));
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
