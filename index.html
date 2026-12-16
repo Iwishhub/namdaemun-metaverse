@@ -215,7 +215,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v8.5</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v8.5.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -508,7 +508,7 @@ function buildInteriors(){const IM=c=>new THREE.MeshLambertMaterial({color:c});
    const tables=[];for(let x=-W+1.2;x<=W-.9&&tables.length<4;x+=2.3)for(const z of[1.3,hall-1])if(z>.9&&z<hall-.5&&tables.length<4)tables.push([x,z]);
    tables.forEach(([x,z],k)=>{put(1.1,.06,.7,wood,x,.72,z);put(.08,.7,.08,wood,x,.36,z);for(const sx of[-.38,.38])for(const sz of[-.55,.55])cy(.14,.42,IM('#b53a2a'),x+sx,.21,z+sz);
      if(b.glass==='galchi'){cy(.2,.1,IM('#2a2a2a'),x-.2,.8,z);cy(.17,.12,red,x-.2,.89,z);cy(.2,.1,IM('#2a2a2a'),x+.25,.8,z);cy(.17,.12,red,x+.25,.89,z)}else{cy(.16,.1,steel,x-.25,.8,z);cy(.16,.1,steel,x+.25,.8,z)}
-     if(k<3){const c1=ppl(['#3d6e9e','#7a4a6a','#6b7b5a'][k],'#2a2a2a',x-.38,z-.55,toBack,k%2===1,true);c1.arms[1].rotation.x=-1.1;const c2=ppl(['#c8322a','#e8e2d0','#4a4a52'][k],'#3a3a3a',x+.38,z+.55,toFront,k%2===0,true);c2.arms[0].rotation.x=-1}});
+     if(k<3){const c1=ppl(['#3d6e9e','#7a4a6a','#6b7b5a'][k],'#2a2a2a',x-.38,z-.55,toFront,k%2===1,true);c1.arms[1].rotation.x=-1.1;const c2=ppl(['#c8322a','#e8e2d0','#4a4a52'][k],'#3a3a3a',x+.38,z+.55,toBack,k%2===0,true);c2.arms[0].rotation.x=-1}});
    const cook=ppl('#f4f1ea','#2a2a2a',W*.55,hall+.8,toFront,true,false);cook.arms[1].rotation.x=-1;put(2,.9,.6,steel,W*.4,.45,hall+1.4);cy(.22,.2,IM('#2a2a2a'),W*.25,1,hall+1.4);cy(.22,.2,IM('#2a2a2a'),W*.6,1,hall+1.4)}
   else if(b.glass==='mandu'||b.glass==='hyoja'){
    // steamer counter right behind the window, a few tables, dough work in the back
@@ -1576,16 +1576,34 @@ prompt.onclick=act;$('#jump').addEventListener('pointerdown',e=>{e.preventDefaul
 const map=$('#map'),mg=map.getContext('2d');{const z=$('#mapZ');const pl=()=>{const r=map.getBoundingClientRect();z.style.left=(r.right-z.offsetWidth-6)+'px';z.style.top=(r.top+6)+'px'};addEventListener('resize',pl);setTimeout(pl,50);setTimeout(pl,1200);z.onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const i=MAPK.indexOf(mapK);mapK=MAPK[Math.max(0,Math.min(MAPK.length-1,i+ +b.dataset.z))];save('ndm-mapk',mapK);drawMap()};map.addEventListener('wheel',e=>{e.preventDefault();const i=MAPK.indexOf(mapK);mapK=MAPK[Math.max(0,Math.min(MAPK.length-1,i+(e.deltaY<0?1:-1)))];save('ndm-mapk',mapK)},{passive:false})}
 const _mapDummy=0,MX=[-260,320],MZ=[-230,260];
 const mx=x=>(x-MX[0])/(MX[1]-MX[0])*map.width,mz=z=>(z-MZ[0])/(MZ[1]-MZ[0])*map.height,ms=map.width/(MX[1]-MX[0]);
-const base=document.createElement('canvas');base.width=map.width;base.height=map.height;{const g=base.getContext('2d');g.fillStyle='#f1efe9';g.fillRect(0,0,base.width,base.height);
-  const poly=(P,c)=>{g.fillStyle=c;g.beginPath();P.forEach(([x,z],i)=>i?g.lineTo(mx(x),mz(z)):g.moveTo(mx(x),mz(z)));g.closePath();g.fill()};
-  poly(plaza,'#d3dec8');poly(market,'#e8e3d8');
-  g.lineCap=g.lineJoin='round';roadNet.forEach(n=>{g.strokeStyle=/footway|service|pedestrian|path/.test(n.r.t)?'#ffffff':'#cbc8c1';g.lineWidth=Math.max(1.5,n.W[0]*ms);g.beginPath();n.pts.forEach(([x,z],i)=>i?g.lineTo(mx(x),mz(z)):g.moveTo(mx(x),mz(z)));g.stroke()});
-  blds.forEach(b=>poly(b.p,'#c2bcb0'));poly(gateFoot,'#c4302b');
-  g.fillStyle='#333';g.font='700 14px "Noto Sans KR",sans-serif';g.textAlign='center';[['퇴계로',-60,236],['남대문로',150,-200],['세종대로',-235,-40],['숭례문',-150,-82]].forEach(([t,x,z])=>{g.strokeStyle='#f1efe9';g.lineWidth=4;g.strokeText(t,mx(x),mz(z));g.fillText(t,mx(x),mz(z))})}
+// one base map per era: today's streets, the walled gate and pond of 1897, the tram lines and ruins of the 1950s, the grass island of 1970
+const MAPSTY={now:{bg:'#f1efe9',main:'#cbc8c1',foot:'#ffffff',bld:'#c2bcb0',mkt:'#e8e3d8',plaza:'#d3dec8',ink:'#333',names:[['퇴계로',-60,236],['남대문로',150,-200],['세종대로',-235,-40],['숭례문',-150,-82]]},
+ '1897':{bg:'#e9dcbd',main:'#d2bd8e',foot:'#dccaa0',bld:'#9c8a6c',mkt:'#e3d2ac',ink:'#4a3520',names:[['숭례문',-150,-86]]},
+ '1950':{bg:'#e3e0d8',main:'#a9a59c',foot:'#cfcbc2',bld:'#9a8f82',mkt:'#d9d2c4',ink:'#2f2f2f',names:[['퇴계로',-60,236],['남대문로',150,-200],['태평로',-235,-40],['남대문',-150,-82]]},
+ '1970':{bg:'#ebe8e1',main:'#b9b6ae',foot:'#f4f2ec',bld:'#a9a49a',mkt:'#e2dcd0',ink:'#2f2f2f',names:[['퇴계로',-60,236],['남대문로',150,-200],['태평로',-235,-40],['남대문',-150,-82]]}};
+const BASES={};
+function mkBase(e){const S=MAPSTY[e]||MAPSTY.now,c=document.createElement('canvas');c.width=map.width;c.height=map.height;const g=c.getContext('2d');g.fillStyle=S.bg;g.fillRect(0,0,c.width,c.height);
+  const pth=P=>{g.beginPath();P.forEach(([x,z],i)=>i?g.lineTo(mx(x),mz(z)):g.moveTo(mx(x),mz(z)))},poly=(P,col)=>{g.fillStyle=col;pth(P);g.closePath();g.fill()};
+  if(S.plaza)poly(plaza,S.plaza);poly(market,S.mkt);
+  if(e==='1970')poly(gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.85,GC[1]+(z-GC[1])*1.85]),'#b9caa0');
+  g.lineCap=g.lineJoin='round';roadNet.forEach(n=>{const foot=/footway|service|pedestrian|path/.test(n.r.t);g.strokeStyle=foot?S.foot:S.main;g.lineWidth=Math.max(1.5,n.W[0]*ms*(e==='1897'&&!foot?.6:1));pth(n.pts);g.stroke()});
+  blds.forEach(b=>{if(e==='1950'&&b.ruin50){g.fillStyle='#6f655a';pth(b.p);g.closePath();g.fill();g.save();g.clip();g.strokeStyle='#e3e0d8';g.lineWidth=1;const xs=b.p.map(p=>mx(p[0])),zs=b.p.map(p=>mz(p[1]));for(let t=Math.min(...xs)-30;t<Math.max(...xs)+30;t+=4){g.beginPath();g.moveTo(t,Math.min(...zs)-2);g.lineTo(t+30,Math.max(...zs)+30);g.stroke()}g.restore()}else poly(b.p,S.bld)});
+  if(e==='1897'){ // the city wall either side of the gate and the Namji pond in front
+   g.strokeStyle='#6b5a45';g.lineCap='butt';g.lineWidth=Math.max(3,4.4*ms*1.3);for(const sg of[-1,1]){g.beginPath();g.moveTo(mx(GC[0]+GV[0]*GHW*sg),mz(GC[1]+GV[1]*GHW*sg));g.lineTo(mx(GC[0]+GV[0]*(GHW+130)*sg),mz(GC[1]+GV[1]*(GHW+130)*sg));g.stroke()}
+   const pc=[GC[0]+GU[0]*34+GV[0]*24,GC[1]+GU[1]*34+GV[1]*24],cr=(a,u)=>[pc[0]+GV[0]*a+GU[0]*u,pc[1]+GV[1]*a+GU[1]*u];poly([cr(-12,-7),cr(12,-7),cr(12,7),cr(-12,7)],'#6f9fb0')}
+  if(e==='1950'){ // tram lines: double track drawn as a dark line with sleepers
+   try{for(const t of tramPaths()){g.strokeStyle='#3a3a3a';g.lineWidth=2.2;g.setLineDash([]);pth(t.P);g.stroke();g.strokeStyle=S.bg;g.lineWidth=1;g.setLineDash([3,3]);pth(t.P);g.stroke();g.setLineDash([])}}catch(_){}}
+  poly(gateFoot,'#c4302b');
+  const lbl=(t,x,z,sz=14)=>{g.font=`700 ${sz}px "Noto Sans KR",sans-serif`;g.textAlign='center';g.strokeStyle=S.bg;g.lineWidth=4;g.strokeText(t,mx(x),mz(z));g.fillStyle=S.ink;g.fillText(t,mx(x),mz(z))};
+  S.names.forEach(([t,x,z])=>lbl(t,x,z));
+  if(e==='1897'){lbl('한양 도성',GC[0]+GV[0]*100+GU[0]*-14,GC[1]+GV[1]*100+GU[1]*-14,11);lbl('남지',GC[0]+GU[0]*40+GV[0]*44,GC[1]+GU[1]*40+GV[1]*44,11);for(const[k,t,dz]of[['e97_chang','선혜청 창내장',-8],['e97_chil','칠패',20]]){const f=FP[k];if(f)lbl(t,f.px,f.pz+dz,11)}}
+  if(e==='1950')lbl('전찻길',-60,-150,12);
+  if(e==='1970'){const f=FP.e70_central;if(f)lbl('중앙상가',f.px,f.pz-8,12)}
+  return c}
 let mapK=+load('ndm-mapk',1)||1;const MAPK=[1,1.6,2.6,4];
 function drawMap(){const k=mapK,W=map.width,H=map.height;let cx=W/2,cy=H/2;mg.fillStyle='#f1efe9';mg.fillRect(0,0,W,H);mg.save();if(k>1){const px=Math.max(W/2/k,Math.min(W-W/2/k,mx(pos.x))),pz=Math.max(H/2/k,Math.min(H-H/2/k,mz(pos.z)));mg.translate(W/2,H/2);mg.scale(k,k);mg.translate(-px,-pz);cx=W/2+(mx(pos.x)-px)*k;cy=H/2+(mz(pos.z)-pz)*k}else{cx=mx(pos.x);cy=mz(pos.z)}
-  mg.drawImage(base,0,0);mg.save();mg.strokeStyle='#e0a100';mg.lineWidth=2/Math.sqrt(k);mg.setLineDash([5/k,4/k]);mg.strokeRect(mx(BOUND[0]+1),mz(BOUND[2]+1),mx(BOUND[1]-1)-mx(BOUND[0]+1),mz(BOUND[3]-1)-mz(BOUND[2]+1));mg.restore();FEAT.forEach(f=>{if(!inEra(f))return;mg.fillStyle=visited.has(f.id)?'#8a8680':'#c4302b';mg.beginPath();mg.arc(mx(f.px),mz(f.pz),5/Math.sqrt(k),0,7);mg.fill()});mg.restore();
-  mg.save();mg.translate(cx,cy);mg.rotate(-heading);mg.fillStyle='#111';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.moveTo(0,11);mg.lineTo(-7,-7);mg.lineTo(7,-7);mg.closePath();mg.fill();mg.stroke();mg.restore()}
+  const E9=typeof era==='string'?era:'now';mg.fillStyle=(MAPSTY[E9]||MAPSTY.now).bg;mg.fillRect(0,0,W,H);mg.drawImage(BASES[E9]||(BASES[E9]=mkBase(E9)),0,0);mg.save();mg.strokeStyle='#e0a100';mg.lineWidth=2/Math.sqrt(k);mg.setLineDash([5/k,4/k]);mg.strokeRect(mx(BOUND[0]+1),mz(BOUND[2]+1),mx(BOUND[1]-1)-mx(BOUND[0]+1),mz(BOUND[3]-1)-mz(BOUND[2]+1));mg.restore();FEAT.forEach(f=>{if(!inEra(f))return;mg.fillStyle=visited.has(f.id)?'#8a8680':'#c4302b';mg.beginPath();mg.arc(mx(f.px),mz(f.pz),5/Math.sqrt(k),0,7);mg.fill()});mg.restore();
+  mg.save();mg.translate(cx,cy);mg.fillStyle='rgba(43,90,168,.25)';mg.beginPath();mg.arc(0,0,17+2*Math.sin(performance.now()/300),0,7);mg.fill();mg.rotate(-heading);mg.fillStyle='#111';mg.strokeStyle='#fff';mg.lineWidth=3.5;mg.lineJoin='round';mg.beginPath();mg.moveTo(0,16);mg.lineTo(-10,-10);mg.lineTo(0,-5);mg.lineTo(10,-10);mg.closePath();mg.fill();mg.stroke();mg.restore()}
 
 // ---------- time travel: four eras of Sungnyemun and the market ----------
 Object.assign(SRC,{ar2:SRC.ar});
