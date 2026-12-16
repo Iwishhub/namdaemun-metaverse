@@ -223,7 +223,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v9.6</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v9.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1533,7 +1533,7 @@ $('#bTour').onclick=()=>{if(toursEl.hidden){closeCard();$('#eras').hidden=true;q
 $('#toursClose').onclick=()=>toursEl.hidden=true;
 $('#tlist').onclick=e=>{const b=e.target.closest('[data-t]');if(b)startTour(TOURS.find(t=>t.id===b.dataset.t))};
 function startTour(T){toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0,trail:[[x,z]],follow:load('ndm-follow',matchMedia('(pointer:coarse)').matches),lv:kidMode()?'kid':'adult'};docBye=null;doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
-function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=docRoute(f,tour.x,tour.z);tour.act=null;try{docBoard.visible=false;pin8.visible=false;phBox.hidden=true}catch(e){}tour.pi=0;tour.li=0;tour.lt=0;renderTourBar()}
+function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=docRoute(f,tour.x,tour.z);tour.act=null;try{docBoard.visible=false;pin8.visible=false;phBox.hidden=true}catch(e){}tour.pi=0;tour.li=0;tour.lt=0;tour.done8=null;tour.wrapL=null;tour.wk8=null;tour.spk='';renderTourBar()}
 function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?((tour.lv==='kid'&&st.sayK)||st.say):(fD(FP[st.id]).match(/[^.。!?]+[.。!?]?/g)||[]).map(x=>x.trim()).filter(Boolean).map(x=>[x,''])}
 function stopText(f){return stopSay().map(x=>x[0]).join(' ')}
 function srcLine(say){const ks=[...new Set(say.map(x=>x[1]).filter(k=>k&&SRC[k]))];return ks.length?`<cite>${tr('출처')}: ${ks.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite>`:''}
@@ -4195,6 +4195,145 @@ function mAgain(m){if(!m)return;let n=0;const go=()=>{if(MPH){MPH.done=0;if(++n<
  const b=document.createElement('button');b.className='ag';b.dataset.ag='1';b.textContent='📸 '+TC('한 장 더 찍기');const sv=row.querySelector('#mpSave');sv?sv.after(b):row.prepend(b);
  const oc=el.onclick;el.onclick=e=>{if(e.target.closest('[data-ag]')){el.hidden=true;mAgain(m);return}if(oc)oc(e)}}}
 window.__mAgain=mAgain;
+// ---------- v9.7 docent stories: what the docent says while walking, and fuller era tours ----------
+window.WALKT={
+ hist:{theme:['한양도성은 백악, 낙산, 목멱, 인왕 네 산의 능선을 따라 쌓았고, 둘레가 약 18.6km나 돼요.','조선 시대에는 밤에 종을 쳐 성문을 닫고, 새벽에 다시 종을 쳐 열었어요. 이를 인정과 파루라고 불렀어요.','숭례문은 서울에서 가장 오래된 목조 건물로 꼽혀요. 600년 넘게 이 자리를 지켜 왔지요.','남대문시장은 점포가 1만 곳이 넘는, 우리나라를 대표하는 전통시장으로 소개돼요.'],
+  lead:{gate:['곧 보일 숭례문은 「예를 높인다」는 뜻의 이름을 가졌어요. 왜 그런 이름인지는 도착해서 들려 드릴게요.'],p_jeong:['다음은 한양 도성을 설계한 인물로 알려진 정도전이에요. 성문 이름에 숨은 규칙이 있답니다.'],p_yang:['숭례문 현판 글씨의 주인공으로 전해지는 양녕대군을 만나러 가요.'],guard:['성문을 지키던 수문군의 의식을 재현한 모습을 볼 수 있어요. 북소리에 귀 기울여 보세요.'],west:['이제 성문 밖 시장으로 들어가요. 옛날 성 밖 사람들도 이 길로 장을 보러 왔을 거예요.'],main:['시장 한가운데 큰길로 가요. 간판에 적힌 가게 이름들을 눈여겨보세요.'],dokkaebi:['마지막은 「도깨비」라는 별명이 붙은 시장이에요. 왜 도깨비일지 한번 맞혀 보세요.']}},
+ food:{theme:['시장 먹자골목은 새벽부터 일하는 상인들의 든든한 한 끼에서 시작됐다고들 해요.','골목 식당들은 손님이 오면 작은 반찬을 여러 가지 내어 주곤 해요.','가게 앞에 김이 모락모락 나면 막 쪄 낸 거예요. 줄이 길수록 회전이 빨라 따끈하지요.'],
+  lead:{galchi:['첫 메뉴는 매콤한 갈치조림이에요. 냄비째 보글보글 끓는 모습을 떠올려 보세요.'],kal:['다음은 칼국수 골목이에요. 좁은 골목에 의자가 다닥다닥 붙어 있어요.'],mandu:['이번엔 만두예요. 고기만두와 김치만두 중 무엇이 끌리나요?'],hyoja:['왕만두 맛집이 한 곳 더 있어요. 두 집 맛을 비교해 보는 것도 재미예요.'],bwon:['시원한 냉면 한 그릇 하러 가요. 오래 자리를 지켜 온 식당이에요.'],hotteok:['마지막은 디저트, 야채호떡이에요! 달콤한 호떡과는 또 다른 맛이랍니다.']}},
+ shop:{theme:['남대문시장은 도매와 소매가 함께 이뤄져요. 새벽엔 상인들이 물건을 떼 가고, 낮엔 손님들이 구경을 오지요.','여기선 「조금만 깎아 주세요」 한마디가 인사처럼 오가요. 웃으며 흥정해 보세요.','그릇, 카메라, 액세서리, 수입 식품까지, 상가마다 전문 분야가 달라요.'],
+  lead:{scarf:['첫 가게는 노래로 손님을 부르는 스카프 가게예요. 노랫소리가 들리면 거의 다 온 거예요.'],p_scarf:['그 가게 주인을 모티브로 한 캐릭터를 만나요. 실제 인물을 존중해 얼굴은 닮게 만들지 않았어요.'],sauna:['이번엔 지하 수입상가예요. 계단을 내려가면 신기한 물건이 가득해요.'],daedo:['그릇과 주방용품, 액세서리가 모인 대도상가로 가요.'],flower:['꽃 향기가 나기 시작하면 꽃상가에 거의 다 온 거예요.'],kids:['마지막은 아동복 상가예요. 전국의 아동복 도매가 모이는 곳으로 알려져 있어요.']}},
+ culture:{theme:['시장 상인들은 서로를 「이모」, 「사장님」이라 부르며 이웃처럼 지내요.','새벽 도매 시간과 낮 소매 시간, 시장은 하루에 두 번 얼굴을 바꿔요.','명절 대목이 되면 시장 골목은 발 디딜 틈 없이 붐벼요.'],
+  lead:{flower:['새벽 꽃시장 사람들의 이야기부터 들어 볼게요.'],west:['시장 입구로 가요. 이곳에서 수십 년씩 장사해 온 분들이 많아요.'],dokkaebi:['단속을 피해 사라졌다 나타났다던 시장, 그 이야기를 들으러 가요.'],main:['시장 한복판 큰길이에요. 짐을 실은 오토바이와 수레를 조심하세요.'],kal:['점심시간 상인들의 단골 식당 골목으로 가요.'],kids:['새벽 버스를 타고 전국에서 옷을 떼러 오던 이야기를 들려 드릴게요.']}},
+ kids:{theme:['숭례문 지붕 끝에는 잡상이라는 작은 흙 인형들이 줄지어 앉아 있어. 나쁜 기운을 막아 준대.','이 시장에는 가게가 만 개도 넘는대! 하루에 다 보려면 한 가게에 몇 초밖에 못 있겠지?','해치는 서울을 지키는 상상의 동물이야. 길에서 해치와 친구들을 찾아봐!'],
+  lead:{gate:['커다란 대문으로 가 볼까? 지붕이 두 층이야!'],p_jeong:['대문 이름을 지은 사람을 만나러 가자.'],p_yang:['글씨를 아주 잘 썼다는 왕자님 이야기가 있어.'],west:['이제 시장으로 출발! 맛있는 냄새가 나면 시장에 온 거야.'],main:['시장 큰길이야. 같이 온 사람과 떨어지지 않게 조심!'],hotteok:['마지막은 호떡! 뜨거우니까 호호 불어 먹어야 해.']}},
+ quick:{theme:['처음이라면 숭례문에서 시작해 시장 큰길을 따라 걷는 게 가장 쉬운 길이에요.','관광안내소에서 지도를 받으면 가게 찾기가 훨씬 쉬워요.','작은 노점에서는 현금이 편할 때도 있으니 조금 챙겨 두면 좋아요.'],
+  lead:{gate:['먼저 남대문, 숭례문부터 볼게요.'],guard:['운이 좋으면 수문장 의식을 볼 수 있어요.'],west:['이제 시장 안으로 들어가요.'],main:['시장 중심 거리로 가요.'],hotteok:['출출하면 호떡 한 입!'],scarf:['노래하는 스카프 가게로 가요.'],info:['마지막은 관광안내소예요. 궁금한 건 여기서 물어보면 돼요.']}},
+ e1897:{theme:['1897년 10월, 고종은 나라 이름을 대한제국으로 바꾸고 황제 자리에 올랐어요.','이 무렵 성문은 밤에 닫혔다가 새벽 종소리에 맞춰 열렸어요. 성 밖 상인들은 문이 열리기를 기다렸겠지요.','칠패, 종루, 배오개. 조선 후기 서울 사람들은 이 세 시장에서 먹을거리와 물건을 구했어요.'],
+  lead:{gate:['1897년의 숭례문으로 가요. 아직 양옆에 성벽이 그대로 붙어 있어요.'],e97_wall:['성벽을 따라 걸어 볼게요. 몇 년 뒤면 사라질 풍경이에요.'],e97_namji:['문 앞 연못으로 가요. 연못을 판 까닭에 재미있는 해석이 전해져요.'],e97_chil:['생선 냄새가 나면 칠패예요. 조선 후기 서울의 큰 시장 가운데 하나였어요.'],e97_chang:['마지막은 창고 안에 선 시장, 창내장이에요. 오늘 남대문시장의 시작점이랍니다.']}},
+ e1950:{theme:['1953년 7월 정전협정이 맺어진 뒤에도, 서울에는 한동안 무너진 건물과 판잣집이 많았어요.','물자가 모자라 헌 옷을 고쳐 입고, 군용품을 생활용품으로 바꿔 쓰는 일이 흔했어요.','피란을 다녀온 사람들과 북에서 내려온 사람들이 섞여, 시장은 살아갈 길을 찾는 곳이 되었어요.'],
+  lead:{e50_tram:['전찻길로 가요. 땡땡 소리가 나면 전차가 오는 거예요.'],gate:['전쟁을 견딘 숭례문을 보러 가요.'],e50_dye:['검은 물이 흐르는 골목이 보이면 염색집이에요.'],e50_yankee:['천막 아래 미국 물건이 쌓인 시장으로 가요.'],e50_dok:['이번엔 단속반과 숨바꼭질하던 시장이에요. 주위를 잘 살펴보세요.'],e50_abai:['북에서 내려온 사람들이 많아 붙은 별명의 시장이에요.'],e50_fire:['마지막은 큰불이 났던 자리예요. 조용히 둘러봐 주세요.']}},
+ e1970:{theme:['1970년 경부고속도로가 개통되면서, 지방 상인들이 서울 도매시장을 오가기가 쉬워졌어요.','1974년 8월에는 서울 지하철 1호선이 개통되어 서울역에서도 지하철을 탈 수 있게 되었어요.','이 시기 남대문시장은 옷, 그릇, 수입 잡화까지 전국 상인이 물건을 떼 가는 도매 중심지로 커 갔어요.'],
+  lead:{e70_gate:['차들 사이에 섬처럼 서 있는 숭례문으로 가요.'],e70_central:['불탄 자리에 새로 지은 콘크리트 상가로 가요.'],e70_dok:['지하로 내려가요. 이번엔 수입품 이야기예요.'],e70_kids:['마지막은 아동복 도매 골목이에요. 새벽이 가장 바쁜 곳이에요.']}}};
+// era tours: a story frame in the intro and more to say at each stop
+{const add={
+ e1897:{intro:'오늘은 성 밖에서 생선을 팔던 상인이 되었다고 상상하며 따라와 주세요.',stops:{
+  gate:['상상해 볼까요? 새벽 종소리가 울리면 무거운 문이 열리고, 생선 지게를 진 상인들이 줄지어 성 안으로 들어갔을 거예요.','숭례문 현판은 다른 문과 달리 세로로 걸려 있어요. 관악산의 불기운을 막으려 그랬다는 이야기가 전해집니다.'],
+  e97_wall:['성벽 돌은 쌓은 시대마다 모양과 크기가 달라서, 돌 모양으로 언제 쌓았는지 짐작하기도 해요.'],
+  e97_namji:['연못가는 성문을 드나드는 사람들이 잠시 숨을 돌리던 곳이었을 거예요. 물소리를 들으며 쉬어 가 보세요.'],
+  e97_chil:['한번 떠올려 볼까요? 마포 나루에 들어온 생선이 지게에 실려 이 길까지 왔어요. 「싱싱한 조기 사려!」 하는 외침이 들리는 듯하지요.'],
+  e97_chang:['1897년 문을 연 창내장은 이름과 모습을 여러 번 바꾸며, 120년 넘게 오늘까지 이어지고 있어요.']}},
+ e1950:{intro:'오늘은 전쟁 뒤 다시 장사를 시작한 상인의 눈으로 시장을 걸어 볼게요.',stops:{
+  e50_tram:['전차는 시장을 오가는 상인과 학생들의 발이 되어 주었어요.'],
+  gate:['전쟁 속에서도 문이 무너지지 않고 남았다는 것만으로 사람들에게 작은 위로가 되었을 거예요.'],
+  e50_dye:['검게 물들인 군복은 튼튼해서 일할 때 입기 좋았어요. 그 시절 많은 사람의 작업복이 되었지요.'],
+  e50_yankee:['이 시절엔 영어 글자가 찍힌 상자 하나도 귀한 물건이었어요.'],
+  e50_dok:['「단속반 떴다!」 외침 한마디에 좌판이 순식간에 사라지는 모습, 상상이 되나요?'],
+  e50_abai:['고향을 떠나온 상인들은 서로 의지하며 가게를 지켰어요. 시장은 새 이웃을 만나는 곳이기도 했어요.'],
+  e50_fire:['타고 남은 자리에서 다시 좌판을 펴는 상인들의 모습이, 이 시장을 오늘까지 이어 온 힘이었어요.']}},
+ e1970:{intro:'오늘은 지방에서 새벽 버스를 타고 올라온 도매 상인이 되어 볼까요?',stops:{
+  e70_gate:['도시가 빠르게 커지면서, 600년 된 문은 자동차 물결 한가운데 홀로 서 있게 되었어요.'],
+  e70_central:['콘크리트 상가는 불에 강하게 지었지만, 안을 가득 채운 옷감 때문에 불조심은 늘 큰 숙제였어요.'],
+  e70_dok:['「남대문에 가면 없는 게 없다」는 말이 생길 만큼, 귀한 수입품이 이곳에 모였어요.'],
+  e70_kids:['새벽 두세 시, 불 켜진 도매 가게 앞에 큰 보따리가 쌓이는 풍경이 이 골목의 일상이었어요.']}}};
+ for(const T of TOURS){const A=add[T.id];if(!A)continue;if(A.intro&&T.intro&&!T.intro.includes(A.intro))T.intro=T.intro.concat([A.intro]);
+  T.S.forEach(st=>{const L=A.stops[st.id];if(!L)return;for(const l of L){if(!st.say.some(x=>x[0]===l))st.say.push([l,''])}})}}
+// ---------- v9.7 docent: subtitle bar instead of panels, fewer cuts, face the docent, end-of-stop question, skip, walking talk, 1.2x walking ----------
+{const st=document.createElement('style');st.textContent=`
+body.tourOn #prompt,body.tourOn #cbar,body.tourOn #guEmo,body.tourOn .bubble:not(.docb),body.tourOn #docPh .x{display:none!important}
+body.tourOn.tourFollow #joy,body.tourOn.tourFollow #jump{opacity:0;pointer-events:none}
+body.tourOn #tour{top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 16px))!important;
+ background:rgba(24,18,16,.80)!important;color:#fff!important;border:0!important;box-shadow:0 6px 24px rgba(0,0,0,.35)!important;padding:8px 12px 9px!important;border-radius:16px!important;backdrop-filter:blur(4px)}
+body.tourOn.tourWalk #tour{opacity:.92}
+body.tourOn:not(.tourFollow) #tour{bottom:max(150px,calc(env(safe-area-inset-bottom) + 150px))!important}
+body.tourOn #tour .thead .k{color:#ffcf7a!important;font-size:12px}
+body.tourOn #tour #tFold{display:none}
+body.tourOn #tour p#tt{font-size:15.5px;line-height:1.5;margin:3px 0 6px;max-height:4.6em;overflow:hidden;color:#fff;text-shadow:0 1px 2px #0008}
+body.tourOn #tour.more p#tt{max-height:38vh;overflow:auto}
+body.tourOn #tour .ask{color:#ffb4a8!important}body.tourOn #tour cite,body.tourOn #tour cite a{color:#cfc4bd!important}
+body.tourOn #tb{display:flex;flex-wrap:wrap;gap:6px}
+body.tourOn #tb button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:5px 11px;font-size:13px}
+body.tourOn #tb button.pri,body.tourOn #tb button.go{background:#ff8a3d;border-color:#ff8a3d;color:#fff;font-weight:700}
+body.tourOn #tb button.on{background:rgba(255,207,122,.3)}
+body.tourOn #tour:not(.more) #tb .ex{display:none}
+body.tourOn #tour .ch8{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}body.tourOn #tour .ch8 button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 14px;font-size:14.5px;font-weight:700}body.tourOn #tour .ch8 button.go{background:#ff8a3d;border-color:#ff8a3d}
+body.tourHere .npcb,body.tourHere .bubble{visibility:hidden!important}
+body.tourOn #docPh{left:8px!important;top:64px!important;transform:none!important;width:min(150px,34vw)!important;padding:4px!important;opacity:.95}
+body.tourOn #docPh small{display:none}body.tourOn #docPh.big{width:min(900px,96vw)!important;left:50%!important;transform:translateX(-50%)!important}body.tourOn #docPh.big small{display:block}
+@media (max-width:640px){body.tourOn #map,body.tourOn #mapZ{opacity:0;pointer-events:none}body.tourOn #tour p#tt{font-size:14.5px}}
+`;document.head.appendChild(st)}
+// the bar: next, skip, pause and stop stay; everything else folds behind "more"
+let DPAUSE=false;
+{const _rt=renderTourBar;renderTourBar=function(){_rt();if(!tour)return;const tb=$('#tb'),T=tour;if(!tb)return;const keep=new Set(['next','end','skip8','more8','pause8','act']);
+ tb.querySelectorAll('button[data-x]').forEach(b=>{if(!keep.has(b.dataset.x))b.classList.add('ex')});
+ const mk=(x,txt,cls)=>{const b=document.createElement('button');b.dataset.x=x;b.textContent=txt;if(cls)b.className=cls;return b};
+ const first=tb.firstChild;
+ if(T.state==='here'&&T.done8!==T.i){tb.insertBefore(mk('skip8','⏭ '+TC('넘기기')),first);tb.insertBefore(mk('pause8',DPAUSE?'▶ '+TC('계속'):'⏸ '+TC('멈춤')),first)}
+ tb.appendChild(mk('more8',$('#tour').classList.contains('more')?'▴ '+TC('접기'):'⋯ '+TC('더보기')));
+ const nx=tb.querySelector('[data-x=next]');if(nx&&T.stay8!==T.i)nx.classList.add('ex');
+ // the question at the end of a stop
+ const old=$('#tour .ch8');if(old)old.remove();
+ if(T.state==='here'&&T.done8===T.i){const n=T.T.stops.length,last=T.i>=n-1;const d=document.createElement('div');d.className='ch8';
+  d.append(mk('go8',last?'🎉 '+TC('투어 마치기'):'▶ '+TC('다음 장소로'),'go'),mk('again8','↺ '+TC('다시 듣기')),mk('stay8','🔎 '+TC('조금 더 둘러볼게요')));tb.before(d)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('#tour [data-x]');if(!b||!tour)return;const x=b.dataset.x,T=tour;
+ if(x==='more8'){$('#tour').classList.toggle('more');renderTourBar()}
+ else if(x==='skip8'){stopVoice8();T.lt=999;DPAUSE=false;T.hold8=false;renderTourBar()}
+ else if(x==='pause8'){DPAUSE=!DPAUSE;T.hold8=DPAUSE;if(DPAUSE)stopVoice8();renderTourBar()}
+ else if(x==='go8'){goNext8()}
+ else if(x==='again8'){T.li=0;T.lt=0;T.spk='';T.done8=null;T.wrapL=null;T.seen=null;DPAUSE=false;T.hold8=false;renderTourBar()}
+ else if(x==='stay8'){const c=$('#tour .ch8');if(c)c.remove();T.stay8=T.i;const nx=$('#tb [data-x=next]');if(nx)nx.classList.remove('ex');toast(TC('천천히 둘러보세요. 준비되면 「다음 장소」를 누르세요.'))}},true);
+const roJ=w=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;if(c<0||c>11171)return'(으)로';const b=c%28;return b===0||b===8?'로':'으로'};
+function stopVoice8(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{if(window.babbleStop)babbleStop()}catch(e){}}
+function goNext8(){const tb=$('#tb');if(!tb)return;const b=document.createElement('button');b.dataset.x='next';b.hidden=true;tb.appendChild(b);b.click();b.remove()}
+// end of a stop: the closing question, said once, and the choice buttons
+function docDone(T){const st=T.T.S[T.i],n=T.T.stops.length,f=FP[T.T.stops[T.i]],last=T.i>=n-1;const nf=last?null:FP[T.T.stops[T.i+1]];
+ const ask=LANG==='ko'?((T.lv==='kid'&&st.askK)||st.ask||''):'';
+ let w;if(LANG==='ko'){w=(ask?ask+' ':'')+(last?`오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?`:`여기까지가 「${fN(f)}」 이야기예요. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 볼까요?`)}
+ else w=last?TC('오늘 이야기는 여기까지예요. 투어를 마칠까요?'):TCF('여기까지가 「{0}」 이야기예요. 다음 장소 「{1}」(으)로 가 볼까요?',fN(f),fN(nf));
+ T.wrapL=w;try{docLine(T,-1)}catch(e){}say(w,LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}));renderTourBar()}
+// walking talk: the intro on the first leg, then a teaser for the next place and a story that fits the tour's theme
+function walkLine(T,dt){if(LANG!=='ko'&&!window.WALK_I18N)return null;const f=FP[T.T.stops[T.i]];
+ if(!T.wk8||T.wk8.i!==T.i){const L=[];const W=(window.WALKT||{})[T.T.id]||{};
+  if(T.i===0){const intro=(T.lv==='kid'&&T.T.introK)||T.T.intro||[];if(LANG==='ko')L.push(...intro)}
+  if(LANG==='ko'){L.push(T.i===0?`첫 번째 장소 「${fN(f)}」${roJ(fN(f))} 갈게요. 저를 따라오세요.`:`이번엔 「${fN(f)}」${roJ(fN(f))} 가요. 걸으면서 이야기 하나 들려 드릴게요.`);
+   const tz=(W.lead||{})[f.id];if(tz)L.push(...(T.lv==='kid'&&tz.k?tz.k:tz.a||tz));
+   const th=(T.lv==='kid'&&W.themeK)||W.theme||[];if(th.length){T.tb8=(T.tb8||0);L.push(th[T.tb8%th.length]);T.tb8++}}
+  T.wk8={i:T.i,L,k:0,t:0,said:-1}}
+ const W8=T.wk8;W8.t+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;
+ if(W8.k<W8.L.length){if(W8.said!==W8.k){W8.said=W8.k;W8.t=0;say(W8.L[W8.k],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}
+  if(W8.t>Math.max(4.2,W8.L[W8.k].length*.13)&&!busy)W8.k++;return W8.L[Math.min(W8.k,W8.L.length-1)]}
+ return LANG==='ko'?`「${fN(f)}」까지 조금만 더 가요.`:null}
+// fewer cuts: the arrival shot, and one look at the first thing pointed at; no reaction close-ups or talk cuts
+{const _sq=shotQ;shotQ=function(S){if(!S||!tour)return;if(S.kind==='crane'||S.kind==='ots'){if(tour._pt8===tour.i)return;tour._pt8=tour.i;return _sq(S)}}}
+// each frame: page state, speeds, and the player turning to the docent
+let _p8=null;function t96Tick(dt,t){const on=!!tour;document.body.classList.toggle('tourOn',on);document.body.classList.toggle('tourFollow',!!(tour&&tour.follow));document.body.classList.toggle('tourWalk',!!(tour&&tour.state==='walk'));document.body.classList.toggle('tourHere',!!(tour&&tour.state==='here'));
+ window.__spK=on?1.2:1;window.__docK=on?1.2:1;if(!on){DPAUSE=false;const m=$('#tour');if(m)m.classList.remove('more');_p8=null;return}
+ const T=tour;if(T.state==='here'&&T._sh8!==T.i){T._sh8=T.i;try{if(card&&!card.hidden)closeCard()}catch(e){}}
+ if(!player||drive||ride||(typeof MPH!=='undefined'&&MPH)||window.__in)return;
+ const moved=_p8?Math.hypot(pos.x-_p8[0],pos.z-_p8[1]):0;_p8=[pos.x,pos.z];const self=(joy&&joy.m>.05)||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+ if(self)return;const dp=Math.hypot(T.x-pos.x,T.z-pos.z);if(dp>16)return;
+ if(moved>.02&&T.follow)return;// still walking behind the docent: keep facing the way we go
+ const pt=T.state==='here'&&T.act&&T.act.pt&&T.ptP&&T.actT<2.8?T.ptP:doc.g.position;const want=Math.atan2(pt.x-pos.x,pt.z-pos.z);heading+=ang(want,heading)*Math.min(1,dt*4);player.g.rotation.y=heading}
+{const _mt=mTick;mTick=function(dt,t){_mt(dt,t);SAFE(()=>t96Tick(dt,t))}}
+// ---------- v9.7 past eras: more people round the market, and walkers and sellers with more to say ----------
+const ERA_TALK={
+ '1897':{laugh:['허허','허허허, 그렇지','하하, 농도 잘하시오'],haggle:['에누리 좀…','한 푼만 깎아 주시오','너무 비싸오','덤 좀 얹어 주시구려'],offer:['이거 보시오','오늘 새벽에 들어온 거요','두고 보면 아쉬울 거요'],count:['한 푼, 두 푼…','엽전 다섯 닢이오','셈이 맞소?'],cheer:['얼씨구!','좋다!','절씨구!'],shrug:['글쎄올시다','그건 모르겠소','허, 참'],
+  walk:['문 열리자마자 왔소','성 안 장보다 여기가 싸다오','올해 배추 값이 어떻소?','마포 나루에 배가 들어왔다더군','해 지기 전에 성에 들어가야 하오','장터 구경 가세','조기 한 두름 사 가야겠소','전차를 놓는다는 소문 들었소?']},
+ '1950':{laugh:['하하','허허, 그러게 말이야','하하, 살다 보니'],haggle:['좀 싸게 해 줘요','반값에 안 돼요?','에이, 너무 비싸다','하나 더 끼워 줘요'],offer:['진짜 미제예요','부대에서 나온 거예요','튼튼해요, 한번 입어 봐요'],count:['하나, 둘…','환이 모자라네','거스름돈 여기요'],
+  walk:['단속 뜬대, 조심해!','피란 갔다 돌아왔어요','고향 소식은 들었소?','오늘도 장사 시작이다','전차 타고 왔어요','염색집에 옷 맡기러 가요','깡통 하나라도 팔아야지','다시 일어서야지요']},
+ '1970':{laugh:['하하','호호','아이고, 웃겨라'],haggle:['떼면 얼마요?','열 장이면 깎아 줘요','현금이면 싸게 돼요?'],offer:['요즘 유행이에요','서울 아이들이 다 입어요','이거 잘 나가요'],count:['한 장, 두 장…','한 묶음에 열 장','계산 끝!'],
+  walk:['새벽 버스 타고 왔어요','지하 상가 가 봤어요?','고속도로 생기니 금방이네','물건 떼러 왔어요','아동복은 저 골목이에요','짐 좀 같이 들어 줘요','오늘 물건 좋다던데','점심은 칼국수 어때요?']}};
+const ERA_CALLS={'1897':['싸게 드리리다~','물 좋은 것 있소~','어서 오시오~'],'1950':['미제요, 미제!','군복 있어요, 군복!','초콜릿 있어요!','깡통 있어요~'],'1970':['골라 골라!','도매가로 드려요!','떨이요, 떨이!','새로 들어왔어요!']};
+{const _et=emoTxt;emoTxt=function(P){const E=ERA_TALK[era],k=P.pk;if(E){if(k==='call'){const C=ERA_CALLS[era];return P.call8&&Math.random()<.55?P.call8:C[Math.floor(Math.random()*C.length)]}const L=E[k];if(L)return L[Math.floor(Math.random()*L.length)]}return _et(P)}}
+// walkers say something now and then, when the player is near
+let ewT=0;function eraWalkTalk(dt){if(era==='now'||!ERA_TALK[era]||(ewT+=dt)<2.2)return;ewT=0;if(typeof tour!=='undefined'&&tour&&tour.state==='here')return;
+ const L=ERA_TALK[era].walk,near=EWALK.filter(P=>P.g.visible&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<16);if(!near.length||Math.random()<.35)return;
+ const P=near[Math.floor(Math.random()*near.length)];emote(P,L[Math.floor(Math.random()*L.length)])}
+{const _mt=mTick;mTick=function(dt,t){_mt(dt,t);SAFE(()=>eraWalkTalk(dt))}}
+// more people round the market in each past era
+{const _c97=crowd97;crowd97=function(grp){_c97(grp);for(const[k,n,R]of[['e97_chang',10,18],['e97_chil',6,13]]){const f=FP[k];if(f)walkers('1897',f.px,f.pz,R,n,{porter:1})}}}
+{const _c50=crowd50;crowd50=function(grp){_c50(grp);for(const k of['e50_dok','e50_abai','e50_dye','e50_fire']){const f=FP[k];if(f)walkers('1950',f.px,f.pz,10,6,{porter:1})}}}
+{const _c70=crowd70;crowd70=function(grp){_c70(grp);for(const k of['e70_central','e70_dok','e70_kids']){const f=FP[k];if(f)walkers('1970',f.px,f.pz,11,8,{porter:1})}}}
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
 // ---------- loop ----------
@@ -4217,7 +4356,7 @@ function tickBody(){
   if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
   let followAnim=0;if(tour&&tour.follow&&m<=.05&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
-   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
+   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
@@ -4245,10 +4384,10 @@ function tickBody(){
   for(const c of cats){if(!c.g.visible)continue;if(c.leave>0){c.leave-=dt;const a=c.g.rotation.y;c.g.position.x+=Math.sin(a)*4.2*dt;c.g.position.z+=Math.cos(a)*4.2*dt;c.g.position.y=Math.abs(Math.sin(c.leave*14))*.08;c.tail.rotation.z=Math.sin(t*12)*.6;if(c.heart){c.heart.position.y+=dt*.5;c.heart.material.opacity=Math.min(1,c.leave)}if(c.leave<=0)c.g.visible=false;continue}const d=Math.hypot(c.x-pos.x,c.z-pos.z);if(d>60)continue;c.tail.rotation.z=Math.sin(t*2+c.x)*.5;if(d<6)c.head.rotation.y=Math.atan2(pos.x-c.x,pos.z-c.z)-c.g.rotation.y;
     if(!c.found&&d<2.2){c.found=true;c.leave=3.2;c.g.rotation.y=Math.atan2(c.x-pos.x,c.z-pos.z);const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthTest:false}));hs.scale.set(.45,.45,1);hs.position.set(0,.95,0);c.g.add(hs);c.heart=hs;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(TCF('야옹~ 고양이를 찾았어요 {0}/9',catGot.size));earn(rndWon(1000,5000),'고양이를 찾았어요');checkQuests()}}
   if(tour){const T=tour;const tgtF=FP[T.T.stops[T.i]];const dp=Math.hypot(T.x-pos.x,T.z-pos.z);
-    if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}{const lt=T.trail[T.trail.length-1];if(!lt||Math.hypot(lt[0]-T.x,lt[1]-T.z)>1)T.trail.push([T.x,T.z])}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
+    if(T.state==='walk'){const wp=T.path[T.pi];if(dp<13&&wp){const dx=wp[0]-T.x,dz=wp[1]-T.z,L=Math.hypot(dx,dz),st2=3.4*(window.__docK||1)*dt;if(L<=st2){T.x=wp[0];T.z=wp[1];T.pi++}else{T.x+=dx/L*st2;T.z+=dz/L*st2}{const lt=T.trail[T.trail.length-1];if(!lt||Math.hypot(lt[0]-T.x,lt[1]-T.z)>1)T.trail.push([T.x,T.z])}doc.g.rotation.y=Math.atan2(dx,dz);animate(doc,1,dt)}else animate(doc,0,dt);
       if(!wp){T.state='here';renderTourBar()}}else{doc.g.rotation.y=Math.atan2(pos.x-T.x,pos.z-T.z);animate(doc,0,dt);SAFE(()=>docGesture(T,dt,t))}
     doc.g.position.set(T.x,0,T.z);
-    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`)):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy){T.lt=0;T.li=(T.li+1)%ss.length}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}return ss[T.li%ss.length]})();
+    const line=T.state==='walk'?(dp>=13?tr('여기예요! 따라오세요.'):((()=>{try{return walkLine(T,dt)}catch(e){console.error(e);return null}})()||tf('가요',fN(tgtF),`${tgtF.name}(으)로 가요.`))):(()=>{const sr=stopSay(),ss=sr.map(x=>x[0]);T.lt+=dt;const busy=SND.voice&&window.speechSynthesis&&speechSynthesis.speaking;if(T.lt>(actOf(sr,T.li)?8:5.5)&&!busy&&!T.hold8){T.lt=0;if(T.li+1<ss.length)T.li++;else if(T.done8!==T.i){T.done8=T.i;SAFE(()=>docDone(T))}}if(T.spk!==T.i+':'+T.li&&dp<20){T.spk=T.i+':'+T.li;docLine(T,T.li);say(ss[T.li%ss.length],LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}))}return T.done8===T.i&&T.wrapL?T.wrapL:ss[T.li%ss.length]})();
     tmpV.set(T.x,2.35,T.z).project(camera);if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1&&dp<45){if(docBub._l!==line){docBub._l=line;docBub.innerHTML=`<b>${tr('도슨트')}</b>${esc(line)}`;const c=$('#tt .cur');if(c)c.textContent=line}docBub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;docBub.hidden=false}else docBub.hidden=true}
   SAFE(()=>awareTick(dt,t));SAFE(()=>byeTick(dt,t));
   SAFE(()=>gTick(dt,t));SAFE(()=>inTick(dt,t));SAFE(()=>festTick(dt,t));SAFE(()=>mTick(dt,t));SAFE(()=>t91Tick(dt,t));
