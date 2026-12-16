@@ -3998,7 +3998,7 @@ const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
 {const d=document.createElement('div');d.id='guEmo';d.innerHTML=`<button class="main" aria-label="${TC('포즈')}" title="${TC('포즈')}">😊</button>`+GU_EMO.map(id=>{const p=PPOSE.find(q=>q.id===id);return`<button class="l" data-p="${id}">${p.emo} ${TC(p.name)}</button>`}).join('');document.body.appendChild(d);
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('main')){d.classList.toggle('open');return}d.classList.remove('open');guPose(b.dataset.p)}}
 function guPose(id){const pp=PPOSE.find(q=>q.id===id);if(!pp||!player)return;GU_P={pp,t:0,x:pos.x,z:pos.z};emote(player,pp.emo,1.6)}
-function guTick(dt,t){const P=player;if(!P||!P.gu)return;const ui=$('#guEmo');if(ui){const mp=$('#mpv'),hide=!!(drive||MPH||document.body.classList.contains('sheet')||(mp&&!mp.hidden&&mp.style.display!=='none'));ui.style.display=hide?'none':'';if(hide)ui.classList.remove('open');const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
+function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#guEmo');if(ui){const mp=$('#mpv'),hide=!!(drive||MPH||document.body.classList.contains('sheet')||(mp&&!mp.hidden&&mp.style.display!=='none'));ui.style.display=hide?'none':'';if(hide)ui.classList.remove('open');const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
  // the curved face follows whatever face is showing (blinks, photo faces)
  if(P.faceD){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm&&P.faceD.material!==fm.material)P.faceD.material=fm.material}
  const A=P.guA&&P.guA.A,moving=!drive&&Math.abs(P.legs[0].rotation.x)>.03;
@@ -4157,7 +4157,7 @@ function rxPick(line,a,li,n){const C=[];
  if(li===n-1&&n>1)C.push(['bow','🙇']);
  if(!C.length)C.push(['nod','🙂'],['lean','😊'],['look','👀'],['nod','👍']);
  let p=C[Math.floor(Math.random()*C.length)];if(p[0]===RXL&&C.length>1)p=C[(C.indexOf(p)+1)%C.length];RXL=p[0];return p}
-function rxReset(){const P=player;if(!P)return;if(typeof guOff==='function'&&P.gu)guOff(P);P.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});P.head.rotation.set(0,0,0);if(P.b){P.b.rotation.x=0;P.b.rotation.z=0;P.b.position.y=0}
+function rxReset(){const P=player;if(!P)return;if(typeof guOff==='function'&&(P.gu||P.nc))guOff(P);P.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});P.head.rotation.set(0,0,0);if(P.b){P.b.rotation.x=0;P.b.rotation.z=0;P.b.position.y=0}
  if(P.head.userData.mouth)P.head.userData.mouth.visible=false;P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=0});try{phoneOf(P,false)}catch(e){}}
 reactTick=function(dt,t,moving){const P=player;if(!tour||tour.state!=='here'||moving||drive||ride||!P||(typeof MPH!=='undefined'&&MPH)){if(REACT&&!REACT.done)rxReset();REACT=null;return}
  const T=tour,dp=Math.hypot(T.x-pos.x,T.z-pos.z);if(dp>10){if(REACT&&!REACT.done){rxReset();REACT.done=1}return}
@@ -4228,7 +4228,7 @@ const _mv=new THREE.Vector3();
 function mBodyPush(S,dt){const g=S.m.g,P=player;if(!P)return;const pr=.2*((P.guA&&P.guA.TW)||1)+.05,ph=S.ph||1.5;let pen=0;
  g.traverse(c=>{if(!c.isMesh||!c.visible||c.userData.guOut)return;const pa=c.geometry.attributes.position;if(!pa)return;const n=pa.count,st=Math.max(1,Math.floor(n/40));for(let k=0;k<n;k+=st){_mv.fromBufferAttribute(pa,k);c.localToWorld(_mv);if(_mv.y>ph*.98||_mv.y<.05)continue;const d=Math.hypot(_mv.x-pos.x,_mv.z-pos.z);if(d<pr)pen=Math.max(pen,pr-d)}});
  if(pen>.015){const dx=pos.x-g.position.x,dz=pos.z-g.position.z,L=Math.hypot(dx,dz)||1,s=Math.min(pen,dt*1.2),nx=pos.x+dx/L*s,nz=pos.z+dz/L*s;if(free(nx,nz)){pos.x=nx;pos.z=nz;S.x=pos.x;S.z=pos.z;P.g.position.copy(pos)}}}
-{const _pt=mPhotoTick;mPhotoTick=function(dt,t){const S=MPH;_pt(dt,t);if(!S||MPH!==S||!player||!player.gu||S.t<=.5||S.done!==undefined&&S.done<=0)return;
+{const _pt=mPhotoTick;mPhotoTick=function(dt,t){const S=MPH;_pt(dt,t);if(!S||MPH!==S||!player||!(player.gu||player.nc)||S.t<=.5||S.done!==undefined&&S.done<=0)return;
   if(S.t<3.2)mBodyPush(S,dt);
   if(!S.sol||(S.solP&&Math.hypot(pos.x-S.solP[0],pos.z-S.solP[1])>.03)){const keep=player.arms.map(a=>[a.rotation.clone(),a.el?a.el.rotation.clone():null]);S.sol=armSolve(S)||[null,null];player.arms.forEach((a,i)=>{a.rotation.copy(keep[i][0]);if(a.el&&keep[i][1])a.el.rotation.copy(keep[i][1])})}
   const w=Math.min(1,(S.t-.5)*3);player.arms.forEach((a,i)=>{const p=S.sol[i];if(!p)return;a.rotation.set(p[0]*w,p[1]*w,p[2]*w);if(a.el)a.el.rotation.set(p[3]*w,0,p[4]*w)})}}
