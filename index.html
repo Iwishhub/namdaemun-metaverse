@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.28</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.29</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3119,7 +3119,7 @@ function buildEraLife(id,grp){
    if(hash(ei,403)<.42){const w=VW[Math.floor(hash(ei,404)*VW.length)],cc=VC[Math.floor(hash(ei,406)*VC.length)],u=at.add(w,cc[0],cc[1]),t=Math.min(1,e.len*.2),q=[e.a[0]+e.d[0]*t,e.a[1]+e.d[1]*t],y0=3.9,y1=y0+2.6+hash(ei,408)*.8;
     for(const sg of[-1,1]){const o=[q[0]+e.d[0]*sg*.02,q[1]+e.d[1]*sg*.02],A=[o[0]+e.n[0]*.15,o[1]+e.n[1]*.15],Bq=[o[0]+e.n[0]*1.0,o[1]+e.n[1]*1.0];const[ua,ub]=sg<0?[u[0],u[2]]:[u[2],u[0]];VB.quad([A[0],y0,A[1]],[Bq[0],y0,Bq[1]],[Bq[0],y1,Bq[1]],[A[0],y1,A[1]],[ua,u[1]],[ub,u[1]],[ub,u[3]],[ua,u[3]])}}});
   inst(grp,new THREE.CylinderGeometry(.025,.025,1.6,6),M('#9a9a9a'),posts);instBox(grp,M('#9a9a9a'),bars,null,false);instBox(grp,M('#ffffff'),gar,cloth70,false);
-  const bg=new THREE.SphereGeometry(.42,10,7);bg.scale(1,.72,1);inst(grp,bg,M('#ffffff'),bund,['#c94a3a','#3a5a9a','#d9b84a','#e8e2d0','#6a8a4a','#8a3a6a']);
+  bjInst(grp,bund);
   const vm=VB.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:THREE.DoubleSide}));scene.remove(vm);grp.add(vm);
   // the Central Arcade (1969) gets its name on the front
   {const f=FP.e70_central;if(f){let be=null,bd=40;for(const e of edges){if(e.len<6)continue;const dd=Math.hypot(e.m[0]-f.px,e.m[1]-f.pz);if(dd<bd){bd=dd;be=e}}if(be)sign('중앙상가','#1f4fa8','#ffffff',Math.min(be.len-1,7),1.1,grp,be.m[0]+be.n[0]*.16,7.4,be.m[1]+be.n[1]*.16,Math.atan2(be.n[0],be.n[1]))}}
@@ -3166,8 +3166,58 @@ function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{f
  walkers(id,cx,cz,R,o.walk||0,{porter:1});
  for(let k=0;k<(o.ox||0);k++){const p=pick(3);if(!p)break;const ry=rnd()*6.283;ox97(grp,p[0],p[1],ry);const lx=p[0]+Math.cos(ry)*1.9,lz=p[1]-Math.sin(ry)*1.9;eraPerson(id,lx,lz,ry+Math.PI/2,{act:'vend',call:'장작 사려~',i:k,fem:false})}}
 // ---------- v8.6 busier streets in the 1950s and 1970s: shoppers, people carrying cloth bundles, browsers at the shopfronts ----------
-function bundleOn(P,k){const cols=['#c94a3a','#3a5a9a','#d9b84a','#e8e2d0','#6a8a4a','#8a3a6a'],m=M(cols[k%cols.length]),g=new THREE.SphereGeometry(.3,10,8);
- if(P.fem&&k%2===0){part(g,m,0,P.hy+.24,0,P.b,[1.15,.62,1.05]);P.arms[0].rotation.x=-2.6;P.arms[0].userData.hold8=1}else{part(g,m,0,1.25,-.3,P.b,[1.1,1.15,.75])}}
+// v10.27 보따리: 달걀 같은 공 대신 보자기로 싼 짐. 네모나게 각진 몸통(주름·처짐), 위에서 모아 묶은 매듭과 두 귀,
+// 무늬 천(꽃무늬·체크·줄무늬·민무늬 테두리). 등에 질 때는 천 끝을 어깨 너머 가슴 앞에서 묶고, 머리에 일 때는 똬리를 받친다.
+const BJ={tex:{},geo:null};
+function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
+ const C=[['#b8322a','#f2d27a','#2e7d4f'],['#2f4f8f','#e9e2cf','#c9443a'],['#c99a2e','#7a2e2e','#f4ecd6'],['#e7dfcb','#9a3b3b','#4a6a8a'],['#4f7a3f','#e8d27a','#c0392b'],['#7a2f5f','#f0c9d8','#e8b84a']][k%6];
+ const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=C[0];g.fillRect(0,0,128,128);
+ const ty=k%4;let r=k*977+13;const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
+ if(ty===0){for(let i=0;i<22;i++){const x=R()*128,y=R()*128,s=4+R()*5;g.fillStyle=C[1];for(let p=0;p<5;p++){const a=p/5*Math.PI*2;g.beginPath();g.arc(x+Math.cos(a)*s*.55,y+Math.sin(a)*s*.55,s*.42,0,7);g.fill()}g.fillStyle=C[2];g.beginPath();g.arc(x,y,s*.3,0,7);g.fill()}}
+ else if(ty===1){g.globalAlpha=.55;g.fillStyle=C[1];for(let i=0;i<128;i+=16){g.fillRect(i,0,6,128);g.fillRect(0,i,128,6)}g.globalAlpha=.5;g.fillStyle=C[2];for(let i=8;i<128;i+=16){g.fillRect(i,0,2,128);g.fillRect(0,i,128,2)}}
+ else if(ty===2){for(let i=0;i<128;i+=12){g.fillStyle=C[1];g.fillRect(0,i,128,4);g.fillStyle=C[2];g.fillRect(0,i+6,128,1.5)}}
+ else{g.strokeStyle=C[1];g.lineWidth=6;g.strokeRect(9,9,110,110);g.lineWidth=2;g.strokeStyle=C[2];g.strokeRect(18,18,92,92);g.fillStyle=C[1];for(let i=0;i<14;i++){g.beginPath();g.arc(R()*128,R()*128,1.8,0,7);g.fill()}}
+ // soft folds
+ const gr=g.createLinearGradient(0,0,128,128);gr.addColorStop(0,'rgba(0,0,0,.10)');gr.addColorStop(.5,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);
+ return BJ.tex[k]={t,m:new THREE.MeshLambertMaterial({map:t}),dk:C[0]}}
+function bjGeo(){if(BJ.geo)return BJ.geo;
+ const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position,e=.5;
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const f=c=>Math.sign(c)*Math.pow(Math.abs(c),e);x=f(x);z=f(z);y=Math.sign(y)*Math.pow(Math.abs(y),.7);
+  if(y<0)y*=.92;else{const k=Math.max(0,y-.45)/.55;x*=1-k*.72;z*=1-k*.72;y=y-.06*(1-x*x)}// gathered towards the knot
+  const n=.035*Math.sin(x*9.1+z*4.3)*Math.cos(y*7.7+x*3.1)+.02*Math.sin(z*13+y*5);// wrinkles
+  const L=Math.hypot(x,y,z)||1;p.setXYZ(i,x+x/L*n,y+y/L*n*.5,z+z/L*n)}
+ g.computeVertexNormals();return BJ.geo=g}
+// body + gathered knot + two ears merged into one geometry (origin at the bottom centre), cached by size
+function bjMerged(w,h,d){const key=[w,h,d].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
+ const parts=[];const add=(g,f)=>{g=g.index?g.toNonIndexed():g.clone();f(g);parts.push(g)};
+ add(bjGeo(),g=>{g.scale(w/2,h/2,d/2);g.translate(0,h/2,0)});
+ add(new THREE.SphereGeometry(1,8,6),g=>{g.scale(w*.11,h*.1,w*.1);g.translate(0,h*.98,0)});
+ for(const s of[-1,1])add(new THREE.ConeGeometry(w*.085,h*.36,5),g=>{g.scale(1,1,.35);g.rotateZ(-s*1.05);g.translate(s*w*.1,h*1.06,0)});
+ const n=parts.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+ for(const g of parts){if(!g.attributes.normal)g.computeVertexNormals();P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.attributes.uv)U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));
+ return BJ.mg[key]=G}
+// a bundle of size w×h×d (metres), knot on top. Returns a group whose origin is the bottom centre.
+function bojagi(k,w,h,d){const T=bjTex(k),G=new THREE.Group(),m=new THREE.Mesh(bjMerged(w,h,d),T.m);m.castShadow=true;G.add(m);G.userData.tex=T;return G}
+// bundles piled on the ground: one instanced mesh per cloth pattern. list = [x,y,z,ry,scale]
+function bjInst(grp,list){if(!list.length)return;const g=bjMerged(.84,.56,.72);
+ for(let t=0;t<6;t++){const L=list.filter((_,i)=>i%6===t);if(!L.length)continue;const im=new THREE.InstancedMesh(g,bjTex(t).m,L.length);
+  L.forEach(([x,y,z,ry,s],i)=>{dummy.position.set(x,0,z);dummy.rotation.set(0,ry||0,0);dummy.scale.setScalar(s||1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});im.castShadow=true;im.receiveShadow=true;grp.add(im)}}
+function bundleOn(P,k){const fem=P.fem&&k%2===0,w=fem?.5:.52+(k%3)*.05,h=fem?.26:.42+(k%2)*.06,d=fem?.44:.3;
+ const B=bojagi(k,w,h,d);
+ if(fem){// carried on the head on a cloth ring (똬리), one hand steadying it
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));ring.rotation.x=Math.PI/2;ring.position.y=P.hy+.17;P.b.add(ring);
+  B.position.set(0,P.hy+.19,0);B.rotation.y=(k%5)*.3;P.b.add(B);P.arms[0].rotation.x=-2.4;P.arms[0].userData.hold8=1}
+ else{// on the back, the cloth ends brought over the shoulders and tied at the chest
+  B.position.set(0,.98,-.27);B.rotation.x=.12;P.b.add(B);
+  const sm=M(bjTex(k).dk),hy=P.hy||1.6,K=new THREE.Vector3(0,hy-.42,.115);
+  for(const sd of[-1,1]){const A=new THREE.Vector3(sd*.085,hy-.2,-.02),L=A.distanceTo(K),st=new THREE.Mesh(new THREE.BoxGeometry(.04,.012,L),sm);
+   st.position.copy(A).add(K).multiplyScalar(.5);st.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),K.clone().sub(A).normalize());P.b.add(st);
+   const ov=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,.24),sm);ov.position.set(sd*.085,hy-.19,-.13);ov.rotation.x=-.25;P.b.add(ov)}
+  const kt=new THREE.Mesh(new THREE.SphereGeometry(.032,8,6),sm);kt.scale.set(1.3,.8,.6);kt.position.copy(K);P.b.add(kt)}
+ P.bund8=B}
 function crowd70(grp){const id='1970',n0=EWALK.length;
  for(const p of mainPath)walkers(id,p[0],p[1],12,10,{});
  for(const k of['e70_central','e70_kids','e70_dok']){const f=FP[k];if(f)walkers(id,f.px,f.pz,10,8,{})}
@@ -3715,7 +3765,7 @@ function inPopulate(k){if(INL.pop[k])return;INL.pop[k]=1;const fl=IN.flG[k],L=IN
    const tp=clothes&&h(21+j)<.45?'hold':h(24+j)<.5?'browse':'haggle';mk(TOPS[Math.floor(h(27+j)*10)],['#3b3b3b','#5a4a3a','#2a3a5a'][j%3],fem,kidC?.62:.96+h(30+j)*.06,x,z,face+(h(33+j)-.5)*.5,tp,{i:Math.floor(h(36+j)*8),kid:kidC,sh,cat})}}
  // more walkers, some carrying cloth bundles on the head, who stop at a shop for a while
  for(let j=0;j<8;j++){const z=(j%4-1.5)*.55,a=mk(TOPS[(j*3+k)%10],'#444',j%3!==0,.95+inH(k,j)*.07,-17+j*5,z,0,'walk',{i:j,dir:j%2?1:-1,sp:.8+inH(k,j+20)*.4,stop:0,z0:z});
-  if(j%3===1){const bd=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),M(['#c0392b','#2c6fbb','#e5b53b'][j%3]));bd.scale.set(1.2,.7,1);bd.position.y=(a.P.hy||1.6)+.28;a.P.b.add(bd);a.load=1}}
+  if(j%3===1){const hy=a.P.hy||1.6,rg=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));rg.rotation.x=Math.PI/2;rg.position.y=hy+.17;a.P.b.add(rg);const bd=bojagi(j+k*3,.5,.26,.44);bd.position.y=hy+.19;bd.rotation.y=j*.7;a.P.b.add(bd);a.load=1}}
  // props in hands for the shoppers who hold a garment up to themselves
  for(const a of L)if(a.type==='hold'&&a.P.arms&&a.P.arms[1].el){const c=(IN_PAL[a.cat]||['#888'])[Math.floor(inH(a.ph*10|0,5)*4)],g=new THREE.Mesh(new THREE.BoxGeometry(.4,.55,.03),M(c));g.position.set(.05,-.36,.1);a.P.arms[1].el.add(g);a.prop=g}}
 function inLifeTick(dt,t,k){const L=INL.act[k];if(!L)return;const fx=IN.X+k*IN.DX;
