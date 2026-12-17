@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.43</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.44</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1846,6 +1846,58 @@ function cerClear(dt){if(!CZ_EX){CZ_EX=new Set(CAST);try{(UNIT||[]).forEach(u=>(
   if(walk&&n.g.visible){const ry=Math.atan2(ex,ez);n.g.rotation.y=ry;n.czR=ry;try{animate(n,1,dt)}catch(e){}}
   else if(n.czF!=null&&n.g.visible)czTurn(n,dt)}
  cerClear.any=any||!!ph||!!sr}
+
+// v10.44 emotion system, step 1 (design doc: claude.ai/artifact/J9hRMo5Kc3NuzyMAUkdsJw).
+// Each person has a mood: v (valence -1 sad/solemn .. +1 joyful) and a (arousal 0 calm .. 1 excited), around a resting mood.
+// Sources (festival stage by act, the gate rite, the docent telling of the 2008 fire) pull nearby people's mood;
+// neighbours within 4 m pull each other (weaker than sources); everything drifts back to rest (half-life ~20 s).
+// Updates run in ten slices (each person every ~0.5 s); what shows: walking pace, posture (head down when solemn), stopping to
+// watch, applause that spreads from the front, cheering at the stage. #emo in the address shows mood dots and the cost in ms.
+const EMO8={i:0,src:[],sig:[],keyF:-1,keyC:'',dbg:/emo/.test(location.hash),ms:0,dots:new Map(),cells:new Map()};
+function emoPeople(){const L=czPeople();if(FEST.aud&&FEST.on)L.push(...FEST.aud);return L}
+function emoWP(P){const e=P.g.matrixWorld.elements;return[e[12],e[14]]}
+function emoSources(t){const S=[];
+ if(era==='now'&&FEST.on&&FEST.built&&FEST.team>=0){const T=FEST_TEAMS[FEST.team],k=T[3],c=FEST.aud.length?FEST.aud.reduce((q,P)=>{q[0]+=P.g.position.x;q[1]+=P.g.position.z;return q},[0,0]).map(v=>v/FEST.aud.length):[FP.fest.px,FP.fest.pz];
+  const m={kpop:[.85,.9],band:[.8,.85],musical:[.5,.5],sing:[.35,.25],acoustic:[.35,.2],jazz:[.4,.3]}[k]||[.5,.5];S.push({x:c[0],z:c[1],r:30,v:m[0],a:m[1],tag:'fest',kind:k});
+  const sk=Math.floor(t/40);if((t%40)>36.5&&EMO8.keyF!==sk){EMO8.keyF=sk;EMO8.sig.push({x:c[0],z:c[1],r:34,k:'clap',t0:t})}}
+ if(era==='now'&&cerAct){const c=Math.cos(GPHI),sn=Math.sin(GPHI),x=GC[0]-c*12,z=GC[1]+sn*12;S.push({x,z,r:34,v:.05,a:.55,tag:'rite'});
+  try{const act=cerSchedule();if(act&&act.t>CDUR[act.kind]-5&&EMO8.keyC!==act.key){EMO8.keyC=act.key;EMO8.sig.push({x,z,r:40,k:'clap',t0:t})}}catch(e){}}
+ if(typeof tour!=='undefined'&&tour&&tour.state==='here'&&doc.g.visible&&/화재|불에|불타|방화|2008/.test(docBub._l||''))S.push({x:doc.g.position.x,z:doc.g.position.z,r:12,v:-.6,a:.15,tag:'fire'});
+ EMO8.src=S;EMO8.sig=EMO8.sig.filter(g=>t-g.t0<6)}
+function emo8Tick(dt,t){if(era!=='now'||!player)return;const t0=performance.now();
+ const L=emoPeople(),N=L.length;if(!N)return;
+ if(EMO8.i%10===0){emoSources(t);EMO8.cells.clear();for(const P of L){if(!P.g||!P.g.visible)continue;const[x,z]=emoWP(P);P.em8w=[x,z];const k=Math.floor(x/4)*4096+Math.floor(z/4);let a=EMO8.cells.get(k);if(!a)EMO8.cells.set(k,a=[]);a.push(P)}}
+ const sl=EMO8.i%10;EMO8.i++;
+ for(let j=sl;j<N;j+=10){const P=L[j];if(!P||!P.g||!P.g.visible||!P.em8w)continue;const E=P.em8||(P.em8={v:0,a:0,v0:.1+(rnd()-.5)*.3,a0:.25+rnd()*.2,ex:.3+rnd()*.7,clap:0,st:0});
+  const[x,z]=P.em8w,dp=Math.abs(x-pos.x)+Math.abs(z-pos.z);if(dp>90){E.v=E.v0;E.a=E.a0;continue}
+  let tv=E.v0,ta=E.a0,w=0,top=null;
+  for(const S of EMO8.src){const d=Math.hypot(x-S.x,z-S.z);if(d>S.r)continue;const k=(1-d/S.r)*(P.age8==='child'&&S.tag==='fire'?.4:1);if(k>w){w=k;top=S}tv+=(S.v-tv)*k;ta+=(S.a-ta)*k}
+  // neighbours within 4 m
+  let nv=0,na=0,nn=0;const gx=Math.floor(x/4),gz=Math.floor(z/4);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const A=EMO8.cells.get((gx+a)*4096+gz+b);if(A)for(const Q of A){if(Q===P||!Q.em8||!Q.em8w)continue;if(Math.hypot(Q.em8w[0]-x,Q.em8w[1]-z)<4){nv+=Q.em8.v;na+=Q.em8.a;nn++}}}
+  if(nn){const k=.35*(1-w*.5);tv+=(nv/nn-tv)*k;ta+=(na/nn-ta)*k}
+  const r=1-Math.exp(-.5*(.6+E.ex*.6));E.v+=(tv-E.v)*r;E.a+=(ta-E.a)*r;E.src=top;E.w=w;
+  // signals: applause spreads from the front, later for the quiet ones; some never join
+  for(const g of EMO8.sig){if(E.sg===g)continue;const d=Math.hypot(x-g.x,z-g.z);if(d>g.r)continue;E.sg=g;if(rnd()<.35+E.ex*.6){E.clapAt=t+.2+d*.04+(1-E.ex)*.6+rnd()*.3;E.clap=2.5+rnd()*1.5}}
+  // walkers near a source sometimes stop to watch (not at the rite: cerClear brings spectators there)
+  const walker=P.dir!=null&&P.s!=null;if(walker&&top&&top.tag!=='rite'&&w>.35&&!(P.stop>0)&&!P.czO&&(t-(E.st||0))>25&&rnd()<.25*w){P.stop=5+rnd()*8;E.st=t;E.face=Math.atan2(top.x-x,top.z-z)}
+  if(walker){if(P.sp0==null)P.sp0=P.sp;P.sp=P.sp0*(1+.18*(E.a-.3)-(E.v<-.25?.2:0))}}
+ // expression, every frame, for people near the player
+ for(const P of L){const E=P.em8;if(!E||!P.g||!P.g.visible||!P.em8w)continue;if(Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>45)continue;
+  const walker=P.dir!=null&&P.s!=null,stopped=!walker||P.stop>0;
+  if(E.clapAt&&t>=E.clapAt){if(t<E.clapAt+E.clap){if(stopped){pose(P,E.a>.7&&P.age8!=='senior'&&rnd()<.002?'cheer':'clap',t+(P.ph||0));if(rnd()<.004*E.ex)emote(P,'👏',1.2)}}else E.clapAt=0}
+  else if(stopped&&E.src&&E.w>.3){const S=E.src;
+   if(S.tag==='fest'&&!FEST.aud.includes(P)){const k=E.a>.7?(P.age8==='senior'?'clap':P.age8==='child'?'jump':'cheer'):E.a>.45?'clap':'look';if(E.a>.7&&Math.sin(t*1.3+(P.ph||0)*5)<.2)pose(P,'look',t);else pose(P,k,t+(P.ph||0))}
+   if(walker&&E.face!=null&&P.stop>0){if(E.fr==null)E.fr=P.g.rotation.y;E.fr+=((((E.face-E.fr)%6.2832)+9.4248)%6.2832-3.1416)*Math.min(1,dt*3);P.g.rotation.y=E.fr}else E.fr=null}
+  // solemn: head down, slower, quiet hands
+  if(E.v<-.25){const k=Math.min(1,(-.25-E.v)*3);P.head.rotation.x=Math.max(P.head.rotation.x,.32*k);P.head.rotation.y*=1-k*.8;if(stopped&&!(E.clapAt&&t>=E.clapAt)){P.arms.forEach(A=>{A.rotation.x*=1-k*.8;A.rotation.z*=1-k*.6});if(P.b)P.b.rotation.x=Math.max(P.b.rotation.x,.05*k)}}
+  // focused at the rite: stand straight, look at it
+  else if(E.src&&E.src.tag==='rite'&&E.w>.3&&stopped&&!(E.clapAt&&t>=E.clapAt)){P.head.rotation.y*=.3}}
+ if(EMO8.dbg)emoDebug(L);EMO8.ms=EMO8.ms*.95+(performance.now()-t0)*.05}
+function emoDebug(L){if(!EMO8.el){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:120px;z-index:40;background:rgba(0,0,0,.6);color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px';document.body.appendChild(d);EMO8.el=d;EMO8.dg=new THREE.SphereGeometry(.07,8,6)}
+ let n=0,hv=[0,0,0];for(const P of L){const E=P.em8;let s=EMO8.dots.get(P);if(!E||!P.g.visible||!P.em8w||Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>45){if(s)s.visible=false;continue}
+  if(!s){s=new THREE.Mesh(EMO8.dg,new THREE.MeshBasicMaterial({color:'#fff',depthTest:false}));s.renderOrder=9;scene.add(s);EMO8.dots.set(P,s)}
+  s.visible=true;s.position.set(P.em8w[0],(P.hy||1.6)*P.g.scale.y+.45,P.em8w[1]);s.scale.setScalar(.6+E.a*1.2);s.material.color.setHSL(E.v>0?.3-.0*E.v:.0+.62,.85,.35+Math.abs(E.v)*.3);n++;hv[E.v<-.25?0:E.v>.35?2:1]++}
+ EMO8.el.textContent=`emo ${EMO8.ms.toFixed(2)}ms · near ${n} · solemn ${hv[0]} calm ${hv[1]} joyful ${hv[2]} · src ${EMO8.src.map(s=>s.tag+(s.kind?':'+s.kind:'')).join(',')||'-'}`}
 
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 // ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
@@ -5767,7 +5819,7 @@ function tickBody(){
   if(SHOW)SAFE(()=>showCam(dt));
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
-  SAFE(()=>cerClear(dt));const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
+  SAFE(()=>cerClear(dt));SAFE(()=>emo8Tick(dt,t));const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
 }
 document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
 function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlayer(k);document.querySelectorAll('.who6 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===k));
