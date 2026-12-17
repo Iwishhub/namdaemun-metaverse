@@ -27,6 +27,7 @@ a{color:var(--ink)}
 .seg button{min-height:32px;font-size:13px;border-radius:999px;padding:0 14px;color:#444}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bNight{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;padding:0 14px;white-space:nowrap}
+#bRain{border:1px solid var(--line);border-radius:999px;min-height:34px;min-width:34px;font-size:15px;padding:0 8px;margin-left:6px}
 #list{position:fixed;top:64px;left:16px;width:min(340px,calc(100vw - 32px));list-style:none;margin:0;padding:6px;max-height:calc(100vh - 90px);overflow:auto;display:grid;gap:2px;z-index:4}
 #list[hidden],#prompt[hidden],#card[hidden],#cart[hidden],#quest[hidden],#race[hidden]{display:none}
 #list button{width:100%;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-radius:4px}
@@ -82,6 +83,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #cclear{border:1px solid var(--line);margin-top:10px;font-size:13px}
 #joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#0002;border:1px solid #fff8;touch-action:none;display:none}
 #knob{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#fafaf7e6;box-shadow:0 2px 8px #0004}
+#emoBar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:6px;z-index:4}#emoBar button{width:52px;height:52px;border-radius:50%;background:#fafaf7e6;box-shadow:0 2px 10px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1}#emoBar span{font-size:20px}#emoBar small{font-size:10px;margin-top:2px}#emoBar.solemn [data-k=clap],#emoBar.solemn [data-k=cheer]{display:none}body.showing #emoBar,body.sheet #emoBar{visibility:hidden}@media (pointer:coarse){#emoBar{bottom:auto;top:66px;left:auto;right:10px;transform:none;flex-direction:column}#emoBar button{width:46px;height:46px}}
 #jump{position:fixed;right:24px;bottom:40px;width:72px;height:72px;border-radius:50%;background:#fafaf7e6;box-shadow:0 2px 10px #0003;font-weight:700;display:none}
 #keys{position:fixed;left:16px;bottom:8px;font-size:12px;color:#fff;text-shadow:0 1px 3px #0009}
 #credit{position:fixed;right:16px;bottom:8px;font-size:12px;color:#fff;text-shadow:0 1px 3px #0009}
@@ -193,7 +195,7 @@ body.sheet #jump{visibility:hidden!important}
   <span id="mode" class="mchip"></span>
   <select id="lang" aria-label="언어 Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select>
   <button id="bWho" aria-expanded="false">캐릭터</button>
-  <button id="bNight">밤 보기</button>
+  <button id="bNight">노을 보기</button><button id="bRain" title="소나기">☔</button>
 </header>
 <ul id="list" class="panel" hidden></ul>
 <canvas id="map" width="440" height="372" aria-label="미니맵"></canvas>
@@ -224,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.35</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.50</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -833,7 +835,7 @@ if(RS)(()=>{
  // per frame: keep the new materials in step with the old ones (night windows, era colour changes, fades)
  const r0=renderer.render.bind(renderer);
  renderer.render=(s,c)=>{for(const m of rsList){const o=m.userData.src;if(o.emissiveIntensity!==m.userData.e0){m.userData.e0=o.emissiveIntensity;m.emissiveIntensity=o.emissiveIntensity}if(o.color.getHex()!==m.userData.c0){m.userData.c0=o.color.getHex();m.color.copy(o.color)}if(m.opacity!==o.opacity)m.opacity=o.opacity}
-   if(s===scene){const bg=scene.background;skyU.hor.value.copy(bg);const lum=bg.r*.3+bg.g*.6+bg.b*.1;zen.setRGB(bg.r*.72,bg.g*.84,Math.min(1,bg.b*1.0));tmpC.copy(bg).lerp(zen,lum>.3?.8:.4);skyU.top.value.copy(tmpC);dome.position.copy(c.position);
+   if(s===scene){const bg=scene.background;skyU.hor.value.copy(bg);const lum=bg.r*.3+bg.g*.6+bg.b*.1;zen.setRGB(bg.r*.72,bg.g*.84,Math.min(1,bg.b*1.0));tmpC.copy(bg).lerp(zen,lum>.3?.8:.4);skyU.top.value.copy(tmpC);if(window.ENV9S&&ENV9S.k>0)skyU.top.value.lerp(ENV9S.top,Math.min(1,ENV9S.k));dome.position.copy(c.position);
      roofTop.visible=occluders[0]?occluders[0].visible:true}
    r0(s,c)};
 })();
@@ -1089,10 +1091,24 @@ function ncPick(scale,fem,robe,want){if(want&&NC.V[want])return NC.V[want];const
 const _hA={},_hB={};function ncContrast(tm,bm){if(!tm||!bm||!tm.color||!bm.color)return;tm.color.getHSL(_hA);bm.color.getHSL(_hB);const d=_hA.l-_hB.l;if(Math.abs(d)>=.13)return;
  const l=d>=0||_hA.l>.5?Math.max(.05,_hA.l-.15):Math.min(.85,_hA.l+.15);bm.color.setHSL(_hB.h,_hB.s,l)}
 let NC_NECKG=null;
+// v10.35 era bodies: in 1897 a person keeps their own head, face and skeleton but wears a baked hanbok body (jeogori and chima or baji,
+// daenggi braid, jjok bun or sangtu), bound to the same bones; the own clothes, hair, hands and shoes are hidden meanwhile
+function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===vid)return;if(cur){cur.m.forEach(m=>m.parent&&m.parent.remove(m));P.eb8=null}
+ const own=[];P.g.traverse(o=>{if(o.userData.nc8)own.push(o)});
+ if(!vid||!NC.V[vid]){own.forEach(o=>{if(o.userData.nc8h){o.visible=true;delete o.userData.nc8h}});return}
+ const V=NC.V[vid],keep=o=>o===P.head||o.userData.nc8==='face'||o.userData.nc8==='head',find=k=>{const o=own.find(o=>o.userData.nc8===k&&!o.isSkinnedMesh)||own.find(o=>o.userData.nc8===k);return o&&o.material};
+ const skinM=find('skin')||ncPh(skin),hairMat=find('hair')||ncHair(V),shoeMat=find('shoes')||ncPh(shoeM);
+ own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
+ const mat=c=>c.m==='top'?P.tm:c.m==='bottom'?P.bm:c.m==='shoes'?shoeMat:c.m==='skin'?skinM:c.m==='hair'?hairMat:ncFix(c.c);const made=[];
+ for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
+  if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;P.g.add(m);made.push(m);continue}
+  const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
+ P.eb8={id:vid,m:made}}
+function eraBodyId(p,kid,young,r){if(kid||/^(gk|bk)$/.test(p.nc))return p.fem?'hkf':'hkm';if(p.fem)return young||p.age8==='young'?'hf1':'hf2';if(young||p.age8==='young')return 'hm1';return r<.22?'r1':r<.4?'r2':'hm2'}
 function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&o.v);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tm=ncP(top,NC_OFS(1)),bm=ncP(bottom),hm=ncHair(V);if(!robe)ncContrast(tm,bm);
  const mat=c=>c.m==='top'?tm:c.m==='bottom'?bm:c.m==='shoes'?ncPh(shoeM):c.m==='skin'?ncPh(skin):c.m==='hair'?hm:c.m==='face'?ncFace(V):ncFix(c.c);
- const put=(s,par)=>{let shoe=null;for(const c of V.ch)if(c.s===s){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.m==='face'){m.renderOrder=2;m.castShadow=false}par.add(m);if(c.m==='shoes')shoe=m}return shoe};
+ const put=(s,par)=>{let shoe=null;for(const c of V.ch)if(c.s===s){const m=new THREE.Mesh(ncGeo(c),mat(c));m.userData.nc8=c.m;m.castShadow=true;if(c.m==='face'){m.renderOrder=2;m.castShadow=false}par.add(m);if(c.m==='shoes')shoe=m}return shoe};
  put('b',b);
  const legs=[['R',0],['L',1]].map(([S])=>{const p=new THREE.Group();p.position.set(...V.G['l'+S]);put('l'+S,p);const kn=new THREE.Group();kn.position.set(...V.G['k'+S]);p.add(kn);p.shoe=put('k'+S,kn)||kn.children[0];p.kn=kn;b.add(p);return p});
  const arms=[['R',0],['L',1]].map(([S])=>{const p=new THREE.Group();p.position.set(...V.G['a'+S]);put('a'+S,p);const el=new THREE.Group();el.position.set(...V.G['e'+S]);p.add(el);put('e'+S,el);p.el=el;
@@ -1101,7 +1117,7 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
   p.remove=function(...o){for(const c of o){if(c.parent===el)el.remove(c);else THREE.Group.prototype.remove.call(this,c)}return this};b.add(p);return p});
  const hy=V.G.h[1],hz=V.G.h[2];let head=null;const hair=[];
  for(const c of V.ch)if(c.s==='h'&&c.m==='skin'){head=new THREE.Mesh(ncGeo(c),ncPh(skin));head.castShadow=true;head.position.set(0,hy,hz);b.add(head)}
- for(const c of V.ch)if(c.s==='h'&&c.m!=='skin'){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=c.m!=='face';if(c.m==='face'){m.renderOrder=2;head.add(m)}else{head.add(m);if(c.m==='hair')hair.push(m)}}
+ for(const c of V.ch)if(c.s==='h'&&c.m!=='skin'){const m=new THREE.Mesh(ncGeo(c),mat(c));m.userData.nc8=c.m;m.castShadow=c.m!=='face';if(c.m==='face'){m.renderOrder=2;head.add(m)}else{head.add(m);if(c.m==='hair')hair.push(m)}}
  if(!hair.length){const m=new THREE.Object3D();m.material=hm;head.add(m);hair.push(m)}
  // v10.18: a neck sleeve that turns with the head and sits inside the body's neck, so looking up or down never opens a gap between head and neck
  {const r=fem?.039:.045,nk=new THREE.Mesh(NC_NECKG||(NC_NECKG=new THREE.CylinderGeometry(1,1.04,1,12,1,true)),ncPh(skin));nk.scale.set(r,.17,r*.95);nk.position.set(0,-.06,-.03);nk.castShadow=false;head.add(nk)}
@@ -1109,11 +1125,12 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  // v10.28 skirt bones at the hip centre: the front panel follows whichever thigh is forward, the back panel whichever is back
  const sF=new THREE.Group(),sB=new THREE.Group();{const L=V.G.lL,R=V.G.lR;sF.position.set((L[0]+R[0])/2,(L[1]+R[1])/2,(L[2]+R[2])/2);sB.position.copy(sF.position);b.add(sF,sB)}
  g.updateMatrixWorld(true);const skel=new THREE.Skeleton([b,legs[0],legs[0].kn,legs[1],legs[1].kn,arms[0],arms[0].el,arms[1],arms[1].el,sF,sB]);let sk0=null;
- for(const c of V.ch)if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(skel);g.add(m);if(!sk0){sk0=m;m.onBeforeRender=()=>{const a=legs[0].rotation.x,c2=legs[1].rotation.x;sF.rotation.x=Math.min(a,c2);sB.rotation.x=Math.max(a,c2)}}}
+ const drv=()=>{const a=legs[0].rotation.x,c2=legs[1].rotation.x;sF.rotation.x=Math.min(a,c2);sB.rotation.x=Math.max(a,c2)};
+ for(const c of V.ch)if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.userData.nc8=c.m;m.castShadow=true;m.bind(skel);g.add(m);if(!sk0){sk0=m;m.onBeforeRender=drv}}
  // hair rides on the head so head tilts and nods carry it
  // chewing mouth, same as the old face
  const mo=new THREE.Mesh(MOUTHG,MOUTHM);mo.position.set(V.mouth[0],V.mouth[1]-.004,V.mouth[2]+.002);mo.scale.setScalar(.8);mo.renderOrder=3;mo.visible=false;head.add(mo);head.userData.mouth=mo;
- g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age}}
+ g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
@@ -1787,6 +1804,371 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
     if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
     setDoors(st?(st.open?1:0):1);sunraTick(dt,t,st)}
   for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
+// v10.41: around the gate rite. Rite square = gate frame lx -20.5..0, |lz|<20.5 (in front of the gate).
+// - from 2 min before a rite until 1 min after it, people within 40 m of the square (on foot ground, no road or building in between)
+//   come over one by one at random times, stand along the edge of the square facing it, and drift away one by one after it ends;
+// - while the rite is on nobody stands in the square: anyone inside walks out to the side they are nearest;
+// - during the patrol (srNow) people step 2.4 m clear of the marchers.
+// Everything is an offset walked at ~1.2 m/s from where the person's own update puts them (walkers on a path are held with n.stop).
+let CZ_EX=null;const CZ_SP=1.2;
+function czTurn(n,dt){if(n.czR==null)n.czR=n.g.rotation.y;n.czR+=((((n.czF-n.czR)%6.2832)+9.4248)%6.2832-3.1416)*Math.min(1,dt*3);n.g.rotation.y=n.czR}
+function czPeople(){const L=[...npcs];if(typeof idlers!=='undefined')L.push(...idlers);if(typeof plazaWalkers!=='undefined')L.push(...plazaWalkers);return L}
+function czPhase(){if(era!=='now')return null;if(cerDemoT>=0)return{on:!!cerAct,pre:0,post:0};const{day}=kst();if(day===1)return null;const sec=kstSec();
+ for(const[m,,k]of CER2){const a=m*60,b=a+CDUR[k];if(sec>=a-120&&sec<a)return{pre:a-sec};if(sec>=a&&sec<b)return{on:true};if(sec>=b&&sec<b+60)return{post:sec-b}}return null}
+function czClearLine(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/1.5);for(let k=1;k<N;k++){const x=ax+(bx-ax)*k/N,z=az+(bz-az)*k/N;if(bldAt(x,z))return false;if(typeof onAsph==='function'&&onAsph(x,z))return false}return true}
+function cerClear(dt){if(!CZ_EX){CZ_EX=new Set(CAST);try{(UNIT||[]).forEach(u=>(u||[]).forEach(P=>CZ_EX.add(P)))}catch(e){}if(typeof HOGUN!=='undefined')CZ_EX.add(HOGUN)}
+ const ph=czPhase(),on=!!(ph&&ph.on&&cerAct),sr=era==='now'&&!on&&srNow?srMembers(srNow).filter(P=>P.g.visible):null;
+ if(!ph&&!sr&&!cerClear.any)return;let any=false;cerClear.wt=ph?(cerClear.wt||0)+dt:0;const wt=cerClear.wt;
+ const X0=-20.5,X1=0,ZH=20.5,c=Math.cos(GPHI),sn=Math.sin(GPHI),L2W=(lx,lz)=>[GC[0]+c*lx+sn*lz,GC[1]-sn*lx+c*lz];
+ for(const n of czPeople()){if(!n||!n.g||CZ_EX.has(n)||n.g.parent!==scene)continue;const P=n.g.position;
+  if(n.czW&&Math.abs(P.x-n.czW[0])<1e-6&&Math.abs(P.z-n.czW[1])<1e-6){P.x=n.czB[0];P.z=n.czB[1]}
+  const bx=P.x,bz=P.z,walker=n.dir!=null&&n.s!=null;let tx=0,tz=0,has=false;
+  if(!ph){n.czJ=n.czL=n.czT=null;n.czS=null}
+  if(ph&&n.g.visible){const dx=bx-GC[0],dz=bz-GC[1],lx=dx*c-dz*sn,lz=dx*sn+dz*c,out=Math.max(X0-lx,lx-X1,Math.abs(lz)-ZH);
+   // spectators: decide once per rite window
+   if(n.czJ==null){n.czJ=-1;if(out>-.5&&out<40&&rnd()<.7){const side=lz<-ZH?2:lz>ZH?3:0;const k=.8+rnd()*2.6;
+      const sl=side===0?[X0-k,Math.max(-ZH+1,Math.min(ZH-1,lz+(rnd()-.5)*8))]:[Math.max(X0+1,Math.min(-4,lx+(rnd()-.5)*8)),(side===2?-1:1)*(ZH+k)];
+      const[sx,sz]=L2W(sl[0],sl[1]);if(czClearLine(bx,bz,sx,sz)){n.czT=[sx,sz];n.czJ=wt+(ph.pre?rnd()*Math.max(5,ph.pre-10):rnd()*(on?35:15))}}}
+   if(ph.post&&n.czT&&n.czL==null)n.czL=wt+rnd()*50;
+   const goin=n.czT&&n.czJ>=0&&wt>=n.czJ&&!(n.czL!=null&&wt>=n.czL);
+   if(goin){tx=n.czT[0]-bx;tz=n.czT[1]-bz;has=true;if(walker)n.stop=Math.max(n.stop||0,2);n.czF=Math.atan2((GC[0]-c*12)-n.czT[0],(GC[1]+sn*12)-n.czT[1])}
+   else if(on&&lx>X0-.3&&lx<X1+.3&&lz>-ZH-.3&&lz<ZH+.3){
+    if(n.czS==null){const e=[lx-X0,X1-lx,lz+ZH,ZH-lz];n.czS=e.indexOf(Math.min(...e));if(walker)n.dir=-n.dir}
+    let nx=lx,nz=lz;if(n.czS===0)nx=Math.min(lx,X0-.3);else if(n.czS===1)nx=Math.max(lx,X1+.3);else if(n.czS===2)nz=Math.min(lz,-ZH-.3);else nz=Math.max(lz,ZH+.3);
+    tx=c*(nx-lx)+sn*(nz-lz);tz=-sn*(nx-lx)+c*(nz-lz);has=true}
+   else n.czS=null;
+   if(!goin&&n.czT&&n.czL!=null&&wt>=n.czL)n.czF=null}
+  else if(n.g.visible&&sr){for(const M of sr){const dx=bx-M.g.position.x,dz=bz-M.g.position.z,d=Math.hypot(dx,dz);if(d<2.4){const k=(2.4-d)/(d||1);tx+=dx*k;tz+=dz*k;has=true;n.czF=Math.atan2(-dx,-dz)}}}
+  if(!has&&!(n.czO))n.czF=ph&&n.czT&&n.czJ>=0&&wt>=n.czJ&&!(n.czL!=null&&wt>=n.czL)?n.czF:null;
+  if(n.czF==null)n.czR=null;
+  const ox=n.czO?n.czO[0]:0,oz=n.czO?n.czO[1]:0,ex=tx-ox,ez=tz-oz,el=Math.hypot(ex,ez);let mx=ox,mz=oz,walk=false;
+  if(el>1e-3){const st=Math.min(el,CZ_SP*(n.czK||(n.czK=.85+rnd()*.3))*dt);mx+=ex/el*st;mz+=ez/el*st;walk=el>.05}
+  if(Math.hypot(mx,mz)<1e-3&&!walk){if(n.czO&&walker)n.stop=0;n.czO=null;n.czW=null;if(n.czF!=null&&n.g.visible){czTurn(n,dt);any=true}continue}
+  any=true;n.czO=[mx,mz];n.czB=[bx,bz];P.x=bx+mx;P.z=bz+mz;n.czW=[P.x,P.z];if(walker&&has)n.stop=Math.max(n.stop||0,1);else if(walker)n.stop=Math.max(n.stop||0,.2);
+  if(walk&&n.g.visible){const ry=Math.atan2(ex,ez);n.g.rotation.y=ry;n.czR=ry;try{animate(n,1,dt)}catch(e){}}
+  else if(n.czF!=null&&n.g.visible)czTurn(n,dt)}
+ cerClear.any=any||!!ph||!!sr}
+
+// v10.44 emotion system, step 1 (design doc: claude.ai/artifact/J9hRMo5Kc3NuzyMAUkdsJw).
+// Each person has a mood: v (valence -1 sad/solemn .. +1 joyful) and a (arousal 0 calm .. 1 excited), around a resting mood.
+// Sources (festival stage by act, the gate rite, the docent telling of the 2008 fire) pull nearby people's mood;
+// neighbours within 4 m pull each other (weaker than sources); everything drifts back to rest (half-life ~20 s).
+// Updates run in ten slices (each person every ~0.5 s); what shows: walking pace, posture (head down when solemn), stopping to
+// watch, applause that spreads from the front, cheering at the stage. #emo in the address shows mood dots and the cost in ms.
+const EMO8={i:0,src:[],sig:[],keyF:-1,keyC:'',dbg:/emo/.test(location.hash),ms:0,dots:new Map(),cells:new Map()};
+function emoPeople(){const L=czPeople();if(FEST.aud&&FEST.on)L.push(...FEST.aud);return L}
+function emoWP(P){const e=P.g.matrixWorld.elements;return[e[12],e[14]]}
+function emoSources(t){const S=[];
+ if(era==='now'&&FEST.on&&FEST.built&&FEST.team>=0){const T=FEST_TEAMS[FEST.team],k=T[3],c=FEST.aud.length?FEST.aud.reduce((q,P)=>{q[0]+=P.g.position.x;q[1]+=P.g.position.z;return q},[0,0]).map(v=>v/FEST.aud.length):[FP.fest.px,FP.fest.pz];
+  const m={kpop:[.85,.9],band:[.8,.85],musical:[.5,.5],sing:[.35,.25],acoustic:[.35,.2],jazz:[.4,.3]}[k]||[.5,.5];S.push({x:c[0],z:c[1],r:30,v:m[0],a:m[1],tag:'fest',kind:k});
+  const sk=Math.floor(t/40);if((t%40)>36.5&&EMO8.keyF!==sk){EMO8.keyF=sk;EMO8.sig.push({x:c[0],z:c[1],r:34,k:'clap',t0:t})}}
+ if(era==='now'&&cerAct){const c=Math.cos(GPHI),sn=Math.sin(GPHI),x=GC[0]-c*12,z=GC[1]+sn*12;S.push({x,z,r:34,v:.05,a:.55,tag:'rite'});
+  try{const act=cerSchedule();if(act&&act.t>CDUR[act.kind]-5&&EMO8.keyC!==act.key){EMO8.keyC=act.key;EMO8.sig.push({x,z,r:40,k:'clap',t0:t})}}catch(e){}}
+ if(typeof tour!=='undefined'&&tour&&tour.state==='here'&&doc.g.visible&&/화재|불에|불타|방화|2008/.test(docBub._l||''))S.push({x:doc.g.position.x,z:doc.g.position.z,r:12,v:-.6,a:.15,tag:'fire'});
+ EMO8.src=S;EMO8.sig=EMO8.sig.filter(g=>t-g.t0<6)}
+function emo8Tick(dt,t){if(era!=='now'||!player)return;const t0=performance.now();
+ const L=emoPeople(),N=L.length;if(!N)return;
+ if(EMO8.i%10===0){emoSources(t);EMO8.cells.clear();for(const P of L){if(!P.g||!P.g.visible)continue;const[x,z]=emoWP(P);P.em8w=[x,z];const k=Math.floor(x/4)*4096+Math.floor(z/4);let a=EMO8.cells.get(k);if(!a)EMO8.cells.set(k,a=[]);a.push(P)}}
+ const sl=EMO8.i%10;EMO8.i++;
+ for(let j=sl;j<N;j+=10){const P=L[j];if(!P||!P.g||!P.g.visible||!P.em8w)continue;const E=P.em8||(P.em8={v:0,a:0,v0:.1+(rnd()-.5)*.3,a0:.25+rnd()*.2,ex:.3+rnd()*.7,clap:0,st:0});
+  const[x,z]=P.em8w,dp=Math.abs(x-pos.x)+Math.abs(z-pos.z);if(dp>90){E.v=E.v0;E.a=E.a0;continue}
+  let tv=E.v0,ta=E.a0,w=0,top=null;
+  for(const S of EMO8.src){const d=Math.hypot(x-S.x,z-S.z);if(d>S.r)continue;const k=(1-d/S.r)*(P.age8==='child'&&S.tag==='fire'?.4:1);if(k>w){w=k;top=S}tv+=(S.v-tv)*k;ta+=(S.a-ta)*k}
+  // neighbours within 4 m
+  let nv=0,na=0,nn=0;const gx=Math.floor(x/4),gz=Math.floor(z/4);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const A=EMO8.cells.get((gx+a)*4096+gz+b);if(A)for(const Q of A){if(Q===P||!Q.em8||!Q.em8w)continue;if(Math.hypot(Q.em8w[0]-x,Q.em8w[1]-z)<4){const wq=P.g9&&Q.g9===P.g9?2.5:1;nv+=Q.em8.v*wq;na+=Q.em8.a*wq;nn+=wq}}}
+  if(nn){const k=Math.min(.6,.35*(1-w*.5)*(P.g9&&nn>1?1.4:1));tv+=(nv/nn-tv)*k;ta+=(na/nn-ta)*k}
+  const r=1-Math.exp(-.5*(.6+E.ex*.6));E.v+=(tv-E.v)*r;E.a+=(ta-E.a)*r;E.src=top;E.w=w;
+  // signals: applause spreads from the front, later for the quiet ones; some never join
+  for(const g of EMO8.sig){if(E.sg===g)continue;const d=Math.hypot(x-g.x,z-g.z);if(d>g.r)continue;E.sg=g;if(rnd()<.35+E.ex*.6){E.clapAt=t+.2+d*.04+(1-E.ex)*.6+rnd()*.3;E.clap=2.5+rnd()*1.5+(E.a>.55?3+rnd()*4:0)}}
+  // walkers near a source sometimes stop to watch (not at the rite: cerClear brings spectators there)
+  const walker=P.dir!=null&&P.s!=null;if(walker&&top&&top.tag!=='rite'&&w>.35&&!(P.stop>0)&&!P.czO&&(t-(E.st||0))>25&&rnd()<.25*w){P.stop=5+rnd()*8;E.st=t;E.face=Math.atan2(top.x-x,top.z-z)}
+  if(walker){if(P.sp0==null)P.sp0=P.sp;const GM=P.g9&&EMO9.gm.get(P.g9)||E;P.sp=P.sp0*(P.spk9||1)*(1+.18*(GM.a-.3)-(GM.v<-.25?.2:0))*(EMO9.eve&&!(E.src&&E.src.tag==='fest')?.9:1)}}
+ // expression, every frame, for people near the player
+ for(const P of L){const E=P.em8;if(!E||!P.g||!P.g.visible||!P.em8w)continue;if(Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>45)continue;
+  const walker=P.dir!=null&&P.s!=null,stopped=!walker||P.stop>0;
+  if(E.clapAt&&t>=E.clapAt){if(t<E.clapAt+E.clap){if(stopped){pose(P,E.a>.7&&P.age8!=='senior'&&rnd()<.002?'cheer':e9ClapK(P),e9ClapT(P,t));if(rnd()<.004*E.ex)emote(P,'👏',1.2)}}else E.clapAt=0}
+  else if(stopped&&E.src&&E.w>.3){const S=E.src;
+   if(S.tag==='fest'&&!FEST.aud.includes(P)){const k=E.ex<.35?(E.a>.6?'clap':'look'):E.a>.7?(P.age8==='senior'?'clap':P.age8==='child'?'jump':'cheer'):E.a>.45?'clap':'look';if(E.a>.7&&Math.sin(t*1.3+(P.ph||0)*5)<.2)pose(P,'look',t);else pose(P,k,t+(P.ph||0))}
+   if(walker&&E.face!=null&&P.stop>0){if(E.fr==null)E.fr=P.g.rotation.y;E.fr+=((((E.face-E.fr)%6.2832)+9.4248)%6.2832-3.1416)*Math.min(1,dt*3);P.g.rotation.y=E.fr}else E.fr=null}
+  // solemn: head down, slower, quiet hands
+  if(E.v<-.25){const k=Math.min(1,(-.25-E.v)*3);P.head.rotation.x=Math.max(P.head.rotation.x,.32*k);P.head.rotation.y*=1-k*.8;if(stopped&&!(E.clapAt&&t>=E.clapAt)){P.arms.forEach(A=>{A.rotation.x*=1-k*.8;A.rotation.z*=1-k*.6});if(P.b)P.b.rotation.x=Math.max(P.b.rotation.x,.05*k)}}
+  // focused at the rite: stand straight, look at it
+  else if(E.src&&E.src.tag==='rite'&&E.w>.3&&stopped&&!(E.clapAt&&t>=E.clapAt)){P.head.rotation.y*=.3}}
+ if(EMO8.dbg)emoDebug(L);EMO8.ms=EMO8.ms*.95+(performance.now()-t0)*.05}
+function emoDebug(L){if(!EMO8.el){const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:120px;z-index:40;background:rgba(0,0,0,.6);color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px';document.body.appendChild(d);EMO8.el=d;EMO8.dg=new THREE.SphereGeometry(.07,8,6)}
+ let n=0,hv=[0,0,0];for(const P of L){const E=P.em8;let s=EMO8.dots.get(P);if(!E||!P.g.visible||!P.em8w||Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>45){if(s)s.visible=false;continue}
+  if(!s){s=new THREE.Mesh(EMO8.dg,new THREE.MeshBasicMaterial({color:'#fff',depthTest:false}));s.renderOrder=9;scene.add(s);EMO8.dots.set(P,s)}
+  s.visible=true;s.position.set(P.em8w[0],(P.hy||1.6)*P.g.scale.y+.45,P.em8w[1]);s.scale.setScalar(.6+E.a*1.2);s.material.color.setHSL(E.v>0?.3-.0*E.v:.0+.62,.85,.35+Math.abs(E.v)*.3);n++;hv[E.v<-.25?0:E.v>.35?2:1]++}
+ EMO8.el.textContent=`emo ${EMO8.ms.toFixed(2)}ms · near ${n} · solemn ${hv[0]} calm ${hv[1]} joyful ${hv[2]} · src ${EMO8.src.map(s=>s.tag+(s.kind?':'+s.kind:'')).join(',')||'-'}`}
+
+// ---------- v10.46 emotion step 2: people sharing feelings with each other and with the player ----------
+// companions pull each other's mood harder; walking groups stop to talk and laugh together (speaker first, Provine);
+// passers-by follow the gaze of people who are looking (Milgram); applause drifts into one beat and apart again (Neda);
+// rhythm sway spreads at the stage; hush at solemn moments; vendors greet; player emote bar; laugh / clap / sob sounds
+const EMO9={g9:new Map(),gm:new Map(),nt:new Map(),conv:[],clk:0,apT0:-1,apN:0,apLast:-9,sync:0,beatK:0,hush:0,pe:null,vend:[],wal:null,acc:0,lp:[0,0],st:{conv:0,laugh:0,glance:0,follow:0,smile:0,greet:0,mimic:0,sway:0,clapS:0,sob:0,thank:0}};
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function e9Look(P,x,z,k){if(!P.head)return;const y=wrapA(Math.atan2(x-P.g.position.x,z-P.g.position.z)-P.g.rotation.y);P.head.rotation.y+=(Math.max(-1,Math.min(1,y))-P.head.rotation.y)*(k??1)}
+function e9Near(x,z,r,f){const gx=Math.floor(x/4),gz=Math.floor(z/4),R=Math.ceil(r/4);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const A=EMO8.cells.get((gx+a)*4096+gz+b);if(A)for(const Q of A){if(!Q.em8w)continue;const d=Math.hypot(Q.em8w[0]-x,Q.em8w[1]-z);if(d<r)f(Q,d)}}}
+// clap timing: each person's own clock, blended into one shared slower clock while the crowd is in sync
+function e9ClapT(P,t){P.ct9=(P.ct9||(P.ph||0))+(EMO9.dt||1/60)*(P.age8==='senior'?.7:1);const s=EMO9.sync;return P.ct9*(1-s)+EMO9.clk*s}
+// --- sound: everything goes through the ambience bus, louder the closer it is, panned left/right
+function e9Out(x,z,g,voice){if(!AC||AC.state!=='running'||!SND.amb)return null;if(voice){if((EMO9.vc||0)>=(EMO9.maxVoice||4))return null;EMO9.vc=(EMO9.vc||0)+1;setTimeout(()=>EMO9.vc--,1500)}const d=Math.hypot(x-pos.x,z-pos.z),f=Math.max(0,1-d/30);if(f<=0)return null;const G=AC.createGain();G.gain.value=g*f*f;
+ if(AC.createStereoPanner){const fw=new THREE.Vector3();camera.getWorldDirection(fw);const dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1;const p=AC.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,(dx*-fw.z+dz*fw.x)/l));G.connect(p);p.connect(ambG)}else G.connect(ambG);return G}
+function e9Clap(t0,G){const s=AC.createBufferSource();s.buffer=AC._hb||(AC._hb=noiseBuf('white'));const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900+Math.random()*1500;bp.Q.value=1.1;const e=AC.createGain();e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(1,t0+.002);e.gain.exponentialRampToValueAtTime(.001,t0+.07);s.connect(bp);bp.connect(e);e.connect(G);s.start(t0,Math.random()*1.5);s.stop(t0+.09)}
+function e9Laugh(P,dl){const G=e9Out(P.g.position.x,P.g.position.z,.9,1);if(!G)return;const t0=AC.currentTime+(dl||0),ch=P.age8==='child',f0=ch?330+rnd()*50:P.fem?220+rnd()*70:125+rnd()*45,n=3+Math.floor(rnd()*4);
+ const o=AC.createOscillator();o.type='sawtooth';const ns=AC.createBufferSource();ns.buffer=AC._hb||(AC._hb=noiseBuf('white'));const og=AC.createGain(),ng=AC.createGain();og.gain.value=.5;ng.gain.value=.35;const env=AC.createGain();env.gain.value=0;
+ const F=[[700+rnd()*150,5],[1150+rnd()*200,7]];for(const[f,q]of F){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*(ch?1.2:1);bp.Q.value=q;og.connect(bp);ng.connect(bp);bp.connect(env)}o.connect(og);ns.connect(ng);env.connect(G);
+ let ts=t0;for(let i=0;i<n;i++){o.frequency.setValueAtTime(f0*(1.12-.035*i),ts);o.frequency.linearRampToValueAtTime(f0*(1.05-.035*i),ts+.09);env.gain.setTargetAtTime(1-.08*i,ts,.012);env.gain.setTargetAtTime(0,ts+.075,.025);ts+=.16+rnd()*.05}
+ o.start(t0);ns.start(t0,Math.random());o.stop(ts+.3);ns.stop(ts+.3);EMO9.st.laugh++}
+function e9Sob(P){const G=e9Out(P.g.position.x,P.g.position.z,.35,1);if(!G)return;const t0=AC.currentTime,ns=AC.createBufferSource();ns.buffer=AC._hb||(AC._hb=noiseBuf('white'));const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=.9;const e=AC.createGain();e.gain.value=0;ns.connect(bp);bp.connect(e);e.connect(G);
+ for(let i=0;i<3;i++){const ts=t0+i*(.2+rnd()*.06);e.gain.setTargetAtTime(.5,ts,.02);e.gain.setTargetAtTime(0,ts+.07,.03)}ns.start(t0,Math.random());ns.stop(t0+1.6);
+ const o=AC.createOscillator(),og=AC.createGain(),lp=AC.createBiquadFilter();o.type='triangle';lp.type='lowpass';lp.frequency.value=800;const f=P.fem?240:150,tv=t0+.75;o.frequency.setValueAtTime(f,tv);o.frequency.linearRampToValueAtTime(f*.85,tv+.6);og.gain.setValueAtTime(0,tv);og.gain.linearRampToValueAtTime(.18,tv+.08);og.gain.setTargetAtTime(0,tv+.45,.08);o.connect(lp);lp.connect(og);og.connect(G);o.start(tv);o.stop(tv+.9);EMO9.st.sob++}
+// --- player emote bar (2-5): clap, cheer, wave, silent tribute
+const PE9={clap:['👏','박수'],cheer:['🙌','환호'],wave:['👋','인사'],bow:['🙏','묵념']};
+function e9Bar(){if(EMO9.bar)return;const d=document.createElement('div');d.id='emoBar';d.setAttribute('role','toolbar');d.setAttribute('aria-label',TC('감정 표현'));
+ for(const k in PE9){const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<span>${PE9[k][0]}</span><small>${esc(TC(PE9[k][1]))}</small>`;b.onclick=e=>{e.stopPropagation();e9Emote(k)};d.appendChild(b)}document.body.appendChild(d);EMO9.bar=d}
+function e9Emote(k){if(!player||drive||ride)return;const t=EMO9.t||0;EMO9.pe={k,t0:t,dur:k==='bow'?5:k==='clap'?4.5:2.2,x:pos.x,z:pos.z};emote(player,PE9[k][0],1.3);
+ const near=[];e9Near(pos.x,pos.z,k==='clap'?16:10,(Q,d)=>{if(Q!==player&&Q.em8)near.push([Q,d])});near.sort((a,b)=>a[1]-b[1]);
+ if(k==='clap'){// the player can be the first clapper: a clap signal starts from the player and spreads
+  const srcNear=EMO8.src.some(S=>Math.hypot(pos.x-S.x,pos.z-S.z)<S.r);EMO8.sig.push({x:pos.x,z:pos.z,r:srcNear?22:9,k:'clap',t0:t,pl:1})}
+ else if(k==='cheer'){for(const[Q,d]of near.slice(0,8)){Q.em8.a=Math.min(1,Q.em8.a+.15);if(Q.em8.a>.45&&rnd()<.5){Q.wv9={k:'cheer',t0:t+.3+d*.05+rnd()*.5,dur:1.6};EMO9.st.mimic++}}}
+ else if(k==='wave'){let n=0;for(const[Q,d]of near){if(n>=3||d>8)break;if(rnd()<.35+Q.em8.ex*.5){Q.wv9={k:'wave',t0:t+.4+rnd()*.6,dur:1.8,pl:1};n++;EMO9.st.mimic++}}}
+ else if(k==='bow'){for(const[Q,d]of near){if(Q.em8.v<-.1||rnd()<.3){Q.bw9=t+.5+d*.15+rnd()*.8;EMO9.st.mimic++}}}}
+function e9PlayerTick(t){const E=EMO9.pe,moved=Math.hypot(pos.x-EMO9.lp[0],pos.z-EMO9.lp[1])>.02;EMO9.lp=[pos.x,pos.z];if(!E)return;
+ if(moved||t>E.t0+E.dur||drive||ride){EMO9.pe=null;if(player.nc)plFace(player,null);player.head.rotation.set(0,0,0);player.b.rotation.x=0;return}
+ if(E.k==='bow'){pose(player,'look',t);player.head.rotation.x=.42;player.b.rotation.x=.08;player.arms.forEach(a=>{a.rotation.x=.05;a.rotation.z=0})}
+ else{pose(player,E.k,E.k==='clap'?e9ClapT(player,t):t);if(player.nc)plFace(player,E.k==='cheer'?'beam':'happy')}}
+// --- per-frame tick
+function emo9Tick(dt,t){if(era!=='now'||!player){if(EMO9.bar)EMO9.bar.hidden=true;return}const t0=performance.now();EMO9.dt=dt;EMO9.t=t;e9Bar();
+ // light by design: coarse (phone) devices get a smaller radius, fewer talking groups, fewer icons and voices
+ const lite=COARSE||(EMO8.ms+(EMO9.ms||0))>1.2;EMO9.R=lite?30:45;EMO9.icCap=lite?3:4;EMO9.maxConv=lite?3:6;EMO9.maxVoice=lite?2:4;
+ const solemn=EMO8.src.some(S=>S.tag==='fire'&&Math.hypot(pos.x-S.x,pos.z-S.z)<S.r+4);if(EMO9.bar){EMO9.bar.classList.toggle('solemn',solemn);EMO9.bar.hidden=!!(drive||ride)}
+ // 2-1 companions: group lists and group mood every 30 frames
+ if(EMO8.i%30===1||(!EMO9.g9.size&&EMO8.i%5===0)){EMO9.g9.clear();EMO9.gm.clear();if(!EMO9.gd){EMO9.gd=1;let id=0;for(const n of npcs){if(!n.grp)continue;if(n.k===0)id++;n.g9='u'+id}}for(const n of npcs){if(!n.g9||!n.g.visible)continue;let a=EMO9.g9.get(n.g9);if(!a)EMO9.g9.set(n.g9,a=[]);a.push(n)}
+  for(const[g,M]of EMO9.g9){let v=0,a=0,k=0;for(const n of M)if(n.em8){v+=n.em8.v;a+=n.em8.a;k++}if(k)EMO9.gm.set(g,{v:v/k,a:a/k})}
+  EMO9.vend=idlers.filter((P,i)=>{P.vix9=i;return(P.act==='vend'||P.act==='cook'||P.act==='staff')&&P.g.visible})}
+ // 2-2 a walking group sometimes stops to talk
+ if(EMO8.i%15===2)for(const[g,M]of EMO9.g9){if(M.length<2)continue;let nt=EMO9.nt.get(g);if(nt==null){EMO9.nt.set(g,t+8+rnd()*50);continue}if(t<nt)continue;EMO9.nt.set(g,t+40+rnd()*70);
+  const P0=M[0];if(EMO9.conv.length>=EMO9.maxConv||Math.abs(P0.g.position.x-pos.x)+Math.abs(P0.g.position.z-pos.z)>70)continue;let ok=rnd()<.7;for(const n of M){if(n.cv9||n.stop>0||n.czO||n.czT||n.g.position.distanceTo(P0.g.position)>3.4||(n.em8&&n.em8.w>.3&&n.em8.src&&n.em8.src.tag!=='fest'))ok=false}if(!ok)continue;
+  const C={M,t0:t,dur:7+rnd()*8,spk:Math.floor(rnd()*M.length),turn:t+1.8+rnd()*2,laugh:t+1.5+rnd()*3.5,lg:0,lw:null};const rp=['fold','chin','look','pocket'][Math.floor(rnd()*4)];
+  for(const n of M){n.cv9=C;n.stop=C.dur;n.pk8='look';n.rp9=n.age8==='child'?'look':rnd()<.5?rp:['fold','look','pocket'][Math.floor(rnd()*3)];n.md9=t+1+rnd()*2.5;n.cr9=n.g.rotation.y}EMO9.conv.push(C);EMO9.st.conv++}
+ for(let i=EMO9.conv.length-1;i>=0;i--){const C=EMO9.conv[i],live=C.M.filter(n=>n.cv9===C&&n.g.visible&&n.stop>0);
+  if(t>C.t0+C.dur||live.length<2){for(const n of C.M)if(n.cv9===C){n.cv9=null;n.stop=Math.min(n.stop,.01);n.pk8=null}EMO9.conv.splice(i,1);continue}
+  let cx=0,cz=0;for(const n of live){cx+=n.g.position.x;cz+=n.g.position.z}cx/=live.length;cz/=live.length;
+  if(t>C.turn&&!C.lg){C.spk=(C.spk+1+Math.floor(rnd()*(live.length-1)))%live.length;C.turn=t+2+rnd()*3}const S=live[C.spk%live.length];
+  if(!C.lg&&t>C.laugh){C.lg=t;C.lw=S;EMO9.st.lep=(EMO9.st.lep||0)+1;for(const n of live){n.ld9=n===S?0:.3+(1-(n.em8?n.em8.ex:.5))*.8+rnd()*.3;if(n.em8)n.em8.v=Math.min(1,n.em8.v+.12)}
+   e9Laugh(S,0);e9Icon(S,'😄',1.2);for(const n of live)if(n!==S&&rnd()<.75)e9Laugh(n,n.ld9);
+   // the laugh reaches strangers close by: they glance over, some smile along (mood up a little)
+   e9Near(cx,cz,4.5,(Q)=>{if(Q.cv9===C||Q.cv9)return;if(rnd()<.45){Q.gl9={x:cx,z:cz,until:t+.8+rnd()*1.2,at:t+.2+rnd()*.5};if(Q.em8)Q.em8.v=Math.min(1,Q.em8.v+.06);EMO9.st.glance++}})}
+  if(C.lg&&t>C.lg+2.6){C.lg=0;C.lw=null;C.laugh=t+3+rnd()*5}
+  const near=Math.abs(cx-pos.x)+Math.abs(cz-pos.z)<EMO9.R;
+  for(const n of live){const want=Math.atan2(cx-n.g.position.x,cz-n.g.position.z);n.cr9+=wrapA(want-n.cr9)*Math.min(1,dt*3);n.g.rotation.y=n.cr9;if(!near)continue;
+   const lau=C.lg&&t>C.lg+(n.ld9||0);
+   if(lau){pose(n,'laugh',t+(n.ph||0));// mutual gaze while laughing: look at the nearest other laugher
+    let bq=null,bd=9;for(const q of live){if(q===n)continue;const d=q.g.position.distanceTo(n.g.position);if(d<bd){bd=d;bq=q}}if(bq)e9Look(n,bq.g.position.x,bq.g.position.z)}
+   else if(n===S){const ph=Math.floor((t-C.t0)/1.4+(n.ph||0))%4;pose(n,ph===1?'shrug':'look',t+(n.ph||0));if(ph!==1){const A=n.nc?n.arms[0]:n.arms[1],u=.5+.5*Math.sin(t*3.3+(n.ph||0));A.rotation.x=-.55-.35*u;if(A.el)A.el.rotation.x=-.9-.3*u}e9Look(n,cx,cz,.5)}
+   else{if(t>n.md9&&n.rp9!==S.rp9&&rnd()<.002){n.rp9=S.rp9;EMO9.st.mimic++}// chameleon: drift into the speaker's stance
+    pose(n,n.rp9,t+(n.ph||0));e9Look(n,S.g.position.x,S.g.position.z);n.head.rotation.x=.12*Math.max(0,Math.sin(t*3.2+(n.ph||0)*4))*(Math.sin(t*.7+(n.ph||0))>.2?1:0)}}}
+ // per-person, in slices: gaze following, look at the player, vendor greetings, eye contact after a shared surprise
+ const L=emoPeople(),N=L.length,sl=(EMO8.i+5)%10;
+ for(let j=sl;j<N;j+=10){const P=L[j];if(!P||!P.g||!P.g.visible||!P.em8w||!P.em8)continue;const E=P.em8,[x,z]=P.em8w;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)>50)continue;const walker=P.dir!=null&&P.s!=null&&!(P.stop>0);
+  if(P.cv9)continue;
+  // 2-3 gaze following: the more people already looking at something, the likelier a passer-by looks too (saturates, about half if walking toward them)
+  if(walker&&!(P.gn9>t)){P.gn9=t+5+rnd()*4;let n=0,lx=0,lz=0,tx=0,tz=0;e9Near(x,z,10,(Q,d)=>{const F=Q.em8;if(!F||!F.src||F.w<.3)return;const st=!(Q.dir!=null&&Q.s!=null)||Q.stop>0;if(!st)return;n++;lx+=Q.em8w[0];lz+=Q.em8w[1];tx=F.src.x;tz=F.src.z});
+   if(n){const fwx=Math.sin(P.g.rotation.y),fwz=Math.cos(P.g.rotation.y),toward=(lx/n-x)*fwx+(lz/n-z)*fwz>0&&Math.hypot(lx/n-x,lz/n-z)>2;const p=Math.min(.55,.1+.09*n)*(toward?.5:1)*(.6+E.ex*.6);
+    if(rnd()<p){P.gl9={x:tx,z:tz,until:t+1.5+rnd()*1.8,at:t};EMO9.st.follow++;if(rnd()<.2*E.ex){P.stop=3+rnd()*4;P.gl9.until=t+P.stop;E.st=t}}}}
+  // psychology: a passer-by meets the player's eyes and smiles (once in a while)
+  const dp=Math.hypot(x-pos.x,z-pos.z);if(dp<3.6&&!(P.ps9>t)){P.ps9=t+25;if(rnd()<.25+E.ex*.25&&E.v>-.2){P.gl9={x:pos.x,z:pos.z,until:t+1.4,at:t,pl:1};EMO9.st.smile++}}
+  // market life: walkers slow and glance at a stall; now and then vendor and passer-by greet each other
+  if(walker&&!(P.vn9>t)){for(const V of EMO9.vend){const d=Math.hypot(V.g.position.x-x,V.g.position.z-z);if(d<3){P.vn9=t+20;if(rnd()<.35){P.gl9={x:V.g.position.x,z:V.g.position.z,until:t+1.6,at:t};if(rnd()<.3){emote(V,rnd()<.5?'어서 와요~':'또 왔네!',1.4);V.wv9={k:'wave',t0:t,dur:1.3};P.nd9=t+.5;EMO9.st.greet++}}break}}}
+  // after a shared surprise (an applause cue) companions catch each other's eye
+  if(P.g9&&E.sg&&E.sg!==P.sg9){P.sg9=E.sg;const M=EMO9.g9.get(P.g9);if(M&&M.length>1){const q=M.find(m=>m!==P);if(q)P.ey9={q,at:t+.2+rnd()*.8,until:t+1.6}}}
+  // 2-4 sway to the music: started by a few keen ones, joined when the neighbours sway
+  if(E.src&&E.src.tag==='fest'&&E.a>.6&&(!walker)){if(!P.sw9){let c=0;e9Near(x,z,4,Q=>{if(Q.sw9)c++});if(E.ex>.85||(c>=2&&rnd()<.5)||(c>=1&&rnd()<.15)){P.sw9=t;EMO9.st.sway++}}}else if(P.sw9&&(!E.src||E.src.tag!=='fest'||E.a<.45))P.sw9=0;
+  // sorrow is quiet: now and then someone close to the fire story sniffles
+  if(E.v<-.42&&E.src&&E.src.tag==='fire'&&P.age8!=='child'&&dp<14&&!(P.sb9>t)){P.sb9=t+20+rnd()*25;if(rnd()<.18*E.ex){EMO9.st.sobEp=(EMO9.st.sobEp||0)+1;e9Sob(P);e9Icon(P,'😢',1.6)}}}
+ // applause: sync level follows the time since applause began (Neda: random, then one slower beat, then apart)
+ let nc=0,wsum=0,ax=0,az=0;for(const P of L){const E=P.em8;if(!E||!E.clapAt||t<E.clapAt||t>E.clapAt+E.clap||!P.em8w)continue;nc++;const f=Math.max(0,1-Math.hypot(P.em8w[0]-pos.x,P.em8w[1]-pos.z)/30);wsum+=f;ax+=P.em8w[0]*f;az+=P.em8w[1]*f}
+ if(EMO9.pe&&EMO9.pe.k==='clap'){nc++;wsum+=1;ax+=pos.x;az+=pos.z}
+ if(nc>0){if(EMO9.apT0<0)EMO9.apT0=t;EMO9.apLast=t}else if(t-EMO9.apLast>1.2)EMO9.apT0=-1;
+ const u=EMO9.apT0<0?0:(t-EMO9.apT0)%13,ts=nc<5?0:u<2.5?0:u<5?(u-2.5)/2.5:u<9.5?1:u<11.5?1-(u-9.5)/2:0;EMO9.sync+=(ts-EMO9.sync)*Math.min(1,dt*2);EMO9.clk+=dt*(1-.48*EMO9.sync);
+ if(wsum>0&&AC&&AC.state==='running'&&SND.amb){const cx=ax/wsum,cz=az/wsum,G=e9Out(cx,cz,Math.min(1.4,.35+wsum*.08));if(G){const now=AC.currentTime,rate=Math.min(28,wsum*3.6)*(1-EMO9.sync*.8);EMO9.acc+=rate*dt;while(EMO9.acc>=1){EMO9.acc-=1;e9Clap(now+rnd()*dt,G)}
+   const kb=Math.floor((EMO9.clk*13-Math.PI/2)/(Math.PI*2));if(kb!==EMO9.beatK){EMO9.beatK=kb;if(EMO9.sync>.55){const m=Math.min(8,Math.ceil(wsum));for(let q=0;q<m;q++)e9Clap(now+rnd()*.025,G);EMO9.st.clapS++}}}}
+ // theatre: the market hushes at solemn moments and at the rite's last beat
+ let hz=solemn?.65:0;try{if(cerAct){const a=cerSchedule();if(a&&a.t>CDUR[a.kind]-8&&Math.hypot(pos.x-GC[0],pos.z-GC[1])<45)hz=Math.max(hz,.35)}}catch(e){}EMO9.hush+=(hz-EMO9.hush)*Math.min(1,dt*.8);
+ // game feel: buying something makes the nearest vendor thank you
+ if(EMO9.wal!=null&&wallet<EMO9.wal){let bv=null,bd=15;for(const V of EMO9.vend){const d=Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z);if(d<bd){bd=d;bv=V}}if(bv){emote(bv,'고마워요~ 또 오세요!',2,1);if(bv.vix9!=null){EMO9.fav.add(bv.vix9);try{localStorage.setItem('ndm-e9-fav',JSON.stringify([...EMO9.fav].slice(-30)))}catch(e){}}bv.wv9={k:'bow',t0:t,dur:1.6,pl:1};EMO9.st.thank++}}EMO9.wal=wallet;
+ // expression pass (after every other system has posed people)
+ const sw=Math.sin(t*Math.PI*2*.9);
+ for(const P of L){if(!P.g||!P.g.visible||!P.em8w||Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>EMO9.R)continue;const E=P.em8;
+  // anticipation: a breath and a lean just before the hands come together
+  if(E&&E.clapAt&&t<E.clapAt&&t>E.clapAt-.4&&P.b){P.b.rotation.x=.06;P.head.rotation.x=-.06}
+  if(P.wv9){const w=P.wv9;if(t>w.t0+w.dur)P.wv9=null;else if(t>=w.t0){pose(P,w.k,t+(P.ph||0));if(w.pl||w.k!=='bow')e9Look(P,pos.x,pos.z,w.k==='bow'?1:.6);if(w.k==='wave'&&w.pl&&!w.em){w.em=1;emote(P,'👋',1.2,1)}continue}}
+  if(P.bw9&&t>P.bw9){if(t>P.bw9+5)P.bw9=0;else{P.head.rotation.x=Math.max(P.head.rotation.x,.4);P.head.rotation.y*=.3;if(P.b)P.b.rotation.x=Math.max(P.b.rotation.x,.05)}}
+  if(P.ey9&&t>P.ey9.at){if(t>P.ey9.until)P.ey9=null;else e9Look(P,P.ey9.q.g.position.x,P.ey9.q.g.position.z,.5)}
+  else if(P.gl9&&t>=P.gl9.at){if(t>P.gl9.until)P.gl9=null;else{e9Look(P,P.gl9.x,P.gl9.z,.35);if(P.gl9.pl)P.head.rotation.x=-.04+.05*Math.max(0,Math.sin((t-P.gl9.at)*5))}}
+  if(P.nd9&&t>P.nd9){if(t>P.nd9+1.2)P.nd9=0;else P.head.rotation.x=.2*Math.max(0,Math.sin((t-P.nd9)*6))}
+  if(P.sw9&&P.b&&!(E&&E.clapAt&&t>=E.clapAt&&t<E.clapAt+E.clap))P.b.rotation.z=.06*sw*(.7+.3*(E?E.ex:1));
+  // big readable feelings: happy walkers carry the chin a little higher
+  if(E&&E.v>.35&&!P.cv9&&P.dir!=null&&!(P.stop>0))P.head.rotation.x=Math.min(P.head.rotation.x,-.05)}
+ e9Extra(dt,t,L);e9Groups(dt,t);e9Events(dt,t);e9PlayerTick(t);EMO9.ms=(EMO9.ms||0)*.95+(performance.now()-t0)*.05}
+// --- icon gate: small icons, never everyone at once (hard cap, per-person cooldown, global spacing, thinner in dense crowds)
+function e9Gate(P,txt){const t=EMO9.t||0;if(P.ic9>t)return false;const cap=EMO9.icCap||4;if(EMO.length>=cap||t-(EMO9.icLast||-9)<.35){EMO9.st.icBlock=(EMO9.st.icBlock||0)+1;return false}
+ if(P.em8w){let c=0;e9Near(P.em8w[0],P.em8w[1],4,()=>c++);if(c>7&&rnd()<.6)return false}P.ic9=t+8+rnd()*6;EMO9.icLast=t;return true}
+// generation: seniors clap slower, children hop, some young people film instead
+function e9ClapK(P){if(P.ck9==null)P.ck9=P.age8==='child'&&rnd()<.5?'jump':P.age8==='young'&&rnd()<.3&&era==='now'?'film':'clap';return P.ck9}
+// a vendor the player bought from remembers them (kept on this device)
+EMO9.fav=new Set(JSON.parse(localStorage.getItem('ndm-e9-fav')||'[]'));
+function e9Extra(dt,t,L){const nt8=night;
+ // a small incident: a child stumbles, heads turn in a ripple, a companion helps, everyone relaxes
+ const I=EMO9.inc;
+ if(!I&&t>(EMO9.incT??(EMO9.incT=t+60+rnd()*60))){EMO9.incT=t+90+rnd()*90;const C=npcs.filter(n=>n.age8==='child'&&n.g.visible&&!(n.stop>0)&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<35);
+  if(C.length){const c=C[Math.floor(rnd()*C.length)],x=c.g.position.x,z=c.g.position.z;let h=null;const M=c.g9&&EMO9.g9.get(c.g9);if(M)h=M.find(m=>m!==c&&m.age8!=='child');
+   if(!h){let bd=4;for(const n of npcs){if(n===c||!n.g.visible||n.age8==='child')continue;const d=Math.hypot(n.g.position.x-x,n.g.position.z-z);if(d<bd){bd=d;h=n}}}
+   EMO9.inc={c,h,t0:t,x,z};c.stop=5.5;if(h){h.stop=5;h.hr9=h.g.rotation.y}e9Icon(c,'😢',1.4);EMO9.st.incident=(EMO9.st.incident||0)+1;
+   e9Near(x,z,12,(Q,d)=>{if(Q===c||Q===h)return;if(rnd()<.75){Q.gl9={x,z,at:t+.15+d*.12,until:t+2.4+d*.12};if(Q.em8)Q.em8.a=Math.min(1,Q.em8.a+.1);if(d<5&&rnd()<.3)e9Icon(Q,'😮',1.1);if(d>3&&Q.dir!=null&&!(Q.stop>0)&&rnd()<.25){Q.stop=3+rnd()*2;Q.gl9.until=t+Q.stop}EMO9.st.ripple=(EMO9.st.ripple||0)+1}})}}
+ if(I){const u=t-I.t0,c=I.c;if(u>5.5||!c.g.visible){EMO9.inc=null;// relief spreads
+   e9Near(I.x,I.z,8,(Q)=>{if(Q.em8){Q.em8.v=Math.min(1,Q.em8.v+.1);Q.em8.a=Math.max(0,Q.em8.a-.1)}});if(I.h)e9Icon(I.h,'😌',1.2)}
+  else if(Math.abs(I.x-pos.x)+Math.abs(I.z-pos.z)<50){if(u<3.2){pose(c,'crouch',t);c.head.rotation.x=.35}else{pose(c,'look',t);if(u<3.8&&c.b)c.b.position.y=-.1*(3.8-u)}
+   if(I.h){const h=I.h,want=Math.atan2(I.x-h.g.position.x,I.z-h.g.position.z);h.hr9+=wrapA(want-h.hr9)*Math.min(1,dt*4);h.g.rotation.y=h.hr9;if(u>.6&&u<3.6)hipLean(h,.45,.25);else pose(h,'look',t);e9Look(h,I.x,I.z)}}}
+ // per person, close to the player, every frame
+ for(const P of L){if(!P.g||!P.g.visible||!P.em8w)continue;const E=P.em8;if(!E||Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>40)continue;const walker=P.dir!=null&&P.s!=null&&!(P.stop>0);
+  // afterglow: still elated after the show, they walk off with a bounce and hum
+  if(walker&&E.v>.32&&E.a>.5&&P.b){P.b.position.y=.018*Math.abs(Math.sin(t*7+(P.ph||0)));if(!(P.hm9>t)){P.hm9=t+15+rnd()*15;if(rnd()<.3){e9Icon(P,'🎵',1.4);EMO9.st.hum=(EMO9.st.hum||0)+1}}}
+  // shoulder dance spreads with the sway: shoulders bounce on the beat
+  if(P.sw9&&E.a>.72&&P.arms&&!(E.clapAt&&t>=E.clapAt&&t<E.clapAt+E.clap)){const k=Math.max(0,Math.sin(t*Math.PI*2*.9*2));P.arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*(P.nc?-1:1)*(.12+.1*k);a.rotation.x=-.25-.15*k})}
+  // food: steam-hot hotteok gets blown on, other bites get a happy face
+  if(P.act==='eat'&&!(P.fd9>t)){P.fd9=t+18+rnd()*20;if(rnd()<.35){const hot=FP.hotteok&&Math.hypot(P.em8w[0]-FP.hotteok.px,P.em8w[1]-FP.hotteok.pz)<12;P.ft9=t;e9Icon(P,hot?'🥵':'😋',1.2);EMO9.st.food=(EMO9.st.food||0)+1}}
+  if(P.ft9&&t-P.ft9<1.6){P.head.rotation.x=-.12;P.head.rotation.y*=.5}
+  // moved to tears: an adult now and then dabs the eyes (gesture only)
+  if(E.v<-.45&&E.src&&E.src.tag==='fire'&&P.age8!=='child'&&!(P.wp9>t)){P.wp9=t+25+rnd()*30;if(rnd()<.3)P.we9=t}
+  if(P.we9&&t-P.we9<1.8){const A=P.nc?P.arms[0]:P.arms[1],u=Math.sin(Math.min(1,(t-P.we9)/1.8)*Math.PI);A.rotation.x=-2.2*u;A.rotation.z=(A.position.x>0?-1:1)*.35*u;if(A.el)A.el.rotation.x=-1.7*u;P.head.rotation.x=.25}
+  // vendors you bought from greet you when you pass again
+  if(EMO9.fav.size&&P.vix9!=null&&EMO9.fav.has(P.vix9)&&!(P.fg9>t)&&Math.hypot(P.em8w[0]-pos.x,P.em8w[1]-pos.z)<4.5){P.fg9=t+60;emote(P,'또 오셨네요!',1.8,1);P.wv9={k:'wave',t0:t,dur:1.6,pl:1};EMO9.st.remember=(EMO9.st.remember||0)+1}}
+ // evening: slower, calmer
+ EMO9.eve=nt8?1:0}
+function e9Icon(P,txt,dur){if(e9Gate(P,txt))emote(P,txt,dur,1)}
+// --- touch between companions: hold a child's hand, link arms when happy, a hand on the shoulder when sad
+function e9Arm(P,Q,out,x,el){const fx=Math.cos(P.g.rotation.y),fz=-Math.sin(P.g.rotation.y),side=(Q.g.position.x-P.g.position.x)*fx+(Q.g.position.z-P.g.position.z)*fz;
+ const A=P.arms.find(a=>Math.sign(a.position.x)===Math.sign(side||1))||P.arms[0];A.rotation.z=Math.sign(A.position.x||1)*out;A.rotation.x=x;if(A.el&&el!=null)A.el.rotation.x=el}
+function e9Groups(dt,t){const R=EMO9.R;for(const[g,M]of EMO9.g9){if(M.length<2)continue;const P0=M[0];if(Math.abs(P0.g.position.x-pos.x)+Math.abs(P0.g.position.z-pos.z)>R)continue;const gm=EMO9.gm.get(g);if(!gm)continue;
+  if(M.f9==null)M.f9={hh:rnd()<.65,cf:rnd()<.6,lk:rnd()<.45};const F=M.f9,happy=gm.v>.3,sad=gm.v<-.25;
+  // feeling sets distance: closer when happy, a little apart and quiet when solemn
+  for(const n of M){if(n.lat0==null)continue;if(n.lb9==null)n.lb9=n.lat0;n.lat0=n.lb9*(happy?.72:sad?1.15:1)}
+  const kids=M.filter(n=>n.age8==='child'),ads=M.filter(n=>n.age8!=='child');
+  for(const c of kids){if(!F.hh||c.cv9)break;let a=null,bd=1.7;for(const q of ads){const d=q.g.position.distanceTo(c.g.position);if(d<bd){bd=d;a=q}}if(!a)continue;
+   e9Arm(c,a,.3,-.15);e9Arm(a,c,.2,.05);EMO9.st.hand=(EMO9.st.hand||0)+dt}
+  if(ads.length>=2){const[a,b]=ads;const d=a.g.position.distanceTo(b.g.position);if(d<1.5&&!a.cv9){
+   if(sad&&F.cf){e9Arm(a,b,.95,-.35+.06*Math.sin(t*5),-.5);EMO9.st.comfort=(EMO9.st.comfort||0)+dt}
+   else if(happy&&F.lk&&!kids.length&&a.dir!=null&&!(a.stop>0)){e9Arm(a,b,.16,.1,-.9);e9Arm(b,a,.1,-.05);EMO9.st.armlink=(EMO9.st.armlink||0)+dt}}}}}
+// ---------- v10.47 event director: small happenings close to the player (one at a time, nothing runs between events) ----------
+if(!window.WX8)window.WX8={rain:0};
+const EV9={cur:null,next:0,log:[],pool:{}};
+function e9Near2(x,z,r){const A=[];e9Near(x,z,r,(Q,d)=>A.push([Q,d]));A.sort((a,b)=>a[1]-b[1]);return A}
+function e9Walk(n){return n.dir!=null&&n.s!=null&&n.path}
+function e9Bell(x,z){const G=e9Out(x,z,1.1);if(!G)return;const t0=AC.currentTime;for(let i=0;i<4;i++){for(const[f,g]of[[1760,.5],[2640,.25],[4100,.1]]){const o=AC.createOscillator(),e=AC.createGain();o.frequency.value=f;e.gain.setValueAtTime(0,t0+i*.32);e.gain.linearRampToValueAtTime(g,t0+i*.32+.005);e.gain.exponentialRampToValueAtTime(.001,t0+i*.32+.6);o.connect(e);e.connect(G);o.start(t0+i*.32);o.stop(t0+i*.32+.65)}}}
+function e9Clap1(Q,t,dur){if(!Q.em8)return;Q.em8.clapAt=t+.2+rnd()*.6;Q.em8.clap=dur||2.5}
+function e9Prop(k){if(EV9.pool[k])return EV9.pool[k];let g=new THREE.Group();
+ if(k==='balloon'){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshLambertMaterial({color:'#e8453c'}));b.scale.y=1.18;b.position.y=.85;g.add(b);const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.7,4),new THREE.MeshBasicMaterial({color:'#eee'}));s.position.y=.35;g.add(s)}
+ else if(k==='cat'){const m1=new THREE.MeshLambertMaterial({color:'#d9963f'}),m2=new THREE.MeshLambertMaterial({color:'#f2d2a2'});const body=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),m1);body.scale.set(.9,1.1,1.5);body.position.y=.2;g.add(body);const h=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),m1);h.position.set(0,.4,.22);g.add(h);[-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.045,.1,4),m1);e.position.set(sd*.07,.51,.22);g.add(e)});const mz=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),m2);mz.position.set(0,.37,.32);g.add(mz);const tl=new THREE.Mesh(new THREE.CylinderGeometry(.025,.02,.36,6),m1);tl.position.set(0,.34,-.3);tl.rotation.x=-.5;g.add(tl);g.userData.tail=tl}
+ else if(k==='cart'){const fr=new THREE.MeshLambertMaterial({color:'#5b6168'}),wd=new THREE.MeshLambertMaterial({color:'#9a7448'}),tire=new THREE.MeshLambertMaterial({color:'#1e1e1e'}),hub=new THREE.MeshLambertMaterial({color:'#b8bcc2'});
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(.78,.04,1.15),wd);bed.position.set(0,.52,0);g.add(bed);
+  [-1,1].forEach(sd=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.03,.12,1.15),fr);rail.position.set(sd*.39,.6,0);g.add(rail);
+   // long pull handles running forward past the bed
+   const h=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.0,6),fr);h.rotation.x=Math.PI/2+.12;h.position.set(sd*.33,.6,1.0);g.add(h);
+   const wh=new THREE.Mesh(new THREE.TorusGeometry(.26,.045,6,16),tire);wh.rotation.y=Math.PI/2;wh.position.set(sd*.46,.3,-.05);g.add(wh);
+   const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.05,8),hub);sp.rotation.z=Math.PI/2;sp.position.set(sd*.46,.3,-.05);g.add(sp)});
+  const ax=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.92,6),fr);ax.rotation.z=Math.PI/2;ax.position.set(0,.3,-.05);g.add(ax);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,6),fr);bar.rotation.z=Math.PI/2;bar.position.set(0,.66,1.48);g.add(bar);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.04),fr);st.position.set(0,.27,-.5);g.add(st);
+  // a low load: two cardboard boxes and a rice sack, lashed down
+  const bx=new THREE.MeshLambertMaterial({color:'#c69c63'}),sk=new THREE.MeshLambertMaterial({color:'#e8e2d2'});
+  const b1=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.36),bx);b1.position.set(-.14,.68,-.3);g.add(b1);const b2=new THREE.Mesh(new THREE.BoxGeometry(.36,.22,.3),bx);b2.position.set(.18,.65,.1);b2.rotation.y=.2;g.add(b2);
+  const s1=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),sk);s1.scale.set(1.3,.6,.9);s1.position.set(-.15,.66,.25);g.add(s1);
+  const rope=new THREE.Mesh(new THREE.BoxGeometry(.8,.015,.02),new THREE.MeshLambertMaterial({color:'#c23a2a'}));rope.position.set(0,.83,-.3);g.add(rope);g.userData.wheels=g.children.filter(c=>c.geometry&&c.geometry.type==='TorusGeometry')}
+ g.visible=false;scene.add(g);return EV9.pool[k]=g}
+function e9Porter(){if(EV9.porter)return EV9.porter;const P=person('#5a6a7a','#3a3a40',1,false);P.age8='adult';P.g.visible=false;scene.add(P.g);return EV9.porter=P}
+const EV9D={
+ balloon:{need:()=>npcs.some(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<22),
+  start(t){const C=npcs.filter(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<22);const c=C[Math.floor(rnd()*C.length)],b=e9Prop('balloon');b.visible=true;
+   const p=c.g.position;b.position.set(p.x,1.0*c.g.scale.y,p.z);c.stop=16;const tx=pos.x-p.x,tz=pos.z-p.z,l=Math.hypot(tx,tz)||1;e9Icon(c,'🎈',1.2);return{c,b,vx:tx/l*.55,vz:tz/l*.55,lost:t+1.2,caught:0}},
+  tick(S,dt,t){const{c,b}=S,u=t-S.t0;if(u<S.lost-S.t0){pose(c,'look',t);return true}
+   if(!S.caught){b.position.x+=S.vx*dt;b.position.z+=S.vz*dt;b.position.y+=(u<5?.32:.9)*dt;b.rotation.z=.15*Math.sin(t*2);
+    if(!S.oh){S.oh=1;e9Icon(c,'😢',1.6);for(const[Q,d]of e9Near2(c.g.position.x,c.g.position.z,9)){if(Q===c)continue;Q.ev9={k:'reach',at:t+.2+d*.08,until:t+6+rnd()*2};if(e9Walk(Q)&&!(Q.stop>0)&&rnd()<.6)Q.stop=6;if(d<5&&rnd()<.4)e9Icon(Q,'😮',1)}}
+    for(const P of [c].concat(e9Near2(c.g.position.x,c.g.position.z,9).map(a=>a[0])))if(P.ev9&&P.ev9.k==='reach'&&t>P.ev9.at&&t<P.ev9.until){pose(P,'point',t);e9Look(P,b.position.x,b.position.z)}
+    pose(c,'cheer',t);e9Look(c,b.position.x,b.position.z);
+    // the player can jump and catch it
+    if(Math.hypot(pos.x-b.position.x,pos.z-b.position.z)<1.3&&b.position.y<(pos.y||0)+2.9){S.caught=t;EV9.log.push('balloon caught');toast(TC('풍선을 잡았어요! 아이에게 돌려줄게요'));}
+    if(u>14){b.visible=false;const M=c.g9&&EMO9.g9.get(c.g9),a=M&&M.find(m=>m!==c&&m.age8!=='child');if(a){a.ev9={k:'comfort',q:c,at:t,until:t+4};a.stop=4}c.stop=4;return false}return true}
+   // caught: the balloon floats back into the child's hand, the child hops, people clap
+   const k=Math.min(1,(t-S.caught)/1.2);b.position.lerp(new THREE.Vector3(c.g.position.x,1.0,c.g.position.z),k*.2);if(k>=1&&!S.thx){S.thx=1;emote(c,'고마워요!',1.6,1);EMO9.st.mimic++;for(const[Q,d]of e9Near2(c.g.position.x,c.g.position.z,10))if(Q!==c&&rnd()<.6)e9Clap1(Q,t,2.5)}
+   pose(c,k>=1?'jump':'look',t);e9Look(c,pos.x,pos.z);if(t-S.caught>4.5){b.visible=false;c.stop=.01;return false}return true},
+  end(S){S.b.visible=false}},
+ lost:{need:()=>npcs.some(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&n.g9&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<25),
+  start(t){const C=npcs.filter(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&n.g9&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<25);const c=C[Math.floor(rnd()*C.length)];const M=npcs.filter(n=>n.g9===c.g9&&n!==c);const par=M.find(m=>m.age8!=='child')||M[0];if(!par)return null;
+   c.stop=999;e9Icon(c,'😢',1.6);return{c,par,ph:'lost',hx:c.g.position.x,hz:c.g.position.z}},
+  tick(S,dt,t){const{c,par}=S,u=t-S.t0,cp=c.g.position;
+   if(S.ph==='lost'){c.g.position.set(S.hx,0,S.hz);pose(c,'look',t);c.head.rotation.y=.8*Math.sin(t*1.3);if(!(S.cry>t)){S.cry=t+6;emote(c,u<2?'엄마…':'😢',1.4,1)}
+    // strangers walking past glance with concern
+    if(!(S.gl>t)){S.gl=t+2;for(const[Q,d]of e9Near2(cp.x,cp.z,6))if(Q!==c&&rnd()<.35)Q.gl9={x:cp.x,z:cp.z,at:t,until:t+1.8}}
+    const pd=Math.hypot(par.g.position.x-cp.x,par.g.position.z-cp.z);if(pd<8&&u>25){c.stop=.01;return false}if(pd>=8&&Math.hypot(pos.x-cp.x,pos.z-cp.z)<2){S.ph='follow';emote(c,'엄마 찾아 줄래요?',2,1);toast(TC('아이와 함께 부모를 찾아 주세요'))}
+    else if(u>70){S.ph='back';par.dir*=-1;par.stop=0}return true}
+   if(S.ph==='follow'){// the child walks behind the player
+    const bx=pos.x-Math.sin(heading)*1.1,bz=pos.z-Math.cos(heading)*1.1,d=Math.hypot(bx-S.hx,bz-S.hz);if(d>.05){const k=Math.min(1,dt*2.2*Math.max(.5,d));S.hx+=(bx-S.hx)*k;S.hz+=(bz-S.hz)*k}c.g.position.set(S.hx,0,S.hz);c.g.rotation.y=Math.atan2(pos.x-S.hx,pos.z-S.hz);animate(c,d>.3?1:0,dt);
+    par.stop=Math.max(par.stop||0,1);if(!(S.call>t)){S.call=t+5;emote(par,'아가, 어디 있니?',1.6,1)}// the parent waits and calls
+    if(Math.hypot(par.g.position.x-cp.x,par.g.position.z-cp.z)<3.2){S.ph='meet';S.mt=t;S.byPlayer=1;EV9.log.push('lost reunited by player')}return true}
+   if(S.ph==='back'){c.g.position.set(S.hx,0,S.hz);pose(c,'look',t);if(Math.hypot(par.g.position.x-cp.x,par.g.position.z-cp.z)<2.5){S.ph='meet';S.mt=t;EV9.log.push('lost reunited')}else if(u>110){S.ph='meet';S.mt=t}return true}
+   // reunion: the parent crouches to hug, people around are relieved and clap if the player helped
+   const k=t-S.mt;if(!S.joy){S.joy=1;par.stop=4;emote(par,'고마워요!',1.8,1);e9Icon(c,'😊',1.4);for(const[Q,d]of e9Near2(cp.x,cp.z,10)){if(Q===c||Q===par)continue;if(Q.em8){Q.em8.v=Math.min(1,Q.em8.v+.15)}if(S.byPlayer&&rnd()<.55)e9Clap1(Q,t,2.5)}}
+   const pp=par.g.position;S.hx+=(pp.x-S.hx)*Math.min(1,dt*2);S.hz+=(pp.z-S.hz)*Math.min(1,dt*2);c.g.position.set(S.hx-(pp.x-S.hx)*.0,0,S.hz);c.g.rotation.y=Math.atan2(pp.x-S.hx,pp.z-S.hz);par.g.rotation.y=Math.atan2(S.hx-pp.x,S.hz-pp.z);if(k<2.5)pose(par,'crouch',t);pose(c,'look',t);
+   if(k>3.5){c.path=par.path;c.dir=par.dir;c.s=par.s-par.dir*.9;c.lat=-(par.lat||.5);c.stop=.01;par.stop=.01;return false}return true},
+  end(S){S.c.stop=.01}},
+ sale:{need:()=>EMO9.vend.some(V=>Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z)<16),
+  start(t){const V=EMO9.vend.filter(V=>Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z)<16)[0];e9Bell(V.g.position.x,V.g.position.z);emote(V,'떨이요 떨이! 마지막 떨이!',2.4,1);toast(TC('깜짝 떨이가 시작됐어요'));
+   const x=V.g.position.x,z=V.g.position.z;let n=0;for(const[Q,d]of e9Near2(x,z,16)){if(Q===V)continue;if(rnd()<.55){n++;Q.ev9={k:'sale',x,z,at:t+.3+d*.1,until:t+9+rnd()*3};if(e9Walk(Q)&&!(Q.stop>0))Q.stop=9;if(d<7&&rnd()<.3)e9Icon(Q,'😲',1.1)}}return{V,x,z,n}},
+  tick(S,dt,t){const u=t-S.t0;if(u<3)pose(S.V,'call',t);if(u>1.5&&u<2)emote(S.V,'골라 골라!',1.4,1);
+   for(const[Q]of e9Near2(S.x,S.z,16))if(Q.ev9&&Q.ev9.k==='sale'&&t>Q.ev9.at&&t<Q.ev9.until){const w=Math.atan2(S.x-Q.g.position.x,S.z-Q.g.position.z);if(Q.sr9==null)Q.sr9=Q.g.rotation.y;Q.sr9+=wrapA(w-Q.sr9)*Math.min(1,dt*3);Q.g.rotation.y=Q.sr9;e9Look(Q,S.x,S.z);pose(Q,(Q.ph*10|0)%3?'look':'point',t)}else if(Q.sr9!=null&&!(Q.ev9&&t<Q.ev9.until))Q.sr9=null;
+   return u<12}},
+ cart:{need:()=>npcs.some(n=>n.g.visible&&e9Walk(n)&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<14),
+  start(t){const W=npcs.filter(n=>n.g.visible&&e9Walk(n)&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<14)[0];const q={path:W.path,s:W.s,dir:-W.dir,lat:0};q.s=Math.max(0,Math.min(q.path.L,q.s-q.dir*14));const P=e9Porter(),cart=e9Prop('cart');P.g.visible=cart.visible=true;return{q,P,cart,go:0}},
+  tick(S,dt,t){const{q,P,cart}=S;q.s+=q.dir*1.25*dt;S.go+=1.25*dt;const[x,z,dx,dz]=walkPos(q);const ry=Math.atan2(dx,dz);cart.position.set(x-dx*1.55,0,z-dz*1.55);cart.rotation.y=ry;P.g.position.set(x,0,z);P.g.rotation.y=ry;animate(P,.9,dt);P.arms.forEach(a=>{a.rotation.x=.25;a.rotation.z=(a.position.x>0?1:-1)*.12});P.b.rotation.x=.12;(cart.userData.wheels||[]).forEach(w=>w.rotation.x-=1.25*dt/.26);
+   if(!(S.call>t)){S.call=t+3.5;emote(P,'지나갑니다~!',1.6,1)}
+   // people ahead step aside to the nearer edge and look
+   for(const[Q,d]of e9Near2(x+dx*2,z+dz*2,3.2)){if(Q===P)continue;if(e9Walk(Q)){const side=Math.sign(Q.lat||1);Q.lat+=(side*Math.max(Math.abs(Q.lat),Math.min(1.6,(Q.path.w||3)*.45))-Q.lat)*Math.min(1,dt*3);if(!Q.cg9){Q.cg9=1;EMO9.st.yield=(EMO9.st.yield||0)+1}}Q.gl9={x,z,at:t,until:t+1.2}}
+   return S.go<28&&q.s>0&&q.s<q.path.L},
+  end(S){S.P.g.visible=false;S.cart.visible=false;for(const n of npcs)n.cg9=0}},
+ cat:{need:()=>FP.galchi&&Math.hypot(FP.galchi.px-pos.x,FP.galchi.pz-pos.z)<22,
+  start(t){const f=FP.galchi;let V=null,bd=12;for(const v of EMO9.vend){const d=Math.hypot(v.g.position.x-f.px,v.g.position.z-f.pz);if(d<bd){bd=d;V=v}}const g=e9Prop('cat');g.visible=true;const a=rnd()*6.28,sx=f.px+Math.cos(a)*5,sz=f.pz+Math.sin(a)*5;const[qx,qz]=typeof nearFree==='function'?nearFree(sx,sz,4):[sx,sz];g.position.set(qx,0,qz);return{g,V,f,sx:qx,sz:qz}},
+  tick(S,dt,t){const{g,f}=S,u=t-S.t0,tx=f.px,tz=f.pz;const tl=g.userData.tail;if(tl)tl.rotation.z=.4*Math.sin(t*4);
+   if(u<6){// sneaking in, low and slow
+    const dx=tx-g.position.x,dz=tz-g.position.z,l=Math.hypot(dx,dz);if(l>1.2){g.position.x+=dx/l*.5*dt;g.position.z+=dz/l*.5*dt}g.rotation.y=Math.atan2(dx,dz);g.scale.y=.85;return true}
+   if(!S.shoo){S.shoo=1;if(S.V){emote(S.V,'이 녀석! 저리 가!',1.6,1);S.V.wv9={k:'call',t0:t,dur:1.6}}e9Icon(g.visible?S.V||player:player,'🐟',1)}
+   if(u<6.4)return true;g.scale.y=1;const dx=g.position.x-tx,dz=g.position.z-tz,l=Math.hypot(dx,dz)||1;g.position.x+=dx/l*4*dt;g.position.z+=dz/l*4*dt;g.rotation.y=Math.atan2(dx,dz);g.position.y=.05*Math.abs(Math.sin(t*14));
+   if(!S.lol){S.lol=1;for(const[Q,d]of e9Near2(tx,tz,12)){if(Q===S.V)continue;if(rnd()<.6){Q.ev9={k:'laugh',at:t+.2+d*.06,until:t+2.2};if(rnd()<.35)e9Laugh(Q,.2+d*.06);if(d<6&&rnd()<.3)e9Icon(Q,'😆',1.1)}}}
+   for(const[Q]of e9Near2(tx,tz,12))if(Q.ev9&&Q.ev9.k==='laugh'&&t>Q.ev9.at&&t<Q.ev9.until){pose(Q,'laugh',t);e9Look(Q,g.position.x,g.position.z)}
+   return u<9},
+  end(S){S.g.visible=false;S.g.position.y=0}},
+ rain:{need:()=>false,start(t){WX8.rain=1;EV9.rainUntil=t+60;return{}},tick(S,dt,t){if(t>EV9.rainUntil)WX8.rain=0;return WX8.rain>0},end(){WX8.rain=0}}};
+function e9Ev(k){const t=EMO9.t||0;if(EV9.cur)e9EvEnd();const D=EV9D[k];if(!D)return'no event';const S=D.start(t);if(!S)return'no actors';S.k=k;S.t0=t;EV9.cur=S;EV9.log.push(k);EMO9.st['ev_'+k]=(EMO9.st['ev_'+k]||0)+1;return k}
+function e9EvEnd(){const S=EV9.cur;if(!S)return;try{EV9D[S.k].end&&EV9D[S.k].end(S)}catch(e){}for(const n of npcs){if(n.ev9)n.ev9=null}EV9.cur=null;EV9.next=(EMO9.t||0)+90+rnd()*90}
+function e9Events(dt,t){if(!EV9.next)EV9.next=t+50+rnd()*40;
+ if(EV9.cur){let go=false;try{go=EV9D[EV9.cur.k].tick(EV9.cur,dt,t)}catch(e){console.error(e)}if(!go)e9EvEnd()}
+ else if(t>EV9.next&&!tour&&!drive&&!ride&&!cerAct&&!(FEST.on&&Math.hypot(FP.fest.px-pos.x,FP.fest.pz-pos.z)<40)){const ks=['balloon','lost','sale','cart','cat'].filter(k=>{try{return EV9D[k].need()}catch(e){return false}});if(ks.length)e9Ev(ks[Math.floor(rnd()*ks.length)]);else EV9.next=t+20}
+ // generic reactions owned by events that outlive the event's own loop
+ for(const n of npcs){const E=n.ev9;if(!E||!n.g.visible)continue;if(t>E.until){n.ev9=null;continue}if(E.k==='comfort'&&t>E.at){pose(n,'look',t);e9Arm(n,E.q,.95,-.35+.06*Math.sin(t*5),-.5);e9Look(n,E.q.g.position.x,E.q.g.position.z)}}
+ // rain (drawn by the scene thread): people cover their heads, hurry, keep to the shop eaves, look at each other and laugh, then walk on
+ const R=WX8.rain||0;if(R>.3||EMO9.wet){if(R>.3&&!EMO9.wet){EMO9.wet=t;EMO9.st.rain=(EMO9.st.rain||0)+1}
+  for(const n of npcs){if(!n.g.visible||!e9Walk(n)||n.cv9)continue;const nr=Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)<EMO9.R;
+   if(R>.3){if(n.rn9==null){n.rn9={sp:n.sp,lat:n.lat0,stop:rnd()<.55,at:t+rnd()*2.5};}const W=n.rn9;if(t<W.at)continue;
+    const edge=Math.sign(n.lat||n.lat0||1)*Math.min(1.9,(n.path.w||3)*.48);n.lat0=edge;
+    if(W.stop&&Math.abs(n.lat-edge)<.25&&!W.st){W.st=1;n.stop=999;n.rr9=n.g.rotation.y}
+    if(!W.stop){n.spk9=1.45;n.sp=W.sp*1.45}
+    if(nr){if(n.stop>0){// sheltering: face the street, glance up, smile at the person next to them
+      if(!(W.lk>t)){W.lk=t+4+rnd()*5;W.mode=rnd()<.35?'up':rnd()<.5?'mate':'look';if(W.mode==='mate'&&rnd()<.4){e9Laugh(n,rnd()*.4);e9Icon(n,'😅',1.2)}}
+      pose(n,W.mode==='mate'?'laugh':'fold',t);if(W.mode==='up')n.head.rotation.x=-.35;else if(W.mode==='mate'){let q=null,bd=2.2;e9Near(n.g.position.x,n.g.position.z,2.2,(Q,d)=>{if(Q!==n&&d<bd){bd=d;q=Q}});if(q)e9Look(n,q.g.position.x,q.g.position.z)}}
+     else{const A=n.nc?n.arms[0]:n.arms[1];A.rotation.x=-2.7;A.rotation.z=(A.position.x>0?-1:1)*.25;if(A.el)A.el.rotation.x=-1.6;n.head.rotation.x=.12}}}
+   else if(n.rn9){const W=n.rn9;if(!W.end)W.end=t+rnd()*6;if(t>W.end){n.sp=W.sp;n.spk9=1;n.lat0=W.lat;if(W.st)n.stop=.01;n.rn9=null}}}
+  if(R<=.3&&!npcs.some(n=>n.rn9))EMO9.wet=0}}
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 // ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
 // Real 2026 schedule (royalguard.kr): 남대문시장 순라 after the 11:30 change (2대), 서울역 방면 순라 after the 14:45 change (1대).
@@ -1877,15 +2259,25 @@ NET.forEach(cp=>{if(cp.stops)return;cp.stops=[];let acc=0;for(let i=0;i<cp.P.len
   const ref=ps.slice().sort((a,b)=>b.L-a.L)[0],q=cAt(ref,nearOn(ref,cx,cz)[1]);const J={x:cx,z:cz,R,ax:[q[2],q[3]],off:rnd()*36,st:[]};JN.push(J);
   for(const p of ps){const[d,sc]=nearOn(p,cx,cz),h=Math.sqrt(Math.max(0,R*R-d*d));for(const dir of[1,-1]){if(dir<0&&p.ow)continue;const sIn=sc-dir*h;if(dir>0?sIn<=2:sIn>=p.L-2)continue;const sS=sIn-dir;const c0=cAt(p,sS),hx=c0[2]*dir,hz=c0[3]*dir,g=Math.abs(hx*J.ax[0]+hz*J.ax[1])>=.7071?0:1;
    (p.sg=p.sg||[]).push({s:sS,dir,J,g});J.st.push({p,s:sS,dir,g,hx,hz,x:c0[0],z:c0[1]})}}}}
-const MARK=new THREE.Group();scene.add(MARK);
+// v10.35 junctions: the stop line, the signal and the end of the lane markings sit where an approach meets the crossing road,
+// not on the rim of a wide circle round a cluster of road ends (that left stop lines 50 m out and lane lines running through the middle)
+const JCORE=[];
+function jHull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),L=[],U=[];for(const p of P){while(L.length>=2&&cr(L[L.length-2],L[L.length-1],p)<=0)L.pop();L.push(p)}for(let i=P.length-1;i>=0;i--){const p=P[i];while(U.length>=2&&cr(U[U.length-2],U[U.length-1],p)<=0)U.pop();U.push(p)}return L.slice(0,-1).concat(U.slice(0,-1))}
+{for(const J of JN){const E=[];for(const q of NET)for(const e of[q.P[0],q.P[q.P.length-1]])if(Math.hypot(e[0]-J.x,e[1]-J.z)<J.R-6)E.push(e);if(E.length<3)continue;const H=jHull(E);J.core=H;JCORE.push({J,poly:H});
+  for(const t of J.st){const p=t.p,dir=t.dir,s0=t.s;let ns=null;
+   for(let k=0;k<120;k++){const s2=s0+dir*k*.5;if(s2<=.5||s2>=p.L-.5){ns=s2-dir*1.5;break}const c=cAt(p,s2);if(pip(c[0],c[1],H)){ns=s2-dir*1.5;break}}
+   if(ns!=null&&(ns-s0)*dir>0){const sg=(p.sg||[]).find(q=>q.J===J&&q.dir===dir&&q.s===s0);t.s=ns;if(sg)sg.s=ns;const c0=cAt(p,ns);t.x=c0[0];t.z=c0[1];t.hx=c0[2]*dir;t.hz=c0[3]*dir}}}}
+function inJcore(x,z){for(const C of JCORE)if(pip(x,z,C.poly))return true;return false}
+const onCarr=(x,z,p)=>NET.some(q=>q!==p&&Math.abs(q.P[0][0]-x)+Math.abs(q.P[0][1]-z)<q.L+60&&nearOn(q,x,z)[0]<q.w/2+.2);
+const ASG=new Map();{for(const n of roadNet){if(!n.r||/footway|service|pedestrian|path|steps|track|cycle/.test(n.r.t)||!n.pts||n.pts.length<2)continue;for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],w=Math.max(n.W[i],n.W[i+1])/2,sg={a,b,w};for(let gx=Math.floor((Math.min(a[0],b[0])-w)/16);gx<=Math.floor((Math.max(a[0],b[0])+w)/16);gx++)for(let gz=Math.floor((Math.min(a[1],b[1])-w)/16);gz<=Math.floor((Math.max(a[1],b[1])+w)/16);gz++){const k=gx+','+gz;if(!ASG.has(k))ASG.set(k,[]);ASG.get(k).push(sg)}}}};const onAsph=(x,z)=>(ASG.get(Math.floor(x/16)+','+Math.floor(z/16))||[]).some(sg=>segDist(x,z,sg.a,sg.b)[0]<sg.w-.15);const MARK=new THREE.Group();scene.add(MARK);
 {const Y=[],Wh=[],Y70=[],Wh70=[],KP70=[],Wh0=[];const G70=new THREE.Group(),GN0=new THREE.Group();MARK.add(G70,GN0);window.__G70=G70;window.__GN0=GN0;const on=(p,s,o)=>{const c=cAt(p,s);return[c[0]-c[3]*o,c[1]+c[2]*o]};
- const skip=(p,s)=>{const c=cAt(p,s);for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}let z0=false;for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2){if(a===CW[0][0])z0=true;else return true}return z0?'c0':false};
- const quad=(A,p,s0,s1,o,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ const skip=(p,s)=>{const c=cAt(p,s);if(inJcore(c[0],c[1]))return true;for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}let z0=false;for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2){if(a===CW[0][0])z0=true;else return true}return z0?'c0':false};
+ const quad=(A,p,s0,s1,o,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;{const mm=on(p,(s0+s1)/2,typeof o==='number'?o:(o0+o1)/2);if(!onAsph(mm[0],mm[1]))return}if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  const solid=(A,p,o,w)=>{for(let s=0;s<p.L-.01;s+=2)quad(A,p,s,Math.min(p.L,s+2.05),o,w)};
  const dash=(A,p,o,w)=>{for(let s=1.5;s<p.L-3;s+=8)quad(A,p,s,s+3,o,w)};
- const quadV=(A,p,s0,s1,o0,o1,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ const quadV=(A,p,s0,s1,o0,o1,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;{const mm=on(p,(s0+s1)/2,typeof o==='number'?o:(o0+o1)/2);if(!onAsph(mm[0],mm[1]))return}if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  // v10.11 where a divided road's two carriageways run close, one of them draws a single pair of parallel yellow lines down the middle of the gap
- for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2,pi=NET.indexOf(p),tw=NET.filter(q=>q!==p&&q.ow&&q.nm&&q.nm===p.nm),at=s=>{const[x,z,dx,dz]=cAt(p,s);let r={m:0,o:l0-.12};for(const q of tw){const[d,sq]=nearOn(q,x,z);if(d>30)continue;const c=cAt(q,sq);if(dx*c[2]+dz*c[3]>-.6)continue;const lt=((c[0]-x)*(-dz)+(c[1]-z)*dx);if(Math.abs(lt)<Math.max(p.nL*p.lw/2+q.nL*q.lw/2+3,(p.w+q.w)/2+.5)){r=NET.indexOf(q)>pi?{m:1,o:lt/2}:{m:2,o:0};break}}return r};const K=Math.ceil(p.L/2),R0=[];for(let k=0;k<=K;k++)R0.push(at(Math.min(p.L,k*2)));const O=R0.map((v,k)=>{let t=0,n=0;for(let j=-3;j<=3;j++){const q=R0[k+j];if(q&&q.m===v.m){t+=q.o;n++}}return t/n});for(let k=0;k<K;k++){const s0=k*2,s1=Math.min(p.L,s0+2.05),m=R0[k].m;if(m===2||R0[k+1].m!==m)continue;if(m===0)quadV(Y,p,s0,s1,O[k],O[k+1],.14);else{quadV(Y,p,s0,s1,O[k]-.17,O[k+1]-.17,.12);quadV(Y,p,s0,s1,O[k]+.17,O[k+1]+.17,.12)}}for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
+ for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2,pi=NET.indexOf(p),tw=NET.filter(q=>q!==p&&q.ow&&q.nm&&q.nm===p.nm),at=s=>{const[x,z,dx,dz]=cAt(p,s);let r={m:0,o:l0-.12};for(const q of tw){const[d,sq]=nearOn(q,x,z);if(d>30)continue;const c=cAt(q,sq);if(dx*c[2]+dz*c[3]>-.6)continue;const lt=((c[0]-x)*(-dz)+(c[1]-z)*dx);if(Math.abs(lt)<Math.max(p.nL*p.lw/2+q.nL*q.lw/2+3,(p.w+q.w)/2+.5)){r=Math.abs(lt)>(p.w+q.w)/2-.25?{m:2,o:0}:NET.indexOf(q)>pi?{m:1,o:lt/2}:{m:2,o:0};break}}return r};const K=Math.ceil(p.L/2),R0=[];for(let k=0;k<=K;k++)R0.push(at(Math.min(p.L,k*2)));const O=R0.map((v,k)=>{let t=0,n=0;for(let j=-3;j<=3;j++){const q=R0[k+j];if(q&&q.m===v.m){t+=q.o;n++}}return t/n});for(let k=0;k<K;k++){const s0=k*2,s1=Math.min(p.L,s0+2.05),m=R0[k].m;if(m===2||R0[k+1].m!==m)continue;if(m===0)quadV(Y,p,s0,s1,O[k],O[k+1],.14);else{quadV(Y,p,s0,s1,O[k]-.17,O[k+1]-.17,.12);quadV(Y,p,s0,s1,O[k]+.17,O[k+1]+.17,.12)}}for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
   else{solid(Y,p,-.17,.12);solid(Y,p,.17,.12);for(let k=1;k<p.nL;k++){dash(Wh,p,.3+k*p.lw,.13);dash(Wh,p,-.3-k*p.lw,.13)}}}
  // stop lines in front of each signal
  for(const J of JN)for(const t of J.st){const p=t.p,a0=p.ow?-p.nL*p.lw/2:.3,a1=p.ow?p.nL*p.lw/2:.3+p.nL*p.lw,s=t.s+t.dir*.6,sg=t.dir;const P0=on(p,s-.25,a0*sg),P1=on(p,s-.25,a1*sg),P2=on(p,s+.25,a1*sg),P3=on(p,s+.25,a0*sg),y=.047;Wh.push(P0[0],y,P0[1],P1[0],y,P1[1],P2[0],y,P2[1],P0[0],y,P0[1],P2[0],y,P2[1],P3[0],y,P3[1])}
@@ -1894,11 +2286,11 @@ const MARK=new THREE.Group();scene.add(MARK);
  {const AS=roadNet.filter(n=>!/footway|service|pedestrian|path/.test(n.r.t)&&n.pts.length>1),PV=roadNet.filter(n=>/footway|service|pedestrian|path/.test(n.r.t)&&n.pts.length>1),C=16,G=new Map();
   const segs=[];for(const n of [...AS,...PV]){const pv=PV.includes(n);for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],w=Math.max(n.W[i],n.W[i+1])/2;const sg={n,a,b,w,pv};segs.push(sg);const x0=Math.floor((Math.min(a[0],b[0])-w-1)/C),x1=Math.floor((Math.max(a[0],b[0])+w+1)/C),z0=Math.floor((Math.min(a[1],b[1])-w-1)/C),z1=Math.floor((Math.max(a[1],b[1])+w+1)/C);for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){const k=gx+','+gz;if(!G.has(k))G.set(k,[]);G.get(k).push(sg)}}}
   const inOther=(x,z,n,m)=>{for(const sg of G.get(Math.floor(x/C)+','+Math.floor(z/C))||[]){if(sg.n===n)continue;if(segDist(x,z,sg.a,sg.b)[0]<sg.w+(sg.pv?.6:-.05)+m)return true}return false};
-  const nearCW=(x,z)=>CW.some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(x,z,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3})||(typeof JN!=='undefined'&&JN.some(J=>Math.hypot(x-J.x,z-J.z)<J.R*.55));
+  const nearCW=(x,z)=>CW.some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(x,z,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3});
   const KP=[],push=(A,...v)=>{for(const p of v)A.push(p[0],p[1],p[2])};const kh=.16;
   for(const n of AS){for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],nr=[-d[1],d[0]];
    for(let s=0;s<L;s+=1.5){const s1=Math.min(L,s+1.55),wa=n.W[i]+(n.W[i+1]-n.W[i])*s/L,wb=n.W[i]+(n.W[i+1]-n.W[i])*s1/L;
-    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;const c08=(()=>{const[a8,b8]=CW[0],L8=Math.hypot(b8[0]-a8[0],b8[1]-a8[1]),d8=[(b8[0]-a8[0])/L8,(b8[1]-a8[1])/L8];return segDist(mx,mz,[a8[0]-d8[0]*2,a8[1]-d8[1]*2],[b8[0]+d8[0]*2,b8[1]+d8[1]*2])[0]<3})();const nb8=c08&&!CW.slice(1).some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(mx,mz,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3})&&!(typeof JN!=='undefined'&&JN.some(J=>Math.hypot(mx-J.x,mz-J.z)<J.R*.55));if(inOther(mx,mz,n,.35)||(nearCW(mx,mz)&&!nb8))continue;const KT=nb8?KP70:KP,WT=nb8?Wh70:Wh;
+    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;const c08=(()=>{const[a8,b8]=CW[0],L8=Math.hypot(b8[0]-a8[0],b8[1]-a8[1]),d8=[(b8[0]-a8[0])/L8,(b8[1]-a8[1])/L8];return segDist(mx,mz,[a8[0]-d8[0]*2,a8[1]-d8[1]*2],[b8[0]+d8[0]*2,b8[1]+d8[1]*2])[0]<3})();const nb8=c08&&!CW.slice(1).some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(mx,mz,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3});if(inOther(mx,mz,n,.35)||(nearCW(mx,mz)&&!nb8))continue;const KT=nb8?KP70:KP,WT=nb8?Wh70:Wh;
      const P=(t,o,y)=>[a[0]+d[0]*t+nr[0]*sd*o,y,a[1]+d[1]*t+nr[1]*sd*o];const i0=wa/2-.04,o0=wa/2+.24,i1=wb/2-.04,o1=wb/2+.24;
      push(KT,P(s,i0,kh),P(s1,i1,kh),P(s1,o1,kh),P(s,i0,kh),P(s1,o1,kh),P(s,o0,kh));push(KT,P(s,i0,.01),P(s1,i1,.01),P(s1,i1,kh),P(s,i0,.01),P(s1,i1,kh),P(s,i0,kh));
      if(wa>=7){const e0=wa/2-.45,e1=wb/2-.45,q0=P(s,e0-.07,.046),q1=P(s1,e1-.07,.046),q2=P(s1,e1+.07,.046),q3=P(s,e0+.07,.046);push(WT,q0,q1,q2,q0,q2,q3)}}}}}
@@ -1913,9 +2305,9 @@ const MARK=new THREE.Group();scene.add(MARK);
 const SIGL=[];{const ST=[];for(const J of JN)for(const t of J.st)ST.push([J,t]);const n=ST.length;if(n){
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.11,5,6),M('#5a5f63'),n),arm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.12,.12),M('#5a5f63'),n),head=new THREE.InstancedMesh(new THREE.BoxGeometry(.36,1.1,.32),M('#1f2326'),n),lit=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),n*3);
  const o=new THREE.Object3D(),col=new THREE.Color();
- ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e=p.w/2+.7,A=Math.min(p.w/2,5.5),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
+ ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e0=p.w/2+.7,e=(()=>{let e=e0;for(let k=0;k<50&&onAsph(t.x+rx*(e-.6),t.z+rz*(e-.6));k++)e+=.5;return e})(),A=Math.max(1.2,Math.min(11,e-p.w/4)),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
   o.position.set(px,2.5,pz);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();pole.setMatrixAt(i,o.matrix);
-  o.position.set(px-rx*A/2,4.95,pz-rz*A/2);o.rotation.set(0,yaw+Math.PI/2,0);o.scale.set(A,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
+  o.position.set(px-rx*A/2,4.95,pz-rz*A/2);o.rotation.set(0,yaw,0);o.scale.set(A,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
   const hx=px-rx*A,hz=pz-rz*A;o.position.set(hx,4.55,hz);o.rotation.set(0,yaw,0);o.scale.set(1,1,1);o.updateMatrix();head.setMatrixAt(i,o.matrix);
   for(let k=0;k<3;k++){o.position.set(hx-t.hx*.17,4.9-k*.35,hz-t.hz*.17);o.updateMatrix();lit.setMatrixAt(i*3+k,o.matrix);lit.setColorAt(i*3+k,col.set('#222222'))}SIGL.push([J,t.g])});
  [pole,arm,head,lit].forEach(m=>{m.castShadow=false;MARK.add(m)});SIGL.lit=lit}}
@@ -2205,9 +2597,127 @@ $('#citems').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return
 $('#cclear').onclick=()=>{cart={};save('ndm-cart',cart);renderCart();refreshGoods()};
 $('#bList').onclick=()=>{list.hidden=!list.hidden;$('#bList').setAttribute('aria-expanded',!list.hidden)};
 list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('off')){const f=FP[b.dataset.id];toast(TCF('{0}: {1} 시대로 시간여행하면 갈 수 있어요',fN(f),eraLbl(f)));list.hidden=true;$('#bList').setAttribute('aria-expanded','false');if(erasEl.hidden)$('#bEra').click();return}teleport(FP[b.dataset.id]);list.hidden=true;$('#bList').setAttribute('aria-expanded','false')};
+// ---------- v10.47 분위기 연출(환경심리): 노을, 노점·가게 불빛, 가까울수록 커지는 소리, 소나기 ----------
+// 가볍게: 실시간 광원을 늘리지 않는다. 불빛은 바닥 빛 웅덩이(가산 합성 평면)와 전구 점(Points)으로, 빗줄기는 화면 가까이 상자 안의
+// 선분을 셰이더에서 움직여(매 프레임 CPU 갱신 없음) 그린다. 물웅덩이는 하늘색을 비추는 가짜 반사(프레넬)로 그린다.
+// 다른 스레드용 신호: window.RAIN(0~1, 비의 세기), window.ENV9.raining(소나기 진행 중), 'ndm-rain' 이벤트(detail.on).
+const ENV9={dusk:0,duskT:0,nightK:0,cloud:0,rain:0,wet:0,lit:0,raining:false,rainEnd:0,next:240+Math.random()*180,key:'',lab:'',lightEra:null};
+window.ENV9=ENV9;window.RAIN=0;
+const E9C={dayBg:new THREE.Color('#cfdde6'),nightBg:new THREE.Color('#141a24'),duskBg:new THREE.Color('#eaa17c'),rainBg:new THREE.Color('#9ba4ac'),rainNightBg:new THREE.Color('#1a1f26'),
+ duskTop:new THREE.Color('#4e5994'),rainTop:new THREE.Color('#7d868f'),hemiDay:new THREE.Color('#f4f6f8'),hemiDusk:new THREE.Color('#ffd3b4'),hemiRain:new THREE.Color('#dfe6ec'),
+ sunDay:new THREE.Color('#fff6ea'),sunNight:new THREE.Color('#8fa6ff'),sunDusk:new THREE.Color('#ff9550'),c:new THREE.Color(),c2:new THREE.Color(),top:new THREE.Color(),k:0};
+window.ENV9S=E9C;
+const e9tex=(fn)=>{const c=document.createElement('canvas');c.width=c.height=128;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);return t};
+const E9TEX={glow:e9tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),
+ pool:e9tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.45,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)})};
+// the low sun at dusk: a soft disc on the western horizon
+const e9Sun=new THREE.Sprite(new THREE.SpriteMaterial({map:E9TEX.glow,color:'#ffb070',transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));e9Sun.scale.set(260,260,1);e9Sun.renderOrder=-1;scene.add(e9Sun);
+// ---- lights of stalls and shops (built per era) ----
+const E9L={g:new THREE.Group(),poolM:new THREE.MeshBasicMaterial({map:E9TEX.pool,color:'#ffae5c',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:true}),
+ glowM:new THREE.PointsMaterial({map:E9TEX.glow,color:'#ffc276',size:1.5,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),
+ coreM:new THREE.PointsMaterial({map:E9TEX.glow,color:'#fff4d6',size:.32,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})};
+scene.add(E9L.g);
+function e9LightPts(){const L=[],add=(x,z,h,r)=>L.push([x,z,h,r]);
+ if(era==='now'){if(typeof STALLS!=='undefined')for(const s of STALLS)add(s.x,s.z,1.95,4.2);if(typeof cartPts!=='undefined')cartPts.forEach(([p],i)=>{if(i%2)add(p[0],p[1],2.2,2.6)});
+  if(typeof frames!=='undefined')frames.forEach(([p],i)=>{if(i%2===0)add(p[0],p[1],5.6,5)})}
+ else{if(era==='1970'&&typeof D70!=='undefined'&&D70)for(const d of D70)add(d[0],d[1],2.3,2.6);
+  if(typeof idlers!=='undefined')for(const P of idlers)if(P.era8===era&&P.act==='vend')add(P.g.position.x,P.g.position.z,era==='1897'?1.7:2.3,era==='1897'?2.4:2.8)}
+ return L}
+function e9BuildLights(){const G=E9L.g;while(G.children.length){const c=G.children.pop();c.geometry.dispose()}const L=e9LightPts();if(!L.length)return;
+ const pool=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),E9L.poolM,L.length),dm=new THREE.Object3D();
+ L.forEach(([x,z,h,r],i)=>{dm.position.set(x,.035,z);dm.rotation.set(-Math.PI/2,0,0);dm.scale.set(r,r,1);dm.updateMatrix();pool.setMatrixAt(i,dm.matrix)});pool.frustumCulled=false;pool.renderOrder=2;G.add(pool);
+ const P=new Float32Array(L.length*3);L.forEach(([x,z,h],i)=>{P[i*3]=x;P[i*3+1]=h;P[i*3+2]=z});const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(P,3));
+ const glow=new THREE.Points(pg,E9L.glowM),core=new THREE.Points(pg,E9L.coreM);glow.frustumCulled=core.frustumCulled=false;G.add(glow,core);
+ const warm=era==='1897'?'#ff8f3f':'#ffae5c';E9L.poolM.color.set(warm);E9L.glowM.color.set(era==='1897'?'#ff9a48':'#ffc276')}
+// ---- rain: streaks near the camera, splashes on the ground, puddles that reflect the sky ----
+const E9R={};
+(function(){const N=COARSE?700:1500,P=new Float32Array(N*6),E=new Float32Array(N*2);
+ for(let i=0;i<N;i++){const x=(Math.random()-.5)*36,y=Math.random()*18,z=(Math.random()-.5)*36;for(let e=0;e<2;e++){P[(i*2+e)*3]=x;P[(i*2+e)*3+1]=y;P[(i*2+e)*3+2]=z;E[i*2+e]=e}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aEnd',new THREE.BufferAttribute(E,1));
+ E9R.u={uT:{value:0},uC:{value:new THREE.Vector3()},uA:{value:0},uW:{value:new THREE.Vector2(1.2,.5)}};
+ const m=new THREE.ShaderMaterial({uniforms:E9R.u,transparent:true,depthWrite:false,
+  vertexShader:'attribute float aEnd;uniform float uT;uniform vec3 uC;uniform vec2 uW;varying float vA;void main(){vec3 p=position;float y=mod(p.y-uT*15.0,18.0);vec3 w;w.x=mod(p.x-uC.x+18.0+uW.x*uT,36.0)-18.0+uC.x;w.z=mod(p.z-uC.z+18.0+uW.y*uT,36.0)-18.0+uC.z;w.y=y+uC.y-7.0;vec3 v=normalize(vec3(uW.x,-15.0,uW.y));w-=v*aEnd*0.9;float d=length(w-cameraPosition);vA=(1.0-smoothstep(4.0,18.0,d))*smoothstep(0.4,1.4,d)*step(0.0,w.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0);}',
+  fragmentShader:'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(0.84,0.88,0.93,uA*vA*0.8);}'});
+ E9R.lines=new THREE.LineSegments(g,m);E9R.lines.frustumCulled=false;E9R.lines.visible=false;E9R.lines.renderOrder=5;scene.add(E9R.lines);
+ // splashes
+ const S=COARSE?140:280,SP=new Float32Array(S*3),SR=new Float32Array(S);for(let i=0;i<S;i++){SP[i*3]=(Math.random()-.5)*28;SP[i*3+1]=0;SP[i*3+2]=(Math.random()-.5)*28;SR[i]=Math.random()}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(SP,3));sg.setAttribute('aR',new THREE.BufferAttribute(SR,1));
+ const sm=new THREE.ShaderMaterial({uniforms:E9R.u,transparent:true,depthWrite:false,
+  vertexShader:'attribute float aR;uniform float uT;uniform vec3 uC;varying float vP;void main(){float ph=fract(uT*1.6+aR*7.13);float cyc=floor(uT*1.6+aR*7.13);vec3 w;w.x=mod(position.x+cyc*3.7*aR-uC.x+14.0,28.0)-14.0+uC.x;w.z=mod(position.z+cyc*5.3*aR-uC.z+14.0,28.0)-14.0+uC.z;w.y=0.04;vP=ph;vec4 mv=viewMatrix*vec4(w,1.0);gl_PointSize=(4.0+ph*16.0)*(260.0/max(1.0,-mv.z))*0.09;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float uA;varying float vP;void main(){vec2 q=gl_PointCoord-0.5;q.y*=2.2;float d=length(q);float ring=(1.0-smoothstep(0.42,0.5,d))*smoothstep(0.26,0.4,d);gl_FragColor=vec4(0.9,0.93,0.97,ring*(1.0-vP)*uA*0.42);}'});
+ E9R.spl=new THREE.Points(sg,sm);E9R.spl.frustumCulled=false;E9R.spl.visible=false;E9R.spl.renderOrder=4;scene.add(E9R.spl);
+ // puddles: one merged mesh of irregular discs, re-laid around the player at each shower
+ E9R.pu={uWet:{value:0},uTop:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uLit:{value:0},uWarm:{value:new THREE.Color('#ffae5c')},uT:E9R.u.uT,uA:E9R.u.uA};
+ E9R.pm=new THREE.ShaderMaterial({uniforms:E9R.pu,transparent:true,depthWrite:false,
+  vertexShader:'attribute vec3 aC;varying vec3 vW;varying vec3 vC;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;vC=aC;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform float uWet;uniform vec3 uTop;uniform vec3 uHor;uniform float uLit;uniform vec3 uWarm;uniform float uT;uniform float uA;varying vec3 vW;varying vec3 vC;'+
+   'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+   'void main(){vec2 d=(vW.xz-vC.xy)/vC.z;float r=length(d);float e=0.62+0.38*n(vW.xz*1.3+vC.xy)+0.12*n(vW.xz*4.0);float m=1.0-smoothstep(e-0.18,e,r);if(m<0.01)discard;'+
+   'vec3 v=normalize(cameraPosition-vW);float fr=pow(1.0-clamp(v.y,0.0,1.0),2.2);vec3 col=mix(uHor*0.82,uTop,clamp(v.y*1.6,0.0,1.0));col+=uWarm*uLit*0.35*n(vW.xz*0.7);'+
+   'float rip=0.5+0.5*sin(r*28.0-uT*9.0);col*=1.0-uA*0.12*(1.0-rip);col=mix(vec3(0.05,0.06,0.07),col,0.25+0.75*fr);gl_FragColor=vec4(col,uWet*m*(0.26+0.44*fr));}'});
+ E9R.pmesh=null})();
+function e9LayPuddles(){E9R.pc=[pos.x,pos.z];if(E9R.pmesh){scene.remove(E9R.pmesh);E9R.pmesh.geometry.dispose();E9R.pmesh=null}
+ const P=[],C=[],I=[];let n=0;const K=COARSE?26:40;
+ for(let k=0;k<K*6&&n<K;k++){const a=Math.random()*6.283,r=3+Math.random()*34,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r;if(typeof free==='function'&&!free(x,z))continue;
+  const R=.35+Math.random()*1.05,sx=1+Math.random()*.8,ry=Math.random()*3.14,b=P.length/3,seg=18;P.push(x,.03,z);C.push(x,z,R*1.15);
+  for(let s=0;s<=seg;s++){const t=s/seg*6.283,lx=Math.cos(t)*R*sx,lz=Math.sin(t)*R,c=Math.cos(ry),si=Math.sin(ry);P.push(x+lx*c-lz*si,.03,z+lx*si+lz*c);C.push(x,z,R*1.15*Math.max(1,sx))}
+  for(let s=0;s<seg;s++)I.push(b,b+2+s,b+1+s);n++}
+ if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aC',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
+ E9R.pmesh=new THREE.Mesh(g,E9R.pm);E9R.pmesh.renderOrder=1;E9R.pmesh.frustumCulled=false;scene.add(E9R.pmesh)}
+function e9StartRain(dur){if(ENV9.raining||window.__in)return;ENV9.raining=true;ENV9.rainEnd=performance.now()/1000+(dur||85+Math.random()*40);e9LayPuddles();try{window.dispatchEvent(new CustomEvent('ndm-rain',{detail:{on:true}}))}catch(e){}
+ try{toast(TC('하늘이 흐려지더니 소나기가 내려요'))}catch(e){}}
+function e9StopRain(){if(!ENV9.raining)return;ENV9.raining=false;ENV9.next=540+Math.random()*360;try{window.dispatchEvent(new CustomEvent('ndm-rain',{detail:{on:false}}))}catch(e){}}
+ENV9.startRain=e9StartRain;ENV9.stopRain=e9StopRain;
+// ---- sound: rain, sizzling stalls and the crowd close by, louder as you get near ----
+const E9S={on:false,t:0};
+function e9Audio(){if(E9S.on||!AC||!ambG)return;E9S.on=true;const mk=(type,f,q,kind)=>{const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;const g=AC.createGain();g.gain.value=0;b.connect(g);g.connect(ambG);loopNoise(kind||'white',b);return g};
+ E9S.rainHi=mk('bandpass',3600,.45);E9S.rainLo=mk('lowpass',700,0,'brown');E9S.sizzle=mk('highpass',4200,0);E9S.crowd=mk('bandpass',780,1.4);
+ // crackle on the sizzle: a fast random amplitude wobble
+ const lfo=AC.createOscillator();lfo.frequency.value=13;const lg=AC.createGain();lg.gain.value=.35;lfo.connect(lg);E9S.sizzleW=AC.createGain();E9S.sizzleW.gain.value=1;lg.connect(E9S.sizzleW.gain);lfo.start();
+ try{E9S.sizzle.disconnect();E9S.sizzle.connect(E9S.sizzleW);E9S.sizzleW.connect(ambG)}catch(e){}}
+function e9Sound(dt){if(!AC||AC.state!=='running'||!SND.amb){if(E9S.on){for(const k of['rainHi','rainLo','sizzle','crowd'])E9S[k].gain.value=0}return}e9Audio();if((E9S.t+=dt)<.4)return;E9S.t=0;
+ const inside=!!window.__in,T=AC.currentTime,r=ENV9.rain*(inside?.25:1);E9S.rainHi.gain.setTargetAtTime(r*.32,T,.6);E9S.rainLo.gain.setTargetAtTime(r*.5,T,.8);
+ let sd=99;if(era==='now'&&typeof STALLS!=='undefined')for(const s of STALLS){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<sd)sd=d}
+ const sz=inside?0:Math.pow(Math.max(0,1-sd/14),2)*.22*(1-ENV9.rain*.5);E9S.sizzle.gain.setTargetAtTime(sz,T,.4);
+ let n=0;if(typeof idlers!=='undefined')for(const P of idlers){if(!P.g.visible)continue;const d=Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z);if(d<14)n+=1-d/14}
+ E9S.crowd.gain.setTargetAtTime(inside?0:Math.min(.32,n*.035)*(1-ENV9.rain*.4)*(1-((typeof EMO9!=='undefined'&&EMO9.hush)||0)),T,.7)}
+// ---- day → dusk → night button ----
+function e9Label(){const k=night?'낮 보기':ENV9.duskT?'밤 보기':'노을 보기';if(ENV9.lab!==k){ENV9.lab=k;const b=$('#bNight');if(b)b.textContent=tr(k)}}
+function env9Cycle(){if(night){setNight(false);ENV9.duskT=0}else if(ENV9.duskT){ENV9.duskT=0;setNight(true)}else ENV9.duskT=1;ENV9.lab='';e9Label()}
+const e9Mix=(a,b,k)=>a+(b-a)*k;
+function env9Tick(dt,t){dt=Math.min(dt,.1)*(ENV9.spd||1);const E=ENV9,now=performance.now()/1000;if(night)E.duskT=0;
+ const ap=(v,tg,sp)=>v<tg?Math.min(tg,v+sp*dt):Math.max(tg,v-sp*dt);
+ E.nightK=ap(E.nightK,night?1:0,.5);E.dusk=ap(E.dusk,E.duskT,.35);
+ // showers: now and then by themselves, or from the button
+ if(!E.raining&&!window.__in&&(E.next-=dt)<0)e9StartRain();if(E.raining&&now>E.rainEnd)e9StopRain();
+ E.cloud=ap(E.cloud,E.raining?1:0,E.raining?.14:.08);E.rain=ap(E.rain,E.raining&&E.cloud>.55?1:0,E.raining?.22:.18);window.RAIN=E.rain;const W8=window.WX8=window.WX8||{rain:0};if(W8.rain>.5&&W8.rain!==E.wx&&!E.raining&&!window.__in)e9StartRain(70);E.wx=W8.rain=E.rain;
+ E.wet=E.rain>.2?Math.min(1,E.wet+dt*E.rain/14):Math.max(0,E.wet-dt/110);
+ const lit=Math.min(1,Math.max(E.nightK,E.dusk*.9,E.cloud*.45));E.lit=lit;
+ if(E.lightEra!==era||(E.lchk=(E.lchk||0)-dt)<0){E.lchk=4;const n=e9LightPts().length;if(E.lightEra!==era||n!==E.lightN){E.lightEra=era;E.lightN=n;e9BuildLights()}}
+ // lighting: blend day/night, then dusk, then the shower's grey
+ const nk=E.nightK,d=E.dusk*(1-nk),c=E.cloud,key=[nk,d,c].map(v=>v.toFixed(3)).join();
+ if(key!==E.key){E.key=key;const C=E9C;
+  C.c.copy(C.dayBg).lerp(C.nightBg,nk).lerp(C.duskBg,d);C.c2.copy(C.rainBg).lerp(C.rainNightBg,nk);C.c.lerp(C.c2,c*.8);scene.background.copy(C.c);scene.fog.color.copy(C.c);
+  scene.fog.near=e9Mix(150,35,c);scene.fog.far=e9Mix(560,230,c);
+  hemi.intensity=e9Mix(e9Mix(DAY.hemi,NIGHT.hemi,nk),.66,d)*(1-.3*c);hemi.color.copy(C.hemiDay).lerp(C.hemiDusk,d).lerp(C.hemiRain,c*.6);
+  sun.intensity=e9Mix(e9Mix(DAY.sun,NIGHT.sun,nk),.9,d)*(1-.85*c);sun.color.copy(C.sunDay).lerp(C.sunNight,nk).lerp(C.sunDusk,d);
+  const win=Math.max(e9Mix(DAY.win,NIGHT.win,nk),d*.4,c*.25);winMats.forEach(m=>m.emissiveIntensity=win);frontMat.emissiveIntensity=Math.max(nk*.55,d*.3,c*.15);
+  const lamp=Math.max(e9Mix(DAY.lamp,NIGHT.lamp,nk),d*.7);lampLights.forEach(l=>l.intensity=lamp);
+  C.top.copy(C.duskTop).lerp(C.rainTop,c);C.k=Math.max(d*(1-c*.7),c*.85)}
+ if(d>.01){sun.position.set(pos.x-40-70*d,110-78*d,pos.z+50+10*d)}
+ // the dusk sun disc sits on the horizon in the sun's direction
+ e9Sun.material.opacity=d*(1-c)*.85;e9Sun.visible=e9Sun.material.opacity>.01;if(e9Sun.visible){const v=new THREE.Vector3(-110,26,50).normalize();e9Sun.position.copy(camera.position).addScaledVector(v,700)}
+ const lo=lit*(1-c*.25);E9L.poolM.opacity=lo*.6;E9L.glowM.opacity=lo*.75;E9L.coreM.opacity=Math.min(1,lo*1.2);E9L.g.visible=lo>.01&&!window.__in;
+ // rain
+ const rv=E.rain>.01&&!window.__in;E9R.lines.visible=E9R.spl.visible=rv;E9R.u.uT.value=t;E9R.u.uC.value.copy(camera.position);E9R.u.uA.value=E.rain;
+ if(E.wet>.05&&E9R.pc&&Math.abs(pos.x-E9R.pc[0])+Math.abs(pos.z-E9R.pc[1])>30)e9LayPuddles();
+ if(E9R.pmesh){E9R.pmesh.visible=E.wet>.01&&!window.__in;E9R.pu.uWet.value=E.wet;E9R.pu.uTop.value.copy(scene.background).lerp(C9top(),.5);E9R.pu.uHor.value.copy(scene.background);E9R.pu.uLit.value=lit}
+ e9Label();e9Sound(dt)}
+const C9top=()=>E9C.k>0?E9C.top:E9C.c.copy(scene.background).multiplyScalar(.85);
+
 let night=false;
 function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
-$('#bNight').onclick=()=>setNight(!night);
+$('#bNight').onclick=()=>env9Cycle();$('#bRain').onclick=()=>{if(ENV9.raining)e9StopRain();else e9StartRain()};
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.42,dist=(COARSE&&innerHeight>innerWidth)?5.8:6.2,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(drive||ride)return;if(pos.y<=0.001){vy=6.3}};
@@ -2373,12 +2883,15 @@ const CL={
  '1897':{m:[['#efeadf','#ebe6da'],['#e2dccb','#e2dccb'],['#a9b8c4','#ece6da'],['#d9d4c4','#d9d4c4']],f:[['#f1ece0','#2f3f63'],['#e9d7a8','#8a2f2a'],['#ece6d8','#ece6d8'],['#d8e2d6','#3b5a4a']],k:[['#d9b45a','#8a3a3a'],['#a9b8c4','#ece6da']]},
  '1950':{m:[['#5b5a3e','#4b4a3a'],['#4a4a42','#3d3d38'],['#6b604f','#5a5246'],['#e9e4d6','#e2dccb']],f:[['#e9e4d6','#4a4038'],['#cfc6b0','#5a4f6a'],['#7b6f63','#3b3b44']],k:[['#7a6e5e','#4b4a3a']]},
  '1970':{m:[['#4a4036','#3d3a36'],['#5b5b5e','#4a4036'],['#6b5236','#2f2f33'],['#e8e2d0','#3d3a36'],['#2f3540','#2f3540']],f:[['#c46a2e','#c46a2e'],['#c9a23a','#5a4030'],['#7a4b8c','#3f5a7a'],['#d8d2c4','#a8433a'],['#3f6a8a','#3f5a7a']],k:[['#1d1f24','#1d1f24'],['#f2efe8','#2c3a5a']]}};
-function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}const kid=opt.kid,i=opt.i||0;
+function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}if(p.eg2){p.eg2.parent&&p.eg2.parent.remove(p.eg2);p.eg2=null}const kid=opt.kid,i=opt.i||0;if(p.nc&&e!=='1897')ncEraBody(p,null);
  for(let k=p.n0;k<p.b.children.length;k++)p.b.children[k].visible=e==='now';p.arms.forEach(a=>a.el&&a.el.children.forEach(c=>{if(c.userData.held)c.visible=e==='now'}));
  if(e==='now'){p.tm.color.set(p.c0[0]);p.bm.color.set(p.c0[1]);return}
  const set=CL[e][kid?'k':p.fem?'f':'m'],c=set[(kid&&!p.fem?0:i)%set.length];p.tm.color.set(c[0]);p.bm.color.set(c[1]);
  const g=new THREE.Group();p.eg=g;p.b.add(g);const hy=p.hy,dk=M('#151515'),r=hash(i,91);
- if(e==='1897'){if(p.fem){part(GEO.robe,M(c[1]),0,.78,0,g,[1.05,1.08,.86]);if(!kid&&r<.35){const gr=new THREE.MeshLambertMaterial({color:'#3f6b4a',side:THREE.DoubleSide}),pu=M('#6b2a4a');part(new THREE.SphereGeometry(.165,14,8,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.6),gr,0,hy+.01,-.01,g,[1,1.2,1.08]);const cl=part(new THREE.CylinderGeometry(.17,.31,hy-.72,16,1,true,.7,Math.PI*2-1.4),gr,0,(hy+.66)/2,-.02,g);for(const sx of[-1,1]){const t=part(new THREE.BoxGeometry(.025,hy-.75,.025),pu,sx*.1,(hy+.7)/2,.15,g);t.rotation.z=sx*.1}part(new THREE.BoxGeometry(.05,.22,.02),pu,.04,hy-.42,.2,g);for(const sx of[-1,1])part(new THREE.BoxGeometry(.07,.04,.07),M('#f1ede4'),sx*.27,.98,.02,g)}}
+ if(e==='1897'){const NV=p.nc&&NC.V[p.nc]&&NC.V.hf1;if(NV){ncEraBody(p,eraBodyId(p,kid,opt.young,r));
+    if(!p.fem&&!kid&&!opt.young&&p.age8!=='young'&&p.age8!=='child'){const hg=new THREE.Group(),hp=p.head||p.b;p.eg2=hg;hg.position.copy(p.head?new THREE.Vector3():new THREE.Vector3().fromArray(NC.V[p.nc].G.h));hp.add(hg);const gm=new THREE.MeshLambertMaterial({color:'#141414',transparent:true,opacity:.92});part(new THREE.CylinderGeometry(.26,.26,.012,20),gm,0,.075,0,hg);part(new THREE.CylinderGeometry(.08,.095,.16,14),gm,0,.155,0,hg)}
+    if(opt.porter&&!p.fem){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.25,6),w,s*.17,.86,-.27,g);part(new THREE.BoxGeometry(.42,.04,.3),w,0,.72,-.4,g);part(new THREE.BoxGeometry(.46,.4,.3),M('#b8945a'),0,1.0,-.44,g)}}
+   else if(p.fem){part(GEO.robe,M(c[1]),0,.78,0,g,[1.05,1.08,.86]);if(!kid&&r<.35){const gr=new THREE.MeshLambertMaterial({color:'#3f6b4a',side:THREE.DoubleSide}),pu=M('#6b2a4a');part(new THREE.SphereGeometry(.165,14,8,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.6),gr,0,hy+.01,-.01,g,[1,1.2,1.08]);const cl=part(new THREE.CylinderGeometry(.17,.31,hy-.72,16,1,true,.7,Math.PI*2-1.4),gr,0,(hy+.66)/2,-.02,g);for(const sx of[-1,1]){const t=part(new THREE.BoxGeometry(.025,hy-.75,.025),pu,sx*.1,(hy+.7)/2,.15,g);t.rotation.z=sx*.1}part(new THREE.BoxGeometry(.05,.22,.02),pu,.04,hy-.42,.2,g);for(const sx of[-1,1])part(new THREE.BoxGeometry(.07,.04,.07),M('#f1ede4'),sx*.27,.98,.02,g)}}
    else{if(!kid&&!opt.young){part(new THREE.CylinderGeometry(.27,.27,.015,18),dk,0,hy+.1,0,g);part(new THREE.CylinderGeometry(.075,.095,.17,12),dk,0,hy+.19,0,g);if(r<.5)part(GEO.robe,M(r<.25?'#f1ede4':'#c9cdd0'),0,.86,0,g,[.95,1,.7])}
      else part(GEO.back,hairM,0,hy-.2,-.08,g,[.5,1.6,1]);if(opt.porter){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.25,6),w,s*.17,.86,-.27,g);part(new THREE.BoxGeometry(.42,.04,.3),w,0,.72,-.4,g);part(new THREE.BoxGeometry(.46,.4,.3),M('#b8945a'),0,1.0,-.44,g)}}}
  if(e==='1950'){if(p.fem){if(!kid&&r<.35){part(new THREE.TorusGeometry(.08,.03,6,12),M('#d8cfb8'),0,hy+.13,0,g).rotation.x=Math.PI/2;part(new THREE.CylinderGeometry(.27,.2,.13,14),M('#8a6a4a'),0,hy+.22,0,g);['#c9a13a','#7a8a5a','#e0dccf','#a84a32'].forEach((cc,j)=>part(new THREE.SphereGeometry(.07,8,6),M(cc),Math.cos(j*1.6)*.12,hy+.3,Math.sin(j*1.6)*.12,g))}}else if(!kid){if(r<.3){part(new THREE.CylinderGeometry(.13,.13,.08,12),M('#4b4a3a'),0,hy+.1,0,g);part(new THREE.BoxGeometry(.2,.015,.1),M('#4b4a3a'),0,hy+.07,.12,g)}else if(r<.5){part(new THREE.CylinderGeometry(.2,.2,.015,14),M('#3a2e26'),0,hy+.09,0,g);part(new THREE.CylinderGeometry(.11,.12,.12,12),M('#3a2e26'),0,hy+.16,0,g)}}}
@@ -2470,7 +2983,7 @@ function schedule(){if(!AC||AC.state!=='running')return;const th=themeNow();if(t
    if((T.sw?i%3===0:i%2===0)&&Math.random()<(T.dens||(T.sw?.75:.6))){mel=Math.max(0,Math.min(T.sc.length*2,mel+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));if(i===0)mel=chord[0]+T.sc.length;note(T.lead,deg(mel),t,step*(T.sw?3:2),.22)}}
   seqT+=step;seqStep++}}
 let ambT=0;function ambTick(dt){if(!AC||(ambT+=dt)<.5)return;ambT=0;const inM=pip(pos.x,pos.z,market);let cd=99;if(era!=='1897')for(const c of cars){if(!c.g.visible)continue;const d=Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z);if(d<cd)cd=d}
- mur.gain.setTargetAtTime(inM?(era==='1897'?.6:1):.35,AC.currentTime,.8);trf.gain.setTargetAtTime(era==='1897'?0:Math.max(.05,Math.min(1,(60-cd)/45))*(inM?.35:1),AC.currentTime,.6)}
+ mur.gain.setTargetAtTime((inM?(era==='1897'?.6:1):.35)*(1-(EMO9.hush||0)),AC.currentTime,.8);trf.gain.setTargetAtTime(era==='1897'?0:Math.max(.05,Math.min(1,(60-cd)/45))*(inM?.35:1),AC.currentTime,.6)}
 // voices with the device's speech synthesis
 const VCODE={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN'};let voices=[];const loadV=()=>{voices=window.speechSynthesis?speechSynthesis.getVoices():[]};if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);let ttsWarned=false;
@@ -2845,8 +3358,8 @@ function lmTick(dt,t){scarfTick(t);const now=era==='now';for(const G of LMG)G.vi
 // ---------- v8.0 life: varied poses, fans round famous places, item effects, showcase, camera snapshots ----------
 // emotes: small speech-bubble sprites that rise and fade above someone
 const EMO=[],emoTex={};
-function emoT(txt){if(emoTex[txt])return emoTex[txt];const t=canvasTex(160,80,g=>{g.fillStyle='rgba(255,255,255,.92)';g.beginPath();if(g.roundRect)g.roundRect(6,6,148,56,22);else g.rect(6,6,148,56);g.fill();g.beginPath();g.moveTo(70,60);g.lineTo(80,74);g.lineTo(90,60);g.fill();g.fillStyle='#222';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,35)});return emoTex[txt]=t}
-function emote(P,txt,dur=1.6){if(!P||!P.g||!P.g.visible)return;if(Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z)>45)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoT(txt),transparent:true,depthWrite:false}));s.scale.set(.9,.45,1);s.position.set(P.g.position.x,(P.hy||1.6)*P.g.scale.y+.75+(P.g.position.y||0),P.g.position.z);scene.add(s);EMO.push({s,t:0,dur,y0:s.position.y})}
+function emoT(txt){if(emoTex[txt])return emoTex[txt];if(!/[가-힣A-Za-z]/.test(txt))return emoTex[txt]=canvasTex(160,80,g=>{g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(80,40,34,0,7);g.fill();g.font='40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,42)});const t=canvasTex(160,80,g=>{g.fillStyle='rgba(255,255,255,.92)';g.beginPath();if(g.roundRect)g.roundRect(6,6,148,56,22);else g.rect(6,6,148,56);g.fill();g.beginPath();g.moveTo(70,60);g.lineTo(80,74);g.lineTo(90,60);g.fill();g.fillStyle='#222';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,35)});return emoTex[txt]=t}
+function emote(P,txt,dur=1.6,gated){if(!P||!P.g||!P.g.visible)return;if(!gated&&P!==player&&typeof e9Gate==='function'&&EMO9.t&&!e9Gate(P,txt))return;const ic=!/[가-힣A-Za-z]/.test(txt);const wx=P.g.matrixWorld.elements[12],wz=P.g.matrixWorld.elements[14];if(Math.abs(wx-pos.x)+Math.abs(wz-pos.z)>45)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoT(txt),transparent:true,depthWrite:false}));if(ic)s.scale.set(.56,.28,1);else s.scale.set(.9,.45,1);s.position.set(wx,(P.hy||1.6)*P.g.scale.y+.75+(P.g.matrixWorld.elements[13]||0),wz);scene.add(s);EMO.push({s,t:0,dur,y0:s.position.y})}
 function emoTick(dt){for(let i=EMO.length-1;i>=0;i--){const e=EMO[i];e.t+=dt;const u=e.t/e.dur;e.s.position.y=e.y0+u*.5;e.s.material.opacity=u<.7?1:1-(u-.7)/.3;if(u>=1){scene.remove(e.s);e.s.material.dispose();EMO.splice(i,1)}}}
 // poses: arms[0] left, arms[1] right; x<0 lifts forward, right arm z<0 / left arm z>0 swings outward
 const phoneG=new THREE.BoxGeometry(.07,.13,.012),phoneMat=M('#1b1b1f');
@@ -2950,7 +3463,7 @@ function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);eraWalkTic
   if(n.stop>0&&n.yield8)continue;
   if(n.stop>0){if(!n.pk8){n.pk8=(n.pull!=null||n.carry)?'look':ageMode(n,MODES.stop,.6);if(n.bagArm&&/^(behind|nod|backrub|twirl|jump|cheer|stretch|crouch)$/.test(n.pk8))n.pk8='look';n.ph8=rnd()*6}pose(n,old&&n.pk8==='phone'?'look':n.pk8,t+n.ph8)}
   else{if(n.pk8){n.pk8=null;phoneOf(n,false);n.arms.forEach(r=>{r.rotation.y=r.rotation.z=0;if(r.el)r.el.rotation.set(-.1,0,0)});n.head.rotation.set(0,0,0);n.b.rotation.x=0;n.b.position.z=0}if(n.pocket8==null)n.pocket8=!n.carry&&!n.phone&&!n.lead&&rnd()<.18;if(n.bh8==null)n.bh8=n.age8==='senior'&&!n.carry&&!n.phone&&!n.lead&&n.pull==null&&!n.bagArm&&rnd()<.45;
-   if(n.bh8){bhArms(n);n.head.rotation.y=.35*Math.sin(t*.3+n.k);n.b.rotation.x=.09}
+   if(n.bh8){bhArms(n);n.head.rotation.y=.35*Math.sin(t*.3+(n.ph||0)*3);n.b.rotation.x=.09}
    else if(n.pocket8){n.arms.forEach((a,i)=>{a.rotation.x=.06;a.rotation.z=(i?-.12:.12)*(n.nc?-1:1)})}
    else if(n.grp&&!n.carry&&!n.lead&&!n.phone){const g=Math.sin(t*.35+n.s*.1+n.k);if(g>.93){n.arms[1].rotation.x=-.9-.3*Math.abs(Math.sin(t*5));n.head.rotation.y=(n.k%2?.4:-.4)}else n.head.rotation.y=0}}}
  if(BOOST>0){BOOST-=dt;if((boostE-=dt)<=0&&player){boostE=1.4;emote(player,'💨',1)}if(BOOST<=0)toast(TC('든든한 기운이 다 됐어요'))}}
@@ -3971,9 +4484,15 @@ function festBuild(){if(FEST.built)return;FEST.built=true;const grp=new THREE.Gr
  mk('bass',g=>{box(.45,1.6,.18,M('#7a4a26'),0,.95,0,g)});FEST.ins=ins;
  // audience facing the stage, some with light sticks
  const AC=['#3a4a6a','#6a3a4a','#2f2f33','#c9c2b5','#4a6a5a','#8a6a4a','#1f1f22','#5a5a8a'];
- for(let r=0;r<5;r++)for(let k=0;k<8;k++){const a=52+r*2.4+rnd()*.6,c=-7.5+k*2.1+rnd()*.8-(r%2)*.9;const[x,,z]=at(a,c);if(!free(x,z))continue;const P=person(AC[(r*3+k)%8],'#2a2a2e',.94+rnd()*.1,rnd()<.55);scene.remove(P.g);P.g.position.set(x,0,z);P.g.rotation.y=fRY+Math.PI+(rnd()-.5)*.3;grp.add(P.g);
-  if(rnd()<.45){const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.32,6),new THREE.MeshBasicMaterial({color:['#ffe58a','#9b7bff','#7ad8ff','#ff7ab8'][k%4]}));s.position.set(0,-.62,.05);P.arms[1].add(s);P.stick=s}
-  else if(rnd()<.4)try{phoneOf(P,true)}catch(e){}P.ph3=rnd()*6;FEST.aud.push(P)}
+ // v10.48: a festival crowd, not a grid: loose bunches of friends and couples, a few on their own, denser near the stage
+ {const spots=[],tryAt=(a,c)=>{if(a<51||a>64||Math.abs(c)>9||spots.some(q=>Math.hypot(q[0]-a,q[1]-c)<.62))return null;const[x,,z]=at(a,c);if(!free(x,z))return null;spots.push([a,c]);return[x,z]};let n=0;
+  for(let g=0;g<60&&n<40;g++){const a0=51.6+Math.pow(rnd(),1.5)*11.5,c0=-8+rnd()*16,r=rnd(),sz=r<.28?1:r<.62?2:r<.84?3:4+Math.floor(rnd()*2),mem=[];
+   for(let k=0;k<sz&&n<40;k++){let p=null;for(let tr=0;tr<10&&!p;tr++){const an=rnd()*6.283,d=k?.55+rnd()*.45:0;p=tryAt(a0+Math.cos(an)*d,c0+Math.sin(an)*d)}if(!p)continue;
+    const P=person(AC[(g*3+k)%8],'#2a2a2e',.94+rnd()*.1,rnd()<.55);scene.remove(P.g);P.g.position.set(p[0],0,p[1]);P.g.rotation.y=fRY+Math.PI+(rnd()-.5)*.55;grp.add(P.g);mem.push(P);
+    if(rnd()<.45){const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.32,6),new THREE.MeshBasicMaterial({color:['#ffe58a','#9b7bff','#7ad8ff','#ff7ab8'][n%4]}));s.position.set(0,-.62,.05);P.arms[1].add(s);P.stick=s}
+    else if(rnd()<.4)try{phoneOf(P,true)}catch(e){}P.ph3=rnd()*6;FEST.aud.push(P);n++}
+   // friends in a bunch turn a little toward each other
+   if(mem.length>1){let cx=0,cz=0;mem.forEach(P=>{cx+=P.g.position.x;cz+=P.g.position.z});cx/=mem.length;cz/=mem.length;for(const P of mem){const dx=cx-P.g.position.x,dz=cz-P.g.position.z;if(Math.hypot(dx,dz)<.1)continue;const w=Math.atan2(dx,dz),d=Math.atan2(Math.sin(w-P.g.rotation.y),Math.cos(w-P.g.rotation.y));P.g.rotation.y+=d*(.22+rnd()*.25)}}}}
  // 남대문 달빛 야장: orange pojangmacha tents with plastic tables, stools and string lights along both sides
  const tarp=M('#e8722c',{side:THREE.DoubleSide}),pole=M('#bbbbbb'),tab=M('#c8c8c8'),stoolM=[M('#c4302b'),M('#2f7dd6'),M('#2fa84f')];const bulbs=[];
  for(const s of[-1,1])for(let i=0;i<5;i++){const a=40+i*6.6,c=s*16.5;const[x,,z]=at(a,c);if(!free(x,z))continue;const t=new THREE.Group();put(t,a,c,0,fRY+(s>0?-Math.PI/2:Math.PI/2));
@@ -5202,7 +5721,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#tour [data-x]')
  else if(x==='go8'){goNext8()}
  else if(x==='again8'){T.li=0;T.lt=0;T.spk='';T.done8=null;T.wrapL=null;T.seen=null;DPAUSE=false;T.hold8=false;renderTourBar()}
  else if(x==='stay8'){const c=$('#tour .ch8');if(c)c.remove();T.stay8=T.i;const nx=$('#tb [data-x=next]');if(nx)nx.classList.remove('ex');toast(TC('천천히 둘러보세요. 준비되면 「다음 장소」를 누르세요.'))}},true);
-const roJ=w=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;if(c<0||c>11171)return'(으)로';const b=c%28;return b===0||b===8?'로':'으로'};
+const roJ=w=>{w=String(w||'').replace(/\s*\([^)]*\)\s*$/,'');const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;if(c<0||c>11171)return'(으)로';const b=c%28;return b===0||b===8?'로':'으로'};
 function stopVoice8(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{if(window.babbleStop)babbleStop()}catch(e){}}
 function goNext8(){const tb=$('#tb');if(!tb)return;const b=document.createElement('button');b.dataset.x='next';b.hidden=true;tb.appendChild(b);b.click();b.remove()}
 // end of a stop: the closing question, said once, and the choice buttons
@@ -5317,7 +5836,7 @@ function lxBack(prev){if(prev==='ko'||prev===LANG)return;const R=lxRev(prev);con
 {const _al=applyLang;applyLang=function(){const prev=LXPREV;LXPREV=LANG;_al();LXP=null;lxBusy=true;try{lxBack(prev)}catch(e){console.error(e)}lxBusy=false;lxAll();try{for(const a of actors)if(a.el)a.el._i=-1}catch(e){}}}
 // ---------- what people say: little shouts, toasts and spoken lines ----------
 emoT=function(txt){if(emoTex[txt])return emoTex[txt];const t=canvasTex(160,80,g=>{g.fillStyle='rgba(255,255,255,.92)';g.beginPath();if(g.roundRect)g.roundRect(6,6,148,56,22);else g.rect(6,6,148,56);g.fill();g.beginPath();g.moveTo(70,60);g.lineTo(80,74);g.lineTo(90,60);g.fill();g.fillStyle='#222';let fs=34;g.font='bold '+fs+'px sans-serif';while(fs>16&&g.measureText(txt).width>136){fs-=2;g.font='bold '+fs+'px sans-serif'}g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,35)});return emoTex[txt]=t};
-{const _em=emote;emote=function(P,txt,dur){return _em(P,LX(txt),dur)}}
+{const _em=emote;emote=function(P,txt,dur,g){return _em(P,LX(txt),dur,g)}}
 {const _to=toast;toast=function(t){return _to(LX(t))}}
 {const _cl=crowdLine;crowdLine=function(p){const r=_cl(p);if(r&&LANG!=='ko'&&r.own==='ko'&&r.tr&&r.tr!==r.txt)return{own:LANG,txt:r.tr,tr:r.txt};return r}}
 // the docent's voice is marked so only it keeps the device's speech; everyone else gets the page's own voice
@@ -5377,7 +5896,7 @@ function vxPlay(lg,text,prof){const c=vxClip(lg,text,prof);if(!c||!vxInit())retu
 {let pre='';const warm=()=>{if(pre===LANG||!SND.voice||VOX.npc!=='rec')return;pre=LANG;vxLoad(LANG)};addEventListener('pointerdown',()=>setTimeout(warm,50));
  const _al=applyLang;applyLang=function(){_al();if(window.__gest)setTimeout(warm,50)}}
 // people of the past eras: sellers' calls and walkers' talk are spoken too, when you are close
-{let last=0;const _em=emote;emote=function(P,txt,dur){_em(P,txt,dur);try{if(era==='now'||!P||!P.g||!P.g.visible||!SND.voice||!txt||VOX.npc==='off')return;const now=performance.now();if(now-last<2600||VXCUR)return;
+{let last=0;const _em=emote;emote=function(P,txt,dur,g){_em(P,txt,dur,g);try{if(era==='now'||!P||!P.g||!P.g.visible||!SND.voice||!txt||VOX.npc==='off')return;const now=performance.now();if(now-last<2600||VXCUR)return;
   if(Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)>10)return;const t=LANG!=='ko'?LX(txt):txt;if(!vxClip(LANG!=='ko'&&t!==txt?LANG:'ko',t,{}))return;last=now;
   say(txt,'ko',1,1,{g:P.fem?'f':'m',a:'adult',at:[P.g.position.x,P.g.position.z,10]})}catch(e){}}}
 // sound panel: who speaks with which voice
@@ -5565,6 +6084,87 @@ Object.assign(I18N.CT,{
  '현상 중…':['Developing…','現像中…','冲洗中…'],'사진만 저장':['Save photo only','写真だけ保存','只保存照片'],'길이 좁아서 렌즈를 조금 넓혀 찍었어요':['The street was tight, so the lens was widened a little','道がせまいので、レンズを少し広げて撮りました','街道太窄，镜头稍微拉广了一点']});
 
 function mpWait(fn,ms){return setTimeout(function w(){if(MPH&&MPH.hold)return setTimeout(w,120);fn()},ms)}
+// v10.35 the iron railing round the gate (1950s, 1970s) keeps everyone out: no walking over it.
+// Someone who lands inside (era change, teleport) is set down just outside. Next to the railing the gate's card opens from outside.
+const FENCE_E=E=>E==='1950'||E==='1970';
+function inFence(x,z){return FENCE_E(window.__era||'now')&&pip(x,z,islPoly(.8))}
+window.__fb=(x,z)=>inFence(x,z);
+{const _c2=crossTick;crossTick=function(dt){_c2(dt);if(FENCE_E(era)&&!window.__in&&!drive&&!ride&&inFence(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}}}
+function fenceDist(x,z){const P=islPoly(.8);let d=1e9;for(let i=0;i<P.length;i++)d=Math.min(d,segDist(x,z,P[i],P[(i+1)%P.length])[0]);return d}
+{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(window.__in||!FENCE_E(era))return null;if(inFence(pos.x,pos.z)||fenceDist(pos.x,pos.z)>4.5)return null;const f=era==='1970'?FP.e70_gate:FP.gate;return f?{f,key:f}:null}}
+// v10.37 the paving round the gate today runs straight to the kerb of the roads round it (it stopped in steps and left a grey strip)
+{const GP=new THREE.Group();scene.add(GP);let P=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*2.6,GC[1]+(z-GC[1])*2.6]);
+ const AS=roadNet.filter(n=>n.r&&!/footway|service|pedestrian|path|steps|track|cycle/.test(n.r.t)&&n.pts&&n.pts.length>1);
+ const hits=(a,b,r)=>{if(pip(a[0],a[1],P)||pip(b[0],b[1],P))return true;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(segDist(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,a,b)[0]<r)return true}}return false};
+ for(const n of AS)for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3||segDist(GC[0],GC[1],a,b)[0]>110)continue;const off=Math.max(n.W[i],n.W[i+1])/2+.2;if(!hits(a,b,off))continue;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const sg=(GC[0]-a[0])*nx+(GC[1]-a[1])*nz;if(sg<0){nx=-nx;nz=-nz}if(Math.abs(sg)<off+8)continue;P=islClip(P,a,nx,nz,off)}
+ if(P.length>2){const m=polyFill(P,M('#d6cdbb',{map:paveTex}),.0115);scene.remove(m);GP.add(m)}
+ {const _ct=crossTick;crossTick=function(dt){_ct(dt);GP.visible=era==='now'}}}
+// v10.38 photos with a mascot: a hug really wraps both arms round the mascot (the player crouches for a small one),
+// and no mascot arm ever passes through the player's head or chest (it is lowered or brought forward until it is clear)
+const MPX={v:new THREE.Vector3(),w:new THREE.Vector3(),q:new THREE.Vector3(),sc:new THREE.Vector3()};
+function mpSpheres(o,out){o.updateMatrixWorld(true);o.traverse(c=>{if(!c.isMesh||!c.visible||!c.geometry)return;const g=c.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;c.getWorldScale(MPX.sc);out.push([b.center.clone().applyMatrix4(c.matrixWorld),b.radius*Math.max(MPX.sc.x,MPX.sc.y,MPX.sc.z)])});return out}
+function mpBodyBalls(P){const B=[];if(!P||!P.head)return B;P.head.getWorldPosition(MPX.v);const hr=((P.guA&&P.guA.A&&P.guA.A.r)||.2)*(P.g.scale.y||1);B.push([MPX.v.clone(),hr*1.25]);
+ const a0=P.arms[0].getWorldPosition(new THREE.Vector3()),a1=P.arms[1].getWorldPosition(new THREE.Vector3()),sw=a0.distanceTo(a1);const c=a0.clone().add(a1).multiplyScalar(.5);
+ for(const k of[.12,.32])B.push([c.clone().setY(c.y-k*(P.g.scale.y||1)/.9),sw*.42]);return B}
+function mpOverlap(A,B){let o=0;for(const[a,ra]of A)for(const[b,rb]of B){const d=a.distanceTo(b);if(d<ra+rb)o+=ra+rb-d}return o}
+function mpClearArms(m,P){const U=m.U;if(!U||!U.armP||!P)return;const B=mpBodyBalls(P);if(!B.length)return;
+ for(const arm of[U.armP,U.armM]){const z0=arm.rotation.z,x0=arm.rotation.x;let best=null;
+  for(const[sz,dx]of[[1,0],[.8,0],[.6,0],[.8,-.5],[.4,0],[.6,-.7],[.2,0],[.4,-.9],[.1,-.4]]){arm.rotation.z=z0*sz;arm.rotation.x=x0+dx;const o=mpOverlap(mpSpheres(arm,[]),B);if(!best||o<best.o-1e-4)best={o,sz,dx};if(o<1e-4)break}
+  arm.rotation.z=z0*best.sz;arm.rotation.x=x0+best.dx;arm.updateMatrixWorld(true)}}
+// the player's hug: crouch to the mascot's chest, near hand round its back, far hand across its front
+function mpHug(S,P,m,w){if(!P||!P.nc||typeof ncSolve!=='function'||!NC.V[P.nc])return;const pp=S.pp;if(!pp||!/^(hug|shoulder|cheek2)$/.test(pp.id))return;const g=m.g;
+ if(!S.hg){P.g.updateMatrixWorld(true);const sh=P.arms[0].getWorldPosition(new THREE.Vector3()).y,hip=P.legs[0].getWorldPosition(new THREE.Vector3()).y,L=Math.max(.3,hip*.95);
+  const h0=S.h0||1.2,want=pp.id==='shoulder'?Math.min(h0*.78,sh+.05):Math.min(h0*.52,sh-.2),drop=Math.max(0,Math.min(L*.42,sh-(want+(pp.id==='shoulder'?-.05:.24))));
+  const lc=P.g.worldToLocal(g.position.clone());S.hg={lean:(lc.x<0?1:-1)*(pp.id==='shoulder'?.08:h0<1.6?.24:.12),drop,th:Math.acos(Math.max(.2,1-drop/L)),want,sol:null,par:P.b&&P.b.parent?P.b.parent.getWorldScale(new THREE.Vector3()).y:1}}
+ const H=S.hg,u=w;P.legs.forEach(l=>{l.rotation.x=-H.th*u;if(l.kn)l.kn.rotation.x=2*H.th*u});if(P.b){P.b.position.y=-H.drop*u/(H.par||1);P.b.rotation.x=.08*u*(H.drop>.05?1:0);P.b.rotation.z=H.lean*u}
+ P.g.updateMatrixWorld(true);
+ if(!H.sol&&w>=.99){const c=g.position.clone();c.y=H.want;const loc=P.g.worldToLocal(c.clone()),near=loc.x<0?0:1,far=1-near,R=(S.w0||.8)*.5;
+  // in the player's frame: toward the mascot (side), toward the camera (+z)
+  const side=new THREE.Vector3(Math.sign(loc.x)||1,0,0);const T=[];
+  const back=c.clone().add(P.g.localToWorld(new THREE.Vector3(0,0,0)).sub(P.g.localToWorld(new THREE.Vector3(0,0,1))).normalize().multiplyScalar(R*.55));
+  const toMe=P.g.position.clone().sub(g.position).setY(0).normalize();
+  const nearW=pp.id==='shoulder'?c.clone().setY(Math.min((S.h0||1.2)*.82,H.want+.1)).add(toMe.clone().multiplyScalar(-R*.25)):back.clone().add(toMe.clone().multiplyScalar(-R*.25));
+  const front=c.clone().add(P.g.localToWorld(new THREE.Vector3(0,0,1)).sub(P.g.localToWorld(new THREE.Vector3(0,0,0))).normalize().multiplyScalar(R*.6)).add(toMe.clone().multiplyScalar(R*.35));
+  T[near]=nearW;T[far]=pp.id==='hug'?front:null;
+  const sol=[null,null];for(const i of[0,1]){if(!T[i])continue;const A=P.arms[i],par=A.parent;par.updateMatrixWorld(true);{const V=NC.V[P.nc],sx=i?'L':'R',a=V.G['a'+sx],e=V.G['e'+sx],rc=(Math.hypot(...e)+(V.hand[i]||0))*.92,av=new THREE.Vector3(a[0],a[1],a[2]);let tl=par.worldToLocal(T[i].clone());if(i===far&&pp.id==='hug'&&tl.distanceTo(av)>rc){T[i]=c.clone().add(P.g.localToWorld(new THREE.Vector3(0,0,1)).sub(P.g.localToWorld(new THREE.Vector3(0,0,0))).normalize().multiplyScalar(R*.5)).add(toMe.clone().multiplyScalar(R*.8));tl=par.worldToLocal(T[i].clone())}const dd=tl.distanceTo(av);if(rc>.2&&dd>rc)T[i]=par.localToWorld(av.clone().lerp(tl,rc/dd))}const t=par.worldToLocal(T[i].clone());const g0=i?[-1.4,-.3,.3,-1.2,0]:[-1.4,.3,-.3,-1.2,0];sol[i]=ncSolve(P,i,t,g0)}
+  H.sol=sol}
+ if(H.sol){for(const i of[0,1]){const p=H.sol[i];if(!p){if(H.fz==null)H.fz=P.arms[i].rotation.z;P.arms[i].rotation.z=H.fz-H.lean*w;continue}const A=P.arms[i];A.rotation.set(p[0]*w,p[1]*w,p[2]*w);if(A.el)A.el.rotation.set(p[3]*w,0,p[4]*w)}}}
+// the mascot hugs back: the arm on the player's side goes round the player, kept clear of the head
+function mpHugBack(S,P,m,w){if(!S.pp||S.pp.id!=='hug'||!P)return;const U=m.U;if(!U||!U.armP)return;
+ if(!S.hb){if(w<.99)return;const a=U.armP.getWorldPosition(new THREE.Vector3()),b=U.armM.getWorldPosition(new THREE.Vector3());const nP=a.distanceTo(P.g.position)<b.distanceTo(P.g.position);const arm=nP?U.armP:U.armM;
+  P.g.updateMatrixWorld(true);const B=mpBodyBalls(P);if(B.length<2)return;const f=P.g.getWorldDirection(new THREE.Vector3());f.y=0;f.normalize();
+  // round the player's upper back: behind the chest, a little below the shoulders
+  const aw=P.g.position.clone().sub(m.g.position).setY(0);if(aw.lengthSq()<1e-6)aw.set(1,0,0);aw.normalize();const tg=B[1][0].clone().addScaledVector(f,-B[1][1]*1.1).addScaledVector(aw,B[1][1]*1.3);tg.y+=B[1][1]*.6;const piv=arm.getWorldPosition(new THREE.Vector3());
+  const z0=arm.rotation.z,x0=arm.rotation.x;let best=null;
+  for(let zi=-16;zi<=16;zi++)for(let xi=-7;xi<=5;xi++){arm.rotation.z=zi*.15;arm.rotation.x=xi*.15;arm.updateMatrixWorld(true);const sp=mpSpheres(arm,[]);let e=null,dm=-1;for(const q of sp){const d=q[0].distanceTo(piv)+q[1];if(d>dm){dm=d;e=q[0]}}
+   if(!e)continue;const ab=e.clone().sub(piv),tt=Math.max(0,Math.min(1,tg.clone().sub(piv).dot(ab)/Math.max(1e-6,ab.lengthSq()))),c=piv.clone().addScaledVector(ab,tt).distanceTo(tg)+.6*Math.max(0,e.distanceTo(B[1][0])-.35)+6*mpOverlap(sp,B);if(!best||c<best.c)best={c,z:zi*.15,x:xi*.15}}
+  arm.rotation.z=z0;arm.rotation.x=x0;S.hb=best?{arm,z0,x0,z:best.z,x:best.x}:{arm:null}}
+ const H=S.hb;if(!H.arm)return;const r=H.arm.rotation;r.z+=(H.z-r.z)*w;r.x+=(H.x-r.x)*w}
+{const _pt=mPhotoTick;mPhotoTick=function(dt,t){_pt(dt,t);const S=MPH;if(!S||!player)return;const m=S.m,P=player;const w=S.t>.5?Math.min(1,(S.t-.5)*3):0;if(w<=0)return;
+ if(S.pp&&S.pp.id==='hug'&&S.tw)P.g.rotation.y=S.a+Math.sign(S.tw)*.28*Math.min(1,Math.max(0,(S.t-.4)*3));
+ try{mpShift(S,P,m,w);mpHug(S,P,m,w);mpHugBack(S,P,m,w);mpClearArms(m,P)}catch(e){console.error(e)}}}
+// the photo freezes the pose before it renders: make sure the last frame has the fixes in
+{const _cap=mCapture;mCapture=function(m){try{const S=MPH;if(S&&player){const w=1;mpShift(S,player,m,w);mpHug(S,player,m,w);mpHugBack(S,player,m,w);mpClearArms(m,player)}}catch(e){}return _cap(m)}}
+// v10.45: worn items (glasses, earrings) follow the head when it turns or tilts in a pose; they sat on the head's rest position before, so photos showed them crooked
+const WSM=new THREE.Matrix4();
+function wearSync(P){if(!P||!P.wear||!P.head||!P.g)return;const H=P.wear.children[0];if(!H)return;P.g.updateMatrixWorld(true);WSM.copy(P.wear.matrixWorld).invert().multiply(P.head.matrixWorld);WSM.decompose(H.position,H.quaternion,H.scale);H.updateMatrixWorld(true)}
+{const _rr=renderer.render.bind(renderer);renderer.render=function(s,c){try{wearSync(player)}catch(e){}return _rr(s,c)}}
+// v10.45: hug and cheek-to-cheek photos: step right up to the mascot (big mascots left a gap), and keep each hand target within arm's reach
+const MPSH={rc:new THREE.Raycaster(),o:new THREE.Vector3(),d:new THREE.Vector3()};
+function mpShift(S,P,m,w){if(!P||!S.pp||!/^(hug|cheek2)$/.test(S.pp.id))return;if(S.hs==null){const g=m.g;g.updateMatrixWorld(true);const d=MPSH.d.set(g.position.x-pos.x,0,g.position.z-pos.z);const L=d.length();if(L<1e-3){S.hs=0;return}d.multiplyScalar(1/L);let best=1e9;
+  for(const y of[.85,1.05,1.25,1.45]){if(y>(S.h0||1.2)*.85)continue;MPSH.rc.set(MPSH.o.set(pos.x,y,pos.z),d);MPSH.rc.far=L+2;MPSH.rc.camera=camera;for(const h of MPSH.rc.intersectObject(g,true)){let v=h.object.visible&&h.object.isMesh;for(let q=h.object;v&&q&&q!==g;q=q.parent)if(!q.visible)v=false;if(v){best=Math.min(best,h.distance);break}}}
+  S.hs=best<1e8?Math.max(0,Math.min(1.2,best-.24)):0;S.hd=[d.x,d.z]}
+ if(S.hs>0){const k=S.hs*w;P.g.position.set(pos.x+S.hd[0]*k,P.g.position.y,pos.z+S.hd[1]*k)}}
+// v10.46: the docent reads from recordings made from each subtitle line itself (vox/doc_ko.mp3), so voice and subtitle match on
+// every device; a line without a recording still falls back to the device's speech
+const DOCX={"ko":{"1897년, 대한제국이 선포된 해의 숭례문 앞입니다.":[0,32493],"성벽과 연못이 남아 있던 시절, 지금의 남대문시장이 어떻게 시작되었는지 기록으로 따라가 보겠습니다.":[32493,49917],"오늘은 성 밖에서 생선을 팔던 상인이 되었다고 상상하며 따라와 주세요.":[82410,35949],"첫 번째 장소 「숭례문」으로 갈게요. 저를 따라오세요.":[118359,24717],"1897년의 숭례문으로 가요. 아직 양옆에 성벽이 그대로 붙어 있어요.":[143076,40125],"1897년 10월, 고종은 나라 이름을 대한제국으로 바꾸고 황제 자리에 올랐어요.":[183201,45309],"이 무렵 성문은 밤에 닫혔다가 새벽 종소리에 맞춰 열렸어요. 성 밖 상인들은 문이 열리기를 기다렸겠지요.":[228510,52509],"칠패, 종루, 배오개. 조선 후기 서울 사람들은 이 세 시장에서 먹을거리와 물건을 구했어요.":[281019,50925],"지금은 1897년입니다. 숭례문은 1398년에 세운 한양도성의 남쪽 정문이에요.":[331944,50205],"세종 때인 1447년부터 2년 동안 크게 고쳐 지었고, 성종 때에도 다시 손봤다는 기록이 있습니다.":[382149,57549],"2년 뒤인 1899년 12월에는 종로와 용산을 잇는 전차 노선이 개통되어 이 문 앞을 지나게 됩니다.":[439698,56397],"상상해 볼까요? 새벽 종소리가 울리면 무거운 문이 열리고, 생선 지게를 진 상인들이 줄지어 성 안으로 들어갔을 거예요.":[496095,58557],"숭례문 현판은 다른 문과 달리 세로로 걸려 있어요. 관악산의 불기운을 막으려 그랬다는 이야기가 전해집니다.":[554652,53805],"성문 양옆 성벽이 어디까지 이어지는지 눈으로 따라가 보세요. 여기까지가 「숭례문」 이야기예요. 다음은 「한양도성 성벽」으로 가 볼까요?":[608457,62301],"이번엔 「한양도성 성벽」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[670758,32493],"성벽을 따라 걸어 볼게요. 몇 년 뒤면 사라질 풍경이에요.":[703251,26445],"숭례문 양옆으로 한양도성 성벽이 이어집니다. 성벽 안이 도성, 바깥이 성 밖이었어요.":[729696,48189],"이 성벽은 1907년부터 1909년 사이, 전차 사고가 잦다는 이유로 헐렸습니다.":[777885,48477],"성벽이 헐린 뒤 1910년에는 문 둘레에 둥근 돌 기단이 쌓였습니다.":[826362,36957],"성벽 돌은 쌓은 시대마다 모양과 크기가 달라서, 돌 모양으로 언제 쌓았는지 짐작하기도 해요.":[863319,48477],"성벽 위 여장(낮은 담)의 모양을 살펴보세요. 여기까지가 「한양도성 성벽」 이야기예요. 다음은 「숭례문 앞 연못 남지」로 가 볼까요?":[911796,66189],"이번엔 「숭례문 앞 연못 남지」로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[977985,34365],"문 앞 연못으로 가요. 연못을 판 까닭에 재미있는 해석이 전해져요.":[1012350,31917],"문 앞의 네모난 연못이 남지입니다. 남쪽 관악산의 불기운을 물로 누르려 팠다는 풍수 해석이 전해집니다.":[1044267,55533],"불이 났을 때 쓸 물을 담아 두는 구실도 했다고 합니다. 남지는 1910년에 메워졌습니다.":[1099800,45885],"연못가는 성문을 드나드는 사람들이 잠시 숨을 돌리던 곳이었을 거예요. 물소리를 들으며 쉬어 가 보세요.":[1145685,47901],"연못에서 연잎과 물고기를 찾아보세요. 여기까지가 「숭례문 앞 연못 남지」 이야기예요. 다음은 「칠패 시장」으로 가 볼까요?":[1193586,57837],"이번엔 「칠패 시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[1251423,28605],"생선 냄새가 나면 칠패예요. 조선 후기 서울의 큰 시장 가운데 하나였어요.":[1280028,38829],"남대문 밖 칠패는 종로 시전, 이현(배오개)과 함께 조선 후기 서울의 3대 시장으로 꼽혔습니다.":[1318857,55101],"용산·마포 나루와 가까워 생선을 받는 어물 도매로 출발했다고 합니다.":[1373958,37677],"1897년, 이곳 상인 상당수가 선혜청 창고 터에 새로 연 시장으로 옮겨 갑니다.":[1411635,52509],"한번 떠올려 볼까요? 마포 나루에 들어온 생선이 지게에 실려 이 길까지 왔어요. 「싱싱한 조기 사려!」 하는 외침이 들리는 듯하지요.":[1464144,64749],"어물전 좌판에서 어떤 생선이 보이나요? 여기까지가 「칠패 시장」 이야기예요. 다음은 「선혜청 창내장」으로 가 볼까요?":[1528893,57405],"이번엔 「선혜청 창내장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[1586298,31773],"마지막은 창고 안에 선 시장, 창내장이에요. 오늘 남대문시장의 시작점이랍니다.":[1618071,41421],"1897년 남대문로를 정비하면서 상인들을 비어 있던 선혜청 창고 터로 옮겼습니다. 창고 안에 선 장이라 '창내장'이라 불렀어요.":[1659492,71373],"선혜청은 1608년 대동법을 맡아 세운 관청이었고, 1894년 갑오개혁으로 없어졌습니다.":[1730865,53805],"1899년 2월 기록에는 어물전 36곳, 담뱃가게 22곳, 쌀가게 14곳이 있었습니다. 이것이 지금 남대문시장의 직접적인 시작입니다.":[1784670,86061],"1897년 문을 연 창내장은 이름과 모습을 여러 번 바꾸며, 120년 넘게 오늘까지 이어지고 있어요.":[1870731,56829],"좌판에서 가장 많이 보이는 물건이 무엇인지 세어 보세요. 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[1927560,64317],"안녕! 지금부터 120년도 더 전, 1897년으로 시간 여행을 왔어.":[1991877,44445],"성벽과 연못, 그리고 시장이 처음 생기는 모습을 같이 보자!":[2036322,31197],"여기는 1897년이야. 숭례문은 그때도 벌써 500살이 다 된 대문이었어.":[2067519,41565],"밤이 되면 문을 닫고 아침에 다시 여는 의식이 있었어.":[2109084,24861],"2년 뒤에는 이 문 앞으로 전차가 다니기 시작해.":[2133945,22557],"문 옆에 이어진 벽을 따라가 봐. 끝이 보여? 여기까지가 「숭례문」 이야기예요. 다음은 「한양도성 성벽」으로 가 볼까요?":[2156502,54237],"이 긴 벽이 서울을 빙 둘러싼 성벽이야. 문을 지나야 서울 안으로 들어갈 수 있었어.":[2210739,39981],"그런데 10년쯤 뒤에 이 벽을 허물어 버렸어.":[2250720,22557],"성벽 위에 울퉁불퉁한 모양이 보여? 여기까지가 「한양도성 성벽」 이야기예요. 다음은 「숭례문 앞 연못 남지」로 가 볼까요?":[2273277,56973],"문 앞에 연못이 있지? 이름은 남지야. 남쪽 산의 불 기운을 물로 막으려고 팠다는 옛이야기가 있어.":[2330250,47469],"지금은 메워져서 볼 수 없어. 1910년에 흙으로 덮었거든.":[2377719,30477],"연못에 물고기가 몇 마리 보여? 여기까지가 「숭례문 앞 연못 남지」 이야기예요. 다음은 「칠패 시장」으로 가 볼까요?":[2408196,53517],"여기는 칠패 시장이야. 서울에서 손꼽히게 큰 시장이었어.":[2461713,29469],"강가 나루와 가까워서 생선 가게가 많았대.":[2491182,20829],"생선 좌판을 몇 개 찾을 수 있어? 여기까지가 「칠패 시장」 이야기예요. 다음은 「선혜청 창내장」으로 가 볼까요?":[2512011,49917],"여기가 선혜청 창내장이야. 나라 창고가 있던 빈터에 시장을 열었어.":[2561928,35661],"이 시장이 자라서 지금의 남대문시장이 되었어. 남대문시장의 아기 때 모습이야!":[2597589,38973],"생선 가게가 가장 많았고, 그다음이 담배 가게, 쌀가게였대.":[2636562,32637],"생선, 담배, 쌀 중에 뭐가 제일 많이 보여? 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[2669199,60861],"1950년대, 전쟁이 막 끝난 남대문입니다.":[2730060,24429],"무너진 건물 사이로 노점과 천막이 들어선 시장, 별명이 셋이나 붙은 이유를 기록으로 따라가 보겠습니다.":[2754489,52221],"오늘은 전쟁 뒤 다시 장사를 시작한 상인의 눈으로 시장을 걸어 볼게요.":[2806710,33645],"첫 번째 장소 「숭례문 앞 전찻길」로 갈게요. 저를 따라오세요.":[2840355,30477],"전찻길로 가요. 땡땡 소리가 나면 전차가 오는 거예요.":[2870832,24285],"1953년 7월 정전협정이 맺어진 뒤에도, 서울에는 한동안 무너진 건물과 판잣집이 많았어요.":[2895117,55821],"물자가 모자라 헌 옷을 고쳐 입고, 군용품을 생활용품으로 바꿔 쓰는 일이 흔했어요.":[2950938,42141],"피란을 다녀온 사람들과 북에서 내려온 사람들이 섞여, 시장은 살아갈 길을 찾는 곳이 되었어요.":[2993079,46605],"서울의 전차는 1899년 5월 4일 처음 달렸고, 1968년 11월 29일 운행을 멈춥니다.":[3039684,59421],"숭례문 앞으로는 1899년 12월 개통한 종로~용산 노선이 지났습니다.":[3099105,42717],"돈만 내면 신분과 관계없이 탈 수 있어 신분 의식을 허무는 계기가 되었다는 평가도 있습니다.":[3141822,44877],"전차는 시장을 오가는 상인과 학생들의 발이 되어 주었어요.":[3186699,27741],"전차가 전기를 받는 전선을 찾아보세요. 여기까지가 「숭례문 앞 전찻길」 이야기예요. 다음은 「숭례문」으로 가 볼까요?":[3214440,52941],"이번엔 「숭례문」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3267381,27309],"전쟁을 견딘 숭례문을 보러 가요.":[3294690,16365],"한국전쟁 때 숭례문도 피해를 입어, 1953년 4월부터 9월까지 부서진 곳만 급히 고쳤습니다.":[3311055,60861],"일제강점기에 보물로 지정되었던 숭례문은 1955년 국보가 되었습니다.":[3371916,39405],"전쟁 속에서도 문이 무너지지 않고 남았다는 것만으로 사람들에게 작은 위로가 되었을 거예요.":[3411321,41421],"문에서 전쟁의 흔적이 보일지 살펴보세요. 여기까지가 「숭례문」 이야기예요. 다음은 「군복 염색집」으로 가 볼까요?":[3452742,52077],"이번엔 「군복 염색집」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3504819,29181],"검은 물이 흐르는 골목이 보이면 염색집이에요.":[3534000,20541],"옷감이 귀하던 때, 빼돌린 군복을 검게 물들여 평상복으로 팔았습니다.":[3554541,35661],"그래서 이 무렵 탈색·염색집이 호황이었다고 전합니다.":[3590202,27885],"지금 D동과 E동 사이의 군복 골목이 그 흔적입니다.":[3618087,26589],"검게 물들인 군복은 튼튼해서 일할 때 입기 좋았어요. 그 시절 많은 사람의 작업복이 되었지요.":[3644676,45021],"지나가는 사람들 옷 색을 살펴보세요. 짙은 색이 많지요? 여기까지가 「군복 염색집」 이야기예요. 다음은 「양키시장」으로 가 볼까요?":[3689697,57693],"이번엔 「양키시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3747390,28317],"천막 아래 미국 물건이 쌓인 시장으로 가요.":[3775707,19245],"한국전쟁 뒤 미군 부대에서 흘러나온 물건과 구호물자가 이곳에서 팔렸습니다.":[3794952,40701],"초콜릿, 껌, 통조림, 커피 같은 미국 물건이 많아 '양키시장'이라 불렸어요.":[3835653,38397],"상인들 증언으로는 지금 신세계백화점 본점 자리에 미군 PX가 있었다고 합니다.":[3874050,38685],"이 시절엔 영어 글자가 찍힌 상자 하나도 귀한 물건이었어요.":[3912735,28317],"천막 안에서 U.S. 글자가 찍힌 상자를 찾아보세요. 여기까지가 「양키시장」 이야기예요. 다음은 「도깨비시장」으로 가 볼까요?":[3941052,56829],"이번엔 「도깨비시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3997881,29325],"이번엔 단속반과 숨바꼭질하던 시장이에요. 주위를 잘 살펴보세요.":[4027206,32637],"밀수품이 넘쳐 경찰과 세관 단속이 잦았습니다.":[4059843,24573],"단속반이 오면 순식간에 물건을 감췄다가 떠나면 다시 펼쳐 '도깨비시장'이라는 별명이 붙었어요.":[4084416,49341],"상인과 세관 단속원의 숨바꼭질은 1970년대까지 이어졌습니다.":[4133757,36381],"「단속반 떴다!」 외침 한마디에 좌판이 순식간에 사라지는 모습, 상상이 되나요?":[4170138,42717],"단속반이 온다면 어디에 물건을 숨길지 골라 보세요. 여기까지가 「도깨비시장」 이야기예요. 다음은 「아바이시장」으로 가 볼까요?":[4212855,57837],"이번엔 「아바이시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[4270692,29757],"북에서 내려온 사람들이 많아 붙은 별명의 시장이에요.":[4300449,23133],"전쟁 때 북에서 내려온 피란민이 많이 자리 잡아 '아바이시장'이라고도 불렸습니다.":[4323582,36957],"아바이는 함경도 말로 아버지를 이르는 말입니다.":[4360539,21837],"시장 점포가 거의 남지 않아 상인들은 노점을 펼쳐 장사를 이어 갔어요.":[4382376,33789],"고향을 떠나온 상인들은 서로 의지하며 가게를 지켰어요. 시장은 새 이웃을 만나는 곳이기도 했어요.":[4416165,46605],"노점과 가게, 어느 쪽이 더 많이 보이나요? 여기까지가 「아바이시장」 이야기예요. 다음은 「1954년 대화재 터」로 가 볼까요?":[4462770,61005],"이번엔 「1954년 대화재 터」로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[4523775,36525],"마지막은 큰불이 났던 자리예요. 조용히 둘러봐 주세요.":[4560300,25437],"1954년 6월 23일 큰불로 점포 1,000여 곳이 탔습니다.":[4585737,34365],"전쟁 직후 252개 점포가 모두 부서졌고, 그 뒤 점포 약 150곳과 노점 500여 곳이 되살아난 참이었어요.":[4620102,64173],"1957년 서울시는 시장 운영권을 남대문시장상인연합회에 넘겼습니다.":[4684275,41709],"타고 남은 자리에서 다시 좌판을 펴는 상인들의 모습이, 이 시장을 오늘까지 이어 온 힘이었어요.":[4725984,48909],"불탄 건물 잔해를 보며 그때 상인들의 마음을 떠올려 보세요. 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[4774893,64893],"안녕! 여기는 70년쯤 전, 전쟁이 끝난 뒤의 남대문이야.":[4839786,33357],"무너진 집도 많지만 사람들은 씩씩하게 시장을 열었어. 같이 가 보자!":[4873143,34509],"저기 전차 보여? 레일 위를 달리고, 위에 걸린 전선에서 전기를 받아.":[4907652,35805],"서울에서는 1899년부터 1968년까지 전차가 다녔어.":[4943457,37821],"전차 번호를 읽어 볼까? 여기까지가 「숭례문 앞 전찻길」 이야기예요. 다음은 「숭례문」으로 가 볼까요?":[4981278,47613],"전쟁 때 숭례문도 다쳤어. 1953년에 급하게 고쳤대.":[5028891,33501],"문 앞으로는 전차가 땡땡 소리를 내며 지나갔어.":[5062392,23133],"숭례문 지붕은 몇 겹이야? 여기까지가 「숭례문」 이야기예요. 다음은 「군복 염색집」으로 가 볼까요?":[5085525,42861],"군인 옷을 까맣게 물들여서 평소 옷으로 입었어. 새 옷감이 귀했거든.":[5128386,34221],"까만 옷 입은 사람이 몇 명 보여? 여기까지가 「군복 염색집」 이야기예요. 다음은 「양키시장」으로 가 볼까요?":[5162607,47181],"여기는 양키시장이야. 미국 군인들이 쓰던 물건을 많이 팔아서 이런 이름이 붙었어.":[5209788,40125],"초콜릿이랑 껌, 통조림도 있었대.":[5249913,16797],"U.S. 글자가 쓰인 상자를 찾아봐! 여기까지가 「양키시장」 이야기예요. 다음은 「도깨비시장」으로 가 볼까요?":[5266710,50493],"단속하는 사람이 오면 물건이 싹 사라졌다가, 가고 나면 짠 하고 다시 나타났대. 그래서 도깨비시장!":[5317203,55101],"너라면 물건을 어디에 숨길래? 여기까지가 「도깨비시장」 이야기예요. 다음은 「아바이시장」으로 가 볼까요?":[5372304,46461],"피란 온 사람들이 많아서 아바이시장이라고도 불렀어. 아바이는 함경도 말로 아버지라는 뜻이야.":[5418765,45597],"노점이 몇 개 보여? 여기까지가 「아바이시장」 이야기예요. 다음은 「1954년 대화재 터」로 가 볼까요?":[5464362,47757],"1954년에 큰불이 나서 가게 1,000곳 정도가 타 버렸어.":[5512119,32637],"그래도 상인들은 포기하지 않고 다시 시장을 일으켰어.":[5544756,24285],"불에 탄 벽을 찾아볼까? 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[5569041,47613],"1970년대 남대문입니다.":[5616654,16077],"두 번의 큰불 뒤 콘크리트 상가가 들어서고, 옷 도매가 시장의 얼굴이 되어 가던 때를 따라가 보겠습니다.":[5632731,51789],"오늘은 지방에서 새벽 버스를 타고 올라온 도매 상인이 되어 볼까요?":[5684520,29181],"첫 번째 장소 「잔디 섬 위의 숭례문」으로 갈게요. 저를 따라오세요.":[5713701,30477],"차들 사이에 섬처럼 서 있는 숭례문으로 가요.":[5744178,19533],"1970년 경부고속도로가 개통되면서, 지방 상인들이 서울 도매시장을 오가기가 쉬워졌어요.":[5763711,51645],"1974년 8월에는 서울 지하철 1호선이 개통되어 서울역에서도 지하철을 탈 수 있게 되었어요.":[5815356,51789],"이 시기 남대문시장은 옷, 그릇, 수입 잡화까지 전국 상인이 물건을 떼 가는 도매 중심지로 커 갔어요.":[5867145,53085],"1961년부터 1963년까지 숭례문을 해체해 고쳤고, 그사이 1962년 12월 국보 1호로 지정되었습니다.":[5920230,70797],"이 무렵 숭례문은 차가 빙 돌아가는 길 한가운데 서 있었고, 2006년까지 가까이 갈 수 없었습니다.":[5991027,51213],"2006년 3월 남쪽에 광장이 생기며 시민이 다시 문을 지날 수 있게 됩니다.":[6042240,38253],"도시가 빠르게 커지면서, 600년 된 문은 자동차 물결 한가운데 홀로 서 있게 되었어요.":[6080493,44157],"숭례문 둘레를 도는 차들을 살펴보세요. 여기까지가 「잔디 섬 위의 숭례문」 이야기예요. 다음은 「중앙상가 (1969년 완공)」로 가 볼까요?":[6124650,70077],"이번엔 「중앙상가 (1969년 완공)」로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[6194727,43005],"불탄 자리에 새로 지은 콘크리트 상가로 가요.":[6237732,20397],"1968년 11월 23일 화재로 점포 775곳이 탔습니다.":[6258129,42717],"서울시 계획에 따라 1969년 1월 지하 1층, 지상 3층 콘크리트 상가가 들어섰어요.":[6300846,51933],"1975년 10월에는 점포 667곳이 새로 문을 열었습니다.":[6352779,37821],"콘크리트 상가는 불에 강하게 지었지만, 안을 가득 채운 옷감 때문에 불조심은 늘 큰 숙제였어요.":[6390600,50061],"상가 건물에 붙은 간판을 세어 보세요. 여기까지가 「중앙상가 (1969년 완공)」 이야기예요. 다음은 「대도상가 지하 도깨비시장」으로 가 볼까요?":[6440661,72957],"이번엔 「대도상가 지하 도깨비시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[6513618,37533],"지하로 내려가요. 이번엔 수입품 이야기예요.":[6551151,19101],"수입품 판매가 막혀 있던 때, 양키 물자를 사고파는 상인과 세관 단속원의 숨바꼭질이 이어졌습니다.":[6570252,56397],"1970년대 초 한 사진기자가 플래시를 터뜨렸다가 붙잡혀 곤욕을 치렀다는 증언도 있어요.":[6626649,47469],"1980년대 수입 자유화가 넓어지며 '남대문 수입상가'로 양성화됩니다.":[6674118,37965],"「남대문에 가면 없는 게 없다」는 말이 생길 만큼, 귀한 수입품이 이곳에 모였어요.":[6712083,39261],"여기서 팔았을 물건을 하나 떠올려 보세요. 여기까지가 「대도상가 지하 도깨비시장」 이야기예요. 다음은 「아동복 도매 골목」으로 가 볼까요?":[6751344,64173],"이번엔 「아동복 도매 골목」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[6815517,30621],"마지막은 아동복 도매 골목이에요. 새벽이 가장 바쁜 곳이에요.":[6846138,28317],"남대문시장은 전국 아동복의 90% 이상을 다루는 도매 중심지로 알려졌습니다.":[6874455,43005],"1980년대에는 지방 상인들이 새벽 전세버스를 타고 와 옷을 한 짐씩 떼어 갔습니다.":[6917460,47757],"서울역사박물관은 숙녀복이 주요 품목으로 떠오른 때를 1980년대로 봅니다.":[6965217,41565],"새벽 두세 시, 불 켜진 도매 가게 앞에 큰 보따리가 쌓이는 풍경이 이 골목의 일상이었어요.":[7006782,52077],"아동복 도매 간판을 찾아보세요. 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[7058859,52221],"안녕! 여기는 50년쯤 전, 1970년대야.":[7111080,28029],"시장에 큰 건물이 생기고 옷 가게가 가득했어. 같이 가 보자!":[7139109,30909],"숭례문은 1962년에 우리나라 국보 1호가 되었어.":[7170018,29181],"그런데 이때는 둘레를 차가 빙빙 돌아서 가까이 갈 수 없었어.":[7199199,30333],"숭례문 둘레에 버스가 몇 대 보여? 여기까지가 「잔디 섬 위의 숭례문」 이야기예요. 다음은 「중앙상가 (1969년 완공)」로 가 볼까요?":[7229532,67629],"또 큰불이 났었어. 그래서 1969년에 콘크리트로 3층짜리 상가 건물을 새로 지었어.":[7297161,49197],"이 건물은 몇 층이야? 세어 봐! 여기까지가 「중앙상가 (1969년 완공)」 이야기예요. 다음은 「대도상가 지하 도깨비시장」으로 가 볼까요?":[7346358,72525],"외국 물건을 몰래 파는 가게들이 있었어. 단속반이 오면 얼른 숨겼대.":[7418883,33501],"외국 물건 하면 뭐가 떠올라? 여기까지가 「대도상가 지하 도깨비시장」 이야기예요. 다음은 「아동복 도매 골목」으로 가 볼까요?":[7452384,57405],"여기는 어린이 옷을 많이 파는 골목이야. 우리나라 어린이 옷 대부분이 여기를 거쳐 갔대!":[7509789,42285],"조금 뒤에는 다른 도시 상인들이 새벽 버스를 타고 와서 옷을 잔뜩 사 갔어.":[7552074,36813],"아동복 간판을 찾아봐! 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[7588887,50349],"함께해 줘서 고마워! 즐거운 시간 보내!":[7639236,21405],"감사합니다. 행복한 시간 되세요!":[7660641,17085]}};
+Object.keys(DOCX).forEach(lg=>{const M={};for(const t in DOCX[lg])M[t]={dc:DOCX[lg][t]};VIDX['doc_'+lg]=M});
+const docClip=(lg,t)=>!!(VIDX['doc_'+lg]&&VIDX['doc_'+lg][String(t).trim()]);
+{const _s=say;say=function(text,lang,pitch,rate,prof){if(text!=null&&prof&&prof.doc&&VOX.doc!=='off'){let lg=lang,tx=text;if(LANG!=='ko'&&lang==='ko'){const t=LX(text);if(t!==text){tx=t;lg=LANG}}
+  if(docClip(lg,tx)){if(!SND.voice||document.hidden||!window.__gest)return;try{speechSynthesis.cancel()}catch(e){}vxPlay('doc_'+lg,tx,prof);return}}
+ return _s.apply(this,arguments)}}
+{const _sl=sayList;sayList=function(list,lang,p,r,force,prof){if(VOX.doc!=='off'&&list&&list.length&&list.every(t=>docClip(lang,t))){const pr=Object.assign({doc:1},prof||{});if(!SND.voice)return;try{speechSynthesis.cancel()}catch(e){}vxStop();(async()=>{for(const t of list){if(!await vxPlay('doc_'+lang,t,pr))break}})();return}return _sl.apply(this,arguments)}}
+{const _sv=stopVoice8;stopVoice8=function(){_sv();try{vxStop()}catch(e){}}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -5633,7 +6233,7 @@ function tickBody(){
   if(SHOW)SAFE(()=>showCam(dt));
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
-  const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
+  SAFE(()=>cerClear(dt));SAFE(()=>emo8Tick(dt,t));SAFE(()=>emo9Tick(dt,t));SAFE(()=>env9Tick(dt,t));const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
 }
 document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
 function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlayer(k);document.querySelectorAll('.who6 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===k));
