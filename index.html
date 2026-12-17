@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.38</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.39</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1802,6 +1802,17 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
     if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
     setDoors(st?(st.open?1:0):1);sunraTick(dt,t,st)}
   for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
+// v10.39: while the gate rite is on, everyone else keeps out of the rite square in front of the gate (gate frame lx -20.5..0, |lz|<20.5).
+// Walkers that reach its edge turn back the way they came; people standing in it step out to the nearest edge.
+let CZ_EX=null;
+function cerClear(dt){if(!cerAct||era!=='now')return;if(!CZ_EX){CZ_EX=new Set(CAST);try{(UNIT||[]).forEach(u=>(u||[]).forEach(P=>CZ_EX.add(P)))}catch(e){}if(typeof HOGUN!=='undefined')CZ_EX.add(HOGUN)}
+ const X0=-20.5,X1=0,ZH=20.5,c=Math.cos(GPHI),sn=Math.sin(GPHI);
+ const one=n=>{if(!n||!n.g||!n.g.visible||CZ_EX.has(n)||n.g.parent!==scene)return;const P=n.g.position,dx=P.x-GC[0],dz=P.z-GC[1],lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+  if(lx<=X0||lx>=X1||lz<=-ZH||lz>=ZH){n.cz8=0;return}
+  if(n.dir!=null&&n.s!=null&&!n.cz8){n.dir=-n.dir;n.cz8=1}
+  const e=[[lx-X0,X0-.15,lz],[X1-lx,X1+.15,lz],[lz+ZH,lx,-ZH-.15],[ZH-lz,lx,ZH+.15]];let m=e[0];for(const q of e)if(q[0]<m[0])m=q;
+  const nx=m===e[0]||m===e[1]?m[1]:lx,nz=m===e[0]||m===e[1]?lz:m[2];P.x=GC[0]+c*nx+sn*nz;P.z=GC[1]-sn*nx+c*nz};
+ npcs.forEach(one);if(typeof idlers!=='undefined')idlers.forEach(one);if(typeof plazaWalkers!=='undefined')plazaWalkers.forEach(one)}
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 // ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
 // Real 2026 schedule (royalguard.kr): 남대문시장 순라 after the 11:30 change (2대), 서울역 방면 순라 after the 14:45 change (1대).
@@ -5676,7 +5687,7 @@ function tickBody(){
   if(SHOW)SAFE(()=>showCam(dt));
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
-  const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
+  SAFE(()=>cerClear(dt));const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
 }
 document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
 function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlayer(k);document.querySelectorAll('.who6 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===k));
