@@ -54,7 +54,7 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  {const BV=[];for(const C of V.chunks)if(C.mat==='bottom')for(let k=0;k<C.pos.length/3;k++)BV.push(C.pos[k*3],C.pos[k*3+1],C.pos[k*3+2]);
   if(BV.length){const cs=.03,key=(x,y,z)=>Math.floor(x/cs)+','+Math.floor(y/cs)+','+Math.floor(z/cs),gr=new Map();for(let k=0;k<BV.length/3;k++){const kk=key(BV[k*3],BV[k*3+1],BV[k*3+2]);(gr.get(kk)||gr.set(kk,[]).get(kk)).push(k)}
    const near=(x,y,z)=>{const gx=Math.floor(x/cs),gy=Math.floor(y/cs),gz=Math.floor(z/cs);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const a=gr.get((gx+i)+','+(gy+j)+','+(gz+q));if(a)for(const k of a){if((BV[k*3]-x)**2+(BV[k*3+1]-y)**2+(BV[k*3+2]-z)**2<.03*.03)return true}}return false};
-   let cut=0;for(const C of V.chunks){if(C.mat!=='skin'||/^hand/.test(C.name)||!C.skw)continue;const n=C.pos.length/3,cov=new Uint8Array(n);for(let v=0;v<n;v++)cov[v]=near(C.pos[v*3],C.pos[v*3+1],C.pos[v*3+2])?1:0;
+   let cut=0;for(const C of V.chunks){if(C.mat!=='skin'||/^hand/.test(C.name)||!C.skw)continue;const n=C.pos.length/3,cov=new Uint8Array(n);for(let v=0;v<n;v++)cov[v]=!/^[ae]/.test(C.skw[v*3])&&near(C.pos[v*3],C.pos[v*3+1],C.pos[v*3+2])?1:0;
     const I=[];for(let t=0;t<C.idx.length;t+=3){const a=C.idx[t],b=C.idx[t+1],c=C.idx[t+2];if(cov[a]&&cov[b]&&cov[c]){cut++;continue}I.push(a,b,c)}C.idx=I}
    report.push(`  ${V.id} skin triangles under the bottom removed: ${cut}`)}}
  // a shirt under a jacket shows only where the jacket is open: shirt triangles that the jacket covers are dropped,

@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.5.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -628,7 +628,7 @@ MKs('tw1');
 // ---------- cars on the real big roads ----------
 const carPaths=roadNet.filter(n=>/primary|secondary/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0]}}).filter(c=>c.L>60);
 const cars=[];const wheelM=M('#1c1c1c'),carGlass=M('#9ec6d8');
-for(let i=0;i<22;i++){const path=carPaths[i%carPaths.length],g=new THREE.Group();box(4,1,1.8,M(['#f2f0ea','#2b5aa8','#c8322a','#3a3a3a','#e8a317','#7a8b99','#1f6f5c','#5a5a62'][i%8]),0,.8,0,g);box(2.2,.8,1.6,carGlass,-.2,1.65,0,g);
+for(let i=0;i<36;i++){const path=carPaths[i%carPaths.length],g=new THREE.Group();box(4,1,1.8,M(['#f2f0ea','#2b5aa8','#c8322a','#3a3a3a','#e8a317','#7a8b99','#1f6f5c','#5a5a62'][i%8]),0,.8,0,g);box(2.2,.8,1.6,carGlass,-.2,1.65,0,g);
   for(const x of[-1.3,1.3])for(const z of[-.9,.9]){const w=cyl(.38,.3,wheelM,x,.38,z,g,10);w.rotation.x=Math.PI/2}
   scene.add(g);cars.push({g,path,s:rnd()*path.L,dir:i%2?1:-1,sp:7+rnd()*5})}
 // special vehicles: Seoul city buses, taxis, a sleek electric car and a wedge-shaped supercar (generic, no brands)
@@ -647,7 +647,73 @@ function special(kind,i){const g=new THREE.Group();let len=4,seats=null,seatY=.8
 ['bus','busG','bus','taxi','taxi','taxi','ev','super'].forEach((k,i)=>special(k,i));
 for(const c of cars)if(!c.g.userData.len)c.g.userData={len:4,seats:null,seatY:.86,kind:'car'};
 cars.forEach((c,i)=>c.k8='b'+i);
-function onPath(c){const P=c.path.P;let s=((c.s%c.path.L)+c.path.L)%c.path.L;for(let i=0;i<P.length-1;i++){const l=c.path.seg[i];if(s<=l){const t=s/l,dx=(P[i+1][0]-P[i][0])/l,dz=(P[i+1][1]-P[i][1])/l,lane=c.path.w*.22*c.dir;return[P[i][0]+dx*s-dz*lane,P[i][1]+dz*s+dx*lane,dx*c.dir,dz*c.dir]}s-=l}return[P[0][0],P[0][1],1,0]}
+function onPath(c){const P=c.path.P;let s=c.path.tram||!c.path.nx?((c.s%c.path.L)+c.path.L)%c.path.L:Math.max(0,Math.min(c.path.L,c.s));for(let i=0;i<P.length-1;i++){const l=c.path.seg[i];if(s<=l||i===P.length-2){const dx=(P[i+1][0]-P[i][0])/l,dz=(P[i+1][1]-P[i][1])/l,lane=laneOff(c.path,c.ln)*c.dir;return[P[i][0]+dx*s-dz*lane,P[i][1]+dz*s+dx*lane,dx*c.dir,dz*c.dir]}s-=l}return[P[0][0],P[0][1],1,0]}
+// ---------- v10.6 traffic: one road network with lanes; cars come in from beyond the map and leave beyond it ----------
+// The big roads (primary/secondary) are joined into a network: a car that reaches the end of one road turns onto the
+// next one at the junction instead of jumping back. Divided roads (two one-way carriageways of the same name side by
+// side) are driven one way only, on the right; every road is split into lanes by its width. Cars keep their lane and a
+// safe gap to the car ahead, stop at red lights at junctions, enter the map from its edge and drive off beyond it.
+const NET=[];for(const n of roadNet){if(!/primary|secondary/.test(n.r.t)||n.pts.length<2)continue;let cp=carPaths.find(c=>c.P===n.pts);if(!cp){const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])||.01;seg.push(l);L+=l}if(L<3)continue;cp={P,seg,L,w:n.W[0]}}cp.nm=n.r.n||'';cp.link=/link/.test(n.r.t);NET.push(cp)}
+function cAt(p,s){const P=p.P;s=Math.max(0,Math.min(p.L,s));for(let i=0;i<P.length-1;i++){const l=p.seg[i];if(s<=l||i===P.length-2){const dx=(P[i+1][0]-P[i][0])/l,dz=(P[i+1][1]-P[i][1])/l;return[P[i][0]+dx*s,P[i][1]+dz*s,dx,dz]}s-=l}return[P[0][0],P[0][1],1,0]}
+function nearOn(p,x,z){let acc=0,bd=1e9,bs=0;for(let k=0;k<p.P.length-1;k++){const[d,,,t]=segDist(x,z,p.P[k],p.P[k+1]);if(d<bd){bd=d;bs=acc+p.seg[k]*t}acc+=p.seg[k]}return[bd,bs]}
+// one-way: a road with a same-named road running the other way close beside it; slip roads are one-way too
+for(const a of NET){a.ow=0;if(a.link){a.ow=1;continue}if(!a.nm)continue;let hit=0,tot=0;const st=Math.max(4,a.L*.2);for(let s=a.L*.1;s<=a.L*.9+.01;s+=st){tot++;const[x,z,dx,dz]=cAt(a,s);for(const b of NET){if(b===a||b.nm!==a.nm)continue;const[d,sb]=nearOn(b,x,z);if(d>32)continue;const q=cAt(b,sb);if(dx*q[2]+dz*q[3]<-.6){hit++;break}}}a.ow=hit*2>=tot?1:0}
+for(const p of NET){p.nL=p.ow?Math.max(1,Math.min(4,Math.floor((p.w-1.2)/3.3))):Math.max(1,Math.min(3,Math.floor((p.w/2-.9)/3.2)));p.lw=p.ow?Math.min(3.6,(p.w-1.2)/p.nL):Math.min(3.6,(p.w/2-.9)/p.nL)}
+// lane centre, measured to the right of the way the car drives (lane 0 is next to the centre line)
+function laneOff(p,ln){if(p.tram||!p.nL)return p.w*.22;const k=ln==null?p.nL-1:Math.max(0,Math.min(ln,p.nL-1));return p.ow?(-p.nL*p.lw/2+(k+.5)*p.lw):(.3+(k+.5)*p.lw)}
+const RB=[1e9,-1e9,1e9,-1e9];for(const n of roadNet)for(const q of n.pts){RB[0]=Math.min(RB[0],q[0]);RB[1]=Math.max(RB[1],q[0]);RB[2]=Math.min(RB[2],q[1]);RB[3]=Math.max(RB[3],q[1])}
+const atEdge=(x,z)=>x<RB[0]+60||x>RB[1]-60||z<RB[2]+60||z>RB[3]-60;
+// a place the player cannot see now: far off, or outside the camera's view
+const FRU=new THREE.Frustum(),FRM=new THREE.Matrix4(),FRV=new THREE.Vector3();function unseen(x,z){const d=Math.hypot(x-camera.position.x,z-camera.position.z);if(d>170)return true;if(d<45)return false;FRM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FRU.setFromProjectionMatrix(FRM);for(const y of[.5,2.5])if(FRU.containsPoint(FRV.set(x,y,z)))return false;return true}
+// where each road leads at each end
+for(const a of NET){a.nx=[[],[]];a.gate=[0,0];for(const e of[0,1]){const E=e?a.P[a.P.length-1]:a.P[0],h=cAt(a,e?a.L:0),hx=e?h[2]:-h[2],hz=e?h[3]:-h[3];
+  for(const b of NET){if(b===a)continue;const[d,sb]=nearOn(b,E[0],E[1]);if(d>3.5)continue;const q=cAt(b,sb);for(const dir of[1,-1]){if(dir<0&&b.ow)continue;if(dir>0&&sb>b.L-1.5)continue;if(dir<0&&sb<1.5)continue;const dot=(hx*q[2]+hz*q[3])*dir;if(dot<-.8)continue;a.nx[e].push({p:b,s:sb,dir,dot})}}
+  a.gate[e]=a.nx[e].length?0:atEdge(E[0],E[1])?1:2}}
+// ways into the map at its edge
+const GIN=[];for(const p of NET){if(p.gate[0])GIN.push({p,s:0,dir:1,soft:p.gate[0]===2});if(p.gate[1]&&!p.ow)GIN.push({p,s:p.L,dir:-1,soft:p.gate[1]===2})}
+{const fed=(p,s,dir)=>NET.some(a=>a.nx.some(L=>L.some(q=>q.p===p&&q.dir===dir&&Math.abs(q.s-s)<2)));for(let i=GIN.length-1;i>=0;i--)if(fed(GIN[i].p,GIN[i].s,GIN[i].dir))GIN.splice(i,1)}
+const JN=[];const sigOn=()=>era==='now'||era==='1970';
+// one signal cycle of 36 s: one direction green 14 s, yellow 3 s, all red 1 s, then the other
+function sigState(J,g){const l=((performance.now()/1000)+J.off)%36;if(g===0)return l<14?0:l<17?1:2;return l>=18&&l<32?0:l>=32&&l<35?1:2}
+const eraOK=c=>!c.mpHid&&(c.era?c.era===era:(era==='now'||era==='1970'));
+const netBus=c=>/bus/.test((c.g&&c.g.userData&&c.g.userData.kind)||'');
+const netLane=c=>netBus(c)||!c.path||!c.path.nL?null:Math.floor(rnd()*c.path.nL);
+function netPick(o,opts){if(o.g&&netBus(o))return netStraight(o,opts);let tot=0;const W=opts.map(q=>{const w=q.dot>.8?4:q.dot>-.2?1.4:.3;tot+=w;return w});let r=rnd()*tot;for(let i=0;i<opts.length;i++){r-=W[i];if(r<=0)return opts[i]}return opts[opts.length-1]}
+function netStraight(o,opts){let b=opts[0];for(const q of opts)if(q.dot>b.dot)b=q;return b}
+function netToward(o,opts){if((o.pt||0)>45)return netStraight(o,opts);let b=opts[0],bd=1e9;for(const q of opts){const c=cAt(q.p,q.s+q.dir*40);const d=Math.hypot(c[0]-pos.x,c[1]-pos.z)-q.dot*15;if(d<bd){bd=d;b=q}}return b}
+// carry a car past the end of its road onto the next one; 'gate' or 'dead' when there is no next road
+function netStep(o,pick){for(let k=0;k<4;k++){const p=o.path;if(!p||p.tram||!p.nx)return 0;let e;if(o.dir>0&&o.s>p.L)e=1;else if(o.dir<0&&o.s<0)e=0;else return 0;const over=e?o.s-p.L:-o.s,opts=p.nx[e];
+  if(!opts.length){o.s=e?p.L:0;return p.gate[e]===1?'gate':'soft'}const q=o.nxt&&opts.includes(o.nxt)?o.nxt:(pick||netPick)(o,opts);o.nxt=null;o.path=q.p;o.dir=q.dir;o.s=q.s+q.dir*over;if(o.ln!=null)o.ln=Math.min(o.ln,q.p.nL-1)}return 0}
+function netJump(c,prev){const[x,z,dx,dz]=onPath(c);c.jo=[prev[0]-x,prev[1]-z];const dy=prev[2]-(Math.atan2(dx,dz)-Math.PI/2);c.jy=Math.atan2(Math.sin(dy),Math.cos(dy))}
+function netPlace(c,x,z,dx,dz,dt){let ry=Math.atan2(dx,dz)-Math.PI/2;if(c.jo){const k=Math.exp(-dt*3.2);c.jo[0]*=k;c.jo[1]*=k;c.jy*=k;x+=c.jo[0];z+=c.jo[1];ry+=c.jy;if(Math.abs(c.jo[0])+Math.abs(c.jo[1])<.02&&Math.abs(c.jy)<.01)c.jo=null}c.g.position.set(x,0,z);c.g.rotation.y=ry}
+function netAdopt(c){c.net=1;const p=c.path;if(!p||!p.nx)return;if(p.ow&&c.dir<0)c.dir=1;c.s=((c.s%p.L)+p.L)%p.L;c.ln=netLane(c)}
+function netSpawn(c){const ln=netLane(c);const ok=GIN.filter(e=>{const[x,z]=onPath({path:e.p,s:e.s,dir:e.dir,ln});if(e.soft){if(!unseen(x,z)||Math.hypot(x-pos.x,z-pos.z)<60)return false;return!cars.some(o=>o!==c&&o.out==null&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<12)}return Math.hypot(x-pos.x,z-pos.z)>70&&!cars.some(o=>o!==c&&o.ext&&!o.ext.out&&o.path===e.p&&o.dir===e.dir&&o.ext.d<-28)});if(!ok.length){c.out=1;return}
+ const e=ok[Math.floor(rnd()*ok.length)];c.path=e.p;c.dir=e.dir;c.s=e.s+e.dir*.5;c.ln=ln;c.nxt=null;c.jo=null;c.jy=0;c.v=c.sp*.7;c.stall=0;const[x,z,dx,dz]=onPath(c);c.ext=e.soft?null:{x,z,dx,dz,d:-45};c.out=null;c.g.visible=eraOK(c)}
+// what happens off the end of the network: drive on out of the map, or turn round where the road just stops
+function netExit(c,r){const[x,z,dx,dz]=onPath(c);if(r==='gate'){c.ext={x,z,dx,dz,d:0,out:1};return}
+ if(unseen(x,z)){c.out=2+rnd()*5;c.g.visible=false}else c.v=0}
+// called for each car before the usual update; true when the car is off the map or driving in or out of it
+function netPre(c,dt){if(!c.path||c.path.tram){c.net=1;return false}if(!c.net)netAdopt(c);
+ if(c.out!=null){c.g.visible=false;if((c.out-=dt)<=0)netSpawn(c);return true}
+ if(!c.ext)return false;const E=c.ext;c.g.visible=eraOK(c);
+ if(E.out){c.v=Math.max(c.v||0,c.sp*.8);E.d+=c.v*dt;if(E.d>45){c.ext=null;c.out=2+rnd()*6;c.g.visible=false;return true}}
+ else{let clear=true;if(E.d>-9){const[sx,sz]=onPath(c);for(const o of cars)if(o!==c&&o.out==null&&!o.ext&&o.g.visible&&Math.hypot(o.g.position.x-sx,o.g.position.z-sz)<10){clear=false;break}}c.v=clear?c.sp:0;E.d+=c.v*dt;if(E.d>=0){c.ext=null;c.s=c.dir>0?Math.min(E.d,1):c.path.L-Math.min(E.d,1);return false}}
+ c.g.position.set(E.x+E.dx*E.d,0,E.z+E.dz*E.d);c.g.rotation.y=Math.atan2(E.dx,E.dz)-Math.PI/2;return true}
+function netMove(c){if(!c.path||c.path.tram)return;const prev=[c.g.position.x,c.g.position.z,c.g.rotation.y],p0=c.path;const r=netStep(c);if(c.path!==p0)netJump(c,prev);if(r)netExit(c,r)}
+// the speed this car may drive at: the car ahead, red lights, the turn at the end of the road and room to go on
+function netTgt(c,hl,x,z,dx,dz){let tgt=99;const p=c.path;if(!p||p.tram||!p.nx)return tgt;
+ for(const o of cars){if(o===c||!o.g.visible||o.out!=null||o.driven&&false)continue;const rx=o.g.position.x-x,rz=o.g.position.z-z;if(Math.abs(rx)+Math.abs(rz)>40)continue;const f=rx*dx+rz*dz;if(f<=0||f>34)continue;if(Math.abs(-rx*dz+rz*dx)>1.8)continue;tgt=Math.min(tgt,Math.max(0,(f-hl-(o.g.userData.len||4)/2-2.2)*1.1))}
+ if(sigOn()&&p.sg)for(const q of p.sg){if(q.dir!==c.dir)continue;const ah=(q.s-c.s)*c.dir-hl;if(ah<-.3||ah>45)continue;const st=sigState(q.J,q.g);if(st===2||(st===1&&ah>(c.v||0)*(c.v||0)/10+1))tgt=Math.min(tgt,Math.max(0,ah*.9-.3))}
+ const e=c.dir>0?1:0,toEnd=c.dir>0?p.L-c.s:c.s;
+ if(toEnd<35){const opts=p.nx[e];if(opts.length){if(!c.nxt||!opts.includes(c.nxt))c.nxt=netPick(c,opts);const q=c.nxt;if(q.dot<.8)tgt=Math.min(tgt,4.5+toEnd*.4);
+   if(toEnd<hl+8){const[ex,ez]=onPath({path:q.p,s:q.s+q.dir*5,dir:q.dir,ln:c.ln});let busy=false;for(const o of cars){if(o===c||!o.g.visible||o.out!=null)continue;if(Math.hypot(o.g.position.x-ex,o.g.position.z-ez)<5.5){busy=true;break}}
+     if(busy&&(c.wt=(c.wt||0)+1/60)<6)tgt=Math.min(tgt,Math.max(0,(toEnd-hl-1)*1.1));else if(!busy)c.wt=0}}
+  else if(p.gate[e]===2){const ep=onPath({path:p,s:e?p.L:0,dir:c.dir,ln:c.ln});if(!unseen(ep[0],ep[1]))tgt=Math.min(tgt,Math.max(0,(toEnd-hl-1)*1.1))}}
+ return tgt}
+// at the start the roads are already busy: cars are spread over the whole network, each in a lane, none on top of another
+{const W=NET.map(p=>p.L*p.nL*(p.ow?1:2)),tot=W.reduce((a,b)=>a+b,0),placed=[];for(const c of cars){if(!c.path||c.path.tram)continue;for(let k=0;k<12;k++){let r=rnd()*tot,i=0;while(i<W.length-1&&r>W[i]){r-=W[i];i++}const p=NET[i],o={path:p,s:4+rnd()*Math.max(1,p.L-8),dir:p.ow||rnd()<.5?1:-1,ln:null};o.ln=netBus(c)?null:Math.floor(rnd()*p.nL);const[x,z]=onPath(o);if(k<11&&placed.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;placed.push([x,z]);Object.assign(c,o);c.net=1;break}}}
+Object.assign(I18N.CT,{'도로가 끝나는 곳이에요. 방향키로 직접 운전해요':['The road ends here. Steer with the arrow keys.','道路の終わりです。方向キーで運転してください。','道路到头了，请用方向键驾驶。']});
+
 
 // ---------- people ----------
 const skin=M('#e9c3a0'),hairM=M('#24201d'),shoeM=M('#1d1d1f');
@@ -740,7 +806,7 @@ window.__OUT=(()=>{const T=['#c8553d','#2f6690','#3a7d44','#8e5572','#d9a441','#
 let player=null,who=load('ndm-avatar',null);if(who==='f')who='ga';if(who==='m')who='ba';if(!WHO[who])who='ga';
 const kidMode=()=>who[1]==='k';
 function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',white=M('#eeeeea');
-  const spec={gk:['#c98a8f','#3a4a6a',.7],bk:['#4f7aa6','#3a3a3e',.72],gy:['#b9c4cc','#2c3a4a',.97],by:['#5c6b5a','#2c3a4a',1.01],ga:['#7d2f2a','#2a2c30',1],ba:['#2f3b4c','#3a3a3e',1.03]}[k];
+  const spec={gk:['#c98a8f','#3a4a6a',.7],bk:['#4f7aa6','#3a3a3e',.72],gy:['#b9c4cc','#2c3a4a',.98],by:['#5c6b5a','#2c3a4a',1],ga:['#7d2f2a','#2a2c30',1],ba:['#2f3b4c','#3a3a3e',1.03]}[k];
   player=person(spec[0],spec[1],spec[2],fem,false,{v:{gk:'gk',bk:'bk',gy:'f8',by:'m2',ga:'f4',ba:'m4'}[k]});const P=player;
   if(k[1]==='k'){if(!P.nc)[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.28));part(new THREE.BoxGeometry(.34,.38,.16),M('#c9a45c'),0,1.18,-.2,P.b);
     if(k==='bk'&&!P.nc){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
@@ -848,7 +914,7 @@ const CNAME={kr:['국내 여행객','Domestic visitor','国内旅行者','国内
 const NATN={CN:['중국','China','中国','中国'],JP:['일본','Japan','日本','日本'],TW:['대만','Taiwan','台湾','台湾'],HK:['홍콩','Hong Kong','香港','香港'],US:['미국','USA','アメリカ','美国'],EU:['유럽','Europe','ヨーロッパ','欧洲'],SEA:['동남아시아','Southeast Asia','東南アジア','东南亚']};
 function crowdTick(dt,t){chatCD-=dt;
  for(const p of crowd){if(!p.g.visible)continue;
-  if(p.browse&&p.stop<=0&&(p.nextStop-=dt)<0){p.stop=3+rnd()*6;p.nextStop=12+rnd()*25}
+  if(p.browse&&p.stop<=0&&(p.nextStop-=dt)<0){const L0=p.lat;let roomy=true;for(const d of[-.8,.8]){p.lat=L0+d;const[a1,b1]=walkPos(p);if(!free(a1,b1))roomy=false}p.lat=L0;if(roomy){p.stop=3+rnd()*6;p.nextStop=12+rnd()*25}else p.nextStop=2} // v10.7: never stop to browse in a narrow spot (beside a stall, by a wall)
   if(p.carry)p.arms.forEach(r=>r.rotation.x=-.45);
   if(p.lead&&p.acc&&p.acc[0])p.acc[0].rotation.z=Math.sin(t*2+p.k)*.08}
  // a passer-by near you says something now and then
@@ -1334,6 +1400,43 @@ MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-124,-90],[-124,-124]]];const pedM=
  zb.mesh(new THREE.MeshLambertMaterial({color:'#f4f4f0'}))}
 MKs('c1');const segX=(a,b,c,d)=>{const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return -1;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
 carPaths.forEach(cp=>{cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
+// ---------- v10.6 crossings on every road, junction signals and road markings ----------
+NET.forEach(cp=>{if(cp.stops)return;cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
+// junctions: where roads of different names meet; each gets a signal for its two directions
+{const E=[];NET.forEach(p=>{E.push(p.P[0]);E.push(p.P[p.P.length-1])});const par=E.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+ for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++)if(Math.hypot(E[i][0]-E[j][0],E[i][1]-E[j][1])<30)par[f(i)]=f(j);
+ const G=new Map();E.forEach((e,i)=>{const r=f(i);if(!G.has(r))G.set(r,[]);G.get(r).push(e)});
+ for(const L of G.values()){const cx=L.reduce((a,e)=>a+e[0],0)/L.length,cz=L.reduce((a,e)=>a+e[1],0)/L.length;let R=12;for(const e of L)R=Math.max(R,Math.hypot(e[0]-cx,e[1]-cz)+7);R=Math.min(R,58);
+  const ps=NET.filter(p=>nearOn(p,cx,cz)[0]<R);if(new Set(ps.map(p=>p.nm).filter(Boolean)).size<2)continue;
+  const ref=ps.slice().sort((a,b)=>b.L-a.L)[0],q=cAt(ref,nearOn(ref,cx,cz)[1]);const J={x:cx,z:cz,R,ax:[q[2],q[3]],off:rnd()*36,st:[]};JN.push(J);
+  for(const p of ps){const[d,sc]=nearOn(p,cx,cz),h=Math.sqrt(Math.max(0,R*R-d*d));for(const dir of[1,-1]){if(dir<0&&p.ow)continue;const sIn=sc-dir*h;if(dir>0?sIn<=2:sIn>=p.L-2)continue;const sS=sIn-dir;const c0=cAt(p,sS),hx=c0[2]*dir,hz=c0[3]*dir,g=Math.abs(hx*J.ax[0]+hz*J.ax[1])>=.7071?0:1;
+   (p.sg=p.sg||[]).push({s:sS,dir,J,g});J.st.push({p,s:sS,dir,g,hx,hz,x:c0[0],z:c0[1]})}}}}
+const MARK=new THREE.Group();scene.add(MARK);
+{const Y=[],Wh=[];const on=(p,s,o)=>{const c=cAt(p,s);return[c[0]-c[3]*o,c[1]+c[2]*o]};
+ const skip=(p,s)=>{const c=cAt(p,s);for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2)return true;return false};
+ const quad=(A,p,s0,s1,o,w)=>{if(skip(p,(s0+s1)/2))return;const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ const solid=(A,p,o,w)=>{for(let s=0;s<p.L-.01;s+=2)quad(A,p,s,Math.min(p.L,s+2.05),o,w)};
+ const dash=(A,p,o,w)=>{for(let s=1.5;s<p.L-3;s+=8)quad(A,p,s,s+3,o,w)};
+ for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2;solid(Y,p,l0-.12,.14);for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
+  else{solid(Y,p,-.17,.12);solid(Y,p,.17,.12);for(let k=1;k<p.nL;k++){dash(Wh,p,.3+k*p.lw,.13);dash(Wh,p,-.3-k*p.lw,.13)}}}
+ // stop lines in front of each signal
+ for(const J of JN)for(const t of J.st){const p=t.p,a0=p.ow?-p.nL*p.lw/2:.3,a1=p.ow?p.nL*p.lw/2:.3+p.nL*p.lw,s=t.s+t.dir*.6,sg=t.dir;const P0=on(p,s-.25,a0*sg),P1=on(p,s-.25,a1*sg),P2=on(p,s+.25,a1*sg),P3=on(p,s+.25,a0*sg),y=.047;Wh.push(P0[0],y,P0[1],P1[0],y,P1[1],P2[0],y,P2[1],P0[0],y,P0[1],P2[0],y,P2[1],P3[0],y,P3[1])}
+ const mk=(A,col)=>{if(!A.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.renderOrder=1;MARK.add(m)};
+ mk(Y,'#e8b422');mk(Wh,'#eeeeea')}
+// signal heads on poles at the right of each stop line, arm over the lanes, lights facing the drivers
+const SIGL=[];{const ST=[];for(const J of JN)for(const t of J.st)ST.push([J,t]);const n=ST.length;if(n){
+ const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.11,5,6),M('#5a5f63'),n),arm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.12,.12),M('#5a5f63'),n),head=new THREE.InstancedMesh(new THREE.BoxGeometry(.36,1.1,.32),M('#1f2326'),n),lit=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),n*3);
+ const o=new THREE.Object3D(),col=new THREE.Color();
+ ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e=p.w/2+.7,A=Math.min(p.w/2,5.5),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
+  o.position.set(px,2.5,pz);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();pole.setMatrixAt(i,o.matrix);
+  o.position.set(px-rx*A/2,4.95,pz-rz*A/2);o.rotation.set(0,yaw+Math.PI/2,0);o.scale.set(A,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
+  const hx=px-rx*A,hz=pz-rz*A;o.position.set(hx,4.55,hz);o.rotation.set(0,yaw,0);o.scale.set(1,1,1);o.updateMatrix();head.setMatrixAt(i,o.matrix);
+  for(let k=0;k<3;k++){o.position.set(hx-t.hx*.17,4.9-k*.35,hz-t.hz*.17);o.updateMatrix();lit.setMatrixAt(i*3+k,o.matrix);lit.setColorAt(i*3+k,col.set('#222222'))}SIGL.push([J,t.g])});
+ [pole,arm,head,lit].forEach(m=>{m.castShadow=false;MARK.add(m)});SIGL.lit=lit}}
+let sigLast=-1;function sigTick(){const v=sigOn();if(MARK.visible!==v)MARK.visible=v;if(!v||!SIGL.lit)return;const k=Math.floor(performance.now()/250);if(k===sigLast)return;sigLast=k;const col=new THREE.Color();
+ SIGL.forEach(([J,g],i)=>{const s=sigState(J,g);SIGL.lit.setColorAt(i*3,col.set(s===2?'#ff3b30':'#3a1512'));SIGL.lit.setColorAt(i*3+1,col.set(s===1?'#ffc21a':'#3a2f0c'));SIGL.lit.setColorAt(i*3+2,col.set(s===0?'#2fe36a':'#0d2b17'))});SIGL.lit.instanceColor.needsUpdate=true}
+{const _ct=carsTick;carsTick=function(dt){_ct(dt);sigTick()}}
+
 const onCrosswalk=(x,z)=>CW.some(([a,b])=>segDist(x,z,a,b)[0]<2.3);
 // ---------- people crossing at the crosswalks, and cars that never drive through anyone ----------
 const crossers=[];CW.forEach(([a,b],ci)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let k=0;k<3;k++){const p=person(pick2(pc,k+ci),pick2(bc,k),.95+rnd()*.08,rnd()<.5);p.g.traverse(o=>o.castShadow=false);
@@ -1365,7 +1468,7 @@ function accTick(dt,t){if(!crash)return false;crash.t+=dt;if(crash.t>1.2&&crash.
   const lie=crash.drive?0:a<3.2?Math.min(1,a*3):Math.max(0,1-(a-3.2)*3);player.b.rotation.x=-1.35*lie;player.b.position.y=.25*lie;
   if(!crash.stars){const st=new THREE.Group();for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasicMaterial({color:'#f2c230'}));s.position.set(Math.cos(k*1.57)*.3,0,Math.sin(k*1.57)*.3);st.add(s)}scene.add(st);crash.stars=st}
   crash.stars.visible=a>.6&&a<3.6;crash.stars.position.set(pos.x,.75+(lie<1?1.2:0),pos.z);crash.stars.rotation.y=t*4;
-  for(const k of['amb','pol']){const v=EMV[k];if(!v.g.visible)continue;const left=(v.stopAt-v.s)*crash.dir;if(a>11){v.s+=crash.dir*9*dt}else if(left>0)v.s+=crash.dir*Math.min(10,left*1.2+1)*dt;const[x,z,dx,dz]=emPos(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');if(a>17)v.g.visible=false}
+  for(const k of['amb','pol']){const v=EMV[k];if(!v.g.visible)continue;const left=(v.stopAt-v.s)*crash.dir;if(a>11){v.s+=crash.dir*9*dt}else if(left>0)v.s+=crash.dir*Math.min(10,left*1.2+1)*dt;const[x,z,dx,dz]=emPos(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');if(a>17&&!v.pat){v.pat=true;v.pt=99;v.path=crash.P;v.dir=crash.dir;v.ln=null;v.sp=9}}
   if(a>3.3&&!crash.moved){crash.moved=1;const[x,z,dx,dz]=onPath({path:crash.P,s:crash.s,dir:crash.dir});let bx=pos.x,bz=pos.z;for(let k=4;k<30;k+=1.5){const sx=x-dz*k,sz=z+dx*k;if(free(sx,sz)&&!onRoad(sx,sz)){bx=sx;bz=sz;break}const sx2=x+dz*k,sz2=z-dx*k;if(free(sx2,sz2)&&!onRoad(sx2,sz2)){bx=sx2;bz=sz2;break}}if(!crash.drive){pos.x=bx;pos.z=bz}
    accN++;save('ndm-crash',accN);toast(TC(accLine()))}
   if(a>17.5){player.b.rotation.x=0;player.b.position.y=0;crash.stars.visible=false;scene.remove(crash.stars);crash=null}
@@ -1470,10 +1573,10 @@ let honkT=0;
 function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&!drive&&!ride&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
   if(!drive&&!ride)peds.push([pos.x,pos.z,1]);for(const c of cars)if(c.driven||c.parked)peds.push([c.g.position.x,c.g.position.z,0]);for(const k of['amb','pol'])if(EMV[k].pat)peds.push([EMV[k].g.position.x,EMV[k].g.position.z,0]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.P&&P.P.g.visible)peds.push([P.P.g.position.x,P.P.g.position.z,0]);
   for(const n of npcs)if(n.g.visible)peds.push([n.g.position.x,n.g.position.z,0]);
-  for(const c of cars){const hl=(c.g.userData.len||4)/2;if(c.driven||c.parked){if(c.parked&&(c.parkT-=dt)<0&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)>35){c.parked=false;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}continue}const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
+  for(const c of cars){const hl=(c.g.userData.len||4)/2;if(!c.driven&&!c.parked&&netPre(c,dt))continue;if(c.driven||c.parked){if(c.parked&&(c.parkT-=dt)<0&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)>35){c.parked=false;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}continue}const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
     if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
     if(c.stall>0){c.stall-=dt;tgt=0}
-    const[x,z,dx,dz]=onPath(c);let me=false;
+    const[x,z,dx,dz]=onPath(c);let me=false;tgt=Math.min(tgt,netTgt(c,hl,x,z,dx,dz));
     if(c.g.visible){let near=99;for(const q of peds){const rx=q[0]-x,rz=q[1]-z;if(Math.abs(rx)+Math.abs(rz)>20)continue;const f=rx*dx+rz*dz;if(f<1||f>18)continue;const lat=Math.abs(-rx*dz+rz*dx);if(lat>1.5)continue;
        if(q[2]){me=true;if(!jay){if(f<near)near=f;continue}
          if(honkT<=0&&f<16&&c.v>1){honk(f);honkT=2.6}
@@ -1481,8 +1584,8 @@ function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='197
        else if(f<near)near=f}
      if(near<99)tgt=Math.min(tgt,Math.max(0,(near-hl-1.4)*1.5))}
     if(!me)c.react=null;
-    c.v=c.v<tgt?Math.min(tgt,c.v+3*dt):Math.max(tgt,c.v-dec*dt);c.s+=c.v*dt*c.dir;if(c.path.tram&&(c.s<0||c.s>L)){c.s=Math.max(0,Math.min(L,c.s));c.dir=-c.dir}
-    const[x2,z2,dx2,dz2]=onPath(c);c.g.position.set(x2,0,z2);c.g.rotation.y=Math.atan2(dx2,dz2)-Math.PI/2}}
+    c.v=c.v<tgt?Math.min(tgt,c.v+3*dt):Math.max(tgt,c.v-dec*dt);c.s+=c.v*dt*c.dir;if(c.path.tram&&(c.s<0||c.s>L)){c.s=Math.max(0,Math.min(L,c.s));c.dir=-c.dir}else netMove(c);
+    const[x2,z2,dx2,dz2]=onPath(c);netPlace(c,x2,z2,dx2,dz2,dt)}}
 
 Object.assign(I18N.CT,{'호군':['Commander (Hogun)','護軍','护军'],'선전관':['Royal messenger (Seonjeongwan)','宣伝官','宣传官'],'금루관':['Timekeeper (Geumrugwan)','禁漏官','禁漏官'],'파수군':['Gate guard','把守軍','把守军'],
  '파루(罷漏)요! 문을 열 때가 되었소.':['Paru! The night is over, it is time to open the gate.','罷漏なり!門を開く時が来た。','罢漏!开城门的时辰到了。'],
@@ -2007,14 +2110,13 @@ let engO=null,engG=null;function engine(on,v=0){if(!AC||SND.vol<=0)return;if(on&
 let patT=20+rnd()*15;
 function emPatrolTick(dt,t){if(crash){return}const live=era==='now'||era==='1970';
   for(const k of['amb','pol']){const v=EMV[k];if(!v.pat)continue;if(!live){v.pat=false;v.g.visible=false;continue}
-    v.s+=v.dir*v.sp*dt;if(v.s<0||v.s>v.path.L){v.pat=false;v.g.visible=false;continue}
+    v.pt=(v.pt||0)+dt;v.s+=v.dir*v.sp*dt;if(v.s<0||v.s>v.path.L){if(netStep(v,netToward)||!v.path.nx){v.pat=false;v.g.visible=false;continue}}
     const[x,z,dx,dz]=onPath(v);v.g.position.set(x,0,z);v.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;const on=Math.floor(t*6)%2;v.r.color.set(on?'#ff3b30':'#5a1410');v.b.color.set(on?'#1a2a5a':'#2f6bff');
     if(!drive&&!ride&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z))){const rx=pos.x-x,rz=pos.z-z,fw=rx*dx+rz*dz,lat=Math.abs(-rx*dz+rz*dx);
       if(lat<1.5&&fw>1&&fw<14&&honkT<=0){try{honk(fw)}catch(e){}honkT=2.6}
       if(lat<1.25&&fw>1&&fw<2.75){v.s-=v.dir*Math.max(0,3.2-fw);accident(v,k)}}}
   if(!live||EMV.amb.pat||EMV.pol.pat)return;if((patT-=dt)>0)return;patT=35+rnd()*40;
-  const k=rnd()<.5?'amb':'pol',v=EMV[k];let best=null,bd=1e9;for(const p of carPaths){const q=p.P[Math.floor(p.P.length/2)];const d=Math.hypot(q[0]-pos.x,q[1]-pos.z)+rnd()*60;if(d<bd){bd=d;best=p}}
-  if(!best)return;v.path=best;v.dir=rnd()<.5?1:-1;v.s=v.dir>0?0:best.L;v.sp=11;v.pat=true;v.g.visible=true;
+  const k=rnd()<.5?'amb':'pol',v=EMV[k];let best=null,ent=null,bd=1e9;for(const e of GIN){const q=onPath({path:e.p,s:e.s,dir:e.dir});const d=Math.hypot(q[0]-pos.x,q[1]-pos.z)+rnd()*120;if(d<bd){bd=d;ent=e}}if(!ent)return;best=ent.p;v.path=ent.p;v.dir=ent.dir;v.s=ent.s;v.ln=null;v.nxt=null;v.pt=0;v.sp=11;v.pat=true;v.g.visible=true;
   if(Math.hypot(best.P[0][0]-pos.x,best.P[0][1]-pos.z)<90)try{siren(4)}catch(e){}}
 function accLine(){const h=crash&&crash.how,hit=crash&&crash.hit;
   if(h==='amb')return'구급대원: 이런, 출동하던 구급차에 부딪히셨네요! 바로 살펴볼게요. 다행히 다친 곳은 없어요. 경찰관: 사이렌이 들리면 길을 비켜 주세요.';
@@ -2047,7 +2149,9 @@ el.addEventListener('touchend',e=>{if(y0===null)return;const t=e.changedTouches[
 function unstick(n){const L0=n.lat,s0=n.s,hw=Math.max(1,Math.min(3.5,(n.path.w||3)*.5));const lats=[];for(let k=-hw;k<=hw+.01;k+=.35)lats.push(k);lats.sort(()=>rnd()-.5);
  for(const step of[1.5,3,5,8,12]){for(const sg of[1,-1]){n.s=s0+n.dir*sg*step;if(n.s<0||n.s>n.path.L)continue;for(const c of lats){n.lat=c;const[x,z]=walkPos(n);if(free(x,z)&&free(...walkPos({...n,s:n.s+n.dir*1.2}))){n.lat0=c;if(sg<0)n.dir*=-1;return}}}}
  n.s=s0;n.lat=L0;n.dir*=-1}
-function sepTick(dt){const v=npcs.filter(n=>n.g.visible);for(let i=0;i<v.length;i++){const a=v[i];for(let j=i+1;j<v.length;j++){const b=v[j];const dx=a.g.position.x-b.g.position.x,dz=a.g.position.z-b.g.position.z;if(Math.abs(dx)>.6||Math.abs(dz)>.6)continue;const d=Math.hypot(dx,dz);if(d<.55){const push=Math.min(.6,(.55-d)*2)*dt*3;a.lat+=(a.lat>=b.lat?1:-1)*push;b.lat+=(a.lat>=b.lat?-1:1)*push;const hw=Math.max(1,Math.min(3.5,(a.path.w||3)*.5));a.lat=Math.max(-hw,Math.min(hw,a.lat));b.lat=Math.max(-hw,Math.min(hw,b.lat))}}}}
+// v10.7 crowd flow: a 1 m grid of walkers, so a walker picking its line treats a spot taken by another walker like a wall
+const NGR=new Map();function npcAt(x,z,me){const gx=Math.floor(x),gz=Math.floor(z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=NGR.get((gx+i)*4096+gz+j);if(a)for(const o of a){if(o===me)continue;const dx=o.g.position.x-x,dz=o.g.position.z-z;if(dx*dx+dz*dz<.36&&!(o.dir===me.dir&&o.path===me.path&&o.stop<=0&&(o.s-me.s)*me.dir>0&&o.sp>=me.sp*.9))return o}}return null}
+function sepTick(dt){const v=npcs.filter(n=>n.g.visible);NGR.clear();for(const n of v){const k=Math.floor(n.g.position.x)*4096+Math.floor(n.g.position.z);(NGR.get(k)||NGR.set(k,[]).get(k)).push(n)}for(let i=0;i<v.length;i++){const a=v[i];for(let j=i+1;j<v.length;j++){const b=v[j];const dx=a.g.position.x-b.g.position.x,dz=a.g.position.z-b.g.position.z;if(Math.abs(dx)>.6||Math.abs(dz)>.6)continue;const d=Math.hypot(dx,dz);if(d<.55){const push=Math.min(.6,(.55-d)*2)*dt*3;a.lat+=(a.lat>=b.lat?1:-1)*push;b.lat+=(a.lat>=b.lat?-1:1)*push;const hw=Math.max(1,Math.min(3.5,(a.path.w||3)*.5));a.lat=Math.max(-hw,Math.min(hw,a.lat));b.lat=Math.max(-hw,Math.min(hw,b.lat))}}}}
 // ---------- v7.9 street-food stalls (pojangmacha) on the central street: food, vendors, customers ----------
 const STALLS=[];
 const STALL_T=[
@@ -2314,6 +2418,7 @@ function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);eraWalkTic
   if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=m[Math.floor(rnd()*m.length)];const tx=emoTxt(P);if(rnd()<(P.call8?.6:.45)&&tx&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,tx)}
   let k=P.pk||m[0];if(old&&(k==='phone'||k==='film'))k='look';if(P.sit8&&(k==='pick'||k==='stretch'||k==='cheer'||k==='bow'))k='look';pose(P,k,t+P.ph2);if(P.sit8)sitPose(P)}
  for(const n of npcs){if(!n.g.visible)continue;
+  if(n.stop>0&&n.yield8)continue;
   if(n.stop>0){if(!n.pk8){n.pk8=MODES.stop[Math.floor(rnd()*MODES.stop.length)];n.ph8=rnd()*6}pose(n,old&&n.pk8==='phone'?'look':n.pk8,t+n.ph8)}
   else{if(n.pk8){n.pk8=null;phoneOf(n,false)}if(n.pocket8==null)n.pocket8=!n.carry&&!n.phone&&!n.lead&&rnd()<.18;if(n.pocket8){n.arms.forEach((a,i)=>{a.rotation.x=.06;a.rotation.z=i?-.12:.12})}
    else if(n.grp&&!n.carry&&!n.lead&&!n.phone){const g=Math.sin(t*.35+n.s*.1+n.k);if(g>.93){n.arms[1].rotation.x=-.9-.3*Math.abs(Math.sin(t*5));n.head.rotation.y=(n.k%2?.4:-.4)}else n.head.rotation.y=0}}}
@@ -2681,15 +2786,15 @@ function onHandoff(m){if(!ride||ride.id!==m.id)return;if(m.to===myId){const c=ca
 function projS(cp,x,z){let acc=0,bd=1e9,bs=0;for(let k=0;k<cp.P.length-1;k++){const l=cp.seg[k],[d,,,t]=segDist(x,z,cp.P[k],cp.P[k+1]);if(d<bd){bd=d;bs=acc+l*t}acc+=l}return bs}
 // the nearest point on a road the car can follow, heading the way the car faces
 function autoPath(c,h){if(c.g.userData.tram)return{path:c.path,s:c.s,dir:c.dir,v:0};const hx=Math.sin(h),hz=Math.cos(h);let best=null,bd=15;
- for(const cp of carPaths){let acc=0;for(let k=0;k<cp.P.length-1;k++){const l=cp.seg[k],[d,,,t]=segDist(c.g.position.x,c.g.position.z,cp.P[k],cp.P[k+1]);if(d<bd){bd=d;const dx=(cp.P[k+1][0]-cp.P[k][0])/l,dz=(cp.P[k+1][1]-cp.P[k][1])/l;best={path:cp,s:acc+l*t,dir:dx*hx+dz*hz>=0?1:-1,v:0}}acc+=l}}return best}
-function resumeAuto(c,D){const a=autoPath(c,D.h);if(a&&!c.g.userData.tram){c.path=a.path;c.s=a.s;c.dir=a.dir}if(a){c.parked=false;c.v=0}else{c.parked=true;c.parkT=40}}
+ for(const cp of NET){let acc=0;for(let k=0;k<cp.P.length-1;k++){const l=cp.seg[k],[d,,,t]=segDist(c.g.position.x,c.g.position.z,cp.P[k],cp.P[k+1]);if(d<bd){bd=d;const dx=(cp.P[k+1][0]-cp.P[k][0])/l,dz=(cp.P[k+1][1]-cp.P[k][1])/l;best={path:cp,s:acc+l*t,dir:dx*hx+dz*hz>=0?1:-1,v:0}}acc+=l}}return best}
+function resumeAuto(c,D){const a=autoPath(c,D.h);if(a&&!c.g.userData.tram){c.path=a.path;c.s=a.s;c.dir=a.dir;c.ext=null;c.out=null;c.nxt=null;c.jo=null;c.net=1;if(c.path.ow&&c.dir<0)c.dir=1;c.ln=netLane(c)}if(a){c.parked=false;c.v=0}else{c.parked=true;c.parkT=40}}
 function pedNear(x,z,hx,hz,hl){for(const a of[npcs,crowd,crossers,plazaWalkers,idlers])for(const p of a){if(!p.g||!p.g.visible)continue;const rx=p.g.position.x-x,rz=p.g.position.z-z;if(Math.abs(rx)+Math.abs(rz)>hl+8)continue;const fw=rx*hx+rz*hz;if(fw<hl-.5||fw>hl+3.5)continue;if(Math.abs(-rx*hz+rz*hx)<1.3)return true}return false}
 function camFollow(D,dt){if(!drag){const cy=D.h+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*(Math.abs(D.v)>1?2.4:.6))}}
 function driveAuto(D,f,s,dt){const c=D.c,inp=Math.abs(f)>.05||Math.abs(s)>.05;if(window.__noAuto){D.idle=0;D.auto=null;return false}
  if(inp){D.idle=0;if(D.auto){if(c.g.userData.tram)c.s=D.auto.s;D.auto=null;toast(TC('다시 직접 운전해요'))}return false}
  D.idle=(D.idle||0)+dt;if(!D.auto&&D.idle>5){D.auto=autoPath(c,D.h);if(D.auto){D.auto.v=Math.max(0,D.v);toast(TC('5초 동안 조작이 없어 자동으로 달려요. 방향키를 누르면 다시 운전해요'))}else D.idle=-5}
  if(!D.auto)return false;const a=D.auto,hl=(c.g.userData.len||4)/2,sp=c.g.userData.tram?5:Math.min(c.sp||7,8);
- let[x,z,dx,dz]=onPath(a);const stop=vehAhead(x,z,dx,dz,c,hl)||pedNear(x,z,dx,dz,hl);a.v=stop?Math.max(0,a.v-10*dt):Math.min(sp,a.v+2.5*dt);a.s+=a.dir*a.v*dt;
+ let[x,z,dx,dz]=onPath(a);const stop=vehAhead(x,z,dx,dz,c,hl)||pedNear(x,z,dx,dz,hl);a.v=stop?Math.max(0,a.v-10*dt):Math.min(sp,a.v+2.5*dt);a.s+=a.dir*a.v*dt;if(!c.g.userData.tram&&(a.s<0||a.s>a.path.L)&&netStep(a,netStraight)){a.v=0;D.auto=null;D.idle=-30;toast(TC('도로가 끝나는 곳이에요. 방향키로 직접 운전해요'));return false}
  if(c.g.userData.tram){a.s=Math.max(0,Math.min(a.path.L,a.s));if(a.s<=0||a.s>=a.path.L){a.v=0;D.auto=null;D.idle=-30;toast(TC('종점에 왔어요. 방향키로 반대쪽으로 운전해요'))}c.s=a.s}
  [x,z,dx,dz]=onPath(a);const k=Math.min(1,dt*2.5);pos.x+=(x-pos.x)*k;pos.z+=(z-pos.z)*k;let dh=Math.atan2(dx,dz)-D.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));D.h+=dh*Math.min(1,dt*3);D.v=a.v;
  pos.y=0;vy=0;heading=D.h;c.g.position.set(pos.x,0,pos.z);c.g.rotation.y=D.h-Math.PI/2;wheelRing.rotation.z=-dh;camFollow(D,dt);try{engine(true,a.v)}catch(e){}return true}
@@ -3631,6 +3736,8 @@ function mConf(){let h='';const C=['#ff5fa2','#ffd23f','#5fd3c4','#9b7bff','#ff8
 function mChips(){const n=MDEF.filter(D=>MSV.f[D.id]).length;return`<div class="mpg">${MDEF.map(D=>MSV.f[D.id]?`<div class="on" style="--c:${D.col};background-image:url(${MSV.p[D.id]||''})" title="${esc(TC(D.name))}"></div>`:`<div title="?">?</div>`).join('')}<span>${n} / 5</span></div>`}
 function mDate(){const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()]}
 // the saved picture: the polaroid drawn on a canvas
+// v10.6: the place under the photo is the named place nearest to where the mascot stands now (within 35 m), not the spot it started from or was walking to
+function mWhere(m){const x=m.g.position.x,z=m.g.position.z;let best=null,bd=35;for(const f of FEAT){if(f.px==null||!f.name||!inEra(f)||/^(인물|공연 영상|문화 행사)/.test(f.cat||''))continue;const d=Math.hypot(f.px-x,f.pz-z);if(d<bd){bd=d;best=f}}return best?best.name:'남대문시장'}
 function mPolaroidURL(m,url,cb){const im=new Image();im.onload=()=>{const W=1000,H=1120,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fffdf8';g.fillRect(0,0,W,H);g.drawImage(im,40,40,920,613);
  const[y,mo,da]=mDate();g.fillStyle='#ff8a2a';g.font='700 36px "Courier New",monospace';g.textAlign='right';g.fillText(`'${String(y).slice(2)} ${String(mo).padStart(2,'0')} ${String(da).padStart(2,'0')}`,930,630);
  g.textAlign='center';g.fillStyle='#e2468f';g.font='700 68px Gaegu, "Noto Sans KR", sans-serif';g.fillText(jo(m.D.nick,'이랑','랑')+' 찰칵 ♥',W/2,790);g.fillStyle='#9a7f8c';g.font='32px Jua, "Noto Sans KR", sans-serif';g.fillText(TC('남대문시장 · 해치와 친구들 찾기'),W/2,850);
@@ -3638,7 +3745,7 @@ function mPolaroidURL(m,url,cb){const im=new Image();im.onload=()=>{const W=1000
 function mPop(m,url,first){let el=$('#mpv');if(!el){el=document.createElement('div');el.id='mpv';document.body.appendChild(el)}const[y,mo,da]=mDate();const n=MDEF.filter(D=>MSV.f[D.id]).length,all=n===5;
  el.innerHTML=`<div class="mpb"></div><div class="mpt"></div>${mConf()}<div class="mpti">📸 ${esc((first?'찰칵! '+jo(m.D.nick,'을','를')+' 만났어요':'찰칵! '+jo(m.D.nick,'이랑','랑')+' 한 장 더'))}</div>
  <div class="mpo" style="--c:${m.D.col}"><img src="${url}" alt=""><div class="mpd">'${String(y).slice(2)} ${String(mo).padStart(2,'0')} ${String(da).padStart(2,'0')}</div><div class="mptp a"></div><div class="mptp b"></div>
- <div class="mpcap">${esc(jo(m.D.nick,'이랑','랑')+' 찰칵')} ♥<small>${esc(TC(FP[m.spot]?FP[m.spot].name:'남대문시장'))}</small></div><div class="mps bd"><em>${m.D.emoji}</em><b>${esc(TC(m.D.nick))} GET!</b></div><div class="mps h">💖</div><div class="mps s">⭐</div></div>
+ <div class="mpcap">${esc(jo(m.D.nick,'이랑','랑')+' 찰칵')} ♥<small>${esc(TC(mWhere(m)))}</small></div><div class="mps bd"><em>${m.D.emoji}</em><b>${esc(TC(m.D.nick))} GET!</b></div><div class="mps h">💖</div><div class="mps s">⭐</div></div>
  ${mChips()}<div class="mpbt"><a class="w" id="mpSave" href="${url}" download="namdaemun-${m.D.id}.jpg">💾 ${TC('사진 저장')}</a>${all?`<button class="p" data-mp="close">🎉 ${TC('다섯 친구 모두 만났어요!')}</button>`:`<button class="p" data-mp="close">🔍 ${TC(G&&G.mascot?'다음 친구 찾으러 가기':'닫기')}</button>`}</div><div class="mpf"></div>`;
  el.hidden=false;mPolaroidURL(m,url,u=>{const a=$('#mpSave');if(a)a.href=u});
  el.onclick=e=>{const b=e.target.closest('[data-mp]');if(!b)return;el.hidden=true;if(b.dataset.mp==='film')mFilm()}}
@@ -4029,10 +4136,10 @@ function guPropOff(P){if(!P||!P.guProps)return;const rm=[];P.g.traverse(o=>{if(o
 function guApply(P,pp,w,t){if(!P)return;if(P.guPP!==pp){P.guPP=pp;guProp(P,pp.prop)}
  [pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.set(A[0]*w,0,A[1]*w+(1-w)*arm.rotation.z*0);if(arm.el)arm.el.rotation.set(A[2]*w,0,(A[3]||0)*w)});
  P.legs.forEach((l,i)=>{const L=i===1&&pp.l1;l.rotation.x=L?L[0]*w:0;l.rotation.z=(i?-1:1)*.04;if(l.kn)l.kn.rotation.x=L?L[1]*w:0});
- if(P.b){P.b.rotation.z=pp.tz*w;P.b.position.y=pp.hop?Math.abs(Math.sin((t||0)*7))*.07*w:0}P.head.rotation.z=(pp.hz||0)*w+Math.sin((t||0)*4)*.03*w;
+ const lk=P.guLk==null?1:P.guLk;if(P.b){P.b.rotation.z=pp.tz*w*lk;P.b.position.y=pp.hop?Math.abs(Math.sin((t||0)*7))*.07*w:0}P.head.rotation.z=((pp.hz||0)*lk+Math.sin((t||0)*4)*.03*(pp.close?lk*.5:1))*w;
  if(P.guFx){P.guFx.rotation.y=(t||0)*2;P.guFx.position.y=(pp.prop==='bang'?.2:.24)+Math.sin((t||0)*5)*.015;P.guFx.scale.setScalar(Math.min(1,w*1.3))}
  if(P.blinkM){P.blinkT=9;const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm){fm.material=pFaceGet(!!P.fem,pp.face);if(P.faceD)P.faceD.material=fm.material}}}
-function guOff(P){if(!P)return;P.guPP=null;guPropOff(P);P.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});P.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});if(P.b){P.b.rotation.z=0;P.b.position.y=0}P.head.rotation.z=0;P.legs.forEach(l=>{l.rotation.z=0});if(P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm){fm.material=P.blinkM[0];if(P.faceD)P.faceD.material=fm.material}P.blinkT=1}}
+function guOff(P){if(!P)return;P.guPP=null;P.guLk=null;guPropOff(P);P.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});P.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});if(P.b){P.b.rotation.z=0;P.b.position.y=0}P.head.rotation.z=0;P.legs.forEach(l=>{l.rotation.z=0});if(P.blinkM){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm){fm.material=P.blinkM[0];if(P.faceD)P.faceD.material=fm.material}P.blinkT=1}}
 const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
 {const st=document.createElement('style');st.textContent=`#guEmo{position:fixed;left:12px;bottom:max(150px,22vh);z-index:6;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-start}
 #guEmo button{border:0;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.18);font:600 14px "Noto Sans KR",sans-serif;color:#7a2a55;padding:7px 12px;cursor:pointer}
@@ -4276,8 +4383,30 @@ function mBodyPush(S,dt){const g=S.m.g,P=player;if(!P||S.t>.9||(S.pushed||0)>=.1
  if(pen>.015){const dx=pos.x-g.position.x,dz=pos.z-g.position.z,L=Math.hypot(dx,dz)||1,s=Math.min(pen,dt*1.2),nx=pos.x+dx/L*s,nz=pos.z+dz/L*s;if(free(nx,nz)){pos.x=nx;pos.z=nz;S.x=pos.x;S.z=pos.z;S.pushed=(S.pushed||0)+s;P.g.position.copy(pos)}}}
 {const _pt=mPhotoTick;mPhotoTick=function(dt,t){const S=MPH;_pt(dt,t);if(!S||MPH!==S||!player||!(player.gu||player.nc)||S.t<=.5||S.done!==undefined&&S.done<=0)return;
   mBodyPush(S,dt);
+  if(S.pp.close)headContact(S);
   if(!S.sol||(S.solP&&Math.hypot(pos.x-S.solP[0],pos.z-S.solP[1])>.03)){const keep=player.arms.map(a=>[a.rotation.clone(),a.el?a.el.rotation.clone():null]);S.sol=armSolve(S)||[null,null];player.arms.forEach((a,i)=>{a.rotation.copy(keep[i][0]);if(a.el&&keep[i][1])a.el.rotation.copy(keep[i][1])})}
   const w=Math.min(1,(S.t-.5)*3);player.arms.forEach((a,i)=>{const p=S.sol[i];if(!p)return;a.rotation.set(p[0]*w,p[1]*w,p[2]*w);if(a.el)a.el.rotation.set(p[3]*w,0,p[4]*w)})}}
+// v10.6 head contact: in a close pose the player's head leans onto the mascot's head and stops at its surface.
+// A costume is soft, so the cheek may press in a little (CONTACT.costume, 1.5 cm); two people never press in (CONTACT.person = 0).
+// The lean (body and head tilt) is eased off until the press is right; only if the head still sinks with almost no lean does the player step out.
+const CONTACT={costume:.015,person:0};const _hr=new THREE.Raycaster(),_hc=new THREE.Vector3(),_hd=new THREE.Vector3(),_hb=new THREE.Box3(),_ho=new THREE.Vector3();
+function headPen(S){const P=player,g=S.m.g;P.g.updateMatrixWorld(true);g.updateMatrixWorld(true);_hb.setFromObject(P.head);_hb.getCenter(_hc);
+ const ms=S.hcM||(S.hcM=(()=>{const L=[];g.traverse(c=>{if(c.isMesh&&c.visible&&!c.userData.guOut&&!(c.material&&c.material.side===THREE.BackSide))L.push(c)});return L})());
+ const ps=[];P.head.traverse(c=>{if(c.isMesh&&c.visible&&!c.userData.guProp)ps.push(c)});if(P.hairX)P.hairX.traverse(c=>{if(c.isMesh&&c.visible)ps.push(c)});
+ _hd.set(g.position.x-_hc.x,0,g.position.z-_hc.z).normalize();let pen=-1;
+ for(const dy of[-.05,-.02,.01,.04]){_ho.copy(_hc);_ho.y+=dy;_hr.set(_ho.clone().addScaledVector(_hd,-1.2),_hd);_hr.far=3;const h=_hr.intersectObjects(ms,false)[0];if(!h)continue;
+  _hr.set(_ho.clone().addScaledVector(_hd,1.5),_hd.clone().negate());const h2=_hr.intersectObjects(ps,false)[0];if(!h2)continue;pen=Math.max(pen,(1.5-h2.distance)-(h.distance-1.2))}
+ return pen}
+function headContact(S){const P=player;if(!P||!P.head||S.t<.55)return;const al=CONTACT.costume,w=Math.min(1,(S.t-.5)*3);if(S.lk==null)S.lk=1;
+ const at=k=>{P.guLk=k;guApply(P,S.pp,w,S.t);return headPen(S)};
+ let pen=at(S.lk);
+ if(pen>al+.004||(pen<al-.02&&S.lk<1)){let lo=.15,hi=1;if(at(hi)<=al+.004){lo=hi}else for(let i=0;i<7;i++){const mid=(lo+hi)/2;if(at(mid)>al)hi=mid;else lo=mid}
+  S.lk=Math.max(.15,lo);pen=at(S.lk)}
+ // re-aim the arms when the lean changed a lot
+ if(Math.abs((S.lkSol==null?1:S.lkSol)-S.lk)>.12){S.lkSol=S.lk;S.solP=[1e9,1e9]}
+ if(pen>al+.004&&(S.hcOut||0)<.3){const g=S.m.g,dx=pos.x-g.position.x,dz=pos.z-g.position.z,L=Math.hypot(dx,dz)||1,s=Math.min(pen-al,.3-(S.hcOut||0)),nx=pos.x+dx/L*s,nz=pos.z+dz/L*s;
+  if(free(nx,nz)){pos.x=nx;pos.z=nz;S.x=nx;S.z=nz;S.hcOut=(S.hcOut||0)+s;P.g.position.copy(pos)}}
+ S.hcPen=pen}
 // v9.6: "one more" button on the polaroid: closes it and takes another photo with the same friend (new pose and shot)
 {const st=document.createElement('style');st.textContent=`.mpbt{flex-wrap:wrap;justify-content:center;max-width:94vw}.mpbt .ag{background:#ffd23f;color:#7a3b00}.mpg span{white-space:nowrap}
 @media (max-width:640px){.mpbt{width:92vw;gap:8px}.mpbt a,.mpbt button{font-size:16px;padding:10px 14px}.mpbt .w,.mpbt .ag{flex:1 1 40%}.mpbt .p{flex:1 1 100%}#mpv .mpg{bottom:136px}#mpv .mpo{top:42%}}`;document.head.appendChild(st)}
@@ -4599,7 +4728,7 @@ function tickBody(){
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
   vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
   animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
-  try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){ok=c;break}}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){n.dir*=-1;n.stop=0}else{const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(halt){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
+  try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   for(const p of plazaWalkers){p.t+=p.sp*dt;const x=p.c[0]+Math.cos(p.t)*p.r,z=p.c[1]+Math.sin(p.t)*p.r;p.g.position.set(x,0,z);p.g.rotation.y=Math.atan2(-Math.sin(p.t),Math.cos(p.t));animate(p,1,dt)}
   SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>lmTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
