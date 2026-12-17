@@ -53,9 +53,9 @@ HD.headSDF=function(F,Q){const h=Q.hh*(F.headScale||1);const fem=Q.fem,kid=Q.kid
    else if(t>FK[FK.length-1][0])fd=C.ell([x,z-pr[2],(t-FK[FK.length-1][0])*h],[0,0,0],[pr[0],pr[1],.12*h]);}
   d=C.smin(d,fd,.12*h);
   // v10.9 a real chin: a small rounded point in front and a jaw underside that turns back toward the neck, so the profile does not run straight from mouth to neck
-  d=C.smin(d,C.ell(p,[0,.012*h*fl,(.2+chinZ)*h],[.08*h*chin,.055*h,.052*h]),.04*h); // v10.15: smaller and set back so the chin sits behind the lips (no jutting jaw)
+  d=C.smin(d,C.ell(p,[0,.02*h*fl,(.195+chinZ)*h],[.085*h*chin,.06*h,.052*h]),.05*h); // v10.15: smaller and set back so the chin sits behind the lips (no jutting jaw)
   // v10.15 jaw underside: cut away the fill between chin and neck so the jaw line turns back under the chin (clear jaw angle, slim neck line)
-  {const yl=-.035*h+Math.max(0,.17*h-z)*.38;d=C.smax(d,(yl-y)/1.07,.025*h)}
+  {const yl=-.035*h+Math.max(0,.17*h-z)*.38;d=C.smax(d,(yl-y)/1.07,.06*h)}
   // temples (slight hollow) and flat side planes in the semi-real style
   // cheekbones and cheeks
   const cbY=ey-(.07-F.cheekboneH*.03)*h;
