@@ -27,6 +27,7 @@ a{color:var(--ink)}
 .seg button{min-height:32px;font-size:13px;border-radius:999px;padding:0 14px;color:#444}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bNight{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;padding:0 14px;white-space:nowrap}
+#bRain{border:1px solid var(--line);border-radius:999px;min-height:34px;min-width:34px;font-size:15px;padding:0 8px;margin-left:6px}
 #list{position:fixed;top:64px;left:16px;width:min(340px,calc(100vw - 32px));list-style:none;margin:0;padding:6px;max-height:calc(100vh - 90px);overflow:auto;display:grid;gap:2px;z-index:4}
 #list[hidden],#prompt[hidden],#card[hidden],#cart[hidden],#quest[hidden],#race[hidden]{display:none}
 #list button{width:100%;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-radius:4px}
@@ -194,7 +195,7 @@ body.sheet #jump{visibility:hidden!important}
   <span id="mode" class="mchip"></span>
   <select id="lang" aria-label="언어 Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select>
   <button id="bWho" aria-expanded="false">캐릭터</button>
-  <button id="bNight">밤 보기</button>
+  <button id="bNight">노을 보기</button><button id="bRain" title="소나기">☔</button>
 </header>
 <ul id="list" class="panel" hidden></ul>
 <canvas id="map" width="440" height="372" aria-label="미니맵"></canvas>
@@ -225,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.48</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.52</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -834,7 +835,7 @@ if(RS)(()=>{
  // per frame: keep the new materials in step with the old ones (night windows, era colour changes, fades)
  const r0=renderer.render.bind(renderer);
  renderer.render=(s,c)=>{for(const m of rsList){const o=m.userData.src;if(o.emissiveIntensity!==m.userData.e0){m.userData.e0=o.emissiveIntensity;m.emissiveIntensity=o.emissiveIntensity}if(o.color.getHex()!==m.userData.c0){m.userData.c0=o.color.getHex();m.color.copy(o.color)}if(m.opacity!==o.opacity)m.opacity=o.opacity}
-   if(s===scene){const bg=scene.background;skyU.hor.value.copy(bg);const lum=bg.r*.3+bg.g*.6+bg.b*.1;zen.setRGB(bg.r*.72,bg.g*.84,Math.min(1,bg.b*1.0));tmpC.copy(bg).lerp(zen,lum>.3?.8:.4);skyU.top.value.copy(tmpC);dome.position.copy(c.position);
+   if(s===scene){const bg=scene.background;skyU.hor.value.copy(bg);const lum=bg.r*.3+bg.g*.6+bg.b*.1;zen.setRGB(bg.r*.72,bg.g*.84,Math.min(1,bg.b*1.0));tmpC.copy(bg).lerp(zen,lum>.3?.8:.4);skyU.top.value.copy(tmpC);if(window.ENV9S&&ENV9S.k>0)skyU.top.value.lerp(ENV9S.top,Math.min(1,ENV9S.k));dome.position.copy(c.position);
      roofTop.visible=occluders[0]?occluders[0].visible:true}
    r0(s,c)};
 })();
@@ -1906,7 +1907,7 @@ function emoDebug(L){if(!EMO8.el){const d=document.createElement('div');d.style.
 // rhythm sway spreads at the stage; hush at solemn moments; vendors greet; player emote bar; laugh / clap / sob sounds
 const EMO9={g9:new Map(),gm:new Map(),nt:new Map(),conv:[],clk:0,apT0:-1,apN:0,apLast:-9,sync:0,beatK:0,hush:0,pe:null,vend:[],wal:null,acc:0,lp:[0,0],st:{conv:0,laugh:0,glance:0,follow:0,smile:0,greet:0,mimic:0,sway:0,clapS:0,sob:0,thank:0}};
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
-function e9Look(P,x,z,k){if(!P.head)return;const y=wrapA(Math.atan2(x-P.g.position.x,z-P.g.position.z)-P.g.rotation.y);P.head.rotation.y+=(Math.max(-1,Math.min(1,y))-P.head.rotation.y)*(k??1)}
+function e9Look(P,x,z,k){if(!P.head)return;if(!isFinite(P.head.rotation.y))P.head.rotation.y=0;const y=wrapA(Math.atan2(x-P.g.position.x,z-P.g.position.z)-P.g.rotation.y);P.head.rotation.y+=(Math.max(-1,Math.min(1,y))-P.head.rotation.y)*(k??1)}
 function e9Near(x,z,r,f){const gx=Math.floor(x/4),gz=Math.floor(z/4),R=Math.ceil(r/4);for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const A=EMO8.cells.get((gx+a)*4096+gz+b);if(A)for(const Q of A){if(!Q.em8w)continue;const d=Math.hypot(Q.em8w[0]-x,Q.em8w[1]-z);if(d<r)f(Q,d)}}}
 // clap timing: each person's own clock, blended into one shared slower clock while the crowd is in sync
 function e9ClapT(P,t){P.ct9=(P.ct9||(P.ph||0))+(EMO9.dt||1/60)*(P.age8==='senior'?.7:1);const s=EMO9.sync;return P.ct9*(1-s)+EMO9.clk*s}
@@ -1950,7 +1951,7 @@ function emo9Tick(dt,t){if(era!=='now'||!player){if(EMO9.bar)EMO9.bar.hidden=tru
  if(EMO8.i%15===2)for(const[g,M]of EMO9.g9){if(M.length<2)continue;let nt=EMO9.nt.get(g);if(nt==null){EMO9.nt.set(g,t+8+rnd()*50);continue}if(t<nt)continue;EMO9.nt.set(g,t+40+rnd()*70);
   const P0=M[0];if(EMO9.conv.length>=EMO9.maxConv||Math.abs(P0.g.position.x-pos.x)+Math.abs(P0.g.position.z-pos.z)>70)continue;let ok=rnd()<.7;for(const n of M){if(n.cv9||n.stop>0||n.czO||n.czT||n.g.position.distanceTo(P0.g.position)>3.4||(n.em8&&n.em8.w>.3&&n.em8.src&&n.em8.src.tag!=='fest'))ok=false}if(!ok)continue;
   const C={M,t0:t,dur:7+rnd()*8,spk:Math.floor(rnd()*M.length),turn:t+1.8+rnd()*2,laugh:t+1.5+rnd()*3.5,lg:0,lw:null};const rp=['fold','chin','look','pocket'][Math.floor(rnd()*4)];
-  for(const n of M){n.cv9=C;n.stop=C.dur;n.pk8='look';n.rp9=n.age8==='child'?'look':rnd()<.5?rp:['fold','look','pocket'][Math.floor(rnd()*3)];n.md9=t+1+rnd()*2.5;n.cr9=n.g.rotation.y}EMO9.conv.push(C);EMO9.st.conv++}
+  for(const n of M){n.cv9=C;n.stop=C.dur;n.pk8='look';if(!isFinite(n.ph8))n.ph8=rnd()*6;n.rp9=n.age8==='child'?'look':rnd()<.5?rp:['fold','look','pocket'][Math.floor(rnd()*3)];n.md9=t+1+rnd()*2.5;n.cr9=n.g.rotation.y}EMO9.conv.push(C);EMO9.st.conv++}
  for(let i=EMO9.conv.length-1;i>=0;i--){const C=EMO9.conv[i],live=C.M.filter(n=>n.cv9===C&&n.g.visible&&n.stop>0);
   if(t>C.t0+C.dur||live.length<2){for(const n of C.M)if(n.cv9===C){n.cv9=null;n.stop=Math.min(n.stop,.01);n.pk8=null}EMO9.conv.splice(i,1);continue}
   let cx=0,cz=0;for(const n of live){cx+=n.g.position.x;cz+=n.g.position.z}cx/=live.length;cz/=live.length;
@@ -2148,11 +2149,108 @@ const EV9D={
    return u<9},
   end(S){S.g.visible=false;S.g.position.y=0}},
  rain:{need:()=>false,start(t){WX8.rain=1;EV9.rainUntil=t+60;return{}},tick(S,dt,t){if(t>EV9.rainUntil)WX8.rain=0;return WX8.rain>0},end(){WX8.rain=0}}};
-function e9Ev(k){const t=EMO9.t||0;if(EV9.cur)e9EvEnd();const D=EV9D[k];if(!D)return'no event';const S=D.start(t);if(!S)return'no actors';S.k=k;S.t0=t;EV9.cur=S;EV9.log.push(k);EMO9.st['ev_'+k]=(EMO9.st['ev_'+k]||0)+1;return k}
+// ---------- v10.49 more happenings (same director, same rules: one at a time, near the player, pooled props) ----------
+function e9Fwd(P){const r=P.g.rotation.y;return[Math.sin(r),Math.cos(r)]}
+function e9Hold(m,P,f,y){const[fx,fz]=e9Fwd(P);m.position.set(P.g.position.x+fx*f,y*(P.g.scale.y||1),P.g.position.z+fz*f);m.rotation.y=P.g.rotation.y}
+function e9Notes(x,z,seq,bpm,type,g){const G=e9Out(x,z,g||.8);if(!G)return;let t0=AC.currentTime+.05;const b=60/bpm;for(const[m,d]of seq){if(m){const o=AC.createOscillator(),e=AC.createGain();o.type=type||'triangle';o.frequency.value=mtof(m);e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(.45,t0+.01);e.gain.exponentialRampToValueAtTime(.001,t0+d*b*.95+.05);o.connect(e);e.connect(G);o.start(t0);o.stop(t0+d*b+.1)}t0+=d*b}}
+function e9Mk(k){if(EV9.pool[k])return EV9.pool[k];const L=c=>new THREE.MeshLambertMaterial({color:c});let g;
+ if(k==='orange'){g=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),L('#f08a1c'));m.visible=false;scene.add(m);g.push(m)}return EV9.pool[k]=g}
+ if(k==='bird'){g=[];for(let i=0;i<10;i++){const b=new THREE.Group(),c=['#8a8f99','#6f747d','#a4a8b0'][i%3];const bd=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),L(c));bd.scale.set(.8,.75,1.3);bd.position.y=.08;b.add(bd);const h=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),L('#5d636c'));h.position.set(0,.15,.08);b.add(h);[-1,1].forEach(s=>{const pv=new THREE.Group();pv.position.set(s*.045,.115,-.01);const w=new THREE.Mesh(new THREE.BoxGeometry(.11,.012,.1),L(c));w.position.x=s*.055;pv.add(w);pv.rotation.z=-s*1.35;b.add(pv)});const tl=new THREE.Mesh(new THREE.BoxGeometry(.06,.01,.07),L('#5d636c'));tl.position.set(0,.09,-.11);tl.rotation.x=-.3;b.add(tl);b.visible=false;scene.add(b);g.push(b)}return EV9.pool[k]=g}
+ g=new THREE.Group();
+ if(k==='map'){const m=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.005),L('#f3f0e6'));m.rotation.x=-.6;g.add(m);const s=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.006),L('#7fb2d9'));s.position.set(.03,.02,.003);s.rotation.x=-.6;g.add(s)}
+ else if(k==='guitar'){const w=L('#b0703a');const b1=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),w);b1.scale.set(1,1,.35);g.add(b1);const b2=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),w);b2.scale.set(1,1,.35);b2.position.y=.2;g.add(b2);const n=new THREE.Mesh(new THREE.BoxGeometry(.05,.42,.03),L('#3b2a1c'));n.position.y=.5;g.add(n);g.rotation.z=1.1}
+ else if(k==='cake'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.1,16),L('#fbf3e6'));g.add(c);const t=new THREE.Mesh(new THREE.CylinderGeometry(.141,.141,.02,16),L('#e86a7a'));t.position.y=.05;g.add(t);for(let i=0;i<3;i++){const cd=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.07,4),L('#8ad'));cd.position.set(Math.cos(i*2.1)*.07,.09,Math.sin(i*2.1)*.07);g.add(cd);const fl=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshBasicMaterial({color:'#ffcf4a'}));fl.position.set(Math.cos(i*2.1)*.07,.14,Math.sin(i*2.1)*.07);g.add(fl)}}
+ else if(k==='dog'){const c=L('#e8d6b4'),d=L('#7a5a3a');const b=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),c);b.scale.set(.8,.8,1.5);b.position.y=.27;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),c);h.position.set(0,.4,.22);g.add(h);const sn=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),d);sn.position.set(0,.37,.32);g.add(sn);[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.045,6,5),d);e.scale.set(.6,1.3,.6);e.position.set(s*.08,.43,.2);g.add(e)});
+  g.userData.legs=[];for(const[x,z]of[[-.07,.13],[.07,.13],[-.07,-.13],[.07,-.13]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.18,6),c);l.position.set(x,.1,z);g.add(l);g.userData.legs.push(l)}const tl=new THREE.Mesh(new THREE.CylinderGeometry(.02,.012,.16,6),c);tl.position.set(0,.36,-.22);tl.rotation.x=-.8;g.add(tl);g.userData.tail=tl}
+ g.visible=false;scene.add(g);return EV9.pool[k]=g}
+function e9Extra2(k){if(EV9[k])return EV9[k];const P=k==='busker'?person('#2f3b52','#2a2a2e',1,false):person('#7a4a5a','#2a2a2e',.98,true);P.age8='young';P.g.visible=false;scene.add(P.g);return EV9[k]=P}
+const pnear=(n,r)=>Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<r;
+Object.assign(EV9D,{
+ oranges:{need:()=>npcs.some(n=>n.g.visible&&e9Walk(n)&&n.age8!=='child'&&!n.cv9&&pnear(n,16)),
+  start(t){const W=npcs.filter(n=>n.g.visible&&e9Walk(n)&&n.age8!=='child'&&!n.cv9&&pnear(n,16));const o=W[Math.floor(rnd()*W.length)];o.stop=11;const O=e9Mk('orange'),p=o.g.position;
+   const B=O.map((m,i)=>{m.visible=true;m.position.set(p.x,.3,p.z);const a=rnd()*6.28,v=1.2+rnd()*1.4;return{m,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:1.2,got:0}});emote(o,'어머나!',1.4,1);
+   const H=e9Near2(p.x,p.z,7).filter(([Q])=>Q!==o&&Q.age8!=='child').slice(0,3).map(([Q])=>Q);H.forEach(Q=>{if(e9Walk(Q))Q.stop=9});return{o,B,H}},
+  tick(S,dt,t){const u=t-S.t0;for(const b of S.B){if(b.got)continue;b.vy-=9.8*dt;b.m.position.x+=b.vx*dt;b.m.position.z+=b.vz*dt;b.m.position.y=Math.max(.045,b.m.position.y+b.vy*dt);if(b.m.position.y<=.046){b.vy=0;b.vx*=1-Math.min(1,dt*1.6);b.vz*=1-Math.min(1,dt*1.6)}
+    if(!free(b.m.position.x,b.m.position.z)){b.vx*=-.4;b.vz*=-.4}b.m.rotation.x+=b.vz*dt*8;
+    if(Math.hypot(pos.x-b.m.position.x,pos.z-b.m.position.z)<.9){b.got=2;b.m.visible=false;S.pl=(S.pl||0)+1}}
+   pose(S.o,'look',t);hipLean(S.o,.5,.3);
+   S.H.forEach((Q,i)=>{const b=S.B.find(b=>!b.got&&b.claim===undefined)||S.B.find(b=>!b.got);if(!b)return;if(u>1+i*.6){const w=Math.atan2(b.m.position.x-Q.g.position.x,b.m.position.z-Q.g.position.z);Q.g.rotation.y=w;hipLean(Q,.6,.35);if(u>2.5+i*1.2&&!Q.gp9){Q.gp9=1;b.got=1;b.m.visible=false;EMO9.st.help=(EMO9.st.help||0)+1}}});
+   if(u>7&&!S.thx){S.thx=1;emote(S.o,S.pl?'주워 줘서 고마워요!':'고맙습니다~',1.8,1);S.H.forEach(Q=>{if(Q.em8)Q.em8.v=Math.min(1,Q.em8.v+.1)})}
+   return u<10},
+  end(S){S.B.forEach(b=>b.m.visible=false);S.H.forEach(Q=>Q.gp9=0);S.o.stop=.01}},
+ tourist:{need:()=>npcs.some(n=>n.foreign&&n.g.visible&&e9Walk(n)&&!n.cv9&&pnear(n,22)),
+  start(t){const W=npcs.filter(n=>n.foreign&&n.g.visible&&e9Walk(n)&&!n.cv9&&pnear(n,22));const q=W[Math.floor(rnd()*W.length)];q.stop=45;const m=e9Mk('map');m.visible=true;return{q,m}},
+  tick(S,dt,t){const{q,m}=S,u=t-S.t0;e9Hold(m,q,.3,1.1);if(!S.ok){pose(q,'look',t);const A=q.nc?q.arms:q.arms;A.forEach(a=>{a.rotation.x=-.9;if(a.el)a.el.rotation.x=-.6});q.head.rotation.y=.7*Math.sin(t*.9);q.head.rotation.x=.15;if(!(S.ic>t)){S.ic=t+5;e9Icon(q,'❓',1.4)}
+    if(pnear(q,2.4)){S.near=(S.near||0)+EMO9.dt;if(S.near>.3&&!S.ask){S.ask=t;emote(q,'Excuse me, 남대문시장?',2,1)}if(S.ask&&t-S.ask>2.5){S.ok=t;emote(q,'Thank you! 감사합니다!',2,1);EMO9.st.help=(EMO9.st.help||0)+1}}else S.near=0;return u<45}
+   pose(q,t-S.ok<1.6?'bow':'wave',t);e9Look(q,pos.x,pos.z);return t-S.ok<3.5},
+  end(S){S.m.visible=false;S.q.stop=.01}},
+ busk:{need:()=>pnear({g:{position:{x:pos.x,z:pos.z}}},1)&&!FEST.on,
+  start(t){const[fx,fz]=[Math.sin(heading),Math.cos(heading)];const[x,z]=nearFree(pos.x+fx*7,pos.z+fz*7,6);const P=e9Extra2('busker'),gt=e9Mk('guitar');P.g.visible=gt.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(pos.x-x,pos.z-z);
+   const R=[];for(const[Q,d]of e9Near2(x,z,15)){if(rnd()<.45){R.push(Q);Q.ev9={k:'busk',at:t+1+d*.25+rnd()*2,until:t+30};if(e9Walk(Q))Q.stop=30}}return{P,gt,x,z,R,bar:0}},
+  tick(S,dt,t){const{P,gt}=S,u=t-S.t0;e9Hold(gt,P,.2,1.05);pose(P,'look',t);const A=P.arms;A[0].rotation.x=-.7;A[1].rotation.x=-.5+.25*Math.sin(t*9);if(A[1].el)A[1].el.rotation.x=-1;if(A[0].el)A[0].el.rotation.x=-1.3;P.head.rotation.x=.1+.05*Math.sin(t*2);
+   const bar=Math.floor(u/1.6);if(bar!==S.bar&&u<24){S.bar=bar;const R=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]][bar%4];e9Notes(S.x,S.z,[[R[0]-12,.5],[R[0],.5],[R[1],.5],[R[2],.5],[R[1],.5],[R[0],.5]],225,'triangle',.7)}
+   for(const Q of S.R){const E=Q.ev9;if(!E||t<E.at)continue;const w=Math.atan2(S.x-Q.g.position.x,S.z-Q.g.position.z);if(Q.br9==null)Q.br9=Q.g.rotation.y;Q.br9+=wrapA(w-Q.br9)*Math.min(1,dt*2);Q.g.rotation.y=Q.br9;e9Look(Q,S.x,S.z);if(u<24){pose(Q,'look',t);if(Q.b)Q.b.rotation.z=.05*Math.sin(t*3.9+(Q.ph||0))}}
+   if(u>24&&!S.end){S.end=1;emote(P,'감사합니다~',1.6,1);S.R.forEach(Q=>e9Clap1(Q,t,3));e9Icon(P,'🎸',1.2)}return u<29},
+  end(S){S.P.g.visible=S.gt.visible=false;S.R.forEach(Q=>{Q.br9=null;if(Q.ev9&&Q.ev9.k==='busk')Q.ev9=null;if(e9Walk(Q))Q.stop=.01})}},
+ birthday:{need:()=>[...EMO9.g9.values()].some(M=>M.length>=3&&M.every(n=>n.g.visible&&!n.cv9)&&pnear(M[0],22)),
+  start(t){const G=[...EMO9.g9.values()].filter(M=>M.length>=3&&M.every(n=>n.g.visible&&!n.cv9)&&pnear(M[0],22));const M=G[Math.floor(rnd()*G.length)];const h=M.find(n=>n.age8!=='child')||M[0];M.forEach(n=>{n.stop=16;n.cr9=n.g.rotation.y});const c=e9Mk('cake');c.visible=true;
+   const x=h.g.position.x,z=h.g.position.z;e9Notes(x,z,[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2]],120,'sine',.7);return{M,h,c,x,z}},
+  tick(S,dt,t){const u=t-S.t0;e9Hold(S.c,S.h,.3,1.05);pose(S.h,'look',t);S.h.arms.forEach(a=>{a.rotation.x=-1;if(a.el)a.el.rotation.x=-.5});
+   for(const n of S.M){if(n===S.h)continue;const w=Math.atan2(S.h.g.position.x-n.g.position.x,S.h.g.position.z-n.g.position.z);n.cr9+=wrapA(w-n.cr9)*Math.min(1,dt*3);n.g.rotation.y=n.cr9;e9Look(n,S.h.g.position.x,S.h.g.position.z);if(u<12.6){pose(n,'look',t);if(n.b)n.b.rotation.z=.06*Math.sin(t*3.1)}}
+   if(u>12.6&&!S.cl){S.cl=1;e9Icon(S.h,'🎉',1.6);S.M.forEach(n=>{if(n!==S.h)e9Clap1(n,t,2.5)});for(const[Q,d]of e9Near2(S.x,S.z,10))if(!S.M.includes(Q)&&rnd()<.5){e9Clap1(Q,t,2);if(Q.em8)Q.em8.v=Math.min(1,Q.em8.v+.1)}}
+   return u<16},
+  end(S){S.c.visible=false;S.M.forEach(n=>n.stop=.01)}},
+ photo:{need:()=>[...EMO9.g9.values()].some(M=>M.length>=2&&M.every(n=>n.g.visible&&!n.cv9)&&pnear(M[0],8)),
+  start(t){const M=[...EMO9.g9.values()].find(M=>M.length>=2&&M.every(n=>n.g.visible&&!n.cv9)&&pnear(M[0],8));if(!M)return null;M.forEach(n=>{n.stop=30;n.cr9=n.g.rotation.y});const a=M[0];emote(a,'저기요, 사진 좀 찍어 주실래요?',2.2,1);return{M,a}},
+  tick(S,dt,t){const u=t-S.t0,a=S.a;for(const n of S.M){const w=Math.atan2(pos.x-n.g.position.x,pos.z-n.g.position.z);n.cr9+=wrapA(w-n.cr9)*Math.min(1,dt*3);n.g.rotation.y=n.cr9;e9Look(n,pos.x,pos.z)}
+   if(!S.shot){S.M.forEach(n=>pose(n,'look',t));if(pnear(a,5)){S.st=(S.st||0)+EMO9.dt;if(S.st>2){S.shot=t;e9Icon(player,'📸',1.2);try{const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;opacity:.8;z-index:30;pointer-events:none;transition:opacity .5s';document.body.appendChild(f);setTimeout(()=>f.style.opacity=0,60);setTimeout(()=>f.remove(),700)}catch(e){}}}
+    else if(!pnear(a,13)){emote(a,'괜찮아요~',1.4,1);return false}return u<28}
+   const k=t-S.shot;S.M.forEach((n,i)=>pose(n,k<2?(i%2?'cheer':'wave'):'bow',t));if(k>2&&!S.thx){S.thx=1;emote(a,'고마워요! 잘 나왔어요',1.8,1);EMO9.st.help=(EMO9.st.help||0)+1}return k<3.5},
+  end(S){S.M.forEach(n=>n.stop=.01)}},
+ dog:{need:()=>npcs.some(n=>n.g.visible&&e9Walk(n)&&n.age8==='adult'&&!n.cv9&&pnear(n,20)),
+  start(t){const W=npcs.filter(n=>n.g.visible&&e9Walk(n)&&n.age8==='adult'&&!n.cv9&&pnear(n,20));const o=W[Math.floor(rnd()*W.length)],d=e9Mk('dog');d.visible=true;return{o,d,kids:[]}},
+  tick(S,dt,t){const{o,d}=S,u=t-S.t0,[fx,fz]=e9Fwd(o),p=o.g.position;const tx=p.x+fz*.55+fx*.5,tz=p.z-fx*.55+fz*.5;d.position.x+=(tx-d.position.x)*Math.min(1,dt*4);d.position.z+=(tz-d.position.z)*Math.min(1,dt*4);d.rotation.y=o.g.rotation.y;
+   const mv=!(o.stop>0),wag=pnear({g:{position:d.position}},2.2);d.userData.legs.forEach((l,i)=>l.rotation.x=mv?.5*Math.sin(t*12+(i%2?Math.PI:0)):0);d.userData.tail.rotation.z=(wag?.7:.3)*Math.sin(t*(wag?18:8));d.scale.y=wag&&!mv?.85:1;if(wag&&!S.lv){S.lv=1;e9Icon(o,'🐶',1.2);o.stop=Math.max(o.stop||0,4)}
+   // children nearby come over to pet the dog
+   if(!(S.sc>t)){S.sc=t+1;for(const[Q,dd]of e9Near2(d.position.x,d.position.z,5))if(Q.age8==='child'&&!S.kids.includes(Q)&&S.kids.length<3){S.kids.push(Q);if(e9Walk(Q))Q.stop=6;o.stop=Math.max(o.stop||0,6);if(rnd()<.5)e9Icon(Q,'😍',1.2);EMO9.st.pet=(EMO9.st.pet||0)+1}}
+   S.kids.forEach(Q=>{if(Q.stop>0){Q.g.rotation.y=Math.atan2(d.position.x-Q.g.position.x,d.position.z-Q.g.position.z);pose(Q,'crouch',t);e9Look(Q,d.position.x,d.position.z)}});
+   return u<40&&o.g.visible},
+  end(S){S.d.visible=false}},
+ pigeons:{need:()=>FP.gate&&Math.hypot(FP.gate.px-pos.x,FP.gate.pz-pos.z)<40&&!cerAct,
+  start(t){const B=e9Mk('bird'),[fx,fz]=[Math.sin(heading),Math.cos(heading)],cx=pos.x+fx*6,cz=pos.z+fz*6;const L=B.map((b,i)=>{const[x,z]=nearFree(cx+(rnd()-.5)*4,cz+(rnd()-.5)*4,4);b.visible=true;b.position.set(x,0,z);b.rotation.set(0,rnd()*6.28,0);b.children[2].rotation.z=1.35;b.children[3].rotation.z=-1.35;b.scale.setScalar(1);return{b,vx:0,vy:0,vz:0,ph:rnd()*6}});return{L,cx,cz,fly:0}},
+  tick(S,dt,t){const u=t-S.t0;const sp=EMO9.spd||0;if(!S.fly&&(u>30||(Math.hypot(pos.x-S.cx,pos.z-S.cz)<3.2&&(sp>2.5||pos.y>.2))||npcs.some(n=>n.age8==='child'&&n.g.visible&&Math.hypot(n.g.position.x-S.cx,n.g.position.z-S.cz)<2.2))){S.fly=t;S.L.forEach(o=>{const a=Math.atan2(o.b.position.x-pos.x,o.b.position.z-pos.z)+(rnd()-.5);o.vx=Math.sin(a)*3;o.vz=Math.cos(a)*3;o.vy=2.5+rnd()*1.5});
+     for(const[Q,d]of e9Near2(S.cx,S.cz,12)){Q.ev9={k:'up',at:t+.1+d*.05,until:t+3};if(Q.age8==='child'&&rnd()<.6)e9Icon(Q,'😆',1.1)}EMO9.st.birds=(EMO9.st.birds||0)+1}
+   for(const o of S.L){const b=o.b;if(!S.fly){b.position.y=0;b.rotation.x=.35*Math.max(0,Math.sin(t*5+o.ph));if(Math.sin(t*.7+o.ph)>.95){b.position.x+=Math.sin(b.rotation.y)*dt*.6;b.position.z+=Math.cos(b.rotation.y)*dt*.6}}
+    else{b.position.x+=o.vx*dt;b.position.y+=o.vy*dt;b.position.z+=o.vz*dt;o.vy+=dt*.8;b.rotation.y=Math.atan2(o.vx,o.vz);b.rotation.x=-.3;b.children.slice(2,4).forEach((w,i)=>w.rotation.z=(i?1:-1)*.9*Math.sin(t*28))}}
+   for(const[Q]of e9Near2(S.cx,S.cz,12))if(Q.ev9&&Q.ev9.k==='up'&&t>Q.ev9.at){Q.head.rotation.x=-.45;if(Q.age8==='child')pose(Q,'point',t)}
+   return !S.fly||t-S.fly<4},
+  end(S){S.L.forEach(o=>o.b.visible=false)}},
+ hotteok:{need:()=>FP.hotteok&&Math.hypot(FP.hotteok.px-pos.x,FP.hotteok.pz-pos.z)<18&&idlers.filter(P=>P.g.visible&&(P.act==='queue'||P.act==='eat')&&Math.hypot(P.g.position.x-FP.hotteok.px,P.g.position.z-FP.hotteok.pz)<9).length>=2,
+  start(t){const Q=idlers.filter(P=>P.g.visible&&(P.act==='queue'||P.act==='eat')&&Math.hypot(P.g.position.x-FP.hotteok.px,P.g.position.z-FP.hotteok.pz)<9);const g=Q.find(P=>P.age8!=='child')||Q[0];const rest=Q.filter(P=>P!==g).sort((a,b)=>a.g.position.distanceTo(g.g.position)-b.g.position.distanceTo(g.g.position));const r=rest.find(P=>P.age8==='child'||P.age8==='senior')||rest[0];
+   S0={g,r,gr:g.g.rotation.y,rr:r.g.rotation.y};return S0},
+  tick(S,dt,t){const u=t-S.t0,{g,r}=S;g.g.rotation.y=Math.atan2(r.g.position.x-g.g.position.x,r.g.position.z-g.g.position.z);r.g.rotation.y=Math.atan2(g.g.position.x-r.g.position.x,g.g.position.z-r.g.position.z);
+   if(u<3){pose(g,'offer',t);pose(r,'look',t);if(!S.a){S.a=1;emote(g,r.age8==='child'?'마지막 하나, 너 먼저 먹으렴':'어르신 먼저 드세요~',2,1)}}else{pose(g,'look',t);pose(r,'bow',t);if(!S.b){S.b=1;emote(r,'고마워요!',1.6,1);for(const[Q,d]of e9Near2(g.g.position.x,g.g.position.z,8))if(Q!==g&&Q!==r&&rnd()<.4){Q.gl9={x:g.g.position.x,z:g.g.position.z,at:t+.2,until:t+2};if(Q.em8)Q.em8.v=Math.min(1,Q.em8.v+.12);if(rnd()<.4)e9Icon(Q,'😊',1.1)}}}return u<6},
+  end(S){S.g.g.rotation.y=S.gr;S.r.g.rotation.y=S.rr}},
+ banter:{need:()=>!!e9BPair(),
+  start(t){const pr=e9BPair();if(!pr)return null;const[a,b]=pr;
+   const L=[['오늘 손님 많네!','다 내 덕이지~ 하하'],['점심은 뭐 먹을까?','칼국수 어때? 하하'],['어제 비 와서 혼났지?','말도 마, 우산 장사할 뻔했어~'],['그 집 냄새 좋네!','하나 갖다 줄게, 기다려 봐~']][Math.floor(rnd()*4)];return{a,b,L,ar:a.g.rotation.y,br:b.g.rotation.y}},
+  tick(S,dt,t){const u=t-S.t0,{a,b}=S;if(!S.s1){S.s1=1;emote(a,S.L[0],2,1)}if(u>2.2&&!S.s2){S.s2=1;emote(b,S.L[1],2,1);e9Laugh(b,.3);for(const[Q,d]of e9Near2(a.g.position.x,a.g.position.z,9))if(Q!==a&&Q!==b&&rnd()<.5)Q.ev9={k:'laugh',at:t+.4+rnd()*.5,until:t+2}}
+   pose(a,u>2.4?'laugh':'call',t);pose(b,u>2.4?'laugh':'look',t);e9Look(a,b.g.position.x,b.g.position.z);e9Look(b,a.g.position.x,a.g.position.z);
+   for(const[Q]of e9Near2(a.g.position.x,a.g.position.z,9))if(Q.ev9&&Q.ev9.k==='laugh'&&t>Q.ev9.at&&t<Q.ev9.until){pose(Q,'laugh',t);e9Look(Q,a.g.position.x,a.g.position.z)}return u<5}}
+});
+let S0=null;
+function e9BPair(){const V=k=>k.act==='vend'||k.act==='cook'||k.act==='staff';const C=idlers.filter(P=>P.g.visible&&P.age8!=='child'&&pnear(P,22));const A=C.filter(V);
+ for(const a of A){let b=null,bd=1e9;for(const q of C){if(q===a)continue;const d=a.g.position.distanceTo(q.g.position);if(d<(V(q)?14:7)&&d<bd){bd=d;b=q}}if(b)return[a,b]}return null}
+function e9Ev(k){const t=EMO9.t||0;if(EV9.cur)e9EvEnd();const D=EV9D[k];if(!D)return'no event';let S=null;try{S=D.start(t)}catch(e){S=null}if(!S)return'no actors';S.k=k;S.t0=t;EV9.cur=S;EV9.last=k;EV9.log.push(k);EMO9.st['ev_'+k]=(EMO9.st['ev_'+k]||0)+1;return k}
 function e9EvEnd(){const S=EV9.cur;if(!S)return;try{EV9D[S.k].end&&EV9D[S.k].end(S)}catch(e){}for(const n of npcs){if(n.ev9)n.ev9=null}EV9.cur=null;EV9.next=(EMO9.t||0)+90+rnd()*90}
-function e9Events(dt,t){if(!EV9.next)EV9.next=t+50+rnd()*40;
+function e9Events(dt,t){if(!EV9.next)EV9.next=t+50+rnd()*40;{const p=EV9.pp||[pos.x,pos.z];EMO9.spd=Math.hypot(pos.x-p[0],pos.z-p[1])/Math.max(dt,.001);EV9.pp=[pos.x,pos.z]}
+ // the gate rite's first drum beat startles a small child, who hides behind a parent; grown-ups nearby smile (the rite code is only read)
+ try{const a=cerAct&&cerSchedule();const key=a&&a.key;if(key&&key!==EV9.ck){EV9.ck=key;const C=npcs.filter(n=>n.age8==='child'&&n.g9&&n.g.visible&&Math.hypot(n.g.position.x-GC[0],n.g.position.z-GC[1])<40&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<35);const c=C[0];if(c){const par=npcs.find(m=>m.g9===c.g9&&m!==c&&m.age8!=='child');if(par){EV9.drum={c,par,t0:t};c.stop=5;par.stop=5;e9Icon(c,'😨',1.2);EMO9.st.drum=(EMO9.st.drum||0)+1}}}}catch(e){}
+ if(EV9.drum){const D=EV9.drum,u=t-D.t0,c=D.c,p=D.par.g.position,[fx,fz]=e9Fwd(D.par);if(u>5)EV9.drum=null;else{const hx=p.x-fx*.55,hz=p.z-fz*.55;c.g.position.x+=(hx-c.g.position.x)*Math.min(1,dt*4);c.g.position.z+=(hz-c.g.position.z)*Math.min(1,dt*4);c.g.rotation.y=D.par.g.rotation.y;pose(c,u<3?'crouch':'look',t);c.head.rotation.y=.5;
+   if(u>.8&&!D.lol){D.lol=1;for(const[Q]of e9Near2(p.x,p.z,7))if(Q!==c&&Q.age8!=='child'&&rnd()<.6){Q.ev9={k:'laugh',at:t+.2+rnd()*.5,until:t+1.8};if(rnd()<.3)e9Icon(Q,'😊',1)}}
+   for(const[Q]of e9Near2(p.x,p.z,7))if(Q.ev9&&Q.ev9.k==='laugh'&&t>Q.ev9.at&&t<Q.ev9.until){pose(Q,'laugh',t);e9Look(Q,c.g.position.x,c.g.position.z)}}}
  if(EV9.cur){let go=false;try{go=EV9D[EV9.cur.k].tick(EV9.cur,dt,t)}catch(e){console.error(e)}if(!go)e9EvEnd()}
- else if(t>EV9.next&&!tour&&!drive&&!ride&&!cerAct&&!(FEST.on&&Math.hypot(FP.fest.px-pos.x,FP.fest.pz-pos.z)<40)){const ks=['balloon','lost','sale','cart','cat'].filter(k=>{try{return EV9D[k].need()}catch(e){return false}});if(ks.length)e9Ev(ks[Math.floor(rnd()*ks.length)]);else EV9.next=t+20}
+ else if(t>EV9.next&&!tour&&!drive&&!ride&&!cerAct&&!(FEST.on&&Math.hypot(FP.fest.px-pos.x,FP.fest.pz-pos.z)<40)){const ks=['balloon','lost','sale','cart','cat','oranges','tourist','busk','birthday','photo','dog','pigeons','hotteok','banter'].filter(k=>k!==EV9.last).filter(k=>{try{return EV9D[k].need()}catch(e){return false}});if(ks.length)e9Ev(ks[Math.floor(rnd()*ks.length)]);else EV9.next=t+20}
  // generic reactions owned by events that outlive the event's own loop
  for(const n of npcs){const E=n.ev9;if(!E||!n.g.visible)continue;if(t>E.until){n.ev9=null;continue}if(E.k==='comfort'&&t>E.at){pose(n,'look',t);e9Arm(n,E.q,.95,-.35+.06*Math.sin(t*5),-.5);e9Look(n,E.q.g.position.x,E.q.g.position.z)}}
  // rain (drawn by the scene thread): people cover their heads, hurry, keep to the shop eaves, look at each other and laugh, then walk on
@@ -2596,9 +2694,127 @@ $('#citems').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return
 $('#cclear').onclick=()=>{cart={};save('ndm-cart',cart);renderCart();refreshGoods()};
 $('#bList').onclick=()=>{list.hidden=!list.hidden;$('#bList').setAttribute('aria-expanded',!list.hidden)};
 list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('off')){const f=FP[b.dataset.id];toast(TCF('{0}: {1} 시대로 시간여행하면 갈 수 있어요',fN(f),eraLbl(f)));list.hidden=true;$('#bList').setAttribute('aria-expanded','false');if(erasEl.hidden)$('#bEra').click();return}teleport(FP[b.dataset.id]);list.hidden=true;$('#bList').setAttribute('aria-expanded','false')};
+// ---------- v10.47 분위기 연출(환경심리): 노을, 노점·가게 불빛, 가까울수록 커지는 소리, 소나기 ----------
+// 가볍게: 실시간 광원을 늘리지 않는다. 불빛은 바닥 빛 웅덩이(가산 합성 평면)와 전구 점(Points)으로, 빗줄기는 화면 가까이 상자 안의
+// 선분을 셰이더에서 움직여(매 프레임 CPU 갱신 없음) 그린다. 물웅덩이는 하늘색을 비추는 가짜 반사(프레넬)로 그린다.
+// 다른 스레드용 신호: window.RAIN(0~1, 비의 세기), window.ENV9.raining(소나기 진행 중), 'ndm-rain' 이벤트(detail.on).
+const ENV9={dusk:0,duskT:0,nightK:0,cloud:0,rain:0,wet:0,lit:0,raining:false,rainEnd:0,next:240+Math.random()*180,key:'',lab:'',lightEra:null};
+window.ENV9=ENV9;window.RAIN=0;
+const E9C={dayBg:new THREE.Color('#cfdde6'),nightBg:new THREE.Color('#141a24'),duskBg:new THREE.Color('#eaa17c'),rainBg:new THREE.Color('#9ba4ac'),rainNightBg:new THREE.Color('#1a1f26'),
+ duskTop:new THREE.Color('#4e5994'),rainTop:new THREE.Color('#7d868f'),hemiDay:new THREE.Color('#f4f6f8'),hemiDusk:new THREE.Color('#ffd3b4'),hemiRain:new THREE.Color('#dfe6ec'),
+ sunDay:new THREE.Color('#fff6ea'),sunNight:new THREE.Color('#8fa6ff'),sunDusk:new THREE.Color('#ff9550'),c:new THREE.Color(),c2:new THREE.Color(),top:new THREE.Color(),k:0};
+window.ENV9S=E9C;
+const e9tex=(fn)=>{const c=document.createElement('canvas');c.width=c.height=128;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);return t};
+const E9TEX={glow:e9tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),
+ pool:e9tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.45,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)})};
+// the low sun at dusk: a soft disc on the western horizon
+const e9Sun=new THREE.Sprite(new THREE.SpriteMaterial({map:E9TEX.glow,color:'#ffb070',transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));e9Sun.scale.set(260,260,1);e9Sun.renderOrder=-1;scene.add(e9Sun);
+// ---- lights of stalls and shops (built per era) ----
+const E9L={g:new THREE.Group(),poolM:new THREE.MeshBasicMaterial({map:E9TEX.pool,color:'#ffae5c',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:true}),
+ glowM:new THREE.PointsMaterial({map:E9TEX.glow,color:'#ffc276',size:1.5,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}),
+ coreM:new THREE.PointsMaterial({map:E9TEX.glow,color:'#fff4d6',size:.32,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})};
+scene.add(E9L.g);
+function e9LightPts(){const L=[],add=(x,z,h,r)=>L.push([x,z,h,r]);
+ if(era==='now'){if(typeof STALLS!=='undefined')for(const s of STALLS)add(s.x,s.z,1.95,4.2);if(typeof cartPts!=='undefined')cartPts.forEach(([p],i)=>{if(i%2)add(p[0],p[1],2.2,2.6)});
+  if(typeof frames!=='undefined')frames.forEach(([p],i)=>{if(i%2===0)add(p[0],p[1],5.6,5)})}
+ else{if(era==='1970'&&typeof D70!=='undefined'&&D70)for(const d of D70)add(d[0],d[1],2.3,2.6);
+  if(typeof idlers!=='undefined')for(const P of idlers)if(P.era8===era&&P.act==='vend')add(P.g.position.x,P.g.position.z,era==='1897'?1.7:2.3,era==='1897'?2.4:2.8)}
+ return L}
+function e9BuildLights(){const G=E9L.g;while(G.children.length){const c=G.children.pop();c.geometry.dispose()}const L=e9LightPts();if(!L.length)return;
+ const pool=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),E9L.poolM,L.length),dm=new THREE.Object3D();
+ L.forEach(([x,z,h,r],i)=>{dm.position.set(x,.035,z);dm.rotation.set(-Math.PI/2,0,0);dm.scale.set(r,r,1);dm.updateMatrix();pool.setMatrixAt(i,dm.matrix)});pool.frustumCulled=false;pool.renderOrder=2;G.add(pool);
+ const P=new Float32Array(L.length*3);L.forEach(([x,z,h],i)=>{P[i*3]=x;P[i*3+1]=h;P[i*3+2]=z});const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(P,3));
+ const glow=new THREE.Points(pg,E9L.glowM),core=new THREE.Points(pg,E9L.coreM);glow.frustumCulled=core.frustumCulled=false;G.add(glow,core);
+ const warm=era==='1897'?'#ff8f3f':'#ffae5c';E9L.poolM.color.set(warm);E9L.glowM.color.set(era==='1897'?'#ff9a48':'#ffc276')}
+// ---- rain: streaks near the camera, splashes on the ground, puddles that reflect the sky ----
+const E9R={};
+(function(){const N=COARSE?700:1500,P=new Float32Array(N*6),E=new Float32Array(N*2);
+ for(let i=0;i<N;i++){const x=(Math.random()-.5)*36,y=Math.random()*18,z=(Math.random()-.5)*36;for(let e=0;e<2;e++){P[(i*2+e)*3]=x;P[(i*2+e)*3+1]=y;P[(i*2+e)*3+2]=z;E[i*2+e]=e}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aEnd',new THREE.BufferAttribute(E,1));
+ E9R.u={uT:{value:0},uC:{value:new THREE.Vector3()},uA:{value:0},uW:{value:new THREE.Vector2(1.2,.5)}};
+ const m=new THREE.ShaderMaterial({uniforms:E9R.u,transparent:true,depthWrite:false,
+  vertexShader:'attribute float aEnd;uniform float uT;uniform vec3 uC;uniform vec2 uW;varying float vA;void main(){vec3 p=position;float y=mod(p.y-uT*15.0,18.0);vec3 w;w.x=mod(p.x-uC.x+18.0+uW.x*uT,36.0)-18.0+uC.x;w.z=mod(p.z-uC.z+18.0+uW.y*uT,36.0)-18.0+uC.z;w.y=y+uC.y-7.0;vec3 v=normalize(vec3(uW.x,-15.0,uW.y));w-=v*aEnd*0.9;float d=length(w-cameraPosition);vA=(1.0-smoothstep(4.0,18.0,d))*smoothstep(0.4,1.4,d)*step(0.0,w.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0);}',
+  fragmentShader:'uniform float uA;varying float vA;void main(){gl_FragColor=vec4(0.84,0.88,0.93,uA*vA*0.8);}'});
+ E9R.lines=new THREE.LineSegments(g,m);E9R.lines.frustumCulled=false;E9R.lines.visible=false;E9R.lines.renderOrder=5;scene.add(E9R.lines);
+ // splashes
+ const S=COARSE?140:280,SP=new Float32Array(S*3),SR=new Float32Array(S);for(let i=0;i<S;i++){SP[i*3]=(Math.random()-.5)*28;SP[i*3+1]=0;SP[i*3+2]=(Math.random()-.5)*28;SR[i]=Math.random()}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(SP,3));sg.setAttribute('aR',new THREE.BufferAttribute(SR,1));
+ const sm=new THREE.ShaderMaterial({uniforms:E9R.u,transparent:true,depthWrite:false,
+  vertexShader:'attribute float aR;uniform float uT;uniform vec3 uC;varying float vP;void main(){float ph=fract(uT*1.6+aR*7.13);float cyc=floor(uT*1.6+aR*7.13);vec3 w;w.x=mod(position.x+cyc*3.7*aR-uC.x+14.0,28.0)-14.0+uC.x;w.z=mod(position.z+cyc*5.3*aR-uC.z+14.0,28.0)-14.0+uC.z;w.y=0.04;vP=ph;vec4 mv=viewMatrix*vec4(w,1.0);gl_PointSize=(4.0+ph*16.0)*(260.0/max(1.0,-mv.z))*0.09;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float uA;varying float vP;void main(){vec2 q=gl_PointCoord-0.5;q.y*=2.2;float d=length(q);float ring=(1.0-smoothstep(0.42,0.5,d))*smoothstep(0.26,0.4,d);gl_FragColor=vec4(0.9,0.93,0.97,ring*(1.0-vP)*uA*0.42);}'});
+ E9R.spl=new THREE.Points(sg,sm);E9R.spl.frustumCulled=false;E9R.spl.visible=false;E9R.spl.renderOrder=4;scene.add(E9R.spl);
+ // puddles: one merged mesh of irregular discs, re-laid around the player at each shower
+ E9R.pu={uWet:{value:0},uTop:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uLit:{value:0},uWarm:{value:new THREE.Color('#ffae5c')},uT:E9R.u.uT,uA:E9R.u.uA};
+ E9R.pm=new THREE.ShaderMaterial({uniforms:E9R.pu,transparent:true,depthWrite:false,
+  vertexShader:'attribute vec3 aC;varying vec3 vW;varying vec3 vC;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;vC=aC;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform float uWet;uniform vec3 uTop;uniform vec3 uHor;uniform float uLit;uniform vec3 uWarm;uniform float uT;uniform float uA;varying vec3 vW;varying vec3 vC;'+
+   'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+   'void main(){vec2 d=(vW.xz-vC.xy)/vC.z;float r=length(d);float e=0.62+0.38*n(vW.xz*1.3+vC.xy)+0.12*n(vW.xz*4.0);float m=1.0-smoothstep(e-0.18,e,r);if(m<0.01)discard;'+
+   'vec3 v=normalize(cameraPosition-vW);float fr=pow(1.0-clamp(v.y,0.0,1.0),2.2);vec3 col=mix(uHor*0.82,uTop,clamp(v.y*1.6,0.0,1.0));col+=uWarm*uLit*0.35*n(vW.xz*0.7);'+
+   'float rip=0.5+0.5*sin(r*28.0-uT*9.0);col*=1.0-uA*0.12*(1.0-rip);col=mix(vec3(0.05,0.06,0.07),col,0.25+0.75*fr);gl_FragColor=vec4(col,uWet*m*(0.26+0.44*fr));}'});
+ E9R.pmesh=null})();
+function e9LayPuddles(){E9R.pc=[pos.x,pos.z];if(E9R.pmesh){scene.remove(E9R.pmesh);E9R.pmesh.geometry.dispose();E9R.pmesh=null}
+ const P=[],C=[],I=[];let n=0;const K=COARSE?26:40;
+ for(let k=0;k<K*6&&n<K;k++){const a=Math.random()*6.283,r=3+Math.random()*34,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r;if(typeof free==='function'&&!free(x,z))continue;
+  const R=.35+Math.random()*1.05,sx=1+Math.random()*.8,ry=Math.random()*3.14,b=P.length/3,seg=18;P.push(x,.03,z);C.push(x,z,R*1.15);
+  for(let s=0;s<=seg;s++){const t=s/seg*6.283,lx=Math.cos(t)*R*sx,lz=Math.sin(t)*R,c=Math.cos(ry),si=Math.sin(ry);P.push(x+lx*c-lz*si,.03,z+lx*si+lz*c);C.push(x,z,R*1.15*Math.max(1,sx))}
+  for(let s=0;s<seg;s++)I.push(b,b+2+s,b+1+s);n++}
+ if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aC',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
+ E9R.pmesh=new THREE.Mesh(g,E9R.pm);E9R.pmesh.renderOrder=1;E9R.pmesh.frustumCulled=false;scene.add(E9R.pmesh)}
+function e9StartRain(dur){if(ENV9.raining||window.__in)return;ENV9.raining=true;ENV9.rainEnd=performance.now()/1000+(dur||85+Math.random()*40);e9LayPuddles();try{window.dispatchEvent(new CustomEvent('ndm-rain',{detail:{on:true}}))}catch(e){}
+ try{toast(TC('하늘이 흐려지더니 소나기가 내려요'))}catch(e){}}
+function e9StopRain(){if(!ENV9.raining)return;ENV9.raining=false;ENV9.next=540+Math.random()*360;try{window.dispatchEvent(new CustomEvent('ndm-rain',{detail:{on:false}}))}catch(e){}}
+ENV9.startRain=e9StartRain;ENV9.stopRain=e9StopRain;
+// ---- sound: rain, sizzling stalls and the crowd close by, louder as you get near ----
+const E9S={on:false,t:0};
+function e9Audio(){if(E9S.on||!AC||!ambG)return;E9S.on=true;const mk=(type,f,q,kind)=>{const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;const g=AC.createGain();g.gain.value=0;b.connect(g);g.connect(ambG);loopNoise(kind||'white',b);return g};
+ E9S.rainHi=mk('bandpass',3600,.45);E9S.rainLo=mk('lowpass',700,0,'brown');E9S.sizzle=mk('highpass',4200,0);E9S.crowd=mk('bandpass',780,1.4);
+ // crackle on the sizzle: a fast random amplitude wobble
+ const lfo=AC.createOscillator();lfo.frequency.value=13;const lg=AC.createGain();lg.gain.value=.35;lfo.connect(lg);E9S.sizzleW=AC.createGain();E9S.sizzleW.gain.value=1;lg.connect(E9S.sizzleW.gain);lfo.start();
+ try{E9S.sizzle.disconnect();E9S.sizzle.connect(E9S.sizzleW);E9S.sizzleW.connect(ambG)}catch(e){}}
+function e9Sound(dt){if(!AC||AC.state!=='running'||!SND.amb){if(E9S.on){for(const k of['rainHi','rainLo','sizzle','crowd'])E9S[k].gain.value=0}return}e9Audio();if((E9S.t+=dt)<.4)return;E9S.t=0;
+ const inside=!!window.__in,T=AC.currentTime,r=ENV9.rain*(inside?.25:1);E9S.rainHi.gain.setTargetAtTime(r*.32,T,.6);E9S.rainLo.gain.setTargetAtTime(r*.5,T,.8);
+ let sd=99;if(era==='now'&&typeof STALLS!=='undefined')for(const s of STALLS){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<sd)sd=d}
+ const sz=inside?0:Math.pow(Math.max(0,1-sd/14),2)*.22*(1-ENV9.rain*.5);E9S.sizzle.gain.setTargetAtTime(sz,T,.4);
+ let n=0;if(typeof idlers!=='undefined')for(const P of idlers){if(!P.g.visible)continue;const d=Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z);if(d<14)n+=1-d/14}
+ E9S.crowd.gain.setTargetAtTime(inside?0:Math.min(.32,n*.035)*(1-ENV9.rain*.4)*(1-((typeof EMO9!=='undefined'&&EMO9.hush)||0)),T,.7)}
+// ---- day → dusk → night button ----
+function e9Label(){const k=night?'낮 보기':ENV9.duskT?'밤 보기':'노을 보기';if(ENV9.lab!==k){ENV9.lab=k;const b=$('#bNight');if(b)b.textContent=tr(k)}}
+function env9Cycle(){if(night){setNight(false);ENV9.duskT=0}else if(ENV9.duskT){ENV9.duskT=0;setNight(true)}else ENV9.duskT=1;ENV9.lab='';e9Label()}
+const e9Mix=(a,b,k)=>a+(b-a)*k;
+function env9Tick(dt,t){dt=Math.min(dt,.1)*(ENV9.spd||1);const E=ENV9,now=performance.now()/1000;if(night)E.duskT=0;
+ const ap=(v,tg,sp)=>v<tg?Math.min(tg,v+sp*dt):Math.max(tg,v-sp*dt);
+ E.nightK=ap(E.nightK,night?1:0,.5);E.dusk=ap(E.dusk,E.duskT,.35);
+ // showers: now and then by themselves, or from the button
+ if(!E.raining&&!window.__in&&(E.next-=dt)<0)e9StartRain();if(E.raining&&now>E.rainEnd)e9StopRain();
+ E.cloud=ap(E.cloud,E.raining?1:0,E.raining?.14:.08);E.rain=ap(E.rain,E.raining&&E.cloud>.55?1:0,E.raining?.22:.18);window.RAIN=E.rain;const W8=window.WX8=window.WX8||{rain:0};if(W8.rain>.5&&W8.rain!==E.wx&&!E.raining&&!window.__in)e9StartRain(70);E.wx=W8.rain=E.rain;
+ E.wet=E.rain>.2?Math.min(1,E.wet+dt*E.rain/14):Math.max(0,E.wet-dt/110);
+ const lit=Math.min(1,Math.max(E.nightK,E.dusk*.9,E.cloud*.45));E.lit=lit;
+ if(E.lightEra!==era||(E.lchk=(E.lchk||0)-dt)<0){E.lchk=4;const n=e9LightPts().length;if(E.lightEra!==era||n!==E.lightN){E.lightEra=era;E.lightN=n;e9BuildLights()}}
+ // lighting: blend day/night, then dusk, then the shower's grey
+ const nk=E.nightK,d=E.dusk*(1-nk),c=E.cloud,key=[nk,d,c].map(v=>v.toFixed(3)).join();
+ if(key!==E.key){E.key=key;const C=E9C;
+  C.c.copy(C.dayBg).lerp(C.nightBg,nk).lerp(C.duskBg,d);C.c2.copy(C.rainBg).lerp(C.rainNightBg,nk);C.c.lerp(C.c2,c*.8);scene.background.copy(C.c);scene.fog.color.copy(C.c);
+  scene.fog.near=e9Mix(150,35,c);scene.fog.far=e9Mix(560,230,c);
+  hemi.intensity=e9Mix(e9Mix(DAY.hemi,NIGHT.hemi,nk),.66,d)*(1-.3*c);hemi.color.copy(C.hemiDay).lerp(C.hemiDusk,d).lerp(C.hemiRain,c*.6);
+  sun.intensity=e9Mix(e9Mix(DAY.sun,NIGHT.sun,nk),.9,d)*(1-.85*c);sun.color.copy(C.sunDay).lerp(C.sunNight,nk).lerp(C.sunDusk,d);
+  const win=Math.max(e9Mix(DAY.win,NIGHT.win,nk),d*.4,c*.25);winMats.forEach(m=>m.emissiveIntensity=win);frontMat.emissiveIntensity=Math.max(nk*.55,d*.3,c*.15);
+  const lamp=Math.max(e9Mix(DAY.lamp,NIGHT.lamp,nk),d*.7);lampLights.forEach(l=>l.intensity=lamp);
+  C.top.copy(C.duskTop).lerp(C.rainTop,c);C.k=Math.max(d*(1-c*.7),c*.85)}
+ if(d>.01){sun.position.set(pos.x-40-70*d,110-78*d,pos.z+50+10*d)}
+ // the dusk sun disc sits on the horizon in the sun's direction
+ e9Sun.material.opacity=d*(1-c)*.85;e9Sun.visible=e9Sun.material.opacity>.01;if(e9Sun.visible){const v=new THREE.Vector3(-110,26,50).normalize();e9Sun.position.copy(camera.position).addScaledVector(v,700)}
+ const lo=lit*(1-c*.25);E9L.poolM.opacity=lo*.6;E9L.glowM.opacity=lo*.75;E9L.coreM.opacity=Math.min(1,lo*1.2);E9L.g.visible=lo>.01&&!window.__in;
+ // rain
+ const rv=E.rain>.01&&!window.__in;E9R.lines.visible=E9R.spl.visible=rv;E9R.u.uT.value=t;E9R.u.uC.value.copy(camera.position);E9R.u.uA.value=E.rain;
+ if(E.wet>.05&&E9R.pc&&Math.abs(pos.x-E9R.pc[0])+Math.abs(pos.z-E9R.pc[1])>30)e9LayPuddles();
+ if(E9R.pmesh){E9R.pmesh.visible=E.wet>.01&&!window.__in;E9R.pu.uWet.value=E.wet;E9R.pu.uTop.value.copy(scene.background).lerp(C9top(),.5);E9R.pu.uHor.value.copy(scene.background);E9R.pu.uLit.value=lit}
+ e9Label();e9Sound(dt)}
+const C9top=()=>E9C.k>0?E9C.top:E9C.c.copy(scene.background).multiplyScalar(.85);
+
 let night=false;
 function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
-$('#bNight').onclick=()=>setNight(!night);
+$('#bNight').onclick=()=>env9Cycle();$('#bRain').onclick=()=>{if(ENV9.raining)e9StopRain();else e9StartRain()};
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.42,dist=(COARSE&&innerHeight>innerWidth)?5.8:6.2,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(drive||ride)return;if(pos.y<=0.001){vy=6.3}};
@@ -5602,7 +5818,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#tour [data-x]')
  else if(x==='go8'){goNext8()}
  else if(x==='again8'){T.li=0;T.lt=0;T.spk='';T.done8=null;T.wrapL=null;T.seen=null;DPAUSE=false;T.hold8=false;renderTourBar()}
  else if(x==='stay8'){const c=$('#tour .ch8');if(c)c.remove();T.stay8=T.i;const nx=$('#tb [data-x=next]');if(nx)nx.classList.remove('ex');toast(TC('천천히 둘러보세요. 준비되면 「다음 장소」를 누르세요.'))}},true);
-const roJ=w=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;if(c<0||c>11171)return'(으)로';const b=c%28;return b===0||b===8?'로':'으로'};
+const roJ=w=>{w=String(w||'').replace(/\s*\([^)]*\)\s*$/,'');const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;if(c<0||c>11171)return'(으)로';const b=c%28;return b===0||b===8?'로':'으로'};
 function stopVoice8(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{if(window.babbleStop)babbleStop()}catch(e){}}
 function goNext8(){const tb=$('#tb');if(!tb)return;const b=document.createElement('button');b.dataset.x='next';b.hidden=true;tb.appendChild(b);b.click();b.remove()}
 // end of a stop: the closing question, said once, and the choice buttons
@@ -6036,6 +6252,45 @@ function mpShift(S,P,m,w){if(!P||!S.pp||!/^(hug|cheek2)$/.test(S.pp.id))return;i
   for(const y of[.85,1.05,1.25,1.45]){if(y>(S.h0||1.2)*.85)continue;MPSH.rc.set(MPSH.o.set(pos.x,y,pos.z),d);MPSH.rc.far=L+2;MPSH.rc.camera=camera;for(const h of MPSH.rc.intersectObject(g,true)){let v=h.object.visible&&h.object.isMesh;for(let q=h.object;v&&q&&q!==g;q=q.parent)if(!q.visible)v=false;if(v){best=Math.min(best,h.distance);break}}}
   S.hs=best<1e8?Math.max(0,Math.min(1.2,best-.24)):0;S.hd=[d.x,d.z]}
  if(S.hs>0){const k=S.hs*w;P.g.position.set(pos.x+S.hd[0]*k,P.g.position.y,pos.z+S.hd[1]*k)}}
+// v10.46: the docent reads from recordings made from each subtitle line itself (vox/doc_ko.mp3), so voice and subtitle match on
+// every device; a line without a recording still falls back to the device's speech
+const DOCX={"ko":{"1897년, 대한제국이 선포된 해의 숭례문 앞입니다.":[0,32493],"성벽과 연못이 남아 있던 시절, 지금의 남대문시장이 어떻게 시작되었는지 기록으로 따라가 보겠습니다.":[32493,49917],"오늘은 성 밖에서 생선을 팔던 상인이 되었다고 상상하며 따라와 주세요.":[82410,35949],"첫 번째 장소 「숭례문」으로 갈게요. 저를 따라오세요.":[118359,24717],"1897년의 숭례문으로 가요. 아직 양옆에 성벽이 그대로 붙어 있어요.":[143076,40125],"1897년 10월, 고종은 나라 이름을 대한제국으로 바꾸고 황제 자리에 올랐어요.":[183201,45309],"이 무렵 성문은 밤에 닫혔다가 새벽 종소리에 맞춰 열렸어요. 성 밖 상인들은 문이 열리기를 기다렸겠지요.":[228510,52509],"칠패, 종루, 배오개. 조선 후기 서울 사람들은 이 세 시장에서 먹을거리와 물건을 구했어요.":[281019,50925],"지금은 1897년입니다. 숭례문은 1398년에 세운 한양도성의 남쪽 정문이에요.":[331944,50205],"세종 때인 1447년부터 2년 동안 크게 고쳐 지었고, 성종 때에도 다시 손봤다는 기록이 있습니다.":[382149,57549],"2년 뒤인 1899년 12월에는 종로와 용산을 잇는 전차 노선이 개통되어 이 문 앞을 지나게 됩니다.":[439698,56397],"상상해 볼까요? 새벽 종소리가 울리면 무거운 문이 열리고, 생선 지게를 진 상인들이 줄지어 성 안으로 들어갔을 거예요.":[496095,58557],"숭례문 현판은 다른 문과 달리 세로로 걸려 있어요. 관악산의 불기운을 막으려 그랬다는 이야기가 전해집니다.":[554652,53805],"성문 양옆 성벽이 어디까지 이어지는지 눈으로 따라가 보세요. 여기까지가 「숭례문」 이야기예요. 다음은 「한양도성 성벽」으로 가 볼까요?":[608457,62301],"이번엔 「한양도성 성벽」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[670758,32493],"성벽을 따라 걸어 볼게요. 몇 년 뒤면 사라질 풍경이에요.":[703251,26445],"숭례문 양옆으로 한양도성 성벽이 이어집니다. 성벽 안이 도성, 바깥이 성 밖이었어요.":[729696,48189],"이 성벽은 1907년부터 1909년 사이, 전차 사고가 잦다는 이유로 헐렸습니다.":[777885,48477],"성벽이 헐린 뒤 1910년에는 문 둘레에 둥근 돌 기단이 쌓였습니다.":[826362,36957],"성벽 돌은 쌓은 시대마다 모양과 크기가 달라서, 돌 모양으로 언제 쌓았는지 짐작하기도 해요.":[863319,48477],"성벽 위 여장(낮은 담)의 모양을 살펴보세요. 여기까지가 「한양도성 성벽」 이야기예요. 다음은 「숭례문 앞 연못 남지」로 가 볼까요?":[911796,66189],"이번엔 「숭례문 앞 연못 남지」로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[977985,34365],"문 앞 연못으로 가요. 연못을 판 까닭에 재미있는 해석이 전해져요.":[1012350,31917],"문 앞의 네모난 연못이 남지입니다. 남쪽 관악산의 불기운을 물로 누르려 팠다는 풍수 해석이 전해집니다.":[1044267,55533],"불이 났을 때 쓸 물을 담아 두는 구실도 했다고 합니다. 남지는 1910년에 메워졌습니다.":[1099800,45885],"연못가는 성문을 드나드는 사람들이 잠시 숨을 돌리던 곳이었을 거예요. 물소리를 들으며 쉬어 가 보세요.":[1145685,47901],"연못에서 연잎과 물고기를 찾아보세요. 여기까지가 「숭례문 앞 연못 남지」 이야기예요. 다음은 「칠패 시장」으로 가 볼까요?":[1193586,57837],"이번엔 「칠패 시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[1251423,28605],"생선 냄새가 나면 칠패예요. 조선 후기 서울의 큰 시장 가운데 하나였어요.":[1280028,38829],"남대문 밖 칠패는 종로 시전, 이현(배오개)과 함께 조선 후기 서울의 3대 시장으로 꼽혔습니다.":[1318857,55101],"용산·마포 나루와 가까워 생선을 받는 어물 도매로 출발했다고 합니다.":[1373958,37677],"1897년, 이곳 상인 상당수가 선혜청 창고 터에 새로 연 시장으로 옮겨 갑니다.":[1411635,52509],"한번 떠올려 볼까요? 마포 나루에 들어온 생선이 지게에 실려 이 길까지 왔어요. 「싱싱한 조기 사려!」 하는 외침이 들리는 듯하지요.":[1464144,64749],"어물전 좌판에서 어떤 생선이 보이나요? 여기까지가 「칠패 시장」 이야기예요. 다음은 「선혜청 창내장」으로 가 볼까요?":[1528893,57405],"이번엔 「선혜청 창내장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[1586298,31773],"마지막은 창고 안에 선 시장, 창내장이에요. 오늘 남대문시장의 시작점이랍니다.":[1618071,41421],"1897년 남대문로를 정비하면서 상인들을 비어 있던 선혜청 창고 터로 옮겼습니다. 창고 안에 선 장이라 '창내장'이라 불렀어요.":[1659492,71373],"선혜청은 1608년 대동법을 맡아 세운 관청이었고, 1894년 갑오개혁으로 없어졌습니다.":[1730865,53805],"1899년 2월 기록에는 어물전 36곳, 담뱃가게 22곳, 쌀가게 14곳이 있었습니다. 이것이 지금 남대문시장의 직접적인 시작입니다.":[1784670,86061],"1897년 문을 연 창내장은 이름과 모습을 여러 번 바꾸며, 120년 넘게 오늘까지 이어지고 있어요.":[1870731,56829],"좌판에서 가장 많이 보이는 물건이 무엇인지 세어 보세요. 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[1927560,64317],"안녕! 지금부터 120년도 더 전, 1897년으로 시간 여행을 왔어.":[1991877,44445],"성벽과 연못, 그리고 시장이 처음 생기는 모습을 같이 보자!":[2036322,31197],"여기는 1897년이야. 숭례문은 그때도 벌써 500살이 다 된 대문이었어.":[2067519,41565],"밤이 되면 문을 닫고 아침에 다시 여는 의식이 있었어.":[2109084,24861],"2년 뒤에는 이 문 앞으로 전차가 다니기 시작해.":[2133945,22557],"문 옆에 이어진 벽을 따라가 봐. 끝이 보여? 여기까지가 「숭례문」 이야기예요. 다음은 「한양도성 성벽」으로 가 볼까요?":[2156502,54237],"이 긴 벽이 서울을 빙 둘러싼 성벽이야. 문을 지나야 서울 안으로 들어갈 수 있었어.":[2210739,39981],"그런데 10년쯤 뒤에 이 벽을 허물어 버렸어.":[2250720,22557],"성벽 위에 울퉁불퉁한 모양이 보여? 여기까지가 「한양도성 성벽」 이야기예요. 다음은 「숭례문 앞 연못 남지」로 가 볼까요?":[2273277,56973],"문 앞에 연못이 있지? 이름은 남지야. 남쪽 산의 불 기운을 물로 막으려고 팠다는 옛이야기가 있어.":[2330250,47469],"지금은 메워져서 볼 수 없어. 1910년에 흙으로 덮었거든.":[2377719,30477],"연못에 물고기가 몇 마리 보여? 여기까지가 「숭례문 앞 연못 남지」 이야기예요. 다음은 「칠패 시장」으로 가 볼까요?":[2408196,53517],"여기는 칠패 시장이야. 서울에서 손꼽히게 큰 시장이었어.":[2461713,29469],"강가 나루와 가까워서 생선 가게가 많았대.":[2491182,20829],"생선 좌판을 몇 개 찾을 수 있어? 여기까지가 「칠패 시장」 이야기예요. 다음은 「선혜청 창내장」으로 가 볼까요?":[2512011,49917],"여기가 선혜청 창내장이야. 나라 창고가 있던 빈터에 시장을 열었어.":[2561928,35661],"이 시장이 자라서 지금의 남대문시장이 되었어. 남대문시장의 아기 때 모습이야!":[2597589,38973],"생선 가게가 가장 많았고, 그다음이 담배 가게, 쌀가게였대.":[2636562,32637],"생선, 담배, 쌀 중에 뭐가 제일 많이 보여? 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[2669199,60861],"1950년대, 전쟁이 막 끝난 남대문입니다.":[2730060,24429],"무너진 건물 사이로 노점과 천막이 들어선 시장, 별명이 셋이나 붙은 이유를 기록으로 따라가 보겠습니다.":[2754489,52221],"오늘은 전쟁 뒤 다시 장사를 시작한 상인의 눈으로 시장을 걸어 볼게요.":[2806710,33645],"첫 번째 장소 「숭례문 앞 전찻길」로 갈게요. 저를 따라오세요.":[2840355,30477],"전찻길로 가요. 땡땡 소리가 나면 전차가 오는 거예요.":[2870832,24285],"1953년 7월 정전협정이 맺어진 뒤에도, 서울에는 한동안 무너진 건물과 판잣집이 많았어요.":[2895117,55821],"물자가 모자라 헌 옷을 고쳐 입고, 군용품을 생활용품으로 바꿔 쓰는 일이 흔했어요.":[2950938,42141],"피란을 다녀온 사람들과 북에서 내려온 사람들이 섞여, 시장은 살아갈 길을 찾는 곳이 되었어요.":[2993079,46605],"서울의 전차는 1899년 5월 4일 처음 달렸고, 1968년 11월 29일 운행을 멈춥니다.":[3039684,59421],"숭례문 앞으로는 1899년 12월 개통한 종로~용산 노선이 지났습니다.":[3099105,42717],"돈만 내면 신분과 관계없이 탈 수 있어 신분 의식을 허무는 계기가 되었다는 평가도 있습니다.":[3141822,44877],"전차는 시장을 오가는 상인과 학생들의 발이 되어 주었어요.":[3186699,27741],"전차가 전기를 받는 전선을 찾아보세요. 여기까지가 「숭례문 앞 전찻길」 이야기예요. 다음은 「숭례문」으로 가 볼까요?":[3214440,52941],"이번엔 「숭례문」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3267381,27309],"전쟁을 견딘 숭례문을 보러 가요.":[3294690,16365],"한국전쟁 때 숭례문도 피해를 입어, 1953년 4월부터 9월까지 부서진 곳만 급히 고쳤습니다.":[3311055,60861],"일제강점기에 보물로 지정되었던 숭례문은 1955년 국보가 되었습니다.":[3371916,39405],"전쟁 속에서도 문이 무너지지 않고 남았다는 것만으로 사람들에게 작은 위로가 되었을 거예요.":[3411321,41421],"문에서 전쟁의 흔적이 보일지 살펴보세요. 여기까지가 「숭례문」 이야기예요. 다음은 「군복 염색집」으로 가 볼까요?":[3452742,52077],"이번엔 「군복 염색집」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3504819,29181],"검은 물이 흐르는 골목이 보이면 염색집이에요.":[3534000,20541],"옷감이 귀하던 때, 빼돌린 군복을 검게 물들여 평상복으로 팔았습니다.":[3554541,35661],"그래서 이 무렵 탈색·염색집이 호황이었다고 전합니다.":[3590202,27885],"지금 D동과 E동 사이의 군복 골목이 그 흔적입니다.":[3618087,26589],"검게 물들인 군복은 튼튼해서 일할 때 입기 좋았어요. 그 시절 많은 사람의 작업복이 되었지요.":[3644676,45021],"지나가는 사람들 옷 색을 살펴보세요. 짙은 색이 많지요? 여기까지가 「군복 염색집」 이야기예요. 다음은 「양키시장」으로 가 볼까요?":[3689697,57693],"이번엔 「양키시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3747390,28317],"천막 아래 미국 물건이 쌓인 시장으로 가요.":[3775707,19245],"한국전쟁 뒤 미군 부대에서 흘러나온 물건과 구호물자가 이곳에서 팔렸습니다.":[3794952,40701],"초콜릿, 껌, 통조림, 커피 같은 미국 물건이 많아 '양키시장'이라 불렸어요.":[3835653,38397],"상인들 증언으로는 지금 신세계백화점 본점 자리에 미군 PX가 있었다고 합니다.":[3874050,38685],"이 시절엔 영어 글자가 찍힌 상자 하나도 귀한 물건이었어요.":[3912735,28317],"천막 안에서 U.S. 글자가 찍힌 상자를 찾아보세요. 여기까지가 「양키시장」 이야기예요. 다음은 「도깨비시장」으로 가 볼까요?":[3941052,56829],"이번엔 「도깨비시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[3997881,29325],"이번엔 단속반과 숨바꼭질하던 시장이에요. 주위를 잘 살펴보세요.":[4027206,32637],"밀수품이 넘쳐 경찰과 세관 단속이 잦았습니다.":[4059843,24573],"단속반이 오면 순식간에 물건을 감췄다가 떠나면 다시 펼쳐 '도깨비시장'이라는 별명이 붙었어요.":[4084416,49341],"상인과 세관 단속원의 숨바꼭질은 1970년대까지 이어졌습니다.":[4133757,36381],"「단속반 떴다!」 외침 한마디에 좌판이 순식간에 사라지는 모습, 상상이 되나요?":[4170138,42717],"단속반이 온다면 어디에 물건을 숨길지 골라 보세요. 여기까지가 「도깨비시장」 이야기예요. 다음은 「아바이시장」으로 가 볼까요?":[4212855,57837],"이번엔 「아바이시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[4270692,29757],"북에서 내려온 사람들이 많아 붙은 별명의 시장이에요.":[4300449,23133],"전쟁 때 북에서 내려온 피란민이 많이 자리 잡아 '아바이시장'이라고도 불렸습니다.":[4323582,36957],"아바이는 함경도 말로 아버지를 이르는 말입니다.":[4360539,21837],"시장 점포가 거의 남지 않아 상인들은 노점을 펼쳐 장사를 이어 갔어요.":[4382376,33789],"고향을 떠나온 상인들은 서로 의지하며 가게를 지켰어요. 시장은 새 이웃을 만나는 곳이기도 했어요.":[4416165,46605],"노점과 가게, 어느 쪽이 더 많이 보이나요? 여기까지가 「아바이시장」 이야기예요. 다음은 「1954년 대화재 터」로 가 볼까요?":[4462770,61005],"이번엔 「1954년 대화재 터」로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[4523775,36525],"마지막은 큰불이 났던 자리예요. 조용히 둘러봐 주세요.":[4560300,25437],"1954년 6월 23일 큰불로 점포 1,000여 곳이 탔습니다.":[4585737,34365],"전쟁 직후 252개 점포가 모두 부서졌고, 그 뒤 점포 약 150곳과 노점 500여 곳이 되살아난 참이었어요.":[4620102,64173],"1957년 서울시는 시장 운영권을 남대문시장상인연합회에 넘겼습니다.":[4684275,41709],"타고 남은 자리에서 다시 좌판을 펴는 상인들의 모습이, 이 시장을 오늘까지 이어 온 힘이었어요.":[4725984,48909],"불탄 건물 잔해를 보며 그때 상인들의 마음을 떠올려 보세요. 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[4774893,64893],"안녕! 여기는 70년쯤 전, 전쟁이 끝난 뒤의 남대문이야.":[4839786,33357],"무너진 집도 많지만 사람들은 씩씩하게 시장을 열었어. 같이 가 보자!":[4873143,34509],"저기 전차 보여? 레일 위를 달리고, 위에 걸린 전선에서 전기를 받아.":[4907652,35805],"서울에서는 1899년부터 1968년까지 전차가 다녔어.":[4943457,37821],"전차 번호를 읽어 볼까? 여기까지가 「숭례문 앞 전찻길」 이야기예요. 다음은 「숭례문」으로 가 볼까요?":[4981278,47613],"전쟁 때 숭례문도 다쳤어. 1953년에 급하게 고쳤대.":[5028891,33501],"문 앞으로는 전차가 땡땡 소리를 내며 지나갔어.":[5062392,23133],"숭례문 지붕은 몇 겹이야? 여기까지가 「숭례문」 이야기예요. 다음은 「군복 염색집」으로 가 볼까요?":[5085525,42861],"군인 옷을 까맣게 물들여서 평소 옷으로 입었어. 새 옷감이 귀했거든.":[5128386,34221],"까만 옷 입은 사람이 몇 명 보여? 여기까지가 「군복 염색집」 이야기예요. 다음은 「양키시장」으로 가 볼까요?":[5162607,47181],"여기는 양키시장이야. 미국 군인들이 쓰던 물건을 많이 팔아서 이런 이름이 붙었어.":[5209788,40125],"초콜릿이랑 껌, 통조림도 있었대.":[5249913,16797],"U.S. 글자가 쓰인 상자를 찾아봐! 여기까지가 「양키시장」 이야기예요. 다음은 「도깨비시장」으로 가 볼까요?":[5266710,50493],"단속하는 사람이 오면 물건이 싹 사라졌다가, 가고 나면 짠 하고 다시 나타났대. 그래서 도깨비시장!":[5317203,55101],"너라면 물건을 어디에 숨길래? 여기까지가 「도깨비시장」 이야기예요. 다음은 「아바이시장」으로 가 볼까요?":[5372304,46461],"피란 온 사람들이 많아서 아바이시장이라고도 불렀어. 아바이는 함경도 말로 아버지라는 뜻이야.":[5418765,45597],"노점이 몇 개 보여? 여기까지가 「아바이시장」 이야기예요. 다음은 「1954년 대화재 터」로 가 볼까요?":[5464362,47757],"1954년에 큰불이 나서 가게 1,000곳 정도가 타 버렸어.":[5512119,32637],"그래도 상인들은 포기하지 않고 다시 시장을 일으켰어.":[5544756,24285],"불에 탄 벽을 찾아볼까? 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[5569041,47613],"1970년대 남대문입니다.":[5616654,16077],"두 번의 큰불 뒤 콘크리트 상가가 들어서고, 옷 도매가 시장의 얼굴이 되어 가던 때를 따라가 보겠습니다.":[5632731,51789],"오늘은 지방에서 새벽 버스를 타고 올라온 도매 상인이 되어 볼까요?":[5684520,29181],"첫 번째 장소 「잔디 섬 위의 숭례문」으로 갈게요. 저를 따라오세요.":[5713701,30477],"차들 사이에 섬처럼 서 있는 숭례문으로 가요.":[5744178,19533],"1970년 경부고속도로가 개통되면서, 지방 상인들이 서울 도매시장을 오가기가 쉬워졌어요.":[5763711,51645],"1974년 8월에는 서울 지하철 1호선이 개통되어 서울역에서도 지하철을 탈 수 있게 되었어요.":[5815356,51789],"이 시기 남대문시장은 옷, 그릇, 수입 잡화까지 전국 상인이 물건을 떼 가는 도매 중심지로 커 갔어요.":[5867145,53085],"1961년부터 1963년까지 숭례문을 해체해 고쳤고, 그사이 1962년 12월 국보 1호로 지정되었습니다.":[5920230,70797],"이 무렵 숭례문은 차가 빙 돌아가는 길 한가운데 서 있었고, 2006년까지 가까이 갈 수 없었습니다.":[5991027,51213],"2006년 3월 남쪽에 광장이 생기며 시민이 다시 문을 지날 수 있게 됩니다.":[6042240,38253],"도시가 빠르게 커지면서, 600년 된 문은 자동차 물결 한가운데 홀로 서 있게 되었어요.":[6080493,44157],"숭례문 둘레를 도는 차들을 살펴보세요. 여기까지가 「잔디 섬 위의 숭례문」 이야기예요. 다음은 「중앙상가 (1969년 완공)」로 가 볼까요?":[6124650,70077],"이번엔 「중앙상가 (1969년 완공)」로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[6194727,43005],"불탄 자리에 새로 지은 콘크리트 상가로 가요.":[6237732,20397],"1968년 11월 23일 화재로 점포 775곳이 탔습니다.":[6258129,42717],"서울시 계획에 따라 1969년 1월 지하 1층, 지상 3층 콘크리트 상가가 들어섰어요.":[6300846,51933],"1975년 10월에는 점포 667곳이 새로 문을 열었습니다.":[6352779,37821],"콘크리트 상가는 불에 강하게 지었지만, 안을 가득 채운 옷감 때문에 불조심은 늘 큰 숙제였어요.":[6390600,50061],"상가 건물에 붙은 간판을 세어 보세요. 여기까지가 「중앙상가 (1969년 완공)」 이야기예요. 다음은 「대도상가 지하 도깨비시장」으로 가 볼까요?":[6440661,72957],"이번엔 「대도상가 지하 도깨비시장」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[6513618,37533],"지하로 내려가요. 이번엔 수입품 이야기예요.":[6551151,19101],"수입품 판매가 막혀 있던 때, 양키 물자를 사고파는 상인과 세관 단속원의 숨바꼭질이 이어졌습니다.":[6570252,56397],"1970년대 초 한 사진기자가 플래시를 터뜨렸다가 붙잡혀 곤욕을 치렀다는 증언도 있어요.":[6626649,47469],"1980년대 수입 자유화가 넓어지며 '남대문 수입상가'로 양성화됩니다.":[6674118,37965],"「남대문에 가면 없는 게 없다」는 말이 생길 만큼, 귀한 수입품이 이곳에 모였어요.":[6712083,39261],"여기서 팔았을 물건을 하나 떠올려 보세요. 여기까지가 「대도상가 지하 도깨비시장」 이야기예요. 다음은 「아동복 도매 골목」으로 가 볼까요?":[6751344,64173],"이번엔 「아동복 도매 골목」으로 가요. 걸으면서 이야기 하나 들려 드릴게요.":[6815517,30621],"마지막은 아동복 도매 골목이에요. 새벽이 가장 바쁜 곳이에요.":[6846138,28317],"남대문시장은 전국 아동복의 90% 이상을 다루는 도매 중심지로 알려졌습니다.":[6874455,43005],"1980년대에는 지방 상인들이 새벽 전세버스를 타고 와 옷을 한 짐씩 떼어 갔습니다.":[6917460,47757],"서울역사박물관은 숙녀복이 주요 품목으로 떠오른 때를 1980년대로 봅니다.":[6965217,41565],"새벽 두세 시, 불 켜진 도매 가게 앞에 큰 보따리가 쌓이는 풍경이 이 골목의 일상이었어요.":[7006782,52077],"아동복 도매 간판을 찾아보세요. 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[7058859,52221],"안녕! 여기는 50년쯤 전, 1970년대야.":[7111080,28029],"시장에 큰 건물이 생기고 옷 가게가 가득했어. 같이 가 보자!":[7139109,30909],"숭례문은 1962년에 우리나라 국보 1호가 되었어.":[7170018,29181],"그런데 이때는 둘레를 차가 빙빙 돌아서 가까이 갈 수 없었어.":[7199199,30333],"숭례문 둘레에 버스가 몇 대 보여? 여기까지가 「잔디 섬 위의 숭례문」 이야기예요. 다음은 「중앙상가 (1969년 완공)」로 가 볼까요?":[7229532,67629],"또 큰불이 났었어. 그래서 1969년에 콘크리트로 3층짜리 상가 건물을 새로 지었어.":[7297161,49197],"이 건물은 몇 층이야? 세어 봐! 여기까지가 「중앙상가 (1969년 완공)」 이야기예요. 다음은 「대도상가 지하 도깨비시장」으로 가 볼까요?":[7346358,72525],"외국 물건을 몰래 파는 가게들이 있었어. 단속반이 오면 얼른 숨겼대.":[7418883,33501],"외국 물건 하면 뭐가 떠올라? 여기까지가 「대도상가 지하 도깨비시장」 이야기예요. 다음은 「아동복 도매 골목」으로 가 볼까요?":[7452384,57405],"여기는 어린이 옷을 많이 파는 골목이야. 우리나라 어린이 옷 대부분이 여기를 거쳐 갔대!":[7509789,42285],"조금 뒤에는 다른 도시 상인들이 새벽 버스를 타고 와서 옷을 잔뜩 사 갔어.":[7552074,36813],"아동복 간판을 찾아봐! 오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?":[7588887,50349],"함께해 줘서 고마워! 즐거운 시간 보내!":[7639236,21405],"감사합니다. 행복한 시간 되세요!":[7660641,17085]}};
+Object.keys(DOCX).forEach(lg=>{const M={};for(const t in DOCX[lg])M[t]={dc:DOCX[lg][t]};VIDX['doc_'+lg]=M});
+const docClip=(lg,t)=>!!(VIDX['doc_'+lg]&&VIDX['doc_'+lg][String(t).trim()]);
+{const _s=say;say=function(text,lang,pitch,rate,prof){if(text!=null&&prof&&prof.doc&&VOX.doc!=='off'){let lg=lang,tx=text;if(LANG!=='ko'&&lang==='ko'){const t=LX(text);if(t!==text){tx=t;lg=LANG}}
+  if(docClip(lg,tx)){if(!SND.voice||document.hidden||!window.__gest)return;try{speechSynthesis.cancel()}catch(e){}vxPlay('doc_'+lg,tx,prof);return}}
+ return _s.apply(this,arguments)}}
+{const _sl=sayList;sayList=function(list,lang,p,r,force,prof){if(VOX.doc!=='off'&&list&&list.length&&list.every(t=>docClip(lang,t))){const pr=Object.assign({doc:1},prof||{});if(!SND.voice)return;try{speechSynthesis.cancel()}catch(e){}vxStop();(async()=>{for(const t of list){if(!await vxPlay('doc_'+lang,t,pr))break}})();return}return _sl.apply(this,arguments)}}
+{const _sv=stopVoice8;stopVoice8=function(){_sv();try{vxStop()}catch(e){}}}
+// v10.50: phones held sideways. A short, wide screen gets a slim top bar, a small map in the corner, the chat line between the
+// stick and the jump button, and panels on the right half; and on phones a 「가로」 button asks the browser to turn the screen
+{const st=document.createElement('style');st.textContent=`
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ #hud{height:44px;padding:0 8px;overflow-x:auto;overflow-y:hidden;gap:2px}#hud h1{font-size:16px;margin-right:6px}.mchip,#stamp{display:none}.tab{padding:0 7px;font-size:13px}
+ #map{top:50px!important;bottom:auto!important;left:8px!important;right:auto!important;width:150px!important;height:108px!important}#mapZ{top:54px!important;left:128px!important;transform:scale(.8);transform-origin:top left}
+ #joy{left:14px;bottom:10px}#jump{bottom:16px!important;right:14px!important;width:62px;height:62px}
+ #cbar{left:148px!important;bottom:8px!important;width:calc(100vw - 236px)!important}#cbar input,#cbar button{height:34px}#cfeed{left:148px!important;bottom:50px!important}
+ #prompt{bottom:52px!important}#bDrive{bottom:92px!important;right:12px!important}
+ #guEmo{bottom:136px!important}
+ #emoBar{top:50px!important;right:8px!important;gap:4px}#emoBar button{width:42px;height:42px}#emoBar span{font-size:17px}#emoBar small{font-size:9px}
+ #card,#cart,#quest,#tours,#eras,#rec,#snd,#chat,#pick,#bag,#snapv{top:50px!important;bottom:8px!important;left:auto!important;right:8px!important;width:min(460px,56vw)!important;max-height:none!important}
+ #tour{top:50px!important;bottom:auto!important;left:auto!important;right:8px!important;width:min(460px,56vw)!important;transform:none!important}#tour p{max-height:22vh}
+ body.tourOn #tour{top:auto!important;bottom:8px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(620px,calc(100vw - 300px))!important}
+ body.tourOn:not(.tourFollow) #tour{bottom:56px!important}body.tourOn #tour p#tt{font-size:14px;max-height:20vh}
+ .bubble{max-width:200px;font-size:12.5px}
+ #mpv .mpo{left:41%!important;top:55%!important;width:min(46vw,calc(150vh - 270px))!important;padding:10px 10px 52px}#mpv .mpcap{font-size:22px;bottom:8px}#mpv .mpcap small{font-size:12px}#mpv .mpd{bottom:58px;right:18px;font-size:14px}
+ #mpv .mpti{top:6px!important;font-size:17px;padding:4px 16px 3px}
+ #mpv .mpk{left:8px!important;top:50%!important;transform:translateY(-50%)!important;flex-direction:column;gap:5px;padding:5px}#mpv .mpk button{width:62px;height:42px}
+ #mpv .mpbt{left:auto!important;right:10px!important;bottom:auto!important;top:54%!important;transform:translateY(-50%)!important;flex-direction:column;flex-wrap:nowrap!important;width:min(210px,23vw)!important;gap:7px!important;white-space:normal}#mpv .mpbt a,#mpv .mpbt button{font-size:15px!important;padding:8px 10px!important;flex:0 0 auto!important;text-align:center}
+ #mpv .mpg{left:auto!important;right:10px!important;top:6px!important;bottom:auto!important;transform:scale(.78)!important;transform-origin:top right;padding:5px 9px}
+}
+#bRot{display:none;white-space:nowrap;align-items:center;flex:0 0 auto}@media (pointer:coarse){#bRot{display:inline-flex}}`;document.head.appendChild(st)}
+{const RT={'가로 화면':['Landscape','横画面','横屏'],'세로 화면':['Portrait','縦画面','竖屏'],'이 화면에서는 직접 돌릴 수 없어요. 휴대폰의 자동 회전을 켜고 옆으로 돌려 주세요.':['This view cannot turn the screen itself. Turn on auto-rotate and hold the phone sideways.','この画面では回転できません。自動回転をオンにして横向きにしてください。','此页面无法自动旋转。请打开手机的自动旋转并横过来。']},RL=k=>LANG==='ko'?k:(RT[k]||[])[{en:0,ja:1,zh:2}[LANG]]||k;const hud=$('#hud'),snd=$('#bSnd');if(hud&&screen.orientation){const b=document.createElement('button');b.className='tab';b.id='bRot';
+ const lab=()=>{const land=innerWidth>innerHeight;b.textContent=land?RL('세로 화면'):RL('가로 화면');b.setAttribute('aria-label',b.textContent)};lab();addEventListener('resize',lab);
+ b.onclick=async()=>{const land=innerWidth>innerHeight;try{if(land){try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)await document.exitFullscreen();return}
+   const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}
+  catch(e){toast(RL('이 화면에서는 직접 돌릴 수 없어요. 휴대폰의 자동 회전을 켜고 옆으로 돌려 주세요.'))}};
+ (snd&&snd.parentNode===hud?hud.insertBefore(b,snd):hud.appendChild(b))}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -6104,7 +6359,7 @@ function tickBody(){
   if(SHOW)SAFE(()=>showCam(dt));
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
   if((mapT+=dt)>.1){mapT=0;drawMap()}
-  SAFE(()=>cerClear(dt));SAFE(()=>emo8Tick(dt,t));SAFE(()=>emo9Tick(dt,t));const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
+  SAFE(()=>cerClear(dt));SAFE(()=>emo8Tick(dt,t));SAFE(()=>emo9Tick(dt,t));SAFE(()=>env9Tick(dt,t));const _sb=snapReq&&player?(()=>{const L=[];player.g.traverse(o=>{if(o.userData.shopBag&&o.visible){o.visible=false;L.push(o)}});return L})():null;renderer.render(scene,camera);if(_sb)_sb.forEach(o=>o.visible=true);if(snapReq){snapReq=0;try{snapNow()}catch(e){console.error(e)}}perf.n++;perf.t+=dt;if(perf.t>3){const ms=perf.t/perf.n*1000;const base=COARSE?70:110;if(ms>34&&CULL>36)CULL=Math.max(36,CULL-12);else if(ms<20&&CULL<base)CULL=Math.min(base,CULL+6);if(ms>30&&PR>(COARSE?.75:1)){window.__prDown=1;PR=Math.max(COARSE?.75:1,PR-.25);renderer.setPixelRatio(PR)}else if(ms<14&&!window.__prDown&&PR<Math.min(devicePixelRatio,COARSE?1.5:2)){PR=Math.min(Math.min(devicePixelRatio,COARSE?1.5:2),PR+.25);renderer.setPixelRatio(PR)}perf.n=0;perf.t=0}
 }
 document.querySelectorAll('.who6').forEach(el=>el.innerHTML=Object.entries(WHO).map(([k,[n,m]])=>`<button data-w="${k}">${tr(n)}<span>${tr(m)}</span></button>`).join(''));
 function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlayer(k);document.querySelectorAll('.who6 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===k));
