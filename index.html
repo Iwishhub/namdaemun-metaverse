@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.39</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.40</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1802,17 +1802,41 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
     if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
     setDoors(st?(st.open?1:0):1);sunraTick(dt,t,st)}
   for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
-// v10.39: while the gate rite is on, everyone else keeps out of the rite square in front of the gate (gate frame lx -20.5..0, |lz|<20.5).
-// Walkers that reach its edge turn back the way they came; people standing in it step out to the nearest edge.
-let CZ_EX=null;
-function cerClear(dt){if(!cerAct||era!=='now')return;if(!CZ_EX){CZ_EX=new Set(CAST);try{(UNIT||[]).forEach(u=>(u||[]).forEach(P=>CZ_EX.add(P)))}catch(e){}if(typeof HOGUN!=='undefined')CZ_EX.add(HOGUN)}
+// v10.40: during the gate rite (cerAct) nobody else stands in the rite square in front of the gate (gate frame lx -20.5..0, |lz|<20.5),
+// and during the patrol (srNow) nobody stands within 2.4 m of a marcher. People inside walk out (about 1.3 m/s) to the side they are nearest
+// when it starts, and walk back to where they were once it is over; walkers on a path also turn back. People near the rite stop and watch it.
+let CZ_EX=null;const CZ_SP=1.3;
+function czTurn(n,dt){if(n.czR==null)n.czR=n.g.rotation.y;n.czR+=((((n.czF-n.czR)%6.2832)+9.4248)%6.2832-3.1416)*Math.min(1,dt*3);n.g.rotation.y=n.czR}
+function czPeople(){const L=[...npcs];if(typeof idlers!=='undefined')L.push(...idlers);if(typeof plazaWalkers!=='undefined')L.push(...plazaWalkers);return L}
+function cerClear(dt){if(!CZ_EX){CZ_EX=new Set(CAST);try{(UNIT||[]).forEach(u=>(u||[]).forEach(P=>CZ_EX.add(P)))}catch(e){}if(typeof HOGUN!=='undefined')CZ_EX.add(HOGUN)}
+ const on=era==='now'&&!!cerAct,sr=era==='now'&&!on&&srNow?srMembers(srNow).filter(P=>P.g.visible):null;
+ if(!on&&!sr&&!cerClear.any)return;let any=false;
  const X0=-20.5,X1=0,ZH=20.5,c=Math.cos(GPHI),sn=Math.sin(GPHI);
- const one=n=>{if(!n||!n.g||!n.g.visible||CZ_EX.has(n)||n.g.parent!==scene)return;const P=n.g.position,dx=P.x-GC[0],dz=P.z-GC[1],lx=dx*c-dz*sn,lz=dx*sn+dz*c;
-  if(lx<=X0||lx>=X1||lz<=-ZH||lz>=ZH){n.cz8=0;return}
-  if(n.dir!=null&&n.s!=null&&!n.cz8){n.dir=-n.dir;n.cz8=1}
-  const e=[[lx-X0,X0-.15,lz],[X1-lx,X1+.15,lz],[lz+ZH,lx,-ZH-.15],[ZH-lz,lx,ZH+.15]];let m=e[0];for(const q of e)if(q[0]<m[0])m=q;
-  const nx=m===e[0]||m===e[1]?m[1]:lx,nz=m===e[0]||m===e[1]?lz:m[2];P.x=GC[0]+c*nx+sn*nz;P.z=GC[1]-sn*nx+c*nz};
- npcs.forEach(one);if(typeof idlers!=='undefined')idlers.forEach(one);if(typeof plazaWalkers!=='undefined')plazaWalkers.forEach(one)}
+ const cx0=GC[0]-c*12,cz0=GC[1]+sn*12;// rite square centre (lx -12, lz 0)
+ for(const n of czPeople()){if(!n||!n.g||CZ_EX.has(n)||n.g.parent!==scene)continue;const P=n.g.position;
+  // base: where the person's own update put them this frame (or where they were if nothing moves them)
+  if(n.czW&&Math.abs(P.x-n.czW[0])<1e-6&&Math.abs(P.z-n.czW[1])<1e-6){P.x=n.czB[0];P.z=n.czB[1]}
+  const bx=P.x,bz=P.z;let tx=0,tz=0;
+  if(n.g.visible&&on){const dx=bx-GC[0],dz=bz-GC[1],lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+   if(lx>X0-.3&&lx<X1+.3&&lz>-ZH-.3&&lz<ZH+.3){
+    if(n.czS==null){const e=[lx-X0,X1-lx,lz+ZH,ZH-lz];n.czS=e.indexOf(Math.min(...e));if(n.dir!=null&&n.s!=null)n.dir=-n.dir}
+    let nx=lx,nz=lz;if(n.czS===0)nx=Math.min(lx,X0-.3);else if(n.czS===1)nx=Math.max(lx,X1+.3);else if(n.czS===2)nz=Math.min(lz,-ZH-.3);else nz=Math.max(lz,ZH+.3);
+    tx=c*(nx-lx)+sn*(nz-lz);tz=-sn*(nx-lx)+c*(nz-lz)}
+   else n.czS=null;
+   // watch: within 14 m of the square, stand and face the rite
+   const out=Math.max(X0-lx,lx-X1,Math.abs(lz)-ZH);if(out<14&&!(n.czS!=null)){if(n.czV==null)n.czV=rnd()<.75;
+    if(n.czV){if(n.dir!=null&&n.s!=null&&!(n.stop>0))n.stop=3+rnd()*5;n.czF=Math.atan2(cx0-bx,cz0-bz)}}else if(out>=16)n.czF=null}
+  else if(n.g.visible&&sr){for(const M of sr){const dx=bx-M.g.position.x,dz=bz-M.g.position.z,d=Math.hypot(dx,dz);if(d<2.4){const k=(2.4-d)/(d||1);tx+=dx*k;tz+=dz*k;if(d<2.4&&n.czF==null)n.czF=Math.atan2(-dx,-dz)}}}
+  if(!on){n.czS=null;n.czV=null;if(!sr)n.czF=null}if(n.czF==null)n.czR=null;
+  // walk the offset toward the target at walking pace
+  const ox=n.czO?n.czO[0]:0,oz=n.czO?n.czO[1]:0,ex=tx-ox,ez=tz-oz,el=Math.hypot(ex,ez);let mx=ox,mz=oz,walk=false;
+  if(el>1e-3){const st=Math.min(el,CZ_SP*dt);mx+=ex/el*st;mz+=ez/el*st;walk=el>.05}
+  if(Math.hypot(mx,mz)<1e-3&&!walk){n.czO=null;n.czW=null;if(n.czF!=null&&n.g.visible){czTurn(n,dt)}if(n.czF!=null)any=true;continue}
+  any=true;n.czO=[mx,mz];n.czB=[bx,bz];P.x=bx+mx;P.z=bz+mz;n.czW=[P.x,P.z];
+  if(walk&&n.g.visible){const ry=Math.atan2(ex,ez);n.g.rotation.y=ry;n.czR=ry;try{animate(n,1,dt)}catch(e){}}
+  else if(n.czF!=null&&n.g.visible)czTurn(n,dt)}
+ cerClear.any=any||on||!!sr}
+
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 // ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
 // Real 2026 schedule (royalguard.kr): 남대문시장 순라 after the 11:30 change (2대), 서울역 방면 순라 after the 14:45 change (1대).
