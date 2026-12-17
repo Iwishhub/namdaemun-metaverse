@@ -8,7 +8,7 @@ function boneOf(o){while(o&&!o.isBone)o=o.parent;return o}
 async function run(){try{await run0()}catch(e){LOG.push("ERR "+e.message+e.stack)}window.DONE=1}
 async function run0(){const V=window.VARS;
  for(const v of V){const t0=performance.now();let ch;try{ch=CG.build(v.prof,{lod:v.lod!=null?v.lod:2,outline:false})}catch(e){LOG.push('fail '+v.id+' '+e.message);continue}
-  const B=ch.bones;CG.applyPose(ch,{b:{uaL:[0,0,-(42-v.armOut)],uaR:[0,0,(42-v.armOut)]},hands:{L:'relax',R:'relax'}});ch.group.updateMatrixWorld(true);
+  const B=ch.bones;CG.applyPose(ch,{b:{uaL:[0,0,-(42-v.armOut)],uaR:[0,0,(42-v.armOut)]},hands:{L:'soft',R:'soft'}});ch.group.updateMatrixWorld(true);
   const wp=b=>{const x=new THREE.Vector3();B[b].getWorldPosition(x);return x.toArray()};
   const J={hipL:wp('thL'),hipR:wp('thR'),knL:wp('shnL'),knR:wp('shnR'),anL:wp('ftL'),anR:wp('ftR'),shL:wp('uaL'),shR:wp('uaR'),elL:wp('faL'),elR:wp('faR'),wrL:wp('hdL'),wrR:wp('hdR'),neck:wp('neck'),head:wp('head')};
   const hw=new THREE.Vector3();ch.head.getWorldPosition(hw);const hf=ch.hf;

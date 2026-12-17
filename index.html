@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.8</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -838,7 +838,13 @@ function setLook(p,sk,hr){if(p.nc){const S0=ncPh(skin),S1=ncPh(SKINS[sk]);p.g.tr
 function acc(p,kind,m){const a=new THREE.Group();p.b.add(a);(p.acc=p.acc||[]).push(a);const hy=p.hy;
  if(kind==='pack')box(.32,.4,.16,m||accM.bag,0,1.2,-.2,a,false);
  else if(kind==='cam')box(.14,.09,.06,accM.cam,0,1.24,.17,a,false);
- else if(kind==='shop'){box(.24,.28,.1,accM.shop[Math.floor(rnd()*4)],.3,.62,.02,a,false)}
+ else if(kind==='shop'){const sm=accM.shop[Math.floor(rnd()*4)];const arm=(p.arms||[]).find(r=>r.position.x>0)||(p.arms||[])[0],el=arm&&arm.el;
+  // v10.8: a paper shopping bag held by its handles in the hand, so it swings with the arm instead of floating by the hip
+  if(el){let hx=0,hy2=-.34,hz=0;const V=p.nc&&typeof NC!=='undefined'&&NC.V[p.nc];if(V){const e=el.position,l=e.length()||1,h=V.hand[p.arms.indexOf(arm)]||.3;hx=e.x/l*h;hy2=e.y/l*h;hz=e.z/l*h}
+   const g=new THREE.Group();g.position.set(hx,hy2-.01,hz);g.userData.shopBag=1;el.add(g);g.rotation.y=Math.PI/2;
+   box(.24,.27,.1,sm,0,-.2,0,g,false);for(const sx of[-.05,.05]){const c=cyl(.006,.075,sm,sx*.55,-.04,0,g,5);c.rotation.z=sx>0?.55:-.55}
+   a.userData.bag=g}
+  else box(.24,.28,.1,sm,.3,.62,.02,a,false)}
  else if(kind==='cap'){part(new THREE.SphereGeometry(.15,10,6,0,Math.PI*2,0,Math.PI/2),m||accM.cap,0,hy+.03,0,a);box(.2,.02,.14,m||accM.cap,0,hy+.03,.13,a,false)}
  else if(kind==='visor')box(.3,.03,.2,accM.visor,0,hy+.09,.08,a,false);
  else if(kind==='flag'){cyl(.012,1.3,accM.pole,.3,1.7,.05,a,5);const f=new THREE.Mesh(new THREE.PlaneGeometry(.38,.26),m||accM.flagY);f.position.set(.5,2.2,.05);a.add(f)}

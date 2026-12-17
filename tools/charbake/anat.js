@@ -143,18 +143,20 @@ A.bodySDF=function(Q,J){const P=A.bodyParts(Q,J);const s=Q.s;
 // ---------- hands (own frame: wrist at origin, fingers toward -y, palm facing +z for the left hand) ----------
 A.HANDPOSE={relax:{c:[.35,.55,.45],t:.3,sp:.05},open:{c:[.02,.05,.03],t:-.1,sp:.18},fist:{c:[1.5,1.65,1.2],t:.95,sp:0},grip:{c:[1.0,1.25,.9],t:.7,sp:.02},
  point:{c:[1.5,1.6,1.2],t:.8,sp:0,ext:[1,0,0,0]},peace:{c:[1.5,1.6,1.2],t:.9,sp:.14,ext:[1,1,0,0]},thumb:{c:[1.5,1.6,1.2],t:-.6,sp:0},
- hold:{c:[.7,.9,.6],t:.55,sp:.03},wave:{c:[.1,.15,.1],t:0,sp:.12},pinch:{c:[.9,1.1,.8],t:.85,sp:.02,ext:[0,0,1,1]}};
+ hold:{c:[.7,.9,.6],t:.55,sp:.03},
+ soft:{c:[.3,.45,.35],t:.12,sp:0,fk:.88,bl:.022,fat:1.12,tk:.75,tx:-.3},// v10.8 game rest hand: fingers together, gently curled, thumb along the index; blended so it reads as one calm shape at low poly
+ wave:{c:[.1,.15,.1],t:0,sp:.12},pinch:{c:[.9,1.1,.8],t:.85,sp:.02,ext:[0,0,1,1]}};
 A.handSDF=function(Q,pose='relax'){const s=Q.s*(1+Q.kid*.15)*(1-Q.fem*.07)*(1+Q.fat*.08+Q.mus*.06);const hp=A.HANDPOSE[pose]||A.HANDPOSE.relax;
- const pw=.074*s,pl=.078*s,pt=.024*s;const fl=[.072,.08,.075,.06].map(v=>v*s),fr=[.0088,.0093,.0089,.0078].map(v=>v*s*(1+Q.fat*.15));
+ const pw=.074*s,pl=.078*s,pt=.024*s;const fl=[.072,.08,.075,.06].map(v=>v*s*(hp.fk||1)),fr=[.0088,.0093,.0089,.0078].map(v=>v*s*(1+Q.fat*.15)*(hp.fat||1));
  const F=[];for(let i=0;i<4;i++){const bx=(-1.5+i)*pw*.27;const base=[bx,-pl+(i===0||i===3?.006*s:0),.002*s];const dir=nrm([(i-1.5)*hp.sp,-1,0]);
   const ext=hp.ext&&hp.ext[i];let a=0,p=base;const seg=[.45,.31,.24];const pts=[p];
   for(let k=0;k<3;k++){a+=ext?.04:hp.c[k];const ca=Math.cos(a),sa=Math.sin(a);const d=[dir[0]*ca,dir[1]*ca,sa];const q=add(p,mul(d,fl[i]*seg[k]));pts.push(q);p=q}F.push({pts,r:fr[i]})}
- const tc=hp.t;const tb=[-pw*.44,-.016*s,.006*s];const tl=[.042,.034,.028].map(v=>v*s);const tp=[tb];let td=nrm([-.65+.5*Math.max(0,tc),-.62-.15*tc,.42+.4*Math.max(0,tc)]),q=tb;
+ const tc=hp.t;const tb=[-pw*.44,-.016*s,.006*s];const tl=[.042,.034,.028].map(v=>v*s*(hp.tk||1));const tp=[tb];let td=nrm([(hp.tx!=null?hp.tx:-.65)+.5*Math.max(0,tc),-.62-.15*tc,.42+.4*Math.max(0,tc)]),q=tb;
  for(let k=0;k<3;k++){if(k)td=nrm(add(td,[.28*Math.max(0,tc),-.04,.12*Math.max(0,tc)]));q=add(q,mul(td,tl[k]));tp.push(q)}
  const f=p=>{let d=C.box(p,[0,-pl*.52,0],[pw*.46,pl*.5,pt*.42],pt*.42);
   d=C.smin(d,C.ell(p,[-pw*.3,-pl*.32,.004*s],[pw*.26,pl*.36,pt*.75]),.012*s);// thenar pad
   d=C.smin(d,C.ell(p,[0,.004*s,0],[pw*.36,.02*s,pt*.6]),.016*s);// wrist
-  for(const Fi of F)for(let k=0;k<3;k++)d=C.smin(d,C.rcone(p,Fi.pts[k],Fi.pts[k+1],Fi.r*(1-.1*k),Fi.r*(.9-.12*k)),.005*s);
+  for(const Fi of F)for(let k=0;k<3;k++)d=C.smin(d,C.rcone(p,Fi.pts[k],Fi.pts[k+1],Fi.r*(1-.1*k),Fi.r*(.9-.12*k)),(hp.bl||.005)*s);
   for(let k=0;k<3;k++)d=C.smin(d,C.rcone(p,tp[k],tp[k+1],.0118*s*(1-.06*k),.0108*s*(1-.1*k)),.008*s);
   return d};f.bb=[[-.07*s,-.19*s,-.06*s],[.06*s,.03*s,.08*s]];f.tips=F.map(x=>x.pts[3]).concat([tp[3]]);return f};
 // ---------- skin weights: nearest bone segments ----------
