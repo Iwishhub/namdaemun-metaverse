@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.36</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.37</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1887,15 +1887,15 @@ function jHull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)
    if(ns!=null&&(ns-s0)*dir>0){const sg=(p.sg||[]).find(q=>q.J===J&&q.dir===dir&&q.s===s0);t.s=ns;if(sg)sg.s=ns;const c0=cAt(p,ns);t.x=c0[0];t.z=c0[1];t.hx=c0[2]*dir;t.hz=c0[3]*dir}}}}
 function inJcore(x,z){for(const C of JCORE)if(pip(x,z,C.poly))return true;return false}
 const onCarr=(x,z,p)=>NET.some(q=>q!==p&&Math.abs(q.P[0][0]-x)+Math.abs(q.P[0][1]-z)<q.L+60&&nearOn(q,x,z)[0]<q.w/2+.2);
-const MARK=new THREE.Group();scene.add(MARK);
+const ASG=new Map();{for(const n of roadNet){if(!n.r||/footway|service|pedestrian|path|steps|track|cycle/.test(n.r.t)||!n.pts||n.pts.length<2)continue;for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],w=Math.max(n.W[i],n.W[i+1])/2,sg={a,b,w};for(let gx=Math.floor((Math.min(a[0],b[0])-w)/16);gx<=Math.floor((Math.max(a[0],b[0])+w)/16);gx++)for(let gz=Math.floor((Math.min(a[1],b[1])-w)/16);gz<=Math.floor((Math.max(a[1],b[1])+w)/16);gz++){const k=gx+','+gz;if(!ASG.has(k))ASG.set(k,[]);ASG.get(k).push(sg)}}}};const onAsph=(x,z)=>(ASG.get(Math.floor(x/16)+','+Math.floor(z/16))||[]).some(sg=>segDist(x,z,sg.a,sg.b)[0]<sg.w-.15);const MARK=new THREE.Group();scene.add(MARK);
 {const Y=[],Wh=[],Y70=[],Wh70=[],KP70=[],Wh0=[];const G70=new THREE.Group(),GN0=new THREE.Group();MARK.add(G70,GN0);window.__G70=G70;window.__GN0=GN0;const on=(p,s,o)=>{const c=cAt(p,s);return[c[0]-c[3]*o,c[1]+c[2]*o]};
  const skip=(p,s)=>{const c=cAt(p,s);if(inJcore(c[0],c[1]))return true;for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}let z0=false;for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2){if(a===CW[0][0])z0=true;else return true}return z0?'c0':false};
- const quad=(A,p,s0,s1,o,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ const quad=(A,p,s0,s1,o,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;{const mm=on(p,(s0+s1)/2,typeof o==='number'?o:(o0+o1)/2);if(!onAsph(mm[0],mm[1]))return}if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  const solid=(A,p,o,w)=>{for(let s=0;s<p.L-.01;s+=2)quad(A,p,s,Math.min(p.L,s+2.05),o,w)};
  const dash=(A,p,o,w)=>{for(let s=1.5;s<p.L-3;s+=8)quad(A,p,s,s+3,o,w)};
- const quadV=(A,p,s0,s1,o0,o1,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ const quadV=(A,p,s0,s1,o0,o1,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;{const mm=on(p,(s0+s1)/2,typeof o==='number'?o:(o0+o1)/2);if(!onAsph(mm[0],mm[1]))return}if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  // v10.11 where a divided road's two carriageways run close, one of them draws a single pair of parallel yellow lines down the middle of the gap
- for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2,pi=NET.indexOf(p),tw=NET.filter(q=>q!==p&&q.ow&&q.nm&&q.nm===p.nm),at=s=>{const[x,z,dx,dz]=cAt(p,s);let r={m:0,o:l0-.12};for(const q of tw){const[d,sq]=nearOn(q,x,z);if(d>30)continue;const c=cAt(q,sq);if(dx*c[2]+dz*c[3]>-.6)continue;const lt=((c[0]-x)*(-dz)+(c[1]-z)*dx);if(Math.abs(lt)<Math.max(p.nL*p.lw/2+q.nL*q.lw/2+3,(p.w+q.w)/2+.5)){r=NET.indexOf(q)>pi?{m:1,o:lt/2}:{m:2,o:0};break}}return r};const K=Math.ceil(p.L/2),R0=[];for(let k=0;k<=K;k++)R0.push(at(Math.min(p.L,k*2)));const O=R0.map((v,k)=>{let t=0,n=0;for(let j=-3;j<=3;j++){const q=R0[k+j];if(q&&q.m===v.m){t+=q.o;n++}}return t/n});for(let k=0;k<K;k++){const s0=k*2,s1=Math.min(p.L,s0+2.05),m=R0[k].m;if(m===2||R0[k+1].m!==m)continue;if(m===0)quadV(Y,p,s0,s1,O[k],O[k+1],.14);else{quadV(Y,p,s0,s1,O[k]-.17,O[k+1]-.17,.12);quadV(Y,p,s0,s1,O[k]+.17,O[k+1]+.17,.12)}}for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
+ for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2,pi=NET.indexOf(p),tw=NET.filter(q=>q!==p&&q.ow&&q.nm&&q.nm===p.nm),at=s=>{const[x,z,dx,dz]=cAt(p,s);let r={m:0,o:l0-.12};for(const q of tw){const[d,sq]=nearOn(q,x,z);if(d>30)continue;const c=cAt(q,sq);if(dx*c[2]+dz*c[3]>-.6)continue;const lt=((c[0]-x)*(-dz)+(c[1]-z)*dx);if(Math.abs(lt)<Math.max(p.nL*p.lw/2+q.nL*q.lw/2+3,(p.w+q.w)/2+.5)){r=Math.abs(lt)>(p.w+q.w)/2-.25?{m:2,o:0}:NET.indexOf(q)>pi?{m:1,o:lt/2}:{m:2,o:0};break}}return r};const K=Math.ceil(p.L/2),R0=[];for(let k=0;k<=K;k++)R0.push(at(Math.min(p.L,k*2)));const O=R0.map((v,k)=>{let t=0,n=0;for(let j=-3;j<=3;j++){const q=R0[k+j];if(q&&q.m===v.m){t+=q.o;n++}}return t/n});for(let k=0;k<K;k++){const s0=k*2,s1=Math.min(p.L,s0+2.05),m=R0[k].m;if(m===2||R0[k+1].m!==m)continue;if(m===0)quadV(Y,p,s0,s1,O[k],O[k+1],.14);else{quadV(Y,p,s0,s1,O[k]-.17,O[k+1]-.17,.12);quadV(Y,p,s0,s1,O[k]+.17,O[k+1]+.17,.12)}}for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
   else{solid(Y,p,-.17,.12);solid(Y,p,.17,.12);for(let k=1;k<p.nL;k++){dash(Wh,p,.3+k*p.lw,.13);dash(Wh,p,-.3-k*p.lw,.13)}}}
  // stop lines in front of each signal
  for(const J of JN)for(const t of J.st){const p=t.p,a0=p.ow?-p.nL*p.lw/2:.3,a1=p.ow?p.nL*p.lw/2:.3+p.nL*p.lw,s=t.s+t.dir*.6,sg=t.dir;const P0=on(p,s-.25,a0*sg),P1=on(p,s-.25,a1*sg),P2=on(p,s+.25,a1*sg),P3=on(p,s+.25,a0*sg),y=.047;Wh.push(P0[0],y,P0[1],P1[0],y,P1[1],P2[0],y,P2[1],P0[0],y,P0[1],P2[0],y,P2[1],P3[0],y,P3[1])}
@@ -1923,7 +1923,7 @@ const MARK=new THREE.Group();scene.add(MARK);
 const SIGL=[];{const ST=[];for(const J of JN)for(const t of J.st)ST.push([J,t]);const n=ST.length;if(n){
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.11,5,6),M('#5a5f63'),n),arm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.12,.12),M('#5a5f63'),n),head=new THREE.InstancedMesh(new THREE.BoxGeometry(.36,1.1,.32),M('#1f2326'),n),lit=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),n*3);
  const o=new THREE.Object3D(),col=new THREE.Color();
- ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e0=p.w/2+.7,e=(()=>{let e=e0;for(let k=0;k<14&&onCarr(t.x+rx*e,t.z+rz*e,p);k++)e+=.8;return e})(),A=Math.min(p.w/2,5.5)+(e-e0),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
+ ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e0=p.w/2+.7,e=(()=>{let e=e0;for(let k=0;k<50&&onAsph(t.x+rx*(e-.6),t.z+rz*(e-.6));k++)e+=.5;return e})(),A=Math.max(1.2,Math.min(11,e-p.w/4)),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
   o.position.set(px,2.5,pz);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();pole.setMatrixAt(i,o.matrix);
   o.position.set(px-rx*A/2,4.95,pz-rz*A/2);o.rotation.set(0,yaw,0);o.scale.set(A,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
   const hx=px-rx*A,hz=pz-rz*A;o.position.set(hx,4.55,hz);o.rotation.set(0,yaw,0);o.scale.set(1,1,1);o.updateMatrix();head.setMatrixAt(i,o.matrix);
@@ -5583,6 +5583,13 @@ window.__fb=(x,z)=>inFence(x,z);
 {const _c2=crossTick;crossTick=function(dt){_c2(dt);if(FENCE_E(era)&&!window.__in&&!drive&&!ride&&inFence(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}}}
 function fenceDist(x,z){const P=islPoly(.8);let d=1e9;for(let i=0;i<P.length;i++)d=Math.min(d,segDist(x,z,P[i],P[(i+1)%P.length])[0]);return d}
 {const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(window.__in||!FENCE_E(era))return null;if(inFence(pos.x,pos.z)||fenceDist(pos.x,pos.z)>4.5)return null;const f=era==='1970'?FP.e70_gate:FP.gate;return f?{f,key:f}:null}}
+// v10.37 the paving round the gate today runs straight to the kerb of the roads round it (it stopped in steps and left a grey strip)
+{const GP=new THREE.Group();scene.add(GP);let P=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*2.6,GC[1]+(z-GC[1])*2.6]);
+ const AS=roadNet.filter(n=>n.r&&!/footway|service|pedestrian|path|steps|track|cycle/.test(n.r.t)&&n.pts&&n.pts.length>1);
+ const hits=(a,b,r)=>{if(pip(a[0],a[1],P)||pip(b[0],b[1],P))return true;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(segDist(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,a,b)[0]<r)return true}}return false};
+ for(const n of AS)for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3||segDist(GC[0],GC[1],a,b)[0]>110)continue;const off=Math.max(n.W[i],n.W[i+1])/2+.2;if(!hits(a,b,off))continue;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const sg=(GC[0]-a[0])*nx+(GC[1]-a[1])*nz;if(sg<0){nx=-nx;nz=-nz}if(Math.abs(sg)<off+8)continue;P=islClip(P,a,nx,nz,off)}
+ if(P.length>2){const m=polyFill(P,M('#d6cdbb',{map:paveTex}),.0115);scene.remove(m);GP.add(m)}
+ {const _ct=crossTick;crossTick=function(dt){_ct(dt);GP.visible=era==='now'}}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
