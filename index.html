@@ -699,8 +699,9 @@ if(RS)(()=>{
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.copy(stoneTex.repeat);t.anisotropy=maxAniso;stoneMat.map=t;stoneMat.needsUpdate=true;NM.set(t,tex(nmap(hc,5),1,1))}
  // ---- paving and asphalt ----
  {const W=256,H=256,c=cv(W,H),g=c.getContext('2d'),hc=cv(W,H),q=hc.getContext('2d');g.fillStyle='#7a7166';g.fillRect(0,0,W,H);q.fillStyle='#202020';q.fillRect(0,0,W,H);
-  for(let y=0;y<4;y++)for(let x=-1;x<5;x++){const v=166+rr()*36|0,x0=x*64+2-(y%2)*32,y0=y*64+2;g.fillStyle=`rgb(${v},${v-8},${v-20})`;g.fillRect(x0,y0,60,60);for(let k=0;k<260;k++){g.globalAlpha=.1+rr()*.15;g.fillStyle=rr()<.5?'#5d554a':'#f4eee2';g.fillRect(x0+rr()*60,y0+rr()*60,1.4,1.4)}g.globalAlpha=1;q.fillStyle='#c8c8c8';q.fillRect(x0+1,y0+1,58,58)}
-  blot(g,W,H,8,'rgba(60,52,40,A)',14,50,.18);paveTex.image=c;paveTex.needsUpdate=true;NM.set(paveTex,tex(nmap(hc,3),1,1))}
+  g.fillStyle='#9c9284';g.fillRect(0,0,W,H);
+  const pc=[0,1,2,3].map(()=>[0,1,2,3].map(()=>178+rr()*20|0));for(let y=0;y<4;y++)for(let x=-1;x<5;x++){const v=pc[y][(x+4)%4],x0=x*64+1-(y%2)*32,y0=y*64+1;g.fillStyle=`rgb(${v},${v-7},${v-18})`;g.fillRect(x0,y0,62,62);for(let k=0;k<260;k++){g.globalAlpha=.08+rr()*.1;g.fillStyle=rr()<.5?'#6d6558':'#f4eee2';g.fillRect(x0+rr()*62,y0+rr()*62,1.4,1.4)}g.globalAlpha=1;q.fillStyle='#b4b4b4';q.fillRect(x0+1,y0+1,60,60);q.fillStyle='#c8c8c8';q.fillRect(x0+3,y0+3,56,56)}
+  blot(g,W,H,8,'rgba(60,52,40,A)',14,50,.12);paveTex.image=c;paveTex.needsUpdate=true;NM.set(paveTex,tex(nmap(hc,2),1,1))}
  {const W=256,H=256,c=cv(W,H),g=c.getContext('2d');g.fillStyle='#474b50';g.fillRect(0,0,W,H);speck(g,W,H,9000,['#5c6064','#3a3d41','#6e7074','#2f3134'],.25,.6,2);blot(g,W,H,14,'rgba(28,30,33,A)',16,60,.25);blot(g,W,H,6,'rgba(120,122,124,A)',20,60,.12);
   g.strokeStyle='rgba(25,25,25,.55)';g.lineWidth=1.2;for(let i=0;i<3;i++){let x=rr()*W,y=rr()*H;g.beginPath();g.moveTo(x,y);for(let k=0;k<12;k++){x+=(rr()-.5)*22;y+=(rr()-.3)*18;g.lineTo(x,y)}g.stroke()}
   asphaltTex.image=c;asphaltTex.needsUpdate=true}
@@ -721,10 +722,12 @@ if(RS)(()=>{
   s.shadowSide=m.shadowSide;if(o.col)s.color.set(o.col);if(s.normalMap){const k=o.ns??1;s.normalScale.set(k,-k)}weather(s,o.w??1);s.userData.src=m;s.userData.c0=m.color.getHex();s.userData.e0=m.emissiveIntensity;RSM.set(m,s);rsList.push(s);return s}
  const swap=(root,o,skip)=>root.traverse(x=>{if(skip&&skip(x))return;if(x.isMesh&&x.material){if(Array.isArray(x.material))x.material=x.material.map(m=>rsMat(m,o));else x.material=rsMat(x.material,o)}});
  const kids=(a,b)=>scene.children.slice(MK[a],MK[b]);
- kids('mk0','mk1').forEach((m,i)=>{swap(m,{w:0,r:.95});if(m.isMesh){m.material.polygonOffset=true;m.material.polygonOffsetFactor=-1-i;m.material.polygonOffsetUnits=-2-2*i}});
+ kids('mk0','mk1').forEach((m,i)=>{if(m.isMesh&&m.material.map===paveTex){const uv=m.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setY(k,-uv.getY(k));uv.needsUpdate=true}swap(m,{w:0,r:.95});if(m.isMesh&&m.material.map===paveTex)m.material.color.set('#e4dacb');if(m.isMesh){m.material.polygonOffset=true;m.material.polygonOffsetFactor=-1-i;m.material.polygonOffsetUnits=-2-2*i}});
  {const pl=kids('mk0','mk1')[1];if(pl&&pl.isMesh){const c=cv(256,256),g=c.getContext('2d');g.fillStyle='#4f6a40';g.fillRect(0,0,256,256);blot(g,256,256,26,'rgba(70,92,50,A)',14,50,.5);blot(g,256,256,14,'rgba(120,128,80,A)',10,40,.2);
    for(let i=0;i<14000;i++){g.globalAlpha=.25+rr()*.4;g.fillStyle=['#435e37','#66824e','#5a7646','#384f2e','#71894f'][i%5];g.fillRect(rr()*256,rr()*256,1,1.5+rr()*2.5)}g.globalAlpha=1;
-   pl.material.map=tex(c,1,1);pl.material.color.set('#ffffff');pl.material.needsUpdate=true}}kids('rd0','rd1').forEach(m=>swap(m,{w:0,r:.92}));
+   pl.material.map=tex(c,1,1);pl.material.color.set('#ffffff');pl.material.needsUpdate=true}}kids('rd0','rd1').forEach(m=>{swap(m,{w:0,r:.92});if(m.isMesh&&m.material.map===paveTex){m.material.color.set('#e4dacb');
+   // paved lanes lie flush with the market floor (4 cm lower) so the joints line up without a step; the draw order keeps them on top
+   m.position.y=-.036;m.material.polygonOffset=true;m.material.polygonOffsetFactor=-4;m.material.polygonOffsetUnits=-8}});
  kids('b0','b1').forEach(m=>{if(m===INTG)return;swap(m,{})});
  kids('w0','w1').forEach(m=>swap(m,{ns:1.4}));kids('t0','t1').forEach(m=>swap(m,{w:.4}));
  kids('g0','g1').forEach(m=>swap(m,m.isInstancedMesh?{w:.5}:{r:.55,mt:.25,w:.6}));kids('x0','x1').forEach(m=>swap(m,{r:.6,w:.5}));kids('x1','tw1').forEach(m=>swap(m,{w:0}));
