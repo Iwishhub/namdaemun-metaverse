@@ -3,7 +3,7 @@ await MS.ready;
 const [,,inp,outp,targetArg]=process.argv;const VARS=JSON.parse(fs.readFileSync(inp,'utf8'));
 const ERR=+(process.env.ERR||0.006);const RATIO=+(targetArg||0.06);
 const b64=(ta)=>Buffer.from(ta.buffer,ta.byteOffset,ta.byteLength).toString('base64');
-const res=[];let report=[];const SEGI={b:0,lR:1,kR:2,lL:3,kL:4,aR:5,eR:6,aL:7,eL:8};
+const res=[];let report=[];const SEGI={b:0,lR:1,kR:2,lL:3,kL:4,aR:5,eR:6,aL:7,eL:8,sF:9,sB:10};
 for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler|infant/.test(V.age),S=kid?1.74/(V.headO[1]+V.h):.9/hipY;
  const hyE=V.headO[1]+.5*V.h,hzE=V.headO[2];
  const ORG={b:[0,0,0],lL:J.hipL,lR:J.hipR,kL:J.knL,kR:J.knR,aL:J.shL,aR:J.shR,eL:J.elL,eR:J.elR,h:[0,hyE,hzE]};
@@ -66,9 +66,10 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  // v10.25 skirts: a skirt half glued to its leg splits open at every stride and the other leg slips out of it. Each vertex now
  // follows its own thigh only partly (more toward the hem) and the hips for the rest, so the skirt sways with the steps but stays closed
  {let n=0;for(const C of V.chunks){if(!C.skw||!/^(skirt|pleated|longskirt)$/.test(C.name))continue;let y0=1e9,y1=-1e9;for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y<y0)y0=y;if(y>y1)y1=y}
-   const long=C.name==="longskirt",wm=long?.42:.64;
-   for(let v=0;v<C.pos.length/3;v++){const x=C.pos[v*3],sd=x<0?(ORG.lR[0]<0?'R':'L'):(ORG.lR[0]<0?'L':'R'),u=Math.pow(Math.max(0,Math.min(1,(y1-C.pos[v*3+1])/((y1-y0)||1))),.85);
-    C.skw[v*3]='l'+sd;C.skw[v*3+1]='b';C.skw[v*3+2]=Math.min(wm,wm*u*1.1);n++}}
+   const long=C.name==='longskirt',wm=long?.62:.8,cz=(ORG.lR[2]+ORG.lL[2])/2;
+   // v10.28: the front panel follows whichever thigh is forward (bone sF) and the back panel whichever is back (sB), fading to the hips at the sides: no seam, no leg poking out
+   for(let v=0;v<C.pos.length/3;v++){const x=C.pos[v*3],z=C.pos[v*3+2]-cz,r=Math.hypot(x,z)||1,zr=z/r,u=Math.pow(Math.max(0,Math.min(1,(y1-C.pos[v*3+1])/((y1-y0)||1))),.85);
+    C.skw[v*3]=zr>=0?'sF':'sB';C.skw[v*3+1]='b';C.skw[v*3+2]=Math.min(wm,wm*u*1.1)*Math.pow(Math.abs(zr),.7);n++}}
   report.push(`  ${V.id} skirt verts blended thigh/hips: ${n}`)}
  // body skin left under trousers (the crotch) shows as a skin-coloured wedge once the legs part: drop skin triangles that a bottom garment covers
  {const BV=[];for(const C of V.chunks)if(C.mat==='bottom')for(let k=0;k<C.pos.length/3;k++)BV.push(C.pos[k*3],C.pos[k*3+1],C.pos[k*3+2]);
