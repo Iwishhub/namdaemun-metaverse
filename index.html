@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.31</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.32</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -2945,7 +2945,7 @@ function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);eraWalkTic
  for(const P of idlers){if(!P.g.visible)continue;const m=P.act==='stop'?null:MODES[P.act]||null;if(!m)continue;
   if(!P.food8&&P.act==='eat')P.food8=P.arms[1].children.find(c=>c.isMesh&&c!==P.ph8)||1;
   if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=(P.act==='vend'||P.act==='staff'||P.act==='eat')?m[Math.floor(rnd()*m.length)]:ageMode(P,m,P.act==='queue'||P.act==='browse'?.35:.55);if(P.bagArm&&/^(behind|nod|backrub|twirl|jump|cheer|stretch|crouch)$/.test(P.pk))P.pk='look';const tx=emoTxt(P);if(rnd()<(P.call8?.6:.45)&&tx&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,tx)}
-  let k=P.pk||m[0];if(old&&(k==='phone'||k==='film'))k='look';if(P.sit8&&(k==='pick'||k==='stretch'||k==='cheer'||k==='bow'))k='look';pose(P,k,t+P.ph2);if(P.sit8)sitPose(P)}
+  let k=P.pk||m[0];if(old&&(k==='phone'||k==='film'))k='look';if(P.sit8&&(k==='pick'||k==='stretch'||k==='cheer'||k==='bow'))k='look';if(P.carry8&&k!=='look'&&k!=='nod')k='look';pose(P,k,t+P.ph2);if(P.carry8){P.b.rotation.x=Math.min(P.b.rotation.x,.04);P.b.rotation.z=0;headCarryPose(P)}if(P.sit8)sitPose(P)}
  for(const n of npcs){if(!n.g.visible)continue;
   if(n.stop>0&&n.yield8)continue;
   if(n.stop>0){if(!n.pk8){n.pk8=(n.pull!=null||n.carry)?'look':ageMode(n,MODES.stop,.6);if(n.bagArm&&/^(behind|nod|backrub|twirl|jump|cheer|stretch|crouch)$/.test(n.pk8))n.pk8='look';n.ph8=rnd()*6}pose(n,old&&n.pk8==='phone'?'look':n.pk8,t+n.ph8)}
@@ -3130,10 +3130,10 @@ function buildEraLife(id,grp){
  if(id==='1970'){const posts=[],bars=[],gar=[],bund=[];let staff=0;const at=new Atlas(64,256,16,2,true),VB=new Batch();
   const VW=['가방','고무신','양품점','아동복','숙녀복','상가 3층','주단','양장점','모자','메리야스','라사','다방','도매','시계','전파사','지하상가'],VC=[['#ffffff','#b8322a'],['#1f4fa8','#ffffff'],['#f2d64a','#2a1a10'],['#ffffff','#1f4fa8'],['#b8322a','#ffffff']];
   edges.forEach((e,ei)=>{if(!pip(e.m[0],e.m[1],market))return;const r=hash(ei,401),ry=Math.atan2(-e.d[1],e.d[0]);
-   if(r<.3&&e.len>3){const c=off(e.m,e.n,.95,0);if(!free(c[0],c[2]))return;for(const s of[-.8,.8])posts.push([c[0]+e.d[0]*s,.8,c[2]+e.d[1]*s]);bars.push([c[0],1.62,c[2],0,ry,0,1.7,.03,.03]);
+   if(r<.3&&e.len>3){const c=off(e.m,e.n,.95,0);if(!free(c[0],c[2]))return;for(const s of[-.8,.8])posts.push([c[0]+e.d[0]*s,.8,c[2]+e.d[1]*s]);(D70=D70||[]).push([c[0],c[2]]);bars.push([c[0],1.62,c[2],0,ry,0,1.7,.03,.03]);
     for(let q=0;q<5;q++)gar.push([c[0]+e.d[0]*(-.64+q*.32),1.28,c[2]+e.d[1]*(-.64+q*.32),0,ry+(hash(ei,q)-.5)*.3,0,.3,.6,.04]);
     if(staff<16&&hash(ei,409)<.35){staff++;const v=off(e.m,e.n,.45,0);eraPerson(id,v[0]+e.d[0]*1.2,v[2]+e.d[1]*1.2,Math.atan2(e.n[0],e.n[1]),{act:'vend',call:'골라 골라!',i:ei});const q=off(e.m,e.n,1.9,0);if(free(q[0],q[2]))eraPerson(id,q[0],q[2],Math.atan2(-e.n[0],-e.n[1]),{act:'browse',i:ei+2})}}
-   else if(r<.45){const c=off(e.m,e.n,.7,0);for(let q=0;q<3;q++)bund.push([c[0]+e.d[0]*(q-1)*.75,.3,c[2]+e.d[1]*(q-1)*.75,hash(ei,q+5)*3,.9+hash(ei,q)*.4])}
+   else if(r<.45){const c=off(e.m,e.n,.7,0);(D70=D70||[]).push([c[0],c[2]]);for(let q=0;q<3;q++)bund.push([c[0]+e.d[0]*(q-1)*.75,.3,c[2]+e.d[1]*(q-1)*.75,hash(ei,q+5)*3,.9+hash(ei,q)*.4])}
    if(hash(ei,403)<.42){const w=VW[Math.floor(hash(ei,404)*VW.length)],cc=VC[Math.floor(hash(ei,406)*VC.length)],u=at.add(w,cc[0],cc[1]),t=Math.min(1,e.len*.2),q=[e.a[0]+e.d[0]*t,e.a[1]+e.d[1]*t],y0=3.9,y1=y0+2.6+hash(ei,408)*.8;
     for(const sg of[-1,1]){const o=[q[0]+e.d[0]*sg*.02,q[1]+e.d[1]*sg*.02],A=[o[0]+e.n[0]*.15,o[1]+e.n[1]*.15],Bq=[o[0]+e.n[0]*1.0,o[1]+e.n[1]*1.0];const[ua,ub]=sg<0?[u[0],u[2]]:[u[2],u[0]];VB.quad([A[0],y0,A[1]],[Bq[0],y0,Bq[1]],[Bq[0],y1,Bq[1]],[A[0],y1,A[1]],[ua,u[1]],[ub,u[1]],[ub,u[3]],[ua,u[3]])}}});
   inst(grp,new THREE.CylinderGeometry(.025,.025,1.6,6),M('#9a9a9a'),posts);instBox(grp,M('#9a9a9a'),bars,null,false);instBox(grp,M('#ffffff'),gar,cloth70,false);
@@ -3154,7 +3154,7 @@ function buildEraLife(id,grp){
 // ---------- v8.4 1897 crowds: the morning market of the 1904 photographs (A-frame sellers, parasols, buyers, passers-by, firewood oxen) ----------
 const EWALK=[];
 function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
-  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));continue}const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt)}}
+  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));continue}const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
@@ -3186,7 +3186,7 @@ function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{f
 // ---------- v8.6 busier streets in the 1950s and 1970s: shoppers, people carrying cloth bundles, browsers at the shopfronts ----------
 // v10.27 보따리: 달걀 같은 공 대신 보자기로 싼 짐. 네모나게 각진 몸통(주름·처짐), 위에서 모아 묶은 매듭과 두 귀,
 // 무늬 천(꽃무늬·체크·줄무늬·민무늬 테두리). 등에 질 때는 천 끝을 어깨 너머 가슴 앞에서 묶고, 머리에 일 때는 똬리를 받친다.
-const BJ={tex:{},geo:null};
+const BJ={tex:{},geo:null};var D70;
 function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
  const C=[['#b8322a','#f2d27a','#2e7d4f'],['#2f4f8f','#e9e2cf','#c9443a'],['#c99a2e','#7a2e2e','#f4ecd6'],['#e7dfcb','#9a3b3b','#4a6a8a'],['#4f7a3f','#e8d27a','#c0392b'],['#7a2f5f','#f0c9d8','#e8b84a']][k%6];
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=C[0];g.fillRect(0,0,128,128);
@@ -3199,18 +3199,18 @@ function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
  const gr=g.createLinearGradient(0,0,128,128);gr.addColorStop(0,'rgba(0,0,0,.10)');gr.addColorStop(.5,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);
  return BJ.tex[k]={t,m:new THREE.MeshLambertMaterial({map:t}),dk:C[0]}}
-function bjGeo(){if(BJ.geo)return BJ.geo;
- const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position,e=.5;
+function bjGeo(e=.5){BJ.gs=BJ.gs||{};if(BJ.gs[e])return BJ.gs[e];
+ const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position;
  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   const f=c=>Math.sign(c)*Math.pow(Math.abs(c),e);x=f(x);z=f(z);y=Math.sign(y)*Math.pow(Math.abs(y),.7);
   if(y<0)y*=.92;else{const k=Math.max(0,y-.45)/.55;x*=1-k*.72;z*=1-k*.72;y=y-.06*(1-x*x)}// gathered towards the knot
   const n=.035*Math.sin(x*9.1+z*4.3)*Math.cos(y*7.7+x*3.1)+.02*Math.sin(z*13+y*5);// wrinkles
   const L=Math.hypot(x,y,z)||1;p.setXYZ(i,x+x/L*n,y+y/L*n*.5,z+z/L*n)}
- g.computeVertexNormals();return BJ.geo=g}
+ g.computeVertexNormals();return BJ.gs[e]=g}
 // body + gathered knot + two ears merged into one geometry (origin at the bottom centre), cached by size
-function bjMerged(w,h,d){const key=[w,h,d].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
+function bjMerged(w,h,d,e=.5){const key=[w,h,d,e].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
  const parts=[];const add=(g,f)=>{g=g.index?g.toNonIndexed():g.clone();f(g);parts.push(g)};
- add(bjGeo(),g=>{g.scale(w/2,h/2,d/2);g.translate(0,h/2,0)});
+ add(bjGeo(e),g=>{g.scale(w/2,h/2,d/2);g.translate(0,h/2,0)});
  add(new THREE.SphereGeometry(1,8,6),g=>{g.scale(w*.11,h*.1,w*.1);g.translate(0,h*.98,0)});
  for(const s of[-1,1])add(new THREE.ConeGeometry(w*.085,h*.36,5),g=>{g.scale(1,1,.35);g.rotateZ(-s*1.05);g.translate(s*w*.1,h*1.06,0)});
  const n=parts.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
@@ -3218,16 +3218,24 @@ function bjMerged(w,h,d){const key=[w,h,d].map(v=>v.toFixed(2)).join();BJ.mg=BJ.
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));
  return BJ.mg[key]=G}
 // a bundle of size w×h×d (metres), knot on top. Returns a group whose origin is the bottom centre.
-function bojagi(k,w,h,d){const T=bjTex(k),G=new THREE.Group(),m=new THREE.Mesh(bjMerged(w,h,d),T.m);m.castShadow=true;G.add(m);G.userData.tex=T;return G}
+function bojagi(k,w,h,d,e){const T=bjTex(k),G=new THREE.Group(),m=new THREE.Mesh(bjMerged(w,h,d,e),T.m);m.castShadow=true;G.add(m);G.userData.tex=T;return G}
 // bundles piled on the ground: one instanced mesh per cloth pattern. list = [x,y,z,ry,scale]
 function bjInst(grp,list){if(!list.length)return;const g=bjMerged(.84,.56,.72);
  for(let t=0;t<6;t++){const L=list.filter((_,i)=>i%6===t);if(!L.length)continue;const im=new THREE.InstancedMesh(g,bjTex(t).m,L.length);
   L.forEach(([x,y,z,ry,s],i)=>{dummy.position.set(x,0,z);dummy.rotation.set(0,ry||0,0);dummy.scale.setScalar(s||1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});im.castShadow=true;im.receiveShadow=true;grp.add(im)}}
-function bundleOn(P,k){const fem=P.fem&&k%2===0,w=fem?.5:.52+(k%3)*.05,h=fem?.26:.42+(k%2)*.06,d=fem?.44:.3;
+// v10.30 머리에 이는 보따리 (1970년대 사진 참고): 크고 둥글고 무른 보따리를 똬리 위에 얹고 한 손(때로 두 손)을 들어 옆을 붙잡는다.
+// 걷는 동안에도 팔이 흔들리지 않게 걸음 동작 뒤에 다시 자세를 잡는다(headCarryPose).
+function headCarry(P,k,two){const w=.6+(k%3)*.05,h=.4+(k%2)*.07,d=w*.85,B=bojagi(k,w,h,d,.72),hy=P.hy||1.6;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));ring.rotation.x=Math.PI/2;ring.position.y=hy+.17;P.b.add(ring);
+ B.position.set(0,hy+.18,0);B.rotation.set(0,(k%5)*.6,((k%3)-1)*.06);P.b.add(B);P.carry8={two:!!two,w};headCarryPose(P);return B}
+function headCarryPose(P){const c=P.carry8;if(!c||!P.arms)return;const sp=.06+(c.w-.6)*.5;
+ const set=(A,s)=>{A.rotation.x=-2.95;A.rotation.y=0;A.rotation.z=s*sp;if(A.el){A.el.rotation.x=-.4;A.el.rotation.z=0}};
+ set(P.arms[0],-1);if(c.two)set(P.arms[1],1)}
+function bundleOn(P,k){const fem=P.fem&&(P.w8||P.inW8),w=.52+(k%3)*.05,h=.42+(k%2)*.06,d=.3;
+ if(fem){P.bund8=headCarry(P,k,k%3===0);return}
  const B=bojagi(k,w,h,d);
- if(fem){// carried on the head on a cloth ring (똬리), one hand steadying it
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));ring.rotation.x=Math.PI/2;ring.position.y=P.hy+.17;P.b.add(ring);
-  B.position.set(0,P.hy+.19,0);B.rotation.y=(k%5)*.3;P.b.add(B);P.arms[0].rotation.x=-2.4;P.arms[0].userData.hold8=1}
+ if(P.fem){// a woman stopped at a shop has set her bundle down by her feet
+  const G=bojagi(k,.6,.4,.5,.72);G.position.set(.42,0,.12);G.rotation.y=k*.9;P.g.add(G);P.bund8=G;return}
  else{// on the back, the cloth ends brought over the shoulders and tied at the chest
   B.position.set(0,.98,-.27);B.rotation.x=.12;P.b.add(B);
   const sm=M(bjTex(k).dk),hy=P.hy||1.6,K=new THREE.Vector3(0,hy-.42,.115);
@@ -3239,12 +3247,15 @@ function bundleOn(P,k){const fem=P.fem&&k%2===0,w=fem?.5:.52+(k%3)*.05,h=fem?.26
 function crowd70(grp){const id='1970',n0=EWALK.length;
  for(const p of mainPath)walkers(id,p[0],p[1],12,10,{});
  for(const k of['e70_central','e70_kids','e70_dok']){const f=FP[k];if(f)walkers(id,f.px,f.pz,10,8,{})}
- EWALK.slice(n0).forEach((P,k)=>{if(k%4===1)bundleOn(P,k)});
+ EWALK.slice(n0).forEach((P,k)=>{if(P.fem?k%5<2:k%4===1)bundleOn(P,k)});
  // shoppers at the shopfronts on both sides of the main street, and people stopping for a chat
- let q=0;along(mainPath,6.5,(p,d)=>{const n=[-d[1],d[0]];for(const s of[-1,1]){const c=[p[0]+n[0]*s*4.6,p[1]+n[1]*s*4.6];const m=1+(q++%3);for(let j=0;j<m;j++){const x=c[0]+d[0]*(j-1)*.75,z=c[1]+d[1]*(j-1)*.75;if(!free(x,z))continue;const P=eraPerson(id,x,z,Math.atan2(n[0]*s,n[1]*s),{act:'browse',i:q+j});if((q+j)%5===0)bundleOn(P,q+j)}}});
+ // v10.32: only where there is something to look at (a clothes rack, a pile of bundles, a stall keeper), facing it; never a bare wall
+ const DS=(D70||[]).concat(idlers.filter(P=>P.era8==='1970'&&P.act==='vend').map(P=>[P.g.position.x,P.g.position.z]));
+ const near=(x,z)=>{let b=null,bd=2.4;for(const v of DS){const dd=Math.hypot(v[0]-x,v[1]-z);if(dd<bd&&dd>.6){bd=dd;b=v}}return b};
+ let q=0;along(mainPath,6.5,(p,d)=>{const n=[-d[1],d[0]];for(const s of[-1,1]){const c=[p[0]+n[0]*s*4.6,p[1]+n[1]*s*4.6];const m=1+(q++%3);for(let j=0;j<m;j++){const x=c[0]+d[0]*(j-1)*.75,z=c[1]+d[1]*(j-1)*.75;if(!free(x,z))continue;const v=near(x,z);if(!v)continue;const P=eraPerson(id,x,z,Math.atan2(v[0]-x,v[1]-z),{act:'browse',i:q+j});if((q+j)%5===0)bundleOn(P,q+j)}}});
  for(const p of mainPath){for(let k=0;k<2;k++){const[x,z]=nearFree(p[0]+(rnd()-.5)*10,p[1]+(rnd()-.5)*10,6);for(let j=0;j<2;j++){const a=j*Math.PI,px=x+Math.cos(a)*.6,pz=z+Math.sin(a)*.6;if(free(px,pz)){const P=eraPerson(id,px,pz,Math.atan2(x-px,z-pz),{act:'chat',i:k*2+j});P.cx=x;P.cz=z}}}}}
 function crowd50(grp){const id='1950',n0=EWALK.length;for(const p of mainPath)walkers(id,p[0],p[1],11,6,{porter:1});{const f=FP.e50_yankee;if(f)walkers(id,f.px,f.pz,9,6,{porter:1})}
- EWALK.slice(n0).forEach((P,k)=>{if(k%5===2)bundleOn(P,k)})}
+ EWALK.slice(n0).forEach((P,k)=>{if(P.fem?k%5<2:k%5===2)bundleOn(P,k)})}
 function crowd97(grp){
  const f1=FP.e97_chang,f2=FP.e97_chil,f3=FP.e97_namji,f4=FP.e97_wall;
  if(f1)market97(grp,f1.px,f1.pz,16,{jige:16,kinds:['fish','veg','rice','fruit','fish','wood','pots','veg'],chat:5,walk:14,ox:2});
@@ -3783,13 +3794,13 @@ function inPopulate(k){if(INL.pop[k])return;INL.pop[k]=1;const fl=IN.flG[k],L=IN
    const tp=clothes&&h(21+j)<.45?'hold':h(24+j)<.5?'browse':'haggle';mk(TOPS[Math.floor(h(27+j)*10)],['#3b3b3b','#5a4a3a','#2a3a5a'][j%3],fem,kidC?.62:.96+h(30+j)*.06,x,z,face+(h(33+j)-.5)*.5,tp,{i:Math.floor(h(36+j)*8),kid:kidC,sh,cat})}}
  // more walkers, some carrying cloth bundles on the head, who stop at a shop for a while
  for(let j=0;j<8;j++){const z=(j%4-1.5)*.55,a=mk(TOPS[(j*3+k)%10],'#444',j%3!==0,.95+inH(k,j)*.07,-17+j*5,z,0,'walk',{i:j,dir:j%2?1:-1,sp:.8+inH(k,j+20)*.4,stop:0,z0:z});
-  if(j%3===1){const hy=a.P.hy||1.6,rg=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));rg.rotation.x=Math.PI/2;rg.position.y=hy+.17;a.P.b.add(rg);const bd=bojagi(j+k*3,.5,.26,.44);bd.position.y=hy+.19;bd.rotation.y=j*.7;a.P.b.add(bd);a.load=1}}
+  if(j%3===1){headCarry(a.P,j+k*3,j%2===0);a.load=1}}
  // props in hands for the shoppers who hold a garment up to themselves
  for(const a of L)if(a.type==='hold'&&a.P.arms&&a.P.arms[1].el){const c=(IN_PAL[a.cat]||['#888'])[Math.floor(inH(a.ph*10|0,5)*4)],g=new THREE.Mesh(new THREE.BoxGeometry(.4,.55,.03),M(c));g.position.set(.05,-.36,.1);a.P.arms[1].el.add(g);a.prop=g}}
 function inLifeTick(dt,t,k){const L=INL.act[k];if(!L)return;const fx=IN.X+k*IN.DX;
  for(const a of L){const P=a.P;if(!P||!P.arms)continue;a.ph+=dt;const ph=a.ph,A0=P.arms[0],A1=P.arms[1];
   if(a.type==='walk'){if(a.stop>0){a.stop-=dt;P.g.rotation.y+=((a.sface||0)-P.g.rotation.y)*Math.min(1,dt*4);animate(P,0,dt);A1.rotation.x=-.5-.2*Math.sin(ph*2);if(P.head)P.head.rotation.y=.3*Math.sin(ph*.8);continue}
-   if(!a.o)a.o={x:P.g.position.x,z:P.g.position.z,z0:a.z0,dir:a.dir,sp:a.sp};inWalkStep(a.o,P,fx,dt);if(a.load){A0.rotation.x=-2.6;A0.rotation.z=.25}
+   if(!a.o)a.o={x:P.g.position.x,z:P.g.position.z,z0:a.z0,dir:a.dir,sp:a.sp};inWalkStep(a.o,P,fx,dt);if(a.load)headCarryPose(P)
    if(!a.load&&(a.cool=(a.cool||4)-dt)<0){a.cool=6+inH(ph*9|0,1)*8;if(inH(ph*13|0,2)<.5&&Math.hypot(fx+a.o.x-pos.x,a.o.z-pos.z)>3){a.stop=2.5+inH(ph*7|0,3)*3.5;const sd=a.o.z>=0?1:-1;a.sface=sd>0?0:Math.PI;a.o.z=sd*1.5;P.g.position.z=a.o.z}}continue}
   if(P.head)P.head.rotation.y=0;A0.rotation.z=0;A1.rotation.z=0;const E0=A0.el||{rotation:{}},E1=A1.el||{rotation:{}};E0.rotation.x=-.15;E1.rotation.x=-.15;
   // arms stay close to the body: the upper arm swings a little and the elbow does the bending, so nobody stands with stiff outstretched arms
