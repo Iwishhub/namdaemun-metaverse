@@ -225,7 +225,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.46</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.47</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1881,7 +1881,7 @@ function emo8Tick(dt,t){if(era!=='now'||!player)return;const t0=performance.now(
   for(const g of EMO8.sig){if(E.sg===g)continue;const d=Math.hypot(x-g.x,z-g.z);if(d>g.r)continue;E.sg=g;if(rnd()<.35+E.ex*.6){E.clapAt=t+.2+d*.04+(1-E.ex)*.6+rnd()*.3;E.clap=2.5+rnd()*1.5+(E.a>.55?3+rnd()*4:0)}}
   // walkers near a source sometimes stop to watch (not at the rite: cerClear brings spectators there)
   const walker=P.dir!=null&&P.s!=null;if(walker&&top&&top.tag!=='rite'&&w>.35&&!(P.stop>0)&&!P.czO&&(t-(E.st||0))>25&&rnd()<.25*w){P.stop=5+rnd()*8;E.st=t;E.face=Math.atan2(top.x-x,top.z-z)}
-  if(walker){if(P.sp0==null)P.sp0=P.sp;const GM=P.g9&&EMO9.gm.get(P.g9)||E;P.sp=P.sp0*(1+.18*(GM.a-.3)-(GM.v<-.25?.2:0))*(EMO9.eve&&!(E.src&&E.src.tag==='fest')?.9:1)}}
+  if(walker){if(P.sp0==null)P.sp0=P.sp;const GM=P.g9&&EMO9.gm.get(P.g9)||E;P.sp=P.sp0*(P.spk9||1)*(1+.18*(GM.a-.3)-(GM.v<-.25?.2:0))*(EMO9.eve&&!(E.src&&E.src.tag==='fest')?.9:1)}}
  // expression, every frame, for people near the player
  for(const P of L){const E=P.em8;if(!E||!P.g||!P.g.visible||!P.em8w)continue;if(Math.abs(P.em8w[0]-pos.x)+Math.abs(P.em8w[1]-pos.z)>45)continue;
   const walker=P.dir!=null&&P.s!=null,stopped=!walker||P.stop>0;
@@ -2010,7 +2010,7 @@ function emo9Tick(dt,t){if(era!=='now'||!player){if(EMO9.bar)EMO9.bar.hidden=tru
   if(P.sw9&&P.b&&!(E&&E.clapAt&&t>=E.clapAt&&t<E.clapAt+E.clap))P.b.rotation.z=.06*sw*(.7+.3*(E?E.ex:1));
   // big readable feelings: happy walkers carry the chin a little higher
   if(E&&E.v>.35&&!P.cv9&&P.dir!=null&&!(P.stop>0))P.head.rotation.x=Math.min(P.head.rotation.x,-.05)}
- e9Extra(dt,t,L);e9Groups(dt,t);e9PlayerTick(t);EMO9.ms=(EMO9.ms||0)*.95+(performance.now()-t0)*.05}
+ e9Extra(dt,t,L);e9Groups(dt,t);e9Events(dt,t);e9PlayerTick(t);EMO9.ms=(EMO9.ms||0)*.95+(performance.now()-t0)*.05}
 // --- icon gate: small icons, never everyone at once (hard cap, per-person cooldown, global spacing, thinner in dense crowds)
 function e9Gate(P,txt){const t=EMO9.t||0;if(P.ic9>t)return false;const cap=EMO9.icCap||4;if(EMO.length>=cap||t-(EMO9.icLast||-9)<.35){EMO9.st.icBlock=(EMO9.st.icBlock||0)+1;return false}
  if(P.em8w){let c=0;e9Near(P.em8w[0],P.em8w[1],4,()=>c++);if(c>7&&rnd()<.6)return false}P.ic9=t+8+rnd()*6;EMO9.icLast=t;return true}
@@ -2060,6 +2060,102 @@ function e9Groups(dt,t){const R=EMO9.R;for(const[g,M]of EMO9.g9){if(M.length<2)c
   if(ads.length>=2){const[a,b]=ads;const d=a.g.position.distanceTo(b.g.position);if(d<1.5&&!a.cv9){
    if(sad&&F.cf){e9Arm(a,b,.95,-.35+.06*Math.sin(t*5),-.5);EMO9.st.comfort=(EMO9.st.comfort||0)+dt}
    else if(happy&&F.lk&&!kids.length&&a.dir!=null&&!(a.stop>0)){e9Arm(a,b,.16,.1,-.9);e9Arm(b,a,.1,-.05);EMO9.st.armlink=(EMO9.st.armlink||0)+dt}}}}}
+// ---------- v10.47 event director: small happenings close to the player (one at a time, nothing runs between events) ----------
+if(!window.WX8)window.WX8={rain:0};
+const EV9={cur:null,next:0,log:[],pool:{}};
+function e9Near2(x,z,r){const A=[];e9Near(x,z,r,(Q,d)=>A.push([Q,d]));A.sort((a,b)=>a[1]-b[1]);return A}
+function e9Walk(n){return n.dir!=null&&n.s!=null&&n.path}
+function e9Bell(x,z){const G=e9Out(x,z,1.1);if(!G)return;const t0=AC.currentTime;for(let i=0;i<4;i++){for(const[f,g]of[[1760,.5],[2640,.25],[4100,.1]]){const o=AC.createOscillator(),e=AC.createGain();o.frequency.value=f;e.gain.setValueAtTime(0,t0+i*.32);e.gain.linearRampToValueAtTime(g,t0+i*.32+.005);e.gain.exponentialRampToValueAtTime(.001,t0+i*.32+.6);o.connect(e);e.connect(G);o.start(t0+i*.32);o.stop(t0+i*.32+.65)}}}
+function e9Clap1(Q,t,dur){if(!Q.em8)return;Q.em8.clapAt=t+.2+rnd()*.6;Q.em8.clap=dur||2.5}
+function e9Prop(k){if(EV9.pool[k])return EV9.pool[k];let g=new THREE.Group();
+ if(k==='balloon'){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshLambertMaterial({color:'#e8453c'}));b.scale.y=1.18;b.position.y=.85;g.add(b);const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.7,4),new THREE.MeshBasicMaterial({color:'#eee'}));s.position.y=.35;g.add(s)}
+ else if(k==='cat'){const m1=new THREE.MeshLambertMaterial({color:'#d9963f'}),m2=new THREE.MeshLambertMaterial({color:'#f2d2a2'});const body=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),m1);body.scale.set(.9,1.1,1.5);body.position.y=.2;g.add(body);const h=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),m1);h.position.set(0,.4,.22);g.add(h);[-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.045,.1,4),m1);e.position.set(sd*.07,.51,.22);g.add(e)});const mz=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),m2);mz.position.set(0,.37,.32);g.add(mz);const tl=new THREE.Mesh(new THREE.CylinderGeometry(.025,.02,.36,6),m1);tl.position.set(0,.34,-.3);tl.rotation.x=-.5;g.add(tl);g.userData.tail=tl}
+ else if(k==='cart'){const w=new THREE.MeshLambertMaterial({color:'#7a5a3a'}),bx=new THREE.MeshLambertMaterial({color:'#c9a46a'}),dk=new THREE.MeshLambertMaterial({color:'#222'});const bed=new THREE.Mesh(new THREE.BoxGeometry(.9,.08,1.3),w);bed.position.y=.42;g.add(bed);
+  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.4),bx);c.position.set((i%2)*.2-.1,.62+Math.floor(i/2)*.32,(i-1)*.38);g.add(c)}[-1,1].forEach(sd=>{const wh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,12),dk);wh.rotation.z=Math.PI/2;wh.position.set(sd*.48,.2,-.3);g.add(wh)});
+  const hd=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.9,6),w);hd.rotation.z=Math.PI/2;hd.position.set(0,.95,.85);g.add(hd);[-1,1].forEach(sd=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.5),w);r.position.set(sd*.42,.7,.68);r.rotation.x=.5;g.add(r)})}
+ g.visible=false;scene.add(g);return EV9.pool[k]=g}
+function e9Porter(){if(EV9.porter)return EV9.porter;const P=person('#5a6a7a','#3a3a40',1,false);P.age8='adult';P.g.visible=false;scene.add(P.g);return EV9.porter=P}
+const EV9D={
+ balloon:{need:()=>npcs.some(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<22),
+  start(t){const C=npcs.filter(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<22);const c=C[Math.floor(rnd()*C.length)],b=e9Prop('balloon');b.visible=true;
+   const p=c.g.position;b.position.set(p.x,1.0*c.g.scale.y,p.z);c.stop=16;const tx=pos.x-p.x,tz=pos.z-p.z,l=Math.hypot(tx,tz)||1;e9Icon(c,'🎈',1.2);return{c,b,vx:tx/l*.55,vz:tz/l*.55,lost:t+1.2,caught:0}},
+  tick(S,dt,t){const{c,b}=S,u=t-S.t0;if(u<S.lost-S.t0){pose(c,'look',t);return true}
+   if(!S.caught){b.position.x+=S.vx*dt;b.position.z+=S.vz*dt;b.position.y+=(u<5?.32:.9)*dt;b.rotation.z=.15*Math.sin(t*2);
+    if(!S.oh){S.oh=1;e9Icon(c,'😢',1.6);for(const[Q,d]of e9Near2(c.g.position.x,c.g.position.z,9)){if(Q===c)continue;Q.ev9={k:'reach',at:t+.2+d*.08,until:t+6+rnd()*2};if(e9Walk(Q)&&!(Q.stop>0)&&rnd()<.6)Q.stop=6;if(d<5&&rnd()<.4)e9Icon(Q,'😮',1)}}
+    for(const P of [c].concat(e9Near2(c.g.position.x,c.g.position.z,9).map(a=>a[0])))if(P.ev9&&P.ev9.k==='reach'&&t>P.ev9.at&&t<P.ev9.until){pose(P,'point',t);e9Look(P,b.position.x,b.position.z)}
+    pose(c,'cheer',t);e9Look(c,b.position.x,b.position.z);
+    // the player can jump and catch it
+    if(Math.hypot(pos.x-b.position.x,pos.z-b.position.z)<1.3&&b.position.y<(pos.y||0)+2.9){S.caught=t;EV9.log.push('balloon caught');toast(TC('풍선을 잡았어요! 아이에게 돌려줄게요'));}
+    if(u>14){b.visible=false;const M=c.g9&&EMO9.g9.get(c.g9),a=M&&M.find(m=>m!==c&&m.age8!=='child');if(a){a.ev9={k:'comfort',q:c,at:t,until:t+4};a.stop=4}c.stop=4;return false}return true}
+   // caught: the balloon floats back into the child's hand, the child hops, people clap
+   const k=Math.min(1,(t-S.caught)/1.2);b.position.lerp(new THREE.Vector3(c.g.position.x,1.0,c.g.position.z),k*.2);if(k>=1&&!S.thx){S.thx=1;emote(c,'고마워요!',1.6,1);EMO9.st.mimic++;for(const[Q,d]of e9Near2(c.g.position.x,c.g.position.z,10))if(Q!==c&&rnd()<.6)e9Clap1(Q,t,2.5)}
+   pose(c,k>=1?'jump':'look',t);e9Look(c,pos.x,pos.z);if(t-S.caught>4.5){b.visible=false;c.stop=.01;return false}return true},
+  end(S){S.b.visible=false}},
+ lost:{need:()=>npcs.some(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&n.g9&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<25),
+  start(t){const C=npcs.filter(n=>n.age8==='child'&&n.g.visible&&e9Walk(n)&&n.g9&&!n.cv9&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<25);const c=C[Math.floor(rnd()*C.length)];const M=npcs.filter(n=>n.g9===c.g9&&n!==c);const par=M.find(m=>m.age8!=='child')||M[0];if(!par)return null;
+   c.stop=999;e9Icon(c,'😢',1.6);return{c,par,ph:'lost',hx:c.g.position.x,hz:c.g.position.z}},
+  tick(S,dt,t){const{c,par}=S,u=t-S.t0,cp=c.g.position;
+   if(S.ph==='lost'){c.g.position.set(S.hx,0,S.hz);pose(c,'look',t);c.head.rotation.y=.8*Math.sin(t*1.3);if(!(S.cry>t)){S.cry=t+6;emote(c,u<2?'엄마…':'😢',1.4,1)}
+    // strangers walking past glance with concern
+    if(!(S.gl>t)){S.gl=t+2;for(const[Q,d]of e9Near2(cp.x,cp.z,6))if(Q!==c&&rnd()<.35)Q.gl9={x:cp.x,z:cp.z,at:t,until:t+1.8}}
+    const pd=Math.hypot(par.g.position.x-cp.x,par.g.position.z-cp.z);if(pd<8&&u>25){c.stop=.01;return false}if(pd>=8&&Math.hypot(pos.x-cp.x,pos.z-cp.z)<2){S.ph='follow';emote(c,'엄마 찾아 줄래요?',2,1);toast(TC('아이와 함께 부모를 찾아 주세요'))}
+    else if(u>70){S.ph='back';par.dir*=-1;par.stop=0}return true}
+   if(S.ph==='follow'){// the child walks behind the player
+    const bx=pos.x-Math.sin(heading)*1.1,bz=pos.z-Math.cos(heading)*1.1,d=Math.hypot(bx-S.hx,bz-S.hz);if(d>.05){const k=Math.min(1,dt*2.2*Math.max(.5,d));S.hx+=(bx-S.hx)*k;S.hz+=(bz-S.hz)*k}c.g.position.set(S.hx,0,S.hz);c.g.rotation.y=Math.atan2(pos.x-S.hx,pos.z-S.hz);animate(c,d>.3?1:0,dt);
+    par.stop=Math.max(par.stop||0,1);if(!(S.call>t)){S.call=t+5;emote(par,'아가, 어디 있니?',1.6,1)}// the parent waits and calls
+    if(Math.hypot(par.g.position.x-cp.x,par.g.position.z-cp.z)<3.2){S.ph='meet';S.mt=t;S.byPlayer=1;EV9.log.push('lost reunited by player')}return true}
+   if(S.ph==='back'){c.g.position.set(S.hx,0,S.hz);pose(c,'look',t);if(Math.hypot(par.g.position.x-cp.x,par.g.position.z-cp.z)<2.5){S.ph='meet';S.mt=t;EV9.log.push('lost reunited')}else if(u>110){S.ph='meet';S.mt=t}return true}
+   // reunion: the parent crouches to hug, people around are relieved and clap if the player helped
+   const k=t-S.mt;if(!S.joy){S.joy=1;par.stop=4;emote(par,'고마워요!',1.8,1);e9Icon(c,'😊',1.4);for(const[Q,d]of e9Near2(cp.x,cp.z,10)){if(Q===c||Q===par)continue;if(Q.em8){Q.em8.v=Math.min(1,Q.em8.v+.15)}if(S.byPlayer&&rnd()<.55)e9Clap1(Q,t,2.5)}}
+   const pp=par.g.position;S.hx+=(pp.x-S.hx)*Math.min(1,dt*2);S.hz+=(pp.z-S.hz)*Math.min(1,dt*2);c.g.position.set(S.hx-(pp.x-S.hx)*.0,0,S.hz);c.g.rotation.y=Math.atan2(pp.x-S.hx,pp.z-S.hz);par.g.rotation.y=Math.atan2(S.hx-pp.x,S.hz-pp.z);if(k<2.5)pose(par,'crouch',t);pose(c,'look',t);
+   if(k>3.5){c.path=par.path;c.dir=par.dir;c.s=par.s-par.dir*.9;c.lat=-(par.lat||.5);c.stop=.01;par.stop=.01;return false}return true},
+  end(S){S.c.stop=.01}},
+ sale:{need:()=>EMO9.vend.some(V=>Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z)<16),
+  start(t){const V=EMO9.vend.filter(V=>Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z)<16)[0];e9Bell(V.g.position.x,V.g.position.z);emote(V,'떨이요 떨이! 마지막 떨이!',2.4,1);toast(TC('깜짝 떨이가 시작됐어요'));
+   const x=V.g.position.x,z=V.g.position.z;let n=0;for(const[Q,d]of e9Near2(x,z,16)){if(Q===V)continue;if(rnd()<.55){n++;Q.ev9={k:'sale',x,z,at:t+.3+d*.1,until:t+9+rnd()*3};if(e9Walk(Q)&&!(Q.stop>0))Q.stop=9;if(d<7&&rnd()<.3)e9Icon(Q,'😲',1.1)}}return{V,x,z,n}},
+  tick(S,dt,t){const u=t-S.t0;if(u<3)pose(S.V,'call',t);if(u>1.5&&u<2)emote(S.V,'골라 골라!',1.4,1);
+   for(const[Q]of e9Near2(S.x,S.z,16))if(Q.ev9&&Q.ev9.k==='sale'&&t>Q.ev9.at&&t<Q.ev9.until){const w=Math.atan2(S.x-Q.g.position.x,S.z-Q.g.position.z);if(Q.sr9==null)Q.sr9=Q.g.rotation.y;Q.sr9+=wrapA(w-Q.sr9)*Math.min(1,dt*3);Q.g.rotation.y=Q.sr9;e9Look(Q,S.x,S.z);pose(Q,(Q.ph*10|0)%3?'look':'point',t)}else if(Q.sr9!=null&&!(Q.ev9&&t<Q.ev9.until))Q.sr9=null;
+   return u<12}},
+ cart:{need:()=>npcs.some(n=>n.g.visible&&e9Walk(n)&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<14),
+  start(t){const W=npcs.filter(n=>n.g.visible&&e9Walk(n)&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<14)[0];const q={path:W.path,s:W.s,dir:-W.dir,lat:0};q.s=Math.max(0,Math.min(q.path.L,q.s-q.dir*14));const P=e9Porter(),cart=e9Prop('cart');P.g.visible=cart.visible=true;return{q,P,cart,go:0}},
+  tick(S,dt,t){const{q,P,cart}=S;q.s+=q.dir*1.25*dt;S.go+=1.25*dt;const[x,z,dx,dz]=walkPos(q);const ry=Math.atan2(dx,dz);cart.position.set(x,0,z);cart.rotation.y=ry+Math.PI;P.g.position.set(x-dx*1.25,0,z-dz*1.25);P.g.rotation.y=ry;animate(P,1,dt);P.arms.forEach(a=>{a.rotation.x=-1.1;a.rotation.z=0});
+   if(!(S.call>t)){S.call=t+3.5;emote(P,'지나갑니다~!',1.6,1)}
+   // people ahead step aside to the nearer edge and look
+   for(const[Q,d]of e9Near2(x+dx*2,z+dz*2,3.2)){if(Q===P)continue;if(e9Walk(Q)){const side=Math.sign(Q.lat||1);Q.lat+=(side*Math.max(Math.abs(Q.lat),Math.min(1.6,(Q.path.w||3)*.45))-Q.lat)*Math.min(1,dt*3);if(!Q.cg9){Q.cg9=1;EMO9.st.yield=(EMO9.st.yield||0)+1}}Q.gl9={x,z,at:t,until:t+1.2}}
+   return S.go<28&&q.s>0&&q.s<q.path.L},
+  end(S){S.P.g.visible=false;S.cart.visible=false;for(const n of npcs)n.cg9=0}},
+ cat:{need:()=>FP.galchi&&Math.hypot(FP.galchi.px-pos.x,FP.galchi.pz-pos.z)<22,
+  start(t){const f=FP.galchi;let V=null,bd=12;for(const v of EMO9.vend){const d=Math.hypot(v.g.position.x-f.px,v.g.position.z-f.pz);if(d<bd){bd=d;V=v}}const g=e9Prop('cat');g.visible=true;const a=rnd()*6.28,sx=f.px+Math.cos(a)*5,sz=f.pz+Math.sin(a)*5;const[qx,qz]=typeof nearFree==='function'?nearFree(sx,sz,4):[sx,sz];g.position.set(qx,0,qz);return{g,V,f,sx:qx,sz:qz}},
+  tick(S,dt,t){const{g,f}=S,u=t-S.t0,tx=f.px,tz=f.pz;const tl=g.userData.tail;if(tl)tl.rotation.z=.4*Math.sin(t*4);
+   if(u<6){// sneaking in, low and slow
+    const dx=tx-g.position.x,dz=tz-g.position.z,l=Math.hypot(dx,dz);if(l>1.2){g.position.x+=dx/l*.5*dt;g.position.z+=dz/l*.5*dt}g.rotation.y=Math.atan2(dx,dz);g.scale.y=.85;return true}
+   if(!S.shoo){S.shoo=1;if(S.V){emote(S.V,'이 녀석! 저리 가!',1.6,1);S.V.wv9={k:'call',t0:t,dur:1.6}}e9Icon(g.visible?S.V||player:player,'🐟',1)}
+   if(u<6.4)return true;g.scale.y=1;const dx=g.position.x-tx,dz=g.position.z-tz,l=Math.hypot(dx,dz)||1;g.position.x+=dx/l*4*dt;g.position.z+=dz/l*4*dt;g.rotation.y=Math.atan2(dx,dz);g.position.y=.05*Math.abs(Math.sin(t*14));
+   if(!S.lol){S.lol=1;for(const[Q,d]of e9Near2(tx,tz,12)){if(Q===S.V)continue;if(rnd()<.6){Q.ev9={k:'laugh',at:t+.2+d*.06,until:t+2.2};if(rnd()<.35)e9Laugh(Q,.2+d*.06);if(d<6&&rnd()<.3)e9Icon(Q,'😆',1.1)}}}
+   for(const[Q]of e9Near2(tx,tz,12))if(Q.ev9&&Q.ev9.k==='laugh'&&t>Q.ev9.at&&t<Q.ev9.until){pose(Q,'laugh',t);e9Look(Q,g.position.x,g.position.z)}
+   return u<9},
+  end(S){S.g.visible=false;S.g.position.y=0}},
+ rain:{need:()=>false,start(t){WX8.rain=1;EV9.rainUntil=t+60;return{}},tick(S,dt,t){if(t>EV9.rainUntil)WX8.rain=0;return WX8.rain>0},end(){WX8.rain=0}}};
+function e9Ev(k){const t=EMO9.t||0;if(EV9.cur)e9EvEnd();const D=EV9D[k];if(!D)return'no event';const S=D.start(t);if(!S)return'no actors';S.k=k;S.t0=t;EV9.cur=S;EV9.log.push(k);EMO9.st['ev_'+k]=(EMO9.st['ev_'+k]||0)+1;return k}
+function e9EvEnd(){const S=EV9.cur;if(!S)return;try{EV9D[S.k].end&&EV9D[S.k].end(S)}catch(e){}for(const n of npcs){if(n.ev9)n.ev9=null}EV9.cur=null;EV9.next=(EMO9.t||0)+90+rnd()*90}
+function e9Events(dt,t){if(!EV9.next)EV9.next=t+50+rnd()*40;
+ if(EV9.cur){let go=false;try{go=EV9D[EV9.cur.k].tick(EV9.cur,dt,t)}catch(e){console.error(e)}if(!go)e9EvEnd()}
+ else if(t>EV9.next&&!tour&&!drive&&!ride&&!cerAct&&!(FEST.on&&Math.hypot(FP.fest.px-pos.x,FP.fest.pz-pos.z)<40)){const ks=['balloon','lost','sale','cart','cat'].filter(k=>{try{return EV9D[k].need()}catch(e){return false}});if(ks.length)e9Ev(ks[Math.floor(rnd()*ks.length)]);else EV9.next=t+20}
+ // generic reactions owned by events that outlive the event's own loop
+ for(const n of npcs){const E=n.ev9;if(!E||!n.g.visible)continue;if(t>E.until){n.ev9=null;continue}if(E.k==='comfort'&&t>E.at){pose(n,'look',t);e9Arm(n,E.q,.95,-.35+.06*Math.sin(t*5),-.5);e9Look(n,E.q.g.position.x,E.q.g.position.z)}}
+ // rain (drawn by the scene thread): people cover their heads, hurry, keep to the shop eaves, look at each other and laugh, then walk on
+ const R=WX8.rain||0;if(R>.3||EMO9.wet){if(R>.3&&!EMO9.wet){EMO9.wet=t;EMO9.st.rain=(EMO9.st.rain||0)+1}
+  for(const n of npcs){if(!n.g.visible||!e9Walk(n)||n.cv9)continue;const nr=Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)<EMO9.R;
+   if(R>.3){if(n.rn9==null){n.rn9={sp:n.sp,lat:n.lat0,stop:rnd()<.55,at:t+rnd()*2.5};}const W=n.rn9;if(t<W.at)continue;
+    const edge=Math.sign(n.lat||n.lat0||1)*Math.min(1.9,(n.path.w||3)*.48);n.lat0=edge;
+    if(W.stop&&Math.abs(n.lat-edge)<.25&&!W.st){W.st=1;n.stop=999;n.rr9=n.g.rotation.y}
+    if(!W.stop){n.spk9=1.45;n.sp=W.sp*1.45}
+    if(nr){if(n.stop>0){// sheltering: face the street, glance up, smile at the person next to them
+      if(!(W.lk>t)){W.lk=t+4+rnd()*5;W.mode=rnd()<.35?'up':rnd()<.5?'mate':'look';if(W.mode==='mate'&&rnd()<.4){e9Laugh(n,rnd()*.4);e9Icon(n,'😅',1.2)}}
+      pose(n,W.mode==='mate'?'laugh':'fold',t);if(W.mode==='up')n.head.rotation.x=-.35;else if(W.mode==='mate'){let q=null,bd=2.2;e9Near(n.g.position.x,n.g.position.z,2.2,(Q,d)=>{if(Q!==n&&d<bd){bd=d;q=Q}});if(q)e9Look(n,q.g.position.x,q.g.position.z)}}
+     else{const A=n.nc?n.arms[0]:n.arms[1];A.rotation.x=-2.7;A.rotation.z=(A.position.x>0?-1:1)*.25;if(A.el)A.el.rotation.x=-1.6;n.head.rotation.x=.12}}}
+   else if(n.rn9){const W=n.rn9;if(!W.end)W.end=t+rnd()*6;if(t>W.end){n.sp=W.sp;n.spk9=1;n.lat0=W.lat;if(W.st)n.stop=.01;n.rn9=null}}}
+  if(R<=.3&&!npcs.some(n=>n.rn9))EMO9.wet=0}}
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
 // ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
 // Real 2026 schedule (royalguard.kr): 남대문시장 순라 after the 11:30 change (2대), 서울역 방면 순라 after the 14:45 change (1대).
