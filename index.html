@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.14</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.15</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -768,11 +768,15 @@ function ncGeo(c){let g=NC.geo.get(c);if(g)return g;g=new THREE.BufferGeometry()
   g.setAttribute('skinIndex',new THREE.BufferAttribute(I,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4))}
  g.computeBoundingSphere();if(c.w)g.boundingSphere.radius*=1.35;NC.geo.set(c,g);return g}
 function ncFace(V){let m=NC.faceM.get(V.id);if(m)return m;const t=new THREE.TextureLoader().load(V.face);t.anisotropy=4;
- m=new THREE.MeshPhongMaterial({map:t,transparent:true,depthWrite:false,shininess:6,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});NC.faceM.set(V.id,m);return m}
+ m=ncToon(new THREE.MeshPhongMaterial({map:t,transparent:true,depthWrite:false,shininess:6,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));NC.faceM.set(V.id,m);return m}
 // per-pixel lighting: the baked bodies have larger triangles than the old cylinders, and per-vertex (Lambert) light shows them
-function ncP(c,o){return new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:6,specular:0x0c0c0c},o||{}))}
+// v10.15 2.5D character shading: a soft two-tone light ramp (lit side flat, one gentle terminator, the shadow side lifted, not black)
+// and a faint rim light, so arms and clothes read as painted forms instead of faceted plastic
+const NC_TOON_PARS=THREE.ShaderChunk.lights_phong_pars_fragment.replace('float dotNL = saturate( dot( geometry.normal, directLight.direction ) );','float wNL = dot( geometry.normal, directLight.direction ); float dotNL = smoothstep( -0.12, 0.5, wNL ) * 0.78 + 0.22 * saturate( wNL * 0.5 + 0.5 );');
+function ncToon(m){if(!m||m.userData.toon)return m;m.userData.toon=1;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_phong_pars_fragment>',NC_TOON_PARS).replace('#include <envmap_fragment>','#include <envmap_fragment>\n outgoingLight += diffuseColor.rgb * 0.2 * pow( 1.0 - saturate( dot( normalize( normal ), normalize( vViewPosition ) ) ), 3.0 );')};m.customProgramCacheKey=()=>'nctoon';return m}
+function ncP(c,o){return ncToon(new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:6,specular:0x0c0c0c},o||{})))}
 // three r128 keeps one compiled program per material, so a skinned mesh needs its own material; it shares the colour object, so recolouring the original recolours it
-function ncSk(m){if(!m||m.skinning)return m;let p=NC.sk.get(m);if(!p){p=m.clone();p.skinning=true;p.color=m.color;p.userData=m.userData;NC.sk.set(m,p)}return p}
+function ncSk(m){if(!m||m.skinning)return m;let p=NC.sk.get(m);if(!p){p=m.clone();p.skinning=true;p.color=m.color;p.userData=m.userData;if(m.userData.toon){p.onBeforeCompile=m.onBeforeCompile;p.customProgramCacheKey=m.customProgramCacheKey}NC.sk.set(m,p)}return p}
 function ncPh(m){if(!m||!m.isMeshLambertMaterial)return m;let p=NC.ph.get(m);if(!p){p=ncP(m.color.clone());p.userData.ncSrc=m;NC.ph.set(m,p)}return p}
 // hair sits on the scalp and tops on the skirt: a small depth bias keeps the outer layer in front where the low-poly layers touch
 const NC_OFS=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-3*k});
@@ -782,8 +786,11 @@ function ncHair(V){const c=NC_HAIR[V.hc];if(!c)return ncPhH(hairM);let m=NC.hair
 // which body: kids below 0.85 scale, robes for hanbok callers, otherwise a fixed hash so the world's random sequence stays the same
 function ncPick(scale,fem,robe,want){if(want&&NC.V[want])return NC.V[want];const h=hash(++NC.k,577);
  if(scale<.85)return (fem?NC.K.f:NC.K.m)[0];if(robe&&!fem)return NC.R[Math.floor(h*NC.R.length)];const L=fem?NC.F:NC.Mx;return L[Math.floor(h*L.length)]}
+// v10.15: top and bottom always differ in lightness, so the waistline reads at a glance (same-colour suits get a darker trouser)
+const _hA={},_hB={};function ncContrast(tm,bm){if(!tm||!bm||!tm.color||!bm.color)return;tm.color.getHSL(_hA);bm.color.getHSL(_hB);const d=_hA.l-_hB.l;if(Math.abs(d)>=.13)return;
+ const l=d>=0||_hA.l>.5?Math.max(.05,_hA.l-.15):Math.min(.85,_hA.l+.15);bm.color.setHSL(_hB.h,_hB.s,l)}
 function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&o.v);
- const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tm=ncP(top,NC_OFS(1)),bm=ncP(bottom),hm=ncHair(V);
+ const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tm=ncP(top,NC_OFS(1)),bm=ncP(bottom),hm=ncHair(V);if(!robe)ncContrast(tm,bm);
  const mat=c=>c.m==='top'?tm:c.m==='bottom'?bm:c.m==='shoes'?ncPh(shoeM):c.m==='skin'?ncPh(skin):c.m==='hair'?hm:c.m==='face'?ncFace(V):ncFix(c.c);
  const put=(s,par)=>{let shoe=null;for(const c of V.ch)if(c.s===s){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.m==='face'){m.renderOrder=2;m.castShadow=false}par.add(m);if(c.m==='shoes')shoe=m}return shoe};
  put('b',b);
@@ -822,7 +829,7 @@ function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',whi
     if(k==='bk'&&!P.nc){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
   if(k[1]==='y'){P.legs.forEach(l=>l.shoe.material=white);if(k==='by'){part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);packStraps(P,P.b,1.2,-.19,.42,.15)}}
   // v10.10: no default cross-body bag on the player characters (user request)
-  if(window.__OUT){const o=fem||k[1]==='k'?__OUT:['#f4f4f0',__OUT[1]];P.tm.color.set(o[0]);P.bm.color.set(o[1]);P.c0=[...o]} // v10.9: the male player wears a plain white shirt
+  if(window.__OUT){const o=fem||k[1]==='k'?__OUT:['#f4f4f0',__OUT[1]];P.tm.color.set(o[0]);P.bm.color.set(o[1]);if(P.nc)ncContrast(P.tm,P.bm);P.c0=[o[0],'#'+P.bm.color.getHexString()]} // v10.9: the male player wears a plain white shirt
   P.g.position.copy(pos);P.g.rotation.y=heading;if(window.__era&&window.__era!=='now')dress(P,window.__era,{i:0,kid:k[1]==='k',young:k[1]==='y'});if(window.__wearReady)applyWear(P)}
 const walkPaths=roadNet.filter(n=>/footway|service|pedestrian/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0],nm:n.r.n||''}}).filter(c=>c.L>25);
 const laneW=w=>{const m=w.P[Math.floor(w.P.length/2)];return w.L*(/남대문시장/.test(w.nm)?3:1)*(pip(m[0],m[1],market)?2:.4)},wpick=a=>{let T=0;for(const w of a)T+=laneW(w);let r=rnd()*T;for(const w of a){r-=laneW(w);if(r<=0)return w}return a[a.length-1]};

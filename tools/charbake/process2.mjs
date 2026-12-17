@@ -82,7 +82,7 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
    let A=N;for(let k=0;k<it;k++){const B=new Float32Array(n*3);for(let v=0;v<n;v++){let x=A[v*3],y=A[v*3+1],z=A[v*3+2];const l0=Math.hypot(x,y,z)||1;x/=l0;y/=l0;z/=l0;for(const u of adj[v]){const l=Math.hypot(A[u*3],A[u*3+1],A[u*3+2])||1;x+=A[u*3]/l;y+=A[u*3+1]/l;z+=A[u*3+2]/l}B[v*3]=x;B[v*3+1]=y;B[v*3+2]=z}A=B}N.set(A)}
   // decimate the whole piece first (keeps joints consistent), then split by segment
   const pos32=new Float32Array(P);const idx32=new Uint32Array(I);
-  let r=RATIO;if(mat==='head')r=RATIO*3;if(mat==='hair')r=RATIO*.9;if(mat==='top'||mat==='bottom')r=RATIO*2;if(/^hand/.test(C.name))r=RATIO*1.1;
+  let r=RATIO;if(mat==='head')r=RATIO*3;if(mat==='hair')r=RATIO*.9;if(mat==='top'||mat==='bottom')r=RATIO*2;if(/^hand/.test(C.name))r=RATIO*2.2;
   const target=Math.max(36,Math.floor(I.length*r/3)*3);
   const skinned=(C.skin&&mat!=='shoes')||/^hand/.test(C.name);
   if(skinned){const pi=new Uint32Array(I);const tg=Math.min(pi.length,Math.max(36,Math.floor(pi.length*r/3)*3));const e0=ERR*(mat==='top'||mat==='bottom'?.5:1);

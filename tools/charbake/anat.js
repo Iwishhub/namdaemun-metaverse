@@ -144,7 +144,8 @@ A.bodySDF=function(Q,J){const P=A.bodyParts(Q,J);const s=Q.s;
 A.HANDPOSE={relax:{c:[.35,.55,.45],t:.3,sp:.05},open:{c:[.02,.05,.03],t:-.1,sp:.18},fist:{c:[1.5,1.65,1.2],t:.95,sp:0},grip:{c:[1.0,1.25,.9],t:.7,sp:.02},
  point:{c:[1.5,1.6,1.2],t:.8,sp:0,ext:[1,0,0,0]},peace:{c:[1.5,1.6,1.2],t:.9,sp:.14,ext:[1,1,0,0]},thumb:{c:[1.5,1.6,1.2],t:-.6,sp:0},
  hold:{c:[.7,.9,.6],t:.55,sp:.03},
- soft:{c:[.3,.45,.35],t:.12,sp:0,fk:.88,bl:.022,fat:1.12,tk:.75,tx:-.3},// v10.8 game rest hand: fingers together, gently curled, thumb along the index; blended so it reads as one calm shape at low poly
+ soft:{c:[.32,.5,.38],t:.2,sp:.025,fk:.95,bl:.01,fat:1.0,tk:.85,tx:-.42},// v10.15: relaxed hand with readable fingers (slight gaps, natural curl) instead of a mitten blob
+ // v10.8 game rest hand: fingers together, gently curled, thumb along the index; blended so it reads as one calm shape at low poly
  wave:{c:[.1,.15,.1],t:0,sp:.12},pinch:{c:[.9,1.1,.8],t:.85,sp:.02,ext:[0,0,1,1]}};
 A.handSDF=function(Q,pose='relax'){const s=Q.s*(1+Q.kid*.15)*(1-Q.fem*.07)*(1+Q.fat*.08+Q.mus*.06);const hp=A.HANDPOSE[pose]||A.HANDPOSE.relax;
  const pw=.074*s,pl=.078*s,pt=.024*s;const fl=[.072,.08,.075,.06].map(v=>v*s*(hp.fk||1)),fr=[.0088,.0093,.0089,.0078].map(v=>v*s*(1+Q.fat*.15)*(hp.fat||1));

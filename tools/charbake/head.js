@@ -36,14 +36,14 @@ HD.headSDF=function(F,Q){const h=Q.hh*(F.headScale||1);const fem=Q.fem,kid=Q.kid
  const fat=C.clamp(F.fat+Q.fat*.35+kid*.35,0,1.6);const agef=F.age;
  // face loft: [t (y/h), half width, half depth, z centre]
  const jl=F.jawL*.035*fl;
- const FK=[[-.03-jl,.08*chin,.06,.14+chinZ],[.045-jl*.6,.14*chin+ja*.01,.105,.142+chinZ],[.11-jl*.3,.215*jawW+ja*.045,.175,.108+chinZ*.5],[.2,.285*jawW+ja*.06+fat*.02,.25,.05],
+ const FK=[[-.015-jl,.08*chin,.055,.125+chinZ],[.045-jl*.6,.14*chin+ja*.01,.1,.135+chinZ],[.11-jl*.3,.215*jawW+ja*.045,.175,.108+chinZ*.5],[.2,.285*jawW+ja*.06+fat*.02,.25,.05],
   [.31,.34+fat*.025,.3,.025],[.42,.372,.335,.0],[.55,.385,.35,-.015],[.7,.36,.33,-.03]].map(r=>[r[0]*fl,r[1]*h*fw,r[2]*h,r[3]*h*(1+sty*.1)]);
  const cr=[0,(.6+F.foreheadH*.03)*h*fl,-.045*h],crR=[.405*h*cw*(1-sty*.02),.43*h*fl*(1+F.foreheadH*.04),.47*h*(1+kid*.03)];
  const ey=(.43+F.eyeY*.025+(st==='C'?.03:0)-kid*.03)*h*fl,ex=(.168+F.eyeSep*.012)*h*fw*(st==='B'?1.06:1);
  const nb=F.noseH*(.55+sty*.45+.2*(1-fem))*(1-kid*.5),nL=1+F.noseL*.15,nW=1+F.noseW*.2;
  const mY=(.2+F.mouthY*.015+(kid*.01))*h*fl;
  const asym=F.asym*.008*h;
- const nTip=[0,(.31+F.noseUp*.01)*h*fl+(.01*h)*(1-nL),(.37+nb*.04)*h];const nTop=[0,ey+.005*h,.335*h];
+ const nTip=[0,(.31+F.noseUp*.01)*h*fl+(.01*h)*(1-nL),(.382+nb*.04)*h];const nTop=[0,ey+.005*h,.335*h];
  const f=p=>{const x=p[0],y=p[1],z=p[2];
   // cranium
   let d=C.ell(p,cr,crR);
@@ -53,7 +53,9 @@ HD.headSDF=function(F,Q){const h=Q.hh*(F.headScale||1);const fem=Q.fem,kid=Q.kid
    else if(t>FK[FK.length-1][0])fd=C.ell([x,z-pr[2],(t-FK[FK.length-1][0])*h],[0,0,0],[pr[0],pr[1],.12*h]);}
   d=C.smin(d,fd,.12*h);
   // v10.9 a real chin: a small rounded point in front and a jaw underside that turns back toward the neck, so the profile does not run straight from mouth to neck
-  d=C.smin(d,C.ell(p,[0,-.005*h*fl,(.215+chinZ*1.2)*h],[.085*h*chin,.065*h,.06*h]),.04*h);
+  d=C.smin(d,C.ell(p,[0,.012*h*fl,(.2+chinZ)*h],[.08*h*chin,.055*h,.052*h]),.04*h); // v10.15: smaller and set back so the chin sits behind the lips (no jutting jaw)
+  // v10.15 jaw underside: cut away the fill between chin and neck so the jaw line turns back under the chin (clear jaw angle, slim neck line)
+  {const yl=-.035*h+Math.max(0,.17*h-z)*.38;d=C.smax(d,(yl-y)/1.07,.025*h)}
   // temples (slight hollow) and flat side planes in the semi-real style
   // cheekbones and cheeks
   const cbY=ey-(.07-F.cheekboneH*.03)*h;
@@ -63,7 +65,7 @@ HD.headSDF=function(F,Q){const h=Q.hh*(F.headScale||1);const fem=Q.fem,kid=Q.kid
   if(F.brow>0){const br=C.ell(p,[0,ey+.075*h,.28*h],[.3*h*fw,.05*h,.08*h*(.5+F.brow*.8)*(1-fem*.4)*Math.max(.15,1-kid)]);d=C.smin(d,br,.05*h)}
   if(F.eyeDepth>0){for(const k of[1,-1])d=C.smax(d,-C.ell(p,[k*ex,ey+.005*h,.38*h],[.085*h,.055*h,.07*h*(.4+F.eyeDepth)]),.04*h)}
   // midface / muzzle
-  d=C.smin(d,C.ell(p,[0,mY+.01*h,.23*h],[.13*h,.09*h,.1*h*(.8+F.midface*.4)]),.06*h);
+  d=C.smin(d,C.ell(p,[0,mY+.01*h,.24*h],[.13*h,.09*h,.105*h*(.8+F.midface*.4)]),.06*h);
   // lips (subtle volume)
   d=C.smin(d,C.ell(p,[0,mY-.005*h,.305*h],[.075*h*(1+F.lips*.2),.035*h,.03*h*(.6+F.lips)]),.025*h);
   // nose: bridge, tip, wings
