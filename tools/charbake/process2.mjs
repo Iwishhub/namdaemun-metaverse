@@ -116,6 +116,6 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  let hm={};{const hc=V.chunks.find(c=>c.mat==='head');const ey=V.headO[1]+V.ey;let fz=-1e9,ty=-1e9,hx=0,bz=1e9;for(let k=0;k<hc.pos.length/3;k++){const x=hc.pos[k*3],y=hc.pos[k*3+1],z=hc.pos[k*3+2];if(Math.abs(y-ey)<.012&&Math.abs(x)<.045)fz=Math.max(fz,z);ty=Math.max(ty,y);hx=Math.max(hx,Math.abs(x));bz=Math.min(bz,z)}
   const hair=V.chunks.filter(c=>c.mat==='hair');let hy2=ty;for(const c of hair)for(let k=0;k<c.pos.length/3;k++)if(Math.abs(c.pos[k*3])<.03&&Math.abs(c.pos[k*3+2]-hzE)<.03)hy2=Math.max(hy2,c.pos[k*3+1]);
   hm={eye:[(ey-hyE)*S,(fz-hzE)*S],top:(ty-hyE)*S,htop:(hy2-hyE)*S,hw:hx*S,back:(bz-hzE)*S}}
- res.push({hm,hand:[hl('R'),hl('L')],id:V.id,sex:V.sex,age:V.age,hc:V.hairColor,hs:V.hairStyle,S,hy:hyE*S,G,mouth:[0,(V.headO[1]+V.mY-hyE)*S,mz*S],h:V.h*S,face:V.face,ch:out});
+ res.push({hm,hand:[hl('R'),hl('L')],id:V.id,sex:V.sex,age:V.age,hc:V.hairColor,hs:V.hairStyle,S,hy:hyE*S,G,mouth:[0,(V.headO[1]+V.mY-hyE)*S,mz*S],h:V.h*S,face:V.face,faceX:V.faceX||undefined,ch:out});
  report.push(`${V.id} ${V.sex} ${V.age} tris ${Math.round(tris)} `+Object.entries(per).map(([k,v])=>k+':'+Math.round(v)).join(' '))}
 fs.writeFileSync(outp,'window.NCV='+JSON.stringify(res)+';\n');console.log(report.join('\n'));console.log('bytes',fs.statSync(outp).size);

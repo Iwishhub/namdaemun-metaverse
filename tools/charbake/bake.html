@@ -31,7 +31,9 @@ async function run0(){const V=window.VARS;
   // face texture (features only, transparent)
   const cv=document.createElement('canvas');cv.width=cv.height=v.face||256;FACE.paint(cv,ch.face,hf,ch.X,{style:ch.Q.st.key,fem:ch.Q.fem,kid:ch.Q.kid,age:ch.Q.age});
   const cv2=document.createElement('canvas');cv2.width=cv2.height=cv.width;const X2=FACE.mix([['neutral',1]]);X2.eyeBlinkL=X2.eyeBlinkR=1;
-  OUT.push({id:v.id,sex:v.prof.sex,age:v.prof.age,hairStyle:v.prof.hair&&v.prof.hair.style,hairColor:v.prof.hair&&v.prof.hair.color,J,headO:hw.toArray(),h:hf.h,win:hf.win,mY:hf.mY,ey:hf.ey,face:cv.toDataURL('image/png'),chunks,ms:Math.round(performance.now()-t0),tris:Math.round(ch.stats.tris)});
+  // v10.21: extra face paintings for the player characters, used when they pose for a photo (smile, big smile, playful wink)
+  let faceX=null;if(['gk','bk','f8','f4','pm2','pm4','m2','m4'].includes(v.id)){faceX={};for(const ex of['happy','beam','playful']){const c3=document.createElement('canvas');c3.width=c3.height=cv.width;FACE.paint(c3,ch.face,hf,FACE.mix([[ex,1]]),{style:ch.Q.st.key,fem:ch.Q.fem,kid:ch.Q.kid,age:ch.Q.age});faceX[ex]=c3.toDataURL('image/png')}}
+  OUT.push({faceX,id:v.id,sex:v.prof.sex,age:v.prof.age,hairStyle:v.prof.hair&&v.prof.hair.style,hairColor:v.prof.hair&&v.prof.hair.color,J,headO:hw.toArray(),h:hf.h,win:hf.win,mY:hf.mY,ey:hf.ey,face:cv.toDataURL('image/png'),chunks,ms:Math.round(performance.now()-t0),tris:Math.round(ch.stats.tris)});
   LOG.push(v.id+' '+Math.round(performance.now()-t0)+'ms');await new Promise(r=>setTimeout(r,0))}
  window.DONE=1}
 const s=document.createElement('script');s.src='jobs/'+location.hash.slice(1)+'.js';s.onload=run;document.head.appendChild(s);
