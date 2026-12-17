@@ -226,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.56</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.57</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1879,7 +1879,7 @@ function emo8Tick(dt,t){if(era!=='now'||!player)return;const t0=performance.now(
   if(nn){const k=Math.min(.6,.35*(1-w*.5)*(P.g9&&nn>1?1.4:1));tv+=(nv/nn-tv)*k;ta+=(na/nn-ta)*k}
   const r=1-Math.exp(-.5*(.6+E.ex*.6));E.v+=(tv-E.v)*r;E.a+=(ta-E.a)*r;E.src=top;E.w=w;
   // signals: applause spreads from the front, later for the quiet ones; some never join
-  for(const g of EMO8.sig){if(E.sg===g)continue;const d=Math.hypot(x-g.x,z-g.z);if(d>g.r)continue;E.sg=g;if(rnd()<.35+E.ex*.6){E.clapAt=t+.2+d*.04+(1-E.ex)*.6+rnd()*.3;E.clap=2.5+rnd()*1.5+(E.a>.55?3+rnd()*4:0)}}
+  SAFE(()=>cl10Person(P,E,x,z,t,top,w));
   // walkers near a source sometimes stop to watch (not at the rite: cerClear brings spectators there)
   const walker=P.dir!=null&&P.s!=null;if(walker&&top&&top.tag!=='rite'&&w>.35&&!(P.stop>0)&&!P.czO&&(t-(E.st||0))>25&&rnd()<.25*w){P.stop=5+rnd()*8;E.st=t;E.face=Math.atan2(top.x-x,top.z-z)}
   if(walker){if(P.sp0==null)P.sp0=P.sp;const GM=P.g9&&EMO9.gm.get(P.g9)||E;P.sp=P.sp0*(P.spk9||1)*(1+.18*(GM.a-.3)-(GM.v<-.25?.2:0))*(EMO9.eve&&!(E.src&&E.src.tag==='fest')?.9:1)}}
@@ -1986,13 +1986,13 @@ function emo9Tick(dt,t){if(era!=='now'||!player){if(EMO9.bar)EMO9.bar.hidden=tru
   // 2-4 sway to the music: started by a few keen ones, joined when the neighbours sway
   if(E.src&&E.src.tag==='fest'&&E.a>.6&&(!walker)){if(!P.sw9){let c=0;e9Near(x,z,4,Q=>{if(Q.sw9)c++});if(E.ex>.85||(c>=2&&rnd()<.5)||(c>=1&&rnd()<.15)){P.sw9=t;EMO9.st.sway++}}}else if(P.sw9&&(!E.src||E.src.tag!=='fest'||E.a<.45))P.sw9=0;
   // sorrow is quiet: now and then someone close to the fire story sniffles
-  if(E.v<-.42&&E.src&&E.src.tag==='fire'&&P.age8!=='child'&&dp<14&&!(P.sb9>t)){P.sb9=t+20+rnd()*25;if(rnd()<.18*E.ex){EMO9.st.sobEp=(EMO9.st.sobEp||0)+1;e9Sob(P);e9Icon(P,'😢',1.6)}}}
+  if(E.v<-.42&&E.src&&E.src.tag==='fire'&&P.age8!=='child'&&dp<14&&!(P.sb9>t)){P.sb9=t+20+rnd()*25;if(E.ex>.6&&rnd()<.07*E.ex){EMO9.st.sobEp=(EMO9.st.sobEp||0)+1;e9Sob(P);e9Icon(P,'😢',1.6)}}}
  // applause: sync level follows the time since applause began (Neda: random, then one slower beat, then apart)
  let nc=0,wsum=0,ax=0,az=0;for(const P of L){const E=P.em8;if(!E||!E.clapAt||t<E.clapAt||t>E.clapAt+E.clap||!P.em8w)continue;nc++;const f=Math.max(0,1-Math.hypot(P.em8w[0]-pos.x,P.em8w[1]-pos.z)/30);wsum+=f;ax+=P.em8w[0]*f;az+=P.em8w[1]*f}
  if(EMO9.pe&&EMO9.pe.k==='clap'){nc++;wsum+=1;ax+=pos.x;az+=pos.z}
  if(nc>0){if(EMO9.apT0<0)EMO9.apT0=t;EMO9.apLast=t}else if(t-EMO9.apLast>1.2)EMO9.apT0=-1;
  const u=EMO9.apT0<0?0:(t-EMO9.apT0)%13,ts=nc<5?0:u<2.5?0:u<5?(u-2.5)/2.5:u<9.5?1:u<11.5?1-(u-9.5)/2:0;EMO9.sync+=(ts-EMO9.sync)*Math.min(1,dt*2);EMO9.clk+=dt*(1-.48*EMO9.sync);
- if(wsum>0&&AC&&AC.state==='running'&&SND.amb){const cx=ax/wsum,cz=az/wsum,G=e9Out(cx,cz,Math.min(1.4,.35+wsum*.08));if(G){const now=AC.currentTime,rate=Math.min(28,wsum*3.6)*(1-EMO9.sync*.8);EMO9.acc+=rate*dt;while(EMO9.acc>=1){EMO9.acc-=1;e9Clap(now+rnd()*dt,G)}
+ if(wsum>0&&AC&&AC.state==='running'&&SND.amb){const G=cl10Sound(dt,t,wsum,ax,az);if(G){const now=AC.currentTime;
    const kb=Math.floor((EMO9.clk*13-Math.PI/2)/(Math.PI*2));if(kb!==EMO9.beatK){EMO9.beatK=kb;if(EMO9.sync>.55){const m=Math.min(8,Math.ceil(wsum));for(let q=0;q<m;q++)e9Clap(now+rnd()*.025,G);EMO9.st.clapS++}}}}
  // theatre: the market hushes at solemn moments and at the rite's last beat
  let hz=solemn?.65:0;try{if(cerAct){const a=cerSchedule();if(a&&a.t>CDUR[a.kind]-8&&Math.hypot(pos.x-GC[0],pos.z-GC[1])<45)hz=Math.max(hz,.35)}}catch(e){}EMO9.hush+=(hz-EMO9.hush)*Math.min(1,dt*.8);
@@ -5672,7 +5672,8 @@ reactTick=function(dt,t,moving){const P=player;if(!tour||tour.state!=='here'||mo
   case'cheer':if(u<1.6)pose(P,'cheer',u);else{rxReset()}break;
   case'yum':pose(P,'chew',u);break;
   case'bow':pose(P,'bow',Math.min(u,1.3));break;
-  case'look':pose(P,'look',u*1.6);break}}
+  case'look':pose(P,'look',u*1.6);break;
+  case'hush':H.rotation.x=.36*fade;if(P.b)P.b.rotation.x=.05*fade;break}}
 // tour state changes: put the docent's arms down when walking, drop old shots, catch arrivals
 {const _mt=mTick;mTick=function(dt,t){_mt(dt,t);if(!tour){SHOTQ.length=0;ARRV=null;return}if(tour.state==='walk'&&tour._wk!==tour.i){tour._wk=tour.i;SHOTQ.length=0;doc.arms.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(0,0,0)});if(doc.b)doc.b.rotation.x=0;doc.head.rotation.set(0,0,0)}if(tour.state==='here')tour._wk=-1}}
 // ---------- people meeting people: nobody walks through anybody ----------
@@ -6379,6 +6380,170 @@ function autoTgt(a,c,hl,x,z,dx,dz){let tgt=99;
   const room=f-hl-vDims(o)[0]-2.2;tgt=Math.min(tgt,room<=0?0:Math.sqrt(2*5*room)*.9)}
  const p=a.path;if(typeof sigOn==='function'&&sigOn()&&p&&p.sg)for(const q of p.sg){if(q.dir!==a.dir)continue;const ah=(q.s-a.s)*a.dir-hl;if(ah<-.3||ah>45)continue;const st=sigState(q.J,q.g),v=a.v||0;if(st===2||(st===1&&ah>v*v/10+1))tgt=Math.min(tgt,Math.max(0,ah*.9-.3))}
  return tgt}
+// v10.57 applause and mood, step 3 (proposal: claude.ai/artifact/3PheUxGUS4qjmYS7H4DMVC).
+// No fixed radius any more. Applause starts with one person (a front-row fan when a song ends, a spectator at the rite's last
+// salute, someone at a street event, or the player) and each person joins from what they HEAR: the clappers around them,
+// louder the nearer (1/(1+(d/3)^2)), against the noise of the moment, compared with their own threshold (Granovetter 1978;
+// Mann et al. 2013: people join by the volume of applause, and stop when others stop). What the moment is decides how far
+// and how fast it can go: a K-pop ending spreads fast and wide, a ballad ending slower, a clap mid-song or mid-rite stays with
+// two or three people, the 2008 fire story gets no applause at all (people only look over), the plain market barely joins.
+const PR10={hi:{k:'hi',rate:1.4,th:.3,cap:.75,minD:3,maxD:9,noise:1},soft:{k:'soft',rate:.8,th:.45,cap:.6,minD:3.5,maxD:9,noise:1},
+ rite:{k:'rite',rate:1.2,th:.45,cap:.7,minD:2.5,maxD:6.5,noise:1},street:{k:'street',rate:1.5,th:.4,cap:.7,minD:2,maxD:5,noise:1},
+ mid:{k:'mid',rate:.45,th:.8,cap:.3,minD:2,maxD:6,noise:1.6},riteMid:{k:'riteMid',rate:.18,th:1.4,cap:.08,minD:1.5,maxD:3,noise:1.2},
+ plain:{k:'plain',rate:.6,th:.9,cap:.35,minD:1.5,maxD:3.5,noise:1},solemn:{k:'solemn',rate:0,th:9,cap:0,minD:1,maxD:2,noise:1},
+ small:{k:'small',rate:1.3,th:.45,cap:.5,minD:1.5,maxD:3.5,noise:1},tour:{k:'tour',rate:2.2,th:.25,cap:.95,minD:2,maxD:4.5,noise:1},tourIdle:{k:'tourIdle',rate:1,th:.5,cap:.6,minD:1.5,maxD:3.5,noise:1}};
+const CL10={c:[],win:[],grp:new Set(),st:{join:0,seed:0,stop:0,glance:0},pe:{nx10:0}};window.CL10=CL10;
+function cl10Win(x,z,k,t,r){for(const W of CL10.win)if(W.k===k&&t<W.until&&Math.hypot(W.x-x,W.z-z)<10){W.until=Math.max(W.until,t+10);return W}const W={x,z,k,r:r||40,until:t+10,t0:t};CL10.win.push(W);return W}
+function cl10Prof(P,E,x,z,t,top,w){if(P.dg10&&typeof DG10!=='undefined'){if(DG10.fire)return PR10.solemn;return DG10.ap>t?PR10.tour:PR10.tourIdle}for(const W of CL10.win){if(t<W.until&&Math.hypot(x-W.x,z-W.z)<W.r)return PR10[W.k]}
+ if(top&&top.tag==='fire'&&w>.02)return PR10.solemn;if(top&&top.tag==='fest'&&w>.15)return PR10.mid;if(top&&top.tag==='rite'&&w>.15)return PR10.riteMid;return PR10.plain}
+function cl10On(E,t){return E&&E.clapAt&&t>=E.clapAt-.6&&t<E.clapAt+E.clap}
+function cl10Start(P,E,t,pr,dl){E.clapAt=t+dl;E.clap=999;E.cl10={hpk:0,p:pr};if(P.dir!=null&&P.s!=null)P.stop=Math.max(P.stop||0,Math.min(pr.maxD,6))}
+function cl10Person(P,E,x,z,t,top,w){const dtp=Math.min(.8,Math.max(0,t-(E.lu10??t)));E.lu10=t;
+ if(E.cr10==null){E.cr10=Math.min(.99,rnd()*.75+(1-E.ex)*.3);E.rt10=2.1+rnd()*1.1}
+ let H=0,pl=0;for(const c of CL10.c){if(c[2]===P)continue;const d=Math.hypot(c[0]-x,c[1]-z);if(d>30)continue;H+=1/(1+(d/3)*(d/3));if(c[2]===player)pl=d||.01}
+ if(cl10On(E,t)){if(t<E.clapAt||E.clap<900)return;const cl=E.cl10||(E.cl10={hpk:0,p:PR10.plain}),pr=cl.p,dr=H/pr.noise,dur=t-E.clapAt;cl.hpk=Math.max(cl.hpk,dr);
+  let hz=0;if(dur>pr.maxD)hz=99;else if(dur>pr.minD)hz=.12+1.6*Math.pow(Math.max(0,1-dr/Math.max(.15,cl.hpk)),2);
+  if(hz>0&&rnd()<1-Math.exp(-hz*dtp)){E.clap=dur;E.cd10=t+5;E.cl10=null;CL10.st.stop++}return}
+ if(E.cd10>t)return;const pr=cl10Prof(P,E,x,z,t,top,w),walker=P.dir!=null&&P.s!=null&&!(P.stop>0);
+ const look=()=>{if(pl&&pl<(pr.k==='solemn'?9:7)&&!P.gl9&&!(E.gs10>t)){E.gs10=t+8;if(rnd()<(pr.k==='solemn'?.65:.55)){P.gl9={x:pos.x,z:pos.z,until:t+1.2+rnd()*1.4,at:t+.2+rnd()*.6,pl:1};CL10.st.glance++}}};
+ if(pr.k==='solemn'||H<.04||E.cr10>pr.cap){look();return}
+ let att=walker?.12:1;if(E.pr10>t)att*=3;if(P.g9&&CL10.grp.has(P.g9))att*=2;
+ const th=pr.th*(1.5-E.ex),dr=H/pr.noise,hz=pr.rate*att/(1+Math.exp(-(dr-th)/(.3*th)));
+ if(rnd()<1-Math.exp(-hz*dtp)){cl10Start(P,E,t,pr,.15+rnd()*.35);CL10.st.join++}else look()}
+// who is clapping right now (people and the player), stuck claps ended, and the first clapper of each new moment
+{const _e8=emo8Tick;emo8Tick=function(dt,t){if(era==='now'&&player){const L=emoPeople(),C=[];CL10.grp.clear();
+  for(const P of L){const E=P.em8;if(!E||!P.g||!P.g.visible)continue;if(E.clap>900&&t-E.clapAt>12){E.clap=t-E.clapAt;E.cl10=null}if(cl10On(E,t)&&t>=E.clapAt&&P.em8w){C.push([P.em8w[0],P.em8w[1],P]);if(P.g9)CL10.grp.add(P.g9)}}
+  if((EMO9.pe&&EMO9.pe.k==='clap')||(typeof REACT!=='undefined'&&REACT&&!REACT.done&&REACT.k==='clap'&&REACT.t>.5))C.push([pos.x,pos.z,player]);CL10.c=C;CL10.win=CL10.win.filter(W=>t<W.until)}
+ _e8(dt,t);if(era!=='now'||!player)return;
+ for(const g of EMO8.sig){if(g.sd10)continue;g.sd10=1;if(g.pl)continue;const S=EMO8.src.find(S=>Math.hypot(S.x-g.x,S.z-g.z)<6),k=S&&S.tag==='fest'?(['kpop','band'].includes(S.kind)?'hi':'soft'):'rite';cl10Win(g.x,g.z,k,t,g.r+12);
+  let best=null,bs=-1;for(const P of emoPeople()){const E=P.em8;if(!E||!P.em8w||!P.g.visible||cl10On(E,t))continue;const d=Math.hypot(P.em8w[0]-g.x,P.em8w[1]-g.z);if(d>16)continue;const st=!(P.dir!=null&&P.s!=null)||P.stop>0;if(!st)continue;const sc=E.ex*1.2+E.a-d*.04+rnd()*.3;if(sc>bs){bs=sc;best=P}}
+  if(best){cl10Start(best,best.em8,t,PR10[k],.05+rnd()*.25);CL10.st.seed++}}}}
+// street events (a busker's last chord, a lost child found, a proposal): the people who saw it are ready, one starts
+e9Clap1=function(Q,t,dur,k){if(!Q||!Q.em8)return;const p=Q.em8w||[Q.g.position.x,Q.g.position.z],kk=k||'street';Q.em8.pr10=t+10;const W=cl10Win(p[0],p[1],kk,t,kk==='small'?9:22);
+ if(!W.sd){W.sd=1;cl10Start(Q,Q.em8,t,PR10[kk],.1+rnd()*.3);CL10.st.seed++}};
+// the sound: the nearest six clappers each in their own rhythm and place, the rest as a soft bed that grows slower than the crowd
+function cl10Sound(dt,t,wsum,ax,az){const now=AC.currentTime,sync=EMO9.sync;let rest=0,rx=0,rz=0;
+ const V=CL10.c.map(c=>[c,Math.hypot(c[0]-pos.x,c[1]-pos.z)]).filter(v=>v[1]<28).sort((a,b)=>a[1]-b[1]);
+ V.forEach(([c,d],i)=>{const P=c[2],E=P===player?CL10.pe:P.em8;if(!E)return;if(i<6&&sync<.55){if(!E.g10||now>E.gt10){E.g10=e9Out(c[0],c[1],P===player?.7:.55);E.gt10=now+.8}if(!E.g10)return;
+   if(!E.nx10||E.nx10<now-.4)E.nx10=now+rnd()*.15;const rt=E.rt10||2.6;while(E.nx10<now+dt+.03){e9Clap(E.nx10,E.g10);E.nx10+=1/rt*(1+(rnd()-.5)*.16)}}
+  else{const f=Math.max(0,1-d/30);rest+=f;rx+=c[0]*f;rz+=c[1]*f;E.nx10=0}});
+ let G=null;if(rest>0){G=e9Out(rx/rest,rz/rest,Math.min(1.1,.2+.22*Math.sqrt(rest)));if(G){EMO9.acc+=Math.min(24,4.5*Math.sqrt(rest))*(1-sync*.8)*dt;while(EMO9.acc>=1){EMO9.acc-=1;e9Clap(now+rnd()*dt,G)}}}
+ return G||(wsum>0?e9Out(ax/wsum,az/wsum,Math.min(1.2,.3+.2*Math.sqrt(wsum))):null)}
+// v10.57 small applause moments: a stall's flash sale ends, the oranges are all picked up (a few people, a short clap)
+{const D=EV9D.sale,_tk=D.tick;D.tick=function(S,dt,t){const r=_tk.call(D,S,dt,t),u=t-S.t0;
+  if(u>8.6&&!S.cl10){S.cl10=1;const C=e9Near2(S.x,S.z,10).filter(([Q])=>Q!==S.V&&Q.ev9&&Q.ev9.k==='sale'&&t>Q.ev9.at&&t<Q.ev9.until).map(([Q])=>Q).slice(0,2+(rnd()<.5?1:0));
+   if(C.length){emote(S.V,'떨이 끝! 고맙습니다~',1.6,1);C.forEach((Q,i)=>setTimeout(()=>SAFE(()=>e9Clap1(Q,EMO9.t,2,'small')),i*350))}}
+  return r}}
+{const D=EV9D.oranges,_tk=D.tick;D.tick=function(S,dt,t){const r=_tk.call(D,S,dt,t);
+  if(S.thx&&!S.cl10){S.cl10=1;const W=S.H.filter(Q=>Q.gp9&&Q.g.visible);const sd=W[0]||S.H[0];if(sd){e9Clap1(sd,t,2,'small');W.slice(1).forEach(Q=>e9Clap1(Q,t,2,'small'));if(S.o.em8)S.o.em8.pr10=t+10}}
+  return r}}
+// the docent's fire story: the player's own reaction is a quiet bow of the head, not a gasp
+{const _rp=rxPick;rxPick=function(line,a,li,n){if(/화재|방화|불타|불에/.test(line||'')){RXL='hush';return['hush','😔']}return _rp(line,a,li,n)}}
+// ---------- v10.57 a small group on a solo docent tour ----------
+// When the player starts a docent tour alone (not with friends), 4-6 visitors who "booked the same tour" walk up from out of
+// sight: a couple, two friends, an older visitor who walks slower, sometimes someone on their own with a camera. The player
+// stays front and centre; they stand in an arc behind, walk along behind on the player's own trail, chat in pairs, react
+// to what the docent says (sometimes as the player does), clap at the end of a stop (always at the last), and at the 2008
+// fire story go quiet one by one: one or two first, the others after glancing at them. When the tour ends they wave and go.
+const DG10={M:[],L:[],pairs:[],tr:[],tour:null,fire:0,fl:0,ap:0,lk:'',n:0,st:{made:0,hi:0,clap:0,sol:0,react:0,chat:0,lag:0}};window.DG10=DG10;
+const DG10C=['#3b4a5c','#7a6a58','#a89f91','#5c6b5a','#8b3a32','#c9c2b5','#4a6f90','#c48a74','#6d5d6e','#b5a48a','#8fae98','#d6c48e'],DG10B=['#26292e','#3d3d42','#55504a','#2c3a4a','#6b665e'];
+function dg10Solo(T){if(era!=='now'||!player)return false;if(typeof FR9!=='undefined'&&FR9.mating)return false;try{for(const[,P]of peers)if(fr9Is(P.pid)&&P.tr===T.id)return false}catch(e){}return true}
+function dg10Person(o){const pk=a=>a[Math.floor(rnd()*a.length)];
+ const P=person(o.old?pk(['#6b5a46','#4a4038','#7a6a58','#5c5148']):pk(DG10C),pk(DG10B),(o.sc||1)*(.95+rnd()*.07),!!o.fem,false,o.old&&typeof NC!=='undefined'&&NC.on?{v:o.fem?pk(['f12','f9']):pk(['m9','m6'])}:undefined);
+ if(o.old)SAFE(()=>setLook(P,0,5+(rnd()<.5?1:0)));if(o.age)P.age8=o.age;(o.acc||[]).forEach(a=>SAFE(()=>acc(P,a)));
+ P.g.traverse(m=>m.castShadow=false);P.g.visible=false;scene.add(P.g);P.ph=rnd()*6;P.g9=o.g||null;
+ P.dg10={role:o.role,sl:o.sl,ws:o.ws,vmax:o.old?2.7:3.9,v:0,hy:0,hx:0,t0:0,come:1,hi:o.hi||'',rx:null,old:!!o.old};return P}
+function dg10Start(T){const t=EMO9.t||0;if(!dg10Solo(T))return;if(DG10.M.length)dg10Bye(t);
+ const N=4+Math.floor(rnd()*3),id=++DG10.n,cg='dgA'+id,fg='dgB'+id,ko=LANG==='ko',U=[];
+ U.push([{role:'couple',fem:true,g:cg,sl:[-1.15,.55],ws:[-1.3,.5],acc:rnd()<.5?['shop']:[],hi:ko?'안녕하세요~':'👋'},{role:'couple',fem:false,g:cg,sl:[-1.85,1.25],ws:[-2.05,1.05]}]);
+ U.push([{role:'elder',old:1,fem:rnd()<.5,age:'senior',sc:.95,sl:[-.5,1.6],ws:[-1.7,2.2],acc:rnd()<.5?['cap']:[],hi:ko?'반가워요~':'🙂'}]);
+ if(N>=5)U.push([{role:'friend',fem:rnd()<.6,age:'young',g:fg,sl:[1.15,.6],ws:[1.3,.6],acc:['pack'],hi:ko?'여기 맞지? 😊':'😊'},{role:'friend',fem:rnd()<.5,age:'young',g:fg,sl:[1.9,1.3],ws:[2.05,1.1],acc:['cam']}]);
+ if(N!==5)U.push([{role:'solo',fem:rnd()<.5,sl:N===4?[1.2,.6]:[.7,1.65],ws:N===4?[1.3,.6]:[1.05,2.1],acc:['cam'],hi:'👋'}]);
+ DG10.M=[];DG10.pairs=[];DG10.tour=tour;DG10.tr=[[pos.x,pos.z]];DG10.fire=0;DG10.ap=0;DG10.lk='';DG10.an=null;DG10.lagSaid=0;
+ let dl=0;for(const u of U){const[sx,sz]=e9Spawn(pos.x,pos.z,12,20);const ps=u.map(o=>dg10Person(o));
+  ps.forEach((P,i)=>{const D=P.dg10;D.t0=t+dl+i*.25;D.sx=sx+(i?.8:0);D.sz=sz+(i?.5:0);DG10.M.push(P)});if(ps.length===2)DG10.pairs.push({M:ps,next:t+6+rnd()*6,until:0,spk:0,n:0});dl+=.6+rnd()*1.4}
+ DG10.st.made+=DG10.M.length;if(ko)SAFE(()=>toast(`같은 투어를 예약한 관람객 ${DG10.M.length}명이 함께해요`))}
+function dg10Bye(t){const ko=LANG==='ko';let said=0;for(const P of DG10.M){const D=P.dg10;if(!P.g.visible){scene.remove(P.g);continue}D.wv=t+.3+rnd()*.6;D.wv2=D.wv+1.1+rnd()*.5;D.ex=null;D.lt=t;DG10.L.push(P);
+  if(!said&&P.dg10.role!=='solo'){said=1;setTimeout(()=>emote(P,ko?'오늘 즐거웠어요~':'👋',1.6,1),400)}}DG10.M=[];DG10.pairs=[];DG10.tour=null;DG10.fire=0}
+// walking: a point on the player's own recent trail, b metres back, with its direction
+function dg10Back(b){const tr=DG10.tr;let px=pos.x,pz=pos.z,ac=0;for(let i=tr.length-1;i>=0;i--){const q=tr[i],d=Math.hypot(q[0]-px,q[1]-pz);if(d<1e-4)continue;if(ac+d>=b){const k=(b-ac)/d;return[px+(q[0]-px)*k,pz+(q[1]-pz)*k,(px-q[0])/d,(pz-q[1])/d]}ac+=d;px=q[0];pz=q[1]}
+ const fx=Math.sin(heading),fz=Math.cos(heading),x=px-fx*(b-ac),z=pz-fz*(b-ac);return free(x,z)?[x,z,fx,fz]:[px,pz,fx,fz]}
+function dg10Step(P,tx,tz,vm,dt){const D=P.dg10,g=P.g.position,dx=tx-g.x,dz=tz-g.z,l=Math.hypot(dx,dz);const want=l<.3?0:Math.min(vm,.4+l*1.3);D.v+=(want-D.v)*Math.min(1,dt*(want>D.v?2.5:5));
+ if(D.v<.05||l<.04){D.v=0;return l}const a0=Math.atan2(dx,dz),st=Math.min(l,D.v*dt);let a=a0;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){const ax=a0+o;if(free(g.x+Math.sin(ax)*.6,g.z+Math.cos(ax)*.6)){a=ax;break}}
+ g.x+=Math.sin(a)*st;g.z+=Math.cos(a)*st;P.g.rotation.y+=wrapA(a-P.g.rotation.y)*Math.min(1,dt*6);return l}
+function dg10Turn(P,x,z,dt){const w=Math.atan2(x-P.g.position.x,z-P.g.position.z);P.g.rotation.y+=wrapA(w-P.g.rotation.y)*Math.min(1,dt*2.5)}
+function dg10Yaw(P,x,z){return Math.max(-1,Math.min(1,wrapA(Math.atan2(x-P.g.position.x,z-P.g.position.z)-P.g.rotation.y)))}
+function dg10Pick(line,P,act){const C=[],y=P.age8==='young'||P.dg10.role==='solo';
+ if(/최초|가장|유일|국보|1호|대단|600|최고|90%/.test(line))C.push('wow','nod');if(/[0-9]{3,4}년/.test(line))C.push('nod');if(/\?|까요|볼까|일까|세어|찾아|골라/.test(line))C.push('chin','lookup');
+ if(/맛|먹|호떡|만두|칼국수|빈대떡|갈치|냉면/.test(line))C.push('laugh');if(act&&act.pt)C.push('lookup');if(act&&act.pt&&y)C.push('phone');if(!C.length)C.push('nod','lean','nod');return C[Math.floor(rnd()*C.length)]}
+const DG10RX={nod:'nod',wow:'wow',shock:'wow',chin:'chin',count:'chin',lookup:'lookup',point:'lookup',snap:'phone',look8:'lean',lean:'lean',yum:'laugh',bow:'bow',look:'nod'};
+// end of a stop: someone starts a round of applause, the rest of the group catches it (not after the fire story)
+function dg10Done(T){if(!DG10.M.length||DG10.tour!==T)return;const t=EMO9.t||0,n=T.T.stops.length,last=T.i>=n-1;if(DG10.fireI===T.i&&!last)return;
+ const txt=(()=>{try{return stopSay().map(x=>x[0]).join(' ')}catch(e){return''}})(),p=last?1:/최초|가장|유일|국보|1호|대단|600|최고|90%/.test(txt)?.7:.3;if(rnd()>=p)return;
+ const H=DG10.M.filter(P=>P.g.visible&&P.em8&&Math.hypot(P.g.position.x-T.x,P.g.position.z-T.z)<14);if(!H.length)return;DG10.ap=t+9;H.forEach(P=>P.em8.pr10=t+10);
+ const sd=H.slice().sort((a,b)=>(b.em8.ex-(b.dg10.old?.3:0))-(a.em8.ex-(a.dg10.old?.3:0)))[0];cl10Start(sd,sd.em8,t,PR10.tour,.5+rnd()*.7);DG10.st.clap++;CL10.st.seed++;
+ if(last){const ko=LANG==='ko';setTimeout(()=>{const q=DG10.M.find(P=>P.dg10.role==='elder')||DG10.M[0];if(q)emote(q,ko?'잘 들었습니다~':'👏',1.6,1)},2200)}}
+{const _dd=docDone;docDone=function(T){_dd(T);SAFE(()=>dg10Done(T))}}
+{const _st=startTour;startTour=function(T){_st(T);SAFE(()=>dg10Start(T))}}
+{const _ep=emoPeople;emoPeople=function(){const L=_ep();for(const P of DG10.M)if(P.g.visible)L.push(P);for(const P of DG10.L)if(P.g.visible)L.push(P);return L}}
+{const _n2=e9Near2;e9Near2=function(x,z,r){return _n2(x,z,r).filter(a=>!a[0].dg10)}}
+function dg10Anim(P,dt){const D=P.dg10;if(D.v>.06)animate(P,Math.min(1.45,D.v/(D.old?2:2.5)),dt);else{pose(P,'',0);if(D.old&&P.b)P.b.rotation.x=.05}}
+function dg10Tick(dt,t){
+ for(let i=DG10.L.length-1;i>=0;i--){const P=DG10.L[i],D=P.dg10;if(t<D.wv){D.v=0;dg10Anim(P,dt);dg10Turn(P,pos.x,pos.z,dt);continue}if(t<D.wv2){dg10Turn(P,pos.x,pos.z,dt);pose(P,'wave',t);continue}
+  if(!D.ex)D.ex=e9Spawn(P.g.position.x,P.g.position.z,18,26,1);const l=dg10Step(P,D.ex[0],D.ex[1],D.old?1.2:1.45,dt);dg10Anim(P,dt);const g=P.g.position;
+  if(l<.6||(!e9InView(g.x,g.z)&&Math.hypot(g.x-pos.x,g.z-pos.z)>14)||t-D.lt>45){scene.remove(P.g);P.g.visible=false;DG10.L.splice(i,1)}}
+ if(!DG10.M.length)return;
+ if(!tour||tour!==DG10.tour||era!=='now'||!player||drive||ride){dg10Bye(t);return}
+ const T=tour,tr=DG10.tr,lp=tr[tr.length-1];if(!lp||Math.hypot(lp[0]-pos.x,lp[1]-pos.z)>.35){tr.push([pos.x,pos.z]);if(tr.length>90)tr.shift()}
+ const dx=T.x,dz=T.z,dDoc=Math.hypot(dx-pos.x,dz-pos.z),here=T.state==='here'&&dDoc<12;
+ // the 2008 fire story: one or two bow their heads first, the others look at them and follow; heads come up slowly after
+ const fire=EMO8.src.some(S=>S.tag==='fire');if(fire){DG10.fl=t;if(!DG10.fire){DG10.fire=1;DG10.fireI=T.i;const O=DG10.M.filter(P=>P.g.visible).sort(()=>rnd()-.5).sort((a,b)=>((b.em8&&b.em8.ex)||.5)-((a.em8&&a.em8.ex)||.5)+(rnd()-.5)*.4);const k=1+(rnd()<.6?1:0);
+   O.forEach((P,i)=>{const D=P.dg10;D.rx=null;D.sol=i<k?t+.5+rnd()*1:t+2.5+(i-k)*.9+rnd()*1.2;D.solF=i<k?null:O[Math.floor(rnd()*k)];D.solEnd=0});DG10.st.sol++}}
+ else if(DG10.fire&&t-DG10.fl>3){DG10.fire=0;for(const P of DG10.M){const D=P.dg10;if(D.sol)D.solEnd=t+.3+rnd()*1.8}}
+ // where everyone stands at a stop: an arc behind the player, the player front and centre facing the docent
+ if(here&&(!DG10.an||DG10.an.i!==T.i||Math.hypot(DG10.an.x-pos.x,DG10.an.z-pos.z)>1.5)&&dDoc<9){const l=dDoc||1,fx=(dx-pos.x)/l,fz=(dz-pos.z)/l,rx=fz,rz=-fx;DG10.an={i:T.i,x:pos.x,z:pos.z};
+  for(const P of DG10.M){const D=P.dg10;let x=pos.x+rx*D.sl[0]-fx*D.sl[1],z=pos.z+rz*D.sl[0]-fz*D.sl[1];if(!free(x,z))[x,z]=nearFree(x,z,2);if(!free(x,z)||Math.hypot(x-dx,z-dz)<1.4){const b=dg10Back(D.sl[1]+1);x=b[0];z=b[1]}D.ax=x;D.az=z}}
+ // the line the docent is on: each may react on their own, or as the player just did
+ const lk=here?T.i+':'+T.li:'';if(lk&&lk!==DG10.lk&&!DG10.fire){DG10.lk=lk;const line=(()=>{try{const ss=stopSay();return(ss[T.li%ss.length]||[''])[0]}catch(e){return''}})();if(!/화재|방화|불타|불에|2008/.test(line)){
+  const pk=(typeof REACT!=='undefined'&&REACT&&REACT.key===lk)?DG10RX[REACT.k]:null;
+  for(const P of DG10.M){const D=P.dg10;let k=null;if(pk&&rnd()<.3)k=pk;else if(rnd()<.35)k=dg10Pick(line,P,T.act);if(k==='bow'&&rnd()<.3)k=null;if(k==='phone'&&!(P.age8==='young'||D.role==='solo'))k='lookup';
+   if(k){const at=t+.5+rnd()*1.2;D.rx={k,at,until:at+(k==='phone'?3:k==='bow'?2:2.2+rnd()*.6)};DG10.st.react++}}}}
+ // pairs chatting: more while walking, short whispers at a stop
+ for(const C of DG10.pairs){const[a,b]=C.M;if(!a.g.visible||!b.g.visible)continue;const walk=!here;if(t>C.next&&!DG10.fire){C.spk=rnd()<.5?0:1;C.until=t+(walk?2.5+rnd()*3:1.3+rnd()*1.2);C.next=C.until+(walk?3+rnd()*6:12+rnd()*14);C.n++;DG10.st.chat++;if(walk&&C.n%2===0)e9Icon(C.M[C.spk],['😄','💬','🙂','😆'][Math.floor(rnd()*4)],1.1)}}
+ const ko=LANG==='ko';let lagMax=0;
+ for(const P of DG10.M){const D=P.dg10,E=P.em8,g=P.g.position;
+  if(t<D.t0)continue;if(!P.g.visible){P.g.visible=true;g.set(D.sx,0,D.sz);P.g.rotation.y=Math.atan2(pos.x-D.sx,pos.z-D.sz)}
+  if(Math.hypot(g.x-pos.x,g.z-pos.z)>45&&!e9InView(g.x,g.z)){const b=dg10Back(6+rnd()*4);g.set(b[0],0,b[1]);D.v=0}
+  const clap=E&&cl10On(E,t)&&t>=E.clapAt;
+  let tx,tz;if(here&&D.ax!=null){tx=D.ax;tz=D.az}else{const b=dg10Back(D.ws[1]+(D.come?1:0));tx=b[0]+b[3]*D.ws[0];tz=b[1]-b[2]*D.ws[0];if(!free(tx,tz)){tx=b[0]+b[3]*D.ws[0]*.45;tz=b[1]-b[2]*D.ws[0]*.45;if(!free(tx,tz)){const c=dg10Back(D.ws[1]+2.6+Math.abs(D.ws[0]));tx=c[0];tz=c[1]}}}
+  const l=clap||t<D.wv2?(D.v=0,Math.hypot(tx-g.x,tz-g.z)):dg10Step(P,tx,tz,D.come?2.4:D.vmax,dt);
+  if(D.come&&Math.hypot(g.x-pos.x,g.z-pos.z)<4.5){D.come=0;if(D.hi){const h=D.hi;D.hi='';DG10.st.hi++;emote(P,h,1.6,1)}}
+  if(D.old&&!here&&!D.come)lagMax=Math.max(lagMax,l);
+  // keep a little room from the player and from each other
+  {const ex=g.x-pos.x,ez=g.z-pos.z,d=Math.hypot(ex,ez);if(d<.6&&d>1e-3){const k=(.6-d)/d*Math.min(1,dt*8);if(free(g.x+ex*k,g.z+ez*k)){g.x+=ex*k;g.z+=ez*k}}}
+  for(const Q of DG10.M){if(Q===P||!Q.g.visible)continue;const ex=g.x-Q.g.position.x,ez=g.z-Q.g.position.z,d=Math.hypot(ex,ez);if(d<.55&&d>1e-3){const k=(.55-d)/d*Math.min(1,dt*4);if(free(g.x+ex*k,g.z+ez*k)){g.x+=ex*k;g.z+=ez*k}}}
+  if(E){if(D.sol&&t>=D.sol&&!(D.solEnd&&t>D.solEnd))E.v=Math.min(E.v,-.45);else if(DG10.fire)E.v=Math.max(E.v,-.2)}
+  if(clap)continue;// the applause pose comes from the mood system
+  if(t<D.wv2&&D.wv2&&t>D.wv){pose(P,'wave',t);continue}
+  dg10Anim(P,dt);
+  const stand=D.v<=.06;if(stand){if(here)dg10Turn(P,dx,dz,dt);else dg10Turn(P,pos.x,pos.z,dt)}
+  // head: the docent (or the way ahead), a partner when talking, a glance, the fire hush
+  let ty=here?dg10Yaw(P,dx,dz):0,tx2=here?-.04:0,tz2=0;
+  const C=DG10.pairs.find(C=>C.M.includes(P));if(C&&t<C.until){const me=C.M.indexOf(P),o=C.M[1-me];if(me===C.spk){ty=dg10Yaw(P,o.g.position.x,o.g.position.z)*.8;tz2=.05*Math.sin(t*3)}else if(rnd()<.98){ty=dg10Yaw(P,o.g.position.x,o.g.position.z)*.6;if(t>C.until-1.2)tx2=.15*Math.max(0,Math.sin(t*6))}}
+  if(P.gl9&&t>(P.gl9.at||0)&&t<P.gl9.until)ty=dg10Yaw(P,P.gl9.x,P.gl9.z);
+  const sol=D.sol&&t>=D.sol&&!(D.solEnd&&t>D.solEnd);if(D.sol&&D.solF&&t<D.sol&&t>D.sol-1.1)ty=dg10Yaw(P,D.solF.g.position.x,D.solF.g.position.z);
+  if(D.solEnd&&t>D.solEnd){D.sol=0;D.solEnd=0;D.solF=null}
+  if(sol){tx2=.4;ty*=.2}
+  D.hy+=(ty-D.hy)*Math.min(1,dt*4);D.hx+=(tx2-D.hx)*Math.min(1,dt*(sol?1.5:4));P.head.rotation.y=D.hy;P.head.rotation.x=D.hx;P.head.rotation.z=tz2;if(sol&&stand&&P.b)P.b.rotation.x=Math.max(P.b.rotation.x,.06);
+  // reactions while standing at a stop
+  const R=D.rx;if(R&&stand&&!sol&&here&&t>R.at&&t<R.until){const u=t-R.at,f=Math.min(1,u*4,(R.until-t)*3);
+   switch(R.k){case'nod':P.head.rotation.x+=.22*Math.max(0,Math.sin(u*6))*f;break;case'wow':P.head.rotation.x=-.18*f;if(P.b)P.b.position.y=u<.35?Math.sin(u/.35*Math.PI)*.06:0;break;
+    case'lookup':P.head.rotation.x=-.45*f;break;case'lean':if(P.b)P.b.rotation.x=.1*f;P.head.rotation.z=.12*f;break;case'chin':pose(P,'chin',t);break;
+    case'bow':pose(P,'bow',Math.min(u,1.3));break;case'phone':pose(P,'phone',u);P.head.rotation.x=-.1;break;case'laugh':pose(P,'laugh',u);break}}
+  else if(R&&t>R.until)D.rx=null}
+ // the older visitor falls behind on long walks and catches up at the stop; someone looks back for them once
+ if(lagMax>7&&!DG10.lagSaid){DG10.lagSaid=1;DG10.st.lag++;const q=DG10.M.find(P=>P.dg10.role==='elder');if(q)setTimeout(()=>emote(q,ko?'천천히 따라갈게요~':'🙂',1.6,1),300)}}
+{const _e9=emo9Tick;emo9Tick=function(dt,t){_e9(dt,t);SAFE(()=>dg10Tick(dt,t))}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
