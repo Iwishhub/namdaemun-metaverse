@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.29</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.32</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1861,9 +1861,9 @@ Object.assign(SRC,{rg1:['숭례문 파수의식 공식 누리집, 「행사 절�
 function cerText(){const c=cerState(),sr=srText();if(sr)return sr;if(c.now)return TCF('지금 {0} 중입니다.',TC(c.now));if(c.mon)return TC('오늘은 월요일이라 파수의식이 쉽니다.');if(c.next){const d=Math.ceil(c.next[0]-c.m);return d>=60?TCF('다음 {0}까지 {2}시간 {1}분 남았습니다.',TC(c.next[1]),d%60,Math.floor(d/60)):TCF('다음 {0}까지 {1}분 남았습니다.',TC(c.next[1]),d)}return TC('오늘 의식은 끝났습니다. 내일(월요일 제외) 10:00에 문을 엽니다.')}
 // ---------- crosswalks and signals on 소월로 / 남대문로 in front of the gate ----------
 MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-73.1,-103.5],[-75,-123]],[[17.2,171.8],[25.3,184.4]],[[30.9,-146.3],[25.6,-162]],[[113.7,-168.4],[109.7,-185.4]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
-{const zb=new Batch();CW.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];zb.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
-  [a,b].forEach((e,k)=>{const sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1);cyl(.07,3.2,M('#55595e'),sx,1.6,sz);const h=box(.4,.7,.3,M('#2b2b2d'),sx,3.1,sz);const lamp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),pedM);lamp.position.set(sx,3.15,sz);lamp.lookAt(e[0]+d[0]*(k?-10:10),3.15,e[1]+d[1]*(k?-10:10));lamp.translateZ(.17);scene.add(lamp)})});
- zb.mesh(new THREE.MeshBasicMaterial({color:'#fbfbf8',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}))}
+const CW0G=[],CWAG=[];{const zb=new Batch(),zb0=new Batch();CW.forEach(([a,b],ci)=>{const ZB=ci?zb:zb0;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];ZB.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
+  [a,b].forEach((e,k)=>{const sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1);const pl8=cyl(.07,3.2,M('#55595e'),sx,1.6,sz);const h=box(.4,.7,.3,M('#2b2b2d'),sx,3.1,sz);const lamp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),pedM);lamp.position.set(sx,3.15,sz);lamp.lookAt(e[0]+d[0]*(k?-10:10),3.15,e[1]+d[1]*(k?-10:10));lamp.translateZ(.17);scene.add(lamp);(ci?CWAG:CW0G).push(pl8,h,lamp)})});
+ {const zm=new THREE.MeshBasicMaterial({color:'#fbfbf8',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});CWAG.push(zb.mesh(zm));CW0G.push(zb0.mesh(zm))}}
 MKs('c1');const segX=(a,b,c,d)=>{const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return -1;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
 carPaths.forEach(cp=>{cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
 // ---------- v10.6 crossings on every road, junction signals and road markings ----------
@@ -1878,12 +1878,12 @@ NET.forEach(cp=>{if(cp.stops)return;cp.stops=[];let acc=0;for(let i=0;i<cp.P.len
   for(const p of ps){const[d,sc]=nearOn(p,cx,cz),h=Math.sqrt(Math.max(0,R*R-d*d));for(const dir of[1,-1]){if(dir<0&&p.ow)continue;const sIn=sc-dir*h;if(dir>0?sIn<=2:sIn>=p.L-2)continue;const sS=sIn-dir;const c0=cAt(p,sS),hx=c0[2]*dir,hz=c0[3]*dir,g=Math.abs(hx*J.ax[0]+hz*J.ax[1])>=.7071?0:1;
    (p.sg=p.sg||[]).push({s:sS,dir,J,g});J.st.push({p,s:sS,dir,g,hx,hz,x:c0[0],z:c0[1]})}}}}
 const MARK=new THREE.Group();scene.add(MARK);
-{const Y=[],Wh=[];const on=(p,s,o)=>{const c=cAt(p,s);return[c[0]-c[3]*o,c[1]+c[2]*o]};
- const skip=(p,s)=>{const c=cAt(p,s);for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2)return true;return false};
- const quad=(A,p,s0,s1,o,w)=>{if(skip(p,(s0+s1)/2))return;const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+{const Y=[],Wh=[],Y70=[],Wh70=[],KP70=[],Wh0=[];const G70=new THREE.Group(),GN0=new THREE.Group();MARK.add(G70,GN0);window.__G70=G70;window.__GN0=GN0;const on=(p,s,o)=>{const c=cAt(p,s);return[c[0]-c[3]*o,c[1]+c[2]*o]};
+ const skip=(p,s)=>{const c=cAt(p,s);for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}let z0=false;for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2){if(a===CW[0][0])z0=true;else return true}return z0?'c0':false};
+ const quad=(A,p,s0,s1,o,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  const solid=(A,p,o,w)=>{for(let s=0;s<p.L-.01;s+=2)quad(A,p,s,Math.min(p.L,s+2.05),o,w)};
  const dash=(A,p,o,w)=>{for(let s=1.5;s<p.L-3;s+=8)quad(A,p,s,s+3,o,w)};
- const quadV=(A,p,s0,s1,o0,o1,w)=>{if(skip(p,(s0+s1)/2))return;const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ const quadV=(A,p,s0,s1,o0,o1,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  // v10.11 where a divided road's two carriageways run close, one of them draws a single pair of parallel yellow lines down the middle of the gap
  for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2,pi=NET.indexOf(p),tw=NET.filter(q=>q!==p&&q.ow&&q.nm&&q.nm===p.nm),at=s=>{const[x,z,dx,dz]=cAt(p,s);let r={m:0,o:l0-.12};for(const q of tw){const[d,sq]=nearOn(q,x,z);if(d>30)continue;const c=cAt(q,sq);if(dx*c[2]+dz*c[3]>-.6)continue;const lt=((c[0]-x)*(-dz)+(c[1]-z)*dx);if(Math.abs(lt)<Math.max(p.nL*p.lw/2+q.nL*q.lw/2+3,(p.w+q.w)/2+.5)){r=NET.indexOf(q)>pi?{m:1,o:lt/2}:{m:2,o:0};break}}return r};const K=Math.ceil(p.L/2),R0=[];for(let k=0;k<=K;k++)R0.push(at(Math.min(p.L,k*2)));const O=R0.map((v,k)=>{let t=0,n=0;for(let j=-3;j<=3;j++){const q=R0[k+j];if(q&&q.m===v.m){t+=q.o;n++}}return t/n});for(let k=0;k<K;k++){const s0=k*2,s1=Math.min(p.L,s0+2.05),m=R0[k].m;if(m===2||R0[k+1].m!==m)continue;if(m===0)quadV(Y,p,s0,s1,O[k],O[k+1],.14);else{quadV(Y,p,s0,s1,O[k]-.17,O[k+1]-.17,.12);quadV(Y,p,s0,s1,O[k]+.17,O[k+1]+.17,.12)}}for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
   else{solid(Y,p,-.17,.12);solid(Y,p,.17,.12);for(let k=1;k<p.nL;k++){dash(Wh,p,.3+k*p.lw,.13);dash(Wh,p,-.3-k*p.lw,.13)}}}
@@ -1898,16 +1898,17 @@ const MARK=new THREE.Group();scene.add(MARK);
   const KP=[],push=(A,...v)=>{for(const p of v)A.push(p[0],p[1],p[2])};const kh=.16;
   for(const n of AS){for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],nr=[-d[1],d[0]];
    for(let s=0;s<L;s+=1.5){const s1=Math.min(L,s+1.55),wa=n.W[i]+(n.W[i+1]-n.W[i])*s/L,wb=n.W[i]+(n.W[i+1]-n.W[i])*s1/L;
-    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;if(inOther(mx,mz,n,.35)||nearCW(mx,mz))continue;
+    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;const c08=(()=>{const[a8,b8]=CW[0],L8=Math.hypot(b8[0]-a8[0],b8[1]-a8[1]),d8=[(b8[0]-a8[0])/L8,(b8[1]-a8[1])/L8];return segDist(mx,mz,[a8[0]-d8[0]*2,a8[1]-d8[1]*2],[b8[0]+d8[0]*2,b8[1]+d8[1]*2])[0]<3})();const nb8=c08&&!CW.slice(1).some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(mx,mz,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3})&&!(typeof JN!=='undefined'&&JN.some(J=>Math.hypot(mx-J.x,mz-J.z)<J.R*.55));if(inOther(mx,mz,n,.35)||(nearCW(mx,mz)&&!nb8))continue;const KT=nb8?KP70:KP,WT=nb8?Wh70:Wh;
      const P=(t,o,y)=>[a[0]+d[0]*t+nr[0]*sd*o,y,a[1]+d[1]*t+nr[1]*sd*o];const i0=wa/2-.04,o0=wa/2+.24,i1=wb/2-.04,o1=wb/2+.24;
-     push(KP,P(s,i0,kh),P(s1,i1,kh),P(s1,o1,kh),P(s,i0,kh),P(s1,o1,kh),P(s,o0,kh));push(KP,P(s,i0,.01),P(s1,i1,.01),P(s1,i1,kh),P(s,i0,.01),P(s1,i1,kh),P(s,i0,kh));
-     if(wa>=7){const e0=wa/2-.45,e1=wb/2-.45,q0=P(s,e0-.07,.046),q1=P(s1,e1-.07,.046),q2=P(s1,e1+.07,.046),q3=P(s,e0+.07,.046);push(Wh,q0,q1,q2,q0,q2,q3)}}}}}
+     push(KT,P(s,i0,kh),P(s1,i1,kh),P(s1,o1,kh),P(s,i0,kh),P(s1,o1,kh),P(s,o0,kh));push(KT,P(s,i0,.01),P(s1,i1,.01),P(s1,i1,kh),P(s,i0,.01),P(s1,i1,kh),P(s,i0,kh));
+     if(wa>=7){const e0=wa/2-.45,e1=wb/2-.45,q0=P(s,e0-.07,.046),q1=P(s1,e1-.07,.046),q2=P(s1,e1+.07,.046),q3=P(s,e0+.07,.046);push(WT,q0,q1,q2,q0,q2,q3)}}}}}
   if(KP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(KP,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#c4c1b9',side:THREE.DoubleSide}));m.receiveShadow=true;MARK.add(m)}
   // crosswalks: stop lines on both approaches and a darker band under the stripes so the white reads strongly
-  for(const[a,b]of CW){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],q=(t,o,y)=>[a[0]+d[0]*t+n[0]*o,y,a[1]+d[1]*t+n[1]*o];
-   for(const sd of[1,-1]){const o=sd*4.2;push(Wh,q(.2,o-.22,.047),q(L-.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o+.22,.047))}
-   const D=[];push(D,q(0,-2.6,.06),q(L,-2.6,.06),q(L,2.6,.06),q(0,-2.6,.06),q(L,2.6,.06),q(0,2.6,.06));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#3c3f44',side:THREE.DoubleSide}));MARK.add(m)}}
- mk(Y,'#e8b422');mk(Wh,'#eeeeea')}
+  for(const[a,b]of CW){const z08=a===CW[0][0],WS=z08?Wh0:Wh;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],q=(t,o,y)=>[a[0]+d[0]*t+n[0]*o,y,a[1]+d[1]*t+n[1]*o];
+   for(const sd of[1,-1]){const o=sd*4.2;push(WS,q(.2,o-.22,.047),q(L-.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o+.22,.047))}
+   const D=[];push(D,q(0,-2.6,.06),q(L,-2.6,.06),q(L,2.6,.06),q(0,-2.6,.06),q(L,2.6,.06),q(0,2.6,.06));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#3c3f44',side:THREE.DoubleSide}));(z08?GN0:MARK).add(m)}
+  if(KP70.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(KP70,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#c4c1b9',side:THREE.DoubleSide}));m.receiveShadow=true;G70.add(m)}}
+ mk(Y,'#e8b422');mk(Wh,'#eeeeea');{const m0=MARK.children.length;mk(Y70,'#e8b422');mk(Wh70,'#eeeeea');for(const m of MARK.children.slice(m0)){MARK.remove(m);G70.add(m)}const m1=MARK.children.length;mk(Wh0,'#eeeeea');for(const m of MARK.children.slice(m1)){MARK.remove(m);GN0.add(m)}}}
 // signal heads on poles at the right of each stop line, arm over the lanes, lights facing the drivers
 const SIGL=[];{const ST=[];for(const J of JN)for(const t of J.st)ST.push([J,t]);const n=ST.length;if(n){
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.11,5,6),M('#5a5f63'),n),arm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.12,.12),M('#5a5f63'),n),head=new THREE.InstancedMesh(new THREE.BoxGeometry(.36,1.1,.32),M('#1f2326'),n),lit=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),n*3);
@@ -1922,11 +1923,13 @@ let sigLast=-1;function sigTick(){const v=sigOn();if(MARK.visible!==v)MARK.visib
  SIGL.forEach(([J,g],i)=>{const s=sigState(J,g);SIGL.lit.setColorAt(i*3,col.set(s===2?'#ff3b30':'#3a1512'));SIGL.lit.setColorAt(i*3+1,col.set(s===1?'#ffc21a':'#3a2f0c'));SIGL.lit.setColorAt(i*3+2,col.set(s===0?'#2fe36a':'#0d2b17'))});SIGL.lit.instanceColor.needsUpdate=true}
 {const _ct=carsTick;carsTick=function(dt){_ct(dt);sigTick()}}
 
-const onCrosswalk=(x,z)=>CW.some(([a,b])=>segDist(x,z,a,b)[0]<2.3);
+const onCrosswalk=(x,z)=>CW.some(([a,b],i)=>(i||era!=='1970')&&segDist(x,z,a,b)[0]<2.3);
+[...carPaths,...NET].forEach(cp=>{if(!cp.stops||cp.stops70)return;cp.stops70=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW.slice(1)){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops70.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
 // ---------- people crossing at the crosswalks, and cars that never drive through anyone ----------
 const crossers=[];CW.forEach(([a,b],ci)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let k=0;k<3;k++){const p=person(pick2(pc,k+ci),pick2(bc,k),.95+rnd()*.08,rnd()<.5);p.g.traverse(o=>o.castShadow=false);
   const side=k%2,off=(k-1)*.7;p.ends=[[a[0]-d[0]*1.6,a[1]-d[1]*1.6],[b[0]+d[0]*1.6,b[1]+d[1]*1.6]].map(e=>[e[0]-d[1]*off,e[1]+d[0]*off]);p.at=side;p.st='wait';p.u=0;p.g.position.set(p.ends[side][0],0,p.ends[side][1]);p.wait=rnd()*3;crossers.push(p);}});
 function pick2(a,i){return a[i%a.length]}
+{const _ct=crossTick;crossTick=function(dt){_ct(dt);const e7=era==='1970',so=era==='now'||e7;for(const o of CW0G)o.visible=era==='now';for(const o of CWAG)o.visible=so;if(window.__G70){__G70.visible=e7;__GN0.visible=!e7}if(e7)for(let i=0;i<3&&i<crossers.length;i++)crossers[i].g.visible=false}}
 function crossTick(dt){const vis=era==='now'||era==='1970';for(const p of crossers){p.g.visible=vis&&Math.abs(p.g.position.x-pos.x)+Math.abs(p.g.position.z-pos.z)<160;if(!p.g.visible)continue;
   const A=p.ends[p.at],B=p.ends[1-p.at];
   if(p.st==='wait'){p.g.rotation.y=Math.atan2(B[0]-A[0],B[1]-A[1]);animate(p,0,dt);if(carRed&&(p.wait-=dt)<0){p.st='go';p.u=0}}
@@ -2065,7 +2068,7 @@ function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='197
   if(!drive&&!ride)peds.push([pos.x,pos.z,1]);for(const c of cars)if(c.driven||c.parked)peds.push([c.g.position.x,c.g.position.z,0]);for(const k of['amb','pol'])if(EMV[k].pat)peds.push([EMV[k].g.position.x,EMV[k].g.position.z,0]);for(const p of crossers)if(p.g.visible)peds.push([p.g.position.x,p.g.position.z,0]);for(const p of plazaWalkers)peds.push([p.g.position.x,p.g.position.z,0]);for(const[,P]of peers)if(P.P&&P.P.g.visible)peds.push([P.P.g.position.x,P.P.g.position.z,0]);
   for(const n of npcs)if(n.g.visible)peds.push([n.g.position.x,n.g.position.z,0]);
   for(const c of cars){const hl=(c.g.userData.len||4)/2;if(!c.driven&&!c.parked&&netPre(c,dt))continue;if(c.driven||c.parked){if(c.parked&&(c.parkT-=dt)<0&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)>35){c.parked=false;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}continue}const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
-    if(carRed)for(const st of c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
+    if(carRed)for(const st of (era==='1970'&&c.path.stops70)||c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
     if(c.stall>0){c.stall-=dt;tgt=0}
     const[x,z,dx,dz]=onPath(c);let me=false;tgt=Math.min(tgt,netTgt(c,hl,x,z,dx,dz));
     if(c.g.visible){let near=99;for(const q of peds){const rx=q[0]-x,rz=q[1]-z;if(Math.abs(rx)+Math.abs(rz)>20)continue;const f=rx*dx+rz*dz;if(f<1||f>18)continue;const lat=Math.abs(-rx*dz+rz*dx);if(lat>1.5)continue;
@@ -2319,7 +2322,18 @@ function awnLayer(grp,col,p,seed,y=2.9){const B=new Batch();edges.forEach((e,ei)
   const m=B.mesh(M(col,{side:THREE.DoubleSide}),true);scene.remove(m);grp.add(m)}
 function inst(grp,geo,mat,list,colors){if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,y,z,ry,s],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,ry||0,0);dummy.scale.setScalar(s||1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(colors)im.setColorAt(i,tc.set(colors[i%colors.length]))});im.castShadow=true;im.receiveShadow=true;grp.add(im)}
 const GV=[Math.sin(GPHI),Math.cos(GPHI)],GU=[-27/42,32/42],GHW=14*GS;
-function fenceLayer(grp){const poly=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]),posts=[],rails=new Batch();for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=1.6)posts.push([a[0]+(b[0]-a[0])*s/L,.6,a[1]+(b[1]-a[1])*s/L]);
+// v10.29 the 1970 traffic island (and the 1950 railing) stop at the kerb of the roads round the gate instead of running over the carriageway
+function islClip(P,a,nx,nz,off){const f=p=>(p[0]-a[0])*nx+(p[1]-a[1])*nz-off,O=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);if(fp>=0)O.push(p);if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);O.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return O}
+function islPoly(inset){inset=inset||0;const C=islPoly.c||(islPoly.c={});if(C[inset])return C[inset].map(p=>p.slice());
+ let P=C.base;if(!P){P=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.85,GC[1]+(z-GC[1])*1.85]);
+  const AS=(typeof roadNet!=='undefined'?roadNet:[]).filter(n=>n.r&&!/footway|service|pedestrian|path|steps|track|cycle/.test(n.r.t)&&n.pts&&n.pts.length>1);
+  const hits=(a,b,r)=>{if(pip(a[0],a[1],P)||pip(b[0],b[1],P))return true;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(segDist(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,a,b)[0]<r)return true}}return false};
+  for(const n of AS)for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3||segDist(GC[0],GC[1],a,b)[0]>90)continue;
+   const off=Math.max(n.W[i],n.W[i+1])/2+.3;if(!hits(a,b,off))continue;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const sg=(GC[0]-a[0])*nx+(GC[1]-a[1])*nz;if(sg<0){nx=-nx;nz=-nz}if(Math.abs(sg)<off+8)continue;P=islClip(P,a,nx,nz,off)}
+  C.base=P}
+ if(inset){const B=P;for(let i=0;i<B.length;i++){const a=B[i],b=B[(i+1)%B.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;if((GC[0]-a[0])*nx+(GC[1]-a[1])*nz<0){nx=-nx;nz=-nz}P=islClip(P,a,nx,nz,inset)}}
+ C[inset]=P;return P.map(p=>p.slice())}
+function fenceLayer(grp){const poly=islPoly(.8),posts=[],rails=new Batch();for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=1.6)posts.push([a[0]+(b[0]-a[0])*s/L,.6,a[1]+(b[1]-a[1])*s/L]);
   for(const y of[.45,1.05])rails.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+.06,b[1]],[a[0],y+.06,a[1]],[0,0],[1,0],[1,1],[0,1])}
   inst(grp,new THREE.CylinderGeometry(.04,.04,1.2,6),M('#2a2c2e'),posts);const m=rails.mesh(M('#2a2c2e',{side:THREE.DoubleSide}));scene.remove(m);grp.add(m);
   // low round stone embankment built in 1910
@@ -2838,7 +2852,11 @@ function emoTick(dt){for(let i=EMO.length-1;i>=0;i--){const e=EMO[i];e.t+=dt;con
 const phoneG=new THREE.BoxGeometry(.07,.13,.012),phoneMat=M('#1b1b1f');
 function phoneOf(P,on){if(!P.ph8&&on){P.ph8=new THREE.Mesh(phoneG,phoneMat);P.ph8.position.set(0,-.68,.05);P.arms[P.nc?0:1].add(P.ph8)}if(P.ph8)P.ph8.visible=on&&!P.food8}
 // v10.17: these poses were written for the old body, whose arms[0] is the left arm; the new bodies list the right arm first, so the arms are swapped here (otherwise sideways angles fold the arms inward)
-function pose(P,k,ph){const A=P.nc?[P.arms[1],P.arms[0]]:P.arms,H=P.head;A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.1,0,0)});P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=0});const E0=A[0].el||{rotation:{}},E1=A[1].el||{rotation:{}};H.rotation.set(0,0,0);if(H.userData.mouth)H.userData.mouth.visible=false;P.b.rotation.x=0;P.b.rotation.z=0;P.b.position.y=0;P.legs.forEach(l=>l.rotation.x=0);phoneOf(P,k==='phone'||k==='film'||k==='selfie');const s=Math.sin;
+// v10.30: lean forward from the hips, not the feet: the upper body tips, the hips stay over the feet (shifting back a little for balance),
+// the legs stay upright with soft knees, so browsing and bowing no longer tip the whole person over like a plank
+function hipLean(P,th,kb){const hy=(P.nc&&NC.V[P.nc])?NC.V[P.nc].G.lR[1]:(P.legs[0].position.y||.9);P.b.rotation.x=th;P.b.position.z=-hy*Math.sin(th)-.12*th;P.b.position.y=hy*(1-Math.cos(th))-.02*kb;
+ P.legs.forEach(l=>{l.rotation.x=-th-kb;if(l.kn)l.kn.rotation.x=2*kb})}
+function pose(P,k,ph){const A=P.nc?[P.arms[1],P.arms[0]]:P.arms,H=P.head;A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.1,0,0)});P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=0});const E0=A[0].el||{rotation:{}},E1=A[1].el||{rotation:{}};H.rotation.set(0,0,0);if(H.userData.mouth)H.userData.mouth.visible=false;P.b.rotation.x=0;P.b.rotation.z=0;P.b.position.y=0;P.b.position.z=0;P.legs.forEach(l=>l.rotation.x=0);phoneOf(P,k==='phone'||k==='film'||k==='selfie');const s=Math.sin;
  switch(k){
  case'bite':{const k=biteK(ph*2.2);handToMouth(P,k);H.rotation.x=-.06*k;chewMouth(H,ph,k<.9);break}
  case'chew':handToMouth(P,.12);H.rotation.x=.035*s(ph*8);H.rotation.y=.2*s(ph*.7);chewMouth(H,ph);break;
@@ -2854,12 +2872,12 @@ function pose(P,k,ph){const A=P.nc?[P.arms[1],P.arms[0]]:P.arms,H=P.head;A.forEa
  case'cheer':A[0].rotation.x=-2.9;A[1].rotation.x=-2.9;E0.rotation.x=E1.rotation.x=-.35*Math.abs(s(ph*9));P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=.25*Math.abs(s(ph*6))});A[0].rotation.z=.35+.15*s(ph*9);A[1].rotation.z=-.35-.15*s(ph*9);P.b.position.y=.08*Math.abs(s(ph*6));H.rotation.x=-.2;break;
  case'film':A[1].rotation.x=-1.25;E1.rotation.x=-.75;A[0].rotation.x=-1.1;E0.rotation.x=-.95;A[0].rotation.z=.3;H.rotation.x=-.05;break;
  case'shrug':A[0].rotation.z=.25;A[1].rotation.z=-.25;A[0].rotation.x=-.12;A[1].rotation.x=-.12;A[0].rotation.y=.55;A[1].rotation.y=-.55;E0.rotation.x=E1.rotation.x=-1.3;H.rotation.z=.18;H.rotation.x=-.05;break;
- case'bow':P.b.rotation.x=.35*Math.max(0,s(ph*1.2));H.rotation.x=.2;P.legs.forEach(l=>{if(l.kn)l.kn.rotation.x=.12*Math.max(0,s(ph*1.2))});break;
+ case'bow':{const u=Math.max(0,s(ph*1.2));hipLean(P,.38*u,.06*u);H.rotation.x=.2;break}
  case'call':A[1].rotation.x=-1.25;A[1].rotation.z=-.35;E1.rotation.x=-2.1;E1.rotation.z=.3;H.rotation.x=-.12;H.rotation.y=.25*s(ph*.6);break;
  case'offer':A[1].rotation.x=-1.2-.1*s(ph*1.5);E1.rotation.x=-.35;A[0].rotation.x=-.3;E0.rotation.x=-.9;P.b.rotation.x=.08;break;
  case'count':A[0].rotation.x=A[1].rotation.x=-.55;E0.rotation.x=E1.rotation.x=-1.1;A[1].rotation.y=.22*s(ph*5);H.rotation.x=.38;break;
  case'fold':{const u=s(ph*2.4);A[0].rotation.x=A[1].rotation.x=-.75;E0.rotation.x=-.9-.4*u;E1.rotation.x=-.9+.4*u;A[0].rotation.z=-.15;A[1].rotation.z=.15;H.rotation.x=.35;break}
- case'pick':P.b.rotation.x=.3;A[1].rotation.x=-1.0-.15*s(ph*2);E1.rotation.x=-.35;A[0].rotation.x=-.4;H.rotation.x=.25;break;
+ case'pick':{const u=.5+.5*s(ph*.7);hipLean(P,.2+.08*u,.1);A[1].rotation.x=-.85-.15*s(ph*2);E1.rotation.x=-.55;A[0].rotation.x=-.25;E0.rotation.x=-.5;A[0].rotation.z=.08;H.rotation.x=.22+.06*u;H.rotation.y=.12*s(ph*.5);break}
  case'haggle':A[1].rotation.x=-.85;E1.rotation.x=-1.25;A[1].rotation.y=.35*s(ph*6);A[1].rotation.z=-.05*s(ph*6);A[0].rotation.x=-.2;H.rotation.z=.08*s(ph*2);H.rotation.x=-.05;break;
  case'hold':A[0].rotation.x=A[1].rotation.x=-.95;E0.rotation.x=E1.rotation.x=-.2;A[0].rotation.z=-.2;A[1].rotation.z=.2;H.rotation.x=.15;break;
  // v10.25 age poses. children: hop, crouch to look at something low, twirl with arms out; young: selfie, a little dance;
@@ -2927,11 +2945,11 @@ function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);eraWalkTic
  for(const P of idlers){if(!P.g.visible)continue;const m=P.act==='stop'?null:MODES[P.act]||null;if(!m)continue;
   if(!P.food8&&P.act==='eat')P.food8=P.arms[1].children.find(c=>c.isMesh&&c!==P.ph8)||1;
   if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=(P.act==='vend'||P.act==='staff'||P.act==='eat')?m[Math.floor(rnd()*m.length)]:ageMode(P,m,P.act==='queue'||P.act==='browse'?.35:.55);if(P.bagArm&&/^(behind|nod|backrub|twirl|jump|cheer|stretch|crouch)$/.test(P.pk))P.pk='look';const tx=emoTxt(P);if(rnd()<(P.call8?.6:.45)&&tx&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,tx)}
-  let k=P.pk||m[0];if(old&&(k==='phone'||k==='film'))k='look';if(P.sit8&&(k==='pick'||k==='stretch'||k==='cheer'||k==='bow'))k='look';pose(P,k,t+P.ph2);if(P.sit8)sitPose(P)}
+  let k=P.pk||m[0];if(old&&(k==='phone'||k==='film'))k='look';if(P.sit8&&(k==='pick'||k==='stretch'||k==='cheer'||k==='bow'))k='look';if(P.carry8&&k!=='look'&&k!=='nod')k='look';pose(P,k,t+P.ph2);if(P.carry8){P.b.rotation.x=Math.min(P.b.rotation.x,.04);P.b.rotation.z=0;headCarryPose(P)}if(P.sit8)sitPose(P)}
  for(const n of npcs){if(!n.g.visible)continue;
   if(n.stop>0&&n.yield8)continue;
   if(n.stop>0){if(!n.pk8){n.pk8=(n.pull!=null||n.carry)?'look':ageMode(n,MODES.stop,.6);if(n.bagArm&&/^(behind|nod|backrub|twirl|jump|cheer|stretch|crouch)$/.test(n.pk8))n.pk8='look';n.ph8=rnd()*6}pose(n,old&&n.pk8==='phone'?'look':n.pk8,t+n.ph8)}
-  else{if(n.pk8){n.pk8=null;phoneOf(n,false);n.arms.forEach(r=>{r.rotation.y=r.rotation.z=0;if(r.el)r.el.rotation.set(-.1,0,0)});n.head.rotation.set(0,0,0);n.b.rotation.x=0}if(n.pocket8==null)n.pocket8=!n.carry&&!n.phone&&!n.lead&&rnd()<.18;if(n.bh8==null)n.bh8=n.age8==='senior'&&!n.carry&&!n.phone&&!n.lead&&n.pull==null&&!n.bagArm&&rnd()<.45;
+  else{if(n.pk8){n.pk8=null;phoneOf(n,false);n.arms.forEach(r=>{r.rotation.y=r.rotation.z=0;if(r.el)r.el.rotation.set(-.1,0,0)});n.head.rotation.set(0,0,0);n.b.rotation.x=0;n.b.position.z=0}if(n.pocket8==null)n.pocket8=!n.carry&&!n.phone&&!n.lead&&rnd()<.18;if(n.bh8==null)n.bh8=n.age8==='senior'&&!n.carry&&!n.phone&&!n.lead&&n.pull==null&&!n.bagArm&&rnd()<.45;
    if(n.bh8){bhArms(n);n.head.rotation.y=.35*Math.sin(t*.3+n.k);n.b.rotation.x=.09}
    else if(n.pocket8){n.arms.forEach((a,i)=>{a.rotation.x=.06;a.rotation.z=(i?-.12:.12)*(n.nc?-1:1)})}
    else if(n.grp&&!n.carry&&!n.lead&&!n.phone){const g=Math.sin(t*.35+n.s*.1+n.k);if(g>.93){n.arms[1].rotation.x=-.9-.3*Math.abs(Math.sin(t*5));n.head.rotation.y=(n.k%2?.4:-.4)}else n.head.rotation.y=0}}}
@@ -3112,10 +3130,10 @@ function buildEraLife(id,grp){
  if(id==='1970'){const posts=[],bars=[],gar=[],bund=[];let staff=0;const at=new Atlas(64,256,16,2,true),VB=new Batch();
   const VW=['가방','고무신','양품점','아동복','숙녀복','상가 3층','주단','양장점','모자','메리야스','라사','다방','도매','시계','전파사','지하상가'],VC=[['#ffffff','#b8322a'],['#1f4fa8','#ffffff'],['#f2d64a','#2a1a10'],['#ffffff','#1f4fa8'],['#b8322a','#ffffff']];
   edges.forEach((e,ei)=>{if(!pip(e.m[0],e.m[1],market))return;const r=hash(ei,401),ry=Math.atan2(-e.d[1],e.d[0]);
-   if(r<.3&&e.len>3){const c=off(e.m,e.n,.95,0);if(!free(c[0],c[2]))return;for(const s of[-.8,.8])posts.push([c[0]+e.d[0]*s,.8,c[2]+e.d[1]*s]);bars.push([c[0],1.62,c[2],0,ry,0,1.7,.03,.03]);
+   if(r<.3&&e.len>3){const c=off(e.m,e.n,.95,0);if(!free(c[0],c[2]))return;for(const s of[-.8,.8])posts.push([c[0]+e.d[0]*s,.8,c[2]+e.d[1]*s]);(D70=D70||[]).push([c[0],c[2]]);bars.push([c[0],1.62,c[2],0,ry,0,1.7,.03,.03]);
     for(let q=0;q<5;q++)gar.push([c[0]+e.d[0]*(-.64+q*.32),1.28,c[2]+e.d[1]*(-.64+q*.32),0,ry+(hash(ei,q)-.5)*.3,0,.3,.6,.04]);
     if(staff<16&&hash(ei,409)<.35){staff++;const v=off(e.m,e.n,.45,0);eraPerson(id,v[0]+e.d[0]*1.2,v[2]+e.d[1]*1.2,Math.atan2(e.n[0],e.n[1]),{act:'vend',call:'골라 골라!',i:ei});const q=off(e.m,e.n,1.9,0);if(free(q[0],q[2]))eraPerson(id,q[0],q[2],Math.atan2(-e.n[0],-e.n[1]),{act:'browse',i:ei+2})}}
-   else if(r<.45){const c=off(e.m,e.n,.7,0);for(let q=0;q<3;q++)bund.push([c[0]+e.d[0]*(q-1)*.75,.3,c[2]+e.d[1]*(q-1)*.75,hash(ei,q+5)*3,.9+hash(ei,q)*.4])}
+   else if(r<.45){const c=off(e.m,e.n,.7,0);(D70=D70||[]).push([c[0],c[2]]);for(let q=0;q<3;q++)bund.push([c[0]+e.d[0]*(q-1)*.75,.3,c[2]+e.d[1]*(q-1)*.75,hash(ei,q+5)*3,.9+hash(ei,q)*.4])}
    if(hash(ei,403)<.42){const w=VW[Math.floor(hash(ei,404)*VW.length)],cc=VC[Math.floor(hash(ei,406)*VC.length)],u=at.add(w,cc[0],cc[1]),t=Math.min(1,e.len*.2),q=[e.a[0]+e.d[0]*t,e.a[1]+e.d[1]*t],y0=3.9,y1=y0+2.6+hash(ei,408)*.8;
     for(const sg of[-1,1]){const o=[q[0]+e.d[0]*sg*.02,q[1]+e.d[1]*sg*.02],A=[o[0]+e.n[0]*.15,o[1]+e.n[1]*.15],Bq=[o[0]+e.n[0]*1.0,o[1]+e.n[1]*1.0];const[ua,ub]=sg<0?[u[0],u[2]]:[u[2],u[0]];VB.quad([A[0],y0,A[1]],[Bq[0],y0,Bq[1]],[Bq[0],y1,Bq[1]],[A[0],y1,A[1]],[ua,u[1]],[ub,u[1]],[ub,u[3]],[ua,u[3]])}}});
   inst(grp,new THREE.CylinderGeometry(.025,.025,1.6,6),M('#9a9a9a'),posts);instBox(grp,M('#9a9a9a'),bars,null,false);instBox(grp,M('#ffffff'),gar,cloth70,false);
@@ -3124,7 +3142,7 @@ function buildEraLife(id,grp){
   // the Central Arcade (1969) gets its name on the front
   {const f=FP.e70_central;if(f){let be=null,bd=40;for(const e of edges){if(e.len<6)continue;const dd=Math.hypot(e.m[0]-f.px,e.m[1]-f.pz);if(dd<bd){bd=dd;be=e}}if(be)sign('중앙상가','#1f4fa8','#ffffff',Math.min(be.len-1,7),1.1,grp,be.m[0]+be.n[0]*.16,7.4,be.m[1]+be.n[1]*.16,Math.atan2(be.n[0],be.n[1]))}}
   // grass and pine island round the gate
-  {const isl=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.85,GC[1]+(z-GC[1])*1.85]);const sh=new THREE.Shape(isl.map(([x,z])=>new THREE.Vector2(x,-z)));const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh),M('#5f7a3c'));gm.rotation.x=-Math.PI/2;gm.position.y=.04;gm.receiveShadow=true;grp.add(gm);
+  {const isl=islPoly(.35);{const O=islPoly(0),K=[],h=.2,w=.4;for(let i=0;i<O.length;i++){const a=O[i],b=O[(i+1)%O.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;let nx=-uz,nz=ux;if((GC[0]-a[0])*nx+(GC[1]-a[1])*nz<0){nx=-nx;nz=-nz}const A=[a[0]-ux*.05,a[1]-uz*.05],B=[b[0]+ux*.05,b[1]+uz*.05],C=[B[0]+nx*w,B[1]+nz*w],D=[A[0]+nx*w,A[1]+nz*w];K.push(A[0],h,A[1],B[0],h,B[1],C[0],h,C[1],A[0],h,A[1],C[0],h,C[1],D[0],h,D[1]);K.push(A[0],0,A[1],B[0],0,B[1],B[0],h,B[1],A[0],0,A[1],B[0],h,B[1],A[0],h,A[1])}const kg=new THREE.BufferGeometry();kg.setAttribute('position',new THREE.Float32BufferAttribute(K,3));kg.computeVertexNormals();const km=new THREE.Mesh(kg,new THREE.MeshLambertMaterial({color:'#c9c5bb',side:THREE.DoubleSide}));km.receiveShadow=true;grp.add(km)}const sh=new THREE.Shape(isl.map(([x,z])=>new THREE.Vector2(x,-z)));const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh),M('#5f7a3c'));gm.rotation.x=-Math.PI/2;gm.position.y=.16;gm.receiveShadow=true;grp.add(gm);
    const tr=[],cn=[];for(let k=0;k<36&&tr.length<14;k++){const v=isl[k%isl.length],w=isl[(k+1)%isl.length],u=hash(k,501),x0=v[0]+(w[0]-v[0])*u,z0=v[1]+(w[1]-v[1])*u,f=.8+hash(k,502)*.1,x=GC[0]+(x0-GC[0])*f,z=GC[1]+(z0-GC[1])*f;if(pip(x,z,gateFoot)||!pip(x,z,isl))continue;const s=.85+hash(k,503)*.4;tr.push([x,1.6*s,z,0,s]);for(let c=0;c<3;c++)cn.push([x+(hash(k,c+5)-.5)*1.2,(2.8+c*.55)*s,z+(hash(k,c+9)-.5)*1.2,hash(k,c)*3,s*(1.1-c*.2)])}
    inst(grp,new THREE.CylinderGeometry(.1,.16,3.2,6),M('#7a4a32'),tr);const cg=new THREE.SphereGeometry(1,9,6);cg.scale(1.5,.55,1.5);inst(grp,cg,M('#2f4a2a'),cn)}
   // city buses of the period
@@ -3136,7 +3154,7 @@ function buildEraLife(id,grp){
 // ---------- v8.4 1897 crowds: the morning market of the 1904 photographs (A-frame sellers, parasols, buyers, passers-by, firewood oxen) ----------
 const EWALK=[];
 function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
-  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));continue}const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt)}}
+  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));continue}const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
@@ -3168,7 +3186,7 @@ function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{f
 // ---------- v8.6 busier streets in the 1950s and 1970s: shoppers, people carrying cloth bundles, browsers at the shopfronts ----------
 // v10.27 보따리: 달걀 같은 공 대신 보자기로 싼 짐. 네모나게 각진 몸통(주름·처짐), 위에서 모아 묶은 매듭과 두 귀,
 // 무늬 천(꽃무늬·체크·줄무늬·민무늬 테두리). 등에 질 때는 천 끝을 어깨 너머 가슴 앞에서 묶고, 머리에 일 때는 똬리를 받친다.
-const BJ={tex:{},geo:null};
+const BJ={tex:{},geo:null};var D70;
 function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
  const C=[['#b8322a','#f2d27a','#2e7d4f'],['#2f4f8f','#e9e2cf','#c9443a'],['#c99a2e','#7a2e2e','#f4ecd6'],['#e7dfcb','#9a3b3b','#4a6a8a'],['#4f7a3f','#e8d27a','#c0392b'],['#7a2f5f','#f0c9d8','#e8b84a']][k%6];
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=C[0];g.fillRect(0,0,128,128);
@@ -3181,18 +3199,18 @@ function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
  const gr=g.createLinearGradient(0,0,128,128);gr.addColorStop(0,'rgba(0,0,0,.10)');gr.addColorStop(.5,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);
  return BJ.tex[k]={t,m:new THREE.MeshLambertMaterial({map:t}),dk:C[0]}}
-function bjGeo(){if(BJ.geo)return BJ.geo;
- const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position,e=.5;
+function bjGeo(e=.5){BJ.gs=BJ.gs||{};if(BJ.gs[e])return BJ.gs[e];
+ const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position;
  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   const f=c=>Math.sign(c)*Math.pow(Math.abs(c),e);x=f(x);z=f(z);y=Math.sign(y)*Math.pow(Math.abs(y),.7);
   if(y<0)y*=.92;else{const k=Math.max(0,y-.45)/.55;x*=1-k*.72;z*=1-k*.72;y=y-.06*(1-x*x)}// gathered towards the knot
   const n=.035*Math.sin(x*9.1+z*4.3)*Math.cos(y*7.7+x*3.1)+.02*Math.sin(z*13+y*5);// wrinkles
   const L=Math.hypot(x,y,z)||1;p.setXYZ(i,x+x/L*n,y+y/L*n*.5,z+z/L*n)}
- g.computeVertexNormals();return BJ.geo=g}
+ g.computeVertexNormals();return BJ.gs[e]=g}
 // body + gathered knot + two ears merged into one geometry (origin at the bottom centre), cached by size
-function bjMerged(w,h,d){const key=[w,h,d].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
+function bjMerged(w,h,d,e=.5){const key=[w,h,d,e].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
  const parts=[];const add=(g,f)=>{g=g.index?g.toNonIndexed():g.clone();f(g);parts.push(g)};
- add(bjGeo(),g=>{g.scale(w/2,h/2,d/2);g.translate(0,h/2,0)});
+ add(bjGeo(e),g=>{g.scale(w/2,h/2,d/2);g.translate(0,h/2,0)});
  add(new THREE.SphereGeometry(1,8,6),g=>{g.scale(w*.11,h*.1,w*.1);g.translate(0,h*.98,0)});
  for(const s of[-1,1])add(new THREE.ConeGeometry(w*.085,h*.36,5),g=>{g.scale(1,1,.35);g.rotateZ(-s*1.05);g.translate(s*w*.1,h*1.06,0)});
  const n=parts.reduce((a,g)=>a+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
@@ -3200,16 +3218,24 @@ function bjMerged(w,h,d){const key=[w,h,d].map(v=>v.toFixed(2)).join();BJ.mg=BJ.
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));
  return BJ.mg[key]=G}
 // a bundle of size w×h×d (metres), knot on top. Returns a group whose origin is the bottom centre.
-function bojagi(k,w,h,d){const T=bjTex(k),G=new THREE.Group(),m=new THREE.Mesh(bjMerged(w,h,d),T.m);m.castShadow=true;G.add(m);G.userData.tex=T;return G}
+function bojagi(k,w,h,d,e){const T=bjTex(k),G=new THREE.Group(),m=new THREE.Mesh(bjMerged(w,h,d,e),T.m);m.castShadow=true;G.add(m);G.userData.tex=T;return G}
 // bundles piled on the ground: one instanced mesh per cloth pattern. list = [x,y,z,ry,scale]
 function bjInst(grp,list){if(!list.length)return;const g=bjMerged(.84,.56,.72);
  for(let t=0;t<6;t++){const L=list.filter((_,i)=>i%6===t);if(!L.length)continue;const im=new THREE.InstancedMesh(g,bjTex(t).m,L.length);
   L.forEach(([x,y,z,ry,s],i)=>{dummy.position.set(x,0,z);dummy.rotation.set(0,ry||0,0);dummy.scale.setScalar(s||1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});im.castShadow=true;im.receiveShadow=true;grp.add(im)}}
-function bundleOn(P,k){const fem=P.fem&&k%2===0,w=fem?.5:.52+(k%3)*.05,h=fem?.26:.42+(k%2)*.06,d=fem?.44:.3;
+// v10.30 머리에 이는 보따리 (1970년대 사진 참고): 크고 둥글고 무른 보따리를 똬리 위에 얹고 한 손(때로 두 손)을 들어 옆을 붙잡는다.
+// 걷는 동안에도 팔이 흔들리지 않게 걸음 동작 뒤에 다시 자세를 잡는다(headCarryPose).
+function headCarry(P,k,two){const w=.6+(k%3)*.05,h=.4+(k%2)*.07,d=w*.85,B=bojagi(k,w,h,d,.72),hy=P.hy||1.6;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));ring.rotation.x=Math.PI/2;ring.position.y=hy+.17;P.b.add(ring);
+ B.position.set(0,hy+.18,0);B.rotation.set(0,(k%5)*.6,((k%3)-1)*.06);P.b.add(B);P.carry8={two:!!two,w};headCarryPose(P);return B}
+function headCarryPose(P){const c=P.carry8;if(!c||!P.arms)return;const sp=.06+(c.w-.6)*.5;
+ const set=(A,s)=>{A.rotation.x=-2.95;A.rotation.y=0;A.rotation.z=s*sp;if(A.el){A.el.rotation.x=-.4;A.el.rotation.z=0}};
+ set(P.arms[0],-1);if(c.two)set(P.arms[1],1)}
+function bundleOn(P,k){const fem=P.fem&&(P.w8||P.inW8),w=.52+(k%3)*.05,h=.42+(k%2)*.06,d=.3;
+ if(fem){P.bund8=headCarry(P,k,k%3===0);return}
  const B=bojagi(k,w,h,d);
- if(fem){// carried on the head on a cloth ring (똬리), one hand steadying it
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));ring.rotation.x=Math.PI/2;ring.position.y=P.hy+.17;P.b.add(ring);
-  B.position.set(0,P.hy+.19,0);B.rotation.y=(k%5)*.3;P.b.add(B);P.arms[0].rotation.x=-2.4;P.arms[0].userData.hold8=1}
+ if(P.fem){// a woman stopped at a shop has set her bundle down by her feet
+  const G=bojagi(k,.6,.4,.5,.72);G.position.set(.42,0,.12);G.rotation.y=k*.9;P.g.add(G);P.bund8=G;return}
  else{// on the back, the cloth ends brought over the shoulders and tied at the chest
   B.position.set(0,.98,-.27);B.rotation.x=.12;P.b.add(B);
   const sm=M(bjTex(k).dk),hy=P.hy||1.6,K=new THREE.Vector3(0,hy-.42,.115);
@@ -3221,12 +3247,15 @@ function bundleOn(P,k){const fem=P.fem&&k%2===0,w=fem?.5:.52+(k%3)*.05,h=fem?.26
 function crowd70(grp){const id='1970',n0=EWALK.length;
  for(const p of mainPath)walkers(id,p[0],p[1],12,10,{});
  for(const k of['e70_central','e70_kids','e70_dok']){const f=FP[k];if(f)walkers(id,f.px,f.pz,10,8,{})}
- EWALK.slice(n0).forEach((P,k)=>{if(k%4===1)bundleOn(P,k)});
+ EWALK.slice(n0).forEach((P,k)=>{if(P.fem?k%5<2:k%4===1)bundleOn(P,k)});
  // shoppers at the shopfronts on both sides of the main street, and people stopping for a chat
- let q=0;along(mainPath,6.5,(p,d)=>{const n=[-d[1],d[0]];for(const s of[-1,1]){const c=[p[0]+n[0]*s*4.6,p[1]+n[1]*s*4.6];const m=1+(q++%3);for(let j=0;j<m;j++){const x=c[0]+d[0]*(j-1)*.75,z=c[1]+d[1]*(j-1)*.75;if(!free(x,z))continue;const P=eraPerson(id,x,z,Math.atan2(n[0]*s,n[1]*s),{act:'browse',i:q+j});if((q+j)%5===0)bundleOn(P,q+j)}}});
+ // v10.32: only where there is something to look at (a clothes rack, a pile of bundles, a stall keeper), facing it; never a bare wall
+ const DS=(D70||[]).concat(idlers.filter(P=>P.era8==='1970'&&P.act==='vend').map(P=>[P.g.position.x,P.g.position.z]));
+ const near=(x,z)=>{let b=null,bd=2.4;for(const v of DS){const dd=Math.hypot(v[0]-x,v[1]-z);if(dd<bd&&dd>.6){bd=dd;b=v}}return b};
+ let q=0;along(mainPath,6.5,(p,d)=>{const n=[-d[1],d[0]];for(const s of[-1,1]){const c=[p[0]+n[0]*s*4.6,p[1]+n[1]*s*4.6];const m=1+(q++%3);for(let j=0;j<m;j++){const x=c[0]+d[0]*(j-1)*.75,z=c[1]+d[1]*(j-1)*.75;if(!free(x,z))continue;const v=near(x,z);if(!v)continue;const P=eraPerson(id,x,z,Math.atan2(v[0]-x,v[1]-z),{act:'browse',i:q+j});if((q+j)%5===0)bundleOn(P,q+j)}}});
  for(const p of mainPath){for(let k=0;k<2;k++){const[x,z]=nearFree(p[0]+(rnd()-.5)*10,p[1]+(rnd()-.5)*10,6);for(let j=0;j<2;j++){const a=j*Math.PI,px=x+Math.cos(a)*.6,pz=z+Math.sin(a)*.6;if(free(px,pz)){const P=eraPerson(id,px,pz,Math.atan2(x-px,z-pz),{act:'chat',i:k*2+j});P.cx=x;P.cz=z}}}}}
 function crowd50(grp){const id='1950',n0=EWALK.length;for(const p of mainPath)walkers(id,p[0],p[1],11,6,{porter:1});{const f=FP.e50_yankee;if(f)walkers(id,f.px,f.pz,9,6,{porter:1})}
- EWALK.slice(n0).forEach((P,k)=>{if(k%5===2)bundleOn(P,k)})}
+ EWALK.slice(n0).forEach((P,k)=>{if(P.fem?k%5<2:k%5===2)bundleOn(P,k)})}
 function crowd97(grp){
  const f1=FP.e97_chang,f2=FP.e97_chil,f3=FP.e97_namji,f4=FP.e97_wall;
  if(f1)market97(grp,f1.px,f1.pz,16,{jige:16,kinds:['fish','veg','rice','fruit','fish','wood','pots','veg'],chat:5,walk:14,ox:2});
@@ -3765,13 +3794,13 @@ function inPopulate(k){if(INL.pop[k])return;INL.pop[k]=1;const fl=IN.flG[k],L=IN
    const tp=clothes&&h(21+j)<.45?'hold':h(24+j)<.5?'browse':'haggle';mk(TOPS[Math.floor(h(27+j)*10)],['#3b3b3b','#5a4a3a','#2a3a5a'][j%3],fem,kidC?.62:.96+h(30+j)*.06,x,z,face+(h(33+j)-.5)*.5,tp,{i:Math.floor(h(36+j)*8),kid:kidC,sh,cat})}}
  // more walkers, some carrying cloth bundles on the head, who stop at a shop for a while
  for(let j=0;j<8;j++){const z=(j%4-1.5)*.55,a=mk(TOPS[(j*3+k)%10],'#444',j%3!==0,.95+inH(k,j)*.07,-17+j*5,z,0,'walk',{i:j,dir:j%2?1:-1,sp:.8+inH(k,j+20)*.4,stop:0,z0:z});
-  if(j%3===1){const hy=a.P.hy||1.6,rg=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,6,12),M('#d8c9a8'));rg.rotation.x=Math.PI/2;rg.position.y=hy+.17;a.P.b.add(rg);const bd=bojagi(j+k*3,.5,.26,.44);bd.position.y=hy+.19;bd.rotation.y=j*.7;a.P.b.add(bd);a.load=1}}
+  if(j%3===1){headCarry(a.P,j+k*3,j%2===0);a.load=1}}
  // props in hands for the shoppers who hold a garment up to themselves
  for(const a of L)if(a.type==='hold'&&a.P.arms&&a.P.arms[1].el){const c=(IN_PAL[a.cat]||['#888'])[Math.floor(inH(a.ph*10|0,5)*4)],g=new THREE.Mesh(new THREE.BoxGeometry(.4,.55,.03),M(c));g.position.set(.05,-.36,.1);a.P.arms[1].el.add(g);a.prop=g}}
 function inLifeTick(dt,t,k){const L=INL.act[k];if(!L)return;const fx=IN.X+k*IN.DX;
  for(const a of L){const P=a.P;if(!P||!P.arms)continue;a.ph+=dt;const ph=a.ph,A0=P.arms[0],A1=P.arms[1];
   if(a.type==='walk'){if(a.stop>0){a.stop-=dt;P.g.rotation.y+=((a.sface||0)-P.g.rotation.y)*Math.min(1,dt*4);animate(P,0,dt);A1.rotation.x=-.5-.2*Math.sin(ph*2);if(P.head)P.head.rotation.y=.3*Math.sin(ph*.8);continue}
-   if(!a.o)a.o={x:P.g.position.x,z:P.g.position.z,z0:a.z0,dir:a.dir,sp:a.sp};inWalkStep(a.o,P,fx,dt);if(a.load){A0.rotation.x=-2.6;A0.rotation.z=.25}
+   if(!a.o)a.o={x:P.g.position.x,z:P.g.position.z,z0:a.z0,dir:a.dir,sp:a.sp};inWalkStep(a.o,P,fx,dt);if(a.load)headCarryPose(P)
    if(!a.load&&(a.cool=(a.cool||4)-dt)<0){a.cool=6+inH(ph*9|0,1)*8;if(inH(ph*13|0,2)<.5&&Math.hypot(fx+a.o.x-pos.x,a.o.z-pos.z)>3){a.stop=2.5+inH(ph*7|0,3)*3.5;const sd=a.o.z>=0?1:-1;a.sface=sd>0?0:Math.PI;a.o.z=sd*1.5;P.g.position.z=a.o.z}}continue}
   if(P.head)P.head.rotation.y=0;A0.rotation.z=0;A1.rotation.z=0;const E0=A0.el||{rotation:{}},E1=A1.el||{rotation:{}};E0.rotation.x=-.15;E1.rotation.x=-.15;
   // arms stay close to the body: the upper arm swings a little and the elbow does the bending, so nobody stands with stiff outstretched arms
