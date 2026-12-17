@@ -34,7 +34,7 @@ A.STYLE={
  C:{key:'C',name:'스타일라이즈드 반실사',heads:1.06,leg:1.0,waist:1.0,eye:.78,face:'C'}};
 // tone: how flat the belly and how clear the waist are (v10.2 body-type rule: slim and standard bodies are the norm)
 A.BUILD={thin:{fat:-.4,mus:-.2,tone:.8},slim:{fat:-.2,tone:1},std:{tone:.65},sturdy:{fat:.2,mus:.45,sh:.05,tone:.3},muscle:{fat:-.1,mus:1,sh:.08,tone:.9},chubby:{fat:.6},heavy:{fat:1.1,mus:.1},
- short:{hk:-.07},tall:{hk:.07},broad:{sh:.12},narrow:{sh:-.08}};
+ short:{hk:-.07},tall:{hk:.07},broad:{sh:.06},narrow:{sh:-.08}};
 A.BUILD_LABEL={thin:'마른',slim:'슬림',std:'표준',sturdy:'건장한',muscle:'근육형',chubby:'통통한',heavy:'풍채 큰',short:'작은 키',tall:'큰 키',broad:'넓은 어깨',narrow:'좁은 어깨'};
 // ---------- proportions ----------
 A.proportions=function(P){const ag=A.AGE[P.age]||A.AGE.young,st=A.STYLE[P.style||'A'];
@@ -69,7 +69,7 @@ A.skeleton=function(Q){const H=Q.H,hh=Q.hh,s=Q.s,f=Q.fem,k=Q.kid;const J={};cons
  J.root=[0,0,0];J.hips=[0,Q.crotch+T*.12,0];J.spine=[0,Q.crotch+T*.42,.006*s];J.chest=[0,Q.crotch+T*.72,-.004*s+stoop*.02*s];
  J.neck=[0,Q.neckBase-T*.02,-.022*s+stoop*.045*s];J.head=[0,Q.chinY+hh*.02,-.004*s+stoop*.075*s];J.headTop=[0,H,J.head[2]];
  const torsoW=A.prof(A.torsoKeys(Q),.84)[0]*T;
- const shX=torsoW*(.98-f*.1)*(1+Q.sh*.4),shY=Q.crotch+T*.88;
+ const shX=torsoW*(.98-f*.1)*(1+Q.sh*.4),shY=Q.crotch+T*(.88-(1-f)*(1-k)*.008);// v10.9 adult men's shoulders sit a touch lower
  const ua=H*(.186-k*.012),fa=H*(.146-k*.01);const ang=A.ARM_REST;
  const thighL=Q.crotch-H*(.285-k*.01)+hh*.02,kneeY=Q.crotch-thighL*.99;const hipX=torsoW*(.5+f*.08)*(1+Q.fat*.05);
  for(const sgn of[1,-1]){const L=sgn>0?'L':'R';const sh=[sgn*shX,shY,-.014*s+stoop*.02*s];J['sh'+L]=sh;J['cl'+L]=[sgn*shX*.25,shY+.005*s,.01*s+stoop*.02*s];
@@ -119,7 +119,7 @@ A.bodyParts=function(Q,J){const s=Q.s,T=Q.neckBase-Q.crotch;const TK=A.torsoKeys
  const fem=Q.fem*(1-Q.kid);
  parts.chestF=p=>{if(fem<.2)return 1;let d=1;for(const k of[1,-1]){const c=[k*T*.085,Q.crotch+T*.70,T*(.085+Q.fat*.02)+stoop*.01];const r=[.05*s*(1+Q.fat*.3),.045*s*(1+Q.fat*.3),.045*s*fem];d=Math.min(d,C.ell(p,c,r))}return d};
  parts.seat=p=>{let d=1;for(const k of[1,-1]){d=Math.min(d,C.ell(p,[k*T*.085,Q.crotch+T*.1,-T*.075],[T*.105,T*.11,T*(.085+fem*.012+Q.fat*.02)]))}return d};
- parts.neck=p=>C.rcone(p,[0,Q.neckBase-T*.06,J.neck[2]],[0,Q.chinY+Q.hh*.12,J.head[2]-.012*s],(.047-.006*Q.fem)*s*(1+Q.fat*.15+Q.mus*.15),(.041-.005*Q.fem)*s*(1+Q.fat*.1+Q.mus*.1));
+ parts.neck=p=>C.rcone(p,[0,Q.neckBase-T*.06,J.neck[2]],[0,Q.chinY+Q.hh*.12,J.head[2]-.03*s],(.047-.006*Q.fem)*s*(1+Q.fat*.15+Q.mus*.15),(.041-.005*Q.fem)*s*(1+Q.fat*.1+Q.mus*.1));
  const up=[0,0,1],fwd=[0,0,1];
  for(const sgn of[1,-1]){const L=sgn>0?'L':'R';
   const sh=J['sh'+L],el=J['el'+L],wr=J['wr'+L],hp=J['hp'+L],kn=J['kn'+L],an=J['an'+L],to=J['to'+L];

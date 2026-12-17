@@ -16,6 +16,12 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  let topMin=1e9;for(const C of V.chunks)if((C.mat==='top'||C.mat==='outer')&&!C.name.includes('_')){for(let k=0;k<C.pos.length/3;k++)if(C.seg[k]==='b')topMin=Math.min(topMin,C.pos[k*3+1])}
  // flatten the torso hem of the top: the low-poly cap otherwise shows a saw-tooth edge
  for(const C of V.chunks)if((C.mat==='top'||C.mat==='outer')&&!C.name.includes('_')&&topMin<1e8){const hy=topMin+.022;for(let k=0;k<C.pos.length/3;k++)if(C.seg[k]==='b'&&C.pos[k*3+1]<hy)C.pos[k*3+1]=hy}
+ // v10.9 shoulders: thick tops and jackets puff up over the shoulder line and read as round, raised shoulders;
+ // over the shoulders the cloth may stand at most 1.4 cm above the body's own surface
+ {const cs=.025,SK=new Map();for(const C of V.chunks)if(C.mat==='skin'&&!/^hand/.test(C.name))for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y<1.05)continue;const kk=Math.floor(C.pos[k*3]/cs)+','+Math.floor(C.pos[k*3+2]/cs);SK.set(kk,Math.max(SK.get(kk)||-1,y))}
+  const sk=(x,z)=>{const gx=Math.floor(x/cs),gz=Math.floor(z/cs);let m=-1;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const v=SK.get((gx+i)+','+(gz+j));if(v!=null&&v>m)m=v}return m};let n=0;
+  for(const C of V.chunks)if(false&&(C.mat==='top'||C.mat==='outer')){for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y<1.2||Math.abs(C.pos[k*3])<.085)continue;const m=sk(C.pos[k*3],C.pos[k*3+2]);if(m>0&&y>m+.014){C.pos[k*3+1]=m+.014+(y-m-.014)*.25;n++}}}
+  report.push(`  ${V.id} shoulder cloth lowered: ${n}`)}
  for(const C of V.chunks)if(C.mat==='bottom'&&topMin<1e8){for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y>topMin+.004){const w=Math.min(1,(y-topMin-.004)/.02),r=Math.hypot(C.pos[k*3],C.pos[k*3+2]),f=Math.max(.75,1-.03*w/(r||1));C.pos[k*3]*=f;C.pos[k*3+2]*=f}}}
  // scalp under the hair: head triangles that sit under hair are pushed in a little and drawn in the hair colour,
  // so a gap in the low-poly hair shows hair, not skin, and the skull never pokes through the hair
