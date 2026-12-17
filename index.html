@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.10</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.11</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -820,12 +820,8 @@ function makePlayer(k){if(player)scene.remove(player.g);const fem=k[0]==='g',whi
   player=person(spec[0],spec[1],spec[2],fem,false,{v:{gk:'gk',bk:'bk',gy:'f8',by:NC.V.pm2?'pm2':'m2',ga:'f4',ba:NC.V.pm4?'pm4':'m4'}[k]});const P=player;
   if(k[1]==='k'){if(!P.nc)[P.head,...P.hair].forEach(m=>m.scale.multiplyScalar(1.28));part(new THREE.BoxGeometry(.34,.38,.16),M('#c9a45c'),0,1.18,-.2,P.b);packStraps(P,P.b,1.18,-.2,.38,.16,M('#8a6a34'));
     if(k==='bk'&&!P.nc){const cap=part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),M('#2c3a4a'),0,P.hy+.03,0,P.b);part(new THREE.BoxGeometry(.2,.02,.16),M('#2c3a4a'),0,P.hy+.03,.14,P.b)}}
-  if(k[1]==='y'){P.legs.forEach(l=>l.shoe.material=white);if(k==='by'){part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);packStraps(P,P.b,1.2,-.19,.42,.15)}else part(new THREE.BoxGeometry(.16,.2,.07),M('#d8cfc0'),.18,1.02,.12,P.b)}
-  if(k[1]==='a'){const bm=M('#5e4330'),px=fem?.13:.15,pz=fem?.19:.17;part(new THREE.BoxGeometry(.2,.17,.08),bm,px,1.0,pz,P.b);
-    // v10.9: a thin strap over the opposite shoulder, so it reads as a cross-body bag
-    const sh=P.arms[0].position,sx=-Math.sign(px)*Math.abs(sh.x)*.75,pts=[[sx,sh.y+.04,-.02],[sx*.45,sh.y-.02,.13],[0,sh.y-.22,.17],[px*.8,1.07,pz-.01]];
-    const sm=M('#3e2c20');for(let i=0;i<pts.length-1;i++){const a=new THREE.Vector3(...pts[i]),b=new THREE.Vector3(...pts[i+1]),L=a.distanceTo(b),m=new THREE.Mesh(new THREE.BoxGeometry(.035,L,.008),sm);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());P.b.add(m)}
-    const bk=sh.clone();bk.x=sx;const a=new THREE.Vector3(sx,sh.y+.04,-.02),b=new THREE.Vector3(px*.8,1.05,-.15),L=a.distanceTo(b),m=new THREE.Mesh(new THREE.BoxGeometry(.035,L,.008),sm);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());P.b.add(m)}
+  if(k[1]==='y'){P.legs.forEach(l=>l.shoe.material=white);if(k==='by'){part(new THREE.BoxGeometry(.32,.42,.15),M('#26292e'),0,1.2,-.19,P.b);packStraps(P,P.b,1.2,-.19,.42,.15)}}
+  // v10.10: no default cross-body bag on the player characters (user request)
   if(window.__OUT){const o=fem||k[1]==='k'?__OUT:['#f4f4f0',__OUT[1]];P.tm.color.set(o[0]);P.bm.color.set(o[1]);P.c0=[...o]} // v10.9: the male player wears a plain white shirt
   P.g.position.copy(pos);P.g.rotation.y=heading;if(window.__era&&window.__era!=='now')dress(P,window.__era,{i:0,kid:k[1]==='k',young:k[1]==='y'});if(window.__wearReady)applyWear(P)}
 const walkPaths=roadNet.filter(n=>/footway|service|pedestrian/.test(n.r.t)&&n.pts.length>1).map(n=>{const P=n.pts;let L=0;const seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}return{P,seg,L,w:n.W[0],nm:n.r.n||''}}).filter(c=>c.L>25);
