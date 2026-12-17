@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.25</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.27</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -2966,7 +2966,7 @@ let snapReq=0;
 function shutter(){try{const C=window.__actx||(window.__actx=new (window.AudioContext||window.webkitAudioContext)());const n=C.sampleRate*.08,b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=C.createBufferSource();s.buffer=b;const g=C.createGain();g.gain.value=.5;s.connect(g).connect(C.destination);s.start()}catch(e){}}
 function takeSnap(){if(!hasCam()){toast(TC('카메라가 있어야 사진을 찍을 수 있어요. 카메라 가게에서 일회용 필름카메라를 사 보세요.'));return}snapReq=1}
 function snapNow(){const src=renderer.domElement,W=1080,iw=W-80,ih=Math.round(iw*src.height/src.width),H=ih+200;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.drawImage(src,40,40,iw,ih);const d=new Date();const ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.drawImage(src,40,40,iw,ih);mDevCanvas(g,40,40,iw,ih,'film');const d=new Date();const ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  g.fillStyle='#1d1d1f';g.font='bold 46px "Noto Sans KR",sans-serif';g.fillText(TC('남대문')+'.',48,ih+110);g.fillStyle='#c4302b';g.beginPath();g.arc(48+g.measureText(TC('남대문')).width+14,ih+100,7,0,7);g.fill();
  g.fillStyle='#777';g.font='28px "Noto Sans KR",sans-serif';g.textAlign='right';g.fillText(ds,W-48,ih+110);g.textAlign='left';
  const url=c.toDataURL('image/jpeg',.9);$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='namdaemun-'+ds.replace(/[. :]/g,'')+'.jpg';
@@ -3645,6 +3645,104 @@ function startTramRun(){if(era!=='1950'){toast(TC('1950년대 장면에서 할 �
  toast(TC('노란 띠가 있는 정류장에 시간 맞춰 멈춰 주세요. W 가속, S 제동'))}
 
 // ---- 1970 국보 1호 사진 스탬프: photograph the gate from three spots around its traffic island ----
+// v10.25 중앙상가 안을 활기차게: 가게 품목마다 다른 진열(옷걸이·접은 옷·마네킹·보따리·포목 두루마리·이불 더미·건어물 바구니·그릇 탑·신발 상자·모자 받침),
+// 가게마다 상인 1~3명(주인·종업원·짐 나르는 사람)과 손님 0~3명, 옷을 대어 보고·고르고·흥정하는 손님, 구경하다 멈춰 서는 행인.
+// 사람 수와 진열은 놀이용 연출이며, 실제 가게별 기록은 아닙니다. 동작은 기존 사람 모델의 관절(팔·팔꿈치·머리)만 씁니다.
+Object.assign(I18N.CT,{'골라 골라!':['Pick, pick!','選んで選んで!','挑挑看!'],'싸게 드려요~':['Cheap for you~','安くしますよ~','便宜卖啦~'],'한 벌 더 얹어 드릴게':['I\'ll throw in one more','もう一着おまけするよ','再送你一件'],'어서 오세요!':['Come on in!','いらっしゃい!','欢迎光临!'],'구경하고 가세요':['Have a look!','見ていって!','进来看看!'],
+ '이거 얼마예요?':['How much is this?','これいくら?','这个多少钱?'],'좀 깎아 주세요':['A bit cheaper?','まけてください','便宜点吧'],'다른 색 있어요?':['Other colours?','他の色ある?','有别的颜色吗?'],'애 키가 이만해요':['My kid is this tall','子どもはこのくらい','孩子有这么高'],'한번 대 볼게요':['Let me hold it up','ちょっと当ててみる','我比一比'],
+ '좋은 걸로 골라 드릴게':['I\'ll pick a good one','いいのを選ぶよ','给你挑好的'],'이건 정가예요':['That\'s the set price','これは定価だよ','这是定价'],'그럼 천 원 빼 드릴게':['Fine, 1,000 off','じゃあ千ウォン引くよ','那便宜一千'],'물건 들어왔어요!':['New stock in!','入荷したよ!','新货到啦!'],'비켜요, 짐 나가요!':['Mind out, coming through!','どいて、荷物通るよ!','让让,货来了!']});
+const INL={inst:[],act:[],pop:[],walk:[],talkT:3};
+const inH=(a,b)=>hash(a*31+7,b*17+3);
+// one floor's goods go into a few instanced meshes (box, cylinder, cone, ball) so a floor costs only a handful of draw calls
+function inInstNew(){return{B:[],C:[],K:[],S:[]}}
+function inInstMake(o,fl){const G={B:new THREE.BoxGeometry(1,1,1),C:new THREE.CylinderGeometry(.5,.5,1,10),K:new THREE.CylinderGeometry(.22,.5,1,10),S:new THREE.SphereGeometry(.5,10,8)},dm=new THREE.Object3D(),tc=new THREE.Color();
+ for(const k in o){const L=o[k];if(!L.length)continue;const m=new THREE.InstancedMesh(G[k],M('#ffffff'),L.length);L.forEach((q,i)=>{dm.position.set(q[0],q[1],q[2]);dm.scale.set(q[3],q[4],q[5]);dm.rotation.set(q[6]||0,q[7]||0,q[8]||0);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.setColorAt(i,tc.set(q[9]))});m.receiveShadow=true;m.castShadow=false;fl.add(m)}}
+const IN_PAL={'아동복':['#ff7a7a','#ffd23f','#6fb3ff','#7ad19a','#f7a8d0','#ffffff','#ff9f43','#a29bfe'],'남성복·작업복':['#3c4654','#5a5146','#2e3a2f','#6b5b45','#8a8f96','#22252b','#4a5a6a','#7a6a52'],
+ '포목·한복감':['#c4302b','#e58fb0','#3c7ad6','#f2c94c','#3aa17e','#8e44ad','#f39c12','#ffffff','#1abc9c','#d35400'],'이불·침구':['#f2b8c6','#b8d8f2','#fff1b8','#c8e6c9','#ffccbc','#e1bee7'],
+ '건어물·식품':['#8a5a2b','#b58449','#d9c28f','#c9a36a','#7a4a22'],'그릇·주방용품':['#d8dde2','#b9c0c6','#f2f2f2','#9aa3ab','#c0392b'],'가방·신발':['#5b3a29','#1e1e1e','#9a6a3a','#e8e1d0','#2c3e50','#c0392b'],'모자·양말·잡화':['#6a6ad1','#d16a6a','#6ad1a5','#e8e1d0','#2c2c2c','#f1c40f']};
+function inGoods(o,cat,cx,s,seed){const h=n=>inH(seed,n),P=IN_PAL[cat]||['#888'],pc=n=>P[Math.floor(h(n)*P.length)],B=(...a)=>o.B.push(a),C=(...a)=>o.C.push(a),K=(...a)=>o.K.push(a),S=(...a)=>o.S.push(a);
+ const back=s*6.95,side=h(1)<.5?-1:1,sx=cx+side*1.9;
+ const rail=(x0,x1,y,z)=>C((x0+x1)/2,y,z,.025,Math.abs(x1-x0),.025,0,0,Math.PI/2,'#9aa0a6');
+ const bundles=(n)=>{for(let j=0;j<n;j++){const x=cx+(h(40+j)-.5)*3,z=s*(3.9+h(50+j)*.9),r=.45+h(60+j)*.25;S(x,r*.38,z,r,r*.72,r*.85,0,h(70+j)*3,0,['#c0392b','#2c6fbb','#e5b53b','#3a8a5a','#8e44ad','#d35400'][Math.floor(h(80+j)*6)]);S(x,r*.78,z,.14,.12,.14,0,0,0,'#7a5a3a')}};
+ if(/아동복|남성복/.test(cat)){const kid=/아동/.test(cat),gw=kid?.32:.44,gh=kid?.46:.66;
+  // back wall: a rail of hanging clothes, a second rail above for kids' shops
+  rail(cx-2,cx+2,2.38,back);const n=8+Math.floor(h(2)*5);for(let j=0;j<n;j++){const x=cx-1.8+j*(3.6/(n-1)),c=pc(10+j);if(kid&&h(90+j)<.45)K(x,2.25-gh*.5,back-s*.03,gw*1.1,gh,.06,0,0,0,c);else{B(x,2.3-gh*.5,back,gw,gh,.04,0,(h(30+j)-.5)*.5,0,c);B(x,2.3-.06,back,gw*1.45,.12,.05,0,(h(30+j)-.5)*.5,0,c)}}
+  if(kid){rail(cx-2,cx+2,1.45,back);for(let j=0;j<7;j++){const x=cx-1.7+j*.57;K(x,1.2,back-s*.05,.28,.42,.05,0,0,0,pc(120+j))}}
+  // side wall: a rack of clothes seen edge-on, packed along the wall
+  C(sx,2.25,s*5.1,.025,3,.025,Math.PI/2,0,0,'#9aa0a6');for(let j=0;j<14;j++){const z=s*(3.7+j*.2);if(Math.abs(z)>7.3)break;B(sx,2.25-gh*.5-.02,z,gw*1.05,gh,.05,0,Math.PI/2+(h(140+j)-.5)*.25,0,pc(150+j))}
+  // folded stacks on the counter, a price card, and cloth bundles on the floor
+  const st=2+Math.floor(h(3)*3);for(let a=0;a<st;a++){const x=cx-1.4+a*(2.8/Math.max(1,st-1)),n2=3+Math.floor(h(160+a)*5);for(let j=0;j<n2;j++)B(x,.93+j*.065,s*2.55,.34,.06,.28,0,(h(170+a*9+j)-.5)*.2,0,pc(180+a*7+j))}
+  B(cx+1.55,1.15,s*2.4,.16,.12,.02,0,0,0,'#fffbe6');bundles(Math.floor(h(4)*3));
+  // a dummy in a suit at the front corner of some men's-wear shops
+  if(!kid&&h(5)<.55){const mx=cx-side*1.65,mz=s*3.0,c=pc(190);C(mx,.75,mz,.03,1.5,.03,0,0,0,'#555');C(mx,.06,mz,.22,.04,.22,0,0,0,'#444');K(mx,1.3,mz,.42,.62,.3,Math.PI,0,0,c);S(mx,1.72,mz,.17,.2,.17,0,0,0,'#e8dcc8')}}
+ else if(/포목/.test(cat)){// rolled bolts on the back shelf in rows, upright bolts in a barrel, a length of cloth unrolled on the counter
+  for(let r=0;r<4;r++)for(let j=0;j<6;j++)C(cx-1.6+j*.64,.55+r*.38,s*6.9,.16,.85,.16,Math.PI/2,0,0,pc(10+r*6+j));
+  C(sx-side*.1,.45,s*4.2,.5,.9,.5,0,0,0,'#7a5a3a');for(let j=0;j<6;j++)C(sx-side*.1+(h(200+j)-.5)*.35,1.1,s*(4.2+(h(210+j)-.5)*.35),.12,1.4,.12,(h(220+j)-.5)*.25,0,(h(230+j)-.5)*.25,pc(240+j));
+  B(cx-.3,.92,s*2.55,1.6,.015,.45,0,.08,0,pc(250));B(cx+1.1,.92,s*2.5,.9,.01,.04,0,0,0,'#d9c28f');bundles(1+Math.floor(h(4)*2))}
+ else if(/이불/.test(cat)){// folded quilts stacked high on both sides, pillows on top
+  for(const sd of[-1,1]){const n=6+Math.floor(h(6+sd)*6);for(let j=0;j<n;j++)B(cx+sd*1.3,.11+j*.2,s*5.6,1.05,.19,.8,0,(h(260+j+sd)-.5)*.12,0,pc(270+j*2+sd))}
+  for(let j=0;j<3;j++)S(cx-.6+j*.6,.96,s*2.55,.5,.16,.32,0,0,0,pc(300+j));for(let j=0;j<5;j++)B(cx-1.6+j*.8,1.95,s*6.9,.7,.25,.35,0,0,0,pc(310+j))}
+ else if(/건어물/.test(cat)){// round baskets of dried goods in front, strings of dried squid hanging, sacks
+  for(let j=0;j<5;j++){const x=cx-1.6+j*.8;C(x,1.05,s*2.45,.5,.24,.5,0,0,0,'#8a6a3a');S(x,1.15,s*2.45,.44,.16,.44,0,0,0,pc(20+j))}
+  rail(cx-2,cx+2,2.5,s*4.6);for(let j=0;j<12;j++){const x=cx-1.8+j*.33;for(let q=0;q<3;q++)B(x,2.32-q*.28,s*4.6,.16,.26,.02,0,(h(330+j)-.5)*.6,0,q%2?'#c9a36a':'#b58449')}
+  for(let j=0;j<3;j++)S(cx+side*(1.2+j*.25),.38,s*(5.6+j*.5),.6,.8,.55,0,0,0,'#c8b48a');for(let r=0;r<3;r++)for(let j=0;j<5;j++)B(cx-1.6+j*.8,.55+r*.45,s*6.9,.6,.3,.35,0,0,0,pc(340+r*5+j))}
+ else if(/그릇/.test(cat)){// towers of bowls, pots, trays standing on the shelf
+  for(let a=0;a<6;a++){const x=cx-1.6+a*.64,n=4+Math.floor(h(20+a)*6),c=pc(30+a);for(let j=0;j<n;j++)C(x,.93+j*.07,s*2.55,.3,.06,.3,0,0,0,c)}
+  for(let r=0;r<3;r++)for(let j=0;j<4;j++){const x=cx-1.5+j*1,c=pc(40+r*4+j);if((r+j)%2)C(x,.6+r*.5,s*6.85,.5,.38,.5,0,0,0,c);else B(x,.6+r*.5,s*6.95,.6,.45,.03,0,0,0,c)}
+  for(let j=0;j<4;j++)C(cx+side*1.3,.2+j*.36,s*(4.4+(j%2)*.1),.62,.3,.62,0,0,0,j%2?'#7f8c8d':'#b9c0c6')}
+ else if(/가방|신발/.test(cat)){// shoe boxes stacked to the ceiling on one side, pairs on a slanted rack, bags on hooks
+  for(let r=0;r<10;r++)for(let j=0;j<3;j++)B(sx-side*j*.36,.07+r*.15,s*(4.0+(r%2)*.05),.34,.14,.5,0,0,0,pc(10+r*3+j));
+  for(let r=0;r<3;r++)for(let j=0;j<6;j++){const x=cx-1.6+j*.55,y=.7+r*.45,z=s*(6.7-r*.12);B(x-.06,y,z,.09,.07,.24,-s*.35,0,0,pc(60+r*6+j));B(x+.06,y,z,.09,.07,.24,-s*.35,0,0,pc(60+r*6+j))}
+  rail(cx-1.8,cx+1.8,2.4,s*5.0);for(let j=0;j<6;j++){const x=cx-1.5+j*.6;B(x,2.05,s*5.0,.36,.32,.12,0,(h(400+j)-.5)*.4,0,pc(410+j));B(x,2.3,s*5.0,.18,.14,.02,0,0,0,'#3a2a1a')}}
+ else{// hats on heads of stands, socks in bins, belts hanging
+  for(let j=0;j<5;j++){const x=cx-1.6+j*.8,c=pc(10+j);C(x,1.15,s*2.55,.04,.5,.04,0,0,0,'#555');C(x,1.48,s*2.55,.32,.16,.32,0,0,0,c);C(x,1.41,s*2.55,.52,.02,.52,0,0,0,c)}
+  for(let j=0;j<4;j++){const x=cx-1.5+j*1;C(x,.35,s*4.3,.7,.6,.5,0,0,0,'#8a6a3a');for(let q=0;q<6;q++)B(x+(h(420+j*6+q)-.5)*.4,.7+(q%2)*.05,s*(4.3+(h(430+j*6+q)-.5)*.3),.22,.08,.11,0,h(440+q)*3,0,pc(450+j*6+q))}
+  rail(cx-2,cx+2,2.3,back);for(let j=0;j<14;j++)B(cx-1.85+j*.28,1.85,back,.05,.9,.02,0,0,0,pc(470+j))}}
+// people for one floor are made the first time the player reaches it
+function inPopulate(k){if(INL.pop[k])return;INL.pop[k]=1;const fl=IN.flG[k],L=INL.act[k]=[];
+ const mk=(top,bot,fem,sc,x,z,ry,type,o={})=>{const P=person(top,bot,sc,fem);scene.remove(P.g);P.g.position.set(x,0,z);P.g.rotation.y=ry;fl.add(P.g);try{dress(P,'1970',{i:o.i||0,kid:o.kid})}catch(e){}const a=Object.assign({P,type,ph:inH(x*3|0,z*7|0)*6,t:0,ry0:ry},o);L.push(a);return a};
+ const TOPS=['#f0ebe0','#5b6b7a','#8a5a44','#e7dcc5','#c46a3a','#3a6ac4','#6a8a4a','#9a6a8a','#e0d0b0','#4a4a4a'];
+ for(const sh of IN.shops){if(sh.k!==k)continue;const{cx,side:s,cat}=sh,seed=k*100+sh.cx*3+s,h=n=>inH(seed,n),face=s>0?Math.PI:0,back=s>0?0:Math.PI,clothes=/아동복|남성복|포목/.test(cat);
+  sh.P.userData=sh.P.userData||{};L.push({P:sh.P,type:h(1)<.4?'call':'talk',ph:h(2)*6,t:0,ry0:face,owner:1,sh});
+  // a second hand: folding and arranging stock at the back, or measuring cloth, or tidying the rack
+  if(h(3)<.6)mk(TOPS[Math.floor(h(4)*10)],'#3b3b3b',h(5)<.5,.98,cx-1.1+h(6)*.6,s*5.7,back,/포목/.test(cat)?'measure':'fold',{i:Math.floor(h(7)*8),sh});
+  // someone carrying stock in on the shoulder, standing by the side wall
+  if(h(8)<.22)mk('#8a7a5a','#4a4036',false,1,cx+(h(9)<.5?-1.3:1.3),s*4.4,face,'carry',{i:3,sh});
+  // shoppers at the counter: holding a garment up, choosing, haggling
+  const nc=Math.floor(h(10)*3.4);for(let j=0;j<nc;j++){const x=cx-1.2+j*1.1+(h(11+j)-.5)*.3,z=s*(1.35+h(14+j)*.3),fem=h(17+j)<.62,kidC=/아동/.test(cat)&&j===1&&h(20)<.5;
+   const tp=clothes&&h(21+j)<.45?'hold':h(24+j)<.5?'browse':'haggle';mk(TOPS[Math.floor(h(27+j)*10)],['#3b3b3b','#5a4a3a','#2a3a5a'][j%3],fem,kidC?.62:.96+h(30+j)*.06,x,z,face+(h(33+j)-.5)*.5,tp,{i:Math.floor(h(36+j)*8),kid:kidC,sh,cat})}}
+ // more walkers, some carrying cloth bundles on the head, who stop at a shop for a while
+ for(let j=0;j<8;j++){const z=(j%4-1.5)*.55,a=mk(TOPS[(j*3+k)%10],'#444',j%3!==0,.95+inH(k,j)*.07,-17+j*5,z,0,'walk',{i:j,dir:j%2?1:-1,sp:.8+inH(k,j+20)*.4,stop:0,z0:z});
+  if(j%3===1){const bd=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),M(['#c0392b','#2c6fbb','#e5b53b'][j%3]));bd.scale.set(1.2,.7,1);bd.position.y=(a.P.hy||1.6)+.28;a.P.b.add(bd);a.load=1}}
+ // props in hands for the shoppers who hold a garment up to themselves
+ for(const a of L)if(a.type==='hold'&&a.P.arms&&a.P.arms[1].el){const c=(IN_PAL[a.cat]||['#888'])[Math.floor(inH(a.ph*10|0,5)*4)],g=new THREE.Mesh(new THREE.BoxGeometry(.4,.55,.03),M(c));g.position.set(.05,-.36,.1);a.P.arms[1].el.add(g);a.prop=g}}
+function inLifeTick(dt,t,k){const L=INL.act[k];if(!L)return;const fx=IN.X+k*IN.DX;
+ for(const a of L){const P=a.P;if(!P||!P.arms)continue;a.ph+=dt;const ph=a.ph,A0=P.arms[0],A1=P.arms[1];
+  if(a.type==='walk'){if(a.stop>0){a.stop-=dt;P.g.rotation.y+=((a.sface||0)-P.g.rotation.y)*Math.min(1,dt*4);animate(P,0,dt);A1.rotation.x=-.5-.2*Math.sin(ph*2);if(P.head)P.head.rotation.y=.3*Math.sin(ph*.8);continue}
+   if(!a.o)a.o={x:P.g.position.x,z:P.g.position.z,z0:a.z0,dir:a.dir,sp:a.sp};inWalkStep(a.o,P,fx,dt);if(a.load){A0.rotation.x=-2.6;A0.rotation.z=.25}
+   if(!a.load&&(a.cool=(a.cool||4)-dt)<0){a.cool=6+inH(ph*9|0,1)*8;if(inH(ph*13|0,2)<.5&&Math.hypot(fx+a.o.x-pos.x,a.o.z-pos.z)>3){a.stop=2.5+inH(ph*7|0,3)*3.5;const sd=a.o.z>=0?1:-1;a.sface=sd>0?0:Math.PI;a.o.z=sd*1.5;P.g.position.z=a.o.z}}continue}
+  if(P.head)P.head.rotation.y=0;A0.rotation.z=0;A1.rotation.z=0;const E0=A0.el||{rotation:{}},E1=A1.el||{rotation:{}};E0.rotation.x=-.15;E1.rotation.x=-.15;
+  // arms stay close to the body: the upper arm swings a little and the elbow does the bending, so nobody stands with stiff outstretched arms
+  if(a.type==='call'){const w=Math.sin(ph*1.3)>.6;A1.rotation.x=w?-2.2:-.25;A1.rotation.z=w?.3*Math.sin(ph*9):0;E1.rotation.x=w?-.4:-.5;A0.rotation.x=-.15;E0.rotation.x=-.3;if(P.head)P.head.rotation.y=.5*Math.sin(ph*.6)}
+  else if(a.type==='talk'){A1.rotation.x=-.3-.15*Math.max(0,Math.sin(ph*2.4));E1.rotation.x=-.9-.35*Math.max(0,Math.sin(ph*2.4));A0.rotation.x=-.15;E0.rotation.x=-.4;if(P.head)P.head.rotation.y=.25*Math.sin(ph*.9)}
+  else if(a.type==='fold'){const b=Math.sin(ph*2.2);A0.rotation.x=-.45+.12*b;A1.rotation.x=-.45-.12*b;E0.rotation.x=-1.05;E1.rotation.x=-1.05;A0.rotation.z=.12;A1.rotation.z=-.12;if(P.head)P.head.rotation.x=.3;if(Math.sin(ph*.35)>.85){A1.rotation.x=-2.3;E1.rotation.x=-.3}}
+  else if(a.type==='measure'){const o=Math.sin(ph*1.5);A0.rotation.x=-.5;A1.rotation.x=-.5;E0.rotation.x=-1.1;E1.rotation.x=-1.1;A0.rotation.z=.18+.12*o;A1.rotation.z=-.18-.12*o;if(P.head)P.head.rotation.x=.3}
+  else if(a.type==='carry'){A0.rotation.x=-2.6;A0.rotation.z=.2;E0.rotation.x=-.6;A1.rotation.x=-.1;if(!a.bx){a.bx=new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.45),M('#c8b48a'));a.bx.position.set(.18,(P.hy||1.6)+.05,0);P.b.add(a.bx)}P.g.position.y=.02*Math.abs(Math.sin(ph*2))}
+  else if(a.type==='hold'){A1.rotation.x=-.35+.05*Math.sin(ph*1.2);E1.rotation.x=-1.25;A0.rotation.x=-.3;E0.rotation.x=-.9;A0.rotation.z=.1;if(P.head)P.head.rotation.x=.3;P.g.rotation.y=a.ry0+.3*Math.sin(ph*.7)}
+  else if(a.type==='browse'){const r=Math.sin(ph*.9)>.2;A1.rotation.x=r?-.6:-.1;E1.rotation.x=r?-.8:-.2;A0.rotation.x=-.05;if(P.head){P.head.rotation.y=.4*Math.sin(ph*.5);P.head.rotation.x=.25}P.g.rotation.y=a.ry0+.25*Math.sin(ph*.4)}
+  else if(a.type==='haggle'){const g=Math.sin(ph*3);A1.rotation.x=-.4-.12*g;E1.rotation.x=-1-.25*g;A0.rotation.x=Math.sin(ph*.7)>.6?-.6:-.15;E0.rotation.x=Math.sin(ph*.7)>.6?-1.2:-.3;if(P.head)P.head.rotation.y=.15*Math.sin(ph*2)}}
+ // now and then someone near the player says something
+ if((INL.talkT-=dt)<0){INL.talkT=3+Math.random()*4;const near=L.filter(a=>a.type!=='walk'&&Math.hypot(fx+a.P.g.position.x-pos.x,a.P.g.position.z-pos.z)<12);if(near.length){const a=near[Math.floor(Math.random()*near.length)];
+  const lines=a.owner?(a.type==='call'?['골라 골라!','싸게 드려요~','어서 오세요!','구경하고 가세요','한 벌 더 얹어 드릴게']:['좋은 걸로 골라 드릴게','이건 정가예요','그럼 천 원 빼 드릴게']):a.type==='carry'?['비켜요, 짐 나가요!','물건 들어왔어요!']:a.type==='hold'?['한번 대 볼게요','다른 색 있어요?','애 키가 이만해요']:a.type==='haggle'?['좀 깎아 주세요','이거 얼마예요?']:a.type==='browse'?['이거 얼마예요?','다른 색 있어요?']:null;
+  if(lines){const wp=new THREE.Vector3(fx+a.P.g.position.x,0,a.P.g.position.z);try{emote({g:{visible:true,position:wp,scale:a.P.g.scale},hy:a.P.hy},TC(lines[Math.floor(Math.random()*lines.length)]),2.4)}catch(e){}}}}}
+// a corridor walker that meets the player steps aside and passes, slows down when very close, and turns back only after being stuck a while
+// (before, a walker within 1.1 m turned round every frame and shook back and forth on the spot)
+function inWalkStep(o,P,fx,dt){const px=pos.x-fx,pz=pos.z,dx=px-o.x,dzp=pz-o.z,ahead=dx*o.dir>-.3&&Math.abs(dx)<2;let sp=o.sp,tz=o.z0;
+ if(ahead&&Math.abs(dzp)<1.2){tz=dzp>0?pz-1.15:pz+1.15;if(tz<-1.7||tz>1.7)tz=dzp>0?pz+1.15:pz-1.15;tz=Math.max(-1.7,Math.min(1.7,tz));sp*=.55}
+ o.z+=(tz-o.z)*Math.min(1,dt*3);const close=Math.hypot(dx,pz-o.z)<.7&&dx*o.dir>0;if(close){o.blk=(o.blk||0)+dt;sp=0}else o.blk=0;
+ o.rc=(o.rc||0)-dt;if(o.blk>2.5&&o.rc<=0){o.dir*=-1;o.blk=0;o.rc=3}
+ o.x+=o.dir*sp*dt;if(o.x>23){o.x=23;o.dir=-1}else if(o.x<-18){o.x=-18;o.dir=1}
+ P.g.position.x=o.x;P.g.position.z=o.z;P.g.rotation.y=o.dir>0?Math.PI/2:-Math.PI/2;animate(P,sp>.05?1:0,dt)}
 function startStamp(){if(era!=='1970'){toast(TC('1970년대 장면에서 할 수 있어요'));return}
  const GV2=[Math.sin(GPHI),Math.cos(GPHI)],GU2=[-27/42,32/42],at=(a,c)=>[GC[0]+GV2[0]*a+GU2[0]*c,GC[1]+GV2[1]*a+GU2[1]*c];
  const SP=[['정면',0,40],['뒷면',0,-40],['옆면',40,6]].map(([n,a,c])=>{let p=at(a,c);for(const r of[0,4,8,-4,12,16])if(free(...at(a,c+(c<0?-r:r)))){p=at(a,c+(c<0?-r:r));break}return{n,x:p[0],z:p[1],got:false}});
@@ -3676,7 +3774,7 @@ function inBlocked(x,z){return!inWalk(x,z)}
 function buildInside(){if(IN.built)return;IN.built=true;const grp=new THREE.Group();grp.visible=false;scene.add(grp);IN.grp=grp;
  grp.add(new THREE.AmbientLight('#fff8ec',.32));const IM=c=>M(c),wallM=IM('#d9d3c3'),partM=IM('#bfb6a3'),ceilM=IM('#ece9e0'),cntM=IM('#8a6b4a'),shelfM=IM('#6e5a44'),tube=new THREE.MeshBasicMaterial({color:'#f4fbff'});
  const CATC={'건어물·식품':['#8a5a2b','#b58449','#d9c28f'],'그릇·주방용품':['#d8dde2','#b9c0c6','#f2f2f2'],'아동복':['#ff7a7a','#ffd23f','#6fb3ff','#7ad19a'],'남성복·작업복':['#3c4654','#5a5146','#2e3a2f'],'포목·한복감':['#c4302b','#e58fb0','#3c7ad6','#f2c94c','#3aa17e'],'이불·침구':['#f2b8c6','#b8d8f2','#fff1b8'],'가방·신발':['#5b3a29','#1e1e1e','#9a6a3a'],'모자·양말·잡화':['#6a6ad1','#d16a6a','#6ad1a5','#e8e1d0']};
- IN_FL.forEach((F,k)=>{const fx=IN.X+k*IN.DX,fz=IN.Z,fl=new THREE.Group();fl.position.set(fx,0,fz);grp.add(fl);
+ IN_FL.forEach((F,k)=>{const fx=IN.X+k*IN.DX,fz=IN.Z,fl=new THREE.Group();fl.position.set(fx,0,fz);grp.add(fl);IN.flG=IN.flG||[];IN.flG[k]=fl;const inI=inInstNew();
   box(52,.1,15.4,IM(k===0?'#a9a397':'#c9c2b4'),0,-.04,0,fl,false);box(52,.1,15.4,ceilM,0,3.45,0,fl,false);
   for(const s of[-1,1])box(52,3.5,.3,wallM,0,1.75,s*7.65,fl,false);box(.3,3.5,15.4,wallM,-26,1.75,0,fl,false);box(.3,3.5,15.4,wallM,26,1.75,0,fl,false);
   for(let x=-22;x<=24;x+=4.6)box(1.6,.06,.14,tube,x,3.38,0,fl,false);
@@ -3694,22 +3792,23 @@ function buildInside(){if(IN.built)return;IN.built=true;const grp=new THREE.Grou
   for(const side of[1,-1])for(let i=0;i<10;i++){const cat=F.cats[side>0?0:1],cx=-16.8+i*4.4,num=(k===0?'B':'')+(k===0?'':k)+String(side>0?i+1:i+11).padStart(2,'0');const name=IN_NAMES[(i*7+(side>0?0:3)+k*5)%20];
    box(.12,3.4,5.4,partM,cx-2.2,1.7,side*4.9,fl,false);if(i===9)box(.12,3.4,5.4,partM,cx+2.2,1.7,side*4.9,fl,false);
    box(3.6,.9,.5,cntM,cx,.45,side*2.55,fl,false);box(4.2,1.8,.4,shelfM,cx,1.2,side*7.2,fl,false);
-   const cols=CATC[cat];for(let j=0;j<6;j++){const c=M(cols[j%cols.length]);if(/옷|복|모자/.test(cat))box(.55,.8,.05,c,cx-1.5+j*.6,1.85,side*6.85,fl,false);else if(/포목|이불/.test(cat))box(.55,/이불/.test(cat)?.5:.35,.9,c,cx-1.5+j*.6,2.2,side*6.7,fl,false);else cyl(.2,.28,c,cx-1.3+(j%3)*.9,1.04+Math.floor(j/3)*.3,side*(2.5+(j%2)*.15),fl,8)}
+   inGoods(inI,cat,cx,side,k*100+i*2+(side>0?0:1));
    const tex=txtCanvas(512,128,g=>{g.fillStyle=['#f6f1e4','#fff5d6','#e8f1fb','#fbe9e9'][(i+k)%4];g.fillRect(0,0,512,128);g.fillStyle='#8a1f1a';g.font='900 52px "Noto Sans KR",sans-serif';g.fillText(TC(name),20,62);g.fillStyle='#333';g.font='600 30px "Noto Sans KR",sans-serif';g.fillText(`${TC(cat)} · ${num}${TC('호')}`,22,108)});
    planeT(tex,3.6,.9,fl,cx,2.95,side*2.05,side>0?Math.PI:0);
    const P=person(['#f0ebe0','#5b6b7a','#8a5a44','#e7dcc5'][(i+k)%4],'#3b3b3b',1,(i+k)%2===0);scene.remove(P.g);P.g.position.set(cx+.6,0,side*3.3);P.g.rotation.y=side>0?Math.PI:0;fl.add(P.g);try{dress(P,'1970',{i:(i*3+k)%8})}catch(e){}
    IN.shops.push({id:'in_'+k+'_'+num,k,side,cx,num,name,cat,P,x:fx+cx,z:fz+side*1.6,px:fx+cx,pz:fz+side*1.6})}
   // a few shoppers walking up and down the corridor
   for(let j=0;j<6;j++){const P=person(['#c46a3a','#3a6ac4','#e0d0b0','#6a8a4a'][j%4],'#444',.97,j%2===0);scene.remove(P.g);fl.add(P.g);P.w8={x:-18+j*7,dir:j%2?1:-1,z:(j%3-1)*.7,sp:.9+j*.07};try{dress(P,'1970',{i:j})}catch(e){};IN.floors[k]=IN.floors[k]||[];IN.floors[k].push(P)}
-  occluders.push(fl.children[1]);
+  inInstMake(inI,fl);occluders.push(fl.children[1]);
  });
  // the interior walls stop the camera too
  grp.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&o.geometry.parameters.height>3)occluders.push(o)})}
 function inTick(dt,t){if(!window.__in)return;const[k,lx,lz]=inLoc(pos.x,pos.z);
- for(const P of IN.floors[k]||[]){const w=P.w8;w.x+=w.dir*w.sp*dt;if(w.x>23||w.x<-18)w.dir*=-1;if(Math.hypot(IN.X+k*IN.DX+w.x-pos.x,w.z-pos.z)<1.1){w.dir*=-1;w.x+=w.dir*.2}P.g.position.set(w.x,0,w.z);P.g.rotation.y=w.dir>0?Math.PI/2:-Math.PI/2;animate(P,1,dt)}
+ for(const P of IN.floors[k]||[]){const w=P.w8;if(w.z0==null)w.z0=w.z;inWalkStep(w,P,IN.X+k*IN.DX,dt)}
+ try{inLifeTick(dt,t,k)}catch(e){if(!INL.err){INL.err=1;console.error(e)}}
  if((IN.cool=(IN.cool||0)-dt)>0)return;
  if(lx<-20.2&&lz>4.6&&k<3)inGo(k+1,-21.5,2.6,Math.PI);else if(lx<-20.2&&lz<-4.6&&k>0)inGo(k-1,-21.5,-2.6,0);else if(k===1&&lx>24.2)inExit()}
-function inGo(k,lx,lz,hd){IN.k=k;hemi.intensity=.42;sun.intensity=.1;pos.x=IN.X+k*IN.DX+lx;pos.z=IN.Z+lz;pos.y=0;heading=hd;yaw=hd+Math.PI;IN.cool=1.2;window.__in={k};try{walk.fill(-1)}catch(e){}
+function inGo(k,lx,lz,hd){IN.k=k;hemi.intensity=.42;sun.intensity=.1;pos.x=IN.X+k*IN.DX+lx;pos.z=IN.Z+lz;pos.y=0;heading=hd;yaw=hd+Math.PI;IN.cool=1.2;window.__in={k};try{inPopulate(k);IN.flG.forEach((g,i)=>g.visible=i===k)}catch(e){console.error(e)}try{walk.fill(-1)}catch(e){}
  const f=$('#flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}toast(`${TC('중앙상가')} ${TC(IN_FL[k].n)} · ${IN_FL[k].cats.map(TC).join(' · ')}`)}
 function inEnter(){if(era!=='1970'){toast(TC('1970년대 장면에서 들어갈 수 있어요'));return}if(drive)exitCar();if(ride)exitRide();if(tour)endTour(true);buildInside();IN.grp.visible=true;closeCard();
  inGo(1,22.5,0,-Math.PI/2);toast(TC('중앙상가 1층에 들어왔어요. 서쪽 끝 계단으로 다른 층에 갈 수 있어요'))}
@@ -4454,7 +4553,7 @@ function mPhoto(m){if(!mVis()){toast(TC('해치와 친구들은 낮에 시장에
  MPH={m,a,sc,pp,t:0,x:pos.x,z:pos.z,D:Math.min(D,Math.max(2.4,dir.clear)),H,kid,W:SW,ph,h0,w0,shot};
  mSay(m,TC(h0>ph*1.35&&pp.close?'내가 살짝 숙여 줄게!':h0<ph*.8?'까치발 들기! 영차~':'꼭 붙어 서자!'));
  let n=5;const iv={t:0};const clearIv=o=>clearTimeout(o.t);const step=()=>{if(MPH&&MPH.m!==m){clearIv(iv);return}n--;if(n===4)mSay(m,TC(pp.name+' 포즈! '+pp.emo));else if(n>0)mSay(m,TC(['','하나!','둘!','셋!'][n]));else{clearIv(iv);mSay(m,TC('찰칵~'));
-  window.__mpCap=()=>mCapture(m);snapReq=1}if(n>0)iv.t=setTimeout(step,n>=4?850:567)};iv.t=setTimeout(step,850)}
+  window.__mpCap=()=>mCapture(m);snapReq=1}if(n>0)iv.t=mpWait(step,n>=4?850:567)};iv.t=mpWait(step,850)}
 // render the shot on its own 3:2 target, so the frame is the same on a phone held upright and on a wide screen
 function mCapture(m){const S=MPH;const W=1200,Hh=800,a=S.a,f=[Math.sin(a),Math.cos(a)],r=[Math.cos(a),-Math.sin(a)],g=m.g;
  const mx=(g.position.x+pos.x)/2,mz=(g.position.z+pos.z)/2,H=S.H,ph=S.ph||1.6,h0=S.h0||H,shot=S.shot||'full';
@@ -4650,7 +4749,7 @@ const PFX8={happy:'happy',cute:'happy',g:'happy',grin:'beam',star:'beam',o:'beam
 function plFace(P,ex){if(!P||!P.nc||!P.head)return;const V=NC.V[P.nc];if(!V||!V.faceX)return;
  if(!P.fm8){const fm=P.head.children.find(c=>c.isMesh&&c.renderOrder===2&&c.material&&c.material.map);if(!fm)return;const m=fm.material.clone();m.userData={};ncToon(m);fm.material=m;P.fm8={mesh:fm,base:m.map,tex:{}}}
  const F=P.fm8;let tx=ex&&V.faceX[ex]?F.tex[ex]:F.base;if(ex&&V.faceX[ex]&&!tx){tx=F.tex[ex]=new THREE.TextureLoader().load(V.faceX[ex]);tx.anisotropy=4}if(F.mesh.material.map!==tx){F.mesh.material.map=tx;F.mesh.material.needsUpdate=true}}
-function plLookCam(P,w){if(!P||!P.head||typeof camera==='undefined')return;const g=P.g.position;let c=camera.position;if(typeof MPH!=='undefined'&&MPH&&MPH.m){const S=MPH,mg=S.m.g.position;c={x:(mg.x+g.x)/2+Math.sin(S.a)*4,y:(S.ph||1.6)*.9,z:(mg.z+g.z)/2+Math.cos(S.a)*4}}let y=Math.atan2(c.x-g.x,c.z-g.z)-P.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));
+function plLookCam(P,w){if(!P||!P.head||typeof camera==='undefined')return;const g=P.g.position;let c=camera.position;if(typeof MPH!=='undefined'&&MPH&&MPH.camP){c=MPH.camP}else if(typeof MPH!=='undefined'&&MPH&&MPH.m){const S=MPH,mg=S.m.g.position;c={x:(mg.x+g.x)/2+Math.sin(S.a)*4,y:(S.ph||1.6)*.9,z:(mg.z+g.z)/2+Math.cos(S.a)*4}}let y=Math.atan2(c.x-g.x,c.z-g.z)-P.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));
  if(Math.abs(y)>2.2)return;const hy=g.y+(P.hy||1.6)*P.g.scale.y;P.head.rotation.y=Math.max(-.7,Math.min(.7,y))*w;P.head.rotation.x=Math.max(-.25,Math.min(.2,-Math.atan2(c.y-hy,Math.hypot(c.x-g.x,c.z-g.z))))*w}
 function guApply(P,pp,w,t){if(!P)return;if(P.guPP!==pp){P.guPP=pp;guProp(P,pp.prop)}
  [pp.a0,pp.a1].forEach((A,i)=>{const arm=P.arms[i];if(!arm)return;arm.rotation.set(A[0]*w,0,A[1]*w+(1-w)*arm.rotation.z*0);if(arm.el)arm.el.rotation.set(A[2]*w,0,(A[3]||0)*w)});
@@ -5223,6 +5322,168 @@ setTimeout(()=>{const NOTE='인물의 말은 미리 녹음한 자연스러운 �
   const _al2=applyLang;applyLang=function(){_al2();lab()}}},0);
 // the saved era is applied once everything it builds has been declared
 setEra(load('ndm-era','now'),true);
+
+// ---------- v10.25 pro photo mode with the mascots: a viewfinder, angle / lens / look choices, a three-frame burst and a photographic finish ----------
+// What working portrait and street photographers vary on a shoot: where the camera stands (angle), the focal length (perspective and background blur),
+// and the grade. The finish is done the way games do a photo mode: a depth pass drives lens blur, then bloom, a colour grade, vignette and film grain.
+const MSHOT={auto:{n:'작가 추천',e:'🎲',tip:'사진작가가 그때그때 어울리는 구도를 골라 줘요.'},
+ full:{n:'풀샷',e:'🧍',sp:[.1,40,0,0],lo:0,tip:'머리부터 발끝까지. 장소와 옷차림이 함께 담겨요.'},
+ medium:{n:'바스트샷',e:'🙂',sp:[.05,34,0,0],lo:.4,tip:'허리 위로 잡아 표정과 포즈가 또렷해요.'},
+ close:{n:'클로즈업',e:'😊',sp:[.04,30,0,0],lo:.62,tip:'얼굴을 크게! 눈높이에서 찍으면 가장 자연스러워요.'},
+ low:{n:'로우앵글',e:'⬆️',sp:[-.1,46,.18,0],lo:0,tip:'아래에서 올려 찍으면 더 크고 당당해 보여요.'},
+ high:{n:'하이앵글',e:'⬇️',sp:[.34,42,-.15,0],lo:.5,tip:'위에서 내려 찍으면 귀엽고 아담해 보여요.'},
+ side:{n:'45° 사선',e:'↗️',sp:[.08,38,.5,0],lo:.1,tip:'정면에서 조금 비껴 서면 얼굴과 몸에 입체감이 생겨요.'},
+ dutch:{n:'더치 앵글',e:'↪️',sp:[.06,38,.1,.16],lo:.3,tip:'카메라를 살짝 기울이면 신나고 역동적인 느낌이 나요.'},
+ selfie:{n:'셀카',e:'🤳',sp:[.24,48,.28,.07],lo:.5,tip:'팔을 뻗은 높이에서 내려다보는, 친구끼리의 한 컷.'}};
+const MLENS={auto:{n:'자동',f:0,N:2.8,tip:'구도에 맞춰 렌즈를 골라요.'},
+ w24:{n:'24mm 광각',f:24,N:2.8,tip:'넓게! 뒤의 거리와 간판까지 함께 담겨요.'},
+ n35:{n:'35mm',f:35,N:2,tip:'눈으로 보는 것과 비슷한 거리감. 거리 사진가들이 즐겨 써요.'},
+ n50:{n:'50mm',f:50,N:1.8,tip:'표준 렌즈. 왜곡이 적고 배경이 살짝 흐려져요.'},
+ t85:{n:'85mm 인물',f:85,N:1.4,tip:'인물 사진 렌즈. 배경이 크게 흐려지고 얼굴이 돋보여요.'}};
+const MLOOK={nat:{n:'자연스럽게',e:'🌤️',tip:'눈으로 본 색에 가깝게, 살짝 선명하게.',wb:[1.02,1,.98],con:.14,sat:1.06,fade:0,sh:[0,0,0],hl:[0,0,0],vig:.24,grain:4,bloom:.22,bt:[1,1,1]},
+ film:{n:'필름',e:'🎞️',tip:'따뜻한 필름 카메라 느낌. 검은색이 살짝 들뜨고 입자가 보여요.',wb:[1.06,1,.92],con:.1,sat:.92,fade:16,sh:[-2,6,4],hl:[10,4,-6],vig:.32,grain:10,bloom:.3,bt:[1,.75,.55]},
+ cine:{n:'시네마',e:'🎬',tip:'영화 장면처럼. 그림자는 푸르게, 피부는 따뜻하게, 위아래 검은 띠.',wb:[1,1,1],con:.2,sat:.96,fade:4,sh:[-8,3,12],hl:[12,4,-10],vig:.36,grain:6,bloom:.34,bt:[1,.85,.7],box:1},
+ mono:{n:'흑백',e:'⚫',tip:'색을 빼면 표정과 빛이 더 잘 보여요.',wb:[1,1,1],con:.26,sat:0,fade:6,sh:[0,0,0],hl:[0,0,0],vig:.38,grain:11,bloom:.25,bt:[1,1,1],mono:1},
+ gold:{n:'골든아워',e:'🌅',tip:'해 질 녘 황금빛. 사진가들이 가장 좋아하는 시간이에요.',wb:[1.12,1,.82],con:.12,sat:1.1,fade:4,sh:[2,0,-4],hl:[14,6,-8],vig:.3,grain:5,bloom:.5,bt:[1,.8,.45],flare:1}};
+const MPRO=Object.assign({shot:'auto',lens:'auto',look:'nat',burst:1},load('ndm-mpro',{}));['shot','lens','look'].forEach(k=>{const T={shot:MSHOT,lens:MLENS,look:MLOOK}[k];if(!T[MPRO[k]])MPRO[k]=Object.keys(T)[0]});
+// the camera for one shot: frame both of them, then pull back as far as the chosen lens needs (or widen when the street is too tight)
+function mShotCam(m,S,shot,lens){const a=S.a,r=[Math.cos(a),-Math.sin(a)],g=m.g,H=S.H,ph=S.ph||1.6,h0=S.h0||H,Q=MSHOT[shot]&&MSHOT[shot].sp?MSHOT[shot]:MSHOT.full,SP=Q.sp;
+ const kp=[];for(const[sx,sz,hh,ww]of[[g.position.x,g.position.z,h0,Math.max(.5,(S.w0||.8))],[pos.x,pos.z,ph,.5]]){const lo=Math.max(.02,hh*Q.lo);for(const u of[-ww/2,ww/2]){kp.push(new THREE.Vector3(sx+r[0]*u,lo,sz+r[1]*u));kp.push(new THREE.Vector3(sx+r[0]*u,hh+.1,sz+r[1]*u))}}
+ const C=shotCenter(kp),ya=a+SP[2],dir=new THREE.Vector3(Math.sin(ya)*Math.cos(SP[0]),Math.sin(SP[0]),Math.cos(ya)*Math.cos(SP[0]));
+ const L=MLENS[lens]||MLENS.auto;let fv=L.f?2*Math.atan(12/L.f)*180/Math.PI:SP[1],wide=false;let D=fitD(C,dir,kp,fv,1.5,.88,.86,-.88,.8,60);while(D>S.D+.6&&fv<70){fv+=3;wide=true;D=fitD(C,dir,kp,fv,1.5,.88,.86,-.88,.8,60)}
+ const cam=new THREE.PerspectiveCamera(fv,1.5,.1,600);cam.position.copy(C).addScaledVector(dir,D);if(cam.position.y<.3)cam.position.y=.3;cam.lookAt(C);if(SP[3])cam.rotateZ(SP[3]*(S.rollS||1));cam.updateMatrixWorld(true);
+ return{cam,wide,fmm:12/Math.tan(fv*Math.PI/360),N:L.f?L.N:(shot==='close'||shot==='medium'?2:2.8)}}
+// hide what would block the picture for this camera: the other mascots, shopping bags, passers-by in the way, small things between lens and faces
+function mHideFor(m,S,cam,hid){const a=S.a,f=[Math.sin(a),Math.cos(a)],r=[Math.cos(a),-Math.sin(a)],g=m.g,H=S.H;const mx=(g.position.x+pos.x)/2,mz=(g.position.z+pos.z)/2,D=Math.hypot(cam.position.x-mx,cam.position.z-mz);
+ const hide=o=>{if(o.visible){o.visible=false;hid.push(o)}};MASC.forEach(o=>{if(o!==m)hide(o.g)});if(player)player.g.traverse(o=>{if(o.userData.shopBag)hide(o)});
+ const cf=[(cam.position.x-mx)/(D||1),(cam.position.z-mz)/(D||1)],cr=[cf[1],-cf[0]];
+ if(typeof crowd!=='undefined')crowd.forEach(c=>{if(!c.g||!c.g.visible)return;const dx=c.g.position.x-mx,dz=c.g.position.z-mz,df=dx*cf[0]+dz*cf[1],dr=dx*cr[0]+dz*cr[1];if(df>-2.2&&df<D+.6&&Math.abs(dr)<2.4+Math.max(0,df)*.45)hide(c.g)});
+ const vis=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};const keep=new Set();[g,player.g].forEach(o=>o.traverse(c=>keep.add(c)));const rc=new THREE.Raycaster();rc.camera=cam;
+ {const v=new THREE.Vector3(),bx=new THREE.Box3(),sz=new THREE.Vector3(),cand=new Set();scene.traverse(o=>{if(!o.isMesh||keep.has(o))return;o.getWorldPosition(v);if(v.y>H+.4)return;
+   for(const[sx,sz2]of[[g.position.x,g.position.z],[pos.x,pos.z]]){const dx=v.x-sx,dz=v.z-sz2,df=dx*cf[0]+dz*cf[1],dr=dx*cr[0]+dz*cr[1];if((df>.3&&df<D-.15&&Math.abs(dr)<.9)||(o.userData.mouth&&df>-1.8&&df<=.3&&Math.abs(dr)<1.2)){cand.add(o);break}}});
+  for(const o of cand){if(!vis(o))continue;let q=o;while(q.parent&&q.parent!==scene){bx.setFromObject(q.parent);bx.getSize(sz);if(Math.max(sz.x,sz.y,sz.z)<2.6)q=q.parent;else break}bx.setFromObject(q);bx.getSize(sz);if(Math.max(sz.x,sz.z)<3.5)hide(q)}}
+ const pts=[];for(const[sx,sz]of[[g.position.x,g.position.z],[pos.x,pos.z]])for(const u of[-.35,0,.35])for(const v of[.15,.4,.65,.9])pts.push([sx+r[0]*u,H*v,sz+r[1]*u]);
+ for(const[tx,ty,tz]of pts){const dv=new THREE.Vector3(tx-cam.position.x,ty-cam.position.y,tz-cam.position.z),L=dv.length();rc.set(cam.position,dv.normalize());rc.far=L-.45;
+  for(let k=0;k<6;k++){let hs=[];try{hs=rc.intersectObjects(scene.children,true)}catch(e){break}const hit=hs.find(h=>!keep.has(h.object)&&h.object.isMesh&&vis(h.object));if(!hit)break;const o=hit.object;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const rad=o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z);if(rad>7)break;hide(o)}}}
+// colour and depth of one frame, read back from the GPU
+let MDEPTH=null;const MWHITE=new THREE.Color(1,1,1);
+function mRender(cam,W,Hh){const isMS=renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget;const rt=isMS?new THREE.WebGLMultisampleRenderTarget(W,Hh):new THREE.WebGLRenderTarget(W,Hh);
+ renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);const px=new Uint8Array(W*Hh*4);renderer.readRenderTargetPixels(rt,0,0,W,Hh,px);renderer.setRenderTarget(null);rt.dispose();
+ let dep=null;try{if(!MDEPTH)MDEPTH=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});const rt2=new THREE.WebGLRenderTarget(W,Hh);const om=scene.overrideMaterial,bg=scene.background,cc=new THREE.Color();renderer.getClearColor(cc);const ca=renderer.getClearAlpha();
+  scene.overrideMaterial=MDEPTH;scene.background=MWHITE;renderer.setClearColor(0xffffff,1);renderer.setRenderTarget(rt2);renderer.clear();renderer.render(scene,cam);const dp=new Uint8Array(W*Hh*4);renderer.readRenderTargetPixels(rt2,0,0,W,Hh,dp);
+  renderer.setRenderTarget(null);rt2.dispose();scene.overrideMaterial=om;scene.background=bg;renderer.setClearColor(cc,ca);
+  const n=cam.near,fa=cam.far;dep=new Float32Array(W*Hh);for(let y=0;y<Hh;y++){const sy=(Hh-1-y)*W;for(let x=0;x<W;x++){const i=(sy+x)*4,d=dp[i]/4294967296+dp[i+1]/16777216+dp[i+2]/65536+dp[i+3]/256;dep[y*W+x]=d>=.9999?fa:n*fa/(fa-d*(fa-n))}}}
+ catch(e){renderer.setRenderTarget(null);scene.overrideMaterial=null;console.error(e);dep=null}
+ const col=new Float32Array(W*Hh*3);for(let y=0;y<Hh;y++){const sy=(Hh-1-y)*W;for(let x=0;x<W;x++){const i=(sy+x)*4,o=(y*W+x)*3;col[o]=px[i];col[o+1]=px[i+1];col[o+2]=px[i+2]}}return{col,dep}}
+// separable box blur (run twice, close to a gaussian) on an RGB float image
+function mBoxPass(a,b,W,H,r,hz){const n=2*r+1;if(hz){for(let y=0;y<H;y++){const o=y*W*3;for(let c=0;c<3;c++){let s=0;for(let i=-r;i<=r;i++)s+=a[o+Math.min(W-1,Math.max(0,i))*3+c];for(let x=0;x<W;x++){b[o+x*3+c]=s/n;s+=a[o+Math.min(W-1,x+r+1)*3+c]-a[o+Math.max(0,x-r)*3+c]}}}}
+ else{for(let x=0;x<W;x++){for(let c=0;c<3;c++){let s=0;for(let i=-r;i<=r;i++)s+=a[Math.min(H-1,Math.max(0,i))*W*3+x*3+c];for(let y=0;y<H;y++){b[(y*W+x)*3+c]=s/n;s+=a[Math.min(H-1,y+r+1)*W*3+x*3+c]-a[Math.max(0,y-r)*W*3+x*3+c]}}}}}
+function mBlur(src,W,H,r){let a=Float32Array.from(src),b=new Float32Array(src.length);if(r<1)return a;for(let k=0;k<2;k++){mBoxPass(a,b,W,H,r,1);mBoxPass(b,a,W,H,r,0)}return a}
+// the finish: lens blur from depth, bloom, colour grade, vignette, grain, letterbox
+function mDevelop(col,dep,W,H,o){const LK=MLOOK[o.look]||MLOOK.nat;let C=col;
+ if(dep&&o.zf){const K=(o.fmm/o.N)*o.fmm/Math.max(1,o.zf*1000-o.fmm)*(H/24),RM=Math.min(16,Math.round(W/75));const R=[0,1,3,6,10,16].filter(v=>v<=RM);const Ls=R.map(v=>v?mBlur(col,W,H,v):col);C=new Float32Array(col.length);
+  for(let i=0,N=W*H;i<N;i++){const z=dep[i];let rr=Math.min(RM,K*Math.abs(z-o.zf)/z*.5);let k=0;while(k<R.length-2&&R[k+1]<rr)k++;const r0=R[k],r1=R[k+1]===undefined?r0:R[k+1],t=r1>r0?Math.max(0,Math.min(1,(rr-r0)/(r1-r0))):0,A=Ls[k],B=Ls[Math.min(k+1,R.length-1)],p=i*3;
+   C[p]=A[p]+(B[p]-A[p])*t;C[p+1]=A[p+1]+(B[p+1]-A[p+1])*t;C[p+2]=A[p+2]+(B[p+2]-A[p+2])*t}}
+ if(LK.bloom){const s=4,w=Math.ceil(W/s),h=Math.ceil(H/s),b=new Float32Array(w*h*3);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=0,g=0,bl=0,n=0;for(let j=0;j<s;j++)for(let i=0;i<s;i++){const X=Math.min(W-1,x*s+i),Y=Math.min(H-1,y*s+j),p=(Y*W+X)*3;const l=(.2126*C[p]+.7152*C[p+1]+.0722*C[p+2])/255,k=Math.max(0,l-.72)/.28;r+=C[p]*k;g+=C[p+1]*k;bl+=C[p+2]*k;n++}const q=(y*w+x)*3;b[q]=r/n*LK.bt[0];b[q+1]=g/n*LK.bt[1];b[q+2]=bl/n*LK.bt[2]}
+  const bb=mBlur(b,w,h,5),st=LK.bloom;for(let y=0;y<H;y++){const fy=Math.min(h-1.001,y/s),y0=fy|0,ty=fy-y0;for(let x=0;x<W;x++){const fx=Math.min(w-1.001,x/s),x0=fx|0,tx=fx-x0,p=(y*W+x)*3;for(let c=0;c<3;c++){const v=(bb[(y0*w+x0)*3+c]*(1-tx)+bb[(y0*w+x0+1)*3+c]*tx)*(1-ty)+(bb[((y0+1)*w+x0)*3+c]*(1-tx)+bb[((y0+1)*w+x0+1)*3+c]*tx)*ty;C[p+c]=C[p+c]+v*st}}}}
+ const out=new Uint8ClampedArray(W*H*4),bh=LK.box?Math.round((H-W/2)/2):0;let seed=1234567;const rnd8=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};
+ for(let y=0;y<H;y++){const dy=y/H-.5;for(let x=0;x<W;x++){const i=y*W+x,p=i*3,q=i*4;if(y<bh||y>=H-bh){out[q]=out[q+1]=out[q+2]=8;out[q+3]=255;continue}
+  let r=C[p]*LK.wb[0],g=C[p+1]*LK.wb[1],b=C[p+2]*LK.wb[2];let l=.2126*r+.7152*g+.0722*b;
+  if(LK.mono){r=g=b=l}else{r=l+(r-l)*LK.sat;g=l+(g-l)*LK.sat;b=l+(b-l)*LK.sat}
+  const t=Math.max(0,Math.min(1,l/255));r+=LK.sh[0]*(1-t)+LK.hl[0]*t;g+=LK.sh[1]*(1-t)+LK.hl[1]*t;b+=LK.sh[2]*(1-t)+LK.hl[2]*t;
+  const cv=v=>{let u=Math.max(0,Math.min(1,v/255));u=u+LK.con*(u-.5)*(1-Math.abs(2*u-1))*2;return u*255};r=cv(r);g=cv(g);b=cv(b);
+  if(LK.fade){r=LK.fade+r*(1-LK.fade/255);g=LK.fade+g*(1-LK.fade/255);b=LK.fade*.9+b*(1-LK.fade/255)}
+  const dx=x/W-.5,d2=(dx*dx+dy*dy)*2,vg=1-LK.vig*Math.pow(d2,1.3);r*=vg;g*=vg;b*=vg;
+  if(LK.flare){const fx=x/W-.12,fy=y/H-.08,fl=Math.max(0,1-Math.sqrt(fx*fx+fy*fy)/.7);const k=fl*fl*70;r+=k;g+=k*.72;b+=k*.32}
+  const n=(rnd8()+rnd8()+rnd8()-1.5)*LK.grain;out[q]=r+n;out[q+1]=g+n;out[q+2]=b+n;out[q+3]=255}}
+ return out}
+function mToURL(px,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),id=x.createImageData(W,H);id.data.set(px);x.putImageData(id,0,0);return c.toDataURL('image/jpeg',.88)}
+// one finished frame
+function mShoot(m,S,shot,W,Hh){const hid=[];let url=null,meta=null;try{const sc=mShotCam(m,S,shot,S.lens);mHideFor(m,S,sc.cam,hid);const R=mRender(sc.cam,W,Hh);
+  const hp=new THREE.Vector3(pos.x,(S.ph||1.6)*.9,pos.z),zf=sc.cam.position.distanceTo(hp);const px=mDevelop(R.col,R.dep,W,Hh,{zf,fmm:sc.fmm,N:sc.N,look:S.look});url=mToURL(px,W,Hh);
+  meta={shot,fmm:Math.round(sc.fmm),N:sc.N,look:S.look,wide:sc.wide}}catch(e){renderer.setRenderTarget(null);console.error(e)}
+ hid.forEach(o=>o.visible=true);window.__hidN=hid.length;if(url)(S.meta=S.meta||{})[url]=meta;return url}
+function mAlt(shot){const P=['medium','low','side','close','high','full','dutch'].filter(k=>k!==shot);const out=[];while(out.length<2&&P.length)out.push(P.splice(Math.floor(Math.random()*Math.min(P.length,4)),1)[0]);return out}
+mCapture=function(m){const S=MPH;if(!S)return;const W=1200,Hh=800;S.busy=1;const url=mShoot(m,S,S.shot,W,Hh);S.busy=0;if(!url)return;S.shots=[{shot:S.shot,url}];S.pick=url;
+ const first=!MSV.f[m.D.id];MSV.f[m.D.id]=Date.now();MSV.p[m.D.id]=url;try{save('ndm-masc',MSV)}catch(e){MSV.p={[m.D.id]:url};try{save('ndm-masc',MSV)}catch(e2){}}
+ const got=MDEF.filter(D=>MSV.f[D.id]).length;gRec('mascot',got);if(G&&G.mascot)G.onShot(m,first);mClick();mPop(m,url,first);MPH.done=1.2;
+ if(MPRO.burst){const alt=mAlt(S.shot);S.busy=1;let k=0;const nx=()=>{if(MPH!==S||k>=alt.length){S.busy=0;return}const sh=alt[k++];const u=mShoot(m,S,sh,W,Hh);if(u){S.shots.push({shot:sh,url:u});mStrip(m,S)}setTimeout(nx,40)};mStrip(m,S);setTimeout(nx,160)}}
+// ---- the contact sheet: pick the frame you like best from the burst ----
+{const st=document.createElement('style');st.textContent=`
+.mpk{position:absolute;z-index:3;display:flex;gap:8px;left:50%;top:calc(max(14px,4vh) + 50px);transform:translateX(-50%);background:rgba(20,10,20,.55);padding:6px 8px;border-radius:12px}
+.mpk button{border:2px solid transparent;border-radius:6px;padding:0;background:#111;cursor:pointer;position:relative;width:76px;height:51px;overflow:hidden}.mpk button img{width:100%;height:100%;object-fit:cover;display:block}
+.mpk button.on{border-color:#ffd23f}.mpk button span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font:400 10px 'Jua',sans-serif;text-align:center}
+.mpk i{width:76px;height:51px;border-radius:6px;background:repeating-linear-gradient(45deg,#3a2a35 0 6px,#4a3845 6px 12px);display:grid;place-items:center;color:#fff;font:400 11px 'Jua';font-style:normal}
+.mpx{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);font:600 12px 'Courier New',monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+@media (min-width:900px){.mpk{flex-direction:column;left:calc(50% - min(470px,78vw,92vmin)/2 - 110px);top:50%;transform:translateY(-50%)}}`;document.head.appendChild(st)}
+function mExif(meta){if(!meta)return'';return`${meta.fmm}mm · f/${meta.N} · 1/${night?60:250}s · ISO ${night?1600:100} · ${TC(MSHOT[meta.shot]?MSHOT[meta.shot].n:'')} · ${TC((MLOOK[meta.look]||MLOOK.nat).n)}`}
+function mStrip(m,S){const el=$('#mpv');if(!el||el.hidden)return;let k=el.querySelector('.mpk');if(!k){k=document.createElement('div');k.className='mpk';el.appendChild(k)}const tot=MPRO.burst?3:1;
+ k.innerHTML=S.shots.map((s,i)=>`<button data-mk="${i}" class="${s.url===S.pick?'on':''}"><img src="${s.url}" alt=""><span>${esc(TC(MSHOT[s.shot]?MSHOT[s.shot].n:''))}</span></button>`).join('')+Array(Math.max(0,tot-S.shots.length)).fill(`<i>${TC('현상 중…')}</i>`).join('');
+ k.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-mk]');if(!b)return;const s=S.shots[+b.dataset.mk];if(!s)return;S.pick=s.url;MSV.p[m.D.id]=s.url;try{save('ndm-masc',MSV)}catch(e2){}
+  const im=el.querySelector('.mpo img');if(im)im.src=s.url;const rw=$('#mpRaw');if(rw)rw.href=s.url;const x=el.querySelector('.mpx');if(x)x.textContent=mExif(S.meta&&S.meta[s.url]);mPolaroidURL(m,s.url,u=>{const a=$('#mpSave');if(a)a.href=u});mStrip(m,S)}}
+{const _mp=mPop;mPop=function(m,url,first){_mp(m,url,first);const el=$('#mpv');if(!el)return;const S=MPH,meta=S&&S.meta&&S.meta[url];
+ const o=el.querySelector('.mpo');if(o&&meta){const x=document.createElement('div');x.className='mpx';x.textContent=mExif(meta);o.appendChild(x)}
+ const bt=el.querySelector('.mpbt');if(bt&&!$('#mpRaw')){const a=document.createElement('a');a.className='w';a.id='mpRaw';a.href=url;a.download='namdaemun-'+m.D.id+'-photo.jpg';a.textContent='🖼 '+TC('사진만 저장');bt.insertBefore(a,bt.children[1]||null)}
+ if(meta&&meta.wide)setTimeout(()=>toast(TC('길이 좁아서 렌즈를 조금 넓혀 찍었어요')),900)}}
+// the polaroid gets the lens line under the picture, like the data strip on a contact print
+{const _pu=mPolaroidURL;mPolaroidURL=function(m,url,cb){const S=MPH,meta=S&&S.meta&&S.meta[url];if(!meta)return _pu(m,url,cb);_pu(m,url,u=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.fillStyle='#9a8a92';g.font='600 24px "Courier New",monospace';g.textAlign='center';g.fillText(mExif(meta),c.width/2,700);cb(c.toDataURL('image/jpeg',.9))};im.src=u})}}
+// ---- the viewfinder: thirds grid, focus brackets, exposure line, and the choices (tapping one holds the countdown) ----
+{const st=document.createElement('style');st.textContent=`
+#mvf{position:fixed;inset:0;z-index:40;pointer-events:none;font-family:'Noto Sans KR',sans-serif}#mvf[hidden]{display:none}
+#mvf .gr{position:absolute;inset:0;background:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px) calc(33.33% + .5px),transparent calc(33.33% + .5px) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px) calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.35) calc(33.33% - .5px) calc(33.33% + .5px),transparent calc(33.33% + .5px) calc(66.66% - .5px),rgba(255,255,255,.35) calc(66.66% - .5px) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+#mvf .cn{position:absolute;width:34px;height:34px;border:3px solid rgba(255,255,255,.85)}#mvf .cn.a{left:16px;top:66px;border-right:0;border-bottom:0}#mvf .cn.b{right:16px;top:66px;border-left:0;border-bottom:0}#mvf .cn.c{left:16px;bottom:16px;border-right:0;border-top:0}#mvf .cn.d{right:16px;bottom:16px;border-left:0;border-top:0}
+#mvf .fb{position:absolute;left:50%;top:46%;width:min(220px,40vw);height:min(150px,26vh);transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.8);border-radius:4px;transition:border-color .2s}#mvf .fb.ok{border-color:#3ee07a;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+#mvf .ex{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;font:600 13px 'Courier New',monospace;padding:4px 12px;border-radius:14px;white-space:nowrap}#mvf .ex b{color:#ff4d4d}
+#mvf .tp{position:absolute;left:50%;top:102px;transform:translateX(-50%);max-width:min(560px,90vw);background:rgba(255,255,255,.92);color:#5a2a45;font-size:13px;padding:5px 12px;border-radius:14px;text-align:center}
+#mvf .lb{position:absolute;left:0;right:0;background:#000;height:0;transition:height .3s}#mvf .lb.t{top:0}#mvf .lb.u{bottom:0}#mvf.cine .lb{height:9vh}
+#mvf .pn{position:absolute;left:50%;bottom:max(18px,3vh);transform:translateX(-50%);width:min(760px,96vw);pointer-events:auto;background:rgba(20,12,20,.72);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#mvf .rw{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}#mvf .rw::-webkit-scrollbar{display:none}#mvf .rw>em{font-style:normal;color:#ffd6ea;font-size:12px;min-width:34px;flex:none}
+#mvf .rw button{flex:none;border:0;border-radius:16px;padding:5px 10px;background:rgba(255,255,255,.14);color:#fff;font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}#mvf .rw button.on{background:#ff5fa2}
+#mvf .go{position:absolute;left:50%;bottom:calc(max(18px,3vh) + 132px);transform:translateX(-50%);pointer-events:auto;border:0;border-radius:30px;background:#ff5fa2;color:#fff;font:400 20px 'Jua','Noto Sans KR',sans-serif;padding:10px 26px;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}#mvf .go[hidden]{display:none}`;document.head.appendChild(st)}
+const MVF=document.createElement('div');MVF.id='mvf';MVF.hidden=true;document.body.appendChild(MVF);
+function mvfBuild(){const row=(lab,key,T)=>`<div class="rw"><em>${TC(lab)}</em>${Object.keys(T).map(k=>`<button data-mv="${key}:${k}" class="${(MPH&&MPH[key==='shot'?'shotSel':key]||MPRO[key])===k?'on':''}">${T[k].e?T[k].e+' ':''}${esc(TC(T[k].n))}</button>`).join('')}${key==='look'?`<button data-mv="burst:x" class="${MPRO.burst?'on':''}">📸×3 ${TC('연속 3컷')}</button>`:''}</div>`;
+ MVF.innerHTML=`<div class="gr"></div><div class="lb t"></div><div class="lb u"></div><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><div class="fb"></div><div class="ex"></div><div class="tp"></div><button class="go" hidden>📸 ${TC('찍기')}</button><div class="pn">${row('앵글','shot',MSHOT)}${row('렌즈','lens',MLENS)}${row('느낌','look',MLOOK)}</div>`;mvfInfo()}
+function mvfInfo(tip){const S=MPH;if(!S)return;const ex=MVF.querySelector('.ex'),L=MLENS[S.lens]||MLENS.auto;let f=L.f;if(!f){try{f=Math.round(mShotCam(S.m,S,S.shot,S.lens).fmm)}catch(e){f=50}}
+ if(ex)ex.innerHTML=`<b>●</b> ${f}mm · f/${L.f?L.N:2.8} · 1/${night?60:250}s · ISO ${night?1600:100} · ${esc(TC(MSHOT[S.shot]?MSHOT[S.shot].n:''))}`;const tp=MVF.querySelector('.tp');if(tp)tp.textContent='💡 '+TC(tip||(MSHOT[S.shotSel]||MSHOT.auto).tip);MVF.classList.toggle('cine',S.look==='cine')}
+function mvfCam(){const S=MPH;if(!S||!S.m)return;try{const sc=mShotCam(S.m,S,S.shot,S.lens);S.camP={x:sc.cam.position.x,y:sc.cam.position.y,z:sc.cam.position.z}}catch(e){S.camP=null}}
+MVF.addEventListener('click',e=>{const S=MPH;if(!S)return;const go=e.target.closest('.go');if(go){S.hold=false;go.hidden=true;return}const b=e.target.closest('[data-mv]');if(!b)return;const[k,v]=b.dataset.mv.split(':');
+ if(k==='burst'){MPRO.burst=MPRO.burst?0:1}else{MPRO[k]=v;if(k==='shot'){S.shotSel=v;if(v!=='auto')S.shot=v;else S.shot=S.shot0}else S[k]=v}save('ndm-mpro',MPRO);
+ S.hold=true;MVF.querySelector('.go').hidden=false;mvfCam();const T={shot:MSHOT,lens:MLENS,look:MLOOK}[k];mvfInfo(T&&T[v]?T[v].tip:'');MVF.querySelectorAll('[data-mv]').forEach(x=>{const[kk,vv]=x.dataset.mv.split(':');x.classList.toggle('on',kk==='burst'?!!MPRO.burst:(kk==='shot'?S.shotSel:kk==='lens'?S.lens:S.look)===vv)})});
+// the photo state gets the saved choices when it starts; while you choose, the count waits and both of you hold the pose
+{const _mT=mTick;mTick=function(dt,t){const S=MPH;if(S&&S.busy&&S.done!==undefined)S.done+=dt;
+ if(S&&!S.pro){S.pro=1;S.shot0=S.shot;S.shotSel=MPRO.shot;if(MPRO.shot!=='auto'&&!window.__forceShot)S.shot=MPRO.shot;S.lens=MPRO.lens;S.look=MPRO.look;S.rollS=Math.random()<.5?1:-1;mvfCam();mvfBuild();MVF.hidden=false}
+ const t0=S?S.t:0;_mT(dt,t);if(S&&S.hold&&MPH===S){S.t=Math.min(S.t,Math.max(t0,1.5));if(S.m&&S.m.S)S.m.S.photo=Math.max(S.m.S.photo||0,2)}
+ if(!MVF.hidden&&(!MPH||MPH.done!==undefined))MVF.hidden=true;if(MPH&&!MVF.hidden){const fb=MVF.querySelector('.fb');if(fb)fb.classList.toggle('ok',MPH.t>2.6&&!MPH.hold)}
+ // v10.25 the play buttons belong to the card they were made for: a shop card never keeps them, and a mascot's card closes once you walk away from it
+ const cg=$('#cgame');if(cg){const f=curFeat;if(card.hidden||!f||(cg.dataset.fid&&cg.dataset.fid!==f.id))cg.remove();else if(f.m8&&f.m8.g&&(Math.hypot(f.m8.g.position.x-pos.x,f.m8.g.position.z-pos.z)>8||!f.m8.g.visible))closeCard()}}}
+{const _os=openShop;openShop=function(s){const ex=$('#cgame');if(ex)ex.remove();return _os(s)}}
+{const _of=openFeat;openFeat=function(f){_of(f);const cg=$('#cgame');if(cg&&f)cg.dataset.fid=f.id}}
+// the disposable film camera's snapshots get the film finish too (no depth for a quick snap)
+function mDevCanvas(g,x,y,w,h,look){try{const id=g.getImageData(x,y,w,h),d=id.data,col=new Float32Array(w*h*3);for(let i=0,n=w*h;i<n;i++){col[i*3]=d[i*4];col[i*3+1]=d[i*4+1];col[i*3+2]=d[i*4+2]}const px=mDevelop(col,null,w,h,{look});id.data.set(px);g.putImageData(id,x,y)}catch(e){console.error(e)}}
+Object.assign(I18N.CT,{
+ '작가 추천':['Photographer’s pick','カメラマンおまかせ','摄影师推荐'],'사진작가가 그때그때 어울리는 구도를 골라 줘요.':['The photographer picks a framing that suits the moment.','カメラマンがその場に合う構図を選びます。','摄影师会挑选最合适的构图。'],
+ '풀샷':['Full shot','全身ショット','全身照'],'머리부터 발끝까지. 장소와 옷차림이 함께 담겨요.':['Head to toe: the place and your outfit are in the frame.','頭から足先まで。場所と服装も一緒に写ります。','从头到脚，地点和穿搭都拍进来。'],
+ '바스트샷':['Bust shot','バストショット','半身照'],'허리 위로 잡아 표정과 포즈가 또렷해요.':['From the waist up, so faces and poses are clear.','腰から上で、表情とポーズがはっきり。','从腰部以上取景，表情和姿势更清楚。'],
+ '클로즈업':['Close-up','クローズアップ','特写'],'얼굴을 크게! 눈높이에서 찍으면 가장 자연스러워요.':['Big faces! Shooting at eye level looks most natural.','顔を大きく！目の高さで撮るのが一番自然です。','脸拍大一点！和眼睛一样高拍最自然。'],
+ '로우앵글':['Low angle','ローアングル','低角度'],'아래에서 올려 찍으면 더 크고 당당해 보여요.':['Shooting from below makes you look bigger and bolder.','下から撮ると大きく堂々と見えます。','从下往上拍，看起来更高大更自信。'],
+ '하이앵글':['High angle','ハイアングル','高角度'],'위에서 내려 찍으면 귀엽고 아담해 보여요.':['Shooting from above looks cute and small.','上から撮るとかわいく小さく見えます。','从上往下拍，看起来可爱小巧。'],
+ '45° 사선':['45° angle','45°ななめ','45°斜角'],'정면에서 조금 비껴 서면 얼굴과 몸에 입체감이 생겨요.':['Standing a little off-centre gives faces and bodies depth.','正面から少しずらすと顔と体に立体感が出ます。','稍微偏离正面，脸和身体更有立体感。'],
+ '더치 앵글':['Dutch angle','ダッチアングル','倾斜构图'],'카메라를 살짝 기울이면 신나고 역동적인 느낌이 나요.':['Tilting the camera a little feels fun and dynamic.','カメラを少し傾けると楽しく躍動的になります。','把相机稍微倾斜，画面更活泼更有动感。'],
+ '셀카':['Selfie','セルフィー','自拍'],'팔을 뻗은 높이에서 내려다보는, 친구끼리의 한 컷.':['From arm’s length, looking down: a friends’ snap.','腕を伸ばした高さから見下ろす、友だち同士の一枚。','伸直手臂往下拍，朋友间的一张合影。'],
+ '자동':['Auto','自動','自动'],'구도에 맞춰 렌즈를 골라요.':['Picks the lens to suit the framing.','構図に合わせてレンズを選びます。','根据构图选择镜头。'],
+ '24mm 광각':['24mm wide','24mm 広角','24mm 广角'],'넓게! 뒤의 거리와 간판까지 함께 담겨요.':['Wide! The street and signs behind are in the shot too.','広く！後ろの通りや看板まで写ります。','拍得宽！后面的街道和招牌也拍进来。'],
+ '35mm':['35mm','35mm','35mm'],'눈으로 보는 것과 비슷한 거리감. 거리 사진가들이 즐겨 써요.':['Feels close to what your eyes see. Street photographers love it.','目で見る距離感に近く、街角写真家に人気です。','接近肉眼的距离感，街头摄影师的最爱。'],
+ '50mm':['50mm','50mm','50mm'],'표준 렌즈. 왜곡이 적고 배경이 살짝 흐려져요.':['The standard lens: little distortion and a softly blurred background.','標準レンズ。歪みが少なく背景が少しぼけます。','标准镜头，畸变小，背景微微虚化。'],
+ '85mm 인물':['85mm portrait','85mm ポートレート','85mm 人像'],'인물 사진 렌즈. 배경이 크게 흐려지고 얼굴이 돋보여요.':['The portrait lens: a strongly blurred background that makes faces stand out.','ポートレートレンズ。背景が大きくぼけて顔が引き立ちます。','人像镜头，背景大幅虚化，人物更突出。'],
+ '자연스럽게':['Natural','ナチュラル','自然'],'눈으로 본 색에 가깝게, 살짝 선명하게.':['Close to what you saw, a little crisper.','見たままの色に近く、少しくっきり。','接近肉眼所见的颜色，稍微清晰一点。'],
+ '필름':['Film','フィルム','胶片'],'따뜻한 필름 카메라 느낌. 검은색이 살짝 들뜨고 입자가 보여요.':['A warm film-camera feel, with soft blacks and visible grain.','あたたかいフィルムカメラ風。黒が少し浮いて粒子が見えます。','温暖的胶片感，黑色微微发灰，带颗粒。'],
+ '시네마':['Cinema','シネマ','电影感'],'영화 장면처럼. 그림자는 푸르게, 피부는 따뜻하게, 위아래 검은 띠.':['Like a movie still: cool shadows, warm skin, black bars top and bottom.','映画のワンシーンのように。影は青く、肌はあたたかく、上下に黒い帯。','像电影画面：阴影偏蓝，肤色温暖，上下有黑边。'],
+ '흑백':['Black & white','モノクロ','黑白'],'색을 빼면 표정과 빛이 더 잘 보여요.':['Without colour, faces and light stand out more.','色をなくすと表情と光がよく見えます。','去掉颜色，表情和光线更突出。'],
+ '골든아워':['Golden hour','ゴールデンアワー','黄金时刻'],'해 질 녘 황금빛. 사진가들이 가장 좋아하는 시간이에요.':['The golden light before sunset, photographers’ favourite time.','夕暮れの黄金の光。写真家が一番好きな時間です。','日落前的金色光线，摄影师最爱的时刻。'],
+ '앵글':['Angle','アングル','角度'],'렌즈':['Lens','レンズ','镜头'],'느낌':['Look','雰囲気','风格'],'연속 3컷':['3-shot burst','3枚連写','连拍3张'],'찍기':['Shoot','撮る','拍摄'],
+ '현상 중…':['Developing…','現像中…','冲洗中…'],'사진만 저장':['Save photo only','写真だけ保存','只保存照片'],'길이 좁아서 렌즈를 조금 넓혀 찍었어요':['The street was tight, so the lens was widened a little','道がせまいので、レンズを少し広げて撮りました','街道太窄，镜头稍微拉广了一点']});
+
+function mpWait(fn,ms){return setTimeout(function w(){if(MPH&&MPH.hold)return setTimeout(w,120);fn()},ms)}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
