@@ -26,6 +26,10 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
    for(let v=0;v<n;v++){const x=hc.pos[v*3],y=hc.pos[v*3+1],z=hc.pos[v*3+2];let nx=hc.nor[v*3],ny=hc.nor[v*3+1],nz=hc.nor[v*3+2];const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
     const gx=Math.floor(x/cs),gy=Math.floor(y/cs),gz=Math.floor(z/cs);
     out:for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let q=-2;q<=2;q++){const a=grid.get((gx+i)+','+(gy+j)+','+(gz+q));if(!a)continue;for(const k of a){const dx=HV[k*3]-x,dy=HV[k*3+1]-y,dz=HV[k*3+2]-z;const al=dx*nx+dy*ny+dz*nz;if(al<-.006||al>.035)continue;const px=dx-al*nx,py=dy-al*ny,pz=dz-al*nz;if(px*px+py*py+pz*pz<.009*.009){cov[v]=1;break out}}}}
+   // the back of the skull below a high hair hem (ponytail, updo, short cuts) is hair in life, down to the nape:
+   // colour it as hair so the bare occiput never shows as a bulge under the hem
+   if(!/bald/.test(V.hairStyle)){let z0=1e9,z1=-1e9;for(let v=0;v<n;v++){z0=Math.min(z0,hc.pos[v*3+2]);z1=Math.max(z1,hc.pos[v*3+2])}const zm=(z0+z1)/2-.04*(z1-z0);
+    for(let v=0;v<n;v++){const yr=hc.pos[v*3+1]-V.headO[1];if(hc.pos[v*3+2]<zm&&yr>.22*V.h)cov[v]=1}}
    // keep the face clear: never colour what carries painted features
    for(let v=0;v<n;v++)if(hc.fm[v]>.25&&hc.pos[v*3+1]-V.headO[1]<V.ey+.05*V.h)cov[v]=0;
    const hi=[],si=[];for(let t=0;t<hc.idx.length;t+=3){const a=hc.idx[t],b=hc.idx[t+1],c=hc.idx[t+2];(cov[a]&&cov[b]&&cov[c]?si:hi).push(a,b,c)}
