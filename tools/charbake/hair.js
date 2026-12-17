@@ -7,7 +7,7 @@ HR.COLORS={black:'#1d1a1c',darkbrown:'#3a2620',brown:'#6a4630',chestnut:'#7c3f27
 // style catalogue. Hem heights in head heights from the chin (top of head ~1.03): F bangs, S sides, B back.
 // v=[top,side,back] volume, N locks per turn, tip = tip depth, jit = length jitter, ears = ears left visible.
 HR.STYLES={
- short:{label:'짧은 머리',F:.69,S:.5,B:.2,v:[.065,.035,.05],N:15,tip:.08,jit:.03,ears:1,sweep:.15,groove:1},
+ short:{label:'짧은 머리',F:.69,S:.5,B:.36,v:[.065,.035,.05],N:15,tip:.08,jit:.03,ears:1,sweep:.15,groove:1},
  longStraight:{label:'긴 생머리',F:.53,S:-1.25,B:-1.45,v:[.05,.07,.06],N:17,tip:.13,jit:.06,part:.12,groove:1,long:1},
  medium:{label:'중단발',F:.53,S:-.25,B:-.4,v:[.055,.07,.065],N:16,tip:.11,jit:.05,part:.25,flip:.3,groove:1},
  bob:{label:'단발머리',F:.55,S:.06,B:.08,v:[.06,.075,.07],N:20,tip:.035,jit:.01,curlIn:1,groove:.7},
@@ -17,11 +17,14 @@ HR.STYLES={
  twintail:{label:'트윈테일',F:.53,S:.38,B:.4,v:[.03,.03,.03],N:18,tip:.1,jit:.03,twin:{y:.72,x:.38,len:1.1},tie:1,groove:.8,slick:1},
  braid:{label:'땋은 머리',F:.53,S:.38,B:.4,v:[.035,.03,.035],N:18,tip:.1,jit:.03,part:.3,braid:{side:1,len:1.1},groove:.8,slick:1},
  updo:{label:'올림머리',F:.6,S:.42,B:.45,v:[.035,.025,.03],N:18,tip:.06,jit:.02,ears:1,part:.5,bun:{y:1.0,z:-.38,r:.17},groove:.8,slick:1},
- sidepart:{label:'가르마 스타일',F:.68,S:.5,B:.2,v:[.08,.038,.05],N:15,tip:.07,jit:.03,ears:1,part:.55,sweep:.55,groove:1},
+ sidepart:{label:'가르마 스타일',F:.68,S:.5,B:.38,v:[.08,.032,.03],N:15,tip:.07,jit:.03,ears:1,part:.55,sweep:.55,groove:1},
+ // v10.5 men: the back is cut short and tapered to the nape (no bob-like back), volume sits on the top and fringe
+ twoBlock:{label:'투블럭 (청년)',F:.62,S:.5,B:.4,v:[.09,.022,.028],N:17,tip:.045,jit:.015,ears:1,part:.1,sweep:.18,groove:1},
+ softLayer:{label:'소프트 레이어 (성인 남성)',F:.6,S:.46,B:.33,v:[.08,.035,.035],N:16,tip:.06,jit:.02,ears:1,part:.35,sweep:.3,groove:1},
  sports:{label:'스포츠형',F:.86,S:.52,B:.26,v:[.03,.018,.022],N:30,tip:.015,jit:0,ears:1,groove:.25,buzz:1},
- classic:{label:'클래식 (포마드)',F:.84,S:.5,B:.22,v:[.1,.035,.05],N:18,tip:.03,jit:.01,ears:1,part:.6,sweep:.4,back:1,groove:.8,slick:1},
+ classic:{label:'클래식 (포마드)',F:.84,S:.5,B:.38,v:[.1,.03,.03],N:18,tip:.03,jit:.01,ears:1,part:.6,sweep:.4,back:1,groove:.8,slick:1},
  permMid:{label:'중년 뽀글 파마',F:.7,S:.4,B:.22,v:[.11,.08,.09],N:22,tip:.04,jit:.02,ears:1,curl:1.2,groove:.5},
- elderShort:{label:'노년 짧은 머리',F:.72,S:.46,B:.24,v:[.045,.03,.04],N:16,tip:.04,jit:.02,ears:1,part:.5,sweep:.3,groove:.7},
+ elderShort:{label:'노년 짧은 머리',F:.72,S:.46,B:.36,v:[.045,.03,.04],N:16,tip:.04,jit:.02,ears:1,part:.5,sweep:.3,groove:.7},
  jjok:{label:'쪽머리 (조선 기혼 여성)',F:.84,S:.45,B:.36,v:[.025,.02,.025],N:20,tip:.02,jit:0,ears:1,center:1,bun:{y:.3,z:-.52,r:.14,low:1},binyeo:1,groove:.8,slick:1},
  sangtu:{label:'상투 (조선 기혼 남성)',F:.86,S:.5,B:.3,v:[.025,.02,.025],N:20,tip:.02,jit:0,ears:1,center:1,bun:{y:1.06,z:-.05,r:.09,top:1},groove:.8,slick:1,mang:1},
  daenggi:{label:'댕기머리 (조선 미혼)',F:.82,S:.45,B:.36,v:[.025,.02,.025],N:20,tip:.02,jit:0,ears:1,center:1,braid:{side:0,len:1.25,ribbon:1},groove:.8,slick:1},

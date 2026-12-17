@@ -16,7 +16,7 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  let topMin=1e9;for(const C of V.chunks)if((C.mat==='top'||C.mat==='outer')&&!C.name.includes('_')){for(let k=0;k<C.pos.length/3;k++)if(C.seg[k]==='b')topMin=Math.min(topMin,C.pos[k*3+1])}
  // flatten the torso hem of the top: the low-poly cap otherwise shows a saw-tooth edge
  for(const C of V.chunks)if((C.mat==='top'||C.mat==='outer')&&!C.name.includes('_')&&topMin<1e8){const hy=topMin+.022;for(let k=0;k<C.pos.length/3;k++)if(C.seg[k]==='b'&&C.pos[k*3+1]<hy)C.pos[k*3+1]=hy}
- for(const C of V.chunks)if(C.mat==='bottom'&&topMin<1e8){for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y>topMin+.004){const w=Math.min(1,(y-topMin-.004)/.02),r=Math.hypot(C.pos[k*3],C.pos[k*3+2]),f=Math.max(.8,1-.014*w/(r||1));C.pos[k*3]*=f;C.pos[k*3+2]*=f}}}
+ for(const C of V.chunks)if(C.mat==='bottom'&&topMin<1e8){for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y>topMin+.004){const w=Math.min(1,(y-topMin-.004)/.02),r=Math.hypot(C.pos[k*3],C.pos[k*3+2]),f=Math.max(.75,1-.03*w/(r||1));C.pos[k*3]*=f;C.pos[k*3+2]*=f}}}
  // scalp under the hair: head triangles that sit under hair are pushed in a little and drawn in the hair colour,
  // so a gap in the low-poly hair shows hair, not skin, and the skull never pokes through the hair
  {const HV=[];for(const C of V.chunks)if(C.mat==='hair'&&C.name==='hair')for(let k=0;k<C.pos.length/3;k++)HV.push(C.pos[k*3],C.pos[k*3+1],C.pos[k*3+2]);
@@ -57,6 +57,14 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
    let cut=0;for(const C of V.chunks){if(C.mat!=='skin'||/^hand/.test(C.name)||!C.skw)continue;const n=C.pos.length/3,cov=new Uint8Array(n);for(let v=0;v<n;v++)cov[v]=near(C.pos[v*3],C.pos[v*3+1],C.pos[v*3+2])?1:0;
     const I=[];for(let t=0;t<C.idx.length;t+=3){const a=C.idx[t],b=C.idx[t+1],c=C.idx[t+2];if(cov[a]&&cov[b]&&cov[c]){cut++;continue}I.push(a,b,c)}C.idx=I}
    report.push(`  ${V.id} skin triangles under the bottom removed: ${cut}`)}}
+ // a shirt under a jacket shows only where the jacket is open: shirt triangles that the jacket covers are dropped,
+ // or the shirt, weighted a little differently, pokes through the jacket in white patches at the armpits when the arms lift
+ {const OV=[];for(const C of V.chunks)if(C.mat==='outer')for(let k=0;k<C.pos.length/3;k++)OV.push(C.pos[k*3],C.pos[k*3+1],C.pos[k*3+2]);
+  if(OV.length){const cs=.03,key=(x,y,z)=>Math.floor(x/cs)+','+Math.floor(y/cs)+','+Math.floor(z/cs),gr=new Map();for(let k=0;k<OV.length/3;k++){const kk=key(OV[k*3],OV[k*3+1],OV[k*3+2]);(gr.get(kk)||gr.set(kk,[]).get(kk)).push(k)}
+   const near=(x,y,z)=>{const gx=Math.floor(x/cs),gy=Math.floor(y/cs),gz=Math.floor(z/cs);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const a=gr.get((gx+i)+','+(gy+j)+','+(gz+q));if(a)for(const k of a){if((OV[k*3]-x)**2+(OV[k*3+1]-y)**2+(OV[k*3+2]-z)**2<.028*.028)return true}}return false};
+   let cut=0;for(const C of V.chunks){if(C.mat!=='top'||!C.skw)continue;const n=C.pos.length/3,cov=new Uint8Array(n);for(let v=0;v<n;v++)cov[v]=near(C.pos[v*3],C.pos[v*3+1],C.pos[v*3+2])?1:0;
+    const I=[];for(let t=0;t<C.idx.length;t+=3){const a=C.idx[t],b=C.idx[t+1],c=C.idx[t+2];if(cov[a]&&cov[b]&&cov[c]){cut++;continue}I.push(a,b,c)}C.idx=I}
+   report.push(`  ${V.id} shirt triangles under the jacket removed: ${cut}`)}}
  const hasOuter=V.chunks.some(c=>c.mat==='outer');
  for(const C of V.chunks){let mat=C.mat;if(mat==='socks')mat='fix';if(mat==='top'&&hasOuter)mat='fix';if(mat==='outer')mat='top';
   if(C.name.includes('_')&&['top','bottom'].includes(mat)){const it=C.name.split('_')[0];if(mainCol[it]&&mainCol[it]!==C.color)mat='fix'}
@@ -98,6 +106,10 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  // mouth: frontmost head vertex near the mouth line
  let mz=0;{const hc=V.chunks.find(c=>c.mat==='head');for(let k=0;k<hc.pos.length/3;k++){const x=hc.pos[k*3],y=hc.pos[k*3+1]-V.headO[1],z=hc.pos[k*3+2]-hzE;if(Math.abs(x)<.01&&Math.abs(y-V.mY)<.01&&z>mz)mz=z}}
  const hl=s=>Math.hypot(J['wr'+s][0]-J['el'+s][0],J['wr'+s][1]-J['el'+s][1],J['wr'+s][2]-J['el'+s][2])*S+.045*S;
- res.push({hand:[hl('R'),hl('L')],id:V.id,sex:V.sex,age:V.age,hc:V.hairColor,hs:V.hairStyle,S,hy:hyE*S,G,mouth:[0,(V.headO[1]+V.mY-hyE)*S,mz*S],h:V.h*S,face:V.face,ch:out});
+ // head metrics for worn items (glasses, hats): eye line, face front at the eyes, crown top, half width, all in head-pivot space
+ let hm={};{const hc=V.chunks.find(c=>c.mat==='head');const ey=V.headO[1]+V.ey;let fz=-1e9,ty=-1e9,hx=0,bz=1e9;for(let k=0;k<hc.pos.length/3;k++){const x=hc.pos[k*3],y=hc.pos[k*3+1],z=hc.pos[k*3+2];if(Math.abs(y-ey)<.012&&Math.abs(x)<.045)fz=Math.max(fz,z);ty=Math.max(ty,y);hx=Math.max(hx,Math.abs(x));bz=Math.min(bz,z)}
+  const hair=V.chunks.filter(c=>c.mat==='hair');let hy2=ty;for(const c of hair)for(let k=0;k<c.pos.length/3;k++)if(Math.abs(c.pos[k*3])<.03&&Math.abs(c.pos[k*3+2]-hzE)<.03)hy2=Math.max(hy2,c.pos[k*3+1]);
+  hm={eye:[(ey-hyE)*S,(fz-hzE)*S],top:(ty-hyE)*S,htop:(hy2-hyE)*S,hw:hx*S,back:(bz-hzE)*S}}
+ res.push({hm,hand:[hl('R'),hl('L')],id:V.id,sex:V.sex,age:V.age,hc:V.hairColor,hs:V.hairStyle,S,hy:hyE*S,G,mouth:[0,(V.headO[1]+V.mY-hyE)*S,mz*S],h:V.h*S,face:V.face,ch:out});
  report.push(`${V.id} ${V.sex} ${V.age} tris ${Math.round(tris)} `+Object.entries(per).map(([k,v])=>k+':'+Math.round(v)).join(' '))}
 fs.writeFileSync(outp,'window.NCV='+JSON.stringify(res)+';\n');console.log(report.join('\n'));console.log('bytes',fs.statSync(outp).size);

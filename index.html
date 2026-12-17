@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.4</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.5</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1374,6 +1374,8 @@ const onRoad=(x,z)=>carPaths.some(cp=>{const P=cp.P;for(let i=0;i<P.length-1;i++
 // ---------- wallet, shopping, wearing what you buy, eating what you buy ----------
 let wallet=+load('ndm-money',-1);if(wallet<0){wallet=10000;save('ndm-money',wallet)}
 let inv=load('ndm-inv',{});if(typeof inv!=='object'||!inv)inv={};let wear=load('ndm-wear',{});if(typeof wear!=='object'||!wear)wear={};
+// v10.5: the user asked for the characters without glasses: take them off once (they stay in the bag and can be worn again)
+if(!load('ndm-v105-gl',0)){if(wear.glasses){delete wear.glasses;save('ndm-wear',wear)}save('ndm-v105-gl',1)}
 const coinEl=document.createElement('div');coinEl.id='coin';coinEl.hidden=true;document.body.appendChild(coinEl);let coinT=0;
 function earn(n,why){n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);coinEl.innerHTML=`+${won(n)}<small>${esc(TC(why))} · ${esc(TC('지갑'))} ${won(wallet)}</small>`;coinEl.hidden=false;coinEl.classList.remove('on');void coinEl.offsetWidth;coinEl.classList.add('on');clearTimeout(coinT);coinT=setTimeout(()=>coinEl.hidden=true,2600);renderWallet()}
 const rndWon=(a,b)=>a+Math.random()*(b-a);
@@ -1395,9 +1397,11 @@ function applyWear(P){if(!P)return;if(P.wear){P.b.remove(P.wear);P.wear.traverse
   H.position.copy(P.head.position);H.scale.copy(P.head.scale);
   const k=id=>id?itemKind(rawName(id)):null;const hy=P.hy;
   const hat=k(wear.hat),gl=k(wear.glasses),sc=k(wear.scarf),bg=k(wear.bag),tp=k(wear.top),sh=k(wear.shoes),rg=k(wear.ring),ea=k(wear.ear),hd=k(wear.hand),cm=k(wear.cam);
-  if(hat){const m=M(hat[1]==='beanie'?'#7a2a22':hat[1]==='bucket'?'#c9b48a':'#26364d');if(hat[1]==='beanie')part(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.55),m,0,.02,0,H,[1,1.1,1]);
-    else{part(new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI/2),m,0,.03,0,H);if(hat[1]==='bucket')part(new THREE.CylinderGeometry(.2,.2,.015,16),m,0,.03,0,H);else box(.2,.02,.14,m,0,.03,.13,H,false)}}
-  if(gl){const m=M(gl[1]==='sun'?'#111':'#2a2a2a'),lens=gl[1]==='sun'?M('#1a1a22'):new THREE.MeshBasicMaterial({color:'#cfe6f2',transparent:true,opacity:.35});for(const x of[-.045,.045]){box(.07,.045,.01,lens,x,.01,.112,H,false);box(.075,.01,.012,m,x,.035,.113,H,false)}box(.02,.01,.012,m,0,.02,.114,H,false)}
+  // v10.5: on the new heads, worn items sit on the measured eye line and crown (the old offsets put the glasses inside the face)
+  const HM=P.nc&&NC.V[P.nc]&&NC.V[P.nc].hm,GH=new THREE.Group(),HT=new THREE.Group();H.add(GH);H.add(HT);if(HM){GH.position.set(0,HM.eye[0]-.008,HM.eye[1]+.014-.112);HT.position.y=HM.htop-.125;HT.scale.setScalar(Math.max(1,HM.hw/.118))}
+  if(hat){const m=M(hat[1]==='beanie'?'#7a2a22':hat[1]==='bucket'?'#c9b48a':'#26364d');if(hat[1]==='beanie')part(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.55),m,0,.02,0,HT,[1,1.1,1]);
+    else{part(new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI/2),m,0,.03,0,HT);if(hat[1]==='bucket')part(new THREE.CylinderGeometry(.2,.2,.015,16),m,0,.03,0,HT);else box(.2,.02,.14,m,0,.03,.13,H,false)}}
+  if(gl){const m=M(gl[1]==='sun'?'#111':'#2a2a2a'),lens=gl[1]==='sun'?M('#1a1a22'):new THREE.MeshBasicMaterial({color:'#cfe6f2',transparent:true,opacity:.22,depthWrite:false});for(const x of[-.045,.045]){const l=box(.07,.045,.01,lens,x,.01,.112,GH,false);if(l&&gl[1]!=='sun')l.renderOrder=4;box(.075,.01,.012,m,x,.035,.113,GH,false)}box(.02,.01,.012,m,0,.02,.114,GH,false)}
   if(sc){const m=M(['#c4302b','#e9c46a','#2f6690','#8e5572'][Object.keys(inv).length%4]);part(new THREE.TorusGeometry(.085,.035,6,14),m,0,hy-.18,0,W).rotation.x=Math.PI/2;box(.07,.22,.03,m,.05,hy-.32,.1,W,false)}
   if(bg){const m=M(bg[1]==='pack'?'#2d3540':bg[1]==='tote'?'#e8e0d0':'#7a4b2e');if(bg[1]==='pack')box(.32,.4,.16,m,0,1.2,-.2,W,false);else if(bg[1]==='tote')box(.26,.3,.06,m,.27,.86,0,W,false);else{box(.2,.16,.06,m,-.2,.98,.12,W,false);box(.02,.6,.02,M('#3a2a1e'),0,1.25,.14,W,false).rotation.z=.7}}
   if(tp&&P.tm){const c=Object.entries(TOPC).find(([k2])=>tp[1].includes(k2));if(c){P.tm.color.set(c[1]);P.c0[0]=c[1]}}
