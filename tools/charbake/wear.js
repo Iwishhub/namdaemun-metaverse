@@ -16,7 +16,10 @@ W.shell=function(Q,J,P,sel,th,o={}){const s=Q.s;const T=Q.neckBase-Q.crotch;cons
   const lg={L:1e9,R:1e9};
   for(const L of['L','R']){
    if(sel.ua){let u=C.smin(P['ua'+L](p)-th,P['dl'+L](p)-th,.03*s);const tt=limbT(p,J['sh'+L],J['el'+L]);u=C.smax(u,band(tt,-1,sel.ua[1])*len(sub(J['el'+L],J['sh'+L])),.003);d=C.smin(d,u,.03*s)}
-   if(sel.fa){let u=P['fa'+L](p)-th-(o.flareFa||0)*Math.max(0,limbT(p,J['el'+L],J['wr'+L]))*.03*s;const tt=limbT(p,J['el'+L],J['wr'+L]);u=C.smax(u,band(tt,-.2,sel.fa[1])*len(sub(J['wr'+L],J['el'+L])),.003);d=C.smin(d,u,.02*s)}
+   if(sel.fa){const tt=limbT(p,J['el'+L],J['wr'+L]);let fk=1;if(o.flareFa>1){const e=J['el'+L],w=J['wr'+L],c=Math.max(0,Math.min(1,tt)),q=[e[0]+(w[0]-e[0])*c,e[1]+(w[1]-e[1])*c,e[2]+(w[2]-e[2])*c],dx=p[0]-q[0],dy=p[1]-q[1],dz=p[2]-q[2],dl=Math.hypot(dx,dy,dz)||1,sx=L==='L'?1:-1;
+    // v10.22 wide sleeves hang down and outward from the forearm (gravity); the side facing the body stays close so it never merges into the robe
+    fk=Math.max(.12,Math.min(1.25,.55+(dx*sx*.45-dy*.9)/dl*.75))}
+   let u=P['fa'+L](p)-th-(o.flareFa||0)*fk*Math.max(0,tt)*.03*s;u=C.smax(u,band(tt,-.2,sel.fa[1])*len(sub(J['wr'+L],J['el'+L])),.003);d=C.smin(d,u,.02*s)}
    if(sel.th){const tt=limbT(p,J['hp'+L],J['kn'+L]);let u=P['th'+L](p)-th-(o.wide||0)*.02*s*C.clamp(tt,0,1);u=C.smax(u,band(tt,-1,sel.th[1])*len(sub(J['kn'+L],J['hp'+L])),.003);lg[L]=C.smin(lg[L],u,.045*s)}
    if(sel.shn){const tt=limbT(p,J['kn'+L],J['an'+L]);let u=P['shn'+L](p)-th-(o.flare||0)*Math.pow(C.clamp(tt,0,1),1.5)*.05*s-(o.wide||0)*.03*s;
     if(o.straight)u=Math.min(u,C.rcone(p,J['kn'+L],J['an'+L],Math.min(.058*s*(1+Q.fat*.3)+th,Math.abs(J['kn'+L][0])*.9),Math.min(.05*s*(1+Q.fat*.2)+th+(o.flare||0)*.05*s,Math.abs(J['an'+L][0])*.9)));

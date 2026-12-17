@@ -52,6 +52,13 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
    const med=Math.abs(p[0])<Math.abs(q[0])-.01;const k=Math.max(med?sm(.066,.084,r):0,p[1]<J['sh'+sd][1]-.1?sm(.09,.115,r):0);if(k<=0)continue;moved++;
    if(ia){const o=arm(B)?'b':B;C.skw[v*3+1]=o;C.skw[v*3+2]=w*(1-k);if(A===B)C.skw[v*3+2]=1-k}else{C.skw[v*3+2]=1-(1-w)*(1-k)}}}
   report.push(`  ${V.id} cloth verts returned to the body: ${moved}`)}
+ // v10.22 wide robe sleeves (durumagi): the hanging sleeve belongs to the arm only, so lifting or swinging the arm carries the whole sleeve
+ // instead of stretching a sheet of cloth from the forearm down to the hip
+ {const seg=(p,a,b)=>{const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ap=[p[0]-a[0],p[1]-a[1],p[2]-a[2]];const L=ab[0]**2+ab[1]**2+ab[2]**2;let t=(ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2])/L;return [t,[a[0]+Math.max(0,Math.min(1,t))*ab[0],a[1]+Math.max(0,Math.min(1,t))*ab[1],a[2]+Math.max(0,Math.min(1,t))*ab[2]]]};let sl=0;
+  for(const C of V.chunks){if(!C.skw||!/durumagi|dopo|^po/.test(C.name))continue;for(let v=0;v<C.pos.length/3;v++){const p=[C.pos[v*3],C.pos[v*3+1],C.pos[v*3+2]];const sd=p[0]<0?'R':'L';const sh=J['sh'+sd],wr=J['wr'+sd],el=J['el'+sd];
+   const [t,q]=seg(p,sh,wr);if(t<.08||t>1.12)continue;if(p[1]<wr[1]-.16)continue;if(Math.abs(p[0])<Math.abs(q[0])-.03)continue;
+   const k=Math.min(1,(t-.08)/.14);const bone=t<.48?'a'+sd:'e'+sd;C.skw[v*3]=bone;C.skw[v*3+1]=k<1?'b':bone;C.skw[v*3+2]=k<1?k:1;sl++}}
+  report.push(`  ${V.id} robe sleeve verts on the arm: ${sl}`)}
  // the two legs never share a vertex: proximity weights tie inner shins and thighs to the other leg, which stretches the
  // trousers into a tent between the feet at every stride. A shin keeps its own knee; a thigh falls back to the hips.
  {const leg=x=>/^[lk][LR]$/.test(x)?x[1]:'';let cut=0;for(const C of V.chunks){if(!C.skw)continue;for(let v=0;v<C.pos.length/3;v++){const A=C.skw[v*3],B=C.skw[v*3+1];const a=leg(A),b=leg(B);if(a&&b&&a!==b){cut++;if(A[0]==='k'){C.skw[v*3+1]=A;C.skw[v*3+2]=1}else C.skw[v*3+1]='b'}}}

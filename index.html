@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.23</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.24</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1116,9 +1116,9 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
  p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=.55*k+.75*run;if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
- p.arms[0].rotation.x=-a*.7;p.arms[1].rotation.x=a*.7;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
+ const rb8=p.nc&&/^r/.test(p.nc),sw8=rb8?.32:.7;p.arms[0].rotation.x=-a*sw8;p.arms[1].rotation.x=a*sw8;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
  // v10.9: while walking the arms open slightly so the swinging hands pass beside the thighs, not through them (more for wider female hips)
- if(p.nc&&k>0){const ab=(p.fem?.085:.05)*Math.min(1,k*2);if(p.pull!==0)p.arms[0].rotation.z=-ab;if(p.pull!==1)p.arms[1].rotation.z=ab}
+ if(p.nc&&k>0){const ab=(rb8?.11:p.fem?.085:.05)*Math.min(1,k*2);if(p.pull!==0)p.arms[0].rotation.z=-ab;if(p.pull!==1)p.arms[1].rotation.z=ab}
  p.b.position.y=Math.abs(c)*(.04+.04*run)*k;p.b.rotation.x=.14*run*k}
 const WHO={gk:['여자 어린이','배움 모드'],bk:['남자 어린이','배움 모드'],gy:['여자 청년','여행 모드'],by:['남자 청년','여행 모드'],ga:['여자 어른','여행 모드'],ba:['남자 어른','여행 모드']};
 window.__OUT=(()=>{const T=['#a8625a','#4a6a8a','#5a7a5e','#8a7080','#c2a26a','#5a5d72','#b9877a','#4a4e60','#8fa898','#a07c84','#3f5a60','#d2c29a','#c79a7a','#7a6c86'],B=['#26292e','#3d3d42','#2c3a4a','#55504a','#4a3b30','#1f2a44'];return[T[Math.floor(Math.random()*T.length)],B[Math.floor(Math.random()*B.length)]]})();
@@ -1163,8 +1163,15 @@ function bagTick(){for(const e of BAGS){const P=e.P;if(!P.g.visible)continue;con
   if(up&&!e.down){e.down=1;e.el.remove(e.g);P.g.add(e.g);e.g.position.set(e.sd*.3/sc,(.06+.25*e.sz)/sc*sc,.06);e.g.rotation.set(0,Math.PI/2,0);e.g.scale.setScalar(1)}
   else if(!up&&e.down){e.down=0;P.g.remove(e.g);e.el.add(e.g);e.g.position.copy(e.h);e.g.rotation.set(0,Math.PI/2,0)}
   // held: the bag hangs straight down from the hand whatever the arm does (gravity), turned with the body
-  if(!e.down){e.el.updateMatrixWorld();_bq.setFromRotationMatrix(_bm.extractRotation(e.el.matrixWorld)).invert();_bq2.setFromEuler(_be.set(0,P.g.rotation.y+Math.PI/2,0));e.g.quaternion.copy(_bq).multiply(_bq2)}}}
-const _bq=new THREE.Quaternion(),_bq2=new THREE.Quaternion(),_bm=new THREE.Matrix4(),_be=new THREE.Euler();
+  if(!e.down){e.el.updateMatrixWorld();_bq.setFromRotationMatrix(_bm.extractRotation(e.el.matrixWorld)).invert();
+   // v10.23: the bag swings like a pendulum on its handles: it lags behind when the hand speeds up or turns, then settles under gravity
+   const now=performance.now()/1000,dt=Math.min(.1,Math.max(.008,now-(e.t8||now-.016)));e.t8=now;e.g.getWorldPosition(_bv);
+   if(e.px==null){e.px=_bv.x;e.pz=_bv.z;e.vx=e.vz=e.ax=e.az=e.tx=e.tz=e.wx=e.wz=0}
+   const vx=(_bv.x-e.px)/dt,vz=(_bv.z-e.pz)/dt;e.px=_bv.x;e.pz=_bv.z;const fa=Math.min(1,dt*12);e.ax+=(((vx-e.vx)/dt)-e.ax)*fa;e.az+=(((vz-e.vz)/dt)-e.az)*fa;e.vx=vx;e.vz=vz;
+   const G=9.8,W2=26,D=3.2,eqx=Math.max(-.5,Math.min(.5,e.az/G)),eqz=Math.max(-.5,Math.min(.5,-e.ax/G));
+   e.wx+=(-W2*(e.tx-eqx)-D*e.wx)*dt;e.wz+=(-W2*(e.tz-eqz)-D*e.wz)*dt;e.tx=Math.max(-.6,Math.min(.6,e.tx+e.wx*dt));e.tz=Math.max(-.6,Math.min(.6,e.tz+e.wz*dt));
+   _bq3.setFromEuler(_be.set(e.tx,0,e.tz));_bq2.setFromEuler(_be.set(0,P.g.rotation.y+Math.PI/2,0));e.g.quaternion.copy(_bq).multiply(_bq3).multiply(_bq2)}}}
+const _bq=new THREE.Quaternion(),_bq2=new THREE.Quaternion(),_bq3=new THREE.Quaternion(),_bm=new THREE.Matrix4(),_be=new THREE.Euler();
 // v10.9: two shoulder straps for a backpack box (cx,cy,cz centre, w,h,d size), so it hangs from the shoulders instead of floating behind the back
 function packStraps(P,par,cy,cz,h,d,m){const A=P.arms||[],sh=A[0]?A[0].position:new THREE.Vector3(-.16,1.4,0),sy=sh.y,ax=Math.abs(sh.x),top=cy+h/2,bot=cy-h/2,fz=cz+d/2,sm=m||M('#22262c');
  for(const sg of[-1,1]){const x=sg*ax*.6,pts=[[x*.9,top-.03,fz-.01],[x,sy+.055,-.04],[x*1.05,sy+.02,.09],[x*1.2,sy-.14,.13],[x*1.45,sy-.3,.1],[x*1.35,bot+.04,fz]];
@@ -1172,7 +1179,7 @@ function packStraps(P,par,cy,cz,h,d,m){const A=P.arms||[],sh=A[0]?A[0].position:
 function acc(p,kind,m){const a=new THREE.Group();p.b.add(a);(p.acc=p.acc||[]).push(a);const hy=p.hy;
  if(kind==='pack'){box(.32,.4,.16,m||accM.bag,0,1.2,-.17,a,false);packStraps(p,a,1.2,-.17,.4,.16)}
  else if(kind==='cam')box(.14,.09,.06,accM.cam,0,1.24,.17,a,false);
- else if(kind==='shop'){const sm=accM.shop[Math.floor(rnd()*4)];const arm=(p.arms||[]).find(r=>r.position.x>0)||(p.arms||[])[0],el=arm&&arm.el;
+ else if(kind==='shop'){const sm=accM.shop[Math.floor(rnd()*4)];const arm=(p.nc?(p.arms||[])[0]:(p.arms||[]).find(r=>r.position.x>0))||(p.arms||[])[0],el=arm&&arm.el;p.bagArm=arm;
   // v10.8: a paper shopping bag held by its handles in the hand, so it swings with the arm instead of floating by the hip
   if(el){let hx=0,hy2=-.34,hz=0;const V=p.nc&&typeof NC!=='undefined'&&NC.V[p.nc];if(V){const e=el.position,l=e.length()||1,h=V.hand[p.arms.indexOf(arm)]||.3;hx=e.x/l*h;hy2=e.y/l*h;hz=e.z/l*h}
    const g=new THREE.Group();g.position.set(hx,hy2-.01,hz);g.userData.shopBag=1;el.add(g);g.rotation.y=Math.PI/2;BAGS.push({P:p,g,el,h:g.position.clone(),sz:1,sd:Math.sign(arm.position.x)||1});
@@ -2034,14 +2041,15 @@ const idlers=[];
  // photos: in front of the gate, at the market entrance and on the main street
  for(const[id,n,face]of[['gate',4,'g'],['west',2,null],['main',2,null]]){const f=FP[id];if(!f)continue;around(f,n,id==='gate'?14:5,(x,z,a,k)=>{const P=add(x,z,{act:k%2?'selfie':'photo',face:id==='gate'?Math.atan2(GC[0]-x,GC[1]-z):a+Math.PI,nat:k===0?'EU':k===1?'CN':null,acc:'pack'});if(P.act==='selfie')P.g.rotation.y+=Math.PI})}
  // a share of passers-by look at their phones while walking
- for(const p of crowd)if(rnd()<.14&&!p.carry&&!p.lead){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.012),phoneM);m.position.set(0,-.68,.05);p.arms[1].add(m);p.phone=1}}
+ for(const p of crowd)if(rnd()<.14&&!p.carry&&!p.lead){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.13,.012),phoneM);const A=p.arms.find(r=>r!==p.bagArm)||p.arms[1];p.phA=A;
+   const V=p.nc&&typeof NC!=='undefined'&&NC.V[p.nc];if(V&&A.el){const e=A.el.position,l=e.length()||1,h=(V.hand[p.arms.indexOf(A)]||.3)*.9;m.position.set(e.x/l*h,e.y/l*h,e.z/l*h+.03);A.el.add(m)}else{m.position.set(0,-.68,.05);A.add(m)}p.phone=1}}
 function idleTick(dt,t){for(const P of idlers){const near=(P.era8||'now')===era&&Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z)<110;P.g.visible=near;if(!near)continue;animate(P,0,dt);const A=P.arms,ph=t+P.ph2;
   if(P.act==='eat'){const k=Math.max(0,Math.sin(ph*1.3));A[1].rotation.x=-1.2-.8*k;A[1].rotation.z=-.2;P.head.rotation.x=.12*k}
   else if(P.act==='queue'){P.b.rotation.y=Math.sin(ph*.4)*.12;P.head.rotation.y=Math.sin(ph*.27)*.4;if(Math.sin(ph*.2)>.8)A[1].rotation.x=-1.1}
   else if(P.act==='chat'){const talk=Math.sin(ph*.5+P.ph2)>0;if(talk){A[1].rotation.x=-.7-.35*Math.abs(Math.sin(ph*3));A[0].rotation.x=-.3-.2*Math.sin(ph*2.2);P.head.rotation.x=.08*Math.sin(ph*4)}else{P.head.rotation.x=.12*Math.max(0,Math.sin(ph*2.5))}}
   else if(P.act==='photo'){A[1].rotation.x=-1.75;A[0].rotation.x=-1.6;A[0].rotation.z=.35}
   else if(P.act==='selfie'){A[1].rotation.x=-2.3;A[1].rotation.z=-.35;P.head.rotation.z=.15*Math.sin(ph)}}
- for(const p of crowd)if(p.phone&&p.g.visible&&era==='now'){p.arms[1].rotation.x=-1.3;p.head.rotation.x=.25}}
+ for(const p of crowd)if(p.phone&&p.g.visible&&era==='now'){const A=p.phA||p.arms[1];if(p.nc&&A.el){A.rotation.set(-.32,0,-Math.sign(A.position.x)*.12);A.el.rotation.set(-1.45,0,0)}else A.rotation.x=-1.3;p.head.rotation.x=.3}}
 
 let honkT=0;
 function carsTick(dt){honkT-=dt;const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&!drive&&!ride&&pos.y<1.4&&!(carRed&&onCrosswalk(pos.x,pos.z));
