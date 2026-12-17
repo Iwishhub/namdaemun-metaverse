@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.15</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.16</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -387,6 +387,12 @@ polyFill(gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]),M('#d6
 // roads as ribbons: real centrelines from OSM; market lanes get winding and narrowing
 const RW={primary:15,primary_link:7,secondary:10,tertiary_link:7,residential:6,service:4.5,pedestrian:6,footway:3,path:2.4};
 const roadW=r=>r.t==='footway'&&r.n==='남대문시장길'?6.5:r.t==='footway'&&/남대문시장/.test(r.n)?4.6:r.t==='primary'&&r.w?Math.max(8,r.w*3.3):(RW[r.t]||4);
+// v10.15 roads that the map data cut short inside the map run on straight past the yellow wall, so cars can drive out
+{const B0=[-300,330,-250,290],inB=(x,z)=>Math.min(x-B0[0],B0[1]-x,z-B0[2],B0[3]-z);
+ const ext=(r,atEnd)=>{const P=r.p,e=atEnd?P[P.length-1]:P[0],q=atEnd?P[P.length-2]:P[1];let dx=e[0]-q[0],dz=e[1]-q[1];const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const add=[];for(let s=12;s<400;s+=12){const x=e[0]+dx*s,z=e[1]+dz*s;add.push([x,z]);if(inB(x,z)<-30)break}if(atEnd)P.push(...add);else P.unshift(...add.reverse())};
+ for(const[n,x,z]of[['소월로',-60,201],['소월로',-54,199],['남대문로',206,-194],['남대문로',204,-203]])for(const r of roads){if(r.n!==n)continue;const a=r.p[0],b=r.p[r.p.length-1];if(Math.hypot(b[0]-x,b[1]-z)<4&&inB(b[0],b[1])>8){ext(r,true);break}if(Math.hypot(a[0]-x,a[1]-z)<4&&inB(a[0],a[1])>8){ext(r,false);break}}}
+// v10.15 market lanes and footpaths are not painted over a carriageway (the road stays road where a path meets or crosses it)
+const ASPX=roads.filter(r=>!/footway|service|pedestrian|path/.test(r.t)&&r.p.length>1).map(r=>({p:r.p,w:roadW(r)/2})),onAsp=(x,z,m)=>ASPX.some(a=>{for(let i=0;i<a.p.length-1;i++)if(segDist(x,z,a.p[i],a.p[i+1])[0]<a.w+m)return true;return false});
 const asphalt=new Batch(),pave=new Batch();
 const roadNet=[];
 roads.forEach((r,ri)=>{
@@ -399,8 +405,8 @@ roads.forEach((r,ri)=>{
   const L=[],Rr=[];
   for(let i=0;i<pts.length;i++){const n0=i>0?nrm(pts[i-1],pts[i]):nrm(pts[i],pts[i+1]),n1=i<pts.length-1?nrm(pts[i],pts[i+1]):n0;let nx=n0[0]+n1[0],nz=n0[1]+n1[1];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const sc=1/Math.max(.4,nx*n1[0]+nz*n1[1]),h=W[i]/2*sc;L.push([pts[i][0]+nx*h,y,pts[i][1]+nz*h]);Rr.push([pts[i][0]-nx*h,y,pts[i][1]-nz*h])}
   const uv=p=>[p[0]/4,p[2]/4];
-  for(let i=0;i<pts.length-1;i++)B.quad(L[i],Rr[i],Rr[i+1],L[i+1],uv(L[i]),uv(Rr[i]),uv(Rr[i+1]),uv(L[i+1]),true);
-  pts.forEach((p,i)=>{const rr=W[i]/2,c=[p[0],y-.004,p[1]];for(let k=0;k<10;k++){const a0=k/10*Math.PI*2,a1=(k+1)/10*Math.PI*2,q0=[p[0]+Math.cos(a0)*rr,y-.004,p[1]+Math.sin(a0)*rr],q1=[p[0]+Math.cos(a1)*rr,y-.004,p[1]+Math.sin(a1)*rr];B.tri(c,q0,q1,uv(c),uv(q0),uv(q1),true)}});
+  for(let i=0;i<pts.length-1;i++){if(!market){B.quad(L[i],Rr[i],Rr[i+1],L[i+1],uv(L[i]),uv(Rr[i]),uv(Rr[i+1]),uv(L[i+1]),true);continue}const lp=(A,B2,t)=>[A[0]+(B2[0]-A[0])*t,A[1],A[2]+(B2[2]-A[2])*t];const nS=Math.max(1,Math.ceil(Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])/1.5));for(let k=0;k<nS;k++){const t0=k/nS,t1=(k+1)/nS,a0=lp(L[i],L[i+1],t0),b0=lp(Rr[i],Rr[i+1],t0),b1=lp(Rr[i],Rr[i+1],t1),a1=lp(L[i],L[i+1],t1),cx=(a0[0]+b0[0]+a1[0]+b1[0])/4,cz=(a0[2]+b0[2]+a1[2]+b1[2])/4;if(onAsp(cx,cz,-.2))continue;B.quad(a0,b0,b1,a1,uv(a0),uv(b0),uv(b1),uv(a1),true)}}
+  pts.forEach((p,i)=>{if(market&&onAsp(p[0],p[1],W[i]/2-.2))return;const rr=W[i]/2,c=[p[0],y-.004,p[1]];for(let k=0;k<10;k++){const a0=k/10*Math.PI*2,a1=(k+1)/10*Math.PI*2,q0=[p[0]+Math.cos(a0)*rr,y-.004,p[1]+Math.sin(a0)*rr],q1=[p[0]+Math.cos(a1)*rr,y-.004,p[1]+Math.sin(a1)*rr];B.tri(c,q0,q1,uv(c),uv(q0),uv(q1),true)}});
 });
 MKs('rd0');asphalt.mesh(M('#ffffff',{map:asphaltTex}));pave.mesh(M('#e9dfcf',{map:paveTex}));MKs('rd1');
 
@@ -585,7 +591,7 @@ MKs('t1');MKs('g0');
 const gateSignTex=canvasTex(512,180,(g,w,h)=>{g.fillStyle='#1e3a8a';g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.fillRect(10,48,w-20,h-58);g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';fitText(g,'NAM DAE MUN MARKET',w*.8,28,700);g.fillText('NAM DAE MUN MARKET',w/2,26);g.fillStyle='#1e3a8a';fitText(g,'남 대 문 시 장',w*.6,78);g.fillText('남 대 문 시 장',w*.43,h*.62);g.font='700 26px "Noto Serif KR",serif';g.fillStyle='#1e3a8a';g.fillText('南大門市場',w*.82,h*.52)});
 const gateBlue=M('#1e3a8a');
 const mGates=[[-91,-48,-6,-68],[12,184,16,145],[29,-151,29,-79],[107,-161,117,-136],[153,-105,138,-109]];
-mGates.forEach(([x,z,tx,tz])=>{const ang=Math.atan2(tx-x,tz-z),span=8,g=new THREE.Group();g.position.set(x+(tx-x)*.04,0,z+(tz-z)*.04);g.rotation.y=ang+Math.PI/2;scene.add(g);
+mGates.forEach(([x,z,tx,tz])=>{const ang=Math.atan2(tx-x,tz-z),g=new THREE.Group();let span=8,gt=.04;{const D=Math.hypot(tx-x,tz-z),ux=(tx-x)/D,uz=(tz-z)/D,mk=n=>/footway|service|pedestrian|path/.test(n.r.t),rd=(px,pz)=>roadNet.some(n=>!mk(n)&&n.pts.some((P,i)=>i<n.pts.length-1&&segDist(px,pz,P,n.pts[i+1])[0]<Math.max(n.W[i],n.W[i+1])/2+1.4)),hit=(cx,cz,h)=>{const L=[cx+uz*h,cz-ux*h],R=[cx-uz*h,cz+ux*h];return rd(L[0],L[1])||rd(R[0],R[1])||bldAt(L[0],L[1])||bldAt(R[0],R[1])};for(;gt<.45;gt+=.01){const cx=x+(tx-x)*gt,cz=z+(tz-z)*gt;let ok=false;for(const sp of[8,7,6,5.4])if(!hit(cx,cz,sp/2)){span=sp;ok=true;break}if(ok)break}}g.position.set(x+(tx-x)*gt,0,z+(tz-z)*gt);g.rotation.y=ang;scene.add(g);
   for(const s of[-1,1]){box(.5,6.6,.5,gateBlue,s*span/2,3.3,0,g)}
   const board=new THREE.Mesh(new THREE.BoxGeometry(span+1,2.4,.3),[gateBlue,gateBlue,gateBlue,gateBlue,new THREE.MeshBasicMaterial({map:gateSignTex}),new THREE.MeshBasicMaterial({map:gateSignTex})]);board.position.y=7.6;board.castShadow=true;g.add(board)});
 
@@ -710,7 +716,7 @@ function netPre(c,dt){if(!c.path||c.path.tram){c.net=1;return false}if(!c.net)ne
 function netMove(c){if(!c.path||c.path.tram)return;const prev=[c.g.position.x,c.g.position.z,c.g.rotation.y],p0=c.path;const r=netStep(c);if(c.path!==p0)netJump(c,prev);if(r)netExit(c,r)}
 // the speed this car may drive at: the car ahead, red lights, the turn at the end of the road and room to go on
 function netTgt(c,hl,x,z,dx,dz){let tgt=99;const p=c.path;if(!p||p.tram||!p.nx)return tgt;
- for(const o of cars){if(o===c||!o.g.visible||o.out!=null||o.driven&&false)continue;const rx=o.g.position.x-x,rz=o.g.position.z-z;if(Math.abs(rx)+Math.abs(rz)>40)continue;const f=rx*dx+rz*dz;if(f<=0||f>34)continue;if(Math.abs(-rx*dz+rz*dx)>1.8)continue;tgt=Math.min(tgt,Math.max(0,(f-hl-(o.g.userData.len||4)/2-2.2)*1.1))}
+ for(const o of cars){if(o===c||!o.g.visible||o.out!=null||o.driven&&false)continue;const rx=o.g.position.x-x,rz=o.g.position.z-z;if(Math.abs(rx)+Math.abs(rz)>40)continue;const f=rx*dx+rz*dz;if(f<=0||f>34)continue;if(Math.abs(-rx*dz+rz*dx)>1.8)continue;if(!o.parked&&!o.driven){const oy=o.g.rotation.y+Math.PI/2;if(Math.sin(oy)*dx+Math.cos(oy)*dz<-.3)continue}tgt=Math.min(tgt,Math.max(0,(f-hl-(o.g.userData.len||4)/2-2.2)*1.1))}
  if(sigOn()&&p.sg)for(const q of p.sg){if(q.dir!==c.dir)continue;const ah=(q.s-c.s)*c.dir-hl;if(ah<-.3||ah>45)continue;const st=sigState(q.J,q.g);if(st===2||(st===1&&ah>(c.v||0)*(c.v||0)/10+1))tgt=Math.min(tgt,Math.max(0,ah*.9-.3))}
  const e=c.dir>0?1:0,toEnd=c.dir>0?p.L-c.s:c.s;
  if(toEnd<35){const opts=p.nx[e];if(opts.length){if(!c.nxt||!opts.includes(c.nxt))c.nxt=netPick(c,opts);const q=c.nxt;if(q.dot<.8)tgt=Math.min(tgt,4.5+toEnd*.4);
@@ -721,6 +727,101 @@ function netTgt(c,hl,x,z,dx,dz){let tgt=99;const p=c.path;if(!p||p.tram||!p.nx)r
 // at the start the roads are already busy: cars are spread over the whole network, each in a lane, none on top of another
 {const W=NET.map(p=>p.L*p.nL*(p.ow?1:2)),tot=W.reduce((a,b)=>a+b,0),placed=[];for(const c of cars){if(!c.path||c.path.tram)continue;for(let k=0;k<12;k++){let r=rnd()*tot,i=0;while(i<W.length-1&&r>W[i]){r-=W[i];i++}const p=NET[i],o={path:p,s:4+rnd()*Math.max(1,p.L-8),dir:p.ow||rnd()<.5?1:-1,ln:null};o.ln=netBus(c)?null:Math.floor(rnd()*p.nL);const[x,z]=onPath(o);if(k<11&&placed.some(q=>Math.hypot(q[0]-x,q[1]-z)<14))continue;placed.push([x,z]);Object.assign(c,o);c.net=1;break}}}
 Object.assign(I18N.CT,{'도로가 끝나는 곳이에요. 방향키로 직접 운전해요':['The road ends here. Steer with the arrow keys.','道路の終わりです。方向キーで運転してください。','道路到头了，请用方向键驾驶。']});
+// ---------- v10.11 traffic: the yellow wall is the only gate; cars fade out past it and fade in from beyond it ----------
+// Road data runs on past the map in places and stops short of it in others, so the old 'road ends' gates let cars
+// queue at ends the player could see. Now: (1) a car that drives out past the yellow wall fades away over 16 m and is
+// recycled; (2) new cars only come in from beyond the wall, fading in, never in the middle of a road; (3) roads cut short
+// inside the map are joined to the opposite carriageway (a U-turn) or to the nearest road that feeds them;
+// (4) how many cars are out follows the hour in Korea, with a floor and a slow drift, like a population budget in games.
+const BFADE=16,bOut=(x,z)=>Math.max(BOUND[0]-x,x-BOUND[1],BOUND[2]-z,z-BOUND[3],0),bIn=(x,z)=>Math.min(x-BOUND[0],BOUND[1]-x,z-BOUND[2],BOUND[3]-z);
+// lanes of a one-way carriageway never reach past the middle of the gap to its twin running the other way
+for(const a of NET){if(!a.ow||a.link||!a.nm)continue;let gap=1e9;for(let s=2;s<a.L-2;s+=Math.max(4,a.L/30)){const[x,z,dx,dz]=cAt(a,s);for(const b of NET){if(b===a||b.nm!==a.nm||!b.ow)continue;const[d,sb]=nearOn(b,x,z);if(d>40)continue;const q=cAt(b,sb);if(dx*q[2]+dz*q[3]<-.6)gap=Math.min(gap,d)}}
+  if(gap<1e9&&a.nL*a.lw>gap-1.6){let n=a.nL;while(n>1&&(gap-1.6)/n<2.7)n--;a.nL=n;a.lw=Math.max(2.4,Math.min(a.lw,(gap-1.6)/n))}}
+// (3) join the ends that stop inside the map
+{const arr=(p,d)=>d>0?p.P[p.P.length-1]:p.P[0],hd=(p,d)=>{const h=cAt(p,d>0?p.L:0);return[h[2]*d,h[3]*d]};
+ const fed=(b,d)=>NET.some(a=>a.nx.some(L=>L.some(q=>q.p===b&&q.dir===d)));
+ for(const a of NET)for(const d of a.ow?[1]:[1,-1]){const e=d>0?1:0;if(a.nx[e].length)continue;const E=arr(a,d);if(bOut(E[0],E[1])>0)continue;const[hx,hz]=hd(a,d);let best=null,bd=1e9;
+   for(const b of NET){if(b===a)continue;for(const bd2 of b.ow?[1]:[1,-1]){const S=bd2>0?b.P[0]:b.P[b.P.length-1],dist=Math.hypot(S[0]-E[0],S[1]-E[1]);if(dist>18)continue;const h=cAt(b,bd2>0?0:b.L),dot=hx*h[2]*bd2+hz*h[3]*bd2;if(dot>-.5)continue;const sc=dist+(b.nm===a.nm?0:6);if(sc<bd){bd=sc;best={p:b,s:bd2>0?0:b.L,dir:bd2,dot:-1,ut:1}}}}
+   if(best){a.nx[e].push(best);a.gate[e]=0}}
+ for(const b of NET)for(const d of b.ow?[1]:[1,-1]){const S=d>0?b.P[0]:b.P[b.P.length-1];if(bOut(S[0],S[1])>0||fed(b,d))continue;const h=cAt(b,d>0?0:b.L);let best=null,bd=1e9;
+   for(const a of NET){if(a===b)continue;for(const ad of a.ow?[1]:[1,-1]){const E=arr(a,ad),dist=Math.hypot(S[0]-E[0],S[1]-E[1]);if(dist>12)continue;const[hx,hz]=hd(a,ad),dot=hx*h[2]*d+hz*h[3]*d;if(dot<-.3)continue;if(dist<bd){bd=dist;best=[a,ad,dot]}}}
+   if(best){const[a,ad,dot]=best;a.nx[ad>0?1:0].push({p:b,s:d>0?0:b.L,dir:d,dot});a.gate[ad>0?1:0]=0}}
+ // a road that branches off the middle of another: cut the other road there so the branch becomes a turn
+ const split=(a,sb)=>{const P=a.P;let acc=0,i=0;for(;i<P.length-2;i++){if(acc+a.seg[i]>=sb)break;acc+=a.seg[i]}const f=Math.max(0,Math.min(1,(sb-acc)/a.seg[i])),X=[P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f];
+   const mk=Q=>{const seg=[];let L=0;for(let k=0;k<Q.length-1;k++){const l=Math.hypot(Q[k+1][0]-Q[k][0],Q[k+1][1]-Q[k][1])||.01;seg.push(l);L+=l}return Object.assign({},a,{P:Q,seg,L,nx:[[],[]],gate:[0,0],stops:undefined,sg:undefined})};
+   const A1=mk([...P.slice(0,i+1),X]),A2=mk([X,...P.slice(i+1)]);for(const o of NET)for(const L of o.nx)for(const q of L)if(q.p===a){if(q.s<=A1.L)q.p=A1;else{q.p=A2;q.s-=A1.L}}
+   A1.nx[0]=a.nx[0];A1.gate[0]=a.gate[0];A2.nx[1]=a.nx[1];A2.gate[1]=a.gate[1];A1.nx[1].push({p:A2,s:0,dir:1,dot:1});if(!a.ow)A2.nx[0].push({p:A1,s:A1.L,dir:-1,dot:1});
+   NET.splice(NET.indexOf(a),1,A1,A2);for(const c of cars)if(c.path===a){if(c.s>A1.L){c.path=A2;c.s-=A1.L}else c.path=A1}return A1};
+ for(const b of[...NET])for(const d of b.ow?[1]:[1,-1]){const S=d>0?b.P[0]:b.P[b.P.length-1];if(bOut(S[0],S[1])>0||fed(b,d))continue;const h=cAt(b,d>0?0:b.L);
+   for(const a of NET){if(a===b)continue;const[dist,sa]=nearOn(a,S[0],S[1]);if(dist>3||sa<4||sa>a.L-4)continue;const q=cAt(a,sa);if((q[2]*h[2]+q[3]*h[3])*d<.5)continue;const A1=split(a,sa);A1.nx[1].push({p:b,s:d>0?0:b.L,dir:d,dot:q[2]*h[2]*d+q[3]*h[3]*d});break}}
+ // an end past the wall is just a way out: no more stopping where the player can see
+ for(const a of NET)for(const e of[0,1]){const E=e?a.P[a.P.length-1]:a.P[0];if(!a.nx[e].length&&bOut(E[0],E[1])>0)a.gate[e]=1}}
+// (2) entries: where a road crosses the wall going in; the car starts 18 m beyond it
+{const ent=[];for(const p of NET)for(const dir of p.ow?[1]:[1,-1]){let prev=null;const n=Math.ceil(p.L);for(let k=0;k<=n;k++){const s=dir>0?Math.min(p.L,k):Math.max(0,p.L-k),[x,z]=cAt(p,s),o=bOut(x,z);
+   if(prev>0&&o===0){let s0=s,ext=0;for(;;){const s1=s0-dir;if(s1<0||s1>p.L)break;const q=cAt(p,s1);s0=s1;if(bOut(q[0],q[1])>=18)break}const q=cAt(p,s0);ext=Math.max(0,18-bOut(q[0],q[1]));ent.push({p,s:s0,dir,soft:false,ext,wx:x,wz:z});break}prev=o}}
+ const soft=GIN.filter(e=>e.soft);GIN.length=0;GIN.push(...ent);window.__GSOFT=soft}
+// (1) fading: each car gets its own copies of its materials while it fades, and its own materials back after
+function vAlpha(c,a){const g=c.g;if(a<.999){if(!c.fadeM){c.fadeM=[];g.traverse(m=>{if(m.isMesh&&m.material&&!Array.isArray(m.material)){const o=m.material,k=o.clone();k.transparent=true;k.userData={o0:o.opacity};c.fadeM.push([m,o,k]);m.material=k}})}
+  for(const[m,,k]of c.fadeM){k.opacity=k.userData.o0*a;k.depthWrite=a>.6}}
+ else if(c.fadeM){for(const[m,o,k]of c.fadeM){if(m.material===k)m.material=o;k.dispose()}c.fadeM=null}}
+function bFade(c){if(c.driven)return;const x=c.g.position.x,z=c.g.position.z,o=bOut(x,z),prev=c.bo==null?o:c.bo;c.bo=o;vAlpha(c,Math.max(0,1-o/BFADE));
+  if(o>=BFADE&&o>prev&&!c.parked){c.lx=x;c.lz=z;c.ext=null;c.out=popDelay();c.g.visible=false;vAlpha(c,1);c.bo=null;if(c.wed)wedOff(c);return true}return false}
+{const _np=netPlace;netPlace=function(c,x,z,dx,dz,dt){_np(c,x,z,dx,dz,dt);if(c.net&&c.path&&!c.path.tram)bFade(c)}}
+{const _pre=netPre;netPre=function(c,dt){const r=_pre(c,dt);if(r&&c.ext&&c.out==null)bFade(c);return r}}
+// (4) how many cars should be out now: a curve over the Korean day, a floor, a slow drift
+const kSecT=()=>((Date.now()/1000+9*3600)%86400+86400)%86400;
+const POPH=[.42,.37,.34,.33,.34,.42,.6,.84,.95,.86,.76,.78,.8,.78,.76,.8,.86,.95,1,.9,.76,.66,.56,.48];
+const popPool=()=>cars.filter(c=>c.path&&!c.path.tram&&!c.era&&!c.mpHid);
+function popTarget(){if(era!=='now')return 999;const h=(kSecT()/3600)%24,i=Math.floor(h),f=h-i,b=POPH[i]*(1-f)+POPH[(i+1)%24]*f,t=performance.now()/1000,
+  n=1+.07*Math.sin(t*2*Math.PI/97)+.05*Math.sin(t*2*Math.PI/233+1.3),N=popPool().length;return Math.max(Math.min(14,N),Math.min(N,Math.round(N*b*n)))}
+const popLive=()=>cars.filter(c=>c.net&&c.out==null&&c.path&&!c.path.tram&&!c.era&&!c.mpHid).length;
+const popDelay=()=>1+rnd()*3;
+const CARPAL=['#f2f0ea','#d9d9d6','#2b2d31','#7a8b99','#3d4f6b','#8c2a24','#5a6b5d','#c9c3b5','#4a4f57','#9aa3ab','#6b5a4a','#e4ded2'];
+// new cars come in from beyond the wall, near where the last one left (the other carriageway) or at another way in
+netSpawn=function(c){if(era==='now'&&!c.era&&popLive()>=popTarget()){c.out=2+rnd()*4;return}
+ const ln=netLane(c),ok=GIN.filter(e=>{const[x,z]=cAt(e.p,e.s);return!cars.some(o=>o!==c&&o.out==null&&o.g.visible&&(Math.hypot(o.g.position.x-x,o.g.position.z-z)<14||Math.hypot(o.g.position.x-e.wx,o.g.position.z-e.wz)<9))});
+ if(!ok.length){c.out=1+rnd()*2;return}let e=null;if(c.lx!=null&&rnd()<.6){let bd=1e9;for(const q of ok){const d=Math.hypot(q.wx-c.lx,q.wz-c.lz);if(d<bd){bd=d;e=q}}}if(!e)e=ok[Math.floor(rnd()*ok.length)];
+ c.path=e.p;c.dir=e.dir;c.s=e.s;c.ln=ln;c.nxt=null;c.jo=null;c.jy=0;c.v=c.sp*.8;c.stall=0;c.wt=0;const[x,z,dx,dz]=onPath(c);c.ext=e.ext>0?{x:x-dx*e.ext,z:z-dz*e.ext,dx,dz,d:0,out:0,inn:e.ext}:null;if(c.ext){c.ext.d=-e.ext;c.ext.x=x;c.ext.z=z}
+ c.out=null;c.bo=null;c.g.visible=eraOK(c);
+ if(!c.g.userData.kind&&c.g.children[0]&&c.g.children[0].isMesh){const m=c.g.children[0];if(!m.userData.own){m.material=m.material.clone();m.userData.own=1}m.material.color.set(CARPAL[Math.floor(rnd()*CARPAL.length)])}
+ if(!WED.car&&WED.cool<=0&&!c.g.userData.kind&&rnd()<.12)wedOn(c);c.g.position.set(c.ext?x-dx*e.ext:x,0,c.ext?z-dz*e.ext:z);vAlpha(c,0)};
+// at the start only the cars the hour calls for are out; the rest wait beyond the wall and trickle in
+{const P=popPool().filter(c=>c.net),T=Math.min(P.length,(()=>{try{return popTarget()}catch(e){return P.length}})());P.slice(T).forEach((c,i)=>{c.out=2+i*1.5+rnd()*3;c.g.visible=false})}
+// emergency patrols fade the same way at the wall
+{const _ep=emPatrolTick;emPatrolTick=function(dt,t){_ep(dt,t);for(const k of['amb','pol']){const v=EMV[k];if(!v||!v.pat)continue;const o=bOut(v.g.position.x,v.g.position.z),prev=v.bo==null?o:v.bo;v.bo=o;vAlpha(v,Math.max(0,1-o/BFADE));if(o>=BFADE&&o>prev&&v.pt>3){v.pat=false;v.g.visible=false;vAlpha(v,1);v.bo=null}}}}
+// a gentle event: a wedding car, white with a ribbon, flowers and tin cans, now and then
+const WED={car:null,cool:40,said:false};
+const wedSign=vSign('축 결혼','#ffffff','#d0476b',256,96);
+function wedOn(c){const g=c.g,G=new THREE.Group();const pink=M('#f39bb5'),wht=M('#ffffff'),tin=M('#c9ced1'),str=M('#888888');
+  box(.08,.06,1.7,pink,1.4,1.33,0,G,false);box(1.8,.06,.08,pink,.5,1.33,0,G,false);const bow=new THREE.Mesh(new THREE.TorusGeometry(.16,.05,6,12),pink);bow.position.set(1.5,1.42,0);bow.rotation.y=Math.PI/2;G.add(bow);
+  for(const z of[-.5,0,.5]){const f=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),z?wht:pink);f.position.set(1.62,1.36,z);G.add(f)}
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.45),wedSign);sg.position.set(-2.02,.95,0);sg.rotation.y=-Math.PI/2;G.add(sg);
+  for(const[k,z]of[[0,-.4],[1,.05],[2,.45]]){const L=1.1+k*.35;box(L,.015,.015,str,-2-L/2,.32,z,G,false);const cn=cyl(.07,.16,tin,-2-L-.05,.1,z,G,8);cn.rotation.z=Math.PI/2}
+  g.add(G);c.wed=G;WED.car=c;WED.said=false;if(g.children[0]&&g.children[0].material)g.children[0].material.color.set('#ffffff')}
+function wedOff(c){if(c.wed){c.g.remove(c.wed);c.wed=null}if(WED.car===c){WED.car=null;WED.cool=150+rnd()*150}}
+function wedTick(dt){if(WED.cool>0)WED.cool-=dt;const c=WED.car;if(!c)return;if(era!=='now'){wedOff(c);return}
+  if(c.g.visible&&!WED.said&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)<35){WED.said=true;toast(TC('웨딩카가 지나가요! 신랑 신부를 축하해 주세요 💐'));try{honk(3)}catch(e){}}}
+// another gentle event: a mother duck and her ducklings cross at a crossing; the lights hold and every car waits
+const DUCK={on:null,cool:90+rnd()*120};
+const duckG=(()=>{const G=new THREE.Group(),brown=M('#8a6a48'),dark=M('#3f5f3a'),yel=M('#f2cf3a'),org=M('#e8892a');const mk=(big)=>{const d=new THREE.Group(),s=big?1:.55;
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.22*s,10,8),big?brown:yel);b.scale.set(1.4,.9,1);b.position.y=.2*s;d.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.12*s,10,8),big?dark:yel);h.position.set(.26*s,.4*s,0);d.add(h);
+  const k=new THREE.Mesh(new THREE.ConeGeometry(.045*s,.14*s,6),org);k.rotation.z=-Math.PI/2;k.position.set(.42*s,.38*s,0);d.add(k);return d};
+  G.userData.ducks=[mk(true),mk(false),mk(false),mk(false),mk(false)];G.userData.ducks.forEach(d=>G.add(d));G.visible=false;scene.add(G);return G})();
+function duckHold(){return!!DUCK.on}
+function duckTick(dt,t){if(DUCK.on){const D=DUCK.on;D.t+=dt;const sp=.75,[a,b]=D.cw,L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+   duckG.userData.ducks.forEach((d,k)=>{const s=Math.max(0,Math.min(L+4,(D.t-2)*sp-k*.55-(k?.4:0)))-2;d.position.set(a[0]+ux*s,Math.abs(Math.sin(t*9+k))*.03,a[1]+uz*s);d.rotation.y=Math.atan2(-uz,ux)+Math.sin(t*8+k)*.18});
+   if(!D.said&&Math.hypot(a[0]+ux*L/2-pos.x,a[1]+uz*L/2-pos.z)<60){D.said=true;toast(TC('오리 가족이 횡단보도를 건너요! 차들이 멈춰서 기다려 줘요 🦆'))}
+   if((D.t-2)*sp-2.6>L+4){DUCK.on=null;duckG.visible=false;DUCK.cool=200+rnd()*200}return}
+ if(era!=='now'||(DUCK.cool-=dt)>0)return;let best=null,bd=1e9;for(const cw of CW){const m=[(cw[0][0]+cw[1][0])/2,(cw[0][1]+cw[1][1])/2],d=Math.hypot(m[0]-pos.x,m[1]-pos.z);if(d<bd){bd=d;best=cw}}
+ if(!best||bd>70||bd<8){DUCK.cool=20;return}const fl=rnd()<.5;DUCK.on={t:0,cw:fl?[best[1],best[0]]:best,said:false};duckG.visible=true}
+{const _ct=carsTick;carsTick=function(dt){_ct(dt);try{wedTick(dt);duckTick(dt,performance.now()/1000)}catch(e){}}}
+Object.assign(I18N.CT,{
+ '웨딩카가 지나가요! 신랑 신부를 축하해 주세요 💐':['A wedding car is going by! Wish the newlyweds well 💐','ウェディングカーが通ります!新郎新婦をお祝いしましょう 💐','婚车经过啦!祝福新郎新娘吧 💐'],
+ '오리 가족이 횡단보도를 건너요! 차들이 멈춰서 기다려 줘요 🦆':['A duck family is using the crossing! The cars stop and wait 🦆','カモの家族が横断歩道を渡ります!車は止まって待ってくれます 🦆','鸭子一家在过斑马线!车辆都停下来等它们 🦆'],
+ '지도 끝이에요. 여기서 내려 드릴게요. 차는 혼자 떠나요':['This is the edge of the map. You get out here, and the car drives on by itself.','地図の端です。ここで降ろしますね。車はそのまま走り去ります。','到地图边缘了。您在这里下车,车会自己开走。']});
+// v10.15 a car that has just let you out at the map edge drives on instead of waiting for you to get back in
+{const _ca=carAt;carAt=function(){const b=_ca();return b&&b.leaveUntil>performance.now()?null:b}}
+
 
 
 // ---------- people ----------
@@ -1545,7 +1646,7 @@ function cerText(){const c=cerState(),sr=srText();if(sr)return sr;if(c.now)retur
 MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-124,-90],[-124,-124]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
 {const zb=new Batch();CW.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];zb.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
   [a,b].forEach((e,k)=>{const sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1);cyl(.07,3.2,M('#55595e'),sx,1.6,sz);const h=box(.4,.7,.3,M('#2b2b2d'),sx,3.1,sz);const lamp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),pedM);lamp.position.set(sx,3.15,sz);lamp.lookAt(e[0]+d[0]*(k?-10:10),3.15,e[1]+d[1]*(k?-10:10));lamp.translateZ(.17);scene.add(lamp)})});
- zb.mesh(new THREE.MeshLambertMaterial({color:'#f4f4f0'}))}
+ zb.mesh(new THREE.MeshBasicMaterial({color:'#fbfbf8',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}))}
 MKs('c1');const segX=(a,b,c,d)=>{const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return -1;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
 carPaths.forEach(cp=>{cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
 // ---------- v10.6 crossings on every road, junction signals and road markings ----------
@@ -1565,11 +1666,30 @@ const MARK=new THREE.Group();scene.add(MARK);
  const quad=(A,p,s0,s1,o,w)=>{if(skip(p,(s0+s1)/2))return;const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  const solid=(A,p,o,w)=>{for(let s=0;s<p.L-.01;s+=2)quad(A,p,s,Math.min(p.L,s+2.05),o,w)};
  const dash=(A,p,o,w)=>{for(let s=1.5;s<p.L-3;s+=8)quad(A,p,s,s+3,o,w)};
- for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2;solid(Y,p,l0-.12,.14);for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
+ const quadV=(A,p,s0,s1,o0,o1,w)=>{if(skip(p,(s0+s1)/2))return;const a=on(p,s0,o0-w/2),b=on(p,s0,o0+w/2),c=on(p,s1,o1+w/2),d=on(p,s1,o1-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
+ // v10.11 where a divided road's two carriageways run close, one of them draws a single pair of parallel yellow lines down the middle of the gap
+ for(const p of NET){if(p.ow){const l0=-p.nL*p.lw/2,pi=NET.indexOf(p),tw=NET.filter(q=>q!==p&&q.ow&&q.nm&&q.nm===p.nm),at=s=>{const[x,z,dx,dz]=cAt(p,s);let r={m:0,o:l0-.12};for(const q of tw){const[d,sq]=nearOn(q,x,z);if(d>30)continue;const c=cAt(q,sq);if(dx*c[2]+dz*c[3]>-.6)continue;const lt=((c[0]-x)*(-dz)+(c[1]-z)*dx);if(Math.abs(lt)<Math.max(p.nL*p.lw/2+q.nL*q.lw/2+3,(p.w+q.w)/2+.5)){r=NET.indexOf(q)>pi?{m:1,o:lt/2}:{m:2,o:0};break}}return r};const K=Math.ceil(p.L/2),R0=[];for(let k=0;k<=K;k++)R0.push(at(Math.min(p.L,k*2)));const O=R0.map((v,k)=>{let t=0,n=0;for(let j=-3;j<=3;j++){const q=R0[k+j];if(q&&q.m===v.m){t+=q.o;n++}}return t/n});for(let k=0;k<K;k++){const s0=k*2,s1=Math.min(p.L,s0+2.05),m=R0[k].m;if(m===2||R0[k+1].m!==m)continue;if(m===0)quadV(Y,p,s0,s1,O[k],O[k+1],.14);else{quadV(Y,p,s0,s1,O[k]-.17,O[k+1]-.17,.12);quadV(Y,p,s0,s1,O[k]+.17,O[k+1]+.17,.12)}}for(let k=1;k<p.nL;k++)dash(Wh,p,l0+k*p.lw,.13)}
   else{solid(Y,p,-.17,.12);solid(Y,p,.17,.12);for(let k=1;k<p.nL;k++){dash(Wh,p,.3+k*p.lw,.13);dash(Wh,p,-.3-k*p.lw,.13)}}}
  // stop lines in front of each signal
  for(const J of JN)for(const t of J.st){const p=t.p,a0=p.ow?-p.nL*p.lw/2:.3,a1=p.ow?p.nL*p.lw/2:.3+p.nL*p.lw,s=t.s+t.dir*.6,sg=t.dir;const P0=on(p,s-.25,a0*sg),P1=on(p,s-.25,a1*sg),P2=on(p,s+.25,a1*sg),P3=on(p,s+.25,a0*sg),y=.047;Wh.push(P0[0],y,P0[1],P1[0],y,P1[1],P2[0],y,P2[1],P0[0],y,P0[1],P2[0],y,P2[1],P3[0],y,P3[1])}
  const mk=(A,col)=>{if(!A.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.renderOrder=1;MARK.add(m)};
+ // v10.15 kerbs, edge lines and clearer crosswalks so road, pavement and crossing read apart at a glance
+ {const AS=roadNet.filter(n=>!/footway|service|pedestrian|path/.test(n.r.t)&&n.pts.length>1),PV=roadNet.filter(n=>/footway|service|pedestrian|path/.test(n.r.t)&&n.pts.length>1),C=16,G=new Map();
+  const segs=[];for(const n of [...AS,...PV]){const pv=PV.includes(n);for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],w=Math.max(n.W[i],n.W[i+1])/2;const sg={n,a,b,w,pv};segs.push(sg);const x0=Math.floor((Math.min(a[0],b[0])-w-1)/C),x1=Math.floor((Math.max(a[0],b[0])+w+1)/C),z0=Math.floor((Math.min(a[1],b[1])-w-1)/C),z1=Math.floor((Math.max(a[1],b[1])+w+1)/C);for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){const k=gx+','+gz;if(!G.has(k))G.set(k,[]);G.get(k).push(sg)}}}
+  const inOther=(x,z,n,m)=>{for(const sg of G.get(Math.floor(x/C)+','+Math.floor(z/C))||[]){if(sg.n===n)continue;if(segDist(x,z,sg.a,sg.b)[0]<sg.w+(sg.pv?.6:-.05)+m)return true}return false};
+  const nearCW=(x,z)=>CW.some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(x,z,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3})||(typeof JN!=='undefined'&&JN.some(J=>Math.hypot(x-J.x,z-J.z)<J.R*.55));
+  const KP=[],push=(A,...v)=>{for(const p of v)A.push(p[0],p[1],p[2])};const kh=.16;
+  for(const n of AS){for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],nr=[-d[1],d[0]];
+   for(let s=0;s<L;s+=1.5){const s1=Math.min(L,s+1.55),wa=n.W[i]+(n.W[i+1]-n.W[i])*s/L,wb=n.W[i]+(n.W[i+1]-n.W[i])*s1/L;
+    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;if(inOther(mx,mz,n,.35)||nearCW(mx,mz))continue;
+     const P=(t,o,y)=>[a[0]+d[0]*t+nr[0]*sd*o,y,a[1]+d[1]*t+nr[1]*sd*o];const i0=wa/2-.04,o0=wa/2+.24,i1=wb/2-.04,o1=wb/2+.24;
+     push(KP,P(s,i0,kh),P(s1,i1,kh),P(s1,o1,kh),P(s,i0,kh),P(s1,o1,kh),P(s,o0,kh));push(KP,P(s,i0,.01),P(s1,i1,.01),P(s1,i1,kh),P(s,i0,.01),P(s1,i1,kh),P(s,i0,kh));
+     if(wa>=7){const e0=wa/2-.45,e1=wb/2-.45,q0=P(s,e0-.07,.046),q1=P(s1,e1-.07,.046),q2=P(s1,e1+.07,.046),q3=P(s,e0+.07,.046);push(Wh,q0,q1,q2,q0,q2,q3)}}}}}
+  if(KP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(KP,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#c4c1b9',side:THREE.DoubleSide}));m.receiveShadow=true;MARK.add(m)}
+  // crosswalks: stop lines on both approaches and a darker band under the stripes so the white reads strongly
+  for(const[a,b]of CW){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],q=(t,o,y)=>[a[0]+d[0]*t+n[0]*o,y,a[1]+d[1]*t+n[1]*o];
+   for(const sd of[1,-1]){const o=sd*4.2;push(Wh,q(.2,o-.22,.047),q(L-.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o+.22,.047))}
+   const D=[];push(D,q(0,-2.6,.06),q(L,-2.6,.06),q(L,2.6,.06),q(0,-2.6,.06),q(L,2.6,.06),q(0,2.6,.06));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#3c3f44',side:THREE.DoubleSide}));MARK.add(m)}}
  mk(Y,'#e8b422');mk(Wh,'#eeeeea')}
 // signal heads on poles at the right of each stop line, arm over the lanes, lights facing the drivers
 const SIGL=[];{const ST=[];for(const J of JN)for(const t of J.st)ST.push([J,t]);const n=ST.length;if(n){
@@ -2947,7 +3067,7 @@ function driveAuto(D,f,s,dt){const c=D.c,inp=Math.abs(f)>.05||Math.abs(s)>.05;if
  if(inp){D.idle=0;if(D.auto){if(c.g.userData.tram)c.s=D.auto.s;D.auto=null;toast(TC('다시 직접 운전해요'))}return false}
  D.idle=(D.idle||0)+dt;if(!D.auto&&D.idle>5){D.auto=autoPath(c,D.h);if(D.auto){D.auto.v=Math.max(0,D.v);toast(TC('5초 동안 조작이 없어 자동으로 달려요. 방향키를 누르면 다시 운전해요'))}else D.idle=-5}
  if(!D.auto)return false;const a=D.auto,hl=(c.g.userData.len||4)/2,sp=c.g.userData.tram?5:Math.min(c.sp||7,8);
- let[x,z,dx,dz]=onPath(a);const stop=vehAhead(x,z,dx,dz,c,hl)||pedNear(x,z,dx,dz,hl);a.v=stop?Math.max(0,a.v-10*dt):Math.min(sp,a.v+2.5*dt);a.s+=a.dir*a.v*dt;if(!c.g.userData.tram&&(a.s<0||a.s>a.path.L)&&netStep(a,netStraight)){a.v=0;D.auto=null;D.idle=-30;toast(TC('도로가 끝나는 곳이에요. 방향키로 직접 운전해요'));return false}
+ let[x,z,dx,dz]=onPath(a);const stop=vehAhead(x,z,dx,dz,c,hl)||pedNear(x,z,dx,dz,hl);a.v=stop?Math.max(0,a.v-10*dt):Math.min(sp,a.v+2.5*dt);a.s+=a.dir*a.v*dt;if(!c.g.userData.tram){const q=onPath(a);if(bIn(q[0],q[1])<6&&bIn(q[0],q[1])<bIn(pos.x,pos.z)){a.s-=a.dir*a.v*dt;a.v=0;D.auto=null;D.idle=-30;setTimeout(()=>{if(drive&&drive.c===c){exitCar();toast(TC('지도 끝이에요. 여기서 내려 드릴게요. 차는 혼자 떠나요'));if(c.parked&&a.path&&NET.includes(a.path)){c.path=a.path;c.s=a.s;c.dir=a.dir;c.ext=null;c.out=null;c.nxt=null;c.jo=null;c.net=1;c.parked=false;c.v=0;c.ln=netLane(c)}c.leaveUntil=performance.now()+12000;c.stall=0}},0);return true}}if(!c.g.userData.tram&&(a.s<0||a.s>a.path.L)&&netStep(a,netStraight)){a.v=0;D.auto=null;D.idle=-30;toast(TC('도로가 끝나는 곳이에요. 방향키로 직접 운전해요'));return false}
  if(c.g.userData.tram){a.s=Math.max(0,Math.min(a.path.L,a.s));if(a.s<=0||a.s>=a.path.L){a.v=0;D.auto=null;D.idle=-30;toast(TC('종점에 왔어요. 방향키로 반대쪽으로 운전해요'))}c.s=a.s}
  [x,z,dx,dz]=onPath(a);const k=Math.min(1,dt*2.5);pos.x+=(x-pos.x)*k;pos.z+=(z-pos.z)*k;let dh=Math.atan2(dx,dz)-D.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));D.h+=dh*Math.min(1,dt*3);D.v=a.v;
  pos.y=0;vy=0;heading=D.h;c.g.position.set(pos.x,0,pos.z);c.g.rotation.y=D.h-Math.PI/2;wheelRing.rotation.z=-dh;camFollow(D,dt);try{engine(true,a.v)}catch(e){}return true}
@@ -4900,7 +5020,7 @@ function tickBody(){
   if(race){race.t+=dt;if(race.t<0)raceEl.innerHTML=`${Math.ceil(-race.t)}<br><small>${TC('숭례문까지 달리세요')}</small>`;else{raceEl.innerHTML=`${TCF('{0}초',race.t.toFixed(1))}<br><small>${TCF('목표 45초 · 최고 {0}',best?TCF('{0}초',best.toFixed(1)):TC('없음'))}</small>`;
     if(Math.hypot(FP.gate.px-pos.x,FP.gate.pz-pos.z)<16){const r=race.t;race=null;if(!best||r<best){best=r;save('ndm-best',best)}raceEl.innerHTML=`${TCF('{0}초 도착!',r.toFixed(1))}<br><small>${TC(r<=45?'목표 달성':'45초 안에 다시 도전해 보세요')} · ${TCF('최고 {0}초',best.toFixed(1))}</small>`;setTimeout(()=>{if(!race)raceEl.hidden=true},4000);if(r<=45){confetti();earn(rndWon(3000,6000),'달리기 성공')}checkQuests()}}}
   SAFE(()=>cerTick(dt,t));
-  {const ph=(t%24);const red=ph>=14||sunraHold();if(red!==carRed){carRed=red;carL.color.set(red?'#c4302b':'#2fa84f');pedM.color.set(red?'#2fa84f':'#c4302b')}
+  {const ph=(t%24);const red=ph>=14||sunraHold()||duckHold();if(red!==carRed){carRed=red;carL.color.set(red?'#c4302b':'#2fa84f');pedM.color.set(red?'#2fa84f':'#c4302b')}
    if(!red&&(era==='now'||era==='1970')&&onCrosswalk(pos.x,pos.z)&&!crossWarn){crossWarn=1;toast(TC(kidMode()?'빨간불이에요! 초록불에 건너요':'보행 신호가 빨간불입니다'))}if(!onCrosswalk(pos.x,pos.z))crossWarn=0}
   for(const c of cats){if(!c.g.visible)continue;if(c.leave>0){c.leave-=dt;const a=c.g.rotation.y;c.g.position.x+=Math.sin(a)*4.2*dt;c.g.position.z+=Math.cos(a)*4.2*dt;c.g.position.y=Math.abs(Math.sin(c.leave*14))*.08;c.tail.rotation.z=Math.sin(t*12)*.6;if(c.heart){c.heart.position.y+=dt*.5;c.heart.material.opacity=Math.min(1,c.leave)}if(c.leave<=0)c.g.visible=false;continue}const d=Math.hypot(c.x-pos.x,c.z-pos.z);if(d>60)continue;c.tail.rotation.z=Math.sin(t*2+c.x)*.5;if(d<6)c.head.rotation.y=Math.atan2(pos.x-c.x,pos.z-c.z)-c.g.rotation.y;
     if(!c.found&&d<2.2){c.found=true;c.leave=3.2;c.g.rotation.y=Math.atan2(c.x-pos.x,c.z-pos.z);const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthTest:false}));hs.scale.set(.45,.45,1);hs.position.set(0,.95,0);c.g.add(hs);c.heart=hs;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(TCF('야옹~ 고양이를 찾았어요 {0}/9',catGot.size));earn(rndWon(1000,5000),'고양이를 찾았어요');checkQuests()}}
