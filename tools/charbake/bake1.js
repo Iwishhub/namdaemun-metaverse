@@ -37,6 +37,13 @@ window.VARS=[
  {id:'gk',prof:Object.assign(P('C03',{outfit:[{item:'hoodie',color:'#f6c453'},{item:'skirt',color:'#e86a5e'},{item:'sneakers',color:'#ff8fa3'}]}),{body:{build:['std']}})},
  {id:'bk',prof:Object.assign(P('C04',{hair:{style:'short',color:'black'},outfit:[{item:'tshirt',color:'#3e8fd6'},{item:'shorts',color:'#c9a46b'},{item:'sneakers',color:'#2c3a52'}]}),{body:{build:['std']}})},
  // hanbok robes (scholars, ceremonies)
+ // v10.35 1897 hanbok bodies (worn by everyone in the 1897 era; not in the modern crowd pools)
+ {id:'hf1',prof:Object.assign(P('C12',{skin:{tone:'light'},hair:{style:'daenggi',color:'black'},outfit:[{item:'jeogoriF',color:'#f3eee2'},{item:'chima',color:'#7a2a3a'},{item:'gomusin',color:'#f0f0ec'}],expression:[['relaxed',1]]}),{body:{build:['slim']}})},
+ {id:'hf2',prof:Object.assign(mk('f','adult',{hair:'jjok',hc:'black',eye:'almond',ft:'oval',outfit:[{item:'jeogoriF',color:'#efe9dc'},{item:'chima',color:'#3a4a6a'},{item:'gomusin',color:'#f0f0ec'}],ex:'relaxed',seed:141}),{body:{build:['std'],headsK:1.03}})},
+ {id:'hm1',prof:Object.assign(P('C06',{age:'young',hair:{style:'daenggi',color:'black'},seed:77,outfit:[{item:'jeogoriM',color:'#f1ede4'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],expression:[['relaxed',1]]}),{body:{build:['slim'],headsK:1.035}})},
+ {id:'hm2',prof:Object.assign(P('C08',{face:{type:'oval',faceL:.95,faceW:1.0,jawL:0,foreheadH:-.25,jawAngle:.04,cheek:.7,fat:.3,jawW:-.05,chinW:.25},hair:{style:'sangtu',color:'black'},outfit:[{item:'jeogoriM',color:'#f1ede4'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],expression:[['relaxed',1]]}),{body:{build:['slim','broad'],headsK:1.04}})},
+ {id:'hkf',prof:Object.assign(P('C03',{hair:{style:'daenggi',color:'black'},outfit:[{item:'jeogoriF',color:'#f6c453'},{item:'chima',color:'#b8434a'},{item:'gomusin',color:'#f0f0ec'}]}),{body:{build:['std']}})},
+ {id:'hkm',prof:Object.assign(P('C04',{hair:{style:'daenggi',color:'black'},outfit:[{item:'jeogoriM',color:'#f1ede4'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}]}),{body:{build:['std']}})},
  {id:'r1',prof:Object.assign(mk('m','adult',{hair:'sangtu',hc:'black',eye:'calm',ft:'oval',outfit:[{item:'durumagi',color:'#f1ede4'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],ex:'neutral',seed:61}),{body:{build:['std']}})},
  {id:'r2',prof:Object.assign(mk('m','middle',{hair:'sangtu',hc:'black',eye:'mature',ft:'square',outfit:[{item:'durumagi',color:'#c9cdd0'},{item:'baji',color:'#e8e2d4'},{item:'gomusin',color:'#f0f0ec'}],ex:'relaxed',seed:71}),{body:{build:['std']}})}
 ].map(v=>Object.assign({armOut:8,lod:2,face:256},v));

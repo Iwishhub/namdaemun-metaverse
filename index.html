@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.37</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.38</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1089,10 +1089,24 @@ function ncPick(scale,fem,robe,want){if(want&&NC.V[want])return NC.V[want];const
 const _hA={},_hB={};function ncContrast(tm,bm){if(!tm||!bm||!tm.color||!bm.color)return;tm.color.getHSL(_hA);bm.color.getHSL(_hB);const d=_hA.l-_hB.l;if(Math.abs(d)>=.13)return;
  const l=d>=0||_hA.l>.5?Math.max(.05,_hA.l-.15):Math.min(.85,_hA.l+.15);bm.color.setHSL(_hB.h,_hB.s,l)}
 let NC_NECKG=null;
+// v10.35 era bodies: in 1897 a person keeps their own head, face and skeleton but wears a baked hanbok body (jeogori and chima or baji,
+// daenggi braid, jjok bun or sangtu), bound to the same bones; the own clothes, hair, hands and shoes are hidden meanwhile
+function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===vid)return;if(cur){cur.m.forEach(m=>m.parent&&m.parent.remove(m));P.eb8=null}
+ const own=[];P.g.traverse(o=>{if(o.userData.nc8)own.push(o)});
+ if(!vid||!NC.V[vid]){own.forEach(o=>{if(o.userData.nc8h){o.visible=true;delete o.userData.nc8h}});return}
+ const V=NC.V[vid],keep=o=>o===P.head||o.userData.nc8==='face'||o.userData.nc8==='head',find=k=>{const o=own.find(o=>o.userData.nc8===k&&!o.isSkinnedMesh)||own.find(o=>o.userData.nc8===k);return o&&o.material};
+ const skinM=find('skin')||ncPh(skin),hairMat=find('hair')||ncHair(V),shoeMat=find('shoes')||ncPh(shoeM);
+ own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
+ const mat=c=>c.m==='top'?P.tm:c.m==='bottom'?P.bm:c.m==='shoes'?shoeMat:c.m==='skin'?skinM:c.m==='hair'?hairMat:ncFix(c.c);const made=[];
+ for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
+  if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;P.g.add(m);made.push(m);continue}
+  const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
+ P.eb8={id:vid,m:made}}
+function eraBodyId(p,kid,young,r){if(kid||/^(gk|bk)$/.test(p.nc))return p.fem?'hkf':'hkm';if(p.fem)return young||p.age8==='young'?'hf1':'hf2';if(young||p.age8==='young')return 'hm1';return r<.22?'r1':r<.4?'r2':'hm2'}
 function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&o.v);
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);const tm=ncP(top,NC_OFS(1)),bm=ncP(bottom),hm=ncHair(V);if(!robe)ncContrast(tm,bm);
  const mat=c=>c.m==='top'?tm:c.m==='bottom'?bm:c.m==='shoes'?ncPh(shoeM):c.m==='skin'?ncPh(skin):c.m==='hair'?hm:c.m==='face'?ncFace(V):ncFix(c.c);
- const put=(s,par)=>{let shoe=null;for(const c of V.ch)if(c.s===s){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.m==='face'){m.renderOrder=2;m.castShadow=false}par.add(m);if(c.m==='shoes')shoe=m}return shoe};
+ const put=(s,par)=>{let shoe=null;for(const c of V.ch)if(c.s===s){const m=new THREE.Mesh(ncGeo(c),mat(c));m.userData.nc8=c.m;m.castShadow=true;if(c.m==='face'){m.renderOrder=2;m.castShadow=false}par.add(m);if(c.m==='shoes')shoe=m}return shoe};
  put('b',b);
  const legs=[['R',0],['L',1]].map(([S])=>{const p=new THREE.Group();p.position.set(...V.G['l'+S]);put('l'+S,p);const kn=new THREE.Group();kn.position.set(...V.G['k'+S]);p.add(kn);p.shoe=put('k'+S,kn)||kn.children[0];p.kn=kn;b.add(p);return p});
  const arms=[['R',0],['L',1]].map(([S])=>{const p=new THREE.Group();p.position.set(...V.G['a'+S]);put('a'+S,p);const el=new THREE.Group();el.position.set(...V.G['e'+S]);p.add(el);put('e'+S,el);p.el=el;
@@ -1101,7 +1115,7 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
   p.remove=function(...o){for(const c of o){if(c.parent===el)el.remove(c);else THREE.Group.prototype.remove.call(this,c)}return this};b.add(p);return p});
  const hy=V.G.h[1],hz=V.G.h[2];let head=null;const hair=[];
  for(const c of V.ch)if(c.s==='h'&&c.m==='skin'){head=new THREE.Mesh(ncGeo(c),ncPh(skin));head.castShadow=true;head.position.set(0,hy,hz);b.add(head)}
- for(const c of V.ch)if(c.s==='h'&&c.m!=='skin'){const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=c.m!=='face';if(c.m==='face'){m.renderOrder=2;head.add(m)}else{head.add(m);if(c.m==='hair')hair.push(m)}}
+ for(const c of V.ch)if(c.s==='h'&&c.m!=='skin'){const m=new THREE.Mesh(ncGeo(c),mat(c));m.userData.nc8=c.m;m.castShadow=c.m!=='face';if(c.m==='face'){m.renderOrder=2;head.add(m)}else{head.add(m);if(c.m==='hair')hair.push(m)}}
  if(!hair.length){const m=new THREE.Object3D();m.material=hm;head.add(m);hair.push(m)}
  // v10.18: a neck sleeve that turns with the head and sits inside the body's neck, so looking up or down never opens a gap between head and neck
  {const r=fem?.039:.045,nk=new THREE.Mesh(NC_NECKG||(NC_NECKG=new THREE.CylinderGeometry(1,1.04,1,12,1,true)),ncPh(skin));nk.scale.set(r,.17,r*.95);nk.position.set(0,-.06,-.03);nk.castShadow=false;head.add(nk)}
@@ -1109,11 +1123,12 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  // v10.28 skirt bones at the hip centre: the front panel follows whichever thigh is forward, the back panel whichever is back
  const sF=new THREE.Group(),sB=new THREE.Group();{const L=V.G.lL,R=V.G.lR;sF.position.set((L[0]+R[0])/2,(L[1]+R[1])/2,(L[2]+R[2])/2);sB.position.copy(sF.position);b.add(sF,sB)}
  g.updateMatrixWorld(true);const skel=new THREE.Skeleton([b,legs[0],legs[0].kn,legs[1],legs[1].kn,arms[0],arms[0].el,arms[1],arms[1].el,sF,sB]);let sk0=null;
- for(const c of V.ch)if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(skel);g.add(m);if(!sk0){sk0=m;m.onBeforeRender=()=>{const a=legs[0].rotation.x,c2=legs[1].rotation.x;sF.rotation.x=Math.min(a,c2);sB.rotation.x=Math.max(a,c2)}}}
+ const drv=()=>{const a=legs[0].rotation.x,c2=legs[1].rotation.x;sF.rotation.x=Math.min(a,c2);sB.rotation.x=Math.max(a,c2)};
+ for(const c of V.ch)if(c.s==='sk'){const m=new THREE.SkinnedMesh(ncGeo(c),ncSk(mat(c)));m.userData.nc8=c.m;m.castShadow=true;m.bind(skel);g.add(m);if(!sk0){sk0=m;m.onBeforeRender=drv}}
  // hair rides on the head so head tilts and nods carry it
  // chewing mouth, same as the old face
  const mo=new THREE.Mesh(MOUTHG,MOUTHM);mo.position.set(V.mouth[0],V.mouth[1]-.004,V.mouth[2]+.002);mo.scale.setScalar(.8);mo.renderOrder=3;mo.visible=false;head.add(mo);head.userData.mouth=mo;
- g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age}}
+ g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
@@ -2383,12 +2398,15 @@ const CL={
  '1897':{m:[['#efeadf','#ebe6da'],['#e2dccb','#e2dccb'],['#a9b8c4','#ece6da'],['#d9d4c4','#d9d4c4']],f:[['#f1ece0','#2f3f63'],['#e9d7a8','#8a2f2a'],['#ece6d8','#ece6d8'],['#d8e2d6','#3b5a4a']],k:[['#d9b45a','#8a3a3a'],['#a9b8c4','#ece6da']]},
  '1950':{m:[['#5b5a3e','#4b4a3a'],['#4a4a42','#3d3d38'],['#6b604f','#5a5246'],['#e9e4d6','#e2dccb']],f:[['#e9e4d6','#4a4038'],['#cfc6b0','#5a4f6a'],['#7b6f63','#3b3b44']],k:[['#7a6e5e','#4b4a3a']]},
  '1970':{m:[['#4a4036','#3d3a36'],['#5b5b5e','#4a4036'],['#6b5236','#2f2f33'],['#e8e2d0','#3d3a36'],['#2f3540','#2f3540']],f:[['#c46a2e','#c46a2e'],['#c9a23a','#5a4030'],['#7a4b8c','#3f5a7a'],['#d8d2c4','#a8433a'],['#3f6a8a','#3f5a7a']],k:[['#1d1f24','#1d1f24'],['#f2efe8','#2c3a5a']]}};
-function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}const kid=opt.kid,i=opt.i||0;
+function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}if(p.eg2){p.eg2.parent&&p.eg2.parent.remove(p.eg2);p.eg2=null}const kid=opt.kid,i=opt.i||0;if(p.nc&&e!=='1897')ncEraBody(p,null);
  for(let k=p.n0;k<p.b.children.length;k++)p.b.children[k].visible=e==='now';p.arms.forEach(a=>a.el&&a.el.children.forEach(c=>{if(c.userData.held)c.visible=e==='now'}));
  if(e==='now'){p.tm.color.set(p.c0[0]);p.bm.color.set(p.c0[1]);return}
  const set=CL[e][kid?'k':p.fem?'f':'m'],c=set[(kid&&!p.fem?0:i)%set.length];p.tm.color.set(c[0]);p.bm.color.set(c[1]);
  const g=new THREE.Group();p.eg=g;p.b.add(g);const hy=p.hy,dk=M('#151515'),r=hash(i,91);
- if(e==='1897'){if(p.fem){part(GEO.robe,M(c[1]),0,.78,0,g,[1.05,1.08,.86]);if(!kid&&r<.35){const gr=new THREE.MeshLambertMaterial({color:'#3f6b4a',side:THREE.DoubleSide}),pu=M('#6b2a4a');part(new THREE.SphereGeometry(.165,14,8,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.6),gr,0,hy+.01,-.01,g,[1,1.2,1.08]);const cl=part(new THREE.CylinderGeometry(.17,.31,hy-.72,16,1,true,.7,Math.PI*2-1.4),gr,0,(hy+.66)/2,-.02,g);for(const sx of[-1,1]){const t=part(new THREE.BoxGeometry(.025,hy-.75,.025),pu,sx*.1,(hy+.7)/2,.15,g);t.rotation.z=sx*.1}part(new THREE.BoxGeometry(.05,.22,.02),pu,.04,hy-.42,.2,g);for(const sx of[-1,1])part(new THREE.BoxGeometry(.07,.04,.07),M('#f1ede4'),sx*.27,.98,.02,g)}}
+ if(e==='1897'){const NV=p.nc&&NC.V[p.nc]&&NC.V.hf1;if(NV){ncEraBody(p,eraBodyId(p,kid,opt.young,r));
+    if(!p.fem&&!kid&&!opt.young&&p.age8!=='young'&&p.age8!=='child'){const hg=new THREE.Group(),hp=p.head||p.b;p.eg2=hg;hg.position.copy(p.head?new THREE.Vector3():new THREE.Vector3().fromArray(NC.V[p.nc].G.h));hp.add(hg);const gm=new THREE.MeshLambertMaterial({color:'#141414',transparent:true,opacity:.92});part(new THREE.CylinderGeometry(.26,.26,.012,20),gm,0,.075,0,hg);part(new THREE.CylinderGeometry(.08,.095,.16,14),gm,0,.155,0,hg)}
+    if(opt.porter&&!p.fem){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.25,6),w,s*.17,.86,-.27,g);part(new THREE.BoxGeometry(.42,.04,.3),w,0,.72,-.4,g);part(new THREE.BoxGeometry(.46,.4,.3),M('#b8945a'),0,1.0,-.44,g)}}
+   else if(p.fem){part(GEO.robe,M(c[1]),0,.78,0,g,[1.05,1.08,.86]);if(!kid&&r<.35){const gr=new THREE.MeshLambertMaterial({color:'#3f6b4a',side:THREE.DoubleSide}),pu=M('#6b2a4a');part(new THREE.SphereGeometry(.165,14,8,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.6),gr,0,hy+.01,-.01,g,[1,1.2,1.08]);const cl=part(new THREE.CylinderGeometry(.17,.31,hy-.72,16,1,true,.7,Math.PI*2-1.4),gr,0,(hy+.66)/2,-.02,g);for(const sx of[-1,1]){const t=part(new THREE.BoxGeometry(.025,hy-.75,.025),pu,sx*.1,(hy+.7)/2,.15,g);t.rotation.z=sx*.1}part(new THREE.BoxGeometry(.05,.22,.02),pu,.04,hy-.42,.2,g);for(const sx of[-1,1])part(new THREE.BoxGeometry(.07,.04,.07),M('#f1ede4'),sx*.27,.98,.02,g)}}
    else{if(!kid&&!opt.young){part(new THREE.CylinderGeometry(.27,.27,.015,18),dk,0,hy+.1,0,g);part(new THREE.CylinderGeometry(.075,.095,.17,12),dk,0,hy+.19,0,g);if(r<.5)part(GEO.robe,M(r<.25?'#f1ede4':'#c9cdd0'),0,.86,0,g,[.95,1,.7])}
      else part(GEO.back,hairM,0,hy-.2,-.08,g,[.5,1.6,1]);if(opt.porter){const w=M('#7a5a3a');for(const s of[-1,1])part(new THREE.CylinderGeometry(.025,.025,1.25,6),w,s*.17,.86,-.27,g);part(new THREE.BoxGeometry(.42,.04,.3),w,0,.72,-.4,g);part(new THREE.BoxGeometry(.46,.4,.3),M('#b8945a'),0,1.0,-.44,g)}}}
  if(e==='1950'){if(p.fem){if(!kid&&r<.35){part(new THREE.TorusGeometry(.08,.03,6,12),M('#d8cfb8'),0,hy+.13,0,g).rotation.x=Math.PI/2;part(new THREE.CylinderGeometry(.27,.2,.13,14),M('#8a6a4a'),0,hy+.22,0,g);['#c9a13a','#7a8a5a','#e0dccf','#a84a32'].forEach((cc,j)=>part(new THREE.SphereGeometry(.07,8,6),M(cc),Math.cos(j*1.6)*.12,hy+.3,Math.sin(j*1.6)*.12,g))}}else if(!kid){if(r<.3){part(new THREE.CylinderGeometry(.13,.13,.08,12),M('#4b4a3a'),0,hy+.1,0,g);part(new THREE.BoxGeometry(.2,.015,.1),M('#4b4a3a'),0,hy+.07,.12,g)}else if(r<.5){part(new THREE.CylinderGeometry(.2,.2,.015,14),M('#3a2e26'),0,hy+.09,0,g);part(new THREE.CylinderGeometry(.11,.12,.12,12),M('#3a2e26'),0,hy+.16,0,g)}}}
