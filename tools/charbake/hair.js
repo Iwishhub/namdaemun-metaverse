@@ -20,7 +20,7 @@ HR.STYLES={
  sidepart:{label:'가르마 스타일',F:.68,S:.5,B:.38,v:[.08,.032,.03],N:15,tip:.07,jit:.03,ears:1,part:.55,sweep:.55,groove:1},
  // v10.5 men: the back is cut short and tapered to the nape (no bob-like back), volume sits on the top and fringe
  twoBlock:{label:'투블럭 (청년)',F:.62,S:.5,B:.4,v:[.09,.022,.028],N:17,tip:.045,jit:.015,ears:1,part:.1,sweep:.18,groove:1},
- softLayer:{label:'소프트 레이어 (성인 남성)',F:.7,S:.47,B:.3,v:[.085,.011,.012],N:17,tip:.035,jit:.012,ears:1,part:.45,sweep:.5,groove:1}, // v10.33: shorter, tapered back and sides (no helmet), volume on top
+ softLayer:{label:'소프트 레이어 (성인 남성)',F:.7,S:.47,B:.3,v:[.05,.011,.012],N:17,tip:.035,jit:.012,ears:1,part:.45,sweep:.5,groove:1}, // v10.33: shorter, tapered back and sides (no helmet), volume on top
  sports:{label:'스포츠형',F:.86,S:.52,B:.26,v:[.03,.018,.022],N:30,tip:.015,jit:0,ears:1,groove:.25,buzz:1},
  classic:{label:'클래식 (포마드)',F:.84,S:.5,B:.38,v:[.1,.03,.03],N:18,tip:.03,jit:.01,ears:1,part:.6,sweep:.4,back:1,groove:.8,slick:1},
  permMid:{label:'중년 뽀글 파마',F:.7,S:.4,B:.22,v:[.11,.08,.09],N:22,tip:.04,jit:.02,ears:1,curl:1.2,groove:.5},
