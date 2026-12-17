@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.34</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.36</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1877,9 +1877,19 @@ NET.forEach(cp=>{if(cp.stops)return;cp.stops=[];let acc=0;for(let i=0;i<cp.P.len
   const ref=ps.slice().sort((a,b)=>b.L-a.L)[0],q=cAt(ref,nearOn(ref,cx,cz)[1]);const J={x:cx,z:cz,R,ax:[q[2],q[3]],off:rnd()*36,st:[]};JN.push(J);
   for(const p of ps){const[d,sc]=nearOn(p,cx,cz),h=Math.sqrt(Math.max(0,R*R-d*d));for(const dir of[1,-1]){if(dir<0&&p.ow)continue;const sIn=sc-dir*h;if(dir>0?sIn<=2:sIn>=p.L-2)continue;const sS=sIn-dir;const c0=cAt(p,sS),hx=c0[2]*dir,hz=c0[3]*dir,g=Math.abs(hx*J.ax[0]+hz*J.ax[1])>=.7071?0:1;
    (p.sg=p.sg||[]).push({s:sS,dir,J,g});J.st.push({p,s:sS,dir,g,hx,hz,x:c0[0],z:c0[1]})}}}}
+// v10.35 junctions: the stop line, the signal and the end of the lane markings sit where an approach meets the crossing road,
+// not on the rim of a wide circle round a cluster of road ends (that left stop lines 50 m out and lane lines running through the middle)
+const JCORE=[];
+function jHull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),L=[],U=[];for(const p of P){while(L.length>=2&&cr(L[L.length-2],L[L.length-1],p)<=0)L.pop();L.push(p)}for(let i=P.length-1;i>=0;i--){const p=P[i];while(U.length>=2&&cr(U[U.length-2],U[U.length-1],p)<=0)U.pop();U.push(p)}return L.slice(0,-1).concat(U.slice(0,-1))}
+{for(const J of JN){const E=[];for(const q of NET)for(const e of[q.P[0],q.P[q.P.length-1]])if(Math.hypot(e[0]-J.x,e[1]-J.z)<J.R-6)E.push(e);if(E.length<3)continue;const H=jHull(E);J.core=H;JCORE.push({J,poly:H});
+  for(const t of J.st){const p=t.p,dir=t.dir,s0=t.s;let ns=null;
+   for(let k=0;k<120;k++){const s2=s0+dir*k*.5;if(s2<=.5||s2>=p.L-.5){ns=s2-dir*1.5;break}const c=cAt(p,s2);if(pip(c[0],c[1],H)){ns=s2-dir*1.5;break}}
+   if(ns!=null&&(ns-s0)*dir>0){const sg=(p.sg||[]).find(q=>q.J===J&&q.dir===dir&&q.s===s0);t.s=ns;if(sg)sg.s=ns;const c0=cAt(p,ns);t.x=c0[0];t.z=c0[1];t.hx=c0[2]*dir;t.hz=c0[3]*dir}}}}
+function inJcore(x,z){for(const C of JCORE)if(pip(x,z,C.poly))return true;return false}
+const onCarr=(x,z,p)=>NET.some(q=>q!==p&&Math.abs(q.P[0][0]-x)+Math.abs(q.P[0][1]-z)<q.L+60&&nearOn(q,x,z)[0]<q.w/2+.2);
 const MARK=new THREE.Group();scene.add(MARK);
 {const Y=[],Wh=[],Y70=[],Wh70=[],KP70=[],Wh0=[];const G70=new THREE.Group(),GN0=new THREE.Group();MARK.add(G70,GN0);window.__G70=G70;window.__GN0=GN0;const on=(p,s,o)=>{const c=cAt(p,s);return[c[0]-c[3]*o,c[1]+c[2]*o]};
- const skip=(p,s)=>{const c=cAt(p,s);for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}let z0=false;for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2){if(a===CW[0][0])z0=true;else return true}return z0?'c0':false};
+ const skip=(p,s)=>{const c=cAt(p,s);if(inJcore(c[0],c[1]))return true;for(const q of NET){if(q===p)continue;const[d,sq]=nearOn(q,c[0],c[1]);if(d<q.w/2-.4&&!(q.nm===p.nm&&q.ow&&p.ow&&(sq<.5||sq>q.L-.5)&&d>q.w/2-3))return true}let z0=false;for(const[a,b]of CW)if(segDist(c[0],c[1],a,b)[0]<3.2){if(a===CW[0][0])z0=true;else return true}return z0?'c0':false};
  const quad=(A,p,s0,s1,o,w)=>{{const k8=skip(p,(s0+s1)/2);if(k8===true)return;if(k8)A=A===Y?Y70:Wh70}const a=on(p,s0,o-w/2),b=on(p,s0,o+w/2),c=on(p,s1,o+w/2),d=on(p,s1,o-w/2),y=.046;A.push(a[0],y,a[1],b[0],y,b[1],c[0],y,c[1],a[0],y,a[1],c[0],y,c[1],d[0],y,d[1])};
  const solid=(A,p,o,w)=>{for(let s=0;s<p.L-.01;s+=2)quad(A,p,s,Math.min(p.L,s+2.05),o,w)};
  const dash=(A,p,o,w)=>{for(let s=1.5;s<p.L-3;s+=8)quad(A,p,s,s+3,o,w)};
@@ -1894,11 +1904,11 @@ const MARK=new THREE.Group();scene.add(MARK);
  {const AS=roadNet.filter(n=>!/footway|service|pedestrian|path/.test(n.r.t)&&n.pts.length>1),PV=roadNet.filter(n=>/footway|service|pedestrian|path/.test(n.r.t)&&n.pts.length>1),C=16,G=new Map();
   const segs=[];for(const n of [...AS,...PV]){const pv=PV.includes(n);for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],w=Math.max(n.W[i],n.W[i+1])/2;const sg={n,a,b,w,pv};segs.push(sg);const x0=Math.floor((Math.min(a[0],b[0])-w-1)/C),x1=Math.floor((Math.max(a[0],b[0])+w+1)/C),z0=Math.floor((Math.min(a[1],b[1])-w-1)/C),z1=Math.floor((Math.max(a[1],b[1])+w+1)/C);for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){const k=gx+','+gz;if(!G.has(k))G.set(k,[]);G.get(k).push(sg)}}}
   const inOther=(x,z,n,m)=>{for(const sg of G.get(Math.floor(x/C)+','+Math.floor(z/C))||[]){if(sg.n===n)continue;if(segDist(x,z,sg.a,sg.b)[0]<sg.w+(sg.pv?.6:-.05)+m)return true}return false};
-  const nearCW=(x,z)=>CW.some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(x,z,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3})||(typeof JN!=='undefined'&&JN.some(J=>Math.hypot(x-J.x,z-J.z)<J.R*.55));
+  const nearCW=(x,z)=>CW.some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(x,z,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3});
   const KP=[],push=(A,...v)=>{for(const p of v)A.push(p[0],p[1],p[2])};const kh=.16;
   for(const n of AS){for(let i=0;i<n.pts.length-1;i++){const a=n.pts[i],b=n.pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],nr=[-d[1],d[0]];
    for(let s=0;s<L;s+=1.5){const s1=Math.min(L,s+1.55),wa=n.W[i]+(n.W[i+1]-n.W[i])*s/L,wb=n.W[i]+(n.W[i+1]-n.W[i])*s1/L;
-    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;const c08=(()=>{const[a8,b8]=CW[0],L8=Math.hypot(b8[0]-a8[0],b8[1]-a8[1]),d8=[(b8[0]-a8[0])/L8,(b8[1]-a8[1])/L8];return segDist(mx,mz,[a8[0]-d8[0]*2,a8[1]-d8[1]*2],[b8[0]+d8[0]*2,b8[1]+d8[1]*2])[0]<3})();const nb8=c08&&!CW.slice(1).some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(mx,mz,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3})&&!(typeof JN!=='undefined'&&JN.some(J=>Math.hypot(mx-J.x,mz-J.z)<J.R*.55));if(inOther(mx,mz,n,.35)||(nearCW(mx,mz)&&!nb8))continue;const KT=nb8?KP70:KP,WT=nb8?Wh70:Wh;
+    for(const sd of[1,-1]){const mx=a[0]+d[0]*(s+s1)/2+nr[0]*sd*(wa+wb)/4,mz=a[1]+d[1]*(s+s1)/2+nr[1]*sd*(wa+wb)/4;const c08=(()=>{const[a8,b8]=CW[0],L8=Math.hypot(b8[0]-a8[0],b8[1]-a8[1]),d8=[(b8[0]-a8[0])/L8,(b8[1]-a8[1])/L8];return segDist(mx,mz,[a8[0]-d8[0]*2,a8[1]-d8[1]*2],[b8[0]+d8[0]*2,b8[1]+d8[1]*2])[0]<3})();const nb8=c08&&!CW.slice(1).some(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];return segDist(mx,mz,[a[0]-d[0]*2,a[1]-d[1]*2],[b[0]+d[0]*2,b[1]+d[1]*2])[0]<3});if(inOther(mx,mz,n,.35)||(nearCW(mx,mz)&&!nb8))continue;const KT=nb8?KP70:KP,WT=nb8?Wh70:Wh;
      const P=(t,o,y)=>[a[0]+d[0]*t+nr[0]*sd*o,y,a[1]+d[1]*t+nr[1]*sd*o];const i0=wa/2-.04,o0=wa/2+.24,i1=wb/2-.04,o1=wb/2+.24;
      push(KT,P(s,i0,kh),P(s1,i1,kh),P(s1,o1,kh),P(s,i0,kh),P(s1,o1,kh),P(s,o0,kh));push(KT,P(s,i0,.01),P(s1,i1,.01),P(s1,i1,kh),P(s,i0,.01),P(s1,i1,kh),P(s,i0,kh));
      if(wa>=7){const e0=wa/2-.45,e1=wb/2-.45,q0=P(s,e0-.07,.046),q1=P(s1,e1-.07,.046),q2=P(s1,e1+.07,.046),q3=P(s,e0+.07,.046);push(WT,q0,q1,q2,q0,q2,q3)}}}}}
@@ -1913,9 +1923,9 @@ const MARK=new THREE.Group();scene.add(MARK);
 const SIGL=[];{const ST=[];for(const J of JN)for(const t of J.st)ST.push([J,t]);const n=ST.length;if(n){
  const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.11,5,6),M('#5a5f63'),n),arm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.12,.12),M('#5a5f63'),n),head=new THREE.InstancedMesh(new THREE.BoxGeometry(.36,1.1,.32),M('#1f2326'),n),lit=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),n*3);
  const o=new THREE.Object3D(),col=new THREE.Color();
- ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e=p.w/2+.7,A=Math.min(p.w/2,5.5),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
+ ST.forEach(([J,t],i)=>{const p=t.p,rx=-t.hz,rz=t.hx,e0=p.w/2+.7,e=(()=>{let e=e0;for(let k=0;k<14&&onCarr(t.x+rx*e,t.z+rz*e,p);k++)e+=.8;return e})(),A=Math.min(p.w/2,5.5)+(e-e0),px=t.x+rx*e,pz=t.z+rz*e,yaw=Math.atan2(t.hx,t.hz);
   o.position.set(px,2.5,pz);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();pole.setMatrixAt(i,o.matrix);
-  o.position.set(px-rx*A/2,4.95,pz-rz*A/2);o.rotation.set(0,yaw+Math.PI/2,0);o.scale.set(A,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
+  o.position.set(px-rx*A/2,4.95,pz-rz*A/2);o.rotation.set(0,yaw,0);o.scale.set(A,1,1);o.updateMatrix();arm.setMatrixAt(i,o.matrix);
   const hx=px-rx*A,hz=pz-rz*A;o.position.set(hx,4.55,hz);o.rotation.set(0,yaw,0);o.scale.set(1,1,1);o.updateMatrix();head.setMatrixAt(i,o.matrix);
   for(let k=0;k<3;k++){o.position.set(hx-t.hx*.17,4.9-k*.35,hz-t.hz*.17);o.updateMatrix();lit.setMatrixAt(i*3+k,o.matrix);lit.setColorAt(i*3+k,col.set('#222222'))}SIGL.push([J,t.g])});
  [pole,arm,head,lit].forEach(m=>{m.castShadow=false;MARK.add(m)});SIGL.lit=lit}}
@@ -2807,7 +2817,7 @@ function buildLandmarks(){
   sign('스카프 6장 10,000원','#fafaf7','#111',1.7,.42,G,1.2,2.95,1.95);
   planeT(txtCanvas(512,160,g=>{g.fillStyle='#f2c230';g.fillRect(0,0,512,160);g.fillStyle='#111';g.font='bold 56px "Noto Sans KR",sans-serif';g.textAlign='center';g.fillText('국산 면 스카프',256,72);g.font='bold 40px sans-serif';g.fillText('MADE IN KOREA',256,132)}),1.4,.44,G,-1.6,2.95,1.95);
   // a big blue stock sack by the stall and two bulbs
-  const sack=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),M('#2f7fd1'));sack.scale.set(1,1.15,.8);sack.position.set(2.45,.5,1.3);G.add(sack);box(.6,.08,.3,M('#e2c23a'),2.45,.72,1.62,G,false);
+  for(const[k,w,h,x,z,r]of[[1,.95,.7,2.45,1.3,.3],[13,.7,.5,2.5,.55,1.2]]){const sk=bojagi(k,w,h,w*.8,.62);sk.position.set(x,0,z);sk.rotation.y=r;G.add(sk)}
   for(const x of[-1.2,1.2]){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:'#ffd27a'}));b.position.set(x,2.45,.9);G.add(b)}
   carts.push(Object.assign([G.position.x,G.position.z],{on:NOWE,st:{ux:0,uz:1,a0:-2.7,a1:2.7,l0:-2.3,l1:.15}}));
   // move the 스카프 아저씨 actor in front of his stall: black cap, a scarf in hand, waving people off
@@ -3186,8 +3196,8 @@ function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{f
 // ---------- v8.6 busier streets in the 1950s and 1970s: shoppers, people carrying cloth bundles, browsers at the shopfronts ----------
 // v10.27 보따리: 달걀 같은 공 대신 보자기로 싼 짐. 네모나게 각진 몸통(주름·처짐), 위에서 모아 묶은 매듭과 두 귀,
 // 무늬 천(꽃무늬·체크·줄무늬·민무늬 테두리). 등에 질 때는 천 끝을 어깨 너머 가슴 앞에서 묶고, 머리에 일 때는 똬리를 받친다.
-const BJ={tex:{},geo:null};var D70;
-function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
+var BJ,D70;
+function bjTex(k){BJ=BJ||{tex:{}};if(BJ.tex[k])return BJ.tex[k];
  const C=[['#b8322a','#f2d27a','#2e7d4f'],['#2f4f8f','#e9e2cf','#c9443a'],['#c99a2e','#7a2e2e','#f4ecd6'],['#e7dfcb','#9a3b3b','#4a6a8a'],['#4f7a3f','#e8d27a','#c0392b'],['#7a2f5f','#f0c9d8','#e8b84a']][k%6];
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=C[0];g.fillRect(0,0,128,128);
  const ty=k%4;let r=k*977+13;const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
@@ -3199,7 +3209,7 @@ function bjTex(k){if(BJ.tex[k])return BJ.tex[k];
  const gr=g.createLinearGradient(0,0,128,128);gr.addColorStop(0,'rgba(0,0,0,.10)');gr.addColorStop(.5,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(0,0,128,128);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);
  return BJ.tex[k]={t,m:new THREE.MeshLambertMaterial({map:t}),dk:C[0]}}
-function bjGeo(e=.5){BJ.gs=BJ.gs||{};if(BJ.gs[e])return BJ.gs[e];
+function bjGeo(e=.5){BJ=BJ||{tex:{}};BJ.gs=BJ.gs||{};if(BJ.gs[e])return BJ.gs[e];
  const g=new THREE.SphereGeometry(1,18,12),p=g.attributes.position;
  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
   const f=c=>Math.sign(c)*Math.pow(Math.abs(c),e);x=f(x);z=f(z);y=Math.sign(y)*Math.pow(Math.abs(y),.7);
@@ -3208,7 +3218,7 @@ function bjGeo(e=.5){BJ.gs=BJ.gs||{};if(BJ.gs[e])return BJ.gs[e];
   const L=Math.hypot(x,y,z)||1;p.setXYZ(i,x+x/L*n,y+y/L*n*.5,z+z/L*n)}
  g.computeVertexNormals();return BJ.gs[e]=g}
 // body + gathered knot + two ears merged into one geometry (origin at the bottom centre), cached by size
-function bjMerged(w,h,d,e=.5){const key=[w,h,d,e].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
+function bjMerged(w,h,d,e=.5){BJ=BJ||{tex:{}};const key=[w,h,d,e].map(v=>v.toFixed(2)).join();BJ.mg=BJ.mg||{};if(BJ.mg[key])return BJ.mg[key];
  const parts=[];const add=(g,f)=>{g=g.index?g.toNonIndexed():g.clone();f(g);parts.push(g)};
  add(bjGeo(e),g=>{g.scale(w/2,h/2,d/2);g.translate(0,h/2,0)});
  add(new THREE.SphereGeometry(1,8,6),g=>{g.scale(w*.11,h*.1,w*.1);g.translate(0,h*.98,0)});
@@ -5565,6 +5575,14 @@ Object.assign(I18N.CT,{
  '현상 중…':['Developing…','現像中…','冲洗中…'],'사진만 저장':['Save photo only','写真だけ保存','只保存照片'],'길이 좁아서 렌즈를 조금 넓혀 찍었어요':['The street was tight, so the lens was widened a little','道がせまいので、レンズを少し広げて撮りました','街道太窄，镜头稍微拉广了一点']});
 
 function mpWait(fn,ms){return setTimeout(function w(){if(MPH&&MPH.hold)return setTimeout(w,120);fn()},ms)}
+// v10.35 the iron railing round the gate (1950s, 1970s) keeps everyone out: no walking over it.
+// Someone who lands inside (era change, teleport) is set down just outside. Next to the railing the gate's card opens from outside.
+const FENCE_E=E=>E==='1950'||E==='1970';
+function inFence(x,z){return FENCE_E(window.__era||'now')&&pip(x,z,islPoly(.8))}
+window.__fb=(x,z)=>inFence(x,z);
+{const _c2=crossTick;crossTick=function(dt){_c2(dt);if(FENCE_E(era)&&!window.__in&&!drive&&!ride&&inFence(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}}}
+function fenceDist(x,z){const P=islPoly(.8);let d=1e9;for(let i=0;i<P.length;i++)d=Math.min(d,segDist(x,z,P[i],P[(i+1)%P.length])[0]);return d}
+{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(window.__in||!FENCE_E(era))return null;if(inFence(pos.x,pos.z)||fenceDist(pos.x,pos.z)>4.5)return null;const f=era==='1970'?FP.e70_gate:FP.gate;return f?{f,key:f}:null}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
