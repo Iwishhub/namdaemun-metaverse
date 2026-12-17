@@ -32,19 +32,20 @@ A.STYLE={
  A:{key:'A',name:'소프트 셀 (기본)',heads:1,leg:1.0,waist:.95,eye:1,face:'A'},
  B:{key:'B',name:'코지 데포르메',heads:.62,leg:.9,waist:1.05,eye:1.25,face:'B'},
  C:{key:'C',name:'스타일라이즈드 반실사',heads:1.06,leg:1.0,waist:1.0,eye:.78,face:'C'}};
-A.BUILD={thin:{fat:-.4,mus:-.2},slim:{fat:-.2},std:{},sturdy:{fat:.2,mus:.45,sh:.05},muscle:{fat:-.1,mus:1,sh:.08},chubby:{fat:.6},heavy:{fat:1.1,mus:.1},
+// tone: how flat the belly and how clear the waist are (v10.2 body-type rule: slim and standard bodies are the norm)
+A.BUILD={thin:{fat:-.4,mus:-.2,tone:.8},slim:{fat:-.2,tone:1},std:{tone:.65},sturdy:{fat:.2,mus:.45,sh:.05,tone:.3},muscle:{fat:-.1,mus:1,sh:.08,tone:.9},chubby:{fat:.6},heavy:{fat:1.1,mus:.1},
  short:{hk:-.07},tall:{hk:.07},broad:{sh:.12},narrow:{sh:-.08}};
 A.BUILD_LABEL={thin:'마른',slim:'슬림',std:'표준',sturdy:'건장한',muscle:'근육형',chubby:'통통한',heavy:'풍채 큰',short:'작은 키',tall:'큰 키',broad:'넓은 어깨',narrow:'좁은 어깨'};
 // ---------- proportions ----------
 A.proportions=function(P){const ag=A.AGE[P.age]||A.AGE.young,st=A.STYLE[P.style||'A'];
  const fem=P.fem!=null?P.fem:(P.sex==='f'?1:0);// 0 = male frame, 1 = female frame, between = androgynous
- const b=Object.assign({fat:0,mus:0,sh:0,hk:0},...(P.build||['std']).map(k=>A.BUILD[k]||{}));if(P.body)for(const k in P.body)b[k]=(b[k]||0)+P.body[k];
+ const b=Object.assign({fat:0,mus:0,sh:0,hk:0,tone:0},...(P.build||['std']).map(k=>A.BUILD[k]||{}));if(P.body)for(const k in P.body)b[k]=(b[k]||0)+P.body[k];
  const H=C.lerp(ag.H[1],ag.H[0],fem)*(1+b.hk)*(st.key==='B'?.9:1);
  const kid=ag.kid;const heads=ag.heads*(kid>.5?(st.key==='B'?.8:1):st.heads)*(P.headsK||1);const hh=H/heads;
  const leg=ag.leg*(kid>.5?1:st.leg)*(P.legK||1);
  const fat=C.clamp((P.age==='infant'||P.age==='toddler'?.3:0)+b.fat,-.45,1.5),mus=b.mus*(1-kid);
  const s=H/1.65;const crotch=H*leg;const chinY=H-hh;const neckL=hh*ag.neck;const neckBase=chinY-neckL+hh*.06;
- return{P,H,heads,hh,s,fem,fat,mus,sh:b.sh,kid,age:P.age,ag,st,crotch,chinY,neckL,neckBase,stoop:ag.stoop?(P.stoop!=null?P.stoop:1):0,belly:ag.belly,asym:P.asym!=null?P.asym:.015}};
+ return{P,H,heads,hh,s,fem,fat,mus,sh:b.sh,kid,age:P.age,ag,st,crotch,chinY,neckL,neckBase,stoop:ag.stoop?(P.stoop!=null?P.stoop:1):0,belly:ag.belly*(1-.85*C.clamp(b.tone,0,1)),tone:C.clamp(b.tone,0,1)*(1-kid),asym:P.asym!=null?P.asym:.015}};
 // ---------- torso sections: t (0 crotch .. 1 neck base), half width, half depth, z offset (all / torso length) ----------
 // adult female and male frames, child and infant frames; ages blend between them
 const TF=[[-.07,.1,.08,0],[0,.27,.21,0],[.08,.44,.31,-.01],[.17,.47,.32,-.025],[.31,.415,.28,0],[.40,.345,.25,.012],[.52,.36,.255,.02],[.62,.375,.255,.015],[.70,.385,.255,.01],[.80,.405,.245,-.01],[.87,.385,.215,-.03],[.935,.25,.165,-.045],[1,.13,.13,-.035]];
@@ -58,7 +59,8 @@ A.torsoKeys=function(Q){let base=A.mixKeys(TM,TF,Q.fem);
   const waistZ=Math.exp(-Math.pow((t-.4)/.1,2));
   rx*=(1+fat*(.22*belly+.18*hip+.1))*(1+mus*.12*chest+mus*.2*shz)*(1+sh*shz*1.3)*(1-(1-wst)*waistZ*(1-Q.kid));
   rz*=(1+fat*(.42*belly+.12*hip+.08))*(1+mus*.12*chest)*(1+Q.belly*.25*belly);
-  z+=fat*.06*belly+Q.belly*.05*belly-mus*.01;
+  const tn=Q.tone||0;rz*=1-.1*tn*belly;rx*=(1-.05*tn*waistZ)*(1+.04*tn*(1-Q.fem)*chest);
+  z+=fat*.06*belly+Q.belly*.05*belly-mus*.01-.012*tn*belly;
   return[t,rx*.62,rz*.62,z]})};
 // ---------- skeleton (rest pose: A-pose, arms 42 degrees from vertical) ----------
 A.ARM_REST=42*Math.PI/180;

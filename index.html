@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3831,8 +3831,8 @@ function mPhoto(m){if(!mVis()){toast(TC('해치와 친구들은 낮에 시장에
  const SH=pp.close?['medium','selfie','medium','low','full']:['full','low','medium','high','full'];let shot=SH[Math.floor(Math.random()*SH.length)];if(window.__forceShot)shot=window.__forceShot;
  MPH={m,a,sc,pp,t:0,x:pos.x,z:pos.z,D:Math.min(D,Math.max(2.4,dir.clear)),H,kid,W:SW,ph,h0,w0,shot};
  mSay(m,TC(h0>ph*1.35&&pp.close?'내가 살짝 숙여 줄게!':h0<ph*.8?'까치발 들기! 영차~':'꼭 붙어 서자!'));
- let n=5;const iv=setInterval(()=>{if(MPH&&MPH.m!==m){clearInterval(iv);return}n--;if(n===4)mSay(m,TC(pp.name+' 포즈! '+pp.emo));else if(n>0)mSay(m,TC(['','하나!','둘!','셋!'][n]));else{clearInterval(iv);mSay(m,TC('찰칵~'));
-  window.__mpCap=()=>mCapture(m);snapReq=1}},850)}
+ let n=5;const iv={t:0};const clearIv=o=>clearTimeout(o.t);const step=()=>{if(MPH&&MPH.m!==m){clearIv(iv);return}n--;if(n===4)mSay(m,TC(pp.name+' 포즈! '+pp.emo));else if(n>0)mSay(m,TC(['','하나!','둘!','셋!'][n]));else{clearIv(iv);mSay(m,TC('찰칵~'));
+  window.__mpCap=()=>mCapture(m);snapReq=1}if(n>0)iv.t=setTimeout(step,n>=4?850:567)};iv.t=setTimeout(step,850)}
 // render the shot on its own 3:2 target, so the frame is the same on a phone held upright and on a wide screen
 function mCapture(m){const S=MPH;const W=1200,Hh=800,a=S.a,f=[Math.sin(a),Math.cos(a)],r=[Math.cos(a),-Math.sin(a)],g=m.g;
  const mx=(g.position.x+pos.x)/2,mz=(g.position.z+pos.z)/2,H=S.H,ph=S.ph||1.6,h0=S.h0||H,shot=S.shot||'full';

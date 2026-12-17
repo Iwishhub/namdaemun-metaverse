@@ -42,6 +42,17 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
    const med=Math.abs(p[0])<Math.abs(q[0])-.01;const k=Math.max(med?sm(.066,.084,r):0,p[1]<J['sh'+sd][1]-.1?sm(.09,.115,r):0);if(k<=0)continue;moved++;
    if(ia){const o=arm(B)?'b':B;C.skw[v*3+1]=o;C.skw[v*3+2]=w*(1-k);if(A===B)C.skw[v*3+2]=1-k}else{C.skw[v*3+2]=1-(1-w)*(1-k)}}}
   report.push(`  ${V.id} cloth verts returned to the body: ${moved}`)}
+ // the two legs never share a vertex: proximity weights tie inner shins and thighs to the other leg, which stretches the
+ // trousers into a tent between the feet at every stride. A shin keeps its own knee; a thigh falls back to the hips.
+ {const leg=x=>/^[lk][LR]$/.test(x)?x[1]:'';let cut=0;for(const C of V.chunks){if(!C.skw)continue;for(let v=0;v<C.pos.length/3;v++){const A=C.skw[v*3],B=C.skw[v*3+1];const a=leg(A),b=leg(B);if(a&&b&&a!==b){cut++;if(A[0]==='k'){C.skw[v*3+1]=A;C.skw[v*3+2]=1}else C.skw[v*3+1]='b'}}}
+  report.push(`  ${V.id} cross-leg weights cut: ${cut}`)}
+ // body skin left under trousers (the crotch) shows as a skin-coloured wedge once the legs part: drop skin triangles that a bottom garment covers
+ {const BV=[];for(const C of V.chunks)if(C.mat==='bottom')for(let k=0;k<C.pos.length/3;k++)BV.push(C.pos[k*3],C.pos[k*3+1],C.pos[k*3+2]);
+  if(BV.length){const cs=.03,key=(x,y,z)=>Math.floor(x/cs)+','+Math.floor(y/cs)+','+Math.floor(z/cs),gr=new Map();for(let k=0;k<BV.length/3;k++){const kk=key(BV[k*3],BV[k*3+1],BV[k*3+2]);(gr.get(kk)||gr.set(kk,[]).get(kk)).push(k)}
+   const near=(x,y,z)=>{const gx=Math.floor(x/cs),gy=Math.floor(y/cs),gz=Math.floor(z/cs);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const a=gr.get((gx+i)+','+(gy+j)+','+(gz+q));if(a)for(const k of a){if((BV[k*3]-x)**2+(BV[k*3+1]-y)**2+(BV[k*3+2]-z)**2<.03*.03)return true}}return false};
+   let cut=0;for(const C of V.chunks){if(C.mat!=='skin'||/^hand/.test(C.name)||!C.skw)continue;const n=C.pos.length/3,cov=new Uint8Array(n);for(let v=0;v<n;v++)cov[v]=near(C.pos[v*3],C.pos[v*3+1],C.pos[v*3+2])?1:0;
+    const I=[];for(let t=0;t<C.idx.length;t+=3){const a=C.idx[t],b=C.idx[t+1],c=C.idx[t+2];if(cov[a]&&cov[b]&&cov[c]){cut++;continue}I.push(a,b,c)}C.idx=I}
+   report.push(`  ${V.id} skin triangles under the bottom removed: ${cut}`)}}
  const hasOuter=V.chunks.some(c=>c.mat==='outer');
  for(const C of V.chunks){let mat=C.mat;if(mat==='socks')mat='fix';if(mat==='top'&&hasOuter)mat='fix';if(mat==='outer')mat='top';
   if(C.name.includes('_')&&['top','bottom'].includes(mat)){const it=C.name.split('_')[0];if(mainCol[it]&&mainCol[it]!==C.color)mat='fix'}
@@ -57,7 +68,11 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
   const target=Math.max(36,Math.floor(I.length*r/3)*3);
   const skinned=(C.skin&&mat!=='shoes')||/^hand/.test(C.name);
   if(skinned){const pi=new Uint32Array(I);const tg=Math.min(pi.length,Math.max(36,Math.floor(pi.length*r/3)*3));const e0=ERR*(mat==='top'||mat==='bottom'?.5:1);
-   let [si]=MS.simplify(pi,pos32,3,tg,e0,[]);if(si.length>tg*1.6)[si]=MS.simplify(pi,pos32,3,tg,e0*2,[]);
+   // simplify each limb on its own with its border locked: one pass over the whole garment let the simplifier
+   // stretch triangles from one leg to the other (a web between the feet at every stride) and from sleeve to torso
+   const grp=v=>{const x=C.skw?C.skw[v*3]:'b';return /^[lk]R$/.test(x)?1:/^[lk]L$/.test(x)?2:/^[ae]R$/.test(x)?3:/^[ae]L$/.test(x)?4:0};const GT=[[],[],[],[],[]];
+   for(let t=0;t<pi.length;t+=3){const g=[grp(pi[t]),grp(pi[t+1]),grp(pi[t+2])];const k=g[0]===g[1]||g[0]===g[2]?g[0]:g[1]===g[2]?g[1]:0;GT[k].push(pi[t],pi[t+1],pi[t+2])}
+   let si=[];for(const G of GT){if(!G.length)continue;const gi=new Uint32Array(G);const gt=Math.min(gi.length,Math.max(12,Math.floor(gi.length*r/3)*3));let [o]=MS.simplify(gi,pos32,3,gt,e0,['LockBorder']);if(o.length>gt*1.8)[o]=MS.simplify(gi,pos32,3,gt,e0*2,['LockBorder']);si.push(...o)}
    const map=new Map(),vp=[],vn=[],vw=[],ix=[];const hs=/^hand/.test(C.name)?(C.seg[0]):null;
    for(const v of si){let k=map.get(v);if(k===undefined){k=map.size;map.set(v,k);vp.push(P[v*3]*S,P[v*3+1]*S,P[v*3+2]*S);const l=Math.hypot(N[v*3],N[v*3+1],N[v*3+2])||1;vn.push(N[v*3]/l,N[v*3+1]/l,N[v*3+2]/l);
      let A,B,w;if(hs){A=B=hs;w=1}else{A=C.skw[v*3];B=C.skw[v*3+1];w=C.skw[v*3+2]}const f=x=>SEGI[x==='h'?'b':x]??0;vw.push(f(A),f(B),Math.round(w*255))}ix.push(k)}

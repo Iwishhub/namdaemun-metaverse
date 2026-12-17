@@ -13,14 +13,19 @@ W.shell=function(Q,J,P,sel,th,o={}){const s=Q.s;const T=Q.neckBase-Q.crotch;cons
   if(sel.torso){let t=P.torso(p)-th-loose*Math.max(0,Q.crotch+T*.55-p[1])*.0;t=C.smin(t,P.seat(p)-th,.06*s);t=C.smin(t,P.chestF(p)-th,.045*s);
    if(o.neck)t=C.smin(t,P.neck(p)-th,.04*s);
    t=C.smax(t,band(p[1],sel.torso[0],sel.torso[1]),.004);d=t}
+  const lg={L:1e9,R:1e9};
   for(const L of['L','R']){
    if(sel.ua){let u=C.smin(P['ua'+L](p)-th,P['dl'+L](p)-th,.03*s);const tt=limbT(p,J['sh'+L],J['el'+L]);u=C.smax(u,band(tt,-1,sel.ua[1])*len(sub(J['el'+L],J['sh'+L])),.003);d=C.smin(d,u,.03*s)}
    if(sel.fa){let u=P['fa'+L](p)-th-(o.flareFa||0)*Math.max(0,limbT(p,J['el'+L],J['wr'+L]))*.03*s;const tt=limbT(p,J['el'+L],J['wr'+L]);u=C.smax(u,band(tt,-.2,sel.fa[1])*len(sub(J['wr'+L],J['el'+L])),.003);d=C.smin(d,u,.02*s)}
-   if(sel.th){const tt=limbT(p,J['hp'+L],J['kn'+L]);let u=P['th'+L](p)-th-(o.wide||0)*.02*s*C.clamp(tt,0,1);u=C.smax(u,band(tt,-1,sel.th[1])*len(sub(J['kn'+L],J['hp'+L])),.003);d=C.smin(d,u,.045*s)}
+   if(sel.th){const tt=limbT(p,J['hp'+L],J['kn'+L]);let u=P['th'+L](p)-th-(o.wide||0)*.02*s*C.clamp(tt,0,1);u=C.smax(u,band(tt,-1,sel.th[1])*len(sub(J['kn'+L],J['hp'+L])),.003);lg[L]=C.smin(lg[L],u,.045*s)}
    if(sel.shn){const tt=limbT(p,J['kn'+L],J['an'+L]);let u=P['shn'+L](p)-th-(o.flare||0)*Math.pow(C.clamp(tt,0,1),1.5)*.05*s-(o.wide||0)*.03*s;
-    if(o.straight)u=Math.min(u,C.rcone(p,J['kn'+L],J['an'+L],.058*s*(1+Q.fat*.3)+th,.05*s*(1+Q.fat*.2)+th+(o.flare||0)*.05*s));
-    u=C.smax(u,band(tt,-.1,sel.shn[1])*len(sub(J['an'+L],J['kn'+L])),.003);d=C.smin(d,u,.03*s)}
-   if(sel.ft){let u=P['ft'+L](p)-th;d=C.smin(d,u,.02*s)}}
+    if(o.straight)u=Math.min(u,C.rcone(p,J['kn'+L],J['an'+L],Math.min(.058*s*(1+Q.fat*.3)+th,Math.abs(J['kn'+L][0])*.9),Math.min(.05*s*(1+Q.fat*.2)+th+(o.flare||0)*.05*s,Math.abs(J['an'+L][0])*.9)));
+    u=C.smax(u,band(tt,-.1,sel.shn[1])*len(sub(J['an'+L],J['kn'+L])),.003);lg[L]=C.smin(lg[L],u,.03*s)}
+   if(sel.ft){let u=P['ft'+L](p)-th;lg[L]=C.smin(lg[L],u,.02*s)}}
+  // v10.2: each trouser leg joins the hips on its own and never melts into the other leg, so the legs part when walking
+  if(lg.L<1e8||lg.R<1e8)d=Math.min(C.smin(d,lg.L,.045*s),C.smin(d,lg.R,.045*s));
+  // and a thin slot between the legs below the crotch, so the low-poly mesh never welds the inner legs together
+  if(lg.L<1e8&&lg.R<1e8){const cy=Q.crotch-.025*s;if(p[1]<cy)d=Math.max(d,(.013*s-Math.abs(p[0]))*Math.min(1,(cy-p[1])/(.03*s)))}
   return d}};
 // flared skirt / coat tail: from yTop to yBot, radius grows from the body to a hem flare; pleats optional
 W.flare=function(Q,J,P,yTop,yBot,o={}){const s=Q.s;const T=Q.neckBase-Q.crotch;const TK=A.torsoKeys(Q).map(([t,rx,rz,z])=>[t,rx*T,rz*T,z*T]);
