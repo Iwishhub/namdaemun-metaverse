@@ -63,6 +63,13 @@ for(const V of VARS){const J=V.J,hipY=(J.hipL[1]+J.hipR[1])/2,kid=/child|toddler
  // trousers into a tent between the feet at every stride. A shin keeps its own knee; a thigh falls back to the hips.
  {const leg=x=>/^[lk][LR]$/.test(x)?x[1]:'';let cut=0;for(const C of V.chunks){if(!C.skw)continue;for(let v=0;v<C.pos.length/3;v++){const A=C.skw[v*3],B=C.skw[v*3+1];const a=leg(A),b=leg(B);if(a&&b&&a!==b){cut++;if(A[0]==='k'){C.skw[v*3+1]=A;C.skw[v*3+2]=1}else C.skw[v*3+1]='b'}}}
   report.push(`  ${V.id} cross-leg weights cut: ${cut}`)}
+ // v10.25 skirts: a skirt half glued to its leg splits open at every stride and the other leg slips out of it. Each vertex now
+ // follows its own thigh only partly (more toward the hem) and the hips for the rest, so the skirt sways with the steps but stays closed
+ {let n=0;for(const C of V.chunks){if(!C.skw||!/^(skirt|pleated|longskirt)$/.test(C.name))continue;let y0=1e9,y1=-1e9;for(let k=0;k<C.pos.length/3;k++){const y=C.pos[k*3+1];if(y<y0)y0=y;if(y>y1)y1=y}
+   const long=C.name==="longskirt",wm=long?.42:.64;
+   for(let v=0;v<C.pos.length/3;v++){const x=C.pos[v*3],sd=x<0?(ORG.lR[0]<0?'R':'L'):(ORG.lR[0]<0?'L':'R'),u=Math.pow(Math.max(0,Math.min(1,(y1-C.pos[v*3+1])/((y1-y0)||1))),.85);
+    C.skw[v*3]='l'+sd;C.skw[v*3+1]='b';C.skw[v*3+2]=Math.min(wm,wm*u*1.1);n++}}
+  report.push(`  ${V.id} skirt verts blended thigh/hips: ${n}`)}
  // body skin left under trousers (the crotch) shows as a skin-coloured wedge once the legs part: drop skin triangles that a bottom garment covers
  {const BV=[];for(const C of V.chunks)if(C.mat==='bottom')for(let k=0;k<C.pos.length/3;k++)BV.push(C.pos[k*3],C.pos[k*3+1],C.pos[k*3+2]);
   if(BV.length){const cs=.03,key=(x,y,z)=>Math.floor(x/cs)+','+Math.floor(y/cs)+','+Math.floor(z/cs),gr=new Map();for(let k=0;k<BV.length/3;k++){const kk=key(BV[k*3],BV[k*3+1],BV[k*3+2]);(gr.get(kk)||gr.set(kk,[]).get(kk)).push(k)}
