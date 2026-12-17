@@ -225,7 +225,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.47</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.48</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -2070,9 +2070,21 @@ function e9Clap1(Q,t,dur){if(!Q.em8)return;Q.em8.clapAt=t+.2+rnd()*.6;Q.em8.clap
 function e9Prop(k){if(EV9.pool[k])return EV9.pool[k];let g=new THREE.Group();
  if(k==='balloon'){const b=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshLambertMaterial({color:'#e8453c'}));b.scale.y=1.18;b.position.y=.85;g.add(b);const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.7,4),new THREE.MeshBasicMaterial({color:'#eee'}));s.position.y=.35;g.add(s)}
  else if(k==='cat'){const m1=new THREE.MeshLambertMaterial({color:'#d9963f'}),m2=new THREE.MeshLambertMaterial({color:'#f2d2a2'});const body=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),m1);body.scale.set(.9,1.1,1.5);body.position.y=.2;g.add(body);const h=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),m1);h.position.set(0,.4,.22);g.add(h);[-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.045,.1,4),m1);e.position.set(sd*.07,.51,.22);g.add(e)});const mz=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),m2);mz.position.set(0,.37,.32);g.add(mz);const tl=new THREE.Mesh(new THREE.CylinderGeometry(.025,.02,.36,6),m1);tl.position.set(0,.34,-.3);tl.rotation.x=-.5;g.add(tl);g.userData.tail=tl}
- else if(k==='cart'){const w=new THREE.MeshLambertMaterial({color:'#7a5a3a'}),bx=new THREE.MeshLambertMaterial({color:'#c9a46a'}),dk=new THREE.MeshLambertMaterial({color:'#222'});const bed=new THREE.Mesh(new THREE.BoxGeometry(.9,.08,1.3),w);bed.position.y=.42;g.add(bed);
-  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.4),bx);c.position.set((i%2)*.2-.1,.62+Math.floor(i/2)*.32,(i-1)*.38);g.add(c)}[-1,1].forEach(sd=>{const wh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,12),dk);wh.rotation.z=Math.PI/2;wh.position.set(sd*.48,.2,-.3);g.add(wh)});
-  const hd=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.9,6),w);hd.rotation.z=Math.PI/2;hd.position.set(0,.95,.85);g.add(hd);[-1,1].forEach(sd=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.5),w);r.position.set(sd*.42,.7,.68);r.rotation.x=.5;g.add(r)})}
+ else if(k==='cart'){const fr=new THREE.MeshLambertMaterial({color:'#5b6168'}),wd=new THREE.MeshLambertMaterial({color:'#9a7448'}),tire=new THREE.MeshLambertMaterial({color:'#1e1e1e'}),hub=new THREE.MeshLambertMaterial({color:'#b8bcc2'});
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(.78,.04,1.15),wd);bed.position.set(0,.52,0);g.add(bed);
+  [-1,1].forEach(sd=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.03,.12,1.15),fr);rail.position.set(sd*.39,.6,0);g.add(rail);
+   // long pull handles running forward past the bed
+   const h=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.0,6),fr);h.rotation.x=Math.PI/2+.12;h.position.set(sd*.33,.6,1.0);g.add(h);
+   const wh=new THREE.Mesh(new THREE.TorusGeometry(.26,.045,6,16),tire);wh.rotation.y=Math.PI/2;wh.position.set(sd*.46,.3,-.05);g.add(wh);
+   const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.05,8),hub);sp.rotation.z=Math.PI/2;sp.position.set(sd*.46,.3,-.05);g.add(sp)});
+  const ax=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.92,6),fr);ax.rotation.z=Math.PI/2;ax.position.set(0,.3,-.05);g.add(ax);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,6),fr);bar.rotation.z=Math.PI/2;bar.position.set(0,.66,1.48);g.add(bar);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.04),fr);st.position.set(0,.27,-.5);g.add(st);
+  // a low load: two cardboard boxes and a rice sack, lashed down
+  const bx=new THREE.MeshLambertMaterial({color:'#c69c63'}),sk=new THREE.MeshLambertMaterial({color:'#e8e2d2'});
+  const b1=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.36),bx);b1.position.set(-.14,.68,-.3);g.add(b1);const b2=new THREE.Mesh(new THREE.BoxGeometry(.36,.22,.3),bx);b2.position.set(.18,.65,.1);b2.rotation.y=.2;g.add(b2);
+  const s1=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),sk);s1.scale.set(1.3,.6,.9);s1.position.set(-.15,.66,.25);g.add(s1);
+  const rope=new THREE.Mesh(new THREE.BoxGeometry(.8,.015,.02),new THREE.MeshLambertMaterial({color:'#c23a2a'}));rope.position.set(0,.83,-.3);g.add(rope);g.userData.wheels=g.children.filter(c=>c.geometry&&c.geometry.type==='TorusGeometry')}
  g.visible=false;scene.add(g);return EV9.pool[k]=g}
 function e9Porter(){if(EV9.porter)return EV9.porter;const P=person('#5a6a7a','#3a3a40',1,false);P.age8='adult';P.g.visible=false;scene.add(P.g);return EV9.porter=P}
 const EV9D={
@@ -2118,7 +2130,7 @@ const EV9D={
    return u<12}},
  cart:{need:()=>npcs.some(n=>n.g.visible&&e9Walk(n)&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<14),
   start(t){const W=npcs.filter(n=>n.g.visible&&e9Walk(n)&&Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<14)[0];const q={path:W.path,s:W.s,dir:-W.dir,lat:0};q.s=Math.max(0,Math.min(q.path.L,q.s-q.dir*14));const P=e9Porter(),cart=e9Prop('cart');P.g.visible=cart.visible=true;return{q,P,cart,go:0}},
-  tick(S,dt,t){const{q,P,cart}=S;q.s+=q.dir*1.25*dt;S.go+=1.25*dt;const[x,z,dx,dz]=walkPos(q);const ry=Math.atan2(dx,dz);cart.position.set(x,0,z);cart.rotation.y=ry+Math.PI;P.g.position.set(x-dx*1.25,0,z-dz*1.25);P.g.rotation.y=ry;animate(P,1,dt);P.arms.forEach(a=>{a.rotation.x=-1.1;a.rotation.z=0});
+  tick(S,dt,t){const{q,P,cart}=S;q.s+=q.dir*1.25*dt;S.go+=1.25*dt;const[x,z,dx,dz]=walkPos(q);const ry=Math.atan2(dx,dz);cart.position.set(x-dx*1.55,0,z-dz*1.55);cart.rotation.y=ry;P.g.position.set(x,0,z);P.g.rotation.y=ry;animate(P,.9,dt);P.arms.forEach(a=>{a.rotation.x=.25;a.rotation.z=(a.position.x>0?1:-1)*.12});P.b.rotation.x=.12;(cart.userData.wheels||[]).forEach(w=>w.rotation.x-=1.25*dt/.26);
    if(!(S.call>t)){S.call=t+3.5;emote(P,'지나갑니다~!',1.6,1)}
    // people ahead step aside to the nearer edge and look
    for(const[Q,d]of e9Near2(x+dx*2,z+dz*2,3.2)){if(Q===P)continue;if(e9Walk(Q)){const side=Math.sign(Q.lat||1);Q.lat+=(side*Math.max(Math.abs(Q.lat),Math.min(1.6,(Q.path.w||3)*.45))-Q.lat)*Math.min(1,dt*3);if(!Q.cg9){Q.cg9=1;EMO9.st.yield=(EMO9.st.yield||0)+1}}Q.gl9={x,z,at:t,until:t+1.2}}
@@ -4353,9 +4365,15 @@ function festBuild(){if(FEST.built)return;FEST.built=true;const grp=new THREE.Gr
  mk('bass',g=>{box(.45,1.6,.18,M('#7a4a26'),0,.95,0,g)});FEST.ins=ins;
  // audience facing the stage, some with light sticks
  const AC=['#3a4a6a','#6a3a4a','#2f2f33','#c9c2b5','#4a6a5a','#8a6a4a','#1f1f22','#5a5a8a'];
- for(let r=0;r<5;r++)for(let k=0;k<8;k++){const a=52+r*2.4+rnd()*.6,c=-7.5+k*2.1+rnd()*.8-(r%2)*.9;const[x,,z]=at(a,c);if(!free(x,z))continue;const P=person(AC[(r*3+k)%8],'#2a2a2e',.94+rnd()*.1,rnd()<.55);scene.remove(P.g);P.g.position.set(x,0,z);P.g.rotation.y=fRY+Math.PI+(rnd()-.5)*.3;grp.add(P.g);
-  if(rnd()<.45){const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.32,6),new THREE.MeshBasicMaterial({color:['#ffe58a','#9b7bff','#7ad8ff','#ff7ab8'][k%4]}));s.position.set(0,-.62,.05);P.arms[1].add(s);P.stick=s}
-  else if(rnd()<.4)try{phoneOf(P,true)}catch(e){}P.ph3=rnd()*6;FEST.aud.push(P)}
+ // v10.48: a festival crowd, not a grid: loose bunches of friends and couples, a few on their own, denser near the stage
+ {const spots=[],tryAt=(a,c)=>{if(a<51||a>64||Math.abs(c)>9||spots.some(q=>Math.hypot(q[0]-a,q[1]-c)<.62))return null;const[x,,z]=at(a,c);if(!free(x,z))return null;spots.push([a,c]);return[x,z]};let n=0;
+  for(let g=0;g<60&&n<40;g++){const a0=51.6+Math.pow(rnd(),1.5)*11.5,c0=-8+rnd()*16,r=rnd(),sz=r<.28?1:r<.62?2:r<.84?3:4+Math.floor(rnd()*2),mem=[];
+   for(let k=0;k<sz&&n<40;k++){let p=null;for(let tr=0;tr<10&&!p;tr++){const an=rnd()*6.283,d=k?.55+rnd()*.45:0;p=tryAt(a0+Math.cos(an)*d,c0+Math.sin(an)*d)}if(!p)continue;
+    const P=person(AC[(g*3+k)%8],'#2a2a2e',.94+rnd()*.1,rnd()<.55);scene.remove(P.g);P.g.position.set(p[0],0,p[1]);P.g.rotation.y=fRY+Math.PI+(rnd()-.5)*.55;grp.add(P.g);mem.push(P);
+    if(rnd()<.45){const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.32,6),new THREE.MeshBasicMaterial({color:['#ffe58a','#9b7bff','#7ad8ff','#ff7ab8'][n%4]}));s.position.set(0,-.62,.05);P.arms[1].add(s);P.stick=s}
+    else if(rnd()<.4)try{phoneOf(P,true)}catch(e){}P.ph3=rnd()*6;FEST.aud.push(P);n++}
+   // friends in a bunch turn a little toward each other
+   if(mem.length>1){let cx=0,cz=0;mem.forEach(P=>{cx+=P.g.position.x;cz+=P.g.position.z});cx/=mem.length;cz/=mem.length;for(const P of mem){const dx=cx-P.g.position.x,dz=cz-P.g.position.z;if(Math.hypot(dx,dz)<.1)continue;const w=Math.atan2(dx,dz),d=Math.atan2(Math.sin(w-P.g.rotation.y),Math.cos(w-P.g.rotation.y));P.g.rotation.y+=d*(.22+rnd()*.25)}}}}
  // 남대문 달빛 야장: orange pojangmacha tents with plastic tables, stools and string lights along both sides
  const tarp=M('#e8722c',{side:THREE.DoubleSide}),pole=M('#bbbbbb'),tab=M('#c8c8c8'),stoolM=[M('#c4302b'),M('#2f7dd6'),M('#2fa84f')];const bulbs=[];
  for(const s of[-1,1])for(let i=0;i<5;i++){const a=40+i*6.6,c=s*16.5;const[x,,z]=at(a,c);if(!free(x,z))continue;const t=new THREE.Group();put(t,a,c,0,fRY+(s>0?-Math.PI/2:Math.PI/2));
