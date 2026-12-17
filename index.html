@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.9</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.10</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -599,6 +599,14 @@ frames.forEach(([p,d],i)=>{const n=[-d[1],d[0]];for(const s of[-1,1]){const c=cy
   if(i<frames.length-1){const[q,e]=frames[i+1],m=[-e[1],e[0]];for(const s of[-1,1]){const A=[p[0],8.4,p[1]],B=[p[0]+n[0]*s*4.6,6.6,p[1]+n[1]*s*4.6],C=[q[0]+m[0]*s*4.6,6.6,q[1]+m[1]*s*4.6],Dd=[q[0],8.4,q[1]];memB.quad(A,B,C,Dd,[0,0],[1,0],[1,1],[0,1])}}});
 const memMesh=memB.mesh(new THREE.MeshLambertMaterial({color:'#f6f3ec',transparent:true,opacity:.7,side:THREE.DoubleSide}));
 const cartPts=[];along(mainPath,7.5,(p,d)=>{if(hash(p[0]|0,p[1]|0)<.8)cartPts.push([p,d])});
+// v10.9 a cart or stall never leaves a slot against a wall that looks walkable but is not: shift it to open a walkway
+// at least 2 m wide (1.2 m for the walker's centre past the 1.5 m cart collider), or close the slot if the street is too narrow
+{const wl=(x,z)=>bldAt(x,z)&&!inPass(x,z),hit=(x,z)=>wl(x,z)||wl(x+R,z)||wl(x-R,z)||wl(x,z+R)||wl(x,z-R);
+ const dist=(p,n,sd)=>{for(let t=0;t<9;t+=.1)if(hit(p[0]+n[0]*sd*t,p[1]+n[1]*sd*t))return t;return 9},hw=1.5,need=1.2;
+ cartPts.forEach(([p,d])=>{const n=[-d[1],d[0]],g=[dist(p,n,-1)-hw,dist(p,n,1)-hw];let mv=0;
+   for(const k of[0,1]){const a=g[k],b=g[1-k],sd=k?-1:1;if(a>=need||a<-1||mv)continue;if(b-(need-a)>=need)mv=sd*(need-a+.05);else if(a>0)mv=-sd*(a+.1)}
+   if(mv){p[0]+=n[0]*mv;p[1]+=n[1]*mv}})}
+
 const cartBody=new THREE.InstancedMesh(new THREE.BoxGeometry(1.4,1,2.4),M('#8a6a4a'),cartPts.length);
 const cartTop=new THREE.InstancedMesh(new THREE.BoxGeometry(2,.08,3),M('#ffffff'),cartPts.length);
 const cartGoods=new THREE.InstancedMesh(new THREE.BoxGeometry(1.2,.35,2.1),M('#ffffff'),cartPts.length);
@@ -1329,7 +1337,9 @@ let race=null;const raceEl=$('#race');
 function startRace(){questEl.hidden=true;card.hidden=true;const st=FP.station,gt=FP.gate;pos.set(st.px,0,st.pz);vy=0;const dx=gt.px-st.px,dz=gt.pz-st.pz;heading=Math.atan2(dx,dz);yaw=heading+Math.PI;race={t:-3};raceEl.hidden=false}
 questEl.addEventListener('click',e=>{if(e.target.id==='raceGo')startRace();const g=e.target.closest('[data-game]');if(g)openGame(g.dataset.game)});
 // ---------- Sungnyemun guard ceremony, synced to the real schedule (Korea time) ----------
-const CER=[[600,'개문 의식'],[610,'교대 의식'],[640,'교대 의식'],[680,'교대 의식'],[780,'교대 의식'],[820,'교대 의식'],[860,'교대 의식'],[900,'교대 의식'],[930,'폐문 의식']];
+// 2026 official timetable (royalguard.kr): [minute, name, kind, unit] - kind o open, c change (unit leaves), out lunch stand-down, in guard resumes (unit enters), x close
+const CER2=[[600,'개문 의식','o',0],[645,'교대 의식','c',0],[690,'교대 의식','c',1],[735,'교대 의식','c',0],[780,'점심 휴식','out',1],[840,'파수 재개','in',0],[885,'교대 의식','c',0],[930,'폐문 의식','x',1]],CDUR={o:76,c:41,out:41,in:41,x:63};
+const CER=CER2.map(c=>[c[0],c[1]]);
 const kst=()=>{const d=new Date(Date.now()+9*3600e3);return{day:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60}};
 function cerState(){const{day,m}=kst();const open=day!==1&&m>=600&&m<940;const now=CER.find(([t])=>m>=t&&m<t+10);const next=CER.find(([t])=>t>m);return{open,now:open&&now?now[1]:null,next:day!==1&&next?next:null,mon:day===1,m}}
 // ---------- Sungnyemun gate ceremony (개문·교대·폐문), after the Seoul Metropolitan Government's reenactment ----------
@@ -1415,6 +1425,7 @@ function seqClose(p){const T=[];
   T.push(track(NAGAK,[[0,-17,17.5,'m'],[8,-17.5,6.4,'g'],[14,-17.5,6.4,'g','blow'],[20,-17.5,6.4,'g'],[50,-17.5,6.4,'g'],[62,-17,17.5,'m','hide']]));
   T.push(track(NABAL,[[0,-18,18,'m'],[8,-17.5,7.8,'g'],[14,-17.5,7.8,'g','blow'],[20,-17.5,7.8,'g'],[50,-17.5,7.8,'g'],[62,-18,18,'m','hide']]));
   return{T,dur:63,doors:[[38,1],[44,0]],say:[[1,'drum'],[7,GEUMRU,'인정(人定)이오! 문을 닫을 때가 되었소.'],[14,'horn'],[22,SEONJ,'선전표신과 부험, 약시함을 확인하시오.'],[28,HOGUN,'폐문하라!']]}}
+function seqPart(p,mode){const s=seqChange(mode==='out'?p:1-p),drop=UNIT[mode==='out'?1-p:1-p];s.T=s.T.filter(tr=>!drop.includes(tr.P));s.say=[[1,'drum'],[13,HOGUN,mode==='out'?'파수를 잠시 거둔다. 점심 휴식 후 다시 선다.':'파수를 다시 세운다! 각자 자리로!']];return s}
 // sample a track at time t
 function sampleKF(kf,t){if(t<=kf[0][0])return{a:kf[0],b:kf[0],f:0};for(let i=0;i<kf.length-1;i++){const a=kf[i],b=kf[i+1];if(t<=b[0])return{a,b,f:(t-a[0])/Math.max(.001,b[0]-a[0])}}const l=kf[kf.length-1];return{a:l,b:l,f:1}}
 function pose(P,ps,t){const A=P.arms;if(ps==='push'){A[0].rotation.x=A[1].rotation.x=-1.5}
@@ -1434,11 +1445,11 @@ function conch(){if(!AC||SND.vol<=0)return;const now=AC.currentTime,g=AC.createG
 const kstSec=()=>((Date.now()/1000+9*3600)%86400+86400)%86400;
 let cerAct=null,cerLastKey='',postedU=0;
 function cerSchedule(){const{day}=kst(),sec=kstSec();if(cerDemoT>=0){const D=[['o',76],['c',41],['x',63]];let t=cerDemoT;for(const[k,d]of D){if(t<d)return{key:'demo'+k,kind:k,t,p:0};t-=d}cerDemoT=-1;return null}
-  if(day===1)return null;for(const[m,name]of CER){const t=sec-m*60,kind=m===600?'o':m===930?'x':'c',dur=kind==='o'?76:kind==='c'?41:63;if(t>=0&&t<dur){const idx=CER.filter(c=>c[0]<m&&c[0]!==600).length;return{key:'r'+m,kind,t,p:idx%2}}}return null}
-function cerSteady(){if(cerDemoT>=0)return null;const{day}=kst(),sec=kstSec();if(era==='1897')return{u:0,open:true};if(era!=='now'||day===1)return null;const m=sec/60;if(m<600+76/60||m>=930)return null;const idx=CER.filter(c=>c[0]!==600&&c[0]!==930&&c[0]*60+41<=sec).length;return{u:idx%2,open:true}}
+  if(day===1)return null;for(const[m,,kind,p]of CER2){const t=sec-m*60;if(t>=0&&t<CDUR[kind])return{key:'r'+m,kind,t,p}}return null}
+function cerSteady(){if(cerDemoT>=0)return null;const{day}=kst(),sec=kstSec();if(era==='1897')return{u:0,open:true};if(era!=='now'||day===1)return null;let u=null;for(const[m,,k,p]of CER2){if(m*60+CDUR[k]>sec)break;u=k==='o'?p:k==='c'?1-p:k==='in'?p:null}return u==null?null:{u,open:true}}
 function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==='1897';
   const act=show&&era==='now'?cerSchedule():null;
-  if(act){if(act.key!==cerLastKey){cerLastKey=act.key;const p=act.kind==='o'?0:act.kind==='c'?(cerDemoT>=0?0:act.p):(cerDemoT>=0?1:act.p);cerAct=act.kind==='o'?seqOpen(p):act.kind==='c'?seqChange(p):seqClose(p);cerAct.fired=new Set();cerAct.on=new Set(cerAct.T.map(x=>x.P))}
+  if(act){srNow=null;srLamp.visible=false;if(act.key!==cerLastKey){cerLastKey=act.key;const p=cerDemoT>=0?(act.kind==='x'?1:0):act.p;cerAct=act.kind==='o'?seqOpen(p):act.kind==='c'?seqChange(p):act.kind==='out'||act.kind==='in'?seqPart(p,act.kind):seqClose(p);cerAct.fired=new Set();cerAct.on=new Set(cerAct.T.map(x=>x.P))}
     CAST.forEach(P=>{if(!cerAct.on.has(P))P.g.visible=false});
     for(const tr2 of cerAct.T){const{a,b,f}=sampleKF(tr2.kf,act.t);const lx=a[1]+(b[1]-a[1])*f,lz=a[2]+(b[2]-a[2])*f;const[x,z]=G2W(lx,lz);const P=tr2.P;
       const moving=f>0&&f<1&&Math.hypot(b[1]-a[1],b[2]-a[2])>.2;const hid=(a[4]==='hide'&&f>=1)||(b===a&&a[4]==='hide');P.g.visible=!hid;
@@ -1446,16 +1457,82 @@ function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==
       if(moving){const dx=x-px,dz=z-pz;if(Math.hypot(dx,dz)>1e-4)P.g.rotation.y=Math.atan2(dx,dz);animate(P,1.1,dt)}else{const fc=(f>=1?b:a)[3];if(FACE[fc]!=null)P.g.rotation.y=FACE[fc];animate(P,0,dt);pose(P,(f>=1?b:a)[4],t)}}
     if(cerAct.doors){let k=null;for(const[tt,v]of cerAct.doors)if(act.t>=tt)k=v;const d0=cerAct.doors[0],d1=cerAct.doors[1];if(act.t>=d0[0]&&act.t<d1[0])setDoors(d0[1]+(d1[1]-d0[1])*((act.t-d0[0])/(d1[0]-d0[0])));else if(act.t>=d1[0])setDoors(d1[1]);else setDoors(d0[1])}
     for(const s of cerAct.say){const id=s[0]+':'+cerLastKey;if(act.t>=s[0]&&!cerAct.fired.has(id)){cerAct.fired.add(id);const nearG=Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<90;if(s[1]==='drum'){if(nearG)cerDrum()}else if(s[1]==='horn'){if(nearG)conch()}else if(nearG){cerSay(s[1],s[2]);if(Math.hypot(s[1].g.position.x-pos.x,s[1].g.position.z-pos.z)<30)say(TC(s[2]),LANG,1,1,{g:'m',a:s[1]===HOGUN?'middle':'adult',i:s[1]===HOGUN?0:1,at:[s[1].g.position.x,s[1].g.position.z,30]})}}}}
-  else{cerAct=null;cerLastKey='';const st=show?cerSteady():null;CAST.forEach(P=>P.g.visible=false);
+  else{cerAct=null;cerLastKey='';const st=show?cerSteady():null;CAST.forEach(P=>P.g.visible=false);srLamp.visible=false;
     if(st){UNIT[st.u].forEach((P,k)=>{const[x,z]=G2W(...POST(k));P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=FACE.o;animate(P,0,dt);pose(P,'stand',t);P.b.rotation.y=Math.sin(t*.3+k)*.05})}
-    setDoors(st?(st.open?1:0):1)}
+    setDoors(st?(st.open?1:0):1);sunraTick(dt,t,st)}
   for(const e of cerBub){if(e.hidden)continue;e._t-=dt;const P=e._P;if(e._t<=0||!P.g.visible){e.hidden=true;continue}tmpV.set(P.g.position.x,P.hy+.7,P.g.position.z).project(camera);if(tmpV.z>1){e.style.opacity=0;continue}e.style.opacity=Math.min(1,e._t);const bw=Math.min(e.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));e.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}
 function cerDemoStart(){cerDemoT=0;cerLastKey=''}
-FEAT.push({id:'guard',eras:['now','1897'],name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 이 메타버스의 파수군은 한국 시간에 맞춰 운영 시간에만 나와 있고, 의식 시각에는 행진합니다.',
- tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다.','kt2'],['2022년 공개 일정은 개문 10:00, 교대 10:10·10:40·11:20·13:00·13:40·14:20·15:00, 폐문 15:30입니다. 2026년 안내에는 교대가 하루 6회로 적혀 있어 방문 전에 확인하세요.','mh7'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
-Object.assign(SRC,{kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
+// ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
+// Real 2026 schedule (royalguard.kr): 남대문시장 순라 after the 11:30 change (2대), 서울역 방면 순라 after the 14:45 change (1대).
+// Outside the real hours, on Mondays and over the lunch break the metaverse keeps a patrol going, after the Joseon 순라군
+// who walked the city between 인정 and 파루. Courses were routed on the map's free ground: through the gate passage,
+// over the 남대문로 crossing and round the market lanes, or along 세종대로 toward Seoul Station with a loop turnaround.
+const SRC_R={"M":[[-145,-35],[-151,-41],[-156,-43],[-152,-47],[-151,-47],[-145,-54],[-137,-62],[-134,-66],[-133,-64],[-121,-52],[-121,-46],[-122,-44],[-96,-44],[-91,-46],[-65,-46],[-64,-47],[-59,-47],[-55,-51],[-39,-58],[-41,-55],[-41,1],[-37,1],[-36,2],[-10,2],[-36,2],[-39,-1],[-39,-19],[-40,-20],[-41,-55],[-35,-61],[-25,-63],[-23,-65],[-17,-65],[-16,-66],[-11,-67],[-7,-62],[-11,-67],[-20,-67],[-25,-64],[-29,-64],[-31,-62],[-35,-61],[-39,-58],[-45,-58],[-47,-56],[-54,-56],[-55,-55],[-66,-55],[-74,-52],[-81,-51],[-91,-46],[-96,-44],[-122,-44],[-122,-49],[-121,-50],[-121,-52],[-134,-65],[-134,-66],[-137,-62],[-145,-54],[-151,-47],[-152,-47],[-156,-43],[-150,-37],[-145,-35]],"S":[[-145,-35],[-151,-41],[-156,-43],[-161,-38],[-161,-29],[-166,-24],[-166,-15],[-208,27],[-213,43],[-234,73],[-235,77],[-237,81],[-242,87],[-242,89],[-253,102],[-253,116],[-255,120],[-255.1,120.2],[-255.3,120.4],[-255.4,120.5],[-255.6,120.7],[-255.7,120.8],[-255.9,121.0],[-256.1,121.1],[-256.3,121.2],[-256.6,121.2],[-256.8,121.3],[-257.0,121.3],[-257.2,121.3],[-258.2,121.9],[-258.9,122.8],[-259.1,123.9],[-258.9,125.0],[-258.2,125.9],[-257.1,126.4],[-256.0,126.4],[-255.0,126.0],[-254.2,125.1],[-253.9,124.0],[-254.1,122.9],[-254.7,122.0],[-254.8,121.8],[-254.9,121.6],[-255.0,121.4],[-255.0,121.1],[-255.0,120.9],[-255.1,120.7],[-255.1,120.5],[-255.0,120.2],[-255.0,120.0],[-254.9,119.8],[-254.8,119.6],[-255,120],[-253,116],[-253,102],[-242,89],[-242,87],[-237,81],[-235,77],[-234,73],[-213,43],[-208,27],[-166,-15],[-166,-24],[-161,-29],[-161,-38],[-156,-43],[-151,-41],[-145,-35]]};
+const SRV=.85,SRK=[[0,0],[1.7,-.6],[1.7,.6],[3.4,-.6],[3.4,.6],[5.1,-.6],[5.1,.6]],SRTAIL=5.1;
+function srBuild(P,stops){const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const L=cum[cum.length-1];
+  const near=(q,from)=>{let bs=from,bd=1e9;for(let i=0;i<P.length-1;i++){if(cum[i+1]<from)continue;const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dz)/l2)),d=Math.hypot(a[0]+dx*t-q[0],a[1]+dz*t-q[1]),s=cum[i]+t*(cum[i+1]-cum[i]);if(s>=from&&d<bd-.01){bd=d;bs=s}if(bd<.5&&s>bs+30)break}return bs};
+  const H=[];let s0=0;for(const st of stops){const s=near(st.at,s0);H.push({...st,s});s0=s+1}
+  const K=[[0,0]];let t=0,s=0;for(const h of H){t+=(h.s-s)/SRV;s=h.s;K.push([t,s]);h.t=t;t+=h.dur;K.push([t,s])}t+=(L-s)/SRV;K.push([t,L]);
+  return{P,cum,L,K,H,D:t+SRTAIL/SRV+1}}
+const SRCO={};
+{const front=G2W(-16,0);
+ SRCO.M=srBuild(SRC_R.M,[{at:front,dur:12,face:'g',say:'순라를 돈다! 숭례문 안팎과 시전을 두루 살펴라.'},{at:[-122.5,-44],dur:5},{at:[-10,2],dur:20,say:'불조심, 도둑 조심! 시전은 이상 없는가?'},{at:[-96.5,-44],dur:5},{at:front,dur:8,face:'g',say:'순라를 마쳤소. 도성 안팎 이상 없음!'}]);
+ SRCO.S=srBuild(SRC_R.S,[{at:front,dur:12,face:'g',say:'순라를 돈다! 남대문 밖 칠패 길목까지 살펴라.'},{at:SRC_R.S[Math.floor(SRC_R.S.length/2)-18],dur:15,say:'서울역 쪽 길목 이상 없음! 돌아간다.'},{at:front,dur:8,face:'g',say:'순라를 마쳤소. 도성 안팎 이상 없음!'}])}
+const srS=(c,t)=>{const K=c.K;if(t<=0)return 0;for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*((t-a[0])/Math.max(1e-6,b[0]-a[0]))}return c.L+(t-K[K.length-1][0])*SRV};
+const srPt=(c,s)=>{s=Math.max(0,Math.min(c.L,s));let i=1;while(i<c.cum.length-1&&c.cum[i]<s)i++;const a=c.P[i-1],b=c.P[i],l=c.cum[i]-c.cum[i-1]||1,f=(s-c.cum[i-1])/l;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+// which patrol is out now (KST, synced for everyone): {c:'M'|'S', t, u, key} or null
+function srPlan(){if(era!=='now'||cerDemoT>=0)return null;const{day}=kst(),sec=kstSec();
+  const fit=(a,b,k0)=>{let t0=a,k=0;for(;;){const c=k%2?'S':'M',D=SRCO[c].D;if(t0+D>b)return null;if(sec<t0+D)return sec>=t0?{c,t:sec-t0,u:(k0+k)%2,key:c+Math.round(t0)}:null;t0+=D+90;k++}};
+  if(day===1)return fit(0,86400,0);const o=600*60,x=930*60+64;
+  if(sec<o-10)return fit(0,o-10,0);if(sec>=x+5)return fit(x+5,86400,1);
+  const one=(m,c,u)=>{const t=sec-(m*60+42);return t>=0&&t<SRCO[c].D?{c,t,u,key:'r'+m}:null};
+  return one(690,'M',1)||one(885,'S',0)||(sec>=780*60+42&&sec<840*60?fit(780*60+42,840*60-5,0):null)}
+// a 청사초롱 for the night patrol
+const srLamp=(()=>{const g=new THREE.Group();part(new THREE.CylinderGeometry(.012,.012,.5,5),CERC.pole,0,-.25,0,g);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.12,10),new THREE.MeshBasicMaterial({color:'#3a5fb0'}));top.position.y=-.52;g.add(top);
+  const bot=new THREE.Mesh(new THREE.CylinderGeometry(.11,.09,.14,10),new THREE.MeshBasicMaterial({color:'#e0473a'}));bot.position.y=-.65;g.add(bot);
+  g.position.set(0,-.62,.12);g.visible=false;HOGUN.arms[0].add(g);return g})();
+let srNow=null,srFired=new Set();
+function srMembers(p){return[HOGUN,...UNIT[p.u]]}
+function sunraTick(dt,t,st){const p=srPlan();srNow=p;srLamp.visible=false;if(!p)return;if(st&&st.u===p.u)return;
+  const c=SRCO[p.c],sl=srS(c,p.t),halt=c.H.find(h=>p.t>=h.t&&p.t<h.t+h.dur),moving=!halt&&sl<c.L;
+  srMembers(p).forEach((P,k)=>{const[off,lat]=SRK[k],s=sl-off;if(s<0||s>c.L){P.g.visible=false;return}
+    const a=srPt(c,s-.6),b=srPt(c,s+.6),dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,[x,z]=srPt(c,s);
+    P.g.visible=true;P.g.position.set(x-dz/L*lat,0,z+dx/L*lat);P.b.rotation.y=0;
+    if(moving&&s<c.L-.05){P.g.rotation.y=Math.atan2(dx,dz);animate(P,.9,dt)}
+    else{P.g.rotation.y=halt&&halt.face&&FACE[halt.face]!=null?FACE[halt.face]:Math.atan2(dx,dz);animate(P,0,dt);pose(P,P===HOGUN&&halt&&halt.say&&p.t<halt.t+3?'cmd':'stand',t)}});
+  srLamp.visible=!!night&&HOGUN.g.visible;
+  // walkers step aside for the column
+  for(const P of srMembers(p)){if(!P.g.visible)continue;const gx=Math.floor(P.g.position.x),gz=Math.floor(P.g.position.z);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const A=NGR.get((gx+i)*4096+gz+j);if(A)for(const n of A){if(!n.path||n.lat==null)continue;const ddx=n.g.position.x-P.g.position.x,ddz=n.g.position.z-P.g.position.z,d=Math.hypot(ddx,ddz);
+      if(d<.8){const hw=Math.max(1,Math.min(3.5,(n.path.w||3)*.5)),side=n.lat>=0?1:-1;n.lat=Math.max(-hw,Math.min(hw,n.lat+side*Math.min(.8,(.8-d)*3)*dt*3))}}}}
+  for(const h of c.H){if(!h.say)continue;const id=p.key+':'+h.s;if(p.t>=h.t&&p.t<h.t+h.dur&&!srFired.has(id)){srFired.add(id);if(srFired.size>40)srFired=new Set([id]);
+    if(Math.hypot(HOGUN.g.position.x-pos.x,HOGUN.g.position.z-pos.z)<60)cerSay(HOGUN,h.say)}}}
+// hold the 남대문로 crossing while the column is on or about to step onto it
+function sunraHold(){if(!srNow)return false;const[a,b]=CW[0],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;
+  for(const P of srMembers(srNow)){if(!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<4.5)return true}return false}
+function srText(){const p=srNow;if(!p)return '';return TC(p.c==='M'?'지금 순라군이 남대문시장 쪽을 돌고 있습니다.':'지금 순라군이 서울역 쪽 길목을 돌고 있습니다.')}
+Object.assign(I18N.CT,{
+ '순라를 돈다! 숭례문 안팎과 시전을 두루 살펴라.':['Patrol, march! Look over the gate and the market streets.','巡邏に出る!崇礼門の内外と市場をくまなく見回れ。','开始巡逻!把崇礼门内外和集市都查看一遍。'],
+ '불조심, 도둑 조심! 시전은 이상 없는가?':['Mind the fires, mind the thieves! All well in the market?','火の用心、泥棒に用心!市場に異常はないか?','小心火烛,提防盗贼!集市一切正常吗?'],
+ '순라를 마쳤소. 도성 안팎 이상 없음!':['Patrol complete. All is well inside and outside the walls!','巡邏を終えた。都の内外に異常なし!','巡逻完毕。城内城外一切正常!'],
+ '순라를 돈다! 남대문 밖 칠패 길목까지 살펴라.':['Patrol, march! Check the road outside the gate as far as Chilpae.','巡邏に出る!南大門の外、七牌の道筋まで見回れ。','开始巡逻!一直查看到南大门外七牌的路口。'],
+ '서울역 쪽 길목 이상 없음! 돌아간다.':['All clear toward Seoul Station! Turning back.','ソウル駅側の道筋に異常なし!引き返す。','首尔站方向路口一切正常!返回。'],
+ '지금 순라군이 남대문시장 쪽을 돌고 있습니다.':['The patrol is making its round of Namdaemun Market now.','いま巡邏の兵が南大門市場を見回っています。','巡逻队现在正在南大门市场一带巡逻。'],
+ '지금 순라군이 서울역 쪽 길목을 돌고 있습니다.':['The patrol is out on the road toward Seoul Station now.','いま巡邏の兵がソウル駅方面の道を見回っています。','巡逻队现在正在首尔站方向的路口巡逻。'],
+ '점심 휴식':['lunch break','昼休み','午休'],'파수 재개':['return of the guard','把守再開','恢复守门'],
+ '파수를 잠시 거둔다. 점심 휴식 후 다시 선다.':['Stand down for now. We stand guard again after lunch.','把守をいったん解く。昼休みの後にまた立つ。','暂时撤岗,午休后再上岗。'],
+ '파수를 다시 세운다! 각자 자리로!':['Guard, resume! To your posts!','把守を再開する!各自持ち場へ!','恢复守门!各就各位!'],
+ '월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다. 13:00~14:00은 점심시간입니다.':['Held at Sungnyemun Plaza every day except Monday, 10:00–15:40, free to watch. 13:00–14:00 is a lunch break.','月曜を除く毎日10:00〜15:40に崇礼門広場で行われ、観覧は無料です。13:00〜14:00は昼休みです。','除周一外每天10:00–15:40在崇礼门广场举行,免费观看。13:00–14:00为午休。'],
+ '2026년 공식 일정은 개문 10:00, 교대 10:45·11:30·12:15, 점심 13:00~14:00, 파수 재개 14:00, 교대 14:45, 폐문 15:30입니다. 순라의식은 남대문시장(11:30~11:45, 2대)과 서울역(14:45~15:00, 1대)으로 나갑니다.':['The official 2026 schedule: opening 10:00, changes at 10:45, 11:30 and 12:15, lunch 13:00–14:00, guard resumes 14:00, change 14:45, closing 15:30. Patrols go to Namdaemun Market (11:30–11:45, 2nd unit) and Seoul Station (14:45–15:00, 1st unit).','2026年の公式日程は開門10:00、交代10:45・11:30・12:15、昼休み13:00〜14:00、把守再開14:00、交代14:45、閉門15:30です。巡邏儀式は南大門市場(11:30〜11:45、2隊)とソウル駅(14:45〜15:00、1隊)へ出ます。','2026年官方日程:开门10:00,换岗10:45·11:30·12:15,午休13:00–14:00,14:00恢复守门,换岗14:45,关门15:30。巡逻仪式前往南大门市场(11:30–11:45,第二队)和首尔站(14:45–15:00,第一队)。'],
+ '운영 시간 밖과 월요일, 점심시간에는 조선의 순라군처럼 순라 행렬이 숭례문과 시장, 서울역 쪽 길목을 계속 돕니다. 이 부분은 메타버스 연출입니다.':['Outside the real hours, on Mondays and over lunch, a patrol keeps walking the gate, the market and the road toward Seoul Station, like the Joseon night watch. This part is staged for the metaverse.','実際の運営時間外や月曜、昼休みには、朝鮮の巡邏軍のように巡邏の列が崇礼門と市場、ソウル駅方面を回り続けます。この部分はメタバースの演出です。','在实际运营时间以外、周一和午休时,巡逻队会像朝鲜的巡逻军一样,持续巡视崇礼门、市场和首尔站方向的路口。这部分是元宇宙的演出。']});
+if(I18N.FT&&I18N.FT.guard)I18N.FT.guard[1]=['A re-enactment of the guards who kept the city gates in Joseon. It opens with the gate-opening rite, continues with changes of the guard and ends with the gate-closing rite. After a change, the unit going off duty patrols toward Namdaemun Market or Seoul Station. The guards here move on Korean time.','朝鮮時代に都の門を守った把守軍の儀式を再現した行事です。門を開く開門儀式に始まり、交代儀式が続き、門を閉じる閉門儀式で終わります。交代の後は休む隊が南大門市場やソウル駅方面へ巡邏に出ます。このメタバースの把守軍は韓国時間に合わせて動きます。','再现朝鲜时代守卫都城城门的把守军仪式。以开门仪式开始,接着是换岗仪式,以关门仪式结束。换岗后,下岗的队伍会到南大门市场或首尔站方向巡逻。这个元宇宙里的把守军按韩国时间行动。'];
+
+FEAT.push({id:'guard',eras:['now','1897'],name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 교대 뒤에는 쉬는 조가 남대문시장이나 서울역 쪽으로 순라를 돕니다. 이 메타버스의 파수군은 한국 시간에 맞춰 움직입니다.',
+ tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다. 13:00~14:00은 점심시간입니다.','rg1'],['2026년 공식 일정은 개문 10:00, 교대 10:45·11:30·12:15, 점심 13:00~14:00, 파수 재개 14:00, 교대 14:45, 폐문 15:30입니다. 순라의식은 남대문시장(11:30~11:45, 2대)과 서울역(14:45~15:00, 1대)으로 나갑니다.','rg1'],['운영 시간 밖과 월요일, 점심시간에는 조선의 순라군처럼 순라 행렬이 숭례문과 시장, 서울역 쪽 길목을 계속 돕니다. 이 부분은 메타버스 연출입니다.','rg1'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
+Object.assign(SRC,{rg1:['숭례문 파수의식 공식 누리집, 「행사 절차 및 일정」(2026)','https://www.royalguard.kr/sungnyemun_process'],kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
 {const f=FEAT[FEAT.length-1];const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z;FP.guard=f}
-function cerText(){const c=cerState();if(c.now)return TCF('지금 {0} 중입니다.',TC(c.now));if(c.mon)return TC('오늘은 월요일이라 파수의식이 쉽니다.');if(c.next){const d=Math.ceil(c.next[0]-c.m);return d>=60?TCF('다음 {0}까지 {2}시간 {1}분 남았습니다.',TC(c.next[1]),d%60,Math.floor(d/60)):TCF('다음 {0}까지 {1}분 남았습니다.',TC(c.next[1]),d)}return TC('오늘 의식은 끝났습니다. 내일(월요일 제외) 10:00에 문을 엽니다.')}
+function cerText(){const c=cerState(),sr=srText();if(sr)return sr;if(c.now)return TCF('지금 {0} 중입니다.',TC(c.now));if(c.mon)return TC('오늘은 월요일이라 파수의식이 쉽니다.');if(c.next){const d=Math.ceil(c.next[0]-c.m);return d>=60?TCF('다음 {0}까지 {2}시간 {1}분 남았습니다.',TC(c.next[1]),d%60,Math.floor(d/60)):TCF('다음 {0}까지 {1}분 남았습니다.',TC(c.next[1]),d)}return TC('오늘 의식은 끝났습니다. 내일(월요일 제외) 10:00에 문을 엽니다.')}
 // ---------- crosswalks and signals on 소월로 / 남대문로 in front of the gate ----------
 MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-124,-90],[-124,-124]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
 {const zb=new Batch();CW.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];zb.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
@@ -4815,7 +4892,7 @@ function tickBody(){
   if(race){race.t+=dt;if(race.t<0)raceEl.innerHTML=`${Math.ceil(-race.t)}<br><small>${TC('숭례문까지 달리세요')}</small>`;else{raceEl.innerHTML=`${TCF('{0}초',race.t.toFixed(1))}<br><small>${TCF('목표 45초 · 최고 {0}',best?TCF('{0}초',best.toFixed(1)):TC('없음'))}</small>`;
     if(Math.hypot(FP.gate.px-pos.x,FP.gate.pz-pos.z)<16){const r=race.t;race=null;if(!best||r<best){best=r;save('ndm-best',best)}raceEl.innerHTML=`${TCF('{0}초 도착!',r.toFixed(1))}<br><small>${TC(r<=45?'목표 달성':'45초 안에 다시 도전해 보세요')} · ${TCF('최고 {0}초',best.toFixed(1))}</small>`;setTimeout(()=>{if(!race)raceEl.hidden=true},4000);if(r<=45){confetti();earn(rndWon(3000,6000),'달리기 성공')}checkQuests()}}}
   SAFE(()=>cerTick(dt,t));
-  {const ph=(t%24);const red=ph>=14;if(red!==carRed){carRed=red;carL.color.set(red?'#c4302b':'#2fa84f');pedM.color.set(red?'#2fa84f':'#c4302b')}
+  {const ph=(t%24);const red=ph>=14||sunraHold();if(red!==carRed){carRed=red;carL.color.set(red?'#c4302b':'#2fa84f');pedM.color.set(red?'#2fa84f':'#c4302b')}
    if(!red&&(era==='now'||era==='1970')&&onCrosswalk(pos.x,pos.z)&&!crossWarn){crossWarn=1;toast(TC(kidMode()?'빨간불이에요! 초록불에 건너요':'보행 신호가 빨간불입니다'))}if(!onCrosswalk(pos.x,pos.z))crossWarn=0}
   for(const c of cats){if(!c.g.visible)continue;if(c.leave>0){c.leave-=dt;const a=c.g.rotation.y;c.g.position.x+=Math.sin(a)*4.2*dt;c.g.position.z+=Math.cos(a)*4.2*dt;c.g.position.y=Math.abs(Math.sin(c.leave*14))*.08;c.tail.rotation.z=Math.sin(t*12)*.6;if(c.heart){c.heart.position.y+=dt*.5;c.heart.material.opacity=Math.min(1,c.leave)}if(c.leave<=0)c.g.visible=false;continue}const d=Math.hypot(c.x-pos.x,c.z-pos.z);if(d>60)continue;c.tail.rotation.z=Math.sin(t*2+c.x)*.5;if(d<6)c.head.rotation.y=Math.atan2(pos.x-c.x,pos.z-c.z)-c.g.rotation.y;
     if(!c.found&&d<2.2){c.found=true;c.leave=3.2;c.g.rotation.y=Math.atan2(c.x-pos.x,c.z-pos.z);const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthTest:false}));hs.scale.set(.45,.45,1);hs.position.set(0,.95,0);c.g.add(hs);c.heart=hs;catGot.add(c.id);save('ndm-cats',[...catGot]);toast(TCF('야옹~ 고양이를 찾았어요 {0}/9',catGot.size));earn(rndWon(1000,5000),'고양이를 찾았어요');checkQuests()}}
