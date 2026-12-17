@@ -224,7 +224,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.21</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.23</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -736,12 +736,14 @@ if(RS)(()=>{
   s.shadowSide=m.shadowSide;if(o.col)s.color.set(o.col);if(s.normalMap){const k=o.ns??1;s.normalScale.set(k,-k)}weather(s,o.w??1);s.userData.src=m;s.userData.c0=m.color.getHex();s.userData.e0=m.emissiveIntensity;RSM.set(m,s);rsList.push(s);return s}
  const swap=(root,o,skip)=>root.traverse(x=>{if(skip&&skip(x))return;if(x.isMesh&&x.material){if(Array.isArray(x.material))x.material=x.material.map(m=>rsMat(m,o));else x.material=rsMat(x.material,o)}});
  const kids=(a,b)=>scene.children.slice(MK[a],MK[b]);
- kids('mk0','mk1').forEach((m,i)=>{if(m.isMesh&&m.material.map===paveTex){const uv=m.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setY(k,-uv.getY(k));uv.needsUpdate=true}swap(m,{w:0,r:.95});if(m.isMesh&&m.material.map===paveTex)m.material.color.set('#e4dacb');if(m.isMesh){m.material.polygonOffset=true;m.material.polygonOffsetFactor=-1-i;m.material.polygonOffsetUnits=-2-2*i}});
+ kids('mk0','mk1').forEach((m,i)=>{if(m.isMesh&&m.material.map===paveTex){const uv=m.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setY(k,-uv.getY(k));uv.needsUpdate=true}swap(m,{w:0,r:.95});if(m.isMesh&&m.material.map===paveTex)m.material.color.set('#e4dacb');});
+ // the base ground plane gives way in depth, so the lawn and paving never flicker grey; roads keep their height order above the paving
+ ground.material.polygonOffset=true;ground.material.polygonOffsetFactor=4;ground.material.polygonOffsetUnits=8;
  {const pl=kids('mk0','mk1')[1];if(pl&&pl.isMesh){const c=cv(256,256),g=c.getContext('2d');g.fillStyle='#4f6a40';g.fillRect(0,0,256,256);blot(g,256,256,26,'rgba(70,92,50,A)',14,50,.5);blot(g,256,256,14,'rgba(120,128,80,A)',10,40,.2);
    for(let i=0;i<14000;i++){g.globalAlpha=.25+rr()*.4;g.fillStyle=['#435e37','#66824e','#5a7646','#384f2e','#71894f'][i%5];g.fillRect(rr()*256,rr()*256,1,1.5+rr()*2.5)}g.globalAlpha=1;
    pl.material.map=tex(c,1,1);pl.material.color.set('#ffffff');pl.material.needsUpdate=true}}kids('rd0','rd1').forEach(m=>{swap(m,{w:0,r:.92});if(m.isMesh&&m.material.map===paveTex){m.material.color.set('#e4dacb');
-   // paved lanes lie flush with the market floor (4 cm lower) so the joints line up without a step; the draw order keeps them on top
-   m.position.y=-.036;m.material.polygonOffset=true;m.material.polygonOffsetFactor=-4;m.material.polygonOffsetUnits=-8}});
+   // paved lanes lie almost flush with the market floor (3.4 cm lower, still under the asphalt and road markings) so the joints line up without a step
+   m.position.y=-.034}});
  kids('b0','b1').forEach(m=>{if(m===INTG)return;swap(m,{})});
  kids('w0','w1').forEach(m=>swap(m,{ns:1.4}));kids('t0','t1').forEach(m=>swap(m,{w:.4}));
  kids('g0','g1').forEach(m=>swap(m,m.isInstancedMesh?{w:.5}:{r:.55,mt:.25,w:.6}));kids('x0','x1').forEach(m=>swap(m,{r:.6,w:.5}));kids('x1','tw1').forEach(m=>swap(m,{w:0}));
@@ -816,7 +818,8 @@ if(RS)(()=>{
  inst(new THREE.CylinderGeometry(1,1,1,14),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.45,metalness:.35}),tanks,(dm,[x,y,z,r],tc)=>{const s=.8+r*.7;dm.position.set(x,y+.15+s*.8,z);dm.scale.set(s,s*1.6,s);dm.rotation.set(0,0,0);tc.set(r<.5?'#bfc5c9':r<.8?'#7fb0c8':'#e8e2d2')});
  inst(new THREE.BoxGeometry(.95,.75,.4),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.6,metalness:.2}),acs,(dm,[x,y,z,r],tc)=>{dm.position.set(x,y+.38,z);dm.scale.set(1,1,1);dm.rotation.set(0,r*6.28,0);tc.set(r<.6?'#e6e6e2':'#b9bcbf')});
  inst(new THREE.BoxGeometry(3.2,2.6,2.8),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9}),huts,(dm,[x,y,z,r],tc)=>{dm.position.set(x,y+1.3,z);dm.scale.set(1,1,1);dm.rotation.set(0,r*6.28,0);tc.set(r<.5?'#d9d3c6':'#c7cfcf')});
- {const wa=[];edges.forEach((e,ei)=>{const fl=Math.floor(e.b.h/3.3);for(let f=1;f<fl&&f<8;f++){if(hash(ei,200+f)>.33)continue;const t=.15+hash(ei,220+f)*.7,p=[e.a[0]+(e.c[0]-e.a[0])*t,e.a[1]+(e.c[1]-e.a[1])*t];wa.push([p[0]+e.n[0]*.24,f*3.3+.55,p[1]+e.n[1]*.24,Math.atan2(e.n[0],e.n[1])])}});
+ {const wa=[];edges.forEach((e,ei)=>{const fl=Math.floor(e.b.h/3.3);for(let f=2;f<fl&&f<8;f++){if(hash(ei,200+f)>.33)continue;// never on the signboard floor, and clear of the vertical sign near the edge start
+   const t0=Math.min(.5,2/e.len),t=t0+hash(ei,220+f)*(.92-t0);if(t>=.92)continue;const p=[e.a[0]+(e.c[0]-e.a[0])*t,e.a[1]+(e.c[1]-e.a[1])*t];wa.push([p[0]+e.n[0]*.24,f*3.3+.55,p[1]+e.n[1]*.24,Math.atan2(e.n[0],e.n[1])])}});
   inst(new THREE.BoxGeometry(.85,.62,.36),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.6,metalness:.15}),wa,(dm,[x,y,z,ry],tc)=>{dm.position.set(x,y,z);dm.rotation.set(0,ry,0);dm.scale.set(1,1,1);tc.set('#e4e4df')})}
  roofTop.traverse(o=>{if(o.isInstancedMesh)weather(o.material,.5)});
 
@@ -1841,7 +1844,7 @@ Object.assign(SRC,{rg1:['숭례문 파수의식 공식 누리집, 「행사 절�
 {const f=FEAT[FEAT.length-1];const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z;FP.guard=f}
 function cerText(){const c=cerState(),sr=srText();if(sr)return sr;if(c.now)return TCF('지금 {0} 중입니다.',TC(c.now));if(c.mon)return TC('오늘은 월요일이라 파수의식이 쉽니다.');if(c.next){const d=Math.ceil(c.next[0]-c.m);return d>=60?TCF('다음 {0}까지 {2}시간 {1}분 남았습니다.',TC(c.next[1]),d%60,Math.floor(d/60)):TCF('다음 {0}까지 {1}분 남았습니다.',TC(c.next[1]),d)}return TC('오늘 의식은 끝났습니다. 내일(월요일 제외) 10:00에 문을 엽니다.')}
 // ---------- crosswalks and signals on 소월로 / 남대문로 in front of the gate ----------
-MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-73.1,-103.5],[-75,-123]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
+MKs('c0');const CW=[[[-121,-44],[-97,-44]],[[-73.1,-103.5],[-75,-123]],[[17.2,171.8],[25.3,184.4]],[[30.9,-146.3],[25.6,-162]],[[113.7,-168.4],[109.7,-185.4]]];const pedM=new THREE.MeshBasicMaterial({color:'#c4302b'}),carL=new THREE.MeshBasicMaterial({color:'#2fa84f'});let carRed=false;
 {const zb=new Batch();CW.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];zb.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
   [a,b].forEach((e,k)=>{const sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1);cyl(.07,3.2,M('#55595e'),sx,1.6,sz);const h=box(.4,.7,.3,M('#2b2b2d'),sx,3.1,sz);const lamp=new THREE.Mesh(new THREE.PlaneGeometry(.26,.26),pedM);lamp.position.set(sx,3.15,sz);lamp.lookAt(e[0]+d[0]*(k?-10:10),3.15,e[1]+d[1]*(k?-10:10));lamp.translateZ(.17);scene.add(lamp)})});
  zb.mesh(new THREE.MeshBasicMaterial({color:'#fbfbf8',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}))}
