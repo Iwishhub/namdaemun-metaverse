@@ -226,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.82</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.83</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1107,7 +1107,14 @@ function ncEraSkin(c,V){const M8=NC.skG||(NC.skG=new Map());let g=M8.get(c);if(g
  for(let t=0;t<I.length;t+=3)if(ok(I[t])&&ok(I[t+1])&&ok(I[t+2]))keep.push(I[t],I[t+1],I[t+2]);g.setIndex(keep);M8.set(c,g);return g}
 function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===vid)return;if(cur){cur.m.forEach(m=>m.parent&&m.parent.remove(m));P.eb8=null}
  const own=[];P.g.traverse(o=>{if(o.userData.nc8)own.push(o)});
- if(!vid||!NC.V[vid]){own.forEach(o=>{if(o.userData.nc8h){o.visible=true;delete o.userData.nc8h}});return}
+ // v10.83 the head mesh is baked with a hole where its own hair sits; under a different hairdo (a parted, pulled-back hanbok style) that hole
+ // showed as ragged patches on the forehead. The era body brings its own head and face shell (same face texture, the UVs are shared).
+ const fcM=own.find(o=>o.userData.nc8==='face'&&!o.isSkinnedMesh),hdSw=(m,g)=>{if(!m)return;if(!m.userData.g0)m.userData.g0=m.geometry;m.geometry=g||m.userData.g0};
+ if(!vid||!NC.V[vid]){hdSw(P.head,null);hdSw(fcM,null);own.forEach(o=>{if(o.userData.nc8h){o.visible=true;delete o.userData.nc8h}});return}
+ {const V2=NC.V[vid],hs=V2.ch.find(c=>c.s==='h'&&c.m==='skin'),hf=V2.ch.find(c=>c.s==='h'&&c.m==='face');if(hs&&hf&&P.head&&fcM){hdSw(P.head,ncGeo(hs));hdSw(fcM,ncGeo(hf))}
+  // a hair-coloured scalp inside the hairdo, so the thin, simplified hair edge shows no skin through its gaps when seen from above
+  const hr=V2.ch.find(c=>c.s==='h'&&c.m==='hair');if(hs&&hr&&P.head){const a=ncGeo(hs),b=ncGeo(hr);a.computeBoundingBox();b.computeBoundingBox();const A=a.boundingBox,B=b.boundingBox,cy=A.max.y-.06,cz=(A.min.z+A.max.z)/2;
+   const sc=new THREE.Mesh(NC.scG||(NC.scG=new THREE.SphereGeometry(1,18,10,0,6.2832,0,Math.PI*.5)),null);sc.position.set(0,cy,cz-.004);sc.scale.set((A.max.x-A.min.x)/2*.93,Math.max(.05,B.max.y-cy-.014),(A.max.z-A.min.z)/2*.9);sc.userData.sc8=1;P.eb8sc=sc}}
  const V=NC.V[vid],keep=o=>o===P.head||o.userData.nc8==='face'||o.userData.nc8==='head',find=k=>{const o=own.find(o=>o.userData.nc8===k&&!o.isSkinnedMesh)||own.find(o=>o.userData.nc8===k);return o&&o.material};
  const skinM=find('skin')||ncPh(skin),hairMat=find('hair')||ncHair(V),shoeMat=find('shoes')||ncPh(shoeM);
  own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
@@ -1115,6 +1122,7 @@ function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===
  for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
   if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;P.g.add(m);made.push(m);continue}
   const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
+ if(P.eb8sc){if(P.eb8sc.userData.on)P.eb8sc.parent&&P.eb8sc.parent.remove(P.eb8sc);P.eb8sc.material=hairMat;P.head.add(P.eb8sc);made.push(P.eb8sc);P.eb8sc.userData.on=1;P.eb8sc=null}
  P.eb8={id:vid,m:made}}
 function eraBodyId(p,kid,young,r){if(kid||/^(gk|bk)$/.test(p.nc))return p.fem?'hkf':'hkm';if(p.fem)return young||p.age8==='young'?'hf1':'hf2';if(young||p.age8==='young')return 'hm1';return r<.22?'r1':r<.4?'r2':'hm2'}
 // v10.66 face variety: ordinary NPCs of the same body no longer share one face. Each body's baked face is split into brows, eyes,
