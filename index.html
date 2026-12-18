@@ -226,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.83</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.85</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1105,12 +1105,25 @@ function ncEraSkin(c,V){const M8=NC.skG||(NC.skG=new Map());let g=M8.get(c);if(g
  let T=0;for(const d of V.ch)if(d.s==='sk'&&d.m==='top'){const q=ncGeo(d),qs=q.attributes.skinIndex,qp=q.attributes.position;for(let i=0;i<qp.count;i++)if(qs.getX(i)===0)T=Math.max(T,qp.getY(i))}T=T?T-.12:1e9;
  const ok=i=>{const b=si.getX(i),y=p.getY(i);return b===6||b===8||(b===0&&y>T)||((b===2||b===4)&&y<.22)},keep=[];
  for(let t=0;t<I.length;t+=3)if(ok(I[t])&&ok(I[t+1])&&ok(I[t+2]))keep.push(I[t],I[t+1],I[t+2]);g.setIndex(keep);M8.set(c,g);return g}
+// v10.85 seated chima: the skirt bones follow the thighs, so on a bench the front swung up level with the thighs and stuck far out.
+// A second copy of the chima for sitting: below the hips its front rides on the thighs and, past the knees, on the shins
+// (so it lies over the lap and falls to the feet), its back stays with the body. Swapped in while both thighs are raised.
+function ncChimaSit(g0){if(g0.userData.sit)return g0.userData.sit;const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=p.count;
+ let z0=1e9,z1=-1e9;for(let i=0;i<N;i++){z0=Math.min(z0,p.getZ(i));z1=Math.max(z1,p.getZ(i))}const cz=(z0+z1)/2,SI=new Float32Array(N*4),SW=new Float32Array(N*4),cl=v=>Math.max(0,Math.min(1,v));
+ for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=cl((.93-y)/.13),f=cl((Math.cos(Math.atan2(x,z-cz))+.1)/.6),a=cl(.5+x/.1),kn=y<.52;
+  const o0=si.getX(i),o1=si.getY(i);let w0=sw.getX(i),w1=sw.getY(i);const ws=(w0+w1)||1;w0/=ws;w1/=ws;
+  SI[i*4]=kn?2:1;SI[i*4+1]=kn?4:3;SI[i*4+2]=0;SI[i*4+3]=o0;
+  SW[i*4]=h*f*(1-a);SW[i*4+1]=h*f*a;SW[i*4+2]=h*(1-f);SW[i*4+3]=1-h;
+  if(o1!==o0&&w1>0){/* keep the second original bone where the top blends */SW[i*4+3]=(1-h)*w0;if(h<1e-3){SI[i*4+2]=o1;SW[i*4+2]=(1-h)*w1}}}
+ g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g0.userData.sit=g;return g}
 function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===vid)return;if(cur){cur.m.forEach(m=>m.parent&&m.parent.remove(m));P.eb8=null}
  const own=[];P.g.traverse(o=>{if(o.userData.nc8)own.push(o)});
  // v10.83 the head mesh is baked with a hole where its own hair sits; under a different hairdo (a parted, pulled-back hanbok style) that hole
  // showed as ragged patches on the forehead. The era body brings its own head and face shell (same face texture, the UVs are shared).
  const fcM=own.find(o=>o.userData.nc8==='face'&&!o.isSkinnedMesh),hdSw=(m,g)=>{if(!m)return;if(!m.userData.g0)m.userData.g0=m.geometry;m.geometry=g||m.userData.g0};
- if(!vid||!NC.V[vid]){hdSw(P.head,null);hdSw(fcM,null);own.forEach(o=>{if(o.userData.nc8h){o.visible=true;delete o.userData.nc8h}});return}
+ if(!vid||!NC.V[vid]){hdSw(P.head,null);if(P.hdY0!=null){P.head.position.y=P.hdY0;P.hdY0=null}hdSw(fcM,null);own.forEach(o=>{if(o.userData.nc8h){o.visible=true;delete o.userData.nc8h}});return}
+ // v10.85 the head sits where the era body's neck is (older people's own heads sat 6 cm higher, leaving a long bare neck)
+ if(P.head&&P!==player&&!P.gu){if(P.hdY0==null)P.hdY0=P.head.position.y;P.head.position.y=NC.V[vid].G.h[1]}
  {const V2=NC.V[vid],hs=V2.ch.find(c=>c.s==='h'&&c.m==='skin'),hf=V2.ch.find(c=>c.s==='h'&&c.m==='face');if(hs&&hf&&P.head&&fcM){hdSw(P.head,ncGeo(hs));hdSw(fcM,ncGeo(hf))}
   // a hair-coloured scalp inside the hairdo, so the thin, simplified hair edge shows no skin through its gaps when seen from above
   const hr=V2.ch.find(c=>c.s==='h'&&c.m==='hair');if(hs&&hr&&P.head){const a=ncGeo(hs),b=ncGeo(hr);a.computeBoundingBox();b.computeBoundingBox();const A=a.boundingBox,B=b.boundingBox,cy=A.max.y-.06,cz=(A.min.z+A.max.z)/2;
@@ -1120,7 +1133,7 @@ function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===
  own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
  const mat=c=>c.m==='top'?P.tm:c.m==='bottom'?P.bm:c.m==='shoes'?shoeMat:c.m==='skin'?skinM:c.m==='hair'?hairMat:ncFix(c.c);const made=[];
  for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
-  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;P.g.add(m);made.push(m);continue}
+  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0):g0;return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
   const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
  if(P.eb8sc){if(P.eb8sc.userData.on)P.eb8sc.parent&&P.eb8sc.parent.remove(P.eb8sc);P.eb8sc.material=hairMat;P.head.add(P.eb8sc);made.push(P.eb8sc);P.eb8sc.userData.on=1;P.eb8sc=null}
  P.eb8={id:vid,m:made}}
@@ -3608,7 +3621,8 @@ function ncIKApply(P,a,b,u){const A=P.arms;for(let i=0;i<2;i++){const p=a[i],q=b
  else if(k==='cheer'){const c=Math.max(0,s(ph*9));ncIKApply(P,ncIKSet(P,'upOut'),ncIKSet(P,'upIn'),c)}
  else if(k==='fold'){ncIKApply(P,ncIKSet(P,'fold'));P.head.rotation.x=.12+.04*s(ph*2.4)}}}
 // v10.25: what people do when they stop depends on their age; part of every pick comes from the age list, and a few poses are left to the right ages
-let BHY=1.25;function bhArms(P){if(!P.nc)return;const A=P.nc?[P.arms[1],P.arms[0]]:P.arms;A[0].rotation.set(.38,BHY,-.1);A[1].rotation.set(.38,-BHY,.1);if(A[0].el)A[0].el.rotation.set(1.05,0,0);if(A[1].el)A[1].el.rotation.set(1.05,0,0)}
+let BHY=1.25;function bhArms(P){if(!P.nc)return;if(P.sit8||(P.legs&&P.legs[0].rotation.x<-1)){// seated: hands rest on the lap, not clasped behind a back that leans on nothing
+ for(const a of P.arms){a.rotation.set(-.42,0,-Math.sign(a.position.x)*.06);if(a.el)a.el.rotation.set(-.62,0,0)}return}const A=P.nc?[P.arms[1],P.arms[0]]:P.arms;A[0].rotation.set(.38,BHY,-.1);A[1].rotation.set(.38,-BHY,.1);if(A[0].el)A[0].el.rotation.set(1.05,0,0);if(A[1].el)A[1].el.rotation.set(1.05,0,0)}
 const AGEMODE={child:['jump','crouch','twirl','wave','point','cheer','laugh','look','jump'],young:['selfie','phone','dance','laugh','film','point','stretch','look','selfie'],
  adult:['watch','fold','chin','point','look','count','phone','fan','pocket'],senior:['behind','nod','backrub','look','fan','behind','chin','nod']};
 const AGEBAN={child:/^(phone|film|count|haggle|fold|call|offer)$/,senior:/^(cheer|stretch|jump|dance|selfie|twirl|crouch)$/,adult:/^(jump|twirl|crouch)$/,young:/^(jump|twirl|crouch|backrub|nod|behind)$/};
@@ -3624,7 +3638,7 @@ function buildFans(){for(const[id,n]of FAME){const f=FP[id];if(!f)continue;const
   for(let k=0;k<24&&made<n;k++){const a=k/24*Math.PI*2*3.1+rnd()*.4,r=(id==='gate'?9:2.6)+rnd()*1.6,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(!free(x,z))continue;
    const fem=rnd()<.55,P=person(pc[Math.floor(rnd()*pc.length)],bc[Math.floor(rnd()*bc.length)],.94+rnd()*.1,fem);P.g.traverse(m=>m.castShadow=false);
    P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2(cx-x,cz-z);P.act='fan';P.ph2=rnd()*6;P.fan=id;if(rnd()<.35)acc(P,rnd()<.5?'shop':'pack');idlers.push(P);made++}}}
-function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);eraWalkTick(dt);pondTick(dt,t);pondHide();
+function lifeTick(dt,t){emoTick(dt);const old=era!=='now';eraSteam(t);eraWalkTick(dt);pondTick(dt,t);pondHide();try{headGuard(t)}catch(e){}
  for(const P of idlers){if(!P.g.visible)continue;const m=P.act==='stop'?null:MODES[P.act]||null;if(!m)continue;
   if(!P.food8&&P.act==='eat')P.food8=P.arms[1].children.find(c=>c.isMesh&&c!==P.ph8)||1;
   if((P.pt=(P.pt||rnd()*4)-dt)<=0){P.pt=2.5+rnd()*4.5;P.pk=(P.act==='vend'||P.act==='staff'||P.act==='eat')?m[Math.floor(rnd()*m.length)]:ageMode(P,m,P.act==='queue'||P.act==='browse'?.35:.55);if(P.bagArm&&/^(behind|nod|backrub|twirl|jump|cheer|stretch|crouch)$/.test(P.pk))P.pk='look';const tx=emoTxt(P);if(rnd()<(P.call8?.6:.45)&&tx&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<22)emote(P,tx)}
@@ -3972,7 +3986,19 @@ function buildPond(G){const stone=M('#b9b2a4'),dk=M('#9c9486');
 function pondTick(dt,t){if(era!=='1897'||!POND.tex)return;POND.tex.offset.x+=dt*.012;POND.tex.offset.y+=dt*.006;for(const f of POND.fish){const u=f.userData,a=t*u.sp+u.ph;f.position.set(u.cx+Math.cos(a)*u.r*1.6,.17+.03*Math.sin(t*2+u.ph),u.cz+Math.sin(a)*u.r);f.rotation.y=-a+(u.sp>0?-Math.PI/2:Math.PI/2);f.children[0].rotation.y=.4*Math.sin(t*8+u.ph)}}
 // nobody stands on the water: the gate's characters step to the bank and passers-by on the pond are hidden
 function pondEra(id){for(const a of actors){const f=a.f;if(f.id==='p_scarf')continue;if(!f.o97)f.o97=[f.px,f.pz];let[x,z]=f.o97;if(id==='1897'&&pond97(x,z,1.2))[x,z]=pondOut(x,z);a.P.g.position.set(x,0,z);f.px=x;f.pz=z;const c=carts.find(c=>c.act97===a);if(c){c[0]=x;c[1]=z}}}
-function pondHide(){const e=era==='1897';for(const p of plazaWalkers)p.g.visible=!(e&&pond97(p.g.position.x,p.g.position.z,.4));if(!e)return;for(const a of[npcs,idlers])for(const p of a)if(p.g.visible&&!p.sit8&&pond97(p.g.position.x,p.g.position.z,.4))p.g.visible=false}
+// v10.85 walkers whose path crosses the 1897 pond used to vanish at its edge and pop out on the far side; now they are kept on the
+// bank (nudged to the nearest edge, so they walk along it) and stay visible
+function pondPush(x,z,m){const gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],c=[GC[0]+gu[0]*34+gv[0]*24,GC[1]+gu[1]*34+gv[1]*24],dx=x-c[0],dz=z-c[1],al=dx*gv[0]+dz*gv[1],ac=dx*gu[0]+dz*gu[1];
+ const a2=12+m-Math.abs(al),c2=7+m-Math.abs(ac);let L=al,C=ac;if(c2<a2)C=Math.sign(ac||-1)*(7+m);else L=Math.sign(al||1)*(12+m);return[c[0]+gv[0]*L+gu[0]*C,c[1]+gv[1]*L+gu[1]*C]}
+// v10.85 head guard: once a second, any visible person whose head lost its place (a non-number rotation or position written by a pose,
+// or the head taken off its body) gets it back, and the first such case is logged so the cause can be found
+const HG9={t:0,n:0};function headGuard(t){if(t-HG9.t<1)return;HG9.t=t;const L=[...npcs,...crowd,...idlers,...plazaWalkers];if(typeof player!=='undefined'&&player)L.push(player);
+ for(const n of L){const H=n&&n.head;if(!H||!n.g||!n.g.visible)continue;const r=H.rotation,p=H.position;let bad='';
+  if(!isFinite(r.x)||!isFinite(r.y)||!isFinite(r.z)){r.set(0,0,0);bad='rot'}if(!isFinite(p.x)||!isFinite(p.y)||!isFinite(p.z)){p.set(0,n.hy||1.66,0);bad+='pos'}
+  if(!H.visible){H.visible=true;bad+='vis'}if(n.b&&H.parent!==n.b&&!H.parent){n.b.add(H);bad+='par'}if(n.b&&!isFinite(n.b.position.y)){n.b.position.set(0,0,0);bad+='b'}
+  if(bad&&HG9.n++<3)console.warn('headGuard',bad,n.nc,n.pk8,n.act)}}
+function pondHide(){const e=era==='1897';if(!e){for(const p of plazaWalkers)if(p.pd97){p.pd97=0;p.g.visible=true}return}
+ for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.4)){const q=pondPush(g.x,g.z,.45);g.x=q[0];g.z=q[1];p.pd97=1}}}
 // ---------- v8.4 trams of the 1950s: double track set in stone setts, overhead wire on poles, a cream and green car with a trolley pole ----------
 const TRAM_H=5.7;
 // the tram ran from Jongno down Namdaemun-ro past the gate and on along today's Sejong-daero towards Seoul Station and Yongsan
@@ -6965,7 +6991,7 @@ function rn10Umb(){let u=RN10.pool.pop();if(u)return u;u=new THREE.Group();const
  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1.02,5),M('#2a2a2a'));sh.position.y=.51;u.add(sh);
  const cm=new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});const can=new THREE.Mesh(new THREE.ConeGeometry(.56,.24,12,1,true),cm);can.position.y=1.02;u.add(can);
  const tip=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.1,4),M('#2a2a2a'));tip.position.y=1.17;u.add(tip);u.userData.can=can;u.traverse(o=>o.castShadow=false);return u}
-function rn10Pick(n){if(n.rn10==null)n.rn10=rnd()<RN10.share?'u':'s';return n.rn10}
+function rn10Pick(n){if(n.rn10==null)n.rn10=n.sit8||rnd()<RN10.share?'u':'s';return n.rn10}
 // v10.73 the umbrella sits in the hand that is free: not the hand with a shopping bag (or a phone)
 function rn10BagArm(n){if(n.bagArm)return n.bagArm;try{const e=BAGS.find(b=>b.P===n&&!b.down);if(e)return n.arms.find(a=>a.el===e.el||a===e.el)||null}catch(e){}return null}
 function rn10Arm(n){if(n.umb10&&n.umb10.A)return n.umb10.A;const b=rn10BagArm(n),A=n.arms||[];return A.find(a=>a!==b&&a!==n.phA)||A.find(a=>a!==b)||(n.nc?A[0]:A[1])}
@@ -7194,6 +7220,28 @@ function ys10Coat(P){const g=new THREE.Group(),hood=new THREE.Group(),L=P.eb8.m;
 {const _rc=rw10Coat;rw10Coat=function(P){const C=era==='1897'&&P.eb8&&P.ncSkel?ys10Coat(P):_rc(P);C.e8=era+(P.eb8?P.eb8.id:'');return C}}
 // under the cape the arms stay in, hanging close (they would swing out through it)
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){try{const C=RW10.coat;if(C&&C.ys&&C.g.parent&&player&&C.P===player){for(const A of player.arms||[]){A.rotation.x*=.25;A.rotation.z*=.4;if(A.el)A.el.rotation.x=Math.max(-.6,Math.min(-.15,A.el.rotation.x))}}}catch(e){}return _r(s,c)}}
+// ---------- v10.85 the player can sit (user request): button 🪑 or the V key; any move stands up again ----------
+// Seats: the stone rim of the 1897 pond, a bench or a step where people already sit nearby (their seat height), else the ground
+// (cross-legged). playerSit(true,{x,z,h,face,cross}) sits at a given spot (for other code, e.g. a quiet resting place); playerSit(false) stands.
+const PS9={on:false,h:0,x:0,z:0,face:0,cross:0,el:null};
+function ps9Spot(){const x=pos.x,z=pos.z;
+ if(era==='1897'&&typeof pond97==='function'&&pond97(x,z,1.6)&&!pond97(x,z,0)){const q=pondPush(x,z,-.25),gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],c=[GC[0]+gu[0]*34+gv[0]*24,GC[1]+gu[1]*34+gv[1]*24];
+  const o=pondPush(x,z,.6);return{x:q[0],z:q[1],h:.45,face:Math.atan2(o[0]-q[0],o[1]-q[1])}}
+ let best=null,bd=2.2;for(const n of idlers){if(!n.sit8||n.sit8.h<.25||!n.g.visible||n.act==='vend')continue;const g=n.g.position,d=Math.hypot(g.x-x,g.z-z);if(d<bd&&d>.55){bd=d;best={x:x+(g.x-x)*(1-.6/d),z:z+(g.z-z)*(1-.6/d),h:n.sit8.h,face:n.g.rotation.y}}}
+ return best||{x,z,h:.03,face:player.g.rotation.y,cross:1}}
+function playerSit(on,o){if(!player)return false;if(!on){if(PS9.on){PS9.on=false;player.b.position.y=0;player.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0})}ps9UI();return true}
+ if(drive||ride||(typeof GU_P!=='undefined'&&GU_P))return false;const S=Object.assign(ps9Spot(),o||{});PS9.on=true;PS9.h=S.h;PS9.cross=S.cross?1:0;PS9.face=S.face;PS9.x=pos.x=S.x;PS9.z=pos.z=S.z;
+ try{heading=S.face}catch(e){}player.g.rotation.y=S.face;ps9UI();return true}
+window.playerSit=playerSit;
+function ps9UI(){let b=PS9.el;if(!b){const st=document.createElement('style');st.textContent='#ps9{position:fixed;left:118px;bottom:136px;z-index:6;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:21px;cursor:pointer;display:none;padding:0}#ps9.on{background:#ffe7a8}';document.head.appendChild(st);
+  b=PS9.el=document.createElement('button');b.id='ps9';b.textContent='🪑';document.body.appendChild(b);b.onclick=e=>{e.stopPropagation();playerSit(!PS9.on);b.blur()}}
+ const t=PS9.on?(LANG==='ko'?'일어서기 (V)':'Stand up (V)'):(LANG==='ko'?'앉기 (V)':'Sit down (V)');b.title=t;b.setAttribute('aria-label',t);b.classList.toggle('on',PS9.on)}
+addEventListener('keydown',e=>{if(e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key.toLowerCase()==='v')playerSit(!PS9.on)});
+// each frame: stand up when the player moves away; otherwise hold the seated pose, set last before drawing
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){try{if(player&&PS9.el!==undefined){ps9UI();const busy=drive||ride||(typeof GU_P!=='undefined'&&GU_P)||(typeof tour!=='undefined'&&tour);PS9.el.style.display=busy||window.__in?'none':'block';
+  if(PS9.on){const K=typeof keys!=='undefined'?keys:{},mv=K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown||K.arrowleft||K.arrowright||K[' ']||(typeof joy!=='undefined'&&(Math.abs(joy.x||0)>.15||Math.abs(joy.y||0)>.15));if(busy||mv||Math.hypot(pos.x-PS9.x,pos.z-PS9.z)>1.5)playerSit(false);else{pos.x=PS9.x;pos.z=PS9.z;player.g.position.x=PS9.x;player.g.position.z=PS9.z;const P=player;player.g.rotation.y=PS9.face;P.b.position.y=PS9.h+.05-.9;P.b.rotation.x=Math.min(P.b.rotation.x,.1);
+   P.legs.forEach(l=>{l.rotation.set(-1.5,0,0);if(l.kn)l.kn.rotation.set(PS9.cross?2.75:1.5,0,0)});if(PS9.cross){P.legs[0].rotation.z=-.5;P.legs[1].rotation.z=.5}
+   for(const a of P.arms){a.rotation.set(-.42,0,-Math.sign(a.position.x)*.06);if(a.el)a.el.rotation.set(-.62,0,0)}}}}}catch(e){}return _r(s,c)}}
 // the button's labels follow the era
 {const L0={umb:RW10L.umb.slice(),coat:RW10L.coat.slice()},L7={coat:['유삼(기름 먹인 비옷) 걸치기','Oiled rain cape (yusam)','🧥']};let e0=null;
  const _t=rw10Tick;rw10Tick=function(dt,t){if(era!==e0){e0=era;RW10L.coat=(era==='1897'?L7.coat:L0.coat).slice();if(RW10.lab)RW10.lab()}
@@ -7405,7 +7453,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.80 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.84 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -7588,7 +7636,7 @@ setInterval(()=>{try{
  if(era!=='now'||tour||(window.AT9&&AT9.on)||!QT9.spots||!QT9.spots.length)return;const n=crowd.filter(p=>p.g.visible&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)<9).length;QT9.busy=n>=10?QT9.busy+.5:Math.max(0,QT9.busy-1);
  const now=performance.now()/1000;if(QT9.busy>150&&now-QT9.hintT>600){let b=null,bd=70;for(const s of QT9.spots){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<bd){bd=d;b=s}}if(b){QT9.hintT=now;QT9.busy=0;toast(TC('북적임에서 잠시 벗어나 쉬어 갈 자리가 근처에 있어요')+` (${Math.round(bd)}m) 🍃`)}}
 }catch(e){}},500);
-// ---------- v10.80 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.84 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -7628,9 +7676,9 @@ const AT9NM={f:['지민','서연','하은','유진','수빈','예린','민지','
  gk:['하린','서아','지아','채윤'],bk:['시우','예준','하준','도현'],fx:['Emma','Yuki','Mei','Sofia','Chloe'],mx:['Lucas','Noah','Hiro','Liam','Mateo']};
 const AT9PAL=['#ff7a59','#3d8bfd','#2fbf71','#b36bff','#ffb020','#ff5fa2','#20c5c5','#8a8f2e'];
 function at9Gauss(){let u=0,v=0;while(!u)u=at9R();while(!v)v=at9R();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)}
-function at9Roll(n){n=n||3;const types=Object.keys(AT9TYPE),out=[],used=new Set(),cols=AT9PAL.slice();
- for(let i=0;i<n;i++){let ty=at9Pick(types);if(out.some(o=>o.type===ty)&&at9R()<.7)ty=at9Pick(types);const T=AT9TYPE[ty];const kid=ty==='어린이',fx=ty==='외국인 관광객',fem=at9R()<.5;
-  const age=kid?8+Math.floor(at9R()*5):at9Pick([17,22,25,28,33,38,44,52,58,66,71]);
+function at9Roll(n,fr){n=n||3;let base=0;const types=Object.keys(AT9TYPE),out=[],used=new Set(),cols=AT9PAL.slice();
+ for(let i=0;i<n;i++){let ty=at9Pick(types);if(out.some(o=>o.type===ty)&&at9R()<.7)ty=at9Pick(types);if(fr)while(ty==='어린이')ty=at9Pick(types);const T=AT9TYPE[ty];const kid=ty==='어린이',fx=ty==='외국인 관광객',fem=at9R()<.5;
+  let age=kid?8+Math.floor(at9R()*5):at9Pick([17,22,25,28,33,38,44,52,58,66,71]);if(fr){if(!i)base=age;else age=Math.max(17,Math.round(base+at9Gauss()*3))}
   const b5={};for(const k of['O','C','E','A','N'])b5[k]=+at9C(.5+at9Gauss()*.18+(T.b[k]||0)+(k==='C'&&age>50?.1:0),.05,.95).toFixed(2);
   const like={};for(const k in T.l)like[k]=+at9C(T.l[k]+(at9R()-.5)*.3+(k==='event'||k==='happen'?(b5.O-.5)*.3:0)+(k==='mascot'||k==='stage'?(b5.E-.5)*.3:0)+(k==='rest'?(b5.N-.5)*.3:0)+(k==='quiet'?(.5-b5.E)*.5:0),.05,1).toFixed(2);
   const pool=kid?AT9NM[fem?'gk':'bk']:fx?AT9NM[fem?'fx':'mx']:AT9NM[fem?'f':'m'];let name=at9Pick(pool);for(let k=0;k<8&&used.has(name);k++)name=at9Pick(pool);used.add(name);
@@ -7640,7 +7688,11 @@ function at9Roll(n){n=n||3;const types=Object.keys(AT9TYPE),out=[],used=new Set(
    tag:`${kid?'어린이 '+age+'살':age+'세'} · ${ty}`,b5,like,st:{mina:'밝은 말투',junho:'짧고 직설적인 말투',sora:'존댓말'}[vo],spawn:'west',vo,type:ty,age})}
  return out}
 AT9.cast='random';
-function at9Cast(){return AT9.cast==='fixed'?AT9DEF:at9Roll(3)}
+function at9Cast(){return AT9.cast==='fixed'?AT9DEF:at9Roll(3,AT9.cast==='friends')}
+// 세 친구 모드: three friends of about the same age arrive together, already a party (the most outgoing one leads); they can still split up over different wants, quarrel and make up
+function at9Friends(){if(AT9.cast!=='friends'||AT9.T.length<2)return;const T=AT9.T,L=T.reduce((a,b)=>b.b5.E>a.b5.E?b:a);
+ for(const A of T){A.party=L;for(const B of T){if(A.i>=B.i)continue;const R=at9Rel(A,B);R.met=1;R.meets=1;R.fam=.7;R.aff=+(.45+at9R()*.25).toFixed(2);R.st='함께 다니는 중';R.last=AT9.t;R.calm=AT9.t+120;R.friends=1}if(A!==L){A.state='follow';A.goal=null}}
+ L.goal=null;L.state='idle';L.lastDec=-9;at9Log(`세 친구 ${T.map(t=>t.D.name).join('·')} 함께 도착 (리더 ${L.D.name})`,'rel')}
 const AT9KIND={quiet:'조용히 바라보기',place:'구경',history:'역사 탐방',food:'먹기',shop:'쇼핑',mascot:'마스코트 사진',stage:'무대 공연',cer:'수문장 의식',event:'거리 사건 구경',cat:'고양이 찾기',rest:'쉬기',wander:'산책',happen:'재밌는 일 찾기',crowd:'사람 구경',seek:'친구 찾기',follow:'따라가기'};
 const AT9FOOD=/^(r_(st_\w+|galchi|kal|gamegol|hyoja|bwon|hotteok|eomuk)|hotteok|galchi|kalguksu|분식|한식|카페)$/;
 let at9Seed=0;const at9R=()=>{if(!at9Seed)return Math.random();at9Seed=(at9Seed+0x6D2B79F5)|0;let t=at9Seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},at9C=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),at9Pick=a=>a[Math.floor(at9R()*a.length)];
@@ -8081,7 +8133,7 @@ body.at9>*:not(#stage):not(#at9):not(script):not(style):not(#hitFx){visibility:h
   c.addEventListener('dblclick',()=>x.onclick());AT9.cells.push({c,p,bubs,x})}
  AT9.cells[3].p.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;
    if(a==='sp'){AT9.speed=AT9.speed>=4?1:AT9.speed*2}else if(a==='br'){AT9.brain=AT9.brain==='rule'?'claude':'rule';if(AT9.brain==='claude'&&!AT9.fast)at9Log('Claude 두뇌 켬: 결정할 때 Claude에게 물어봐요 (실패하면 규칙)','sys')}
-   else if(a==='li'){AT9.lite=!AT9.lite}else if(a==='ca'){AT9.cast=AT9.cast==='fixed'?'random':'fixed';at9Log('배역: '+(AT9.cast==='fixed'?'고정 세 명 (다음 시작부터)':'회차마다 무작위 세 명 (다음 시작·가상 테스트부터)'),'sys')}else if(a==='rp'){at9Report()}else if(a==='ev'){const T=AT9.T[AT9.spot];if(EV9.cur)e9EvEnd();at9Happen(T)}else if(a==='q'){at9Stop()}else if(a==='b10'||a==='b100'){if(!AT9.batching){const n=a==='b10'?10:100;at9Log(`가상 AI 테스트 ${n}회 시작 (화면 없이, 회당 30분)`,'sys');at9Batch(n,1800).then(out=>{const S=out.summary;at9Log(`가상 테스트 ${S.runs}회 끝: ${Math.round(S.realMs/1000)}초 걸림(${S.speedup}배속) · 만남 ${S.perRun.meets} · 다툼 ${S.perRun.fights} · 문제 ${S.perRun.issues}/회`,'sys');AT9.showB=1;at9UI(1)})}}else if(a==='bd'){const o=AT9.lastBatch;if(o){const b2=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a2=document.createElement('a');a2.href=URL.createObjectURL(b2);a2.download='ai-tester-batch-'+o.summary.runs+'runs.json';document.body.appendChild(a2);a2.click();setTimeout(()=>a2.remove(),1000)}}else if(a==='hi'){AT9.hist=!AT9.hist}else if(a==='dl'){at9DownloadRuns()}else if(a==='dz'){const c=at9Dull()[+b.dataset.k];if(c)AT9.pins={x:c.x,z:c.z,until:AT9.t+12}}else if(a==='fd'){AT9.fold=!AT9.fold}
+   else if(a==='li'){AT9.lite=!AT9.lite}else if(a==='ca'){AT9.cast=AT9.cast==='random'?'friends':AT9.cast==='friends'?'fixed':'random';at9Log('배역: '+({random:'회차마다 무작위 세 명',friends:'세 친구 (비슷한 나이, 함께 도착)',fixed:'고정 세 명 (미나·준호·소라)'})[AT9.cast]+' · 다음 시작·가상 테스트부터','sys')}else if(a==='rp'){at9Report()}else if(a==='ev'){const T=AT9.T[AT9.spot];if(EV9.cur)e9EvEnd();at9Happen(T)}else if(a==='q'){at9Stop()}else if(a==='b10'||a==='b100'){if(!AT9.batching){const n=a==='b10'?10:100;at9Log(`가상 AI 테스트 ${n}회 시작 (화면 없이, 회당 30분)`,'sys');at9Batch(n,1800).then(out=>{const S=out.summary;at9Log(`가상 테스트 ${S.runs}회 끝: ${Math.round(S.realMs/1000)}초 걸림(${S.speedup}배속) · 만남 ${S.perRun.meets} · 다툼 ${S.perRun.fights} · 문제 ${S.perRun.issues}/회`,'sys');AT9.showB=1;at9UI(1)})}}else if(a==='bd'){const o=AT9.lastBatch;if(o){const b2=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),a2=document.createElement('a');a2.href=URL.createObjectURL(b2);a2.download='ai-tester-batch-'+o.summary.runs+'runs.json';document.body.appendChild(a2);a2.click();setTimeout(()=>a2.remove(),1000)}}else if(a==='hi'){AT9.hist=!AT9.hist}else if(a==='dl'){at9DownloadRuns()}else if(a==='dz'){const c=at9Dull()[+b.dataset.k];if(c)AT9.pins={x:c.x,z:c.z,until:AT9.t+12}}else if(a==='fd'){AT9.fold=!AT9.fold}
    at9UI(1);return}
   const iss=e.target.closest('[data-i]');if(iss){const I=AT9.issues[+iss.dataset.i];if(I&&I.x!=null)AT9.pins={x:I.x,z:I.z,until:AT9.t+12}}})}
 function at9Bar(v,c){return`<span class="bar"><i style="width:${Math.round(at9C(v)*100)}%;background:${c}"></i></span>`}
@@ -8098,7 +8150,7 @@ ${AT9.fold?'':`<div class="bars"><span>배고픔</span>${at9Bar(n.hu,'#f2a93b')}
 ${T.thought?`<div class="th">💭 ${esc(T.thought)}</div>`:''}`}
   else{const errs=AT9.issues.filter(q=>q.sev==='err').length,warns=AT9.issues.filter(q=>q.sev==='warn').length;const RR=[...AT9.rel.values()];
    C.p.innerHTML=`<div class="row"><b class="n">🛰 AI 테스터 관전</b><span class="tg">${at9Fmt(AT9.t)} · ${AT9.fps.toFixed(0)}fps</span></div>
-<div><button data-a="sp">배속 ×${AT9.speed}</button><button data-a="br" class="${AT9.brain==='claude'?'on':''}">두뇌: ${AT9.brain==='claude'?'Claude':'규칙'}</button><button data-a="li" class="${AT9.lite?'on':''}">그림자 가볍게</button><button data-a="ev">🎯 근처 사건</button><button data-a="fd" class="${AT9.fold?'on':''}">수치 접기</button><button data-a="rp">보고서 저장</button><button data-a="ca" title="무작위: 회차마다 새 세 명(나이·성격·취향) / 고정: 미나·준호·소라">배역: ${AT9.cast==='fixed'?'고정':'무작위'}</button><button data-a="b10">가상 10회</button><button data-a="b100">가상 100회</button><button data-a="hi" class="${AT9.hist?'on':''}">지난 기록 ${AT9.runsN||0}</button><button data-a="q">끝내기</button></div>
+<div><button data-a="sp">배속 ×${AT9.speed}</button><button data-a="br" class="${AT9.brain==='claude'?'on':''}">두뇌: ${AT9.brain==='claude'?'Claude':'규칙'}</button><button data-a="li" class="${AT9.lite?'on':''}">그림자 가볍게</button><button data-a="ev">🎯 근처 사건</button><button data-a="fd" class="${AT9.fold?'on':''}">수치 접기</button><button data-a="rp">보고서 저장</button><button data-a="ca" title="무작위: 회차마다 새 세 명(나이·성격·취향) / 고정: 미나·준호·소라">배역: ${({fixed:'고정',friends:'세 친구'})[AT9.cast]||'무작위'}</button><button data-a="b10">가상 10회</button><button data-a="b100">가상 100회</button><button data-a="hi" class="${AT9.hist?'on':''}">지난 기록 ${AT9.runsN||0}</button><button data-a="q">끝내기</button></div>
 ${AT9.batching?`<div><b>가상 테스트 중 ${AT9.bprog?AT9.bprog[0]+'/'+AT9.bprog[1]:''}</b></div>`:''}${AT9.lastBatch&&AT9.showB?(()=>{const S=AT9.lastBatch.summary;return`<div class="rl"><b>가상 ${S.runs}회 결과</b> (${S.speedup}배속) 만남 ${S.perRun.meets}·동행 ${S.perRun.together}·다툼 ${S.perRun.fights}·화해 ${S.perRun.makeups}·헤어짐 ${S.perRun.splits}/회 · 첫 만남 평균 ${S.firstMeetSecAvg??'-'}초<br>${S.overall?`테스터 ${S.overall.people}명, 만족 ${S.overall.satisfiedPct}%<br>`:''}${S.byType.map(t=>`${esc(t.group)} ${t.people}명 만족 ${t.satisfiedPct}% 지루함 ${t.boredom} 지침 ${t.nearlyQuit}`).join('<br>')}<br>자주 생긴 문제: ${S.hotIssues.slice(0,3).map(q=>esc(q.ex)+' ('+q.runs+'회)').join(' / ')||'없음'} <button data-a="bd">결과 내려받기</button></div>`})():''}
 <div class="mini">기록은 1분마다·끝낼 때 이 브라우저에 자동 저장돼요${AT9.savedT?` (마지막 ${Math.round((performance.now()-AT9.savedT)/1000)}초 전)`:''}</div>
 ${AT9.hist?`<div class="lg">${at9Runs().slice().reverse().map(r=>`<div>${esc(r.started.slice(5,16).replace('T',' '))} · ${at9Fmt(r.simSeconds)} · 문제 ${r.issues.length} · ${r.relations.filter(x=>x.meets).map(x=>esc(x.a)+'·'+esc(x.b)+(x.fights?' 다툼'+x.fights:'')).join(', ')||'만남 없음'}</div>`).join('')||'아직 없음'}</div><div><button data-a="dl">기록 모두 내려받기</button></div>`:''}
@@ -8145,7 +8197,7 @@ function at9StartMode(){if(AT9.on)return;if(era!=='now'){try{setEra('now')}catch
  try{if(wsOk)mpPub('p',{t:'l',id:myId});MPS.on=false;if(ws)ws.close();[...peers.keys()].forEach(dropPeer)}catch(e){}
  try{if(tour)endTour&&endTour()}catch(e){}drive=null;ride=null;
  at9Dom();document.body.classList.add('at9');AT9.el.hidden=false;
- if(!AT9.T.length){const C=at9Cast();if(AT9.cast!=='fixed'){const SP=['west','main','gate','kal','daedo','galchi','dokkaebi','info','hotteok'].filter(k=>FP[k]);C.forEach(D=>D.spawn=at9Pick(SP))}AT9.T=C.map(at9Make);AT9.ocam=new THREE.PerspectiveCamera(50,1.6,1,2500);AT9.ocam.layers.enable(1)}
+ if(!AT9.T.length){const C=at9Cast();if(AT9.cast!=='fixed'){const SP=['west','main','gate','kal','daedo','galchi','dokkaebi','info','hotteok'].filter(k=>FP[k]);const one=at9Pick(SP);C.forEach(D=>D.spawn=AT9.cast==='friends'?one:at9Pick(SP))}AT9.T=C.map(at9Make);at9Friends();AT9.ocam=new THREE.PerspectiveCamera(50,1.6,1,2500);AT9.ocam.layers.enable(1)}
  AT9.on=true;AT9.t0=Date.now();AT9.runId='r'+AT9.t0;AT9.runsN=at9Runs().length;at9Grid();AT9.tickErr0=tickErr;at9Last=0;at9Log('관전 시작: 테스터 3명이 각자 시장 구경을 시작해요','sys');
  for(const T of AT9.T)at9Say(T,{mina:'우와, 남대문시장이다! 뭐부터 볼까?',junho:'좋아, 일단 둘러보자.',sora:'천천히 둘러보겠습니다.'}[T.D.vo||'mina']);at9UI(1)}
 function at9Stop(){if(!AT9.on)return;at9SaveRun();AT9.on=false;
@@ -8154,7 +8206,7 @@ function at9Stop(){if(!AT9.on)return;at9SaveRun();AT9.on=false;
  setTimeout(()=>{location.hash='';location.reload()},400)}
 addEventListener('pagehide',()=>{if(AT9.on)at9SaveRun();if(AT9.on&&AT9.saved)try{for(const k in AT9.saved)localStorage.setItem(k,AT9.saved[k])}catch(e){}});
 // the report: who did what, relationships, what NPCs did, issues
-function at9Report(auto){const T=AT9.T;const R={tool:'남대문 메타버스 AI 테스터 관전',version:($('#ver')||{}).textContent,started:new Date(AT9.t0).toISOString(),simSeconds:Math.round(AT9.t),brain:AT9.brain,speed:AT9.speed,
+function at9Report(auto){const T=AT9.T;const R={cast:AT9.cast,tool:'남대문 메타버스 AI 테스터 관전',version:($('#ver')||{}).textContent,started:new Date(AT9.t0).toISOString(),simSeconds:Math.round(AT9.t),brain:AT9.brain,speed:AT9.speed,
   testers:T.map(t=>({name:t.D.name,tag:t.D.tag,type:t.D.type,age:t.D.age||null,b5:t.D.b5,like:t.D.like,mood:+t.mood.toFixed(2),needs:Object.fromEntries(Object.entries(t.n).map(([k,v])=>[k,+v.toFixed(2)])),spent:t.money,bought:t.spent,walked:Math.round(t.dist),frags:t.frag?t.frag.size:0,did:t.did,stuck:t.stk,npcReactionsCaused:t.np.rx||0})),
   relations:[...AT9.rel.values()].map(r=>({a:T[r.a].D.name,b:T[r.b].D.name,state:r.st,aff:+r.aff.toFixed(2),meets:r.meets,fights:r.fights,makeups:r.makeup,togetherSec:Math.round(r.togetherT)})),
   npc:{reactions:N11.st.react,events:EMO9.st,claude:{answers:AT9.llmN||0,fails:AT9.llmFail||0}},issues:AT9.issues.map(q=>({sev:q.sev,kind:q.kind,msg:q.msg,x:q.x==null?null:Math.round(q.x),z:q.z==null?null:Math.round(q.z),count:q.n,first:at9Fmt(q.t),last:at9Fmt(q.last)})),
@@ -8172,8 +8224,8 @@ AT9.runs=at9Runs;AT9.saveRun=at9SaveRun;
 // the crowd stands still where it is (counted, not moved), street happenings are virtual, nothing is drawn. Each run is seeded so it can be replayed.
 // Logs only: the summary goes to localStorage (at9-batch) and can be downloaded; tools/ai-tester runs it from a command line.
 function at9BatchRun(seed,sec,o){at9Seed=seed;AT9.fast=1;AT9.t=0;AT9.rel=new Map();AT9.log=[];AT9.issues=[];AT9.scenes=[];AT9.bmap=new Map();AT9.heard=[];AT9.vEv=null;AT9.bsay=0;AT9.bev=0;AT9.rescue=0;AT9.fineN=0;AT9.mended=0;AT9.replan=0;AT9.zNext=0;AT9.bzone=0;
- const SP=['west','main','gate','kal','daedo','galchi','station','dokkaebi','info','hotteok'].filter(k=>FP[k]);const CAST=at9Cast();AT9.bspawn=CAST.map((D,i)=>o.fixedSpawn?D.spawn:SP[Math.floor(at9R()*SP.length)]);
- AT9.T=CAST.map(at9Make);for(const T of AT9.T){T.n.hu=at9R()*.5;T.n.bo=.2+at9R()*.3}
+ const SP=['west','main','gate','kal','daedo','galchi','station','dokkaebi','info','hotteok'].filter(k=>FP[k]);const CAST=at9Cast();const one=SP[Math.floor(at9R()*SP.length)];AT9.bspawn=CAST.map((D,i)=>o.fixedSpawn?D.spawn:AT9.cast==='friends'?one:SP[Math.floor(at9R()*SP.length)]);
+ AT9.T=CAST.map(at9Make);for(const T of AT9.T){T.n.hu=at9R()*.5;T.n.bo=.2+at9R()*.3}at9Friends();
  const dt=.5,first={};let soT=0,frusMax=[0,0,0];const ev={meet:0,fight:0,make:0,split:0,reunion:0,race:0,photo:0,join:0};
  const boC=[];for(let k=0;k*dt<sec;k++){AT9.t+=dt;if(k%120===0)boC.push(AT9.T.map(T=>+T.n.bo.toFixed(2)));for(const T of AT9.T)at9Tester(T,dt);for(const S of AT9.scenes.slice())at9SceneTick(S,dt);
   if((soT+=dt)>=1){soT=0;at9Social(1);for(const T of AT9.T){at9NPC(T);at9Sights(T,1);at9Frust(T);T.moving=T.state==='walk'||T.state==='follow'?1:0}AT9.T.forEach((T,i)=>frusMax[i]=Math.max(frusMax[i],T.frus||0))}}
@@ -8182,6 +8234,7 @@ function at9BatchRun(seed,sec,o){at9Seed=seed;AT9.fast=1;AT9.t=0;AT9.rel=new Map
  AT9.T=[];AT9.fast=0;at9Seed=0;return R}
 function at9Agg(L,ms){const n=L.length,sum=f=>L.reduce((a,r)=>a+f(r),0),avg=f=>+(sum(f)/n).toFixed(2);const A={runs:n,simSecondsEach:L[0]?L[0].simSeconds:0,realMs:Math.round(ms),speedup:Math.round(sum(r=>r.simSeconds)/(ms/1000)),
   perRun:{meets:avg(r=>r.events.meet),together:avg(r=>r.events.join),fights:avg(r=>r.events.fight),makeups:avg(r=>r.events.make),splits:avg(r=>r.events.split),reunions:avg(r=>r.events.reunion),races:avg(r=>r.events.race),photos:avg(r=>r.events.photo),issues:avg(r=>r.issues.length),rescues:avg(r=>r.rescues),finePaths:avg(r=>r.finePaths||0),zoneEvents:avg(r=>r.zoneEvents||0),mended:avg(r=>r.mended||0),replans:avg(r=>r.replans||0)},
+  cast:L[0]&&L[0].cast,togetherShare:avg(r=>r.relations.length?r.relations.reduce((a,q)=>a+q.togetherSec,0)/r.relations.length/r.simSeconds:0),
   runsWithMeeting:L.filter(r=>r.events.meet>0).length,firstMeetSecAvg:(()=>{const M=L.filter(r=>r.firstMeetSec!=null);return M.length?Math.round(M.reduce((a,r)=>a+r.firstMeetSec,0)/M.length):null})(),
   people:L.reduce((a,r)=>a+r.testers.length,0)};
  // everyone who took part, one row each (the cast changes every run): satisfied = mood ≥ .2, boredom ≤ .6 and never close to giving up (frust < .82)
@@ -8222,7 +8275,87 @@ addEventListener('keydown',e=>{if(e.key==='F8'||(e.altKey&&e.shiftKey&&(e.key===
  b.style.cssText='position:fixed;right:10px;bottom:30px;z-index:60;font:11px system-ui,sans-serif;padding:2px 7px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(20,26,36,.55);color:#fff;cursor:pointer;opacity:.8';
  b.onclick=e=>{e.stopPropagation();b.blur();at9StartMode()};document.body.appendChild(b)}
 if(/(^#|[#&])tester\b/.test(location.hash)){const go=()=>{if(!player){setTimeout(go,500);return}try{const C=$('#choose');if(C&&C.style.display==='grid'){C.style.display='none';const L=$('#loading');if(L){L.style.opacity=0;setTimeout(()=>L.remove(),600)}}}catch(e){}at9StartMode()};setTimeout(go,1200)}
-// ---------- v10.80 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---- AT9 명령 입력창 (v10.84, 사용자 요청): during live spectating, give one, two or all three testers a direction or a mission.
+// Rule-based Korean reading: steps split on '고 ', '그리고', '다음', ',', '→'; each step becomes a goal (a place, a shop, a kind of thing),
+// a group order (같이 다녀 / 따로), a wait (30초 기다려), a direction walk (서쪽으로) or a search for another tester. They obey, in character:
+// someone who wanted something else badly says so (that is logged as 'grumble', useful for the test), and the order queue shows in their panel.
+const AT9KW=[[/먹|배고|맛집|간식|밥|국수|호떡|떡볶이|만두|커피|카페/,'food'],[/쇼핑|사러|살래|사 와|사와|가게 구경|물건/,'shop'],[/역사|그때|옛날|옛 모습|조각/,'history'],[/마스코트|인형탈|해치/,'mascot'],
+ [/공연|무대|축제|버스킹/,'stage'],[/의식|수문장|파수/,'cer'],[/고양이|냥이/,'cat'],[/쉼자리|조용|바라보/,'quiet'],[/쉬어|쉬자|쉬기|휴식|앉아/,'rest'],[/산책|돌아다|어슬렁/,'wander'],
+ [/재밌|재미있|사건|구경거리|무슨 일/,'happen'],[/사람 많|붐비|중앙 거리/,'crowd'],[/구경|둘러/,'place']];
+const AT9DIR={동:[1,0],서:[-1,0],남:[0,1],북:[0,-1]};
+function at9Steps(s){return s.split(/(?:고\s+|그리고|그 ?다음에?|다음에|,|→|->|;|\n)/).map(x=>x.trim()).filter(x=>x.length>0)}
+function at9Toks(s){return(s.match(/[가-힣A-Za-z0-9·]{2,}/g)||[]).flatMap(w=>[w,w]).map((w,k)=>k%2?w:w.replace(/(으로|에서|에게|한테|까지|부터|을|를|이|가|은|는|에|로|랑|와|과|도|좀)$/,'')).filter(w=>w.length>=2&&!/^(가기|가자|가서|가봐|가 봐|해줘|하기|해봐|보기|먹기|먹어|먹으러|가보자|찾아|만나|모두|다들|같이|함께|빨리|천천히|사진|찍기|찍어)$/.test(w))}
+// one step → an order for tester T (or null)
+function at9Parse(T,step,sel){
+ if(/따로|헤어|흩어|각자/.test(step))return{type:'split'};
+ const sec=(()=>{const m=step.match(/(\d+)\s*(초|분)/);return m?(+m[1])*(m[2]==='분'?60:1):30})();
+ if(/멈춰|기다려|가만|그대로|대기|머물/.test(step))return{type:'stay',sec,label:sec+'초 기다리기'};
+ for(const Q of AT9.T)if(Q!==T&&step.includes(Q.D.name.replace(/ 선생$/,'')))return{type:'seek',Q,label:Q.D.name+' 찾기'};
+ for(const k in AT9DIR)if(new RegExp(k+'쪽').test(step)){const[dx,dz]=AT9DIR[k];let tx=T.x+dx*60,tz=T.z+dz*60;[tx,tz]=nearFree(tx,tz,15);return{type:'go',o:{kind:'wander',label:k+'쪽으로 산책',x:tx,z:tz,key:'cmd-dir'+k}}}
+ const O=at9Options(T),toks=at9Toks(step);
+ // a named place first: the options they can see, then any shop or place on the map
+ let best=null,bs=0;for(const o of O)for(const w of toks)if(o.label&&o.label.includes(w)&&w.length>bs){bs=w.length;best=o}
+ if(!best){for(const f of FEAT){if(!f.px||(f.eras&&!f.eras.includes('now')))continue;const n=f.name||'';for(const w of toks)if(n.includes(w)&&w.length>bs){bs=w.length;best={kind:'place',label:n,x:f.px,z:f.pz,key:'f:'+f.id}}}
+  for(const h of shops){if((h.era8||'now')!=='now')continue;for(const w of toks)if(h.n&&h.n.includes(w)&&w.length>bs){bs=w.length;const fd=AT9FOOD.test(h.cat);best={kind:fd?'food':'shop',label:h.n,x:h.px,z:h.pz,key:'s:'+h.n,price:3000,item:h.n}}}}
+ if(best)return{type:'go',o:best};
+ for(const[re,k]of AT9KW)if(re.test(step)){const L=O.filter(o=>o.kind===k);if(L.length){L.sort((a,b)=>at9U(T,b)-at9U(T,a));return{type:'go',o:L[0]}}
+  // not in sight: the nearest one on the whole map
+  const near=(arr,fx)=>{let b=null,bd=1e9;for(const a of arr){const q=fx(a);if(!q)continue;const d=Math.hypot(q[0]-T.x,q[1]-T.z);if(d<bd){bd=d;b=[a,q]}}return b};let g=null;
+  if(k==='cat'){g=near(cats,c=>[c.x,c.z]);if(g)return{type:'go',o:{kind:'cat',label:'골목 고양이',x:g[1][0],z:g[1][1],key:'c:'+g[0].id}}}
+  if(k==='quiet'&&typeof QT9!=='undefined'){g=near(qt9Build(),q=>[q.x,q.z]);if(g)return{type:'go',o:{kind:'quiet',label:'쉼자리: '+g[0].name,x:g[1][0],z:g[1][1],key:'qt:'+g[0].i}}}
+  if(k==='history'&&typeof HT9!=='undefined'){g=near(HT9.mk,m=>[m.x,m.z]);if(g)return{type:'go',o:{kind:'history',label:'그때 여기: '+g[0].f.name,x:g[1][0],z:g[1][1],key:'tw:'+g[0].f.id}}}
+  if(k==='mascot'){g=near(MASC.filter(m=>m.g),m=>[m.g.position.x,m.g.position.z]);if(g)return{type:'go',o:{kind:'mascot',label:g[0].D.name,x:g[1][0],z:g[1][1],key:'m:'+g[0].D.id,M:g[0]}}}
+  if(k==='food'||k==='shop'){g=near(shops.filter(h=>(h.era8||'now')==='now'&&AT9FOOD.test(h.cat)===(k==='food')),h=>[h.px,h.pz]);if(g)return{type:'go',o:{kind:k,label:g[0].n,x:g[1][0],z:g[1][1],key:'s:'+g[0].n,price:3000,item:g[0].n}}}
+  return{type:'none',why:(AT9KIND[k]||k)+' 할 곳이 지금 없어요'}}
+ return null}
+function at9Go(T,o,why){T.goal=o;T.did.push(o.kind);if(T.did.length>12)T.did.shift();T.visited.push(o.key);if(T.visited.length>16)T.visited.shift();T.lastDec=AT9.t;
+ if(o.kind==='rest'||o.kind==='happen'){T.path=null;at9Start(T)}else{at9Path(T,...at9Near(o.x,o.z));if(T.goal!==o)return;T.state='walk'}
+ at9Log(`${T.D.name} → ${AT9KIND[o.kind]||o.kind}: ${o.label}${why?' ('+why+')':''}`,'act',T.i)}
+// carry out the next order when they are free to choose (the normal choice waits while orders remain)
+function at9NextOrder(T){const q=T.orders;if(!q||!q.length)return false;const ord=q.shift();T.curOrder=ord;T.ordN=(T.ordN||0)+1;
+ if(ord.type==='stay'){const o={kind:'rest',label:ord.label,x:T.x,z:T.z,key:'cmd-stay'};T.goal=o;T.path=null;at9Start(T);if(T.act){T.act.dur=ord.sec;T.act.k='rest'}at9Log(`${T.D.name} → ${ord.label} (명령)`,'act',T.i);return true}
+ if(ord.type==='seek'){const Q=ord.Q;at9Go(T,{kind:'seek',label:ord.label,x:Q.x,z:Q.z,key:'q:'+Q.i,Q},'명령');return true}
+ if(ord.type==='go'){at9Go(T,ord.o,'명령');return true}return false}
+{const _dec=at9Decide;at9Decide=function(T){if(T.orders&&T.orders.length&&!T.scene&&!T.asking){if(T.party&&T.party!==T){/* a follower with its own order leaves the group for it */const L=T.party;T.party=null;if(!AT9.T.some(Q=>Q!==L&&Q.party===L))L.party=null;at9Log(`${T.D.name} 명령을 받아 잠시 따로 움직임`,'rel',T.i)}
+  if(at9NextOrder(T))return}T.curOrder=null;return _dec(T)}}
+function at9Command(text,sel){text=String(text||'').trim();if(!text)return;const Ts=AT9.T.filter((T,i)=>sel.includes(i));if(!Ts.length)return;
+ at9Log(`📣 명령 → ${Ts.map(T=>T.D.name).join('·')}: “${text}”`,'sys');AT9.cmdN=(AT9.cmdN||0)+1;
+ const steps=at9Steps(text);let any=0;
+ for(const T of Ts){const q=[];let grumble=null;
+  for(const s0 of steps){const J=/같이|함께|일행|뭉쳐|합류/.test(s0)&&!/따로/.test(s0),s=J?s0.replace(/같이|함께|일행으로|일행|뭉쳐서?|합류해?/g,' ').trim():s0;
+   if(J){const G=Ts.filter(Q=>Q!==T);for(const Q of G)if(!(T.party&&T.party===Q.party))at9Join(T,Q)}
+   const ord=s.replace(/다녀|다니|움직여?|가자|놀자|해/g,'').trim().length>=2?at9Parse(T,s,sel):null;if(ord&&ord.type==='none'){at9Log(`${T.D.name}: ${ord.why}`,'bug',T.i);continue}if(!ord){if(J)continue;at9Log(`${T.D.name}: “${s}”은(는) 무슨 뜻인지 모르겠어요`,'bug',T.i);continue}
+   if(ord.type==='split'){if(T.party){const L=T.party;for(const Q of AT9.T)if(Q.party===L){Q.party=null;Q.state='idle';Q.lastDec=-9}at9Log(`${T.D.name} 일행이 명령으로 흩어짐`,'rel',T.i)}continue}
+   q.push(ord)}
+  if(q.length){
+   // a group given the same order: the leader carries it, the others keep following
+   const L=T.party;if(L&&L!==T&&Ts.includes(L)){continue}
+   if(T.party&&T.party!==T){const L0=T.party;T.party=null;if(!AT9.T.some(Q=>Q!==L0&&Q.party===L0))L0.party=null;at9Log(`${T.D.name} 명령을 받아 잠시 따로 움직임`,'rel',T.i)}
+   T.orders=q;any=1;
+   // in character: what they wanted most against what they were told
+   try{const O=at9Options(T),own=at9Choose(T,O.map(o=>Object.assign({},o))),first=q[0].o;if(first&&own&&own.u-at9U(T,first)>.6&&T.b5.A<.55)grumble=own.label}catch(e){}
+   const what=q.map(o=>o.label||(o.o&&o.o.label)).filter(Boolean).join(' → ');
+   if(q[0].type==='stay'&&!grumble)at9Say(T,{junho:'알았어, 여기 있을게.',sora:'네, 여기서 기다릴게요.'}[T.D.vo]||'좋아, 여기서 기다릴게!',3);else at9Say(T,grumble?at9Jo(`음… ${grumble}이(가) 더 끌리는데, 알겠어요.`):T.D.vo==='junho'?`오케이, ${q[0].label||q[0].o.label}.`:T.D.vo==='sora'?at9Jo(`네, ${q[0].label||q[0].o.label}(으)로 가 볼게요.`):`좋아! ${q[0].label||q[0].o.label} 가 보자!`,3);
+   if(grumble){AT9.grumble=(AT9.grumble||0)+1;at9Log(`${T.D.name} 내키지 않아 함 (원한 것: ${grumble})`,'fight',T.i)}
+   at9Log(`${T.D.name} 임무 ${q.length}개: ${what}`,'act',T.i);
+   // drop what they were doing now (a scene keeps running)
+   if(!T.scene){T.state='idle';T.goal=null;T.path=null;T.lastDec=-9}}}
+ if(!any)at9UI(1)}
+{const _dom=at9Dom;at9Dom=function(){const first=!AT9.el;_dom();if(!first||!AT9.el)return;const st=document.createElement('style');st.textContent=`
+#at9cmd{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));background:rgba(10,14,22,.84);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 8px;pointer-events:auto;display:flex;flex-wrap:wrap;gap:4px;align-items:center;z-index:5}
+#at9cmd input{flex:1 1 260px;min-width:160px;background:rgba(255,255,255,.95);color:#111;border:0;border-radius:6px;padding:6px 8px;font:13px system-ui,'Malgun Gothic',sans-serif;outline:none}
+#at9cmd .who button{opacity:.55}#at9cmd .who button.on{opacity:1;color:#111}#at9cmd .hint{flex-basis:100%;font-size:10.5px;opacity:.7}`;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='at9cmd';d.innerHTML=`<span class="who"></span><input id="at9in" placeholder="명령: 예) 호떡 먹고 숭례문 가기 / 같이 다녀 / 따로 구경해 / 서쪽으로 산책 / 30초 기다려" autocomplete="off"><button data-c="go">보내기</button><div class="hint">이름을 눌러 받을 사람을 고르세요 (한 명, 두 명, 모두). Enter로 보내기 · 여러 단계는 '…하고', '그다음', 쉼표로 이어요.</div>`;AT9.el.appendChild(d);AT9.cmdEl=d;AT9.sel=AT9.sel||[0,1,2];
+ const inp=d.querySelector('#at9in');const send=()=>{const v=inp.value;if(!v.trim())return;at9Command(v,AT9.sel);AT9.cmdHist=(AT9.cmdHist||[]);AT9.cmdHist.push(v);inp.value=''};
+ for(const ev of['keydown','keyup','keypress'])inp.addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}if(ev==='keydown'&&e.key==='Escape')inp.blur()});
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='go')send();else if(c==='all'){AT9.sel=AT9.sel.length===AT9.T.length?[]:AT9.T.map((_,i)=>i)}else{const i=+c;AT9.sel=AT9.sel.includes(i)?AT9.sel.filter(x=>x!==i):AT9.sel.concat(i).sort()}at9CmdWho()})}}
+function at9CmdWho(){const d=AT9.cmdEl;if(!d)return;const w=d.querySelector('.who');const key=AT9.T.map(T=>T.D.name).join()+'|'+AT9.sel.join();if(w.dataset.k===key)return;w.dataset.k=key;
+ w.innerHTML=`<button data-c="all" class="${AT9.sel.length===AT9.T.length?'on':''}">모두</button>`+AT9.T.map((T,i)=>`<button data-c="${i}" class="${AT9.sel.includes(i)?'on':''}" style="${AT9.sel.includes(i)?'background:'+T.col:''}">${esc(T.D.name)}</button>`).join('')}
+{const _ui=at9UI;at9UI=function(force){const t0=AT9.uiT;_ui(force);if(AT9.uiT===t0||!AT9.cells)return;at9CmdWho();
+ for(let i=0;i<3&&i<AT9.T.length;i++){const T=AT9.T[i],C=AT9.cells[i];if(!C||!C.p)continue;const q=T.orders||[];if(!T.curOrder&&!q.length)continue;
+  const lab=o=>o.label||(o.o&&o.o.label)||'';const div=document.createElement('div');div.style.cssText='color:#ffd166;white-space:normal';div.textContent=`📋 명령 ${T.curOrder?'지금: '+lab(T.curOrder):''}${q.length?' · 남은 '+q.length+': '+q.map(lab).join(' → '):''}`;C.p.appendChild(div)}}}
+AT9.cmd=(text,sel)=>at9Command(text,sel||[0,1,2]);
+// ---------- v10.84 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
