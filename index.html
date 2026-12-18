@@ -226,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.91</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.92</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -5620,7 +5620,7 @@ function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#gu
  if(P.faceD){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm&&P.faceD.material!==fm.material)P.faceD.material=fm.material}
  const A=P.guA&&P.guA.A,moving=!drive&&Math.abs(P.legs[0].rotation.x)>.03;
  if(A&&moving&&!GU_P&&!MPH){const a=P.legs[0].rotation.x;P.arms[0].rotation.x=-a*1.15;P.arms[1].rotation.x=a*1.15;P.b.position.y=Math.abs(Math.cos(P.ph||0))*.05*A.bounce*((P.guH||1.4)/1.38);P.head.rotation.z=Math.sin(P.ph||0)*.05*A.bounce}
- P.guIdle=moving||drive?0:(P.guIdle||0)+dt;{const want=(P.guIdle>30&&!GU_P&&!MPH&&!drive&&!(typeof eating!=='undefined'&&eating))?((((yaw-.5-heading)%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI):0;P.guTurn=(P.guTurn||0)+(want-(P.guTurn||0))*Math.min(1,dt*(want?2.5:8));if(Math.abs(P.guTurn)>.002)P.g.rotation.y=heading+P.guTurn}
+ P.guIdle=moving||drive?0:(P.guIdle||0)+dt;{const want=(P.guIdle>10&&!GU_P&&!MPH&&!drive&&!(typeof eating!=='undefined'&&eating))?((((yaw-.5-heading)%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI):0;P.guTurn=(P.guTurn||0)+(want-(P.guTurn||0))*Math.min(1,dt*(want?2.5:8));if(Math.abs(P.guTurn)>.002)P.g.rotation.y=heading+P.guTurn}
  if(P.blob)P.blob.visible=!drive;
  const still=!P.legs[0].rotation.x&&!drive;if(P.torsoM){const s0=P.torsoM.userData.sy0||(P.torsoM.userData.sy0=P.torsoM.scale.y);P.torsoM.scale.y=s0*(1+(still?Math.sin(t*2.2)*.018:0))}
  if(still&&!MPH&&!GU_P)P.head.rotation.z=Math.sin(t*.9)*.035;else if(!GU_P&&!MPH)P.head.rotation.z*=.9;
@@ -5628,29 +5628,60 @@ function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#gu
   const w=Math.min(1,S.t*4)*Math.min(1,(3-S.t)*4);guApply(P,S.pp,w,S.t)}}
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);try{guTick(dt,t)}catch(e){}}}
 // ---------- v10.62 player idle habits: standing still with no input, each hero has its own thinking / waiting habits ----------
-const IDL={gk:['look','heel','twirl','kick','neck','stretch'],bk:['kick','stretch','heel','look','neck','pocket'],gy:['wrist','look','heel','stretch','neck','fold'],by:['pocket','neck','look','fold','stretch','heel'],ga:['fold','chin','wrist','look','neck','heel'],ba:['fold','chin','pocket','wrist','neck','look']};
-const IDLD={twirl:2.4,stretch:3.2,crouch:4,lookup:3.5,kick:3.5,neck:3,wrist:3,hair:2.6,strap:4.5,heel:4.5};
+// v10.92 (user request): after 10 s with no input the hero turns to face us and the habits begin; each hero's list follows a personality
+// (girl: cheerful and playful, boy: restless, young woman: sociable, young man: laid-back, woman: composed, man: calm and a little tired).
+// Repeats in a list make that habit more likely.
+const IDL={gk:['wave','hop','twirl','sway','shy','pose','look','heel','wave','sway'],bk:['hop','kick','scratch','stretch','wave','look','heel','hop','kick'],
+ gy:['wave','pose','sway','wrist','look','stretch','heel','sway','neck'],by:['pocket','scratch','yawn','neck','look','fold','stretch','pocket','heel'],
+ ga:['fold','chin','wrist','look','collar','neck','wave','heel','fold'],ba:['fold','chin','wrist','collar','yawn','pocket','neck','look','fold']};
+const IDLD={wave:2.8,pose:3,hop:2.6,sway:5,shy:4.5,yawn:3,scratch:2.8,collar:3,twirl:2.4,stretch:3.2,crouch:4,lookup:3.5,kick:3.5,neck:3,wrist:3,hair:2.6,strap:4.5,heel:4.5};
 let IDL8=null;
 function idlBlock(){return !!((typeof tour!=='undefined'&&tour)||drive||ride||SHOW||MPH||GU_P||eating||EMO9.pe||(typeof REACT!=='undefined'&&REACT)||EV9.cur||(cerAct&&Math.hypot(pos.x-GC[0],pos.z-GC[1])<45)||(FEST.on&&FP.fest&&Math.hypot(FP.fest.px-pos.x,FP.fest.pz-pos.z)<40)||document.body.classList.contains('sheet'))}
 function idlOff(P){try{phoneOf(P,false)}catch(e){}guOff(P)}
 function idlApply(P,S,t){const k=S.k,u=S.t,w=S.w,s=Math.sin,A=P.nc?[P.arms[1],P.arms[0]]:P.arms,H=P.head,E=i=>A[i].el||{rotation:{}};
- const own={heel:1,strap:1,kick:1,neck:1,wrist:1,hair:1};pose(P,own[k]?'_':k,t);
+ const own={heel:1,strap:1,kick:1,neck:1,wrist:1,hair:1,wave:1,pose:1,hop:1,sway:1,shy:1,yawn:1,scratch:1,collar:1};pose(P,own[k]?'_':k,t);
  if(k==='heel'){P.b.position.y=.025*Math.max(0,s(u*3.2));P.b.rotation.x=.03*s(u*3.2);A.forEach(a=>{a.rotation.x=.22});H.rotation.y=.3*s(u*.7)}
  else if(k==='strap'){A.forEach(a=>{a.rotation.x=-.2});E(0).rotation.x=E(1).rotation.x=-1.35;H.rotation.y=.45*s(u*1.1);H.rotation.x=-.1}
  else if(k==='kick'){const l=P.legs[1];l.rotation.x=-.35*Math.max(0,s(u*3.6));if(l.kn)l.kn.rotation.x=.2*Math.max(0,s(u*3.6));H.rotation.x=.35;A.forEach(a=>{a.rotation.x=.12})}
  else if(k==='neck'){H.rotation.z=.22*s(u*2.1);H.rotation.x=.16*Math.cos(u*2.1)}
  else if(k==='wrist'){A[0].rotation.x=-.95;E(0).rotation.x=-1.35;H.rotation.x=.32;H.rotation.y=.18}
+ else if(k==='wave'){const q=Math.min(1,u*2.5)*Math.min(1,(S.dur-u)*2.5),sg=Math.sign(A[1].position.x)||1;A[1].rotation.x=-2.75*q;A[1].rotation.z=sg*(.25+.28*s(u*9))*q;E(1).rotation.x=-.45*q;H.rotation.z=-.08*sg*q;H.rotation.x=-.05*q;if(u<.1&&P.nc)plFace(P,'happy')}
+ else if(k==='pose'){const q=Math.min(1,u*2.5)*Math.min(1,(S.dur-u)*2.5);{const a=P.arms[1];a.rotation.x=-.75*q;a.rotation.z=.2*q;if(a.el){a.el.rotation.x=-2.3*q;a.el.rotation.z=-.35*q}}H.rotation.z=.16*q;P.b.rotation.z=.04*q;if(u<.1&&P.nc)plFace(P,'playful')}
+ else if(k==='hop'){const j=Math.max(0,s(u*6.5));P.b.position.y=.07*j;for(const l of P.legs){l.rotation.x=-.12*(1-j);if(l.kn)l.kn.rotation.x=.25*(1-j)}A.forEach((a,i)=>{a.rotation.x=-.25*j;a.rotation.z=(i?-1:1)*.15*j*(Math.sign(a.position.x)||1)});H.rotation.x=-.08*j}
+ else if(k==='sway'){P.b.rotation.z=.05*s(u*2.4);H.rotation.z=.1*s(u*2.4+.6);H.rotation.y=.12*s(u*1.2);A.forEach((a,i)=>{a.rotation.x=.12*s(u*2.4+i*3.1)})}
+ else if(k==='shy'){bhArms(P);H.rotation.x=.2;H.rotation.z=.12*s(u*1.6);P.b.rotation.z=.03*s(u*1.6);const l=P.legs[1];l.rotation.y=.25*Math.max(0,s(u*1.6))}
+ else if(k==='yawn'){const q=Math.min(1,u*2)*Math.min(1,(S.dur-u)*2);{const a=P.arms[1];a.rotation.x=-1.2*q;a.rotation.z=.2*q;if(a.el){a.el.rotation.x=-2.5*q;a.el.rotation.z=-.35*q}}H.rotation.x=-.3*q;A[0].rotation.x=-.15*q}
+ else if(k==='scratch'){const q=Math.min(1,u*2.5)*Math.min(1,(S.dur-u)*2.5);A[1].rotation.x=-2.55*q;A[1].rotation.z=-.3*(Math.sign(A[1].position.x)||1)*q;E(1).rotation.x=(-2.05+.18*s(u*14))*q;H.rotation.z=.1*q;H.rotation.x=.08*q}
+ else if(k==='collar'){const q=Math.min(1,u*2.5)*Math.min(1,(S.dur-u)*2.5);P.arms.forEach(a=>{a.rotation.x=-.18*q;a.rotation.z=0;if(a.el){a.el.rotation.x=(-1.25+.08*s(u*3))*q;a.el.rotation.z=0}});P.b.rotation.x=.03*q;H.rotation.x=.12*q;H.rotation.z=.06*s(u*1.3)*q}
  else if(k==='hair'){const q=Math.min(1,u*1.5)*Math.min(1,(S.dur-u)*1.5);A[1].rotation.x=-2.1*q;E(1).rotation.x=-1.7*q;H.rotation.z=-.1*q;H.rotation.y=-.15}
  if(w<1){for(const a of P.arms){a.rotation.x*=w;a.rotation.y*=w;a.rotation.z*=w;if(a.el){a.el.rotation.x*=w;a.el.rotation.y*=w;a.el.rotation.z*=w}}for(const l of P.legs){l.rotation.x*=w;if(l.kn)l.kn.rotation.x*=w}H.rotation.x*=w;H.rotation.y*=w;H.rotation.z*=w;P.b.rotation.x*=w;P.b.rotation.z*=w;P.b.position.y*=w;P.b.position.z*=w}
  // during the 30 s face-the-camera turn, keep habits that read from the front, and look at the camera
- if((P.guIdle||0)>30&&!/phone|crouch|kick/.test(k))H.rotation.y*=.3}
+ if((P.guIdle||0)>10&&!/phone|crouch|kick/.test(k))H.rotation.y*=.3}
 function idlTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const S=IDL8||(IDL8={k:null,t:0,w:0,rest:1.5,last:null});
  const moving=!!P.legs[0].rotation.x&&!S.k||(P.guIdle||0)===0;
  if(moving){if(S.k){idlOff(P);S.k=null}S.rest=1+rnd()*2;return}
- if((P.guIdle||0)<4||idlBlock()){if(S.k){S.w-=dt*6;if(S.w<=0){idlOff(P);S.k=null}else idlApply(P,S,t)}return}
+ if((P.guIdle||0)<10||idlBlock()){if(S.k){S.w-=dt*6;if(S.w<=0){idlOff(P);S.k=null}else idlApply(P,S,t)}return}
  if(!S.k){S.rest-=dt;if(S.rest>0)return;const L=IDL[who]||IDL.ga;let k=S.last;for(let i=0;i<6&&k===S.last;i++)k=L[Math.floor(rnd()*L.length)];S.k=k;S.last=k;S.t=0;S.w=0;S.dur=IDLD[k]||(4+rnd()*3)}
  S.t+=dt;S.w=Math.max(0,Math.min(1,S.t*2.5,(S.dur-S.t)*2.5));if(S.t>=S.dur){idlOff(P);S.k=null;S.rest=2+rnd()*4;return}idlApply(P,S,t)}
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);try{idlTick(dt,t)}catch(e){}}}
+// ---------- v10.92 docent tour (user request): standing while the docent talks, the hero turns to the docent, or to what the docent
+// points at, and listens in character: the girl stands shyly, the boy bobs on his heels, the young woman rests her chin on a hand, the
+// young man keeps his hands in his pockets, the woman holds her hands together, the man folds his arms. Everyone nods now and then
+// (some more than others), the children look up at the docent and copy the docent's pointing for a moment. No turning to the camera meanwhile.
+const DL9={k:null,t:0,w:0,ptT:-9,ptP:null,ph:Math.random()*9};
+const DL9K={gk:'shy',bk:'heel',gy:'chin',by:'pocket',ga:'collar',ba:'fold'},DL9N={gk:.12,bk:.08,gy:.2,by:.1,ga:.18,ba:.14};
+function dl9Tick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const S=DL9;
+ const on=!!(tour&&doc&&doc.g.visible&&!drive&&!ride&&!eating&&!GU_P&&!MPH&&(P.guIdle||0)>1.2&&Math.hypot(doc.g.position.x-pos.x,doc.g.position.z-pos.z)<25&&!(typeof PS9!=='undefined'&&PS9.on));
+ if(!on){if(S.k){S.w-=dt*4;if(S.w<=0){idlOff(P);S.k=null}else idlApply(P,{k:S.k,t:S.t,w:S.w,dur:99},t)}return}
+ if(P.guIdle>9)P.guIdle=9;P.guTurn=(P.guTurn||0)*Math.max(0,1-dt*4);
+ const pt=(tour.act&&tour.act.pt&&tour.ptP&&(tour.actT||0)<6)?tour.ptP:null,tp=pt||doc.g.position;if(pt!==S.ptP){S.ptP=pt;S.ptT=t}
+ const want=Math.atan2(tp.x-pos.x,tp.z-pos.z),wrap=a=>((a%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI;heading+=wrap(want-heading)*Math.min(1,dt*1.6);P.g.rotation.y=heading+(P.guTurn||0);
+ if(!S.k){S.k=DL9K[who]||'fold';S.t=0;S.w=0}S.t+=dt;S.w=Math.min(1,S.w+dt*1.5);
+ const kid=who==='gk'||who==='bk',k=(S.ptP&&kid&&t-S.ptT<2.4)?'point':(S.ptP&&t-S.ptT<1.5)?'_':S.k;
+ idlApply(P,{k,t:S.t,w:S.w,dur:99},t);
+ const H=P.head,hd=wrap(want-P.g.rotation.y);H.rotation.y=Math.max(-.85,Math.min(.85,hd))*S.w;
+ const nod=Math.pow(Math.max(0,Math.sin((t+S.ph)*1.15)),10)*(DL9N[who]||.12);H.rotation.x=(kid&&!S.ptP?-.12:0)+nod;H.rotation.z*=.4}
+{const _mT=mTick;mTick=function(dt,t){_mT(dt,t);try{dl9Tick(dt,t)}catch(e){if(!DL9.err){DL9.err=1;console.warn('dl9',e)}}}}
 // ---------- v9.4 voices: real male voices first, robotic voices out, age-fitted pitch and rate, volume by distance ----------
 // Apple's Eloquence and novelty voices (Eddy, Rocko, Grandpa...) are listed for Korean too; they sound robotic, so they are never picked.
 const VBAD=/\b(eddy|flo|grandma|grandpa|jacques|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph)\b|espeak/i;
