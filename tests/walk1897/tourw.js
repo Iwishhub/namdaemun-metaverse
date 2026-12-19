@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(/cdnjs.cloudflare.com.*three/,r=>r.fulfill({path:'/mnt/project-files/namdaemun/char12/viewer/three.min.js',contentType:'text/javascript'}));
+await p.route(/fonts\.googleapis|fonts\.gstatic|emqx/,r=>r.abort());
+await p.goto('http://localhost:'+process.env.PORT+'/index.html');await p.waitForTimeout(12000);await p.click('button[data-l=ko]');await p.getByText('여자 청년').first().click();await p.waitForTimeout(6000);
+await p.evaluate(()=>__T.era('1897'));await p.waitForTimeout(3000);
+await p.evaluate(()=>{const [GC,GU,GV]=__T.GC();N11.tp(GC[0]+GU[0]*20,GC[1]+GU[1]*20)});await p.waitForTimeout(2000);
+await p.evaluate(()=>__T.tour());
+const r=await p.evaluate(async(N)=>{const A=__T.A(),prev=new Map(),stat={},ex=[];const add=(k,f)=>{stat[k]=stat[k]||{slide:0,back:0};stat[k][f]++};
+ for(let i=0;i<N;i++){await new Promise(r=>setTimeout(r,250));const a=N11.at();for(const k in A)for(const q of A[k]){if(!q||!q.g||!q.g.visible||q.sit8)continue;const g=q.g.position;if(Math.hypot(g.x-a.x,g.z-a.z)>25)continue;const o=prev.get(q),n=q.__n||0;prev.set(q,{x:g.x,z:g.z,n});if(!o)continue;const dx=g.x-o.x,dz=g.z-o.z,d=Math.hypot(dx,dz);if(d<.12||d>3)continue;
+   const fx=Math.sin(q.g.rotation.y),fz=Math.cos(q.g.rotation.y),dot=(dx*fx+dz*fz)/d;const lab=k+':'+(q.act||'')+(q.w8?(q.w8.wait>0?':wait':':go'):'');if((q.__sp||0)<.1){add(lab,'slide');}else if(dot<-.5){add(lab,'back');if(ex.length<14){const w=q.w8;if(w){const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;ex.push(['BACK',+d.toFixed(2),'e0',+Math.hypot(g.x-x,g.z-z).toFixed(2),'u',+w.u.toFixed(2),'L',+w.L.toFixed(1),'dir',w.dir,'sp',+(q.__sp||0).toFixed(2),'dot',+dot.toFixed(2)])}}}}}return {stat,ex}},+(process.env.N||240));
+console.log(JSON.stringify(r));console.log('errs',errs.slice(0,3));await b.close()})();

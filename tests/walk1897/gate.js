@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');const OUT=process.env.OUT||'/tmp/gate';require('fs').mkdirSync(OUT,{recursive:true});
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(/cdnjs.cloudflare.com.*three/,r=>r.fulfill({path:'/mnt/project-files/namdaemun/char12/viewer/three.min.js',contentType:'text/javascript'}));
+await p.route(/fonts\.googleapis|fonts\.gstatic|emqx/,r=>r.abort());
+await p.goto('http://localhost:'+process.env.PORT+'/index.html');await p.waitForTimeout(12000);await p.click('button[data-l=ko]');await p.getByText('여자 청년').first().click();await p.waitForTimeout(6000);
+await p.evaluate(()=>__T.era('1897'));await p.waitForTimeout(4000);
+const spot=process.env.SPOT||'gate';
+await p.evaluate(s=>{const [GC,GU,GV]=__T.GC();if(s==='gate')N11.tp(GC[0]+GU[0]*16,GC[1]+GU[1]*16);else{const P=__T.pc();N11.tp(P.c[0]+P.gu[0]*11,P.c[1]+P.gu[1]*11)}},spot);await p.waitForTimeout(3000);
+const r=await p.evaluate(async(N)=>{const A=__T.A(),prev=new Map(),stat={};const add=(k,f)=>{stat[k]=stat[k]||{slide:0,back:0,n:0};stat[k][f]++};
+ for(let i=0;i<N;i++){await new Promise(r=>setTimeout(r,250));for(const k in A)for(const q of A[k]){if(!q||!q.g||!q.g.visible||q.sit8)continue;const g=q.g.position;if((()=>{const a=N11.at();return Math.hypot(g.x-a.x,g.z-a.z)>30})())continue;const o=prev.get(q),n=q.__n||0;prev.set(q,{x:g.x,z:g.z,n,ry:q.g.rotation.y});if(!o)continue;const dx=g.x-o.x,dz=g.z-o.z,d=Math.hypot(dx,dz);add(k,'n');if(d<.12||d>3)continue;
+   const fx=Math.sin(q.g.rotation.y),fz=Math.cos(q.g.rotation.y),dot=(dx*fx+dz*fz)/d;if((q.__sp||0)<.1)add(k+':'+(q.act||'')+(q.w8?(q.w8.wait>0?':wait':':go'):''),'slide');else if(dot<-.5)add(k+':'+(q.act||''),'back')}}return stat},+(process.env.N||240));
+console.log(spot,JSON.stringify(r));
+await p.screenshot({path:OUT+'/'+spot+'.jpg',quality:70,type:'jpeg'});console.log('errs',errs.slice(0,3));await b.close()})();
