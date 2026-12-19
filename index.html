@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.105</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.107</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1054,7 +1054,7 @@ function person(top,bottom,scale=1,fem=false,robe=false){
    p.add=function(...o){for(const c of o){if(c!==el&&c.position&&c.position.y<-.5){c.position.y+=.31;c.userData.held=1;el.add(c)}else THREE.Group.prototype.add.call(this,c)}return this};p.remove=function(...o){for(const c of o){if(c.parent===el)el.remove(c);else THREE.Group.prototype.remove.call(this,c)}return this};b.add(p);return p});
   part(GEO.neck,skin,0,sh+.07,0,b);const hy=sh+.24;const head=part(GEO.head,skin,0,hy,0,b,[1,1.12,1]);addFace(head);
   const hair=fem?[part(GEO.capF,hairM,0,hy+.01,-.005,b),part(GEO.back,hairM,0,hy-.16,-.07,b)]:[part(GEO.capM,hairM,0,hy+.02,-.005,b,[1,.95,1.02])];
-  g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length}}
+  g.userData.pg=1;g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length}}
 // ---------- v10 new characters: low-poly meshes baked from the character engine (namdaemun/char12) ----------
 // Each baked body is cut at the same joints as person() (hips, knees, shoulders, elbows, head), so every existing walk, sit, carry and pose still drives it.
 // Top, bottom, shoes, skin and hair keep the shared materials, so era clothes, shop colours and setLook() still recolour them.
@@ -1203,7 +1203,7 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  // hair rides on the head so head tilts and nods carry it
  // chewing mouth, same as the old face
  const mo=new THREE.Mesh(MOUTHG,MOUTHM);mo.position.set(V.mouth[0],V.mouth[1]-.004,V.mouth[2]+.002);mo.scale.setScalar(.8);mo.renderOrder=3;mo.visible=false;head.add(mo);head.userData.mouth=mo;
- g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
+ g.userData.pg=1;g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
 function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
@@ -1790,7 +1790,9 @@ const QUESTS=[
  {id:'hot',n:'호떡 장인',d:'야채호떡 가게에서 호떡을 구워 별 세 개를 받아 보세요.',got:()=>hotBest>=3?1:0,need:1,game:'hot'},
  {id:'tour',n:'도슨트 투어 완주',d:'도슨트 메뉴에서 코스를 골라 끝까지 따라가 보세요.',got:()=>toursDone.size?1:0,need:1},
  {id:'race',n:'회현역에서 숭례문까지',d:'회현역 5번 출구에서 출발해 숭례문까지 45초 안에 달려 보세요. Shift로 달릴 수 있습니다.',got:()=>best&&best<=45?1:0,need:1,race:1}];
-const QS=()=>QUESTS.filter(q=>kidMode()?!q.adult:!q.kid);
+// v10.106: missions tied to today's places (먹방·핫플·흥정·호떡·숨은 그림·회현역·인물) only in the present; in 1897·1950s·1970s only the era-free ones
+const QOLD=new Set(['quiz','bok','cat','tour']);const QS=()=>QUESTS.filter(q=>(kidMode()?!q.adult:!q.kid)&&(curEra()==='now'||QOLD.has(q.id)));
+{const _se=setEra;setEra=function(){const r=_se.apply(this,arguments);try{renderQuest()}catch(e){}return r}}
 function renderQuest(){const L=QS(),n=L.filter(q=>q.got()>=q.need).length;$('#bQuest').textContent=`${tr('미션')} ${n}/${L.length}`;
   $('#qlist').innerHTML=L.map(q=>{const g=Math.min(q.got(),q.need),dn=g>=q.need;return`<li class="${dn?'done':''}"><b>${esc(qN(q))}<em>${dn?tr('완료'):q.race?(best?TCF('최고 {0}초',best.toFixed(1)):TC('기록 없음')):`${g}/${q.need}`}</em></b><p>${esc(qD(q))}</p><div class="bar"><i style="width:${q.race?(dn?100:0):g/q.need*100}%"></i></div>${q.chips?`<div class="chips">${q.chips().map(([t,on])=>`<span class="${on?'on':''}">${esc(t)}</span>`).join('')}</div>`:''}${q.race?`<button id="raceGo">${TC(race?'다시 출발':'도전 시작')}</button>`:''}${q.game?`<button data-game="${q.game}" class="hg" style="margin-top:8px">${TC(q.game==='pic'?'그림 열기':'철판 앞으로')}</button>`:''}</li>`}).join('')}
 function checkQuests(){QS().forEach(q=>{if(q.got()>=q.need&&!qdone.has(q.id)){qdone.add(q.id);save('ndm-qdone',[...qdone]);toast(TCF('미션 완료: {0}',qN(q)));confetti();if(window.__wearReady)setTimeout(()=>earn(rndWon(10000,30000),'미션 완료'),1200)}});renderQuest()}
@@ -1918,7 +1920,8 @@ const kstSec=()=>((Date.now()/1000+9*3600)%86400+86400)%86400;
 let cerAct=null,cerLastKey='',postedU=0;
 function cerSchedule(){const{day}=kst(),sec=kstSec();if(cerDemoT>=0){const D=[['o',76],['c',41],['x',63]];let t=cerDemoT;for(const[k,d]of D){if(t<d)return{key:'demo'+k,kind:k,t,p:0};t-=d}cerDemoT=-1;return null}
   if(day===1)return null;for(const[m,,kind,p]of CER2){const t=sec-m*60;if(t>=0&&t<CDUR[kind])return{key:'r'+m,kind,t,p}}return null}
-function cerSteady(){if(cerDemoT>=0)return null;const{day}=kst(),sec=kstSec();if(era==='1897')return{u:0,open:true};if(era!=='now'||day===1)return null;let u=null;for(const[m,,k,p]of CER2){if(m*60+CDUR[k]>sec)break;u=k==='o'?p:k==='c'?1-p:k==='in'?p:null}return u==null?null:{u,open:true}}
+function cerSteady(){if(cerDemoT>=0)return null;const{day}=kst(),sec=kstSec();if(era==='1897')return null;// v10.106: no reenactment guards in 1897 - today's 파수의식 is a modern reconstruction (2016~, full 개폐 의식 from 2022) set in the 18th century
+ if(era!=='now'||day===1)return null;let u=null;for(const[m,,k,p]of CER2){if(m*60+CDUR[k]>sec)break;u=k==='o'?p:k==='c'?1-p:k==='in'?p:null}return u==null?null:{u,open:true}}
 function cerTick(dt,t){if(cerDemoT>=0)cerDemoT+=dt;const show=era==='now'||era==='1897';
   const act=show&&era==='now'?cerSchedule():null;
   if(act){srNow=null;srLamp.visible=false;if(act.key!==cerLastKey){cerLastKey=act.key;const p=cerDemoT>=0?(act.kind==='x'?1:0):act.p;cerAct=act.kind==='o'?seqOpen(p):act.kind==='c'?seqChange(p):act.kind==='out'||act.kind==='in'?seqPart(p,act.kind):seqClose(p);cerAct.fired=new Set();cerAct.on=new Set(cerAct.T.map(x=>x.P))}
@@ -1945,7 +1948,7 @@ function czPeople(){const L=[...npcs];if(typeof idlers!=='undefined')L.push(...i
 function czPhase(){if(era!=='now')return null;if(cerDemoT>=0)return{on:!!cerAct,pre:0,post:0};const{day}=kst();if(day===1)return null;const sec=kstSec();
  for(const[m,,k]of CER2){const a=m*60,b=a+CDUR[k];if(sec>=a-120&&sec<a)return{pre:a-sec};if(sec>=a&&sec<b)return{on:true};if(sec>=b&&sec<b+60)return{post:sec-b}}return null}
 function czClearLine(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/1.5);for(let k=1;k<N;k++){const x=ax+(bx-ax)*k/N,z=az+(bz-az)*k/N;if(bldAt(x,z)||!free(x,z))return false;if(typeof onAsph==='function'&&onAsph(x,z))return false}return true}
-function plazaRing(c,r,n=28){let bad=0;for(let k=0;k<n;k++){const a=k/n*6.2832;if(!free(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r))bad++}return bad}
+function plazaRing(c,r,n=28){let bad=0;const pd=era==='1897'&&typeof pond97==='function';for(let k=0;k<n;k++){const a=k/n*6.2832,x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r;if(!free(x,z)||(pd&&pond97(x,z,.6)))bad++}return bad}
 function plazaFit(p){p.ok8=1;if(plazaRing(p.c,p.r)===0)return;for(let i=0;i<60;i++){const c=[-170+rnd()*30,-10+rnd()*40],r=4+rnd()*8;if(plazaRing(c,r)===0){const x=c[0]+Math.cos(p.t)*r,z=c[1]+Math.sin(p.t)*r;p.c=c;p.r=r;p.g.position.set(x,0,z);return}}}
 function czOut(x,z){const c=Math.cos(GPHI),sn=Math.sin(GPHI),dx=x-GC[0],dz=z-GC[1],lx=dx*c-dz*sn,lz=dx*sn+dz*c;return Math.max(-20.5-lx,lx,Math.abs(lz)-20.5)}
 function plazaRite(p,x,z){const ph=czPhase();if(!(ph&&ph.on&&cerAct))return false;const o2=czOut(x,z);if(o2>.6)return false;return o2<czOut(p.g.position.x,p.g.position.z)}
@@ -2427,7 +2430,7 @@ function e9Events(dt,t){if(!EV9.next)EV9.next=t+50+rnd()*40;{const p=EV9.pp||[po
      else{const A=n.nc?n.arms[0]:n.arms[1];A.rotation.x=-2.7;A.rotation.z=(A.position.x>0?-1:1)*.25;if(A.el)A.el.rotation.x=-1.6;n.head.rotation.x=.12}}}
    else if(n.rn9){const W=n.rn9;if(!W.end)W.end=t+rnd()*6;if(t>W.end){n.sp=W.sp;n.spk9=1;n.lat0=W.lat;if(W.st)n.stop=.01;n.rn9=null}}}
   if(R<=.15&&!npcs.some(n=>n.rn9))EMO9.wet=0}}
-function cerDemoStart(){cerDemoT=0;cerLastKey=''}
+function cerDemoStart(){if(era!=='now')return;cerDemoT=0;cerLastKey=''}
 // ---------- v10.9 순라의식: when no gate rite is on, the off-duty unit patrols the gate and the city around it ----------
 // Real 2026 schedule (royalguard.kr): 남대문시장 순라 after the 11:30 change (2대), 서울역 방면 순라 after the 14:45 change (1대).
 // Outside the real hours, on Mondays and over the lunch break the metaverse keeps a patrol going, after the Joseon 순라군
@@ -2494,7 +2497,7 @@ Object.assign(I18N.CT,{
  '운영 시간 밖과 월요일, 점심시간에는 조선의 순라군처럼 순라 행렬이 숭례문과 시장, 서울역 쪽 길목을 계속 돕니다. 이 부분은 메타버스 연출입니다.':['Outside the real hours, on Mondays and over lunch, a patrol keeps walking the gate, the market and the road toward Seoul Station, like the Joseon night watch. This part is staged for the metaverse.','実際の運営時間外や月曜、昼休みには、朝鮮の巡邏軍のように巡邏の列が崇礼門と市場、ソウル駅方面を回り続けます。この部分はメタバースの演出です。','在实际运营时间以外、周一和午休时,巡逻队会像朝鲜的巡逻军一样,持续巡视崇礼门、市场和首尔站方向的路口。这部分是元宇宙的演出。']});
 if(I18N.FT&&I18N.FT.guard)I18N.FT.guard[1]=['A re-enactment of the guards who kept the city gates in Joseon. It opens with the gate-opening rite, continues with changes of the guard and ends with the gate-closing rite. After a change, the unit going off duty patrols toward Namdaemun Market or Seoul Station. The guards here move on Korean time.','朝鮮時代に都の門を守った把守軍の儀式を再現した行事です。門を開く開門儀式に始まり、交代儀式が続き、門を閉じる閉門儀式で終わります。交代の後は休む隊が南大門市場やソウル駅方面へ巡邏に出ます。このメタバースの把守軍は韓国時間に合わせて動きます。','再现朝鲜时代守卫都城城门的把守军仪式。以开门仪式开始,接着是换岗仪式,以关门仪式结束。换岗后,下岗的队伍会到南大门市场或首尔站方向巡逻。这个元宇宙里的把守军按韩国时间行动。'];
 
-FEAT.push({id:'guard',eras:['now','1897'],name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 교대 뒤에는 쉬는 조가 남대문시장이나 서울역 쪽으로 순라를 돕니다. 이 메타버스의 파수군은 한국 시간에 맞춰 움직입니다.',
+FEAT.push({id:'guard',eras:['now'],name:'숭례문 파수의식',cat:'문화 행사',x:GC[0]-27/42*13,z:GC[1]+32/42*13,ph:[],desc:'조선시대 도성 문을 지키던 파수군의 의식을 재현한 행사입니다. 문을 여는 개문 의식으로 시작해 교대 의식이 이어지고, 문을 닫는 폐문 의식으로 끝납니다. 교대 뒤에는 쉬는 조가 남대문시장이나 서울역 쪽으로 순라를 돕니다. 이 메타버스의 파수군은 한국 시간에 맞춰 움직입니다.',
  tips:[['월요일을 뺀 매일 10:00~15:40에 숭례문 광장에서 열리고 관람은 무료입니다. 13:00~14:00은 점심시간입니다.','rg1'],['2026년 공식 일정은 개문 10:00, 교대 10:45·11:30·12:15, 점심 13:00~14:00, 파수 재개 14:00, 교대 14:45, 폐문 15:30입니다. 순라의식은 남대문시장(11:30~11:45, 2대)과 서울역(14:45~15:00, 1대)으로 나갑니다.','rg1'],['운영 시간 밖과 월요일, 점심시간에는 조선의 순라군처럼 순라 행렬이 숭례문과 시장, 서울역 쪽 길목을 계속 돕니다. 이 부분은 메타버스 연출입니다.','rg1'],['문 여닫는 의식은 1907년에 끊겼다가 2022년에 처음 다시 공개됐습니다.','mh7']]});
 Object.assign(SRC,{rg1:['숭례문 파수의식 공식 누리집, 「행사 절차 및 일정」(2026)','https://www.royalguard.kr/sungnyemun_process'],kt2:['한국관광공사 대한민국 구석구석, 「숭례문 파수의식」(2026)','https://www.ktriptips.com/kor/festival/3107059'],mh7:['내 손안에 서울, 「최초로 공개되는 숭례문 개폐 의식」(2022.3)','https://mediahub.seoul.go.kr/archives/2004036']});
 {const f=FEAT[FEAT.length-1];const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z;FP.guard=f}
@@ -3624,7 +3627,7 @@ function lmTick(dt,t){scarfTick(t);const now=era==='now';for(const G of LMG)G.vi
 // emotes: small speech-bubble sprites that rise and fade above someone
 const EMO=[],emoTex={};
 function emoT(txt){if(emoTex[txt])return emoTex[txt];if(!/[가-힣A-Za-z]/.test(txt))return emoTex[txt]=canvasTex(160,80,g=>{g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(80,40,34,0,7);g.fill();g.font='40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,42)});const t=canvasTex(160,80,g=>{g.fillStyle='rgba(255,255,255,.92)';g.beginPath();if(g.roundRect)g.roundRect(6,6,148,56,22);else g.rect(6,6,148,56);g.fill();g.beginPath();g.moveTo(70,60);g.lineTo(80,74);g.lineTo(90,60);g.fill();g.fillStyle='#222';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,80,35)});return emoTex[txt]=t}
-function emote(P,txt,dur=1.6,gated){if(!P||!P.g||!P.g.visible)return;if(!gated&&P!==player&&typeof e9Gate==='function'&&EMO9.t&&!e9Gate(P,txt))return;const ic=!/[가-힣A-Za-z]/.test(txt);const mw=P.g.matrixWorld?P.g.matrixWorld.elements:[0,0,0,0,0,0,0,0,0,0,0,0,P.g.position.x,P.g.position.y||0,P.g.position.z],wx=mw[12],wz=mw[14];if(Math.abs(wx-pos.x)+Math.abs(wz-pos.z)>45)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoT(txt),transparent:true,depthWrite:false}));if(ic)s.scale.set(.56,.28,1);else s.scale.set(.9,.45,1);s.position.set(wx,(P.hy||1.6)*P.g.scale.y+.75+((P.g.matrixWorld?P.g.matrixWorld.elements[13]:P.g.position.y)||0),wz);scene.add(s);EMO.push({s,t:0,dur,y0:s.position.y})}
+function emote(P,txt,dur=1.6,gated){if(!P||!P.g||!P.g.visible)return;if(!gated&&P!==player&&typeof e9Gate==='function'&&EMO9.t&&!e9Gate(P,txt))return;const ic=!/[가-힣A-Za-z]/.test(txt);const mw=P.g.matrixWorld?P.g.matrixWorld.elements:[0,0,0,0,0,0,0,0,0,0,0,0,P.g.position.x,P.g.position.y||0,P.g.position.z],wx=mw[12],wz=mw[14];if(Math.abs(wx-pos.x)+Math.abs(wz-pos.z)>45)return;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emoT(txt),transparent:true,depthWrite:false,depthTest:false,fog:false,toneMapped:false}));s.renderOrder=999;if(ic)s.scale.set(.56,.28,1);else s.scale.set(.9,.45,1);s.position.set(wx,(P.hy||1.6)*P.g.scale.y+.75+((P.g.matrixWorld?P.g.matrixWorld.elements[13]:P.g.position.y)||0),wz);scene.add(s);EMO.push({s,t:0,dur,y0:s.position.y})}
 function emoTick(dt){for(let i=EMO.length-1;i>=0;i--){const e=EMO[i];e.t+=dt;const u=e.t/e.dur;e.s.position.y=e.y0+u*.5;e.s.material.opacity=u<.7?1:1-(u-.7)/.3;if(u>=1){scene.remove(e.s);e.s.material.dispose();EMO.splice(i,1)}}}
 // poses: arms[0] left, arms[1] right; x<0 lifts forward, right arm z<0 / left arm z>0 swings outward
 const phoneG=new THREE.BoxGeometry(.07,.13,.012),phoneMat=M('#1b1b1f');
@@ -3933,7 +3936,10 @@ function buildEraLife(id,grp){
 // ---------- v8.4 1897 crowds: the morning market of the 1904 photographs (A-frame sellers, parasols, buyers, passers-by, firewood oxen) ----------
 const EWALK=[];
 function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
-  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));continue}const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
+  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));const hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u,g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k}continue}
+  // v10.107 while waiting at an end other code (making room, keeping apart) could move a walker; the next step put them straight back on their line,
+  // a jump of a metre or more that looked like bouncing and vanishing. Now they walk back to the line instead of jumping.
+  const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u,g0=P.g.position,e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
@@ -4040,7 +4046,7 @@ function crowd50(grp){const id='1950',n0=EWALK.length;for(const p of mainPath)wa
  EWALK.slice(n0).forEach((P,k)=>{if(P.fem?k%5<2:k%5===2)bundleOn(P,k)})}
 // v10.104 1897 things people must walk round: A-frame stalls, their parasols, firewood oxen. [x,z,r]
 var OB97=OB97||[];
-function crowd97(grp){OB97=[];
+function crowd97(grp){OB97=[];const n97=EWALK.length;
  const f1=FP.e97_chang,f2=FP.e97_chil,f3=FP.e97_namji,f4=FP.e97_wall;
  if(f1)market97(grp,f1.px,f1.pz,16,{jige:16,kinds:['fish','veg','rice','fruit','fish','wood','pots','veg'],chat:5,walk:14,ox:2});
  if(f2){market97(grp,f2.px,f2.pz,12,{jige:9,kinds:['fish','fish','fish','veg'],chat:2,walk:8,ox:1});
@@ -4051,7 +4057,12 @@ function crowd97(grp){OB97=[];
   walkers('1897',f3.px,f3.pz,9,6,{porter:1})}
  if(f4){market97(grp,f4.px,f4.pz,10,{jige:6,kinds:['wood','veg','pots'],chat:2,walk:8,ox:1})}
  // people coming and going round the gate
- walkers('1897',GC[0]+GU[0]*14,GC[1]+GU[1]*14,10,8,{porter:1});walkers('1897',GC[0]-GU[0]*14,GC[1]-GU[1]*14,10,8,{porter:1})}
+ walkers('1897',GC[0]+GU[0]*14,GC[1]+GU[1]*14,10,8,{porter:1});walkers('1897',GC[0]-GU[0]*14,GC[1]-GU[1]*14,10,8,{porter:1});trim97(n97)}
+// v10.107 stalls and oxen placed after a walking line was drawn could still stand on it; the push that kept people out of them then threw
+// walkers a metre or more sideways each frame (seen as people bouncing away and vanishing). Every 1897 line is cut to its longest clear stretch once all is placed.
+function trim97(n0){for(let i=n0;i<EWALK.length;i++){const w=EWALK[i].w8;if(!w||line97(w.a,w.b))continue;const L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),N=Math.max(2,Math.ceil(L/.4));let best=[0,0],cur=-1;
+ for(let k=0;k<=N;k++){const u=k/N,ok=spot97(w.a[0]+(w.b[0]-w.a[0])*u,w.a[1]+(w.b[1]-w.a[1])*u);if(ok){if(cur<0)cur=k;if(k-cur>best[1]-best[0])best=[cur,k]}else cur=-1}
+ const P=(u)=>[w.a[0]+(w.b[0]-w.a[0])*u,w.a[1]+(w.b[1]-w.a[1])*u],a=P(best[0]/N),b=P(best[1]/N);w.a=a;w.b=b;w.L=Math.max(.01,Math.hypot(b[0]-a[0],b[1]-a[1]));w.u=Math.min(1,Math.max(0,w.u));if(w.L<1.5)w.sp=0}}
 
 // ---------- v8.4 the Namji pond: stone curb, rippling water, lotus leaves and flowers, reeds, fish ----------
 const POND={};
@@ -4087,14 +4098,14 @@ const HG9={t:0,n:0};function headGuard(t){if(t-HG9.t<1)return;HG9.t=t;const L=[.
 // v10.104 people (and the player) kept out of the 1897 stalls and oxen: a soft push to the edge of each one's circle; sellers at their own stall stay
 function ob97Push(){if(era!=='1897'||!OB97.length)return;const L=[EWALK,plazaWalkers,npcs,idlers];
  const one=(g,P)=>{for(const o of OB97){const dx=g.x-o[0],dz=g.z-o[1];if(Math.abs(dx)>o[2]+.3||Math.abs(dz)>o[2]+.3)continue;const R=o[2]+(P?.25:.3),d=Math.hypot(dx,dz);if(d<R){const k=d>1e-3?1/d:0,ux=d>1e-3?dx*k:1,uz=d>1e-3?dz*k:0;g.x=o[0]+ux*R;g.z=o[1]+uz*R}}};
- for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend')continue;one(P.g.position,P)}
+ for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.w8)continue;one(P.g.position,P)}
  if(typeof player!=='undefined'&&player&&!drive&&!ride){one(pos,null)}}
 function pondHide(){try{ob97Push()}catch(e){}const e=era==='1897';if(!e){for(const p of plazaWalkers)if(p.pd97){p.pd97=0;p.g.visible=true}return}
  for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.4)){const q=pondPush(g.x,g.z,.45);g.x=q[0];g.z=q[1];p.pd97=1;
   // v10.104 someone whose way runs through the pond kept walking into the rim and bouncing back; after a few bumps they change their way
   const now=performance.now()/1000;if(!p.pb97||now-p.pb97.t>2.5)p.pb97={t:now,n:0};p.pb97.n++;p.pb97.t=now;
   if(p.w8){const w=p.w8,cur=[g.x,g.z];if(w.dir>0)w.b=cur;else w.a=cur;w.L=Math.max(.5,Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]));w.u=w.dir>0?1:0;w.dir=-w.dir;w.wait=.5+rnd()*1.5;p.pb97.n=0}
-  else if(p.pb97.n>3){p.pb97.n=0;if(p.c&&p.r!=null){if(pond97(p.c[0],p.c[1],p.r+1)){const d=pondPush(p.c[0],p.c[1],p.r+1.5);p.c=[d[0],d[1]]}}else if(p.dir!=null){p.dir=-p.dir;if(p.g)p.g.rotation.y+=Math.PI}else if(p.tx!=null){p.tx=g.x;p.tz=g.z}else if(p.g)p.g.rotation.y+=Math.PI}}}}
+  else if(p.pb97.n>3){p.pb97.n=0;if(p.c&&p.r!=null){/* circle walkers turn back at the pond in their own tick */}else if(p.dir!=null){p.dir=-p.dir;if(p.g)p.g.rotation.y+=Math.PI}else if(p.tx!=null){p.tx=g.x;p.tz=g.z}else if(p.g)p.g.rotation.y+=Math.PI}}}}
 // ---------- v8.4 trams of the 1950s: double track set in stone setts, overhead wire on poles, a cream and green car with a trolley pole ----------
 const TRAM_H=5.7;
 // the tram ran from Jongno down Namdaemun-ro past the gate and on along today's Sejong-daero towards Seoul Station and Yongsan
@@ -5598,6 +5609,21 @@ function guBlob(P){if(!GUX.blobT){const c=document.createElement('canvas');c.wid
  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:GUX.blobT,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.015;const s=.55+(P.guH||1.4)*.25;m.scale.set(s,s*.8,1);m.userData.guOut=1;m.renderOrder=1;P.g.add(m);P.blob=m}
 function glowUp(P,k){if(!P||P.gu||P.nc)return;P.gu=1;{const key=(k[0]==='g'?'f':'m')+k[1];PFAGE[key]=PFAGE[key]||[pFaceAge(k[0]==='g',k[1],false),pFaceAge(k[0]==='g',k[1],true)];P.blinkM=PFAGE[key];const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm)fm.material=P.blinkM[0]}if(k[0]==='g'&&P.hairX&&P.hairX.children[0])P.hairX.children[0].rotation.x-=(k[1]==='k'?.16:.3);if(k[0]==='b'&&P.hairX&&P.hair[0]){const bh=new THREE.Mesh(new THREE.SphereGeometry(.119,20,10,Math.PI*1.05,Math.PI*.9,Math.PI*.25,Math.PI*.4),P.hair[0].material);bh.position.y=.005;P.hairX.add(bh);P.hair.push(bh);bh.userData.guKeep=1}if(P.tailG){P.tailG.position.y-=.035;P.tailG.position.z-=.015}guShape(P,k);guRound(P);guOutfit(P,k);guFace(P);guToon(P);guBlob(P);P.guK=k;P.torsoM=null;P.b.children.forEach(o=>{if(o.isMesh&&(o.geometry===GUX.torso||o.geometry===GUX.coat))P.torsoM=P.torsoM||o})}
 {const _mp=makePlayer;makePlayer=function(k){_mp(k);try{glowUp(player,k)}catch(e){console.error(e)}}}
+// v10.107 a bought hat on the new bodies: the baked hair is fuller than the old heads, so a cap sank into it and only its brim showed,
+// a dark band across the forehead (user report, boy in the 1970s). The hat is scaled to cover the hair and lifted so its crown sits on top.
+function hatFit(P,H){if(!H||!P.nc)return;const crown=[];H.traverse(c=>{if(c===H)return;const g=c.geometry,q=g&&g.parameters||{};if(g&&((g.type==='SphereGeometry'&&q.radius>.1)||(g.type==='CylinderGeometry'&&q.radiusTop>.15)))crown.push(c)});if(!crown.length)return;
+ const hair=[];P.g.traverse(o=>{if(o.isMesh&&o.visible&&o.userData&&o.userData.nc8==='hair')hair.push(o)});if(!hair.length)return;
+ // hair is pressed flatter under a hat: a little narrower and lower, so the crown can sit low on the forehead like a real cap
+ hair.forEach(o=>{if(!o.userData.hs0)o.userData.hs0=o.scale.clone();o.scale.copy(o.userData.hs0);o.scale.x*=.94;o.scale.z*=.94;o.scale.y*=.95;o.userData.hatSq=1});
+ if(H.userData.hf0==null)H.userData.hf0={s:H.scale.clone(),y:H.position.y};else{H.scale.copy(H.userData.hf0.s);H.position.y=H.userData.hf0.y}
+ H.traverse(c=>{if(c.userData.by0!=null)c.position.y=c.userData.by0});
+ P.g.updateMatrixWorld(true);const bb=(L)=>{const B=new THREE.Box3();L.forEach(o=>B.expandByObject(o));return B};
+ const hb=bb(hair),cb=bb(crown),hw=Math.max(hb.max.x-hb.min.x,hb.max.z-hb.min.z),cw=Math.max(cb.max.x-cb.min.x,cb.max.z-cb.min.z);
+ const bv=new THREE.Vector3();crown[0].getWorldPosition(bv);const chh=cb.max.y-bv.y,k=Math.min(1.5,Math.max(1,hw*1.06/Math.max(.05,cw),(hb.max.y+.012-bv.y)/Math.max(.03,chh)));if(k>1.001)H.scale.multiplyScalar(k);P.g.updateMatrixWorld(true);
+ const cb2=bb(crown),need=hb.max.y+.012-cb2.max.y;if(need>0){const ps=new THREE.Vector3();H.parent.getWorldScale(ps);H.position.y+=need/(ps.y||1)}
+ // the crown can sit in a group of its own that was lifted (children's caps); the brim stayed below it as a loose band across the forehead: put the brim at the crown's rim
+ P.g.updateMatrixWorld(true);const cv=new THREE.Vector3();crown[0].getWorldPosition(cv);H.traverse(c=>{const g=c.geometry,q=g&&g.parameters;if(!g||g.type!=='BoxGeometry'||!q||q.depth<.1||q.height>.04)return;if(c.userData.by0==null)c.userData.by0=c.position.y;
+  const wv=new THREE.Vector3();c.getWorldPosition(wv);const ps=new THREE.Vector3();c.parent.getWorldScale(ps);c.position.y+=(cv.y-.004-wv.y)/(ps.y||1)})}
 // an era change dresses the player again: rebuild so the clothes fit the new body
 {const _dr=dress;dress=function(p,e,opt){const r=_dr(p,e,opt);if(p&&p===player&&p.gu&&who){try{makePlayer(who)}catch(err){console.error(err)}}return r}}
 // wear bought in shops is rebuilt later: fit it to the new body too
@@ -5605,11 +5631,13 @@ function glowUp(P,k){if(!P||P.gu||P.nc)return;P.gu=1;{const key=(k[0]==='g'?'f':
   if(H){H.position.copy(P.head.position);H.scale.copy(P.head.scale);
    // hats were made for the old face: sit them higher so the eyes stay visible
    H.children.forEach(c=>{const g=c.geometry,q=g&&g.parameters||{};const isHat=g&&((g.type==='SphereGeometry'&&q.radius>.1)||(g.type==='CylinderGeometry'&&q.radiusTop>.15)||(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&q.depth>.1));if(isHat){c.position.y+=.045;if(g.type==='SphereGeometry'){c.scale.x*=1.08;c.scale.z*=1.08;c.scale.y*=.86;if(q.thetaLength>Math.PI*.52){c.position.y+=.03;c.scale.y*=.85}}if(g.type==='BoxGeometry')c.position.z+=.012}})}}
+   try{hatFit(P,H)}catch(e){}
   // a long umbrella: the arm is shorter now, so lift the canopy above the head
   P.arms.forEach(a=>a.traverse(o=>{if(o.isMesh&&o.geometry.type==='ConeGeometry'&&o.geometry.parameters.radius>.5&&o.parent&&!o.parent.userData.guLift){o.parent.userData.guLift=1;o.parent.position.y+=.62;o.parent.children.forEach(c=>{if(c.geometry&&c.geometry.type==="CylinderGeometry"){c.scale.y=1.7;c.position.y-=.31}})}}));
-  const hat=!!(typeof wear!=='undefined'&&wear.hat),top=!!(typeof wear!=='undefined'&&wear.top);P.head.children.forEach(c=>{if(c.userData.guCap)c.visible=!hat});if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06&&!c.userData.guKeep)c.visible=!hat&&!c.userData.guUnderCap});
+  const hat=!!(typeof wear!=='undefined'&&wear.hat),top=!!(typeof wear!=='undefined'&&wear.top);if(!hat)P.g.traverse(o=>{if(o.userData&&o.userData.hatSq&&o.userData.hs0){o.scale.copy(o.userData.hs0);o.userData.hatSq=0}});P.head.children.forEach(c=>{if(c.userData.guCap)c.visible=!hat});if(P.hairX)P.hairX.children.forEach(c=>{if(c.position.y>.06&&!c.userData.guKeep)c.visible=!hat&&!c.userData.guUnderCap});
   if(P.guMap!==undefined){P.tm.map=top?null:P.guMap;P.tm.needsUpdate=true;const t=GU_MAT.get(P.tm)||P.tm;if(t.map!==P.tm.map){t.map=P.tm.map;t.needsUpdate=true}}
   guToon(P)}catch(e){console.error(e)}}}
+{const _aw2=applyWear;applyWear=function(P){_aw2(P);try{if(P&&P.nc&&!P.gu&&P.wear){const H=P.wear.children[0];const hat=!!(typeof wear!=='undefined'&&wear.hat&&P===player);if(hat)hatFit(P,H);else P.g.traverse(o=>{if(o.userData&&o.userData.hatSq&&o.userData.hs0){o.scale.copy(o.userData.hs0);o.userData.hatSq=0}})}}catch(e){}}}
 if(player&&who)try{glowUp(player,who)}catch(e){console.error(e)}
 // ⑤ poses read from the front: arms open to the side and elbows bend in the picture plane, plus little props
 // arm = [forward, side, elbow forward, elbow side]; arms[0] is on the left of the picture
@@ -5964,6 +5992,12 @@ function headPen(S){const P=player,g=S.m.g;P.g.updateMatrixWorld(true);g.updateM
  for(const dy of[-.05,-.02,.01,.04]){_ho.copy(_hc);_ho.y+=dy;_hr.set(_ho.clone().addScaledVector(_hd,-1.2),_hd);_hr.far=3;const h=_hr.intersectObjects(ms,false)[0];if(!h)continue;
   _hr.set(_ho.clone().addScaledVector(_hd,1.5),_hd.clone().negate());const h2=_hr.intersectObjects(ps,false)[0];if(!h2)continue;pen=Math.max(pen,(1.5-h2.distance)-(h.distance-1.2))}
  return pen}
+// v10.107 (user: "with a short mascot like Jujak the player should lower themselves") in close photo poses, when the mascot's head is well below the
+// player's, the player bends at the knees (hips straight down, feet in place) so the two faces meet without the whole body leaning over
+function mSquat(P,drop){const hy=(P.nc&&NC.V[P.nc])?NC.V[P.nc].G.lR[1]:.9,d=Math.min(drop,hy*.55),a=Math.acos(Math.max(-1,Math.min(1,1-d/hy)));
+ P.b.position.y=Math.min(P.b.position.y,0)-d;P.legs.forEach(l=>{l.rotation.x=Math.min(l.rotation.x,0)-a;if(l.kn)l.kn.rotation.x=Math.max(l.kn.rotation.x,0)+2*a})}
+{const _mt=mPhotoTick;mPhotoTick=function(dt,t){_mt(dt,t);try{const S=MPH;if(!S||!S.pp||!player||!S.m||!S.m.g)return;if(S.h0q==null){const ph=player.guH||mHeight(player.g)[0];S.h0q=mHeight(S.m.g)[0];S.dq=ph-S.h0q}
+ const want=S.pp.close?Math.max(0,Math.min(.42,S.dq-.08)):Math.max(0,Math.min(.25,S.dq-.35));if(want<.04)return;const w=Math.min(1,Math.max(0,(S.t-.3)*2.5));mSquat(player,want*w)}catch(e){}}}
 function headContact(S){const P=player;if(!P||!P.head||S.t<.55)return;const al=CONTACT.costume,w=Math.min(1,(S.t-.5)*3);if(S.lk==null)S.lk=1;
  const at=k=>{P.guLk=k;guApply(P,S.pp,w,S.t);return headPen(S)};
  let pen=at(S.lk);
@@ -7123,6 +7157,12 @@ N12.test=k=>{const t=EMO9.t||0,W=npcs.filter(P=>n12Walker(P)&&n12Free(P,t)&&!(P.
  if(k==='vchat'){N12.vt=0;N12.pairT.clear();n12VendorLife(t);return k}
  if(!P)return'no walker';n12Imperfect(P,t,k);return k};
 
+// ---------- v10.107 see-through steam, glass and tarps: faces stay behind them ----------
+// Face decals, mouths and lenses draw in the transparent pass with renderOrder 2..4, so a steam puff or pane with
+// renderOrder 0 drew first and the eyes, lips and glasses showed crisp through it. Transparent things outside a
+// person get renderOrder 5: drawn after the faces, still depth-tested against the opaque head, so they never cover a face behind them.
+const TO10={n:0,walk(o){if(o.userData&&o.userData.pg)return;if(o.renderOrder===0&&o.material&&!Array.isArray(o.material)&&o.material.transparent&&o.material.depthTest!==false){o.renderOrder=5;TO10.n++}const c=o.children;for(let i=0;i<c.length;i++)TO10.walk(c[i])}};
+setInterval(()=>{try{TO10.walk(scene)}catch(e){}},1500);
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -7408,7 +7448,7 @@ function rw10Weld(pos,nor){const M=new Map(),N=pos.count,o=new Float32Array(N*3)
  for(let i=0;i<N;i++){const v=M.get(k(i)),l=Math.hypot(v[0],v[1],v[2])||1;o[i*3]=v[0]/l;o[i*3+1]=v[1]/l;o[i*3+2]=v[2]/l}return o}
 function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.isSkinnedMesh),hide=[];
  const cc=col||RW10C[P.nc]||['#c9a640',.92];
- const mat=new THREE.MeshPhongMaterial({color:cc[0],specular:'#5a5a5a',shininess:70,transparent:true,opacity:cc[1],side:THREE.FrontSide,vertexColors:true,depthWrite:cc[1]>.8});
+ const mat=new THREE.MeshPhongMaterial({color:cc[0],specular:'#5a5a5a',shininess:70,transparent:true,opacity:cc[1],side:THREE.FrontSide,vertexColors:true,depthWrite:cc[1]>.8,skinning:true});// v10.107 skinning on: without it the coat stayed in bind pose and the head and hands came apart when running
  const matS=mat.clone();matS.side=THREE.DoubleSide;
  let H=0;for(const m of SK){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)H=Math.max(H,p.getY(i))}H=H||1.5;
  const skinC=P.head&&P.head.material&&P.head.material.color,isBody=m=>skinC&&m.material&&m.material.color&&m.material.color.equals(skinC);
@@ -7492,7 +7532,7 @@ function ys10Coat(P){const g=new THREE.Group(),hood=new THREE.Group(),L=P.eb8.m;
  for(let i=0;i<N;i++){const y=p.getY(i),r=Math.hypot(p.getX(i),p.getZ(i))||1,ux=p.getX(i)/r,uz=p.getZ(i)/r,k=bi(y),sh=y>top-.2;let rx=r*ky,rz=r*kz;if(!sh){rx=Math.max(rx,ex[k]+.05);rz=Math.max(rz,ez[k]+.05)}p.setXYZ(i,ux*rx,y,uz*rz+cz)}
  const C=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.atan2(p.getX(i),p.getZ(i)-cz),y=p.getY(i),k=1-.07*Math.abs(Math.sin(a*6))*Math.min(1,(top-y)/H*2.5);C[i*3]=C[i*3+1]=C[i*3+2]=k}
  G.setAttribute('color',new THREE.BufferAttribute(C,3));const si=new Float32Array(N*4),sw=new Float32Array(N*4);for(let i=0;i<N;i++)sw[i*4]=1;G.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));G.computeVertexNormals();
- const mt=new THREE.MeshPhongMaterial({color:'#bf9455',specular:'#4a3a20',shininess:38,side:THREE.DoubleSide,vertexColors:true});
+ const mt=new THREE.MeshPhongMaterial({color:'#bf9455',specular:'#4a3a20',shininess:38,side:THREE.DoubleSide,vertexColors:true,skinning:true});
  const c=new THREE.SkinnedMesh(G,mt);c.bind(P.ncSkel,P.ncBindM);c.onBeforeRender=P.ncDrv;c.frustumCulled=false;c.castShadow=true;g.add(c);
  if(P.eg2){const gm=gm10Make();hood.position.copy(P.eg2.position);hood.add(gm)}
  return{g,hood,P,hide:[],ys:1}}
@@ -7665,8 +7705,17 @@ function eat10Props(n,kind){const mt=c=>new THREE.MeshLambertMaterial({color:c})
 function eat10Start(n){if(!eating||!player)return;const P=player,kind=eat10Kind(n);try{if(eating.m&&eating.m.parent)eating.m.parent.remove(eating.m)}catch(e){}
  eat10Clear();const R=eat10Props(n,kind),H=eat10HandPos(P,1),O=eat10HandPos(P,0);R.kind=kind;R.n=n;R.bites=0;R.up=false;
  const put=(o,h,y)=>{if(!o)return;o.position.copy(h.p);o.position.y+=y||0;h.par.add(o)};
- if(R.box){put(R.box,O,.03);put(R.ut,H,0)}else if(R.cup)put(R.cup,H,.02);else if(R.sk)put(R.sk,H,-.02);else if(R.hf)put(R.hf,H,.02);
+ if(R.box){put(R.box,O,.03);put(R.ut,H,0);R.ut.userData.p0=R.ut.position.clone();R.ut.userData.L=R.kind==='cup'?.11:.17}else if(R.cup)put(R.cup,H,.02);else if(R.sk)put(R.sk,H,-.02);else if(R.hf)put(R.hf,H,.02);
  const dummy=new THREE.Group();P.arms[1].add(dummy);eating.m=dummy;eating.e10=R}
+// v10.107 (user: "the chopstick tips should come to the mouth, slanting up, not stand upright") the pick or chopsticks point from the hand
+// to where they are going: down into the bowl, then up to the mouth; held further back when the hand is close, so the tips stop at the lips
+function eat10Aim(R,k){const U=R.ut,par=U&&U.parent;if(!par||!U.userData.p0)return;const P=player;P.g.updateMatrixWorld(true);const mo=P.head&&P.head.userData.mouth;
+ const hp=par.localToWorld(U.userData.p0.clone()),T=new THREE.Vector3(),M=new THREE.Vector3(),B=new THREE.Vector3();
+ if(mo)mo.getWorldPosition(M);else{P.head.getWorldPosition(M);M.y+=.05}
+ if(R.box)R.box.getWorldPosition(B);else B.copy(hp).add(new THREE.Vector3(0,-.1,0));B.y+=.02;
+ const e=Math.min(1,Math.max(0,(k-.15)/.75));T.copy(B).lerp(M,e*e*(3-2*e));const d=T.clone().sub(hp),L=d.length()||1;d.divideScalar(L);
+ const qw=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d),pq=new THREE.Quaternion();par.getWorldQuaternion(pq);U.quaternion.copy(pq.invert().multiply(qw));
+ const off=Math.min(.03,L-U.userData.L);U.position.copy(par.worldToLocal(hp.clone().add(d.multiplyScalar(off))))}
 function eat10Clear(){const R=eating&&eating.e10;if(!R)return;for(const o of[R.box,R.ut,R.cup,R.sk,R.hf])if(o&&o.parent)o.parent.remove(o);eating.e10=null}
 // keep a container level whatever the arm does: its world turn is only the body's heading (plus a tilt)
 function eat10Level(o,tilt){if(!o||!o.parent)return;o.parent.getWorldQuaternion(EAT10.q);EAT10.q.invert();EAT10.q2.setFromAxisAngle(EAT10.y,player.g.rotation.y);o.quaternion.copy(EAT10.q).multiply(EAT10.q2);if(tilt)o.rotateX(tilt)}
@@ -7675,7 +7724,7 @@ function eat10Level(o,tilt){if(!o||!o.parent)return;o.parent.getWorldQuaternion(
 {const _t=eatTick;eatTick=function(dt,t){const R=eating&&eating.e10;if(R&&eating.t+dt>6){eat10Clear();_t(dt,t);if(player&&player.arms[0]){player.arms[0].rotation.set(0,0,0);if(player.arms[0].el)player.arms[0].el.rotation.set(0,0,0)}return}
  _t(dt,t);if(!eating||!R||!player)return;const P=player,k=biteK(eating.t*2.6);
  if(k>.92&&!R.up){R.up=true;R.bites++}else if(k<.15&&R.up)R.up=false;
- if(R.box){const A=P.arms[0];const Q=EAT10.pose||[-.4,.85,0,-1.5,0,0];A.rotation.set(Q[0],Q[1],Q[2]);if(A.el)A.el.rotation.set(Q[3],Q[4],Q[5]);eat10Level(R.box,0);eat10Level(R.ut,-.9*(1-k)-.25);
+ if(R.box){const A=P.arms[0];const Q=EAT10.pose||[-.4,.85,0,-1.5,0,0];A.rotation.set(Q[0],Q[1],Q[2]);if(A.el)A.el.rotation.set(Q[3],Q[4],Q[5]);eat10Level(R.box,0);eat10Aim(R,k);
   if(R.bite)R.bite.visible=!R.up;P.head.rotation.x=.16*(1-k)-.04*k;if(R.box.children[1])R.box.children[1].scale.setScalar(Math.max(.35,1-R.bites*.09))}
  else if(R.cup){eat10Level(R.cup,k>.7?-(k-.7)*3.2:0)}
  else if(R.sk){eat10Level(R.sk,-.5);R.pc.forEach((b,i)=>b.visible=i<3-Math.min(3,Math.floor(R.bites/2)))}
@@ -7886,7 +7935,7 @@ function tickBody(){
   try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
   for(const p of plazaWalkers){if(p.sh10)continue;if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
-   if(!free(x,z)||plazaRite(p,x,z)){p.sp=-p.sp;p.hold8=(p.hold8||0)+dt;if(p.hold8>4){p.hold8=0;p.ok8=0}animate(p,0,dt);continue}
+   if(!free(x,z)||plazaRite(p,x,z)||(era==='1897'&&typeof pond97==='function'&&pond97(x,z,.5))){p.sp=-p.sp;p.hold8=(p.hold8||0)+dt;if(p.hold8>4&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)>45){p.hold8=0;p.ok8=0}/* v10.107 a new circle (a jump) only far from the player */animate(p,0,dt);continue}
    p.hold8=Math.max(0,(p.hold8||0)-dt*.5);p.t=t2;p.g.position.set(x,0,z);const sg=p.sp<0?-1:1;p.g.rotation.y=Math.atan2(-Math.sin(p.t)*sg,Math.cos(p.t)*sg);animate(p,Math.min(1.4,Math.max(.6,Math.abs(p.sp)*p.r)),dt)}
   SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>rn10Tick(dt,t));SAFE(()=>ac10Tick(dt,t));SAFE(()=>jd10Tick(dt,t));SAFE(()=>lmTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
