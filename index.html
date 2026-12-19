@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.104</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.105</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3937,8 +3937,11 @@ function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
+// v10.104 a 1897 walking line must not cross the pond (with its rim) or a stall: people walked into the rim and bounced there
+function spot97(x,z){if(typeof pond97==='function'&&pond97(x,z,1))return false;for(const o of (typeof OB97!=='undefined'?OB97:[]))if(Math.hypot(x-o[0],z-o[1])<o[2]+.45)return false;return true}
+function line97(a,b){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.4){const u=s/L;if(!spot97(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true}
 function walkers(id,cx,cz,R,n,o={}){let made=0;for(let k=0;k<n*6&&made<n;k++){const t=rnd()*6.283,r=rnd()*R,a=[cx+Math.cos(t)*r,cz+Math.sin(t)*r],t2=t+Math.PI*(.6+rnd()*.8),L=6+rnd()*R,b=[a[0]+Math.cos(t2)*L,a[1]+Math.sin(t2)*L];
-  if(!free(a[0],a[1])||!free(b[0],b[1])||!lineFree(a,b))continue;eraWalker(id,a,b,{porter:o.porter&&made%3===0,i:k,fem:o.fem!=null?o.fem:rnd()<.45});made++}}
+  if(!free(a[0],a[1])||!free(b[0],b[1])||!lineFree(a,b)||(id==='1897'&&!line97(a,b)))continue;eraWalker(id,a,b,{porter:o.porter&&made%3===0,i:k,fem:o.fem!=null?o.fem:rnd()<.45});made++}}
 function jige97(G,kind){const w=M('#7a5a3a'),B=(w_,h,d,c,x,y,z)=>box(w_,h,d,typeof c==='string'?M(c):c,x,y,z,G,false);
  for(const s of[-1,1]){const l=cyl(.03,1.35,w,s*.2,.62,-.1,G,5);l.rotation.x=.22;l.castShadow=false}B(.46,.04,.05,w,0,.35,-.02,G);B(.46,.04,.05,w,0,.95,-.15,G);const st=cyl(.02,1.2,w,0,.55,.32,G,5);st.rotation.x=-.35;
  const top=1.0;if(kind==='veg'){for(let q=0;q<9;q++){const b=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),M(q%3?'#7fa04a':'#a9c46a'));b.scale.set(1,1.15,1);b.position.set(-.16+(q%3)*.16,top+.08+Math.floor(q/3)*.2,-.2+(q%2)*.06);G.add(b)}}
@@ -3954,7 +3957,7 @@ function ox97(grp,x,z,ry){const G=new THREE.Group();G.position.set(x,0,z);G.rota
  // firewood loads on a pack saddle (나무 바리)
  for(const s of[-1,1])for(let q=0;q<6;q++){const c=cyl(.07,1.3,M(q%2?'#8a6a44':'#6b4f32'),-.1+(q%3)*.0,1.25+Math.floor(q/3)*.15,s*(.46+(q%3)*.12),G,6);c.rotation.z=Math.PI/2;c.castShadow=false}
  for(let q=0;q<4;q++){const c=cyl(.07,1.2,M('#7a5a3a'),0,1.55+(q>1?.13:0),-.12+(q%2)*.24,G,6);c.rotation.z=Math.PI/2}return G}
-function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{for(let k=0;k<60;k++){const a=rnd()*6.283,r=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(free(x,z)&&!pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<sep)){pts.push([x,z]);return[x,z]}}return null};
+function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{for(let k=0;k<60;k++){const a=rnd()*6.283,r=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(free(x,z)&&!(typeof pond97==='function'&&pond97(x,z,1.6))&&!pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<sep)){pts.push([x,z]);return[x,z]}}return null};
  const KINDS=o.kinds,CALLS={veg:'배추 사려~',fruit:'감 사려~',wood:'나무 사려~',rice:'쌀 사려~',pots:'옹기 사려~',fish:'굴비 사려~'};
  for(let k=0;k<o.jige;k++){const p=pick(2.2);if(!p)break;const kind=KINDS[k%KINDS.length],ry=rnd()*6.283,G=new THREE.Group();G.position.set(p[0],0,p[1]);G.rotation.y=ry;grp.add(G);jige97(G,kind);OB97.push([p[0],p[1],.8]);if(k%3===0){parasol(G,.75,.55);OB97.push([p[0]+.75*Math.cos(ry)+.55*Math.sin(ry),p[1]-.75*Math.sin(ry)+.55*Math.cos(ry),.3])}
   const d=[Math.sin(ry),Math.cos(ry)],v=[p[0]+d[0]*.75,p[1]+d[1]*.75];eraPerson(id,v[0],v[1],ry,{act:'vend',sit:k%4===3?null:{h:.03,cross:1},call:CALLS[kind],i:k,fem:k%5===2});
@@ -4090,7 +4093,8 @@ function pondHide(){try{ob97Push()}catch(e){}const e=era==='1897';if(!e){for(con
  for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.4)){const q=pondPush(g.x,g.z,.45);g.x=q[0];g.z=q[1];p.pd97=1;
   // v10.104 someone whose way runs through the pond kept walking into the rim and bouncing back; after a few bumps they change their way
   const now=performance.now()/1000;if(!p.pb97||now-p.pb97.t>2.5)p.pb97={t:now,n:0};p.pb97.n++;p.pb97.t=now;
-  if(p.pb97.n>3){p.pb97.n=0;if(p.c&&p.r!=null){if(pond97(p.c[0],p.c[1],p.r+1)){const d=pondPush(p.c[0],p.c[1],p.r+1.5);p.c=[d[0],d[1]]}}else if(p.dir!=null){p.dir=-p.dir;if(p.g)p.g.rotation.y+=Math.PI}else if(p.tx!=null){p.tx=g.x;p.tz=g.z}else if(p.g)p.g.rotation.y+=Math.PI}}}}
+  if(p.w8){const w=p.w8,cur=[g.x,g.z];if(w.dir>0)w.b=cur;else w.a=cur;w.L=Math.max(.5,Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]));w.u=w.dir>0?1:0;w.dir=-w.dir;w.wait=.5+rnd()*1.5;p.pb97.n=0}
+  else if(p.pb97.n>3){p.pb97.n=0;if(p.c&&p.r!=null){if(pond97(p.c[0],p.c[1],p.r+1)){const d=pondPush(p.c[0],p.c[1],p.r+1.5);p.c=[d[0],d[1]]}}else if(p.dir!=null){p.dir=-p.dir;if(p.g)p.g.rotation.y+=Math.PI}else if(p.tx!=null){p.tx=g.x;p.tz=g.z}else if(p.g)p.g.rotation.y+=Math.PI}}}}
 // ---------- v8.4 trams of the 1950s: double track set in stone setts, overhead wire on poles, a cream and green car with a trolley pole ----------
 const TRAM_H=5.7;
 // the tram ran from Jongno down Namdaemun-ro past the gate and on along today's Sejong-daero towards Seoul Station and Yongsan
