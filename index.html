@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.147-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.148-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -6611,7 +6611,7 @@ function goNext8(){const tb=$('#tb');if(!tb)return;const b=document.createElemen
 // end of a stop: the closing question, said once, and the choice buttons
 function docDone(T){const st=T.T.S[T.i],n=T.T.stops.length,f=FP[T.T.stops[T.i]],last=T.i>=n-1;const nf=last?null:FP[T.T.stops[T.i+1]];
  const ask=LANG==='ko'?((T.lv==='kid'&&st.askK)||st.ask||''):(()=>{const q=(T.lv==='kid'&&st.askK)||st.ask||'';const t=q?LX(q):'';return t&&t!==q?t:''})();
- let w;if(LANG==='ko'){w=(ask?ask+' ':'')+(last?`오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?`:`여기까지가 「${fN(f)}」 이야기예요. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 볼까요?`)}
+ let w;if(LANG==='ko'){const kd=T.lv==='kid'||!!T.T.kid;w=(ask?ask+' ':'')+(last?(kd?`오늘 이야기는 여기까지야. 함께 걸어 줘서 고마워. 이제 투어를 마칠까?`:`오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?`):(kd?`「${fN(f)}」 이야기는 여기까지야. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 보자!`:`「${fN(f)}」 이야기는 여기까지예요. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 볼까요?`))}
  else w=(ask?ask+(LANG==='en'?' ':''):'')+(last?TC('오늘 이야기는 여기까지예요. 투어를 마칠까요?'):TCF('여기까지가 「{0}」 이야기예요. 다음 장소 「{1}」(으)로 가 볼까요?',fN(f),fN(nf)));
  T.wrapL=w;try{docLine(T,-1)}catch(e){}say(w,LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}));renderTourBar()}
 // walking talk: the intro on the first leg, then a teaser for the next place and a story that fits the tour's theme
@@ -7885,6 +7885,8 @@ function sc12Apply(P){if(!P)return;if(P.sc12){if(P.sc12.parent)P.sc12.parent.rem
 window.SC12=SC12;SC12.set=v=>{SC12.on=!!v;try{localStorage.setItem('ndm-sc12',v?'on':'off')}catch(e){}if(player)applyWear(player)};
 // the one-action tap prompt reads its verb through rx9L too
 try{if(!I18N.CT['할 일 고르기'])I18N.CT['할 일 고르기']=['Choose what to do','やることを選ぶ','选择要做的事']}catch(e){}
+// DC11: one-time hook so dc11.js (loaded after this script) can run inside this scope; dc11.js removes it
+window.__DC11=__s=>eval(__s);
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -10304,7 +10306,7 @@ const RT10={on:1,M:{},C:{
  quick:{last:'info',before:[['gate','guard'],['west','main'],['west','hotteok'],['west','scarf']]},
  e1897:{last:'e97_chang',before:[['e97_chil','e97_chang']]},
  e1950:{last:'e50_fire',before:[]},
- e1970:{last:'e70_kids',before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
+ e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
  shop:{last:'kids',before:[]}}};window.RT10=RT10;
 RT10.pt=k=>{const f=FP[k];return f?nearFree(f.px,f.pz,8):null};
 RT10.len=(a,b)=>{if(!a||!b)return 1e5;const D=Math.hypot(a[0]-b[0],a[1]-b[1]);let P=null;try{P=astar(a[0],a[1],b[0],b[1])}catch(e){}
@@ -10369,5 +10371,6 @@ if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent=tr('캐
 }
 </script>
 <div id="hitFx" hidden></div>
+<script src="dc11.js"></script>
 </body>
 </html>
