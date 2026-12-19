@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.148-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.149-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3491,9 +3491,20 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw
 const _pk10=new THREE.Vector3();function pick10(cx,cy){let best=null,bd=1e9;for(const a of (typeof actors!=='undefined'?actors:[])){const P=a.P;if(!P||!P.g||!P.g.visible||!inEra(a.f))continue;const g=P.g.position,s=P.g.scale.y||1,dc=Math.hypot(g.x-camera.position.x,g.y-camera.position.y,g.z-camera.position.z);if(dc>60)continue;
  const top=_pk10.set(g.x,g.y+(P.hy||1.6)*s+.25,g.z).project(camera);if(top.z>1)continue;const tx=(top.x+1)/2*innerWidth,ty=(1-top.y)/2*innerHeight;_pk10.set(g.x,g.y,g.z).project(camera);const fx=(_pk10.x+1)/2*innerWidth,fy=(1-_pk10.y)/2*innerHeight;
  const h=Math.max(8,fy-ty),w=Math.max(h*.32,COARSE?22:14)+(COARSE?10:6);if(cy<ty-(COARSE?12:6)||cy>fy+(COARSE?10:6))continue;const dx=Math.abs(cx-(tx+fx)/2);if(dx>w)continue;if(dc<bd){bd=dc;best=a.f}}return best}
+// v10.148 PK11: what a tap on the 3D view opens. Before, the nearest shop or place within 10 m of where the tap met the ground opened,
+// so tapping an empty street opened some shop. Now each shop, stall and place has a spot you can see (the shop front on its wall,
+// the stall, the floating pin of a place), and it opens only if the tap lands on that spot on screen (a margin that grows as it gets closer,
+// never less than a fingertip), it is not hidden behind a building, and the ground or wall you hit is right by it.
+function pick11(cx,cy,hit){const v=_pk10,cam=camera.position,f=2*Math.tan((camera.fov||60)*Math.PI/360),H=innerHeight,W=innerWidth,fing=COARSE?26:16,hp=hit&&hit.point,hd=hit?hit.distance:1e9,onWall=hit&&hit.object!==ground;let best=null,bs=1e9;
+ const tryIt=(o,x,y,z,rw,near)=>{const dc=Math.hypot(x-cam.x,y-cam.y,z-cam.z);if(dc>70)return;if(onWall&&hd<dc-2.5)return;v.set(x,y,z).project(camera);if(v.z>1)return;const sx=(v.x+1)/2*W,sy=(1-v.y)/2*H,rp=Math.max(fing,rw*H/(f*dc)),dp=Math.hypot(cx-sx,cy-sy);
+  const ok=dp<=rp||(hp&&Math.hypot(hp.x-x,hp.z-z)<=near);if(!ok)return;const sc=dp/rp;if(sc<bs){bs=sc;best=o}};
+ for(const s of shops){if((s.era8||'now')!==era)continue;let x=s.px,z=s.pz;if(s.edge&&!s.stall&&!s.eraStall){x-=s.edge.n[0]*1.7;z-=s.edge.n[1]*1.7}tryIt(s,x,s.stall||s.eraStall?1:1.6,z,s.stall||s.eraStall?.9:1.3,s.stall||s.eraStall?1.2:(onWall?1.8:0))}
+ for(const mk of markers){const F=mk.userData.f;if(!F||!mk.visible||!inEra(F)||F.person)continue;tryIt({f:F},mk.position.x,mk.position.y,mk.position.z,.9,0)}
+ for(const F of FEAT){if(!inEra(F)||F.px==null||F.person)continue;if(hp&&Math.hypot(hp.x-F.px,hp.z-F.pz)<1.6)tryIt({f:F},F.px,.5,F.pz,1.2,1.6)}
+ return best}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&!tour10On()){mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);ray.far=200;
-  const hit=ray.intersectObjects([baseM,...occluders,ground],false)[0];if(hit){const p=hit.point;if(hit.object===baseM){if(inEra(FP.gate))openFeat(FP.gate)}else{let best=null,bd=10;for(const s of shops){if((s.era8||'now')!==era)continue;const d=Math.hypot(s.px-p.x,s.pz-p.z);if(d<bd){bd=d;best=s}}for(const f of FEAT){if(!inEra(f)||f.px==null)continue;const d=Math.hypot(f.px-p.x,f.pz-p.z);if(f.person&&d>1.2)continue;if(d<bd){bd=d;best={f}}}/* v10.123 (user: tapping empty ground opened a nearby figure's card): a figure is picked only by tapping on or right next to them on screen */const pf=pick10(e.clientX,e.clientY);if(pf){best={f:pf}}else if(best&&best.f&&best.f.person)best=null;if(best)best.f?openFeat(best.f):openShop(best)}}}drag=null});
+  const hit=ray.intersectObjects([baseM,...occluders,ground],false)[0];if(hit){const p=hit.point;if(hit.object===baseM){if(inEra(FP.gate))openFeat(FP.gate)}else{/* v10.148 (user: tapping the middle of an empty street opened a shop's card): a shop, stall or place opens only when what you tapped is it on screen */let best=pick11(e.clientX,e.clientY,hit);/* v10.123 (user: tapping empty ground opened a nearby figure's card): a figure is picked only by tapping on or right next to them on screen */const pf=pick10(e.clientX,e.clientY);if(pf){best={f:pf}}else if(best&&best.f&&best.f.person)best=null;if(best)best.f?openFeat(best.f):openShop(best)}}}drag=null});
 cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(60,Math.max(4,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 const J=$('#joy'),K=$('#knob'),joy={x:0,y:0,m:0,id:null};
