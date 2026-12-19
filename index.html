@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.107</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.110</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -265,6 +265,8 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const D=window.OSM;
 const pp=s=>s.split(';').map(p=>p.split(',').map(Number));
 const roads=D.H.trim().split('\n').map(l=>{const[t,n,w,p]=l.split('|');return{t,n,w:+w||0,p:pp(p)}});
+// v10.107 '서울로 7017' in the map data runs above the middle of 퇴계로 (the old 서울역고가), so it is not drawn or walked as ground paving
+roads.forEach(r=>{if(r.t==='pedestrian'&&/^서울로/.test(r.n))r.sky=1});
 const blds=D.B.trim().split('\n').map(l=>{const[lv,n,p]=l.split('|');const pts=pp(p);const f=pts[0],e=pts[pts.length-1];if(pts.length>2&&f[0]===e[0]&&f[1]===e[1])pts.pop();return{lv:+lv||0,n,p:pts}});
 const pois=D.P.trim().split('\n').map(l=>{const[n,k,c]=l.split('|');const[x,z]=c.split(',').map(Number);return{n,k,x,z}});
 
@@ -399,6 +401,7 @@ const ASPX=roads.filter(r=>!/footway|service|pedestrian|path/.test(r.t)&&r.p.len
 const asphalt=new Batch(),pave=new Batch();
 const roadNet=[];
 roads.forEach((r,ri)=>{
+  if(r.sky)return;
   let pts=r.p.map(p=>p.slice());const market=/footway|service|pedestrian|path/.test(r.t);
   // subdivide market lanes and give them a slight wobble, as real alleys bend between buildings
   if(market){const out=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/6));for(let k=1;k<=n;k++){const t=k/n;let x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(k<n){const w=(hash(ri*31+i,k)-.5)*1.4;x+=-(b[1]-a[1])/L*w;z+=(b[0]-a[0])/L*w}out.push([x,z])}}pts=out}
@@ -634,6 +637,69 @@ const glassM=new THREE.MeshLambertMaterial({color:'#bfe3f2',transparent:true,opa
 for(const x of[-2.3,2.3])box(.2,3,3.6,glassM,x,1.5,0,exitG,false);
 sign('회현역 5','#2a8dd6','#ffffff',3,.9,exitG,0,3.8,2.05,0);sign('회현역 5','#2a8dd6','#ffffff',3,.9,exitG,0,3.8,-2.05,Math.PI);
 
+
+// v10.107 퇴계로 가운데: 서울로 7017 고가 상판과 기둥, 땅에는 두 차도 사이 중앙 교통섬(곧은 연석), 교통섬 연결 엘리베이터
+{const SK=roads.find(r=>r.sky),TG=roads.filter(r=>r.t==='primary'&&r.n==='퇴계로');
+ if(SK&&TG.length){
+  const OT=roads.filter(r=>/primary|secondary|tertiary|trunk/.test(r.t)&&!TG.includes(r)&&r.p.length>1).map(r=>({p:r.p,w:roadW(r)/2})),nr=(x,z,P)=>{let b=null;for(let i=0;i<P.length-1;i++){const d=segDist(x,z,P[i],P[i+1]);if(!b||d[0]<b[0])b=d}return b};
+  // samples every 2 m along the walkway centreline
+  const S=[];{const P=SK.p;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/2)),tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;for(let k=0;k<n;k++){const t=k/n;S.push({x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,tx,tz})}}const e=P[P.length-1],q=S[S.length-1];S.push({x:e[0],z:e[1],tx:q.tx,tz:q.tz})}
+  for(const s of S){const nx=-s.tz,nz=s.tx;let eL=null,eR=null;
+   for(const r of TG){const d=nr(s.x,s.z,r.p);if(!d||d[0]>16)continue;const side=(d[1]-s.x)*nx+(d[2]-s.z)*nz,e=d[0]-roadW(r)/2;if(side>0)eL=eL===null?e:Math.min(eL,e);else eR=eR===null?e:Math.min(eR,e)}
+   s.ok=false;if(eL===null||eR===null)continue;s.eL=eL;s.eR=eR;s.nx=nx;s.nz=nz;
+   const m=.3,h=Math.min(5,(eL+eR)/2-m),c=(eL-eR)/2;if(h<.55)continue;
+   if(OT.some(a=>{for(let i=0;i<a.p.length-1;i++)if(segDist(s.x,s.z,a.p[i],a.p[i+1])[0]<a.w+4)return true;return false}))continue;
+   s.ok=true;s.cx=s.x+nx*c;s.cz=s.z+nz*c;s.h=h;s.nx=nx;s.nz=nz}
+  // island: straight kerbed concrete strips, cut where a cross road or junction meets it
+  const isl=new Batch(),kerb=new Batch(),Y=.16,uv=p=>[p[0]/3,p[2]/3];
+  const runs=[];let cur=null;for(const s of S){if(s.ok){if(!cur){cur=[];runs.push(cur)}cur.push(s)}else cur=null}
+  for(const R of runs){if(R.length<3)continue;
+   // smooth the width so the kerb runs straight instead of stepping
+   const H=R.map((s,i)=>{let a=0,n=0;for(let k=Math.max(0,i-3);k<=Math.min(R.length-1,i+3);k++){a+=R[k].h;n++}return a/n});
+   const CX=R.map((s,i)=>{let a=0,b=0,n=0;for(let k=Math.max(0,i-3);k<=Math.min(R.length-1,i+3);k++){a+=R[k].cx;b+=R[k].cz;n++}return[a/n,b/n]});
+   const Lp=R.map((s,i)=>[CX[i][0]+s.nx*H[i],CX[i][1]+s.nz*H[i]]),Rp=R.map((s,i)=>[CX[i][0]-s.nx*H[i],CX[i][1]-s.nz*H[i]]);
+   const tl=(p,y)=>[p[0],y,p[1]];
+   for(let i=0;i<R.length-1;i++){isl.quad(tl(Lp[i],Y),tl(Rp[i],Y),tl(Rp[i+1],Y),tl(Lp[i+1],Y),uv(tl(Lp[i],Y)),uv(tl(Rp[i],Y)),uv(tl(Rp[i+1],Y)),uv(tl(Lp[i+1],Y)),true);
+    for(const E of[Lp,Rp])kerb.quad(tl(E[i],.02),tl(E[i+1],.02),tl(E[i+1],Y+.01),tl(E[i],Y+.01),[0,0],[1,0],[1,1],[0,1])}
+   for(const j of[0,R.length-1])kerb.quad(tl(Lp[j],.02),tl(Rp[j],.02),tl(Rp[j],Y+.01),tl(Lp[j],Y+.01),[0,0],[1,0],[1,1],[0,1])}
+  isl.mesh(M('#aaa69e'));
+  // where the island is cut (a junction or side road), the strip between the carriageways is plain road surface, not bare ground
+  {const fill=new Batch();for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1];if(a.ok&&b.ok)continue;if(a.eL===undefined||b.eL===undefined)continue;if(a.eL+a.eR>14||b.eL+b.eR>14)continue;
+    const P=(s,o)=>[s.x+s.nx*o,.028,s.z+s.nz*o],uv=p=>[p[0]/4,p[2]/4],A0=P(a,a.eL+.6),A1=P(a,-a.eR-.6),B1=P(b,-b.eR-.6),B0=P(b,b.eL+.6);fill.quad(A0,A1,B1,B0,uv(A0),uv(A1),uv(B1),uv(B0),true)}
+   if(fill.p.length)fill.mesh(M('#ffffff',{map:asphaltTex}))}kerb.mesh(M('#e4e1da',{side:THREE.DoubleSide}));
+  // the elevated deck: from the island lift by 회현역 5번 출구 westward over the middle of 퇴계로
+  const EX=[20,190];let k0=0,bd=1e9;S.forEach((s,i)=>{const d=Math.hypot(s.x-EX[0],s.z-EX[1]);if(d<bd){bd=d;k0=i}});
+  const DS=S.slice(Math.max(0,k0-3)),DH=7.6,DW=3.6,DT=.9;
+  const dk=new Batch(),dM=M('#d7d2c8',{side:THREE.DoubleSide}),sM=M('#8f969c',{side:THREE.DoubleSide});
+  const sd=new Batch();
+  for(let i=0;i<DS.length-1;i++){const a=DS[i],b=DS[i+1],an=[-a.tz,a.tx],bn=[-b.tz,b.tx];
+   const P=(s,n,o,y)=>[s.x+n[0]*o,y,s.z+n[1]*o];
+   dk.quad(P(a,an,DW,DH),P(a,an,-DW,DH),P(b,bn,-DW,DH),P(b,bn,DW,DH),[a.x/3,a.z/3],[a.x/3+2,a.z/3],[b.x/3+2,b.z/3],[b.x/3,b.z/3],true);
+   sd.quad(P(a,an,DW,DH-DT),P(a,an,-DW,DH-DT),P(b,bn,-DW,DH-DT),P(b,bn,DW,DH-DT),[0,0],[1,0],[1,1],[0,1]);
+   for(const o of[DW,-DW])sd.quad(P(a,an,o,DH-DT),P(b,bn,o,DH-DT),P(b,bn,o,DH+.12),P(a,an,o,DH+.12),[0,0],[1,0],[1,1],[0,1])}
+  {const a=DS[0],an=[-a.tz,a.tx],P=(o,y)=>[a.x+an[0]*o,y,a.z+an[1]*o];sd.quad(P(DW,DH-DT),P(-DW,DH-DT),P(-DW,DH+1.1),P(DW,DH+1.1),[0,0],[1,0],[1,1],[0,1])}
+  const deckMeshes=[dk.mesh(dM,true),sd.mesh(sM,true)];
+  // glass parapets with a steel top rail
+  const gl=new Batch(),rl=new Batch(),gM=new THREE.MeshLambertMaterial({color:'#cfe6ee',transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
+  for(let i=0;i<DS.length-1;i++){const a=DS[i],b=DS[i+1],an=[-a.tz,a.tx],bn=[-b.tz,b.tx];for(const o of[DW-.08,-(DW-.08)]){const A=[a.x+an[0]*o,a.z+an[1]*o],B=[b.x+bn[0]*o,b.z+bn[1]*o];gl.quad([A[0],DH+.12,A[1]],[B[0],DH+.12,B[1]],[B[0],DH+1.1,B[1]],[A[0],DH+1.1,A[1]],[0,0],[1,0],[1,1],[0,1]);rl.quad([A[0],DH+1.1,A[1]],[B[0],DH+1.1,B[1]],[B[0],DH+1.18,B[1]],[A[0],DH+1.18,A[1]],[0,0],[1,0],[1,1],[0,1])}}
+  deckMeshes.push(gl.mesh(gM),rl.mesh(M('#70777d',{side:THREE.DoubleSide})));
+  // round planters along the deck, as on 서울로
+  const potM=M('#cfcac0'),leafM=M('#5f8f4e');
+  for(let i=4;i<DS.length-2;i+=7){const s=DS[i],o=(i%14<7?1:-1)*1.8;const x=s.x-s.tz*o,z=s.z+s.tx*o;deckMeshes.push(cyl(.75,.6,potM,x,DH+.3,z),cyl(.62,.5,leafM,x,DH+.75,z,scene,8))}
+  // piers: only where they stand on the island
+  const pM=M('#a9adb0');let lastP=-99;
+  DS.forEach((s,i)=>{if(!s.ok||s.h<.7||i-lastP<11)return;lastP=i;deckMeshes.push(cyl(.55,DH-DT,pM,s.cx,(DH-DT)/2,s.cz,scene,12),box(1.6,.5,1.6,pM,s.cx,DH-DT-.25,s.cz))});
+  // the island lift up to the deck, next to the station exit
+  {const s=DS[Math.min(DS.length-1,5)],x=s.ok?s.cx:s.x,z=s.ok?s.cz:s.z,ry=Math.atan2(-s.tz,s.tx);const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+   box(2.2,DH+1.6,2.2,new THREE.MeshLambertMaterial({color:'#bcdbe6',transparent:true,opacity:.55}),0,(DH+1.6)/2,0,g,false);
+   for(const[a,b]of[[1.1,1.1],[1.1,-1.1],[-1.1,1.1],[-1.1,-1.1]])box(.14,DH+1.6,.14,M('#5d646a'),a,(DH+1.6)/2,b,g);
+   box(2.6,.25,2.6,M('#5d646a'),0,DH+1.72,0,g);sign('서울로 엘리베이터','#3b6b55','#ffffff',2,.5,g,0,2.7,1.13,0);sign('서울로 엘리베이터','#3b6b55','#ffffff',2,.5,g,0,2.7,-1.13,Math.PI);deckMeshes.push(g)}
+  // when the camera looks down on the player walking under the deck, the deck turns see-through so the player stays in view
+  {const mats=[dM,sM];mats.forEach(m=>{m.transparent=true});const seg=[];for(let i=0;i<DS.length-1;i+=3){const b=DS[Math.min(DS.length-1,i+3)];seg.push([[DS[i].x,DS[i].z],[b.x,b.z]])}
+   let fade=1;window.SKY10={DH,seg,mats};
+   (function f(){requestAnimationFrame(f);let under=false;try{if(camera.position.y>DH-1.2){for(const[a,b]of seg)if(segDist(pos.x,pos.z,a,b)[0]<DW+2.5){under=true;break}}}catch(e){return}
+    const t=under?.28:1;if(Math.abs(fade-t)<.01)return;fade+=(t-fade)*.15;for(const m of mats){m.opacity=fade;m.depthWrite=fade>.95}})()}
+ }}
 MKs('x1');
 // skyline + Namsan
 const skyM=[0,1,2].map(i=>M(['#9aa6b0','#b4b0a8','#8d98a2'][i],{map:winTex[i]}));
@@ -4976,7 +5042,7 @@ const HAEF={id:'in_haechi',name:'해치',cat:'서울특별시 캐릭터 · 해�
   ['가슴의 청록색 동그라미는 방울이에요. 팔과 귀의 줄무늬는 단청과 색동의 반복 무늬에서 따왔다고 해요.','shae5'],
   ['해치의 동작은 서울시가 공개한 응용동작(하트 들기, 쌍안경 보기, 과자 받아먹기 등)을 따라 만들었어요. 축제 현장에서 이 동작을 했는지는 기사에 나오지 않습니다.','shae2']]};
 window.__nearF=()=>{if(!FEST.on||!FEST.hae)return null;const h=FEST.hae;if(Math.hypot(h.position.x-pos.x,h.position.z-pos.z)>4.2)return null;HAEF.px=h.position.x;HAEF.pz=h.position.z;return{f:HAEF,key:HAEF}};
-function haePhoto(){const h=FEST.hae;if(!h)return;const a=h.rotation.y,sx=Math.cos(a),sz=-Math.sin(a);const[x,z]=openSpot(h.position.x+sx*1.3+Math.sin(a)*.3,h.position.z+sz*1.3+Math.cos(a)*.3);pos.x=x;pos.z=z;heading=a;yaw=a;pitch=.08;dist=6.5;
+function haePhoto(){const h=FEST.hae;if(!h)return;if(haePhoto10(h))return;const a=h.rotation.y,sx=Math.cos(a),sz=-Math.sin(a);const[x,z]=openSpot(h.position.x+sx*1.3+Math.sin(a)*.3,h.position.z+sz*1.3+Math.cos(a)*.3);pos.x=x;pos.z=z;heading=a;yaw=a;pitch=.08;dist=6.5;
  haeSet('heart',false);HAE.req=1;HAE.photo=2.2;haeSay('하나, 둘, 셋! 김치~');if(player)emote(player,'✌️',2)}
 GAMES.in_haechi=[['hphoto','해치와 함께 사진 찍기',haePhoto]].concat(['signature','heart','wave','cheer','guard','luck','bino','snack','fly','dance','wink','bow'].map(k=>['hp_'+k,HPOSE[k][0],()=>{haeSet(k,true);HAE.req=1}]));
 // ---------- v9.0 해치&소울프렌즈: daytime mascots wandering the market, and the photo mission ----------
@@ -5169,7 +5235,7 @@ function mApply(m,dt,t,walking){const U=m.U,S=m.S,g=m.g;S.t+=dt;
  return T}
 const mVis=()=>era==='now'&&!window.__in;
 function mTick(dt,t){const on=mVis();if(on&&!MASC.length)mInit();if(!MASC.length)return;
- for(const m of MASC){const g=m.g,d=Math.hypot(g.position.x-pos.x,g.position.z-pos.z);const off8=!on||(night&&m.D.id==='hae');g.visible=!off8&&d<170;if(off8){m.bub.hidden=true;continue}
+ for(const m of MASC){const g=m.g,d=Math.hypot(g.position.x-pos.x,g.position.z-pos.z);const off8=!on||(night&&m.D.id==='hae'&&!m.fest8);g.visible=!off8&&d<170;if(off8){m.bub.hidden=true;continue}
   const near=d<6&&!m.S.photo;
   if(near&&!m.near){m.near=true;if(m.mode==='walk')m.mode='paused';mSet(m,m.D.id==='hae'?'wave':m.idle[0],false);mSay(m,m.li===0?(MSV.f[m.D.id]?TCF('또 만났네! 반가워.'):m.D.id==='hae'?HAE_MLINES[0]:m.D.lines[0]):(m.D.id==='hae'?HAE_MLINES:m.D.lines)[m.li%(m.D.id==='hae'?HAE_MLINES:m.D.lines).length]);m.li++;m.talk=9;if(player)emote(player,['😄','👋','😮'][m.li%3],1.3)}
   if(m.near&&d>10){m.near=false;if(m.mode==='paused')m.mode='walk'}
@@ -6527,6 +6593,37 @@ function mpHugBack(S,P,m,w){if(!S.pp||S.pp.id!=='hug'||!P)return;const U=m.U;if(
  try{mpShift(S,P,m,w);mpHug(S,P,m,w);mpHugBack(S,P,m,w);mpClearArms(m,P)}catch(e){console.error(e)}}}
 // the photo freezes the pose before it renders: make sure the last frame has the fixes in
 {const _cap=mCapture;mCapture=function(m){try{const S=MPH;if(S&&player){const w=1;mpShift(S,player,m,w);mpHug(S,player,m,w);mpHugBack(S,player,m,w);mpClearArms(m,player)}}catch(e){}return _cap(m)}}
+// v10.107 the photo screen is kept simple: no viewfinder (grid, focus box, exposure line, angle/lens/look rows).
+// The framing is chosen for you, and one press takes three pictures, each with a different pose and camera set-up; the result card shows all three.
+{const st=document.createElement('style');st.textContent='#mvf{display:none!important}';document.head.appendChild(st)}
+// every frame keeps both of them whole: the lens is left on auto so each angle gets the focal length that fits it
+const MP3={close:[{shot:'medium',lens:'auto',look:'nat'},{shot:'side',lens:'auto',look:'nat'},{shot:'full',lens:'auto',look:'film'}],
+ open:[{shot:'full',lens:'auto',look:'nat'},{shot:'side',lens:'auto',look:'nat'},{shot:'low',lens:'auto',look:'film'}]};
+{const _ma=mAlt;mAlt=function(shot){return MPH&&MPH.p3?[]:_ma(shot)}}
+{const _ms=mStrip;mStrip=function(m,S){_ms(m,S);const k=$('#mpv .mpk');if(!k||!S||!S.p3)return;k.querySelectorAll('[data-mk]').forEach(b=>{const s=S.shots[+b.dataset.mk],sp=b.querySelector('span');if(s&&s.pp&&sp)sp.textContent=s.pp.emo+' '+TC(s.pp.name)})}}
+function mp3Pose(S,m,pp){S.pp=pp;m.pp=pp;for(const k of['tw','hs','hd','sol','solP','lk','lkSol','hb','hcOut'])S[k]=null;if(player)player.guLk=null;S.t=.5;const key=(MPAIR[m.D.id]||{})[pp.id];if(m.poses[key]||m.poses[m.D.photo]){m.S.k=m.poses[key]?key:m.D.photo;m.S.t=0}m.S.photo=Math.max(m.S.photo||0,5.2)}
+{const _c3=mCapture;mCapture=function(m){const S=MPH;if(!S||S.p3)return _c3(m);S.p3=1;window.__mp3S=S;MPRO.burst=1;
+ const close=!!(S.pp&&S.pp.close),pool=PPOSE.filter(q=>!!q.close===close&&q.id!==(S.pp&&S.pp.id));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const poses=[S.pp,...pool].slice(0,3),plan=(close?MP3.close:MP3.open).map(p=>Object.assign({},p,{look:night&&p.look==='film'?'nat':p.look}));
+ Object.assign(S,{shot:plan[0].shot,lens:plan[0].lens,look:plan[0].look});_c3(m);if(MPH!==S||!S.shots||!S.shots.length)return;try{mp3Pay(m)}catch(e){console.error(e)}S.shots[0].pp=poses[0];mStrip(m,S);
+ let k=1;S.done=30;const W=1200,Hh=800;
+ const next=()=>{if(MPH!==S)return;if(k>=poses.length||!poses[k]){S.busy=0;S.done=1.2;mStrip(m,S);return}const i=k,pp=poses[i],pl=plan[i]||plan[0];S.busy=1;mp3Pose(S,m,pp);
+  const t0=performance.now(),wait=()=>{if(MPH!==S)return;if(S.t<1.15&&performance.now()-t0<4000)return setTimeout(wait,80);S.busy=1;Object.assign(S,{lens:pl.lens,look:pl.look});try{if(player){mpShift(S,player,m,1);mpHug(S,player,m,1);mpHugBack(S,player,m,1);mpClearArms(m,player)}}catch(e){}
+   const u=mShoot(m,S,pl.shot,W,Hh);if(u)S.shots.push({shot:pl.shot,url:u,pp});mStrip(m,S);k++;setTimeout(next,60)};setTimeout(wait,500)};
+ setTimeout(next,250)}}
+// v10.108 a photo with a mascot earns money by itself, no mission needed: each friend pays once a day (Korea time); the find-the-friends mission still pays its own way
+function mp3Pay(m){if(typeof G!=='undefined'&&G&&G.mascot)return;const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);const R=load('ndm-mpay',{});if(R.d!==d){R.d=d;R.ids=[]}if(R.ids.includes(m.D.id))return;R.ids.push(m.D.id);save('ndm-mpay',R);setTimeout(()=>earn(rndWon(1000,2000),jo(m.D.nick,'과','와')+' 사진'),700)}
+// the picked frame's pose names the polaroid
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mpv [data-mk]');if(!b)return;const S=window.__mp3S,s=S&&S.shots&&S.shots[+b.dataset.mk];if(!s||!s.pp||!S.m)return;const m=S.m;m.pp=s.pp;const c=$('#mpv .mpcap');if(c&&c.firstChild)c.firstChild.textContent=jo(m.D.nick,'이랑','랑')+' '+TC(s.pp.name)+' '+s.pp.emo+' '},true);
+// the night festival's Haechi takes its photos through the same screen: the market Haechi stands in for the festival model while the pictures are taken
+function haePhoto10(h){if(typeof MASC==='undefined'||!MASC.length||era!=='now')return false;const m=MASC.find(o=>o.D.id==='hae');if(!m)return false;if(MPH)return true;
+ if(!m.fest8)m.fest8={x:m.g.position.x,z:m.g.position.z,mode:m.mode,path:m.path,stay:m.stay,pi:m.pi};
+ m.g.position.set(h.position.x,0,h.position.z);m.g.rotation.y=h.rotation.y;m.face=h.rotation.y;m.mode='stay';m.stay=60;m.path=null;m.act=null;m.g.visible=true;h.visible=false;
+ try{HAE.photo=0;HAE.req=0;HAE.talk=60;haeBub.hidden=true}catch(e){}
+ mPhoto(m);if(!MPH||MPH.m!==m){haeFest10Back(m);return false}return true}
+function haeFest10Back(m){const F=m.fest8;if(!F)return;m.fest8=null;m.g.position.set(F.x,0,F.z);m.mode=F.mode;m.path=F.path;m.stay=F.stay;m.pi=F.pi;m.S.photo=0;if(m.bub)m.bub.hidden=true;if(FEST&&FEST.hae)FEST.hae.visible=true}
+{const _mT=mTick;mTick=function(dt,t){_mT(dt,t);if(typeof MASC==='undefined')return;for(const m of MASC)if(m.fest8&&(!MPH||MPH.m!==m))haeFest10Back(m)}}
+
 // v10.45: worn items (glasses, earrings) follow the head when it turns or tilts in a pose; they sat on the head's rest position before, so photos showed them crooked
 const WSM=new THREE.Matrix4();
 function wearSync(P){if(!P||!P.wear||!P.head||!P.g)return;const H=P.wear.children[0];if(!H)return;P.g.updateMatrixWorld(true);WSM.copy(P.wear.matrixWorld).invert().multiply(P.head.matrixWorld);WSM.decompose(H.position,H.quaternion,H.scale);H.updateMatrixWorld(true)}
@@ -7163,6 +7260,46 @@ N12.test=k=>{const t=EMO9.t||0,W=npcs.filter(P=>n12Walker(P)&&n12Free(P,t)&&!(P.
 // person get renderOrder 5: drawn after the faces, still depth-tested against the opaque head, so they never cover a face behind them.
 const TO10={n:0,walk(o){if(o.userData&&o.userData.pg)return;if(o.renderOrder===0&&o.material&&!Array.isArray(o.material)&&o.material.transparent&&o.material.depthTest!==false){o.renderOrder=5;TO10.n++}const c=o.children;for(let i=0;i<c.length;i++)TO10.walk(c[i])}};
 setInterval(()=>{try{TO10.walk(scene)}catch(e){}},1500);
+// ---------- v10.110 the gat sits on the head: the crown was narrower than the head, so the top of the head (white on old men) came up through the brim ----------
+// The brim goes to the height where the head (hair, topknot) is no wider than the crown's base; the crown base is a little wider, like a real 대우.
+const GF10={q:new Set(),fit(p){const G=p.eg2,H=p.head;if(!G||!H||G.parent!==H)return 1;if(p.eb8&&!p.eb8.m.length)return 0;
+ const key=(p.eb8?p.eb8.id:'-')+(p.nc||'');if(G.userData.fk===key)return 1;
+ if(G.userData.y0==null)G.userData.y0=G.position.y;const cr=G.children[1];if(cr&&!cr.userData.s0){cr.userData.s0=1;cr.scale.x=cr.scale.z=1.16}
+ H.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(H.matrixWorld).invert(),mm=new THREE.Matrix4(),v=new THREE.Vector3(),pts=[];
+ H.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q&&q!==H){if(q===G||!q.visible)return;q=q.parent}const a=o.geometry&&o.geometry.attributes.position;if(!a)return;mm.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mm);if(v.y>0)pts.push(v.x,v.y,v.z)}});
+ if(pts.length<30)return 0;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,top=-1e9;for(let i=0;i<pts.length;i+=3){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);z0=Math.min(z0,pts[i+2]);z1=Math.max(z1,pts[i+2]);top=Math.max(top,pts[i+1])}
+ const cx=(x0+x1)/2,cz=(z0+z1)/2,R=.095*1.16*.97;let by=-1e9;for(let i=0;i<pts.length;i+=3)if(Math.hypot(pts[i]-cx,pts[i+2]-cz)>R)by=Math.max(by,pts[i+1]);
+ const base=.075,want=Math.max(base,Math.min(top-.035,by+.006));G.position.set(cx,G.userData.y0+(want-base),cz);G.userData.fk=key;return 1},
+ tick(){for(const p of GF10.q){try{if(!p.eg2||GF10.fit(p))GF10.q.delete(p)}catch(e){GF10.q.delete(p)}}}};
+{const _d=dress;dress=function(p){const r=_d.apply(this,arguments);try{if(p&&p.eg2)GF10.q.add(p)}catch(e){}return r}}
+{const _e=ncEraBody;ncEraBody=function(P){const r=_e.apply(this,arguments);try{if(P&&P.eg2){P.eg2.userData.fk=null;GF10.q.add(P)}}catch(e){}return r}}
+setInterval(()=>GF10.tick(),700);
+// ---------- v10.110 1897 women and girls: the parted hairdo started high on the crown and left a very broad forehead ----------
+// A hair-coloured layer cut from the head's own surface brings the hairline down over the upper forehead, a softly rounded line
+// (lowest at the centre parting's sides, rising a little to the temples), lying just over the skin and the face decal.
+const FH10={drop:{hf1:.34,hf2:.32,hkf:.3},cache:new Map(),
+ geo(V){if(FH10.cache.has(V.id))return FH10.cache.get(V.id);let out=null;try{
+  const hs=V.ch.find(c=>c.s==='h'&&c.m==='skin'),hr=V.ch.find(c=>c.s==='h'&&c.m==='hair'),fc=V.ch.find(c=>c.s==='h'&&c.m==='face');if(!hs||!hr)throw 0;
+  const S=ncGeo(hs),Hh=ncGeo(hr),F=fc?ncGeo(fc):S;S.computeBoundingBox();F.computeBoundingBox();const B=S.boundingBox,FB=F.boundingBox,cz=(B.min.z+B.max.z)/2,rz=(B.max.z-B.min.z)/2,hw=(B.max.x-B.min.x)/2;
+  // the hairline now: lowest hair on the front, in 1 cm columns across the forehead
+  const ha=Hh.attributes.position,NB=24,xw=hw*.62,yH=new Array(NB).fill(1e9),bi=x=>Math.max(0,Math.min(NB-1,Math.floor((x+xw)/(2*xw)*NB)));
+  for(let i=0;i<ha.count;i++){const x=ha.getX(i),y=ha.getY(i),z=ha.getZ(i);if(Math.abs(x)>xw||z<cz+rz*.45||y<FB.min.y+(FB.max.y-FB.min.y)*.45)continue;const b=bi(x);yH[b]=Math.min(yH[b],y)}
+  let last=null;for(let b=0;b<NB;b++)if(yH[b]<1e9){last=yH[b];break}if(last==null)throw 0;for(let b=0;b<NB;b++){if(yH[b]>=1e9)yH[b]=last;else last=yH[b]}
+  const sm=yH.map((_,b)=>{let a=0,n=0;for(let k=-2;k<=2;k++){const j=b+k;if(j>=0&&j<NB){a+=yH[j];n++}}return a/n});
+  // how far down: a share of the forehead (hairline to the top of the face's features, taken as 62% up the face box)
+  const brow=FB.min.y+(FB.max.y-FB.min.y)*.62,dk=FH10.drop[V.id]||.3;
+  const L=x=>{const t=Math.max(-1,Math.min(1,x/xw)),b=(t+1)/2*(NB-1),i=Math.floor(b),f=b-i,yh=sm[i]*(1-f)+sm[Math.min(NB-1,i+1)]*f,d=Math.max(0,yh-brow)*dk*(1-.45*t*t);return yh-d};
+  const pa=S.attributes.position,na=S.attributes.normal,ix=S.index.array,P=[],N=[],v=i=>[pa.getX(i),pa.getY(i),pa.getZ(i),na.getX(i),na.getY(i),na.getZ(i)];
+  const val=q=>q[1]-L(q[0]),lerp=(a,b,t)=>a.map((u,k)=>u+(b[k]-u)*t),off=.009;
+  for(let t=0;t<ix.length;t+=3){const T=[v(ix[t]),v(ix[t+1]),v(ix[t+2])];if(T.some(q=>q[2]<cz+rz*.2||Math.abs(q[0])>xw*1.15))continue;
+   if(T.every(q=>q[1]>L(q[0])+.05))continue;// well inside the old hair: not needed
+   let poly=[];for(let k=0;k<3;k++){const a=T[k],b=T[(k+1)%3],va=val(a),vb=val(b);if(va>=0)poly.push(a);if((va>=0)!==(vb>=0)){const u=va/(va-vb);poly.push(lerp(a,b,u))}}
+   if(poly.length<3)continue;for(let k=1;k<poly.length-1;k++)for(const q of[poly[0],poly[k],poly[k+1]]){const l=Math.hypot(q[3],q[4],q[5])||1;P.push(q[0]+q[3]/l*off,q[1]+q[4]/l*off,q[2]+q[5]/l*off);N.push(q[3]/l,q[4]/l,q[5]/l)}}
+  if(P.length<9)throw 0;out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(P,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));out.computeBoundingSphere()}catch(e){out=null}
+  FH10.cache.set(V.id,out);return out},
+ on(P){if(!P||!P.eb8||!/^(hf|hkf)/.test(P.eb8.id)||!P.head)return;const V=NC.V[P.eb8.id],g=V&&FH10.geo(V);if(!g)return;const hm=P.eb8.m.find(m=>m.parent===P.head&&m.userData&&m.userData.sc8);const mat=hm?hm.material:null;if(!mat)return;
+  const m=new THREE.Mesh(g,mat);m.userData.fh10=1;m.castShadow=false;P.head.add(m);P.eb8.m.push(m)}};
+{const _e=ncEraBody;ncEraBody=function(P,vid){const had=P&&P.eb8&&P.eb8.id;const r=_e.apply(this,arguments);try{if(P&&P.eb8&&P.eb8.id!==had)FH10.on(P)}catch(e){}return r}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -7483,6 +7620,8 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
   const c=new THREE.SkinnedMesh(G,matS);c.bind(skB,bM);c.frustumCulled=false;c.castShadow=false;c.renderOrder=2;g.add(c)}
  // hood: close to the head (hair tucked in), open at the face, thin edge, small peak
  let bb=null;try{P.head.geometry.computeBoundingBox();bb=P.head.geometry.boundingBox}catch(e){}
+ // v10.110 the head mesh has a hole where the hair sits, so its box stopped short of the crown and the hood squashed the head flat; take the top and width from the hair too
+ try{if(bb){const b0=bb;bb=bb.clone();const v=new THREE.Vector3(),cyH=(bb.max.y+bb.min.y)/2;for(const h of(P.hair||[])){if(!h||!h.geometry||h.parent!==P.head)continue;const a=h.geometry.attributes.position;h.updateMatrix();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(h.matrix);if(v.y<cyH)continue;bb.max.y=Math.max(bb.max.y,v.y);bb.min.x=Math.min(bb.min.x,v.x);bb.max.x=Math.max(bb.max.x,v.x);bb.max.z=Math.max(bb.max.z,v.z);bb.min.z=Math.min(bb.min.z,v.z)}}bb.min.x=Math.max(bb.min.x,b0.min.x-.01);bb.max.x=Math.min(bb.max.x,b0.max.x+.01);bb.min.z=Math.max(bb.min.z,b0.min.z-.02);bb.max.z=Math.min(bb.max.z,b0.max.z+.01);bb.max.y=Math.min(bb.max.y,b0.max.y+.045)}}catch(e){}
  const hx2=bb?(bb.max.x-bb.min.x)/2:.2,hy2=bb?(bb.max.y-bb.min.y)/2:.15,hz2=bb?(bb.max.z-bb.min.z)/2:.2,cy=bb?(bb.max.y+bb.min.y)/2:-.08,cz2=bb?(bb.max.z+bb.min.z)/2:0;
  const hm=new THREE.MeshPhongMaterial({color:cc[0],specular:'#3a3a3a',shininess:30,transparent:true,opacity:Math.min(.96,cc[1]+.04),side:THREE.DoubleSide,depthWrite:cc[1]>.8});
  const hood=new THREE.Group(),A0=1.05;const sh=new THREE.Mesh(new THREE.SphereGeometry(1,28,16,0,6.2832,A0,Math.PI-A0),hm);sh.rotation.x=Math.PI/2;hood.add(sh);
@@ -7986,7 +8125,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.100 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.109 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -8051,7 +8190,7 @@ function ht9Vis(){ht9Fix();const on=era==='now'&&!window.__in;for(const m of HT9
 {const _of=openFeat;openFeat=function(f){_of(f);if(!f||!f.tw)return;const m=f.tw,first=!HT9.got.has(m.f.id);if(first){HT9.got.add(m.f.id);save('ndm-ht9',[...HT9.got]);m.s.material.map=m.tex(m.lbl,1);m.s.material.needsUpdate=true;toast(TC('역사 조각을 얻었어요')+` (${HT9.got.size}/${HT9.spots.length})`)}
  try{const host=$('#cdesc');let box=document.getElementById('ht9box');if(!box){box=document.createElement('div');box.id='ht9box';box.style.cssText='margin:8px 0;padding:8px 10px;border-radius:10px;background:#f6ecd6;color:#4a3412;font-size:13px';}host.after(box);box.hidden=false;
   const eL={'1897':'1897','1950':TC('1950년대'),'1970':TC('1970년대')}[m.f.eras[0]]||m.f.eras[0];box.innerHTML=`<b>⌛ ${esc(TC('그때 여기'))} · ${esc(eL)}</b> · ${esc(TC('역사 조각'))} ${HT9.got.size}/${HT9.spots.length}<br>`;
-  const bt=document.createElement('button');bt.textContent=TC('이 자리의 옛 모습 보러 가기');bt.style.cssText='margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';bt.onclick=()=>{try{setEra(m.f.eras[0])}catch(e){}toast(TC('시간여행 메뉴에서 언제든 오늘로 돌아올 수 있어요'))};box.append(bt);
+  const bt=document.createElement('button');bt.textContent=TC('이 자리의 옛 모습 보러 가기');bt.style.cssText='margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';bt.onclick=()=>{ht9Visit(m)};box.append(bt);
   }catch(e){}
  if(first&&HT9.got.size===HT9.spots.length)setTimeout(ht9Timeline,1200)}}
 {const _of2=openFeat;openFeat=function(f){const b=document.getElementById('ht9box');if(b&&!(f&&f.tw))b.hidden=true;return _of2(f)}}
@@ -8068,10 +8207,14 @@ const ht9Say=f=>(f.desc||'').split(/(?<=[.!?])\s+/).filter(x=>x&&!/이 시대|�
 function ht9Mini(){const L=[];let x=pos.x,z=pos.z;const left=HT9.mk.filter(m=>Math.hypot(m.x-pos.x,m.z-pos.z)<160);while(L.length<3&&left.length){left.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));const m=left.shift();L.push(m.f.id);x=m.x;z=m.z}
  if(L.length<2)return false;MINI3.stops=L;MINI3.S=L.map(id=>({id,say:ht9Say(FP[id])}));return true}
 ht9Mini();TOURS.push(MINI3);
-{const _st=startTour;startTour=function(T){if(T&&T.id==='mini3'){if(!ht9Mini()){toast(TC('여기서는 가까운 옛 이야기가 없어요'));return}}return _st.apply(this,arguments)}}
+const MINI3I={intro:MINI3.intro.slice(),outro:MINI3.outro.slice()};
+// from a sign's card: only that spot's story, then the course ends (user request 2026-12-19)
+{const _st=startTour;startTour=function(T){if(T&&T.id==='mini3'){const one=MINI3.one&&FP[MINI3.one];MINI3.one=null;
+ MINI3.single=!!one;if(one){MINI3.stops=[one.id];MINI3.S=[{id:one.id,say:ht9Say(one)}];MINI3.intro=['3분 골목 역사를 맡은 도슨트입니다.','이 자리의 옛 이야기를 짧게 들려드릴게요.'];MINI3.outro=['여기까지예요. 함께해 주셔서 고맙습니다.']}
+ else{MINI3.intro=MINI3I.intro.slice();MINI3.outro=MINI3I.outro.slice();if(!ht9Mini()){toast(TC('여기서는 가까운 옛 이야기가 없어요'));return}}}return _st.apply(this,arguments)}}
 Object.assign(I18N.CT,{'여기서는 가까운 옛 이야기가 없어요':['No old stories close to here','この近くには昔の話がありません','这附近没有老故事']});
 // the card's box gets a button for the short course
-{const _of3=openFeat;openFeat=function(f){const r=_of3(f);if(f&&f.tw){const box=document.getElementById('ht9box');if(box&&!box.querySelector('.mini')){const b=document.createElement('button');b.className='mini';b.textContent='🎧 '+TC('3분 골목 역사 듣기');b.style.cssText='margin:6px 0 0 6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';b.onclick=()=>{try{closeCard()}catch(e){}startTour(MINI3)};box.append(b)}}return r}}
+{const _of3=openFeat;openFeat=function(f){const r=_of3(f);if(f&&f.tw){const box=document.getElementById('ht9box');if(box&&!box.querySelector('.mini')){const b=document.createElement('button');b.className='mini';b.textContent='🎧 '+TC('3분 골목 역사 듣기');b.style.cssText='margin:6px 0 0 6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';b.onclick=()=>{try{closeCard()}catch(e){}MINI3.one=f.id;startTour(MINI3)};box.append(b)}}return r}}
 // a vendor near a sign tells what used to be here (lines are the sign's own checked text)
 function ht9Vendor(){if(era!=='now'||window.__in||tour)return;const t=EMO9.t||0;if((EMO9.spd||0)>.9)return;
  for(const m of HT9.mk){if(Math.abs(m.x-pos.x)+Math.abs(m.z-pos.z)>40)continue;for(const V of EMO9.vend||[]){if(!V.g.visible||(V.ht9t||0)>t)continue;const vx=V.g.position.x,vz=V.g.position.z;if(Math.hypot(vx-pos.x,vz-pos.z)>3.2||Math.hypot(vx-m.x,vz-m.z)>28)continue;
@@ -8169,7 +8312,22 @@ setInterval(()=>{try{
  if(era!=='now'||tour||(window.AT9&&AT9.on)||!QT9.spots||!QT9.spots.length)return;const n=crowd.filter(p=>p.g.visible&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)<9).length;QT9.busy=n>=10?QT9.busy+.5:Math.max(0,QT9.busy-1);
  const now=performance.now()/1000;if(QT9.busy>150&&now-QT9.hintT>600){let b=null,bd=70;for(const s of QT9.spots){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<bd){bd=d;b=s}}if(b){QT9.hintT=now;QT9.busy=0;toast(TC('북적임에서 잠시 벗어나 쉬어 갈 자리가 근처에 있어요')+` (${Math.round(bd)}m) 🍃`)}}
 }catch(e){}},500);
-// ---------- v10.100 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---- HT9 a single story from a sign's card ends by itself once told (user request 2026-12-19)
+setInterval(()=>{try{if(!tour||tour.T!==MINI3||!MINI3.single||tour.state!=='here'||tour.done8!==tour.i){if(tour)tour._end9=0;return}const n=performance.now();if(!tour._end9)tour._end9=n+3500;else if(n>tour._end9){tour._end9=0;endTour()}}catch(e){}},300);
+// ---- HT9 '이 자리의 옛 모습 보러 가기': that era only within a circle round the sign; step out of it (or press the button) and it is today again (user request 2026-12-19)
+const HT9V={r:70,warn:12,cur:null,ring:null,btn:null};
+function ht9Visit(m){const e=m.f.eras[0];try{closeCard()}catch(x){}try{setEra(e)}catch(x){}if(era!==e)return;
+ HT9V.cur={x:m.x,z:m.z,era:e,warned:0};
+ if(!HT9V.ring){const g=new THREE.RingGeometry(HT9V.r-.35,HT9V.r,96);g.rotateX(-Math.PI/2);HT9V.ring=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.55,depthWrite:false}));HT9V.ring.renderOrder=5;scene.add(HT9V.ring)}
+ HT9V.ring.position.set(m.x,.06,m.z);HT9V.ring.visible=true;
+ if(!HT9V.btn){const b=document.createElement('button');b.id='ht9now';b.style.cssText='position:fixed;right:10px;top:72px;z-index:60;padding:8px 12px;border-radius:20px;border:1px solid #7a5a2e;background:#fff8ea;color:#4a3412;font:600 14px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer';b.onclick=()=>ht9VisitEnd(1);document.body.appendChild(b);HT9V.btn=b}
+ HT9V.btn.textContent='🕰 '+TC('현대로 돌아가기');HT9V.btn.hidden=false;
+ toast(TCF('{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.',HT9V.r))}
+function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;if(!c)return;if(era===c.era){try{setEra('now')}catch(x){}toast(TC(byBtn?'현대로 돌아왔어요':'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요'))}}
+setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
+ const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
+Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
+// ---------- v10.109 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -9113,7 +9271,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.100 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.109 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
