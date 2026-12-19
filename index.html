@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.126-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.127-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -824,12 +824,12 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
  const AL=[0];for(let i=1;i<DS.length;i++)AL.push(AL[i-1]+Math.hypot(DS[i].x-DS[i-1].x,DS[i].z-DS[i-1].z));const LEN=AL[AL.length-1];
  const along=u=>{u=Math.max(0,Math.min(LEN,u));let i=0;while(i<DS.length-2&&AL[i+1]<u)i++;const a=DS[i],b=DS[i+1],t=(u-AL[i])/((AL[i+1]-AL[i])||1),tx=b.x-a.x,tz=b.z-a.z,L=Math.hypot(tx,tz)||1;return{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,tx:tx/L,tz:tz/L}};
  // nearest point on the centreline: [distance, arc length, side offset]
- const near=(x,z)=>{let best=[1e9,0,0];for(let i=0;i<DS.length-1;i++){const a=DS[i],b=DS[i+1],dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz||1;let t=((x-a.x)*dx+(z-a.z)*dz)/L2;const raw=t;t=Math.max(0,Math.min(1,t));const px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(x-px,z-pz);
+ const nearC=(x,z)=>{let best=[1e9,0,0];for(let i=0;i<DS.length-1;i++){const a=DS[i],b=DS[i+1],dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz||1;let t=((x-a.x)*dx+(z-a.z)*dz)/L2;const raw=t;t=Math.max(0,Math.min(1,t));const px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(x-px,z-pz);
    if(d<best[0]){const L=Math.sqrt(L2),side=((x-a.x)*(-dz)+(z-a.z)*dx)/L;best=[d,AL[i]+t*L,side,(i===0&&raw<0)||(i===DS.length-2&&raw>1)]}}return best};
  // planters and the lift shaft stand on the deck
  const POTS=[];for(let i=4;i<DS.length-2;i+=7){const s=DS[i],o=(i%14<7?1:-1)*1.8;POTS.push([s.x-s.tz*o,s.z+s.tx*o])}
  const ls=DS[Math.min(DS.length-1,5)],LIFT=[ls.ok?ls.cx:ls.x,ls.ok?ls.cz:ls.z],LU=AL[Math.min(DS.length-1,5)];
- const onDeck=(x,z)=>{const n=near(x,z);if(n[3]||n[0]>IN||n[1]<1.2||n[1]>LEN-2.2)return false;for(const p of POTS)if(Math.hypot(x-p[0],z-p[1])<1.05)return false;for(const b of BIG)if(Math.hypot(x-b[0],z-b[1])<b[2]+.3)return false;return true};
+ const onDeck=(x,z)=>{const n=nearC(x,z);if(n[3]||n[0]>IN||n[1]<1.2||n[1]>LEN-2.2)return false;for(const p of POTS)if(Math.hypot(x-p[0],z-p[1])<1.05)return false;for(const b of BIG)if(Math.hypot(x-b[0],z-b[1])<b[2]+.3)return false;return true};
  // the drawn deck ends at the west map edge: a railing and a sign there
  const endG=new THREE.Group();{const e=DS[DS.length-1],p=DS[DS.length-2],tx=e.x-p.x,tz=e.z-p.z,L=Math.hypot(tx,tz)||1;endG.position.set(e.x-tx/L*1.5,DH,e.z-tz/L*1.5);endG.rotation.y=Math.atan2(tx,tz);scene.add(endG);
   box(DW*2-.2,1.1,.08,new THREE.MeshLambertMaterial({color:'#cfe6ee',transparent:true,opacity:.45}),0,.62,0,endG,false);box(DW*2-.2,.08,.12,M('#70777d'),0,1.2,0,endG,false);
@@ -851,7 +851,7 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
  const RINGS=POTS.map(p=>[p[0],p[1],.78]).concat(BIG.map(b=>[b[0],b[1],b[2]+.05]));
  const glow=new THREE.InstancedMesh(glowG,glowM,RINGS.length);{const mt=new THREE.Matrix4(),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);RINGS.forEach((r,i)=>{mt.compose(new THREE.Vector3(r[0],DH+.06,r[1]),q,new THREE.Vector3(r[2],r[2],1));glow.setMatrixAt(i,mt)})}
  glow.visible=false;nowG.add(glow);
- SKW.onDeck=onDeck;SKW.near=near;SKW.LIFT=LIFT;SKW.LEN=LEN;
+ SKW.onDeck=onDeck;SKW.near=nearC;SKW.LIFT=LIFT;SKW.LEN=LEN;
  const _bl=blocked;blocked=function(x,z){if(SKW.pl&&SKW.on){if(SKW.ride)return Math.hypot(x-pos.x,z-pos.z)>.05;return!onDeck(x,z)}return _bl(x,z)};
  // the lift button
  const btn=document.createElement('button');btn.id='skwBtn';btn.hidden=true;
@@ -870,7 +870,7 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
     p.g.traverse(o=>o.castShadow=false);
     const um=new THREE.Group(),cn=new THREE.Mesh(new THREE.ConeGeometry(.62,.32,10,1,true),new THREE.MeshLambertMaterial({color:['#2c3e50','#8b2b2b','#e7e2d6','#3b6b55'][i%4],side:THREE.DoubleSide}));cn.position.y=2.12;um.add(cn);const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.9,4),M('#333'));st.position.set(0,1.7,0);um.add(st);um.visible=false;p.g.add(um);p.um=um;W.push(p)}
    // two people sit on the rims of the larger planters, looking out
-   for(let k=0;k<Math.min(2,BIG.length);k++){const b=BIG[(k*2+1)%BIG.length],p=person(C[(k+4)%C.length],B[(k+1)%B.length],.96,k===0);const n=near(b[0],b[1]),a=along(n[1]),sg=Math.sign(n[2])||1,ox=-a.tz*sg,oz=a.tx*sg;
+   for(let k=0;k<Math.min(2,BIG.length);k++){const b=BIG[(k*2+1)%BIG.length],p=person(C[(k+4)%C.length],B[(k+1)%B.length],.96,k===0);const n=nearC(b[0],b[1]),a=along(n[1]),sg=Math.sign(n[2])||1,ox=-a.tz*sg,oz=a.tx*sg;
     const x=b[0]-ox*(b[2]+.18),z=b[1]-oz*(b[2]+.18);p.g.position.set(x,DH+.72-.9*p.g.scale.y,z);p.g.rotation.y=Math.atan2(-ox,-oz);p.legs.forEach(l=>{l.rotation.x=-1.45;if(l.kn)l.kn.rotation.x=1.45});p.arms.forEach(a=>a.rotation.x=-.35);p.sit=1;p.g.traverse(o=>o.castShadow=false);S8.push(p)}}catch(e){console.warn('skw make',e)}seed=s0}
  function walkersTick(dt,vis){const wet=((window.WX8&&WX8.rain)||0)>.15;for(const p of S8)p.g.visible=vis&&!wet;for(const p of W){p.g.visible=vis;if(!vis)continue;if(p.um&&p.um.visible!==wet)p.um.visible=wet;
    if(p.wait>0){p.wait-=dt;animate(p,0,dt);continue}
@@ -887,13 +887,59 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    const _on=mpOn;mpOn=function(m){_on(m);try{if(m&&m.t==='p'){const P=peers.get(m.id);if(P)P.sy=Math.max(0,Math.min(20,+m.sy||0))}}catch(e){}};
    const _tk=mpTick;mpTick=function(dt){_tk(dt);for(const[id,P]of peers){if(P.d||!P.P.g.visible)continue;const g=P.P.g;if(!P.sy){if(g.position.y>.5)g.position.y=0;continue}g.position.y=P.sy;tmpV.set(g.position.x,(P.P.hy+.45)*g.scale.y+P.sy,g.position.z).project(camera);
      if(!P.tag.hidden)P.tag.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;if(!P.bub.hidden)P.bub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight-22}px)`}}}catch(e){}}
+
+ // v10.126 서울로 명소 다듬기 (사용자 선택 '추천 묶음'): 걷기 미션 4단계(카드·엘리베이터·서쪽 끝·쉼자리), 상판 쉼자리 1곳.
+ // The rest spot is a quiet place beside a big planter on the deck, facing out over the street; E (or the prompt) starts a slow look-out
+ // with captions about what is really around (cars on Toegye-ro, the market roofs, planters, the 1970 overpass). Moving ends it.
+ const SQ=new Set((()=>{try{return JSON.parse(localStorage.getItem('ndm-skwq')||'[]')}catch(e){return[]}})());
+ function sqAdd(k){if(SQ.has(k))return;SQ.add(k);try{localStorage.setItem('ndm-skwq',JSON.stringify([...SQ]))}catch(e){}try{checkQuests()}catch(e){}}
+ SKW.q=SQ;SKW.qAdd=sqAdd;
+ const SQN='서울로 7017 걷기',SQD='회현역 쪽 교통섬에서 서울로 7017 안내를 읽고, 엘리베이터로 올라가 서쪽 끝 「서울역 방면」 난간까지 걸은 뒤, 상판 위 🍃 쉼자리에서 잠시 쉬어 보세요.';
+ const SQC=[['card','안내 읽기'],['up','엘리베이터'],['west','서쪽 끝'],['rest','쉼자리']];
+ setTimeout(()=>{try{QUESTS.push({id:'skw',n:SQN,d:SQD,got:()=>SQC.filter(([k])=>k==='card'?visited.has('seoullo'):SQ.has(k)).length,need:4,chips:()=>SQC.map(([k,t])=>[TC(t),k==='card'?visited.has('seoullo'):SQ.has(k)])});
+   I18N.QN[SQN]=[['Walk Seoullo 7017','ソウルロ7017を歩く','漫步首尔路7017'],['Read the Seoullo 7017 card on the traffic island by Hoehyeon Station, ride the lift up, walk to the "Seoul Station" railing at the west end, then rest a while at the 🍃 quiet spot on the deck.','会賢駅側の交通島でソウルロ7017の案内を読み、エレベーターで上がって西端の「ソウル駅方面」の手すりまで歩き、デッキの🍃休憩スポットでひと休みしましょう。','在会贤站一侧的交通岛读一读首尔路7017的介绍，坐电梯上去，走到西端"首尔站方向"的栏杆，再到桥面上的🍃歇脚处歇一会儿。']];
+   renderQuest()}catch(e){console.warn('skw quest',e)}},0);
+ // the rest spot: beside a big planter not used by the two sitters, facing out across the railing
+ let REST=null;{const ks=BIG.map((b,k)=>[k,Math.abs(nearC(b[0],b[1])[1]-(LU+38))]).filter(([k])=>k!==1&&k!==3).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);for(const k of ks){const b=BIG[k],n=nearC(b[0],b[1]),a=along(n[1]),sg=Math.sign(n[2])||1,ox=-a.tz*sg,oz=a.tx*sg;
+   for(const d of[1,-1]){const x=b[0]+a.tx*d*(b[2]+.95)-ox*.3,z=b[1]+a.tz*d*(b[2]+.95)-oz*.3;if(onDeck(x,z)&&Math.hypot(x-LIFT[0],z-LIFT[1])>5){REST={x,z,face:Math.atan2(ox,oz)};break}}if(REST)break}}
+ SKW.REST=REST;
+ let restSp=null;if(REST){const cv=document.createElement('canvas');cv.width=cv.height=96;const x=cv.getContext('2d');x.fillStyle='#e8f3e1';x.strokeStyle='#5d7f4c';x.lineWidth=6;x.beginPath();x.arc(48,48,42,0,7);x.fill();x.stroke();x.font='48px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🍃',48,52);
+   restSp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthWrite:false,transparent:true,opacity:.9}));restSp.scale.set(.42,.42,1);restSp.position.set(REST.x,DH+1.15,REST.z);restSp.visible=false;nowG.add(restSp)}
+ const RC={car:'퇴계로를 따라 차들이 줄지어 지나가요. 신호가 바뀔 때마다 흐름이 멈췄다 이어져요.',mkt:'남대문시장 쪽 지붕들 사이로 사람들 소리가 희미하게 올라와요.',flw:'화분마다 작은 이름표가 꽂혀 있어요. 꽃과 나무 이름을 하나씩 읽어 봐요.',
+  wind:'높은 곳이라 바람이 조금 더 시원해요.',walk:'산책하는 사람들이 천천히 지나가요. 여기선 아무도 서두르지 않아요.',old:'50여 년 전 이 자리는 차가 달리던 고가도로였어요. 같은 자리가 이제는 걷는 길이에요.',stn:'서쪽으로 길이 이어져요. 그 끝의 서울역은 이 지도 밖에 있어요.',
+  night:'화분 둘레 띠조명이 하나둘 켜지고, 아래 길엔 자동차 불빛이 흘러가요.',rain:'우산을 쓴 사람들이 화분 옆으로 비켜 걸어요. 빗소리가 난간에 톡톡 닿아요.'};
+ const RCE={[RC.car]:['Cars file along Toegye-ro; the flow stops and starts with every light.','退渓路に沿って車が列をなして通ります。信号が変わるたびに流れが止まってはまた動きます。','车辆沿着退溪路排队驶过，每次换灯都停了又走。'],
+  [RC.mkt]:['Faint voices drift up from between the roofs on the Namdaemun Market side.','南大門市場側の屋根の間から、人の声がかすかに上がってきます。','南大门市场那边的屋顶之间，隐约传来人声。'],
+  [RC.flw]:['Every planter has a small name tag. Read the names of the flowers and trees one by one.','どの植木鉢にも小さな名札が挿してあります。花や木の名前をひとつずつ読んでみましょう。','每个花盆都插着小名牌，一个个读读花草树木的名字吧。'],
+  [RC.wind]:['Up here the breeze is a little cooler.','高い所なので、風が少し涼しく感じます。','这里地势高，风更凉快一些。'],
+  [RC.walk]:['Strollers pass by slowly. Nobody hurries up here.','散歩する人たちがゆっくり通り過ぎます。ここでは誰も急ぎません。','散步的人慢慢走过，在这里谁都不着急。'],
+  [RC.old]:['Some fifty years ago this was an overpass full of cars. The same place is now a path for walking.','50年ほど前、ここは車が走る高架道路でした。同じ場所が今は歩く道です。','五十多年前，这里是车来车往的高架路。如今同一个地方成了步行道。'],
+  [RC.stn]:['The path runs on to the west. Seoul Station at its end lies outside this map.','道は西へ続きます。その先のソウル駅はこの地図の外です。','路向西延伸，尽头的首尔站在这张地图之外。'],
+  [RC.night]:['The strip lights round the planters come on one by one, and car lights flow along the street below.','植木鉢の周りの帯状の照明がひとつずつ灯り、下の道には車の光が流れます。','花盆周围的灯带一盏盏亮起，下面的路上车灯流动。'],
+  [RC.rain]:['People with umbrellas step aside past the planters. Rain taps on the railing.','傘をさした人たちが植木鉢の横によけて歩きます。雨音が手すりにトントンと当たります。','打着伞的人从花盆旁绕过，雨点嗒嗒地落在栏杆上。']};
+ try{Object.assign(I18N.CT,RCE,{'서울로 쉼자리':['Seoullo quiet spot','ソウルロの休憩スポット','首尔路歇脚处'],'서울로에서 내려다보기':['Look out from Seoullo','ソウルロから見下ろす','从首尔路俯瞰'],
+   '내려다보는 중 · 움직이면 끝나요':['Looking out · move to stop','見下ろしています · 動くと終わります','正在俯瞰 · 移动即结束'],'안내 읽기':['Read the card','案内を読む','读介绍'],'엘리베이터':['Lift','エレベーター','电梯'],'서쪽 끝':['West end','西端','西端'],'쉼자리':['Quiet spot','休憩スポット','歇脚处'],
+   '서울로에서 잠시 쉬어 갔어요':['You took a break up on Seoullo','ソウルロでひと休みしました','在首尔路上歇了一会儿']})}catch(e){}
+ const RCARD={id:'skwrest',name:'서울로 쉼자리',desc:'',eras:['now'],ph:[],tips:[],skwr:1,px:REST?REST.x:0,pz:REST?REST.z:0};let RON=null;
+ function rBox(){let d=document.getElementById('skwrbox');if(!d){d=document.createElement('div');d.id='skwrbox';d.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:40;max-width:min(560px,92vw);background:rgba(28,36,40,.74);color:#f2f6f8;border-radius:14px;padding:10px 16px;font:500 14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;transition:opacity .8s';document.body.appendChild(d)}return d}
+ function rStart(){if(!REST||!SKW.on)return;RON={t:0,next:1.5,x:pos.x,z:pos.z,used:new Set()};try{yaw=REST.face}catch(e){}try{heading=REST.face;player.g.rotation.y=REST.face}catch(e){}const d=rBox();d.innerHTML=`<div style="opacity:.75;font-size:12px">🍃 ${esc(TC('내려다보는 중 · 움직이면 끝나요'))}</div><div id="skwrcap" style="margin-top:4px;min-height:22px"></div>`;d.style.opacity=1;d.style.display='block'}
+ function rEnd(){const R=RON;RON=null;const d=document.getElementById('skwrbox');if(d){d.style.opacity=0;setTimeout(()=>{if(!RON)d.style.display='none'},800)}if(R&&R.t>20)toast(TC('서울로에서 잠시 쉬어 갔어요')+' 🍃')}
+ SKW.rest=()=>RON;SKW.rStart=rStart;
+ function restTick(dt){const vis=!!(REST&&SKW.on&&(window.__era||'now')==='now');if(restSp&&restSp.visible!==vis)restSp.visible=vis;const R=RON;if(!R)return;
+  if(!SKW.on||SKW.ride||Math.hypot(pos.x-R.x,pos.z-R.z)>.8||(window.__era||'now')!=='now'||(typeof card!=='undefined'&&card&&!card.hidden)){rEnd();return}R.t+=dt;if(R.t>20)sqAdd('rest');
+  if(R.t>=R.next){const wet=((window.WX8&&WX8.rain)||0)>.2,ok=wet?['rain','car','old','walk']:night?['night','car','old','stn','mkt']:['car','mkt','flw','wind','walk','old','stn'];const pool=ok.filter(k=>!R.used.has(k)),k=(pool.length?pool:ok)[Math.floor(Math.random()*(pool.length?pool:ok).length)];R.used.add(k);
+   const c=document.getElementById('skwrcap');if(c){c.style.opacity=0;setTimeout(()=>{c.textContent=TC(RC[k]);c.style.transition='opacity 1.2s';c.style.opacity=1},300)}R.next=R.t+9+Math.random()*4}}
+ // hooks into the shared 'what is near' and 'what can I do here' lists, set once the whole page script has run
+ function hookRest(){SKW.hk=1;if(!REST)return;try{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!SKW.on||SKW.ride||RON)return null;if(Math.hypot(REST.x-pos.x,REST.z-pos.z)>2.2)return null;return{f:RCARD,key:RCARD}}}catch(e){}
+  try{const _of=openFeat;openFeat=function(f){if(f&&f.skwr){rStart();return}return _of.apply(this,arguments)}}catch(e){}
+  try{const _rb=rx9Build;rx9Build=function(){const r=_rb.apply(this,arguments);try{if(near&&near.f&&near.f.skwr)return RON?{title:'',L:[]}:{title:TC('서울로 쉼자리'),L:[{l:'서울로에서 내려다보기',f:()=>rStart()}]}}catch(e){}return r}}catch(e){}}
  let last=performance.now(),msgT=0;(function f(){requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{
-  const E=window.__era||'now',ok=E==='now'&&!window.__in&&!drive;if(endG.visible!==(E==='now'))endG.visible=E==='now';if(nowG.visible!==(E==='now'))nowG.visible=E==='now';{const nn=E==='now'&&night;if(glow.visible!==nn)glow.visible=nn}if(!SKW.mp)mpHook();
+  const E=window.__era||'now',ok=E==='now'&&!window.__in&&!drive;if(endG.visible!==(E==='now'))endG.visible=E==='now';if(nowG.visible!==(E==='now'))nowG.visible=E==='now';{const nn=E==='now'&&night;if(glow.visible!==nn)glow.visible=nn}if(!SKW.mp)mpHook();if(!SKW.hk)hookRest();restTick(dt);
   // ride the lift: 4 s up or down
   if(SKW.ride){const R=SKW.ride;R.t+=dt;const k=Math.min(1,R.t/4),e=k*k*(3-2*k);SKW.y=R.up?DH*e:DH*(1-e);pos.x=LIFT[0];pos.z=LIFT[1];pos.y=SKW.y;vy=0;
-   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(LU);for(const d of[2.2,-2.2,3,-3]){const x=LIFT[0]-a.tz*d,z=LIFT[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}}}}
-  else if(SKW.on){if(!ok||pos.y<SKW.y-1.5||near(pos.x,pos.z)[0]>DW+3)leave();else{SKW.y=DH;if(pos.y<DH)pos.y=DH;
-    const n=near(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요.'))}}}
+   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();sqAdd('up');toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(LU);for(const d of[2.2,-2.2,3,-3]){const x=LIFT[0]-a.tz*d,z=LIFT[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}}}}
+  else if(SKW.on){if(!ok||pos.y<SKW.y-1.5||nearC(pos.x,pos.z)[0]>DW+3)leave();else{SKW.y=DH;if(pos.y<DH)pos.y=DH;
+    const n=nearC(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요.'))}if(n[1]>LEN-8)sqAdd('west');}}
   // the button: near the lift on the island, or by the lift on the deck
   const dl=Math.hypot(pos.x-LIFT[0],pos.z-LIFT[1]),show=ok&&!SKW.ride&&(SKW.on?dl<3.4:(dl<3.2&&pos.y<.5));
   // v10.119 standing inside the lift for a moment starts it too (a button can be missed on a phone)
@@ -1890,9 +1936,10 @@ blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 // SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
 Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
-FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다.',
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
+FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.',
   tips:[['2006년과 2012년 정밀안전진단에서 D등급을 받았고, 2015년 12월 13일 0시부터 차가 다닐 수 없게 되었습니다.','sk2'],['2017년 5월 20일 보행길 「서울로 7017」로 다시 열렸습니다.','sk1']]},
- {id:'seoullo',eras:['now'],name:'서울로 7017',cat:'보행길 · 2017년',x:30,z:205,ph:[],desc:'1970년에 지은 서울역 고가도로를 고쳐 2017년 5월 20일 문을 연 공중 보행길입니다. 길이 1,024m, 폭 10.3m이고, 원형 화분 645개에 50과 228종의 꽃과 나무를 심었어요. 이 지도에는 회현역 쪽 끝부분만 들어 있습니다.',
+ {id:'seoullo',eras:['now'],name:'서울로 7017',cat:'보행길 · 2017년',hot:1,x:18.9,z:192.5,ph:['seoullo'],desc:'1970년에 지은 서울역 고가도로를 고쳐 2017년 5월 20일 문을 연 공중 보행길입니다. 길이 1,024m, 폭 10.3m이고, 원형 화분 645개에 50과 228종의 꽃과 나무를 심었어요. 이 지도에는 회현역 쪽 끝부분만 들어 있습니다. 회현역 쪽 교통섬 엘리베이터 안에 잠시 서 있거나 버튼을 누르면 상판에 올라가 걸을 수 있어요. 시간여행으로 1970년대에 가면 같은 자리에 차가 달리던 고가도로가 있어요.',
   tips:[['이름의 7017은 고가가 생긴 1970년의 70과 새로 이어진 보행길 17개의 17을 합친 숫자예요.','sk1'],['화분 551개에 띠조명이 있어 밤에도 길이 밝아요.','sk1']]});
 Object.assign(QUIZ,{e70_sky:[['서울역 고가도로가 개통한 해는?',['1970년','1988년','2017년'],0,'1970년 8월 15일에 개통했어요. 「서울로 7017」의 70이 이 해를 뜻해요.','sk1']],
  seoullo:[['「서울로 7017」의 17은 무엇을 뜻할까요?',['새로 이어진 보행길 17개','고가 높이 17m','17번째 고가도로'],0,'1970년의 70과 새로 이어진 보행길 17개의 17을 합친 이름이에요.','sk1']]});
@@ -6460,6 +6507,7 @@ Object.assign(XD,{"서울역 고가도로 (1970년 개통)":["Seoul Station Over
 "1970년의 70과 새로 이어진 보행길 17개의 17을 합친 이름이에요.":["The name joins the 70 of 1970 and the 17 of the 17 newly linked walkways.","1970年の70と、新しくつながった17本の歩行路の17を合わせた名前です。","这个名字由1970年的70和新连通的17条步行道的17组成。"],
 "서울역 고가도로 · 만리동·청파동":["Seoul Station Overpass · Mallidong, Cheongpa-dong","ソウル駅高架道路 · 万里洞・青坡洞","首尔站高架路 · 万里洞、青坡洞"]});
 
+Object.assign(XD,{"1970년에 지은 서울역 고가도로를 고쳐 2017년 5월 20일 문을 연 공중 보행길입니다. 길이 1,024m, 폭 10.3m이고, 원형 화분 645개에 50과 228종의 꽃과 나무를 심었어요. 이 지도에는 회현역 쪽 끝부분만 들어 있습니다. 회현역 쪽 교통섬 엘리베이터 안에 잠시 서 있거나 버튼을 누르면 상판에 올라가 걸을 수 있어요. 시간여행으로 1970년대에 가면 같은 자리에 차가 달리던 고가도로가 있어요.": ["A skywalk that opened on 20 May 2017 in the rebuilt 1970 Seoul Station Overpass. It is 1,024 m long and 10.3 m wide, with 645 round planters holding flowers and trees of 228 species in 50 families. Only its Hoehyeon Station end is inside this map. Stand inside the lift on the traffic island by Hoehyeon Station for a moment, or press the button, to go up and walk the deck. Time-travel to the 1970s and the same spot carries an overpass full of cars.", "1970年に造られたソウル駅高架道路を改修し、2017年5月20日に開いた空中歩道です。長さ1,024m、幅10.3mで、645個の丸い植木鉢に50科228種の花と木が植えられています。この地図には会賢駅側の端だけが入っています。 会賢駅側の交通島のエレベーターの中に少し立つか、ボタンを押すとデッキに上がって歩けます。1970年代へタイムトラベルすると、同じ場所に車が走る高架道路があります。", "由1970年建成的首尔站高架路改造而成、于2017年5月20日开放的空中步道。全长1,024米、宽10.3米，645个圆形花盆里种着50科228种花木。本地图只包含靠近会贤站的一端。 在会贤站一侧交通岛的电梯里站一会儿或按下按钮，就能上到桥面散步。穿越到1970年代，同一个地方是车来车往的高架路。"], "1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.": ["An elevated road opened on 15 August 1970. It climbed from Toegye-ro on the Namdaemun Market side, crossed over Seoul Station and ran on toward Mallidong and Cheongpa-dong; at its highest it stood 17 m above the street. The ramp coming down into the middle of Toegye-ro and the cars running on it are how this era looked. Come back to the present and the same spot has become the walkway Seoullo 7017.", "1970年8月15日に開通した高架道路です。南大門市場側の退渓路から上がってソウル駅の上を越え、万里洞・青坡洞の方へ続いていました。道路から最も高い所は17mでした。退渓路の真ん中に下りてくる坂道と、その上を走る車がこの時代の姿です。 現在に戻ると、同じ場所が歩く道「ソウルロ7017」になっています。", "1970年8月15日通车的高架路。从南大门市场一侧的退溪路上去，越过首尔站，一直通往万里洞、青坡洞方向，离路面最高处有17米。退溪路中间缓缓下来的坡道和在上面行驶的汽车，就是这个年代的样子。 回到现在，同一个地方已变成步行道\"首尔路7017\"。"], "서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0": ["Old Seoul Station seen from Seoullo 7017 (2017) · Christian Bolz, CC BY-SA 4.0", "ソウルロ7017から見た旧ソウル駅 (2017) · Christian Bolz, CC BY-SA 4.0", "从首尔路7017看旧首尔站 (2017) · Christian Bolz, CC BY-SA 4.0"], "서울로 7017 위에서 본 옛 서울역 (2017)": ["Old Seoul Station seen from Seoullo 7017 (2017)", "ソウルロ7017から見た旧ソウル駅 (2017)", "从首尔路7017看旧首尔站 (2017)"]});
 for(const k in XD){if(!I18N.CT[k])I18N.CT[k]=XD[k];if(!I18N.UI[k])I18N.UI[k]=XD[k]}
 Object.assign(I18N.FT,FTE);
 const HANG=/[가-힣]/;
@@ -7507,6 +7555,30 @@ const GF10={q:new Set(),fit(p){const G=p.eg2,H=p.head;if(!G||!H||G.parent!==H)re
 {const _d=dress;dress=function(p){const r=_d.apply(this,arguments);try{if(p&&p.eg2)GF10.q.add(p)}catch(e){}return r}}
 {const _e=ncEraBody;ncEraBody=function(P){const r=_e.apply(this,arguments);try{if(P&&P.eg2){P.eg2.userData.fk=null;GF10.q.add(P)}}catch(e){}return r}}
 setInterval(()=>GF10.tick(),700);
+// ---------- v10.127 era hats ride on the head and fit it: they were fixed to the body at a set height, so on taller or shorter heads
+// (old men) a small hat floated above the hair or sank into it, and did not follow the head when it turned or bowed ----------
+const EH10={q:new Set(),
+ fit(p){const g=p.eg,H=p.head;if(!g||!H||!p.b)return 1;const hy=p.hy||1.6,parts=g.children.filter(o=>o.isMesh&&o.position.y>=hy-.02&&!o.userData.eh10);
+  if(!parts.length)return 1;
+  H.updateMatrixWorld(true);g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(H.matrixWorld).invert(),mm=new THREE.Matrix4(),v=new THREE.Vector3(),pts=[];
+  H.traverse(o=>{if(!o.isMesh||!o.visible||o.userData.eh10)return;let q=o;while(q&&q!==H){if(q===p.eg2||!q.visible||q.userData.eh10g)return;q=q.parent}const a=o.geometry&&o.geometry.attributes.position;if(!a)return;mm.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mm);if(v.y>-.05)pts.push(v.x,v.y,v.z)}});
+  if(pts.length<30)return 0;
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,top=-1e9;for(let i=0;i<pts.length;i+=3){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);z0=Math.min(z0,pts[i+2]);z1=Math.max(z1,pts[i+2]);top=Math.max(top,pts[i+1])}
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,rad=(ya,yb)=>{let r=0;for(let i=0;i<pts.length;i+=3)if(pts[i+1]>=ya&&pts[i+1]<=yb)r=Math.max(r,Math.hypot(pts[i]-cx,pts[i+2]-cz));return r};
+  // move the hat parts to a group on the head, keeping where they are in the world for now
+  const G=new THREE.Group();G.userData.eh10g=1;H.add(G);G.updateMatrixWorld(true);for(const o of parts){o.userData.eh10=1;G.attach(o)}
+  // the hat's own shape, in the group: the crown is the tallest round part; a ring on a woman's head (for a load) means it rests on top
+  const pr=o=>{const q=o.geometry.parameters||{},sx=o.scale.x,sy=o.scale.y;if(o.geometry.type==='CylinderGeometry')return{r:Math.max(q.radiusTop,q.radiusBottom)*sx,rb:q.radiusBottom*sx,h:q.height*sy,y0:o.position.y-q.height*sy/2};if(o.geometry.type==='SphereGeometry')return{r:q.radius*sx,rb:q.radius*sx,h:q.radius*sy,y0:o.position.y};if(o.geometry.type==='BoxGeometry')return{r:Math.max(q.width,q.depth)/2*sx,rb:0,h:q.height*sy,y0:o.position.y-q.height*sy/2};return{r:.1,rb:0,h:.02,y0:o.position.y}};
+  let low=1e9,crown=null;for(const o of parts){const d=pr(o);low=Math.min(low,d.y0);if(o.geometry.type!=='BoxGeometry'&&d.h>.04&&(!crown||d.h>crown.d.h))crown={o,d}}
+  const ring=parts.some(o=>o.geometry.type==='TorusGeometry'),gc=new THREE.Vector3();
+  let s=1,D=.012;if(crown&&!ring){D=Math.min(.09,Math.max(.055,crown.d.h*.8));const Rh=rad(top-D-.012,top-D+.012)||rad(top-D-.03,top)||crown.d.rb;s=Math.max(.8,Math.min(1.7,Rh*1.05/Math.max(.05,crown.d.rb)))}
+  // world position of the hat's bottom centre (crown axis) → head local
+  const base=crown?crown.o.position.clone():new THREE.Vector3(0,low,0);base.y=crown?crown.d.y0:low;
+  for(const o of parts){o.position.sub(base).multiplyScalar(s).add(new THREE.Vector3(cx,top-D,cz));o.scale.multiplyScalar(s)}
+  p.eh10=G;return 1},
+ tick(){for(const p of EH10.q){try{if(EH10.fit(p))EH10.q.delete(p)}catch(e){EH10.q.delete(p)}}}};
+{const _d=dress;dress=function(p){if(p&&p.eh10){p.eh10.parent&&p.eh10.parent.remove(p.eh10);p.eh10=null}const r=_d.apply(this,arguments);try{if(p&&p.eg&&p.head)EH10.q.add(p)}catch(e){}return r}}
+setInterval(()=>EH10.tick(),600);
 // ---------- v10.111 1897 women and girls: the parted hairdo started high on the crown and left a very broad forehead ----------
 // A hair-coloured layer cut from the head's own surface brings the hairline down over the upper forehead, a softly rounded line
 // (lowest at the centre parting's sides, rising a little to the temples), lying just over the skin and the face decal.
