@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.118-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.119-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -7517,6 +7517,19 @@ const FH10={drop:{hf1:.34,hf2:.32,hkf:.3},cache:new Map(),
 {const _t=rx9Tick;rx9Tick=function(){_t.apply(this,arguments);if(tour10On()){try{if(typeof prompt!=='undefined'&&!prompt.hidden)prompt.hidden=true;if(RX9.open)rx9Close()}catch(e){}}}}
 {const _d=driveHintTick;driveHintTick=function(){_d.apply(this,arguments);if(tour10On()&&!drive&&!ride){rideHint=null;driveHint=null;if(!bDrive.hidden)bDrive.hidden=true}}}
 {const _g=toggleDrive;toggleDrive=function(){if(tour10On()&&!drive&&!ride)return;return _g.apply(this,arguments)}}
+// v10.119 BB12 (user: "talking to an NPC, the bubbles overlap and the NPC's words can't be seen"):
+// the floating word bubbles above heads (emote sprites) now remember who said them; when someone near you answers,
+// your own bubble fades at once, the answer is drawn a quarter larger, and bubbles that would cover one another on screen stack upward (answers stay at the speaker's head, yours moves)
+const BB12={on:1,st:{fade:0,push:0}};window.BB12=BB12;
+{const _em=emote;emote=function(P,txt,dur,g){const n0=EMO.length;const r=_em(P,txt,dur,g);try{if(EMO.length>n0){const e=EMO[EMO.length-1];e.P=P;e.me=P===player;e.txt=/[가-힣A-Za-z]/.test(String(txt||''));e.yo=0;
+   if(BB12.on&&!e.me&&e.txt&&P&&P.g){e.s.renderOrder=1000;const d=Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z);if(d<4.5)e.s.scale.multiplyScalar(1.25);if(d<4.5)for(const q of EMO)if(q.me&&q.txt&&q.t<q.dur-.35){q.dur=q.t+.35;BB12.st.fade++}}}}catch(err){}return r}}
+{const _et=emoTick,v=new THREE.Vector3();emoTick=function(dt){_et(dt);if(!BB12.on||EMO.length<2)return;try{
+  const H=innerHeight,W=innerWidth,f=2*Math.tan((camera.fov||60)*Math.PI/360),R=[];
+  for(const e of EMO){e.yo=e.yo||0;v.copy(e.s.position);const dc=v.distanceTo(camera.position);v.project(camera);if(v.z>1){continue}const k=H/(f*Math.max(.5,dc));R.push({e,x:(v.x+1)/2*W,y:(1-v.y)/2*H,w:e.s.scale.x*k*.92,h:e.s.scale.y*k*.8,k})}
+  // place others first (older first), your own last: yours is the one that moves
+  R.sort((a,b)=>(a.e.me-b.e.me)||(b.e.t-a.e.t));const P=[];
+  for(const r of R){let y=r.y,want=0;for(let it=0;it<6;it++){let hit=0;for(const q of P){if(Math.abs(r.x-q.x)<(r.w+q.w)/2&&Math.abs(y-q.y)<(r.h+q.h)/2){y=q.y-(r.h+q.h)/2-3;hit=1}}if(!hit)break}
+   want=(r.y-y)/r.k;r.e.yo+=(want-r.e.yo)*Math.min(1,dt*10);if(want>.01)BB12.st.push++;r.e.s.position.y+=r.e.yo;r.y=y;P.push(r)}}catch(err){}}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
