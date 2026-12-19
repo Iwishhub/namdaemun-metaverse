@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.141</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.142</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3053,7 +3053,7 @@ let inv=load('ndm-inv',{});if(typeof inv!=='object'||!inv)inv={};let wear=load('
 // v10.5: the user asked for the characters without glasses: take them off once (they stay in the bag and can be worn again)
 if(!load('ndm-v105-gl',0)){if(wear.glasses){delete wear.glasses;save('ndm-wear',wear)}save('ndm-v105-gl',1)}
 const coinEl=document.createElement('div');coinEl.id='coin';coinEl.hidden=true;document.body.appendChild(coinEl);let coinT=0;
-function earn(n,why){n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);coinEl.innerHTML=`+${won(n)}<small>${esc(TC(why))} · ${esc(TC('가진 돈'))} ${won(wallet)}</small>`;coinEl.hidden=false;coinEl.classList.remove('on');void coinEl.offsetWidth;coinEl.classList.add('on');clearTimeout(coinT);coinT=setTimeout(()=>coinEl.hidden=true,2600);renderWallet()}
+function earn(n,why){if(window.NDMEarnFilter)n=window.NDMEarnFilter(n,why);n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);coinEl.innerHTML=`+${won(n)}<small>${esc(TC(why))} · ${esc(TC('가진 돈'))} ${won(wallet)}</small>`;coinEl.hidden=false;coinEl.classList.remove('on');void coinEl.offsetWidth;coinEl.classList.add('on');clearTimeout(coinT);coinT=setTimeout(()=>coinEl.hidden=true,2600);renderWallet()}
 const rndWon=(a,b)=>a+Math.random()*(b-a);
 let wShown=null,wAnim=0;
 function renderWallet(){const v=$('#moneyV'),bw=$('#bagWon'),b=$('#bWallet');if(bw)bw.textContent=won(wallet);if(!v)return;if(b)b.setAttribute('aria-label',TC('가진 돈')+' '+won(wallet)+' · '+TC('소지품'));
@@ -8212,7 +8212,11 @@ function rx9Build(){const L=[];let title='';const N=near;
  return{title,L}}
 function rx9UI(){if(RX9.el)return RX9.el;const st=document.createElement('style');st.textContent='#rx9{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:7;background:rgba(255,255,255,.97);border-radius:16px;box-shadow:0 8px 28px #0003;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:200px;max-width:calc(100vw - 24px)}#rx9[hidden]{display:none}#rx9 .t{font-size:13px;color:#666;padding:2px 6px}#rx9 button{border:0;border-radius:10px;background:#f2efe8;padding:10px 12px;font-size:15px;text-align:left;cursor:pointer;min-height:44px}#rx9 button:hover,#rx9 button:focus{background:#ffe7a8}#rx9 kbd{display:inline-block;min-width:18px;margin-right:8px;color:#888;font-size:12px}';document.head.appendChild(st);
  const d=document.createElement('div');d.id='rx9';d.hidden=true;d.setAttribute('role','menu');document.body.appendChild(d);d.onclick=e=>{e.stopPropagation();const b=e.target.closest('button[data-i]');if(b)rx9Run(+b.dataset.i)};RX9.el=d;return d}
-function rx9Open(){const d=rx9UI(),R=RX9;d.innerHTML=`<div class="t">${esc(R.title)}</div>`+R.L.map((q,i)=>`<button data-i="${i}" role="menuitem"><kbd>${i+1}</kbd>${esc(q.raw?q.l:TC(q.l))}</button>`).join('');d.hidden=false;R.open=true}
+function rx9Open(){const d=rx9UI(),R=RX9;d.innerHTML=`<div class="t">${esc(R.title)}</div>`+R.L.map((q,i)=>`<button data-i="${i}" role="menuitem"><kbd>${i+1}</kbd>${esc(rx9L(q.l,q.raw))}</button>`).join('');d.hidden=false;R.open=true}
+// v10.142 RX9L: menu verbs translate as plain words. I18N.CT '알아보기'/'구경하기' are the prompt's '{0}' templates ('{0}を見る'), so TC() left '{0}' on the menu in en/ja/zh.
+const RX9LT={'알아보기':['Learn more','詳しく見る','了解一下'],'구경하기':['Browse','のぞいてみる','逛逛'],'인사하기':['Say hello','あいさつする','打招呼'],'말 걸기':['Talk','話しかける','搭话'],'앉기':['Sit down','座る','坐下'],'일어서기':['Stand up','立ち上がる','站起来'],'상인에게 인사하기':['Greet the vendor','お店の人にあいさつ','跟摊主打招呼'],'흥정하기':['Haggle','値切る','讲价'],'맛보기':['Have a taste','味見する','尝一尝']};
+function rx9L(s,raw){if(LANG==='ko'||!s)return s;const v=RX9LT[s];if(v)return v[({en:0,ja:1,zh:2})[LANG]]||s;if(raw)return s;const t=TC(s);return /\{\d\}/.test(t)?s:t}
+try{const A={'앉아 있어요':['You are sitting','座っています','正坐着'],'곁에 있는 사람':['Someone nearby','近くの人','身边的人'],'쉴 자리':['Resting spot','休める場所','歇脚处'],'연못가 돌테두리':['Stone pond edge','池の石縁','池边石沿'],'사 먹기 · {0}':['Buy & eat · {0}','買って食べる · {0}','买来吃 · {0}'],'박수':['Clap','拍手','鼓掌'],'환호':['Cheer','歓声','欢呼'],'인사':['Wave','あいさつ','打招呼'],'묵념':['Silent tribute','黙祷','默哀']};for(const k in A)if(!I18N.CT[k])I18N.CT[k]=A[k]}catch(e){console.error(e)}
 function rx9Close(){if(RX9.el)RX9.el.hidden=true;RX9.open=false}
 function rx9Run(i){const q=RX9.L[i];rx9Close();if(!q)return;try{q.f()}catch(e){console.warn('rx9',e)}RX9.key=''}
 function rx9Act(){const R=RX9;if(!R.L.length){return false}if(R.open){rx9Run(0);return true}if(R.L.length===1){rx9Run(0);return true}rx9Open();return true}
