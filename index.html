@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.130-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.131-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -7830,7 +7830,7 @@ function rn10Tick(dt,t){const R=(window.WX8&&WX8.rain)||0;let on=(RN10.was?R>.05
   else{if(C.back==null)C.back=t+rnd()*5;if(t<C.back){try{animate(n,0,dt)}catch(e){}continue}C.stuck=0;if(rn10Walk(n,C.hx,C.hz,dt,1.2)){n.g.rotation.y=C.hr;n.sh10=0;n.cv10=null;n.rn10=null;n.rnT10=null;RN10.cov.delete(n);if(plazaWalkers.includes(n))n.ok8=0}}}}
 // NPC raincoats (mostly children): the same thin shell as the player's, in a muted colour, hair tucked under the hood
 const RN10CC=[['#d9b23c',.92],['#3f6e9e',.92],['#a8463c',.92],['#5f6b45',.93],['#2e4058',.93],['#d6e2e6',.62],['#c8667a',.92],['#4f8a7a',.92]];
-function rn10CoatOn(n){if(RN10.coats>=RN10.CMAX){n.rn10='u';return}if(!n.coat10){try{n.coat10=rw10Coat(n,RN10CC[Math.floor(rnd()*RN10CC.length)])}catch(e){n.rn10='u';return}}const C=n.coat10;n.g.add(C.g);n.head.add(C.hood);n.coat10h=[];for(const h of[...(n.hair||[]),...(C.hide||[])])if(h.visible){h.visible=false;n.coat10h.push(h)}n.coat10w=1;RN10.coats++}
+function rn10CoatOn(n){if(RN10.coats>=RN10.CMAX){n.rn10='u';return}if(!n.coat10){try{n.coat10=rw10Coat(n,RN10CC[Math.floor(rnd()*RN10CC.length)])}catch(e){n.rn10='u';return}}const C=n.coat10;n.g.add(C.g);n.head.add(C.hood);n.coat10h=[];for(const h of[...(C.clear?[]:(n.hair||[])),...(C.hide||[])])if(h.visible){h.visible=false;n.coat10h.push(h)}n.coat10w=1;RN10.coats++}
 function rn10CoatOff(n){const C=n.coat10;if(!C||!n.coat10w)return;if(C.g.parent)C.g.parent.remove(C.g);if(C.hood.parent)C.hood.parent.remove(C.hood);for(const h of n.coat10h||[])h.visible=true;n.coat10h=null;n.coat10w=0;n.rn10=null;n.rnT10=null;RN10.coats=Math.max(0,RN10.coats-1)}
 // small human beats: looking up with a palm out when the first drops fall (and again before folding the umbrella); a hand over the head while running for cover
 function rn10Other(n,A){return(n.arms||[]).find(a=>a!==A)||A}
@@ -7980,7 +7980,8 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
  const rim=new THREE.Mesh(new THREE.TorusGeometry(Math.sin(A0),.022,5,36),hm);rim.position.z=Math.cos(A0);hood.add(rim);
  const pk=new THREE.Mesh(new THREE.SphereGeometry(1.0,16,3,Math.PI/2-.65,1.3,A0-.02,.16),hm);pk.rotation.x=Math.PI/2;pk.scale.setScalar(1.02);pk.position.set(0,.05,.06);hood.add(pk);
  hood.scale.set(hx2*1.13,hy2*1.33,hz2*1.1);hood.position.set(0,cy+hy2*.1,cz2-hz2*.04);hood.traverse(o=>{o.castShadow=false;o.renderOrder=2});
- return{g,hood,P,hide}}
+ // v10.131 a clear vinyl coat (opacity under .8) shows what is under it: hiding the shirt and hair made the wearer look like a ghost
+ const clear=cc[1]<.8;return{g,hood,P,hide:clear?[]:hide,clear}}
 function rw10Busy(){return !!(drive||ride||eating||(typeof GU_P!=='undefined'&&GU_P)||(typeof SHOW!=='undefined'&&SHOW)||window.__in||era!=='now'&&era!=='1970'&&era!=='1897'&&false)}
 function rw10Tick(dt,t){const P=player;if(!P||!P.g)return;const b=rw10UI(),on=RN10.was&&!window.__in;
  if(on!==RW10.on){RW10.on=on;b.style.display=on?'block':'none';if(on&&RW10.mode==='none'){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}if(on)RW10.lab()}
@@ -7988,7 +7989,7 @@ function rw10Tick(dt,t){const P=player;if(!P||!P.g)return;const b=rw10UI(),on=RN
  const busy=rw10Busy(),wantU=on&&RW10.mode==='umb'&&!busy,wantC=on&&RW10.mode==='coat'&&!busy;
  if(wantU&&!P.umb10){rn10Open(P,t);RW10.u=P}else if(!wantU&&P.umb10&&RW10.u===P&&on){rn10Close(P)}
  if(RW10.u&&RW10.u!==P&&RW10.u.umb10)rn10Close(RW10.u);
- if(wantC){if(!RW10.coat||RW10.coat.P!==P){if(RW10.coat){RW10.coat.g.parent&&RW10.coat.g.parent.remove(RW10.coat.g);RW10.coat.hood.parent&&RW10.coat.hood.parent.remove(RW10.coat.hood)}RW10.coat=rw10Coat(P)}const C=RW10.coat;if(C.g.parent!==P.g)P.g.add(C.g);if(C.hood.parent!==P.head)P.head.add(C.hood);for(const h of[...(C.ys?[]:(P.hair||[])),...(C.hide||[])])if(h.visible){h.visible=false;(RW10.hid||(RW10.hid=new Set())).add(h)}}
+ if(wantC){if(!RW10.coat||RW10.coat.P!==P){if(RW10.coat){RW10.coat.g.parent&&RW10.coat.g.parent.remove(RW10.coat.g);RW10.coat.hood.parent&&RW10.coat.hood.parent.remove(RW10.coat.hood)}RW10.coat=rw10Coat(P)}const C=RW10.coat;if(C.g.parent!==P.g)P.g.add(C.g);if(C.hood.parent!==P.head)P.head.add(C.hood);for(const h of[...(C.ys||C.clear?[]:(P.hair||[])),...(C.hide||[])])if(h.visible){h.visible=false;(RW10.hid||(RW10.hid=new Set())).add(h)}}
  else if(RW10.coat){const C=RW10.coat;if(C.g.parent)C.g.parent.remove(C.g);if(C.hood.parent)C.hood.parent.remove(C.hood)}
  if(!wantC&&RW10.hid&&RW10.hid.size){for(const h of RW10.hid)h.visible=true;RW10.hid.clear()}}
 {const _t=rn10Tick;rn10Tick=function(dt,t){_t(dt,t);try{rw10Tick(dt,t)}catch(e){if(!RW10.err){RW10.err=1;console.warn('rw10',e)}}}}
