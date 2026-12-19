@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.108</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.109</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8083,7 +8083,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.100 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.109 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -8148,7 +8148,7 @@ function ht9Vis(){ht9Fix();const on=era==='now'&&!window.__in;for(const m of HT9
 {const _of=openFeat;openFeat=function(f){_of(f);if(!f||!f.tw)return;const m=f.tw,first=!HT9.got.has(m.f.id);if(first){HT9.got.add(m.f.id);save('ndm-ht9',[...HT9.got]);m.s.material.map=m.tex(m.lbl,1);m.s.material.needsUpdate=true;toast(TC('역사 조각을 얻었어요')+` (${HT9.got.size}/${HT9.spots.length})`)}
  try{const host=$('#cdesc');let box=document.getElementById('ht9box');if(!box){box=document.createElement('div');box.id='ht9box';box.style.cssText='margin:8px 0;padding:8px 10px;border-radius:10px;background:#f6ecd6;color:#4a3412;font-size:13px';}host.after(box);box.hidden=false;
   const eL={'1897':'1897','1950':TC('1950년대'),'1970':TC('1970년대')}[m.f.eras[0]]||m.f.eras[0];box.innerHTML=`<b>⌛ ${esc(TC('그때 여기'))} · ${esc(eL)}</b> · ${esc(TC('역사 조각'))} ${HT9.got.size}/${HT9.spots.length}<br>`;
-  const bt=document.createElement('button');bt.textContent=TC('이 자리의 옛 모습 보러 가기');bt.style.cssText='margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';bt.onclick=()=>{try{setEra(m.f.eras[0])}catch(e){}toast(TC('시간여행 메뉴에서 언제든 오늘로 돌아올 수 있어요'))};box.append(bt);
+  const bt=document.createElement('button');bt.textContent=TC('이 자리의 옛 모습 보러 가기');bt.style.cssText='margin-top:6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';bt.onclick=()=>{ht9Visit(m)};box.append(bt);
   }catch(e){}
  if(first&&HT9.got.size===HT9.spots.length)setTimeout(ht9Timeline,1200)}}
 {const _of2=openFeat;openFeat=function(f){const b=document.getElementById('ht9box');if(b&&!(f&&f.tw))b.hidden=true;return _of2(f)}}
@@ -8165,10 +8165,14 @@ const ht9Say=f=>(f.desc||'').split(/(?<=[.!?])\s+/).filter(x=>x&&!/이 시대|�
 function ht9Mini(){const L=[];let x=pos.x,z=pos.z;const left=HT9.mk.filter(m=>Math.hypot(m.x-pos.x,m.z-pos.z)<160);while(L.length<3&&left.length){left.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));const m=left.shift();L.push(m.f.id);x=m.x;z=m.z}
  if(L.length<2)return false;MINI3.stops=L;MINI3.S=L.map(id=>({id,say:ht9Say(FP[id])}));return true}
 ht9Mini();TOURS.push(MINI3);
-{const _st=startTour;startTour=function(T){if(T&&T.id==='mini3'){if(!ht9Mini()){toast(TC('여기서는 가까운 옛 이야기가 없어요'));return}}return _st.apply(this,arguments)}}
+const MINI3I={intro:MINI3.intro.slice(),outro:MINI3.outro.slice()};
+// from a sign's card: only that spot's story, then the course ends (user request 2026-12-19)
+{const _st=startTour;startTour=function(T){if(T&&T.id==='mini3'){const one=MINI3.one&&FP[MINI3.one];MINI3.one=null;
+ MINI3.single=!!one;if(one){MINI3.stops=[one.id];MINI3.S=[{id:one.id,say:ht9Say(one)}];MINI3.intro=['3분 골목 역사를 맡은 도슨트입니다.','이 자리의 옛 이야기를 짧게 들려드릴게요.'];MINI3.outro=['여기까지예요. 함께해 주셔서 고맙습니다.']}
+ else{MINI3.intro=MINI3I.intro.slice();MINI3.outro=MINI3I.outro.slice();if(!ht9Mini()){toast(TC('여기서는 가까운 옛 이야기가 없어요'));return}}}return _st.apply(this,arguments)}}
 Object.assign(I18N.CT,{'여기서는 가까운 옛 이야기가 없어요':['No old stories close to here','この近くには昔の話がありません','这附近没有老故事']});
 // the card's box gets a button for the short course
-{const _of3=openFeat;openFeat=function(f){const r=_of3(f);if(f&&f.tw){const box=document.getElementById('ht9box');if(box&&!box.querySelector('.mini')){const b=document.createElement('button');b.className='mini';b.textContent='🎧 '+TC('3분 골목 역사 듣기');b.style.cssText='margin:6px 0 0 6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';b.onclick=()=>{try{closeCard()}catch(e){}startTour(MINI3)};box.append(b)}}return r}}
+{const _of3=openFeat;openFeat=function(f){const r=_of3(f);if(f&&f.tw){const box=document.getElementById('ht9box');if(box&&!box.querySelector('.mini')){const b=document.createElement('button');b.className='mini';b.textContent='🎧 '+TC('3분 골목 역사 듣기');b.style.cssText='margin:6px 0 0 6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';b.onclick=()=>{try{closeCard()}catch(e){}MINI3.one=f.id;startTour(MINI3)};box.append(b)}}return r}}
 // a vendor near a sign tells what used to be here (lines are the sign's own checked text)
 function ht9Vendor(){if(era!=='now'||window.__in||tour)return;const t=EMO9.t||0;if((EMO9.spd||0)>.9)return;
  for(const m of HT9.mk){if(Math.abs(m.x-pos.x)+Math.abs(m.z-pos.z)>40)continue;for(const V of EMO9.vend||[]){if(!V.g.visible||(V.ht9t||0)>t)continue;const vx=V.g.position.x,vz=V.g.position.z;if(Math.hypot(vx-pos.x,vz-pos.z)>3.2||Math.hypot(vx-m.x,vz-m.z)>28)continue;
@@ -8266,7 +8270,22 @@ setInterval(()=>{try{
  if(era!=='now'||tour||(window.AT9&&AT9.on)||!QT9.spots||!QT9.spots.length)return;const n=crowd.filter(p=>p.g.visible&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)<9).length;QT9.busy=n>=10?QT9.busy+.5:Math.max(0,QT9.busy-1);
  const now=performance.now()/1000;if(QT9.busy>150&&now-QT9.hintT>600){let b=null,bd=70;for(const s of QT9.spots){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<bd){bd=d;b=s}}if(b){QT9.hintT=now;QT9.busy=0;toast(TC('북적임에서 잠시 벗어나 쉬어 갈 자리가 근처에 있어요')+` (${Math.round(bd)}m) 🍃`)}}
 }catch(e){}},500);
-// ---------- v10.100 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---- HT9 a single story from a sign's card ends by itself once told (user request 2026-12-19)
+setInterval(()=>{try{if(!tour||tour.T!==MINI3||!MINI3.single||tour.state!=='here'||tour.done8!==tour.i){if(tour)tour._end9=0;return}const n=performance.now();if(!tour._end9)tour._end9=n+3500;else if(n>tour._end9){tour._end9=0;endTour()}}catch(e){}},300);
+// ---- HT9 '이 자리의 옛 모습 보러 가기': that era only within a circle round the sign; step out of it (or press the button) and it is today again (user request 2026-12-19)
+const HT9V={r:70,warn:12,cur:null,ring:null,btn:null};
+function ht9Visit(m){const e=m.f.eras[0];try{closeCard()}catch(x){}try{setEra(e)}catch(x){}if(era!==e)return;
+ HT9V.cur={x:m.x,z:m.z,era:e,warned:0};
+ if(!HT9V.ring){const g=new THREE.RingGeometry(HT9V.r-.35,HT9V.r,96);g.rotateX(-Math.PI/2);HT9V.ring=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.55,depthWrite:false}));HT9V.ring.renderOrder=5;scene.add(HT9V.ring)}
+ HT9V.ring.position.set(m.x,.06,m.z);HT9V.ring.visible=true;
+ if(!HT9V.btn){const b=document.createElement('button');b.id='ht9now';b.style.cssText='position:fixed;right:10px;top:72px;z-index:60;padding:8px 12px;border-radius:20px;border:1px solid #7a5a2e;background:#fff8ea;color:#4a3412;font:600 14px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer';b.onclick=()=>ht9VisitEnd(1);document.body.appendChild(b);HT9V.btn=b}
+ HT9V.btn.textContent='🕰 '+TC('현대로 돌아가기');HT9V.btn.hidden=false;
+ toast(TCF('{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.',HT9V.r))}
+function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;if(!c)return;if(era===c.era){try{setEra('now')}catch(x){}toast(TC(byBtn?'현대로 돌아왔어요':'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요'))}}
+setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
+ const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
+Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
+// ---------- v10.109 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -9209,7 +9228,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.100 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.109 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
