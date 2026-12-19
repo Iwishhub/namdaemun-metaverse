@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.158-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.159-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -7975,6 +7975,55 @@ function ws12Sweep(root){if(!WS12.on)return;(root||scene).traverse(o=>{if(!o.isS
   o.userData.ws12d=1;const s=o.skeleton;if(!s||s.bones.length<9)return;const ER=ws12Era();if(ER&&ER.has(o.geometry))return;let skin=null;if(o.parent)o.parent.children.forEach(c=>{if(c.isSkinnedMesh&&c.userData.nc8==='skin'&&c.skeleton===s)skin=c});const g=ws12Fix(o,skin);if(g){o.userData.ws12g0=o.geometry;o.geometry=g;WS12.n++}})}
 WS12.set=v=>{WS12.on=!!v;try{localStorage.setItem('ndm-ws12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.ws12g0&&!v){o.geometry=o.userData.ws12g0;delete o.userData.ws12g0;o.userData.ws12d=0}});if(v)ws12Sweep()};
 window.WS12=WS12;setInterval(()=>{try{ws12Sweep()}catch(e){}},1500);
+// v10.153 HK12: on the hanbok bodies (hkf, hf1 ...) the skin under the chima at the side of the chest is partly rigged to the arm.
+// Lift the arm and that hidden skin is pulled out through the chima, which looks like a tear in the side.
+// Fix, once per skin geometry of the era bodies: drop the skin triangles that sit inside the torso under the clothes and move with the arm.
+// Same mesh, same attributes, a shorter index: no extra draw calls.
+const HK12={on:(()=>{try{return localStorage.getItem('ndm-hk12')!=='off'}catch(e){return true}})(),c:new Map(),n:0,dx:.03,lo:.42,rng:.3,st:2.0};
+function hk12Fix(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.attributes.skinIndex||!sk||sk.bones.length<9)return null;let r=HK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,p=g.attributes.position,ix=g.index,N=p.count,K=['getX','getY','getZ','getW'];
+  const arm=new Float32Array(N);for(let i=0;i<N;i++){let a=0;for(const k of K){const b=si[k](i);if(b>=5&&b<=8)a+=sw[k](i)}arm[i]=a}
+  const B=sk.bones,q0=[5,7].map(i=>B[i].quaternion.clone()),root=B[0].parent||B[0];const mv=new Float32Array(N);const v=new THREE.Vector3(),w=new THREE.Vector3(),b0=[];
+  root.updateMatrixWorld(true);for(let i=0;i<N;i++){b0.push(o.boneTransform(i,new THREE.Vector3().fromBufferAttribute(p,i)).clone())}
+  for(const [ax,an] of [['x',-1.6],['z',1.6],['z',-1.6],['x',-2.8]]){for(const i of[5,7]){B[i].quaternion.copy(q0[i===5?0:1]);B[i].rotateOnAxis(new THREE.Vector3(ax==='x'?1:0,0,ax==='z'?1:0),an)}root.updateMatrixWorld(true);
+   for(let i=0;i<N;i++){if(arm[i]<.02)continue;w.fromBufferAttribute(p,i);o.boneTransform(i,w);const d=w.distanceTo(b0[i]);if(d>mv[i])mv[i]=d}}
+  [5,7].forEach((i,j)=>B[i].quaternion.copy(q0[j]));root.updateMatrixWorld(true);
+  const shM=[5,7].map(b=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[b]).invert()));
+  const shY=Math.min(shM[0].y,shM[1].y),shX=Math.min(Math.abs(shM[0].x),Math.abs(shM[1].x)),S=shY/1.35;
+  const chima=!!o.userData.hk12chima,keep=[];let cut=0;for(let t=0;t<ix.count;t+=3){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)];const cx=Math.abs((p.getX(vv[0])+p.getX(vv[1])+p.getX(vv[2]))/3),cy=(p.getY(vv[0])+p.getY(vv[1])+p.getY(vv[2]))/3,cz=(p.getZ(vv[0])+p.getZ(vv[1])+p.getZ(vv[2]))/3;
+   const am=Math.max(arm[vv[0]],arm[vv[1]],arm[vv[2]]),moves=Math.max(mv[vv[0]],mv[vv[1]],mv[vv[2]])>.03*S;
+   const collar=cy>shY-.13*S&&cx<.07*S&&cz>0;
+   // (1) skin inside the torso that the raised arm drags out through the clothes
+   const drag=cx<shX+.03*S&&cy<shY-.04*S&&cy>shY-.42*S&&moves;
+   // (2) under a chima, the hip and waist skin is never meant to be seen; some of it pokes through the side of the skirt
+   const under=chima&&cx<shX+.14*S&&cy<shY-.04*S&&cy>shY*.5&&am<.5;
+   if(!collar&&(drag||under||false&&cx<shX+.03*S&&cy<shY-.04*S&&cy>shY-.42*S)){cut++;continue}keep.push(...vv)}
+  if(cut){const g2=new THREE.BufferGeometry();for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setIndex(N>65535?new THREE.Uint32BufferAttribute(keep,1):new THREE.Uint16BufferAttribute(keep,1));g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.userData.hk12={cut};r=g2}
+ }catch(e){console.error(e);r=null}
+ HK12.c.set(g,r);return r}
+
+// (3) the jeogori of hf1/hf2: the underside of the sleeve is stitched to the side down to the waist with mixed arm/body weights.
+// Lift the arm and those triangles stretch into a pale strip from the armpit to the waist. Drop just those stretched triangles;
+// the chima and the rest of the jeogori stay as they are.
+function hk12Top(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.attributes.skinIndex||!sk||sk.bones.length<9)return null;const key='t';let r=HK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,p=g.attributes.position,ix=g.index,N=p.count,K=['getX','getY','getZ','getW'];
+  const arm=new Float32Array(N);for(let i=0;i<N;i++){let a=0;for(const k of K){const b=si[k](i);if(b>=5&&b<=8)a+=sw[k](i)}arm[i]=a}
+  const B=sk.bones,q0=[5,7].map(i=>B[i].quaternion.clone()),root=B[0].parent||B[0];const st=new Float32Array(ix.count/3);
+  const tri=(P2,t)=>{const a=P2[ix.getX(t)],b=P2[ix.getX(t+1)],c=P2[ix.getX(t+2)];return Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))};
+  const bind=[];for(let i=0;i<N;i++)bind.push(new THREE.Vector3().fromBufferAttribute(p,i));const L0=[];for(let t=0;t<ix.count;t+=3)L0.push(tri(bind,t)||1e-4);
+  for(const [ax,an] of [['x',-1.6],['z',1.6],['z',-1.6],['x',-2.8]]){for(const i of[5,7]){B[i].quaternion.copy(q0[i===5?0:1]);B[i].rotateOnAxis(new THREE.Vector3(ax==='x'?1:0,0,ax==='z'?1:0),an)}root.updateMatrixWorld(true);
+   const P2=[];for(let i=0;i<N;i++){const w=new THREE.Vector3().fromBufferAttribute(p,i);o.boneTransform(i,w);P2.push(w)}
+   for(let t=0,k=0;t<ix.count;t+=3,k++){const s2=tri(P2,t)/L0[k];if(s2>st[k])st[k]=s2}}
+  [5,7].forEach((i,j)=>B[i].quaternion.copy(q0[j]));root.updateMatrixWorld(true);
+  const keep=[];let cut=0;for(let t=0,k=0;t<ix.count;t+=3,k++){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)],a=vv.map(j=>arm[j]);if(Math.max(...a)-Math.min(...a)>HK12.rng&&st[k]>HK12.st){cut++;continue}keep.push(...vv)}
+  if(cut){const g2=new THREE.BufferGeometry();for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setIndex(N>65535?new THREE.Uint32BufferAttribute(keep,1):new THREE.Uint16BufferAttribute(keep,1));g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.userData.hk12={cut};r=g2}
+ }catch(e){console.error(e);r=null}
+ HK12.c.set(g,r);return r}
+function hk12Era(){if(typeof NC==='undefined'||!NC.V||!NC.geo)return null;const sz=NC.geo.size+(NC.slG?NC.slG.size:0);if(HK12.era&&HK12.sz===sz)return HK12.era;HK12.sz=sz;const E=new Map();for(const id in NC.V){if(!/^(hf|hm|hk|r)/.test(id))continue;const ch=/^(hf|hkf)/.test(id);for(const c of NC.V[id].ch){if(c.m!=='skin'&&c.m!=='top')continue;for(const a of[NC.geo.get(c),NC.slG&&NC.slG.get(c)]){if(!a)continue;const o0=E.get(a);E.set(a,{ch:ch||!!(o0&&o0.ch),m:c.m})}}}HK12.era=E;return E}
+function hk12Sweep(root){if(!HK12.on)return;const ER=hk12Era();if(!ER)return;(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.hk12d)return;const e=ER.get(o.geometry);if(!e)return;o.userData.hk12d=1;const t8=e.m;o.userData.hk12chima=e.ch;if(t8==='top'&&!e.ch)return;const g=t8==='top'?hk12Top(o):hk12Fix(o);if(g){o.userData.hk12g0=o.geometry;o.geometry=g;HK12.n++}})}
+HK12.set=v=>{HK12.on=!!v;try{localStorage.setItem('ndm-hk12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.hk12g0&&!v){o.geometry=o.userData.hk12g0;delete o.userData.hk12g0}o.userData.hk12d=0});if(v)hk12Sweep()};
+window.HK12=HK12;window.hk12Sweep=hk12Sweep;setInterval(()=>{try{hk12Sweep()}catch(e){}},1500);
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
