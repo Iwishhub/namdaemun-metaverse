@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.146</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.151</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -292,6 +292,7 @@ const pp=s=>s.split(';').map(p=>p.split(',').map(Number));
 const roads=D.H.trim().split('\n').map(l=>{const[t,n,w,p]=l.split('|');return{t,n,w:+w||0,p:pp(p)}});
 // v10.107 '서울로 7017' in the map data runs above the middle of 퇴계로 (the old 서울역고가), so it is not drawn or walked as ground paving
 roads.forEach(r=>{if(r.t==='pedestrian'&&/^서울로/.test(r.n))r.sky=1});
+{const r=roads.find(r=>r.sky);if(r){const e=r.p[r.p.length-1];if(Math.hypot(e[0]+126,e[1]-262)<3)r.p.push([-150,273],[-172,283.3])}} // v10.130 서울로를 지도 가장자리 바로 앞까지(사용자 요청)
 const blds=D.B.trim().split('\n').map(l=>{const[lv,n,p]=l.split('|');const pts=pp(p);const f=pts[0],e=pts[pts.length-1];if(pts.length>2&&f[0]===e[0]&&f[1]===e[1])pts.pop();return{lv:+lv||0,n,p:pts}});
 const pois=D.P.trim().split('\n').map(l=>{const[n,k,c]=l.split('|');const[x,z]=c.split(',').map(Number);return{n,k,x,z}});
 
@@ -919,6 +920,45 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
   const v=window.__era==='1970'&&!window.__in;if(G.visible!==v)G.visible=v;if(!v)return;
   try{const n=night?1:0;if(n!==f.n){f.n=n;lampM.color.set(n?'#ffcf73':'#d8d2c0');for(const l of lights)l.visible=!!n}if(Math.hypot(pos.x-Q[0].x,pos.z-Q[0].z)<420)carsTick(dt)}catch(e){}})();
 })();
+// ---------- PANO (v10.130): 사진을 넓은 원통 화면에 펼쳐 보이고, 화면을 밀어(스와이프·드래그·방향키) 시선을 옮기는 파노라마 보기.
+// 사용자 요청: 서울로 쉼자리에서 서울로 사진을 파노라마처럼 펼쳐 보는 이벤트. 다른 명소에도 쓰도록 PANO.open({src,cap,url,title,note,arc}) 하나로 만듦.
+// Its own small WebGL view over the game, made on open and thrown away on close (phones keep one extra context only while it is open).
+(()=>{const PANO=window.PANO={on:false};
+ const tx=(k)=>{try{return TC(k)}catch(e){return k}};
+ try{Object.assign(I18N.CT,{'화면을 좌우로 밀어 둘러보세요':['Swipe left and right to look around','画面を左右にスワイプして見回しましょう','左右滑动屏幕环顾四周'],'파노라마 닫기':['Close panorama','パノラマを閉じる','关闭全景'],'원본':I18N.CT['원본']||['Original','原本','原图']})}catch(e){}
+ PANO.open=function(o){if(PANO.on||!window.THREE)return;PANO.on=true;const wrap=document.createElement('div');wrap.id='pano';
+  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:#0c1014;opacity:0;transition:opacity .6s;touch-action:none;user-select:none;-webkit-user-select:none';
+  wrap.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab"></canvas>
+   <div style="position:absolute;left:0;right:0;top:0;padding:14px 64px 26px 16px;background:linear-gradient(#000a,#0000);color:#fff;font:600 16px/1.35 system-ui,sans-serif">${esc(tx(o.title||''))}<div style="font:400 12.5px/1.4 system-ui,sans-serif;opacity:.85;margin-top:3px">${esc(tx(o.note||''))}</div></div>
+   <button aria-label="${esc(tx('파노라마 닫기'))}" style="position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;font-size:22px;cursor:pointer">✕</button>
+   <div class="ph" style="position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:10px 16px;border-radius:22px;font:600 14px system-ui,sans-serif;pointer-events:none;transition:opacity .8s;white-space:nowrap">👆 ${esc(tx('화면을 좌우로 밀어 둘러보세요'))}</div>
+   <div style="position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(#0000,#000a);color:#ddd;font:400 12px/1.4 system-ui,sans-serif">${esc(tx(o.cap||''))}${o.url?` · <a href="${o.url}" target="_blank" rel="noopener" style="color:#fff">${esc(tx('원본'))}</a>`:''}</div>`;
+  document.body.appendChild(wrap);requestAnimationFrame(()=>wrap.style.opacity=1);
+  const cv=wrap.querySelector('canvas'),hint=wrap.querySelector('.ph');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding}catch(e){wrap.remove();PANO.on=false;return}
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(56,1,.1,100),ARC=o.arc||1.95,RAD=10,AR=o.ar||(9/16),H=RAD*ARC*AR;
+  const mat=new THREE.MeshBasicMaterial({side:THREE.BackSide});const tex=new THREE.TextureLoader().load(o.src,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;mat.map=t;mat.needsUpdate=true});
+  let mesh=null;const build=e=>{if(mesh){S.remove(mesh);mesh.geometry.dispose()}const L=Math.max(.02,ARC*e),g=new THREE.CylinderGeometry(RAD,RAD,H,96,1,true,Math.PI-L/2,L),uv=g.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setX(i,.5-(uv.getX(i)-.5)*e);uv.needsUpdate=true;mesh=new THREE.Mesh(g,mat);S.add(mesh)};build(.02);
+  let yaw=-ARC*.18,pitch=0,vy=0,drag=null,touched=false,t0=performance.now(),last=t0,alive=true,vf=56;
+  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;
+   // vertical view: the whole photo height on a phone held upright, a closer crop on a wide screen so there is still room to look round
+   vf=Math.min(2*Math.atan(H/2/RAD)*180/Math.PI,2*Math.atan(Math.tan(32*Math.PI/180)/C.aspect)*180/Math.PI);C.fov=vf;C.updateProjectionMatrix()};size();addEventListener('resize',size);
+  const lim=()=>{const hf=2*Math.atan(Math.tan(vf*Math.PI/360)*C.aspect),my=Math.max(0,(ARC-hf)/2),mp=Math.max(0,Math.atan(H/2/RAD)-vf*Math.PI/360);yaw=Math.max(-my,Math.min(my,yaw));pitch=Math.max(-mp,Math.min(mp,pitch));return my};
+  const down=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now()};vy=0;cv.style.cursor='grabbing';if(!touched){touched=true;hint.style.opacity=0}};
+  const move=e=>{if(!drag)return;const k=(vf*Math.PI/180)/innerHeight,ny=drag.yaw+(e.clientX-drag.x)*k,np=drag.pitch+(e.clientY-drag.y)*k;const now=performance.now();vy=(ny-yaw)/Math.max(.008,(now-(drag.lt||drag.t))/1000);drag.lt=now;yaw=ny;pitch=np;lim()};
+  const up=()=>{drag=null;cv.style.cursor='grab'};
+  cv.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  const key=e=>{if(e.key==='Escape'){close();e.stopImmediatePropagation()}else if(e.key==='ArrowLeft'||e.key==='a'){vy=.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}else if(e.key==='ArrowRight'||e.key==='d'){vy=-.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}};addEventListener('keydown',key,true);
+  function close(){if(!alive)return;alive=false;removeEventListener('resize',size);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);wrap.style.opacity=0;
+   setTimeout(()=>{try{mesh&&mesh.geometry.dispose();mat.dispose();tex.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}wrap.remove();PANO.on=false;try{o.onClose&&o.onClose()}catch(e){}},600)}
+  PANO.close=close;wrap.querySelector('button').onclick=close;
+  (function f(){if(!alive)return;requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
+   // opening: the photo unrolls from the middle, then the view drifts slowly across until the first touch
+   const e=Math.min(1,t/1.4),ee=1-Math.pow(1-e,3);if(e<1||!mesh.userData.full){build(ee);if(e>=1)mesh.userData.full=1}
+   if(!drag){if(!touched&&t>1.2)vy+=(.07-vy)*Math.min(1,dt*1.5);yaw+=vy*dt;if(touched)vy*=Math.pow(.06,dt);const my=lim();if(!touched&&yaw>=my-1e-3)vy=-Math.abs(vy)*0;}
+   C.rotation.set(pitch,yaw,0,'YXZ');R.render(S,C)})();
+  return close};
+})();
 // ---------- SKW: 서울로 7017 상판 위 걷기 (지금 시대). 교통섬 엘리베이터로 오르내리고, 상판 위에선 유리 난간 안쪽만 걸음 ----------
 // The player's true height is the deck (pos.y = SKW.y); the main loop's gravity floor, jump and camera read SKW.
 // Only the player's own moves (between SKW.P(1) and SKW.P(0) in the main loop) see the deck as the walkable ground; NPCs never do.
@@ -954,6 +994,14 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    if(i%3){cyl(.09,1.4,trunkM,0,1.45,0,g,6);const c=new THREE.Mesh(new THREE.SphereGeometry(.95,10,8),leaf[i%4]);c.position.y=2.45;c.scale.y=.85;c.castShadow=true;g.add(c)}
    else for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),leaf[(i+k)%4]);b.position.set(Math.cos(k*1.26)*(r-.55),.98,Math.sin(k*1.26)*(r-.55));b.scale.y=.7;g.add(b)}
    BIG.push([x,z,r])}}
+ // v10.130 (사용자 요청) 서쪽 끝 엘리베이터: 끝까지 걸어온 뒤 되돌아가지 않고 바로 내려갈 수 있게. 서울로에는 실제로 여러 곳에 내려가는 길이 있음.
+ let WU=LEN-3.4;for(;WU>LEN-30;WU-=.5){const a=along(WU);if(!POTS.some(p=>Math.hypot(p[0]-a.x,p[1]-a.z)<2.3)&&!BIG.some(b=>Math.hypot(b[0]-a.x,b[1]-a.z)<b[2]+1.6))break}
+ const WA=along(WU),WL=[WA.x,WA.z];
+ {const g=new THREE.Group();g.position.set(WL[0],0,WL[1]);g.rotation.y=Math.atan2(WA.tx,WA.tz);nowG.add(g);const gl=new THREE.MeshLambertMaterial({color:'#bfe3f2',transparent:true,opacity:.42}),fr=M('#70777d');
+  for(const[x,z]of[[-.95,-.95],[.95,-.95],[-.95,.95],[.95,.95]])box(.1,DH+2.6,.1,fr,x,(DH+2.6)/2,z,g,false);
+  for(const[w,d,x,z]of[[1.9,.04,0,-.95],[1.9,.04,0,.95],[.04,1.9,-.95,0]])box(w,DH+2.4,d,gl,x,(DH+2.4)/2,z,g,false);
+  box(2.1,.14,2.1,fr,0,DH+2.62,0,g,false);sign('🛗 내려가는 곳','#3b6b55','#ffffff',1.5,.36,g,0,DH+2.25,.98,0)}
+ SKW.WL=WL;
  const glowG=new THREE.TorusGeometry(1,.035,4,28),glowM=new THREE.MeshBasicMaterial({color:'#bfe4ff'});
  const RINGS=POTS.map(p=>[p[0],p[1],.78]).concat(BIG.map(b=>[b[0],b[1],b[2]+.05]));
  const glow=new THREE.InstancedMesh(glowG,glowM,RINGS.length);{const mt=new THREE.Matrix4(),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);RINGS.forEach((r,i)=>{mt.compose(new THREE.Vector3(r[0],DH+.06,r[1]),q,new THREE.Vector3(r[2],r[2],1));glow.setMatrixAt(i,mt)})}
@@ -965,8 +1013,9 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
  btn.style.cssText='position:fixed;left:50%;top:178px;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:22px;border:0;background:#3b6b55;color:#fff;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
  document.body.appendChild(btn);
  const T=k=>{try{return tr(k)}catch(e){return k}};
+ try{Object.assign(I18N.UI,{'🛗 여기서 서울로 아래로 내려가기':['🛗 Go down from Seoullo here','🛗 ここでソウルロから下りる','🛗 从这里下首尔路'],'여기서부터 서울역 쪽은 지도 밖이에요. 끝의 엘리베이터로 바로 내려갈 수 있어요.':['Beyond here, toward Seoul Station, is outside the map. You can go straight down by the lift at the end.','ここから先のソウル駅側は地図の外です。端のエレベーターですぐに下りられます。','从这里往首尔站方向在地图之外。可以乘尽头的电梯直接下去。'],'서울로 아래 퇴계로예요. 다시 올라가려면 회현역 쪽 엘리베이터를 이용하세요.':['You are on Toegye-ro under Seoullo. To go back up, use the lift on the Hoehyeon Station side.','ソウルロの下の退渓路です。また上がるには会賢駅側のエレベーターを使ってください。','这里是首尔路下方的退溪路。想再上去，请使用会贤站一侧的电梯。'],'🛗 내려가는 곳':['🛗 Way down','🛗 下り口','🛗 下行处']});if(!I18N.CT['🛗 내려가는 곳'])I18N.CT['🛗 내려가는 곳']=I18N.UI['🛗 내려가는 곳']}catch(e){}
  try{const k='엘리베이터 안에 잠시 서 있으면 움직여요.';if(!I18N.UI[k])I18N.UI[k]=['Stand inside the lift for a moment and it will move.','エレベーターの中で少し立っていると動きます。','在电梯里站一会儿，它就会启动。']}catch(e){}
- btn.onclick=()=>{if(SKW.ride)return;btn.hidden=true;SKW.ride={t:0,up:!SKW.on};if(!SKW.on){SKW.on=1;SKW.y=0}pos.x=LIFT[0];pos.z=LIFT[1];vy=0};
+ btn.onclick=()=>{if(SKW.ride)return;btn.hidden=true;const w=!!(SKW.on&&Math.hypot(pos.x-WL[0],pos.z-WL[1])<3.6),L=w?WL:LIFT;SKW.ride={t:0,up:!SKW.on,L,w};if(!SKW.on){SKW.on=1;SKW.y=0}pos.x=L[0];pos.z=L[1];vy=0};
  const stepOut=()=>{const a=along(LU);for(const d of[2.6,-2.6,3.4,-3.4,2,-2]){for(const o of[0,1.2,-1.2]){const x=LIFT[0]+a.tx*d-a.tz*o,z=LIFT[1]+a.tz*d+a.tx*o;if(onDeck(x,z)){pos.x=x;pos.z=z;heading=Math.atan2(a.tx*Math.sign(d),a.tz*Math.sign(d));return}}}
    const p=along(LU+4);pos.x=p.x;pos.z=p.z};
  const leave=()=>{SKW.on=0;SKW.y=0;SKW.ride=null;if(pos.y>0)pos.y=0;vy=0;try{if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}}catch(e){}};
@@ -1029,29 +1078,33 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    '서울로에서 잠시 쉬어 갔어요':['You took a break up on Seoullo','ソウルロでひと休みしました','在首尔路上歇了一会儿']})}catch(e){}
  const RCARD={id:'skwrest',name:'서울로 쉼자리',desc:'',eras:['now'],ph:[],tips:[],skwr:1,px:REST?REST.x:0,pz:REST?REST.z:0};let RON=null;
  function rBox(){let d=document.getElementById('skwrbox');if(!d){d=document.createElement('div');d.id='skwrbox';d.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:40;max-width:min(560px,92vw);background:rgba(28,36,40,.74);color:#f2f6f8;border-radius:14px;padding:10px 16px;font:500 14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;transition:opacity .8s';document.body.appendChild(d)}return d}
- function rStart(){if(!REST||!SKW.on)return;RON={t:0,next:1.5,x:pos.x,z:pos.z,used:new Set()};try{yaw=REST.face}catch(e){}try{heading=REST.face;player.g.rotation.y=REST.face}catch(e){}const d=rBox();d.innerHTML=`<div style="opacity:.75;font-size:12px">🍃 ${esc(TC('내려다보는 중 · 움직이면 끝나요'))}</div><div id="skwrcap" style="margin-top:4px;min-height:22px"></div>`;d.style.opacity=1;d.style.display='block'}
+ function rStart(){if(!REST||!SKW.on)return;RON={t:0,next:1.5,x:pos.x,z:pos.z,used:new Set()};try{yaw=REST.face}catch(e){}try{heading=REST.face;player.g.rotation.y=REST.face}catch(e){}if(!panoAuto){panoAuto=1;setTimeout(()=>{if(RON)panoOpen()},1600)}const d=rBox();d.innerHTML=`<div style="opacity:.75;font-size:12px">🍃 ${esc(TC('내려다보는 중 · 움직이면 끝나요'))}</div><div id="skwrcap" style="margin-top:4px;min-height:22px"></div>`;d.style.opacity=1;d.style.display='block'}
  function rEnd(){const R=RON;RON=null;const d=document.getElementById('skwrbox');if(d){d.style.opacity=0;setTimeout(()=>{if(!RON)d.style.display='none'},800)}if(R&&R.t>20)toast(TC('서울로에서 잠시 쉬어 갔어요')+' 🍃')}
  SKW.rest=()=>RON;SKW.rStart=rStart;
+ // v10.130 (사용자 요청) 쉼자리에서 서울로 사진을 파노라마로 펼쳐 보기: 처음 쉴 때 한 번 저절로 열리고, 할 일 목록에서 다시 열 수 있음
+ const PV={src:'img/seoullo.jpg',title:'서울로 7017 · 서울역 쪽 풍경',note:'지도 밖, 이 길 서쪽 끝 서울역 앞에서 바라본 2017년 모습이에요.',cap:'서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0',url:'https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg'};
+ try{Object.assign(I18N.CT,{'서울로 7017 · 서울역 쪽 풍경':['Seoullo 7017 · toward Seoul Station','ソウルロ7017 · ソウル駅側の風景','首尔路7017 · 首尔站方向的风景'],'지도 밖, 이 길 서쪽 끝 서울역 앞에서 바라본 2017년 모습이에요.':['Outside the map: the view in 2017 from the west end of this walkway, in front of Seoul Station.','地図の外、この道の西端・ソウル駅前から見た2017年の様子です。','地图之外，这是2017年从这条路西端、首尔站前看到的景象。'],'🖼 서울역 쪽 풍경 파노라마로 보기':['🖼 See the Seoul Station view as a panorama','🖼 ソウル駅側の風景をパノラマで見る','🖼 以全景查看首尔站方向的风景']})}catch(e){}
+ const panoOpen=()=>{if(window.PANO&&!PANO.on)PANO.open(PV)};SKW.pano=panoOpen;let panoAuto=0;
  function restTick(dt){const vis=!!(REST&&SKW.on&&(window.__era||'now')==='now');if(restSp&&restSp.visible!==vis)restSp.visible=vis;const R=RON;if(!R)return;
-  if(!SKW.on||SKW.ride||Math.hypot(pos.x-R.x,pos.z-R.z)>.8||(window.__era||'now')!=='now'||(typeof card!=='undefined'&&card&&!card.hidden)){rEnd();return}R.t+=dt;if(R.t>20)sqAdd('rest');
+  if(window.PANO&&PANO.on){R.t+=dt;return}if(!SKW.on||SKW.ride||Math.hypot(pos.x-R.x,pos.z-R.z)>.8||(window.__era||'now')!=='now'||(typeof card!=='undefined'&&card&&!card.hidden)){rEnd();return}R.t+=dt;if(R.t>20)sqAdd('rest');
   if(R.t>=R.next){const wet=((window.WX8&&WX8.rain)||0)>.2,ok=wet?['rain','car','old','walk']:night?['night','car','old','stn','mkt']:['car','mkt','flw','wind','walk','old','stn'];const pool=ok.filter(k=>!R.used.has(k)),k=(pool.length?pool:ok)[Math.floor(Math.random()*(pool.length?pool:ok).length)];R.used.add(k);
    const c=document.getElementById('skwrcap');if(c){c.style.opacity=0;setTimeout(()=>{c.textContent=TC(RC[k]);c.style.transition='opacity 1.2s';c.style.opacity=1},300)}R.next=R.t+9+Math.random()*4}}
  // hooks into the shared 'what is near' and 'what can I do here' lists, set once the whole page script has run
  function hookRest(){SKW.hk=1;if(!REST)return;try{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!SKW.on||SKW.ride||RON)return null;if(Math.hypot(REST.x-pos.x,REST.z-pos.z)>2.2)return null;return{f:RCARD,key:RCARD}}}catch(e){}
   try{const _of=openFeat;openFeat=function(f){if(f&&f.skwr){rStart();return}return _of.apply(this,arguments)}}catch(e){}
-  try{const _rb=rx9Build;rx9Build=function(){const r=_rb.apply(this,arguments);try{if(near&&near.f&&near.f.skwr)return RON?{title:'',L:[]}:{title:TC('서울로 쉼자리'),L:[{l:'서울로에서 내려다보기',f:()=>rStart()}]}}catch(e){}return r}}catch(e){}}
+  try{const _rb=rx9Build;rx9Build=function(){const r=_rb.apply(this,arguments);try{if(near&&near.f&&near.f.skwr)return RON?{title:'',L:[]}:{title:TC('서울로 쉼자리'),L:[{l:'서울로에서 내려다보기',f:()=>rStart()},{l:'🖼 서울역 쪽 풍경 파노라마로 보기',f:()=>{if(!RON)rStart();panoOpen()}}]}}catch(e){}return r}}catch(e){}}
  let last=performance.now(),msgT=0;(function f(){requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{
   const E=window.__era||'now',ok=E==='now'&&!window.__in&&!drive;if(endG.visible!==(E==='now'))endG.visible=E==='now';if(nowG.visible!==(E==='now'))nowG.visible=E==='now';{const nn=E==='now'&&night;if(glow.visible!==nn)glow.visible=nn}if(!SKW.mp)mpHook();if(!SKW.hk)hookRest();restTick(dt);
   // ride the lift: 4 s up or down
-  if(SKW.ride){const R=SKW.ride;R.t+=dt;const k=Math.min(1,R.t/4),e=k*k*(3-2*k);SKW.y=R.up?DH*e:DH*(1-e);pos.x=LIFT[0];pos.z=LIFT[1];pos.y=SKW.y;vy=0;
-   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();sqAdd('up');toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(LU);for(const d of[2.2,-2.2,3,-3]){const x=LIFT[0]-a.tz*d,z=LIFT[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}}}}
+  if(SKW.ride){const R=SKW.ride;R.t+=dt;const k=Math.min(1,R.t/4),e=k*k*(3-2*k);const RL=R.L||LIFT;SKW.y=R.up?DH*e:DH*(1-e);pos.x=RL[0];pos.z=RL[1];pos.y=SKW.y;vy=0;
+   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();sqAdd('up');toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(R.w?WU:LU);for(const d of[2.2,-2.2,3,-3,4,-4]){const x=RL[0]-a.tz*d,z=RL[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}if(R.w)toast(T('서울로 아래 퇴계로예요. 다시 올라가려면 회현역 쪽 엘리베이터를 이용하세요.'))}}}
   else if(SKW.on){if(!ok||pos.y<SKW.y-1.5||nearC(pos.x,pos.z)[0]>DW+3)leave();else{SKW.y=DH;if(pos.y<DH)pos.y=DH;
-    const n=nearC(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요.'))}if(n[1]>LEN-8)sqAdd('west');}}
+    const n=nearC(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요. 끝의 엘리베이터로 바로 내려갈 수 있어요.'))}if(n[1]>LEN-8)sqAdd('west');}}
   // the button: near the lift on the island, or by the lift on the deck
-  const dl=Math.hypot(pos.x-LIFT[0],pos.z-LIFT[1]),show=ok&&!SKW.ride&&(SKW.on?dl<3.4:(dl<3.2&&pos.y<.5));
+  const dl=Math.hypot(pos.x-LIFT[0],pos.z-LIFT[1]),dw=Math.hypot(pos.x-WL[0],pos.z-WL[1]),show=ok&&!SKW.ride&&(SKW.on?(dl<3.4||dw<3.6):(dl<3.2&&pos.y<.5));
   // v10.119 standing inside the lift for a moment starts it too (a button can be missed on a phone)
-  if(ok&&!SKW.ride&&dl<1.15&&(SKW.on||pos.y<.5)){f.inT=(f.inT||0)+dt;if(!f.told){f.told=1;toast(T('엘리베이터 안에 잠시 서 있으면 움직여요.'))}if(f.inT>1.3){f.inT=0;btn.onclick()}}else f.inT=0;
-  if(show){const t=SKW.on?T('🛗 엘리베이터로 내려가기'):T('🛗 서울로 7017 올라가기');if(btn.textContent!==t)btn.textContent=t}
+  if(ok&&!SKW.ride&&(dl<1.15&&(SKW.on||pos.y<.5)||SKW.on&&dw<1.15)){f.inT=(f.inT||0)+dt;if(!f.told){f.told=1;toast(T('엘리베이터 안에 잠시 서 있으면 움직여요.'))}if(f.inT>1.3){f.inT=0;btn.onclick()}}else f.inT=0;
+  if(show){const t=SKW.on?(dw<3.6?T('🛗 여기서 서울로 아래로 내려가기'):T('🛗 엘리베이터로 내려가기')):T('🛗 서울로 7017 올라가기');if(btn.textContent!==t)btn.textContent=t}
   if(btn.hidden===show)btn.hidden=!show;
   const dp=Math.hypot(pos.x-DS[(DS.length/2)|0].x,pos.z-DS[(DS.length/2)|0].z);
   if(!made&&E==='now'&&dp<170)make();
@@ -2049,6 +2102,7 @@ blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 // SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
 Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.',
   tips:[['2006년과 2012년 정밀안전진단에서 D등급을 받았고, 2015년 12월 13일 0시부터 차가 다닐 수 없게 되었습니다.','sk2'],['2017년 5월 20일 보행길 「서울로 7017」로 다시 열렸습니다.','sk1']]},
@@ -3443,9 +3497,20 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw
 const _pk10=new THREE.Vector3();function pick10(cx,cy){let best=null,bd=1e9;for(const a of (typeof actors!=='undefined'?actors:[])){const P=a.P;if(!P||!P.g||!P.g.visible||!inEra(a.f))continue;const g=P.g.position,s=P.g.scale.y||1,dc=Math.hypot(g.x-camera.position.x,g.y-camera.position.y,g.z-camera.position.z);if(dc>60)continue;
  const top=_pk10.set(g.x,g.y+(P.hy||1.6)*s+.25,g.z).project(camera);if(top.z>1)continue;const tx=(top.x+1)/2*innerWidth,ty=(1-top.y)/2*innerHeight;_pk10.set(g.x,g.y,g.z).project(camera);const fx=(_pk10.x+1)/2*innerWidth,fy=(1-_pk10.y)/2*innerHeight;
  const h=Math.max(8,fy-ty),w=Math.max(h*.32,COARSE?22:14)+(COARSE?10:6);if(cy<ty-(COARSE?12:6)||cy>fy+(COARSE?10:6))continue;const dx=Math.abs(cx-(tx+fx)/2);if(dx>w)continue;if(dc<bd){bd=dc;best=a.f}}return best}
+// v10.148 PK11: what a tap on the 3D view opens. Before, the nearest shop or place within 10 m of where the tap met the ground opened,
+// so tapping an empty street opened some shop. Now each shop, stall and place has a spot you can see (the shop front on its wall,
+// the stall, the floating pin of a place), and it opens only if the tap lands on that spot on screen (a margin that grows as it gets closer,
+// never less than a fingertip), it is not hidden behind a building, and the ground or wall you hit is right by it.
+function pick11(cx,cy,hit){const v=_pk10,cam=camera.position,f=2*Math.tan((camera.fov||60)*Math.PI/360),H=innerHeight,W=innerWidth,fing=COARSE?26:16,hp=hit&&hit.point,hd=hit?hit.distance:1e9,onWall=hit&&hit.object!==ground;let best=null,bs=1e9;
+ const tryIt=(o,x,y,z,rw,near)=>{const dc=Math.hypot(x-cam.x,y-cam.y,z-cam.z);if(dc>70)return;if(onWall&&hd<dc-2.5)return;v.set(x,y,z).project(camera);if(v.z>1)return;const sx=(v.x+1)/2*W,sy=(1-v.y)/2*H,rp=Math.max(fing,rw*H/(f*dc)),dp=Math.hypot(cx-sx,cy-sy);
+  const ok=dp<=rp||(hp&&Math.hypot(hp.x-x,hp.z-z)<=near);if(!ok)return;const sc=dp/rp;if(sc<bs){bs=sc;best=o}};
+ for(const s of shops){if((s.era8||'now')!==era)continue;let x=s.px,z=s.pz;if(s.edge&&!s.stall&&!s.eraStall){x-=s.edge.n[0]*1.7;z-=s.edge.n[1]*1.7}tryIt(s,x,s.stall||s.eraStall?1:1.6,z,s.stall||s.eraStall?.9:1.3,s.stall||s.eraStall?1.2:(onWall?1.8:0))}
+ for(const mk of markers){const F=mk.userData.f;if(!F||!mk.visible||!inEra(F)||F.person)continue;tryIt({f:F},mk.position.x,mk.position.y,mk.position.z,.9,0)}
+ for(const F of FEAT){if(!inEra(F)||F.px==null||F.person)continue;if(hp&&Math.hypot(hp.x-F.px,hp.z-F.pz)<1.6)tryIt({f:F},F.px,.5,F.pz,1.2,1.6)}
+ return best}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&!tour10On()){mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);ray.far=200;
-  const hit=ray.intersectObjects([baseM,...occluders,ground],false)[0];if(hit){const p=hit.point;if(hit.object===baseM){if(inEra(FP.gate))openFeat(FP.gate)}else{let best=null,bd=10;for(const s of shops){if((s.era8||'now')!==era)continue;const d=Math.hypot(s.px-p.x,s.pz-p.z);if(d<bd){bd=d;best=s}}for(const f of FEAT){if(!inEra(f)||f.px==null)continue;const d=Math.hypot(f.px-p.x,f.pz-p.z);if(f.person&&d>1.2)continue;if(d<bd){bd=d;best={f}}}/* v10.123 (user: tapping empty ground opened a nearby figure's card): a figure is picked only by tapping on or right next to them on screen */const pf=pick10(e.clientX,e.clientY);if(pf){best={f:pf}}else if(best&&best.f&&best.f.person)best=null;if(best)best.f?openFeat(best.f):openShop(best)}}}drag=null});
+  const hit=ray.intersectObjects([baseM,...occluders,ground],false)[0];if(hit){const p=hit.point;if(hit.object===baseM){if(inEra(FP.gate))openFeat(FP.gate)}else{/* v10.148 (user: tapping the middle of an empty street opened a shop's card): a shop, stall or place opens only when what you tapped is it on screen */let best=pick11(e.clientX,e.clientY,hit);/* v10.123 (user: tapping empty ground opened a nearby figure's card): a figure is picked only by tapping on or right next to them on screen */const pf=pick10(e.clientX,e.clientY);if(pf){best={f:pf}}else if(best&&best.f&&best.f.person)best=null;if(best)best.f?openFeat(best.f):openShop(best)}}}drag=null});
 cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(60,Math.max(4,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 const J=$('#joy'),K=$('#knob'),joy={x:0,y:0,m:0,id:null};
@@ -6563,7 +6628,7 @@ function goNext8(){const tb=$('#tb');if(!tb)return;const b=document.createElemen
 // end of a stop: the closing question, said once, and the choice buttons
 function docDone(T){const st=T.T.S[T.i],n=T.T.stops.length,f=FP[T.T.stops[T.i]],last=T.i>=n-1;const nf=last?null:FP[T.T.stops[T.i+1]];
  const ask=LANG==='ko'?((T.lv==='kid'&&st.askK)||st.ask||''):(()=>{const q=(T.lv==='kid'&&st.askK)||st.ask||'';const t=q?LX(q):'';return t&&t!==q?t:''})();
- let w;if(LANG==='ko'){w=(ask?ask+' ':'')+(last?`오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?`:`여기까지가 「${fN(f)}」 이야기예요. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 볼까요?`)}
+ let w;if(LANG==='ko'){const kd=T.lv==='kid'||!!T.T.kid;w=(ask?ask+' ':'')+(last?(kd?`오늘 이야기는 여기까지야. 함께 걸어 줘서 고마워. 이제 투어를 마칠까?`:`오늘 이야기는 여기까지예요. 함께 걸어 주셔서 고마워요. 투어를 마칠까요?`):(kd?`「${fN(f)}」 이야기는 여기까지야. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 보자!`:`「${fN(f)}」 이야기는 여기까지예요. 다음은 「${fN(nf)}」${roJ(fN(nf))} 가 볼까요?`))}
  else w=(ask?ask+(LANG==='en'?' ':''):'')+(last?TC('오늘 이야기는 여기까지예요. 투어를 마칠까요?'):TCF('여기까지가 「{0}」 이야기예요. 다음 장소 「{1}」(으)로 가 볼까요?',fN(f),fN(nf)));
  T.wrapL=w;try{docLine(T,-1)}catch(e){}say(w,LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}));renderTourBar()}
 // walking talk: the intro on the first leg, then a teaser for the next place and a story that fits the tour's theme
@@ -7839,6 +7904,70 @@ function sc12Apply(P){if(!P)return;if(P.sc12){if(P.sc12.parent)P.sc12.parent.rem
 window.SC12=SC12;SC12.set=v=>{SC12.on=!!v;try{localStorage.setItem('ndm-sc12',v?'on':'off')}catch(e){}if(player)applyWear(player)};
 // the one-action tap prompt reads its verb through rx9L too
 try{if(!I18N.CT['할 일 고르기'])I18N.CT['할 일 고르기']=['Choose what to do','やることを選ぶ','选择要做的事']}catch(e){}
+// DC11: one-time hook so dc11.js (loaded after this script) can run inside this scope; dc11.js removes it
+window.__DC11=__s=>eval(__s);
+// v10.148 WS12: raised arms no longer tear the clothes open or pull a "wing" of cloth from the hip to the arm.
+// Cause: on the loose tops the sleeve's underside is stitched to the side of the body down to the waist, and those vertices carry
+// mixed arm/body weights. Lift the arm and those triangles stretch from the hip to the elbow (a wing) or split and show the skin (a tear).
+// Fix, once per top geometry: below the armpit every vertex belongs fully to the arm or fully to the body (no more mixed weights),
+// the triangles that bridge sleeve and body there are dropped, and an inner copy of the body part of the top (a few mm inside)
+// is added to the same geometry, so what shows through the opening is cloth, not skin. Same mesh, same material: no extra draw calls.
+const WS12={on:(()=>{try{return localStorage.getItem('ndm-ws12')!=='off'}catch(e){return true}})(),c:new Map(),n:0};
+function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.attributes.skinIndex)return null;let r=WS12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;const p=g.attributes.position,ix=g.index,N=p.count,K=['getX','getY','getZ','getW'];
+
+  const arm=new Float32Array(N);for(let i=0;i<N;i++){let a=0;for(const k of K){const b=si[k](i);if(b>=5&&b<=8)a+=sw[k](i)}arm[i]=a}
+  // try the arms in four raised poses (forward, sideways, up) and see which triangles stretch: those are the wings
+  const B=sk.bones,q0=[5,7].map(i=>B[i].quaternion.clone()),root=B[0].parent||B[0];const st=new Float32Array(ix.count/3);const v=new THREE.Vector3(),bind=[];
+  for(let i=0;i<N;i++){v.fromBufferAttribute(p,i);bind.push(v.clone())}
+  const tri=(P2,t)=>{const a=P2[ix.getX(t)],b=P2[ix.getX(t+1)],c=P2[ix.getX(t+2)];return Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))};
+  const L0=[];for(let t=0;t<ix.count;t+=3)L0.push(tri(bind,t)||1e-4);
+  for(const [ax,an] of [['x',-1.6],['x',1.6],['z',1.6],['z',-1.6],['x',-2.8]]){for(const i of[5,7]){B[i].quaternion.copy(q0[i===5?0:1]);B[i].rotateOnAxis(new THREE.Vector3(ax==='x'?1:0,0,ax==='z'?1:0),an)}root.updateMatrixWorld(true);
+   const P2=[];for(let i=0;i<N;i++){const w=new THREE.Vector3().fromBufferAttribute(p,i);o.boneTransform(i,w);P2.push(w)}
+   for(let t=0,k=0;t<ix.count;t+=3,k++){const s2=tri(P2,t)/L0[k];if(s2>st[k])st[k]=s2}}
+  [5,7].forEach((i,j)=>B[i].quaternion.copy(q0[j]));root.updateMatrixWorld(true);
+  const shM=[5,7].map(b=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[b]).invert())),elM=[6,8].map(b=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[b]).invert()));
+  const shY=Math.min(shM[0].y,shM[1].y);let bad=0;
+  for(let t=0,k=0;t<ix.count;t+=3,k++){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)],a=vv.map(j=>arm[j]);if(Math.max(...a)-Math.min(...a)>.3&&st[k]>2.0&&Math.min(...vv.map(j=>p.getY(j)))<shY-.06)bad++}
+  g.userData.ws12bad=bad;if(bad<1){WS12.c.set(g,null);return null}
+  // new sleeves: the old ones are welded to the sides; keep the body of the top and give it two clean tubes rigged to the arm bones
+  const shX=Math.min(Math.abs(shM[0].x),Math.abs(shM[1].x));const keep=[],lin=[];for(let t=0;t<ix.count;t+=3){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)];const cx=Math.abs(vv.reduce((s3,j)=>s3+p.getX(j),0)/3);
+   if(cx<shX-.02)lin.push(...vv);const cy=vv.reduce((s3,j)=>s3+p.getY(j),0)/3;if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)continue;if(cx>shX-.035&&cy>shY-.09)continue;keep.push(...vv)}
+  const uv=g.attributes.uv,att={position:[],normal:[],uv:[],skinIndex:[],skinWeight:[]},I=[];let base=N;
+  for(let side=0;side<2;side++){const S=shM[side],E=elM[side],bS=side?7:5,bE=side?8:6;
+   // sleeve extent and size from the old sleeve's own vertices
+   const sv=[];for(let i=0;i<N;i++){if(arm[i]<.5)continue;let b=-1,w=0;for(const k of K){const bb=si[k](i),ww=sw[k](i);if((bb===bS||bb===bE)&&ww>w){w=ww;b=bb}}if(b>=0)sv.push(i)}if(sv.length<6)continue;
+   const dir=E.clone().sub(S).normalize(),up=Math.abs(dir.y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0),u1=new THREE.Vector3().crossVectors(dir,up).normalize(),u2=new THREE.Vector3().crossVectors(dir,u1).normalize();
+   const LSE=S.distanceTo(E);let tMax=0;const rad=[];const v=new THREE.Vector3();for(const i of sv){v.fromBufferAttribute(p,i).sub(S);const t=v.dot(dir);if(t>tMax)tMax=t;const r=v.clone().sub(dir.clone().multiplyScalar(t)).length();rad.push([t,r])}
+   const R=tt=>{let m=0,n=0;for(const [t,r] of rad)if(Math.abs(t-tt)<.05){m+=r;n++}return n?Math.min(.09,m/n):.05};
+   const RN=18,SEG=12,t0=-.035,t1=tMax;
+   const r0=Math.max(.035,R(.02)*1.1),CAP=[[.97,-.0],[.8,.55],[.45,.88],[.08,1]];const NR=CAP.length+RN;for(let qi=0;qi<=NR;qi++){const ri=Math.max(0,qi-CAP.length),f=ri/RN,cp=qi<CAP.length?CAP[CAP.length-1-qi]:null,t=cp?t0-r0*cp[1]*.9:t0+(t1-t0)*f,c=S.clone().add(dir.clone().multiplyScalar(t)),r=cp?r0*cp[0]:Math.max(.035,R(Math.max(.02,t))*(ri===0?1.1:ri===1?1.04:.97));
+    // weights: shoulder ring half with the body, then shoulder, blending to the elbow around it
+    const we=Math.min(1,Math.max(0,(t-(LSE-.08))/.16)),wb=ri===0?.25:ri===1?.08:0;
+    let near=sv[0],nd=1e9;for(const i of sv){v.fromBufferAttribute(p,i);const d=v.distanceTo(c);if(d<nd){nd=d;near=i}}
+    for(let si2=0;si2<=SEG;si2++){const an=si2/SEG*Math.PI*2,n=u1.clone().multiplyScalar(Math.cos(an)).add(u2.clone().multiplyScalar(Math.sin(an)));const q=c.clone().add(n.clone().multiplyScalar(r));
+     att.position.push(q.x,q.y,q.z);att.normal.push(n.x,n.y,n.z);att.uv.push(uv?uv.getX(near):0,uv?uv.getY(near):0);
+     att.skinIndex.push(bS,bE,0,0);const ws=(1-wb)*(1-we),wE=(1-wb)*we;att.skinWeight.push(ws,wE,wb,0)}}
+   for(let ri=0;ri<NR;ri++)for(let si2=0;si2<SEG;si2++){const a0=base+ri*(SEG+1)+si2,b0=a0+SEG+1;I.push(a0,a0+1,b0,b0,a0+1,b0+1)}
+   base+=(NR+1)*(SEG+1)}
+  if(base===N){WS12.c.set(g,null);return null}
+  // lining: the body part again, 6 mm inside and following the body only, so a gap at the armpit shows cloth
+  {const nr=g.attributes.normal;const ctr=new THREE.Vector3();const LM=new Map();
+   for(let t=0;t<lin.length;t++){const j=lin[t];let id=LM.get(j);if(id===undefined){id=base++;LM.set(j,id);const x=p.getX(j),y=p.getY(j),z=p.getZ(j);let nx,ny,nz;if(nr){nx=nr.getX(j);ny=nr.getY(j);nz=nr.getZ(j)}else{const l=Math.hypot(x,z)||1;nx=x/l;ny=0;nz=z/l}
+     att.position.push(x-nx*.006,y-ny*.006,z-nz*.006);att.normal.push(nx,ny,nz);att.uv.push(uv?uv.getX(j):0,uv?uv.getY(j):0);
+     let b0=0,w0=0;const Wm=new Map();for(const k of K){const bb=si[k](j),ww=sw[k](j);if(bb>=5&&bb<=8||ww<=0)continue;Wm.set(bb,(Wm.get(bb)||0)+ww)}let tot=0;for(const [,w] of Wm)tot+=w;const E2=[...Wm];if(!E2.length||tot<=0){E2.length=0;E2.push([0,1]);tot=1}
+     for(let c=0;c<4;c++){const e=E2[c];att.skinIndex.push(e?e[0]:0)}for(let c=0;c<4;c++){const e=E2[c];att.skinWeight.push(e?e[1]/tot:0)}}I.push(id)}}
+  const g2=new THREE.BufferGeometry();const M2=base;
+  const kv=new Set(keep);
+  for(const k of ['position','normal','uv','skinIndex','skinWeight']){const A=g.attributes[k];if(!A&&k!=='normal')continue;const s2=k==='uv'?2:k==='skinIndex'||k==='skinWeight'?4:3;const C=A?A.array.constructor:Float32Array,arr=new C(M2*s2);if(A)arr.set(A.array.subarray(0,N*s2));arr.set(att[k],N*s2);if(k==='skinWeight'){const IA=g.attributes.skinIndex.array;for(const j of kv){let t3=0;for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)arr[j*4+c]=0;else t3+=arr[j*4+c]}if(t3>0)for(let c=0;c<4;c++)arr[j*4+c]/=t3;else{arr[j*4]=1;arr[j*4+1]=arr[j*4+2]=arr[j*4+3]=0}}}if(k==='skinIndex'){for(const j of kv){let any=0;for(let c=0;c<4;c++){const b=arr[j*4+c];if(!(b>=5&&b<=8))any=1}if(!any)arr[j*4]=0}}g2.setAttribute(k,new THREE.BufferAttribute(arr,s2,A?A.normalized:false))}
+  if(!g.attributes.normal){g2.deleteAttribute('normal')}
+  const AI=keep.concat(I);g2.setIndex(M2>65535?new THREE.Uint32BufferAttribute(AI,1):new THREE.Uint16BufferAttribute(AI,1));if(!g.attributes.normal)g2.computeVertexNormals();g2.computeBoundingSphere();g2.userData.ws12={bad};r=g2}catch(e){console.error(e);r=null}
+ WS12.c.set(g,r);return r}
+function ws12Era(){if(WS12.era)return WS12.era;if(typeof NC==='undefined'||!NC.V||!NC.geo)return null;const E=new Set();for(const id in NC.V){if(!/^(hf|hm|hk|r)\d?|^hk/.test(id))continue;for(const c of NC.V[id].ch){const a=NC.geo.get(c);if(a)E.add(a);const b=NC.slG&&NC.slG.get(c);if(b)E.add(b)}}WS12.era=E;WS12.eraN=Object.keys(NC.V).length;return E}
+function ws12Sweep(root){if(!WS12.on)return;(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.ws12d)return;const t=o.userData.nc8;if(t!=='top'&&t!=='coat'&&t!=='outer'){if(t)o.userData.ws12d=1;return}
+  o.userData.ws12d=1;const s=o.skeleton;if(!s||s.bones.length<9)return;const ER=ws12Era();if(ER&&ER.has(o.geometry))return;let skin=null;if(o.parent)o.parent.children.forEach(c=>{if(c.isSkinnedMesh&&c.userData.nc8==='skin'&&c.skeleton===s)skin=c});const g=ws12Fix(o,skin);if(g){o.userData.ws12g0=o.geometry;o.geometry=g;WS12.n++}})}
+WS12.set=v=>{WS12.on=!!v;try{localStorage.setItem('ndm-ws12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.ws12g0&&!v){o.geometry=o.userData.ws12g0;delete o.userData.ws12g0;o.userData.ws12d=0}});if(v)ws12Sweep()};
+window.WS12=WS12;setInterval(()=>{try{ws12Sweep()}catch(e){}},1500);
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -8854,7 +8983,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.139 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.149 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -9100,7 +9229,7 @@ function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.rin
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.139 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.149 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -10044,7 +10173,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.139 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.149 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -10064,7 +10193,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.139 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.149 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -10083,7 +10212,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.139 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.149 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -10095,7 +10224,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.139 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.149 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
@@ -10170,6 +10299,24 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  DOCPH.e97namji=PH.e97namji;const f=FP.e97_namji;if(f)f.ph=['e97namji'].concat((f.ph||[]).filter(k=>k!=='e97namji'));
  for(const T of TOURS)for(const s of(T.S||[]))if(s.id==='e97_namji')for(const k of['say','sayK'])if(s[k]&&s[k][0]&&!s[k][0][2])s[k][0][2]={ph:'e97namji'};
  }catch(e){console.warn('namji photo',e)}}
+// ---- v10.149 도슨트 녹음 맞추기 (VX11) ----
+// 사용자 제보(2026-12-19): 1950 투어 중 1897 도슨트 목소리가 섞여 나옴. 녹음 표(DOCX)는 mp3 안 바이트 위치로 문장을 잘라 읽는데,
+// ① 새 mp3 맨 앞에 태그(GEOB 5,802바이트)가 붙은 사본이 올라가 모든 문장이 약 1초씩 앞 문장 끝부터 잘렸고
+// ② 옛 표를 가진 캐시된 페이지가 같은 주소의 새 mp3를 받으면 1950 위치에 1897 문장이 있었음.
+// 이제 녹음 파일 크기를 표의 끝 위치와 맞춰 보고, 앞 태그만 더 길면 그만큼 덜어 내고, 그래도 안 맞으면 엉뚱한 문장 대신 녹음을 쓰지 않음.
+// 파일 주소에는 표의 끝 위치를 붙여(?v=), 표가 바뀌면 브라우저가 옛 mp3를 다시 쓰지 않게 함.
+{const VX11={n:{fix:0,bad:0,ok:0},w:{}};window.VX11=VX11;
+ const want=lg=>{const M=VIDX[lg];if(!M)return 0;let m=0;for(const t in M){const E=M[t];for(const k in E){const c=E[k];if(Array.isArray(c)&&c.length>=2)m=Math.max(m,c[0]+c[1])}}return m};
+ const norm=(lg,ab,w)=>{if(!ab||!w)return ab;const n=ab.byteLength;if(n===w){VX11.n.ok++;return ab}
+  const u=new Uint8Array(ab),d=n-w;
+  if(d>0&&u[0]===73&&u[1]===68&&u[2]===51){const ts=((u[6]&127)<<21)|((u[7]&127)<<14)|((u[8]&127)<<7)|(u[9]&127);
+   if(ts-d>=0){const o=new Uint8Array(w);o.set(u.subarray(0,10));const s=ts-d;o[6]=(s>>21)&127;o[7]=(s>>14)&127;o[8]=(s>>7)&127;o[9]=s&127;o.set(u.subarray(10+d),10);VX11.n.fix++;return o.buffer}}
+  VX11.n.bad++;console.warn('vox mismatch',lg,n,w);return null};
+ const _vp=vxPlay;vxPlay=function(lg,text,prof){try{if(/^doc_/.test(lg)&&VIDX[lg]){const w=want(lg);
+   if(!VXB[lg]||VXB[lg].__w!==w){if(VX11.w[lg]!=null&&VX11.w[lg]!==w)for(const k in VXD)if(k.indexOf(lg+':')===0)delete VXD[k];VX11.w[lg]=w;
+    const p=fetch('vox/'+lg+'.mp3?v='+w).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>norm(lg,ab,w)).catch(e=>{console.warn('vox',lg,e);setTimeout(()=>{if(VXB[lg]===p)VXB[lg]=null},20000);return null});
+    p.__w=w;VXB[lg]=p}}}catch(e){}
+  return _vp.apply(this,arguments)}}
 // ---- PL9 장소 지표 (장소성 순환 0회차, 2026-12-19): what the AI testers take in of the place itself, not only how they feel.
 // Per tester: market districts they really spent time in (≥20 s within 22 m of the district's spot), the share of walking time
 // with a way-finding cue in sight (Sungnyemun seen past the buildings, or a district sign/landmark close by), and the 그때 여기 history
@@ -10260,7 +10407,7 @@ const RT10={on:1,M:{},C:{
  quick:{last:'info',before:[['gate','guard'],['west','main'],['west','hotteok'],['west','scarf']]},
  e1897:{last:'e97_chang',before:[['e97_chil','e97_chang']]},
  e1950:{last:'e50_fire',before:[]},
- e1970:{last:'e70_kids',before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
+ e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
  shop:{last:'kids',before:[]}}};window.RT10=RT10;
 RT10.pt=k=>{const f=FP[k];return f?nearFree(f.px,f.pz,8):null};
 RT10.len=(a,b)=>{if(!a||!b)return 1e5;const D=Math.hypot(a[0]-b[0],a[1]-b[1]);let P=null;try{P=astar(a[0],a[1],b[0],b[1])}catch(e){}
@@ -10303,6 +10450,172 @@ Object.assign(I18N.CT,{'지금 위치에서 약 {0}m · 첫 장소 「{1}」':["
 // warm the stop-to-stop tables in quiet moments, one course at a time, so the first start has no hitch
 {const warm=()=>{try{if(!tour&&player){const T=TOURS.find(t=>(t.era||'now')===era&&t.id!=='mini3'&&t.stops&&t.stops.length>2&&!RT10.M[t.id+'|'+era+'|'+t.stops.join(',')]);if(T)RT10.mat(T)}}catch(e){}
  setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm,{timeout:3000}),2500)};setTimeout(warm,9000)}
+// ---- H50 1950s economy: hwan (환) prices, buying and eating at the tent stalls, haggling that really takes money off, the 엿장수 cart and scrap to swap for taffy
+// 사용자 요청(2026-12-19): 1950년대에도 먹고 사고 즐길 수 있게, 화폐 단위와 당시 물가를 따져 값을 매길 것.
+// 화폐: 1953.2.15 제2차 통화조치로 100원→1환, 1962.6.10 10환→1원. 이 장면(1954년 대화재 뒤 1950년대 후반)은 환을 쓴다.
+// 지갑은 늘 '지금 돈(원)'으로 저장하고, 1950년대 장면에서만 1환 = 지금 돈 60원으로 바꿔 보여 주고 받는다.
+// 60의 근거(당시 값 → 지금 값): 순대국 150환(1959) → 약 1만 원 (×67), 시내버스 약 20환(1955) → 1,500원 (×75), 담배 진달래 100환(1957) → 4,500원 (×45), 영화 약 350환(1955) → 약 1.5만 원 (×43). 평균 약 57 → 60.
+var H50R=60;
+const H50on=()=>era==='1950';
+const hwan=h=>{const v=Math.round(h).toLocaleString('ko-KR');return LANG==='en'?v+' hwan':LANG==='ja'?v+'ファン':LANG==='zh'?v+'圜':v+'환'};
+const h50Of=w=>Math.floor(w/H50R);
+Object.assign(SRC,{
+ h50m:['국가기록원, 「기록으로 보는 화폐」 (1953·1962 화폐개혁)','https://theme.archives.go.kr/next/koreaOfRecord/money.do'],
+ h50s:['돈버는 이야기, 「1959년부터 순대국 가격 변화」 (대림동 먼지막순대국 가게 기록, 1959년 150환)','https://truemoney.kr/%EC%88%9C%EB%8C%80%EA%B5%AD-%EA%B0%80%EA%B2%A9/'],
+ h50c:['서울연구원 데이터서울, 「일상소비 생활」 (화랑 약 40환, 진달래 100환·1957)','https://data.si.re.kr/data-seoul/%EC%A7%80%ED%91%9C%EB%A1%9C-%EB%B3%B8-%EC%84%9C%EC%9A%B8-%EB%B3%80%EC%B2%9C-2010/346'],
+ h50b:['내 손안에 서울, 「광복 70년 서울의 변천사」 (1955 버스 2원·영화 35원 = 지금 단위, 당시 20환·350환)','https://mediahub.seoul.go.kr/archives/900732'],
+ h50r:['에브리뉴스, 「쌀 한가마니 값 1950년대는 위풍당당」 (1958 쌀 80kg 26,766환, 가구 월급 93,272환)','http://www.everynews.co.kr/news/articleView.html?idxno=28658'],
+ h50y:['한국민족문화대백과사전, 「엿」','https://encykorea.aks.ac.kr/Article/E0035926']});
+// [이름, 값(환), 근거 r=기록·e=추정·x=팔지 않음, 종류 eat/top/shoes/hand, 설명]
+const H50={
+ e50_us:[['미제 초콜릿 한 개',100,'e','eat','미군 부대에서 흘러나온 귀한 과자. 담배 한 갑 값과 비슷하게 매김'],['미제 껌 한 통',30,'e','eat','아이들이 미군 트럭을 따라다니며 외치던 그 껌'],['군용 담요',1500,'e','hand','겨울을 나는 데 귀한 물건'],['군화',2000,'e','shoes','튼튼해서 인기였던 신발']],
+ e50_can:[['고기 통조림',250,'e','eat','미군 전투식량에서 나온 깡통. 다 먹으면 빈 깡통이 남아요'],['과일 통조림',200,'e','eat','달콤한 미제 깡통. 다 먹으면 빈 깡통이 남아요'],['비스킷 한 봉',50,'e','eat','상자째 들어와 봉지로 나눠 팔기도 함']],
+ e50_soup:[['국밥 한 그릇',150,'r','eat','솥에서 바로 떠 주는 한 그릇. 1959년 순대국 한 그릇 150환 기록에 맞춤','h50s'],['빈대떡 한 장',50,'e','eat','녹두를 갈아 부친 전'],['막걸리 한 사발',0,'x','','어른 술이라 놀이에서는 팔지 않아요']],
+ e50_mil:[['검게 물들인 군복',1000,'e','top','미군 군복을 검게 물들여 평상복으로'],['미군 야전 상의',2500,'e','top','두꺼운 겉옷'],['군용 담요',1500,'e','hand','이불과 외투 감으로 씀']],
+ e50_dye:[['검게 물들인 군복',1000,'e','top','염색 삯을 포함한 값'],['군복 수선',0,'x','','몸에 맞게 줄이는 일. 옷을 사면 그냥 맞춰 줘요']],
+ e50_cig:[['양담배',0,'x','','단속 대상이던 외국 담배. 놀이에서는 팔지 않아요. 참고로 국산 진달래는 한 갑 100환(1957), 화랑은 약 40환이었어요','h50c'],['외국 화장품 (크림)',300,'e','hand','미제 크림 한 통'],['미제 라이터',0,'x','','놀이에서는 팔지 않아요']],
+ e50_shoe:[['검정 고무신',150,'e','shoes','질기고 싸서 누구나 신던 신'],['흰 고무신',200,'e','shoes','나들이용'],['양은 냄비',300,'e','hand','가볍고 싼 냄비'],['성냥 한 갑',10,'e','hand','살림 필수품']],
+ e50_yeot:[['엿 한 가락',10,'e','eat','가위 장단에 맞춰 끊어 주는 엿'],['고물과 엿 바꾸기',0,'t','','빈 깡통·빈 병·헌 고무신 같은 고물 하나에 엿 한 가락','h50y']]};
+ECAT.e50_yeot={n:'엿장수 리어카',src:'h50y',it:[['엿','가위로 끊어 파는 엿'],['고물 바꾸기','고물을 가져오면 엿과 바꿔 줌']],note:'리어카 모습은 연출입니다.'};
+CATNAME.e50_yeot='엿장수 리어카';
+// each 1950 stall gets a CAT list of the things it really sells, priced in today's won (환 × 60), so bag, wearing and eating all work as before
+const H50ID={},H50K={};
+for(const k in H50){const L=[];H50[k].forEach((r,i)=>{if(r[2]==='x'||r[2]==='t')return;H50ID[k+'#'+i]=`h50_${k.slice(4)}#${L.length}`;L.push(`${r[0]}|${r[1]*H50R}|${r[4]}`);
+  H50K[r[0]]=r[3]==='eat'?['eat']:r[3]==='hand'?['hand','shop']:[r[3],r[0]]});CAT['h50_'+k.slice(4)]=L}
+Object.assign(TOPC,{'물들인 군복':'#26262a','야전 상의':'#4b5a3a'});
+Object.assign(SHOEC,{'흰 고무신':'#e8e4dc','검정 고무신':'#1d1d1f','군화':'#3a2a1e'});
+{const _ik=itemKind;itemKind=function(raw){return H50K[raw]||_ik(raw)}}
+const h50Hw=id=>Math.round(priceOf(id)/H50R);
+// scrap (고물) the player picks up in the 1950s scene, kept as a plain count
+let h50Junk=+load('ndm-h50-junk',0)||0;
+function h50AddJunk(n,what){h50Junk=Math.max(0,h50Junk+n);save('ndm-h50-junk',h50Junk);if(n>0)toast(TCF('{0}을(를) 주웠어요. 고물 {1}개 · 엿장수에게 엿과 바꿀 수 있어요',TC(what),h50Junk));try{renderBag()}catch(e){}}
+// money chip and bag in hwan while in the 1950s
+let h50Shown=null;
+{const _rw=renderWallet;renderWallet=function(){if(!H50on()){if(h50Shown!==null){h50Shown=null;wShown=null}return _rw.apply(this,arguments)}
+  wAnim++;const v=$('#moneyV'),bw=$('#bagWon'),b=$('#bWallet'),h=h50Of(wallet);if(bw)bw.textContent=hwan(h)+' · '+TCF('지금 돈 {0}',won(wallet));if(b)b.setAttribute('aria-label',TC('가진 돈')+' '+hwan(h)+' · '+TC('소지품'));
+  if(v){if(h50Shown!==null&&h50Shown!==h&&b){b.classList.remove('up','down');b.classList.add(h>h50Shown?'up':'down');setTimeout(()=>b.classList.remove('up','down'),850)}v.textContent=hwan(h)}h50Shown=h;wShown=wallet}}
+{const _earn=earn;earn=function(n,why){const w0=wallet;const r=_earn.apply(this,arguments);if(H50on()){const d=wallet-w0;coinEl.innerHTML=`+${hwan(d/H50R)}<small>${esc(TC(why))} · ${esc(TC('가진 돈'))} ${hwan(h50Of(wallet))}</small>`}return r}}
+{const _se=setEra;setEra=function(){const r=_se.apply(this,arguments);try{renderWallet();renderBag()}catch(e){}return r}}
+// buy one thing at a 1950 stall: same as buyNow, with the price told in hwan
+function h50Buy(id){const it=item(id);if(!it||!it.p)return;const p=priceOf(id);if(p>wallet){toast(TCF('돈이 모자라요. {0} 필요한데 {1} 있어요. 미션이나 놀이로 돈을 모아 보세요',hwan(p/H50R),hwan(h50Of(wallet))));return}
+ wallet-=p;save('ndm-money',wallet);inv[id]=(inv[id]||0)+1;const kd=itemKind(rawName(id)),ate=kd[0]==='eat';if(!ate)wear[kd[0]]=id;
+ save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);renderWallet();try{confetti()}catch(e){}toast(TCF('{0} 냈어요. 남은 돈 {1}',hwan(p/H50R),hwan(h50Of(wallet))));
+ if(!ate)setTimeout(()=>{try{showcase(kd[0]==='hand'?'hand':'wear',rawName(id))}catch(e){}},700);
+ if(ate){setTimeout(()=>eat(id),900);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}try{renderBag()}catch(e){}try{renderInv()}catch(e){}try{checkQuests()}catch(e){}
+ const v=h50VendorAt();if(v){try{emote(v,TC(ate?'맛있게 드세요':'잘 쓰세요'),2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}catch(e){}}
+ if(openKey&&ECAT[openKey])try{eraGoods(openKey)}catch(e){}}
+// a canned food leaves an empty can behind (scrap for the taffy man)
+{const _eat=eat;eat=function(id){const r=_eat.apply(this,arguments);try{if(/통조림/.test(rawName(id)))setTimeout(()=>h50AddJunk(1,'빈 깡통'),6500)}catch(e){}return r}}
+function h50VendorAt(){const s=near&&near.s;if(!s)return null;try{return rx9VendorOnly(s)}catch(e){return null}}
+function h50Haggle(ck,v){const ids=H50[ck].map((r,i)=>H50ID[ck+'#'+i]).filter(Boolean);if(!ids.length)return;
+ if(ids.every(id=>tried[id])){toast(TC('이 천막에서는 이미 흥정했어요'));return}
+ if(v){rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1)}RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'좀 싸게 해 줘요',1.8,1);
+ const ok=rnd()<.5;ids.forEach(id=>{tried[id]=1;if(ok)deal[id]=.1});save('ndm-tried',tried);save('ndm-deal',deal);
+ setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 이 천막 물건을 1할(10%) 깎아 줘요':'흥정 실패. 상인이 값을 그대로 받겠대요'));if(openKey===ck)try{eraGoods(ck)}catch(e){}},1100)}
+function h50Trade(){const v=h50VendorAt();if(h50Junk<1){toast(TC('고물이 없어요. 무너진 건물 둘레에서 빈 깡통이나 빈 병을 찾아보세요'));if(v)emote(v,TC('고물 가져오면 엿 줘!'),2,1);return}
+ h50AddJunk(-1);const id=H50ID['e50_yeot#0'];inv[id]=(inv[id]||0)+1;save('ndm-inv',inv);if(v){emote(v,TC('옜다, 엿 한 가락!'),2,1);try{rx10Do(v,'face',2.4,0);rx10Do(v,'nod',1.2,.3)}catch(e){}}
+ toast(TCF('고물 하나를 엿 한 가락과 바꿨어요. 남은 고물 {0}개',h50Junk));setTimeout(()=>{eat(id);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv);try{renderBag()}catch(e){}},900);if(openKey==='e50_yeot')try{eraGoods('e50_yeot')}catch(e){}}
+// the goods list of a 1950 stall: hwan price, today's worth, where the price comes from, and buy buttons
+const H50NOTE=()=>`<details class="h50d"><summary>${TC('1950년대 돈 이야기 · 환(圜)')}</summary><ul>
+<li>${TC('1953년 2월 15일 화폐개혁으로 100원이 1환이 됐고, 1962년 6월 10일 다시 10환이 1원이 됐어요. 그래서 이 장면의 값은 환으로 받아요.')}</li>
+<li>${TC('지폐는 1·5·10·100·500·1000환, 동전은 1959년에 10·50·100환이 나왔어요.')}</li>
+<li>${TC('1환은 지금 돈 약 60원으로 계산했어요. 순대국 150환(1959)→약 1만 원, 시내버스 약 20환(1955)→1,500원, 담배 진달래 100환(1957)→4,500원, 영화 약 350환(1955)→약 1만 5천 원을 평균 낸 값이에요.')}</li>
+<li>${TC('쌀은 지금보다 훨씬 비쌌어요. 1958년 쌀 한 가마(80kg)가 26,766환으로, 서울 근로자 가구 한 달 벌이 93,272환의 3할쯤이었어요.')}</li>
+<li>${TC('「기록」은 당시 값 기록에 맞춘 값, 「추정」은 기록이 없어 같은 무렵 기록된 값들과 견주어 매긴 놀이값이에요.')}</li></ul>
+<p class="src">${['h50m','h50s','h50c','h50b','h50r'].map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</p></details>`;
+{const _eg=eraGoods;eraGoods=function(ck){if(!H50[ck])return _eg.apply(this,arguments);const E=ECAT[ck],s=SRC[E.src]||SRC.h50y;
+ goods.innerHTML=`<h3>${TC('그 시절 물건과 값')}</h3><p class="src">${TCF('값은 1950년대 후반 무렵 · 단위 환 · 가진 돈 {0}',hwan(h50Of(wallet)))}${s?` · ${TC('품목 출처')} <a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:''}${E.note?' · '+esc(TC(E.note)):''}</p>`+
+ H50[ck].map((r,i)=>{const id=H50ID[ck+'#'+i],badge=r[2]==='r'?`<span class="badge">${TC('기록')}</span>`:r[2]==='e'?`<span class="badge ex">${TC('추정')}</span>`:'';
+  const src=r[5]&&SRC[r[5]]?` <a href="${SRC[r[5]][1]}" target="_blank" rel="noopener">${TC('출처')}</a>`:'';
+  if(r[2]==='t')return`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))} · ${TCF('가진 고물 {0}개',h50Junk)}${src}</span></div><em class="q">${TC('고물 1개')}</em><div class="acts"><button class="add" data-h50t="1">${TC('바꾸기')}</button></div></li>`;
+  if(r[2]==='x')return`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))}${src}</span></div><em class="q">${TC('팔지 않음')}</em><span></span></li>`;
+  const h=h50Hw(id),dl=deal[id];
+  return`<li class="item"><div><b>${badge}${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))}${src} · ${TCF('지금 돈 약 {0}',won(priceOf(id)))}</span></div><em>${dl?`<s>${hwan(r[1])}</s>`:''}${hwan(h)}</em><div class="acts"><button class="add" data-h50="${esc(id)}">${TC(r[3]==='eat'?'사 먹기':'사기')}</button></div></li>`}).join('')+
+ (H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!tried[H50ID[ck+'#'+i]])?`<li class="item"><div><span class="d">${TC('흥정은 한 천막에 한 번. 잘되면 1할 깎아 줘요.')}</span></div><span></span><div class="acts"><button class="hg" data-h50h="${esc(ck)}">${TC('흥정')}</button></div></li>`:'')+H50NOTE()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h50],[data-h50t],[data-h50h]');if(!b||!b.closest('#goods'))return;e.stopPropagation();
+ if(b.dataset.h50)h50Buy(b.dataset.h50);else if(b.dataset.h50t)h50Trade();else h50Haggle(b.dataset.h50h,h50VendorAt())},true);
+{const st=document.createElement('style');st.textContent='.h50d{margin:10px 0 4px;font-size:13px;line-height:1.5}.h50d summary{cursor:pointer;font-weight:700;padding:6px 0}.h50d ul{margin:4px 0 6px;padding-left:18px}.h50d li{margin:3px 0}';document.head.appendChild(st)}
+// bag: scrap count line
+{const _rb=renderBag;renderBag=function(){const r=_rb.apply(this,arguments);try{const el=$('#bagList');if(el&&h50Junk>0)el.insertAdjacentHTML('beforeend',`<li class="item"><div><b>🥫 ${TC('고물')}</b><span class="d">${TCF('{0}개 · 1950년대 엿장수에게 엿과 바꿔요',h50Junk)}</span></div><span></span></li>`)}catch(e){}return r}}
+// the 엿장수 cart and scrap piles, built with the rest of the 1950 street
+const H50J=[];let h50Yeot=null;
+{const _bl=buildEraLife;buildEraLife=function(id,grp){const r=_bl.apply(this,arguments);if(id==='1950')try{h50Build(grp)}catch(e){console.error(e)}return r}}
+function h50Spot(tx,tz,minD,loose){let best=null,bd=1e9;along(mainPath,2.5,(p,d)=>{for(const s of[-1,1]){const lat=[d[1]*s,-d[0]*s];const x=p[0]+lat[0]*2.4,z=p[1]+lat[1]*2.4;
+  let ok=true;if(!loose)for(let k=0;k<8&&ok;k++){const an=k*Math.PI/4;if(!free(x+Math.cos(an)*1.7,z+Math.sin(an)*1.7))ok=false}if(!ok||!free(x,z))continue;if(cartPts.some(([q])=>Math.hypot(q[0]-x,q[1]-z)<(loose?3:minD+1)))continue;if(shops.some(q=>(q.era8||'now')==='1950'&&Math.hypot(q.px-x,q.pz-z)<(loose?3:minD)))continue;if(H50J.some(q=>Math.hypot(q.x-x,q.z-z)<minD))continue;
+  const dd=Math.hypot(x-tx,z-tz);if(dd<bd){bd=dd;best={x,z,d,lat}}}});return best}
+function h50Build(grp){
+ const f=FP.e50_yankee||{px:58,pz:-84},S=h50Spot(f.px-14,f.pz+10,5);
+ if(S){const G=new THREE.Group();G.position.set(S.x,0,S.z);G.rotation.y=Math.atan2(S.d[0],S.d[1]);grp.add(G);const B=(w,h,d,c,x,y,z)=>box(w,h,d,M(c),x,y,z,G,false);
+  // a two-wheeled handcart with a flat wooden tray of taffy slabs and the big scissors
+  B(1.0,.06,1.6,'#7a5a3a',0,.8,0);for(const x of[-.52,.52])B(.04,.12,1.6,'#6a4a30',x,.88,0);for(const x of[-.6,.6]){const w=cyl(.3,.05,M('#2a2a2a'),x,.3,.1,G,14);w.rotation.z=Math.PI/2}
+  for(const x of[-.35,.35]){const h=cyl(.022,.85,M('#6a4a30'),x,.8,-1.15,G,5);h.rotation.x=Math.PI/2}
+  B(.86,.05,1.1,'#d8c39a',0,.86,.1);for(let q=0;q<10;q++)B(.07,.035,.42,q%2?'#c99a52':'#b8843e',-.34+(q%5)*.17,.9,-.15+Math.floor(q/5)*.5);
+  const sc=new THREE.Group();sc.position.set(.3,.92,.55);sc.rotation.y=.6;G.add(sc);for(const r of[-.18,.18]){const bl=box(.035,.012,.42,M('#5a5a5a'),0,0,0,sc,false);bl.rotation.y=r}
+  sign('엿 · 고물 삽니다','#e8d9b8','#3a2416',1.05,.3,G,0,1.25,-.85,Math.PI);
+  const V=eraPerson('1950',S.x+S.lat[0]*1.05,S.z+S.lat[1]*1.05,Math.atan2(-S.lat[0],-S.lat[1]),{act:'vend',call:'엿 사려~ 고물 받아요!',fem:false,i:3});
+  h50Yeot={V,x:S.x,z:S.z,sc};
+  const[sx,sz]=[S.x-S.lat[0]*1.2,S.z-S.lat[1]*1.2];shops.push({n:'엿장수 리어카',cat:'e50_yeot',px:sx,pz:sz,era8:'1950',eraStall:1});
+  for(let q=0;q<2;q++)eraPerson('1950',S.x-S.lat[0]*1.6+S.d[0]*(q?.7:-.5),S.z-S.lat[1]*1.6+S.d[1]*(q?.7:-.5),Math.atan2(S.lat[0],S.lat[1]),{act:'browse',kid:true,i:5+q})}
+ // scrap piles: an empty can, a bottle and rusty bits beside the street, mostly near the burnt-out shells
+ const ruins=blds.filter(b=>b.ruin50).map(b=>{let x=0,z=0;b.p.forEach(p=>{x+=p[0];z+=p[1]});return[x/b.p.length,z/b.p.length]});
+ const targets=(ruins.length?ruins:[[0,0]]).filter((p,i)=>i%Math.max(1,Math.floor(ruins.length/8))===0).slice(0,8);
+ const kinds=['빈 깡통','빈 병','헌 고무신','쇠붙이'];
+ targets.forEach((t,i)=>{const S=h50Spot(t[0],t[1],7,1);if(!S)return;const g=new THREE.Group();g.position.set(S.x+S.lat[0]*.6,0,S.z+S.lat[1]*.6);g.rotation.y=i*1.7;g.scale.setScalar(1.35);grp.add(g);const k=kinds[i%4];
+  if(k==='빈 깡통'){const c=cyl(.06,.14,M('#9a9a96'),0,.07,0,g,8);c.rotation.z=Math.PI/2;cyl(.06,.13,M('#b8322a'),.18,.065,.1,g,8)}
+  else if(k==='빈 병'){const b=cyl(.05,.24,M('#3f6a4a'),0,.06,0,g,8);b.rotation.z=Math.PI/2;cyl(.05,.22,M('#7a6a4a'),.15,.11,.12,g,8)}
+  else if(k==='헌 고무신'){box(.1,.06,.27,M('#1d1d1f'),0,.03,0,g,false);box(.1,.06,.27,M('#2a2a2a'),.14,.03,.06,g,false).rotation.y=.5}
+  else{box(.3,.03,.08,M('#7a4a2e'),0,.02,0,g,false).rotation.y=.4;box(.2,.05,.05,M('#5a3a22'),.06,.05,.08,g,false)}
+  box(.5,.03,.4,M('#6b6258'),.05,.012,.02,g,false);H50J.push({x:g.position.x,z:g.position.z,g,k,t:0})})}
+function h50JunkNear(){if(!H50on())return null;const now=performance.now()/1000;let b=null,bd=1.8;for(const j of H50J){if(j.t>now)continue;const d=Math.hypot(j.x-pos.x,j.z-pos.z);if(d<bd){bd=d;b=j}}return b}
+function h50Pick(j){j.t=performance.now()/1000+240;j.g.visible=false;RX9.anim={k:'bow',t0:performance.now()/1000};try{mClick()}catch(e){}h50AddJunk(1,j.k)}
+// menu: buy & eat, haggle, trade scrap, pick scrap
+{const _rb=rx9Build;rx9Build=function(){const R=_rb.apply(this,arguments);if(!H50on()||eating||drive||ride||(typeof PS9!=='undefined'&&PS9.on))return R;
+  const j=h50JunkNear();if(j&&!(typeof PS9!=='undefined'&&PS9.on)&&!eating){R.title=R.title||TC('고물 더미');R.L.unshift({l:TCF('고물 줍기 · {0}',TC(j.k)),raw:1,f:()=>h50Pick(j)})}
+  const sh=near&&near.s;if(!sh||!H50[sh.cat])return R;const ck=sh.cat;let v0=null;try{v0=rx9VendorOnly(sh)}catch(e){}
+  R.L=R.L.filter(q=>q.l!=='맛보기'&&q.l!=='흥정하기'&&!/^사 먹기/.test(q.l));let at=Math.max(1,R.L.findIndex(q=>q.l==='구경하기')+1);
+  const add=o=>{R.L.splice(at++,0,o)};
+  if(ck==='e50_yeot'){const id=H50ID['e50_yeot#0'];add({l:TCF('엿 사 먹기 · {0}',hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)});add({l:TCF('고물과 엿 바꾸기 · 고물 {0}개',h50Junk),raw:1,f:h50Trade});return R}
+  const fi=H50[ck].findIndex(r=>r[3]==='eat'&&r[2]!=='x');if(fi>=0){const id=H50ID[ck+'#'+fi];add({l:TCF('{0} 사 먹기 · {1}',TC(H50[ck][fi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}
+  else{const wi=H50[ck].findIndex(r=>r[3]&&r[3]!=='eat'&&r[3]!=='hand'&&r[2]!=='x');if(wi>=0){const id=H50ID[ck+'#'+wi];add({l:TCF('{0} 사기 · {1}',TC(H50[ck][wi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}}
+  if(v0&&H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!tried[H50ID[ck+'#'+i]]))add({l:'흥정하기',f:()=>h50Haggle(ck,v0)});return R}}
+// the taffy man's scissors: a clack-clack rhythm you hear as you come near, and now and then a call
+setInterval(()=>{try{if(!H50on()||!h50Yeot||!player||document.hidden)return;const d=Math.hypot(h50Yeot.x-pos.x,h50Yeot.z-pos.z);if(d>16)return;
+ const sc=h50Yeot.sc;if(sc){sc.rotation.z=.25;setTimeout(()=>sc.rotation.z=0,120)}
+ if(typeof AC!=='undefined'&&AC&&AC.state==='running'&&!(typeof SND!=='undefined'&&SND.amb===false)){const C=AC,now=C.currentTime,vol=.22*Math.max(0,1-d/16);
+  for(const[dl,v]of[[0,1],[.16,.8],[.42,1]]){const n=C.sampleRate*.035|0,b=C.createBuffer(1,n,C.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=4;const g=C.createGain();g.gain.value=vol*v;s.connect(f).connect(g).connect(C.destination);s.start(now+dl)}}
+ if(rnd()<.12&&h50Yeot.V)emote(h50Yeot.V,TC(['엿 사려~','철컥철컥, 엿이 왔어요','빈 병, 헌 고무신 받아요!'][Math.floor(rnd()*3)]),2.2,1)}catch(e){}},1400);
+// words for the other languages
+try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'],'{0} 냈어요. 남은 돈 {1}':['Paid {0}. {1} left.','{0}払いました。残り{1}','付了{0}，还剩{1}'],
+ '돈이 모자라요. {0} 필요한데 {1} 있어요. 미션이나 놀이로 돈을 모아 보세요':['Not enough money: {0} needed, you have {1}. Earn more with missions and games.','お金が足りません。{0}必要で、{1}あります。','钱不够：需要{0}，你有{1}。'],
+ '맛있게 드세요':['Enjoy!','どうぞ召し上がれ','请慢用'],'잘 쓰세요':['Use it well','大事に使ってね','好好用吧'],'이 천막에서는 이미 흥정했어요':['You already haggled at this stall','この店ではもう値切りました','这个摊位已经讲过价了'],
+ '흥정 성공! 이 천막 물건을 1할(10%) 깎아 줘요':['Deal! 10% off everything at this stall','値切り成功！この店の品が1割引','讲价成功！这个摊位便宜一成'],'흥정 실패. 상인이 값을 그대로 받겠대요':['No luck. The vendor keeps the price','値切り失敗。値段はそのまま','讲价失败，摊主不让价'],
+ '고물이 없어요. 무너진 건물 둘레에서 빈 깡통이나 빈 병을 찾아보세요':['No scrap yet. Look round the ruined buildings for empty cans or bottles','くず物がありません。焼け跡のまわりで空き缶や空き瓶を探そう','没有废品。去废墟周围找找空罐或空瓶吧'],
+ '고물 가져오면 엿 줘!':['Bring scrap and get taffy!','くず物を持ってきたら飴をやるよ！','拿废品来换麦芽糖！'],'옜다, 엿 한 가락!':['Here, a stick of taffy!','ほら、飴一本！','给，一根麦芽糖！'],
+ '고물 하나를 엿 한 가락과 바꿨어요. 남은 고물 {0}개':['Swapped one piece of scrap for taffy. Scrap left: {0}','くず物1つを飴と交換。残り{0}個','用一件废品换了麦芽糖。还剩{0}件'],
+ '{0}을(를) 주웠어요. 고물 {1}개 · 엿장수에게 엿과 바꿀 수 있어요':['Picked up {0}. Scrap: {1}. Swap it for taffy at the taffy cart','{0}を拾いました。くず物{1}個・飴屋で飴と交換できます','捡到了{0}。废品{1}件，可以去换麦芽糖'],
+ '그 시절 물건과 값':['Goods and prices of the time','当時の品物と値段','当年的物品和价格'],'값은 1950년대 후반 무렵 · 단위 환 · 가진 돈 {0}':['Late-1950s prices in hwan · you have {0}','1950年代後半の値段・単位ファン・所持金{0}','1950年代后期价格·单位圜·持有{0}'],
+ '기록':['Record','記録','有记录'],'추정':['Estimate','推定','估算'],'팔지 않음':['Not sold','売らない','不卖'],'사 먹기':['Buy & eat','買って食べる','买来吃'],'바꾸기':['Swap','交換','交换'],'고물 1개':['1 scrap','くず物1個','废品1件'],
+ '가진 고물 {0}개':['You have {0} scrap','くず物{0}個','有{0}件废品'],'흥정은 한 천막에 한 번. 잘되면 1할 깎아 줘요.':['One haggle per stall; if it works you get 10% off.','値切りは一店に一回。成功で1割引。','每个摊位讲价一次，成功便宜一成。'],
+ '고물':['Scrap','くず物','废品'],'{0}개 · 1950년대 엿장수에게 엿과 바꿔요':['{0} · swap for taffy at the 1950s taffy cart','{0}個・1950年代の飴屋で飴と交換','{0}件·可在1950年代换麦芽糖'],'고물 더미':['Scrap pile','くず物の山','废品堆'],
+ '고물 줍기 · {0}':['Pick up · {0}','拾う · {0}','捡起 · {0}'],'엿 사 먹기 · {0}':['Buy taffy · {0}','飴を買う · {0}','买麦芽糖 · {0}'],'고물과 엿 바꾸기 · 고물 {0}개':['Swap scrap for taffy · {0} scrap','くず物と飴を交換 · {0}個','用废品换糖 · {0}件'],
+ '{0} 사 먹기 · {1}':['Eat {0} · {1}','{0}を食べる · {1}','吃{0} · {1}'],'{0} 사기 · {1}':['Buy {0} · {1}','{0}を買う · {1}','买{0} · {1}'],
+ '1950년대 돈 이야기 · 환(圜)':['Money in the 1950s · the hwan','1950年代のお金・ファン(圜)','1950年代的钱·圜'],
+ '1953년 2월 15일 화폐개혁으로 100원이 1환이 됐고, 1962년 6월 10일 다시 10환이 1원이 됐어요. 그래서 이 장면의 값은 환으로 받아요.':['In the reform of 15 Feb 1953, 100 won became 1 hwan; on 10 June 1962, 10 hwan became 1 won. So prices in this scene are in hwan.','1953年2月15日の通貨改革で100ウォンが1ファンに、1962年6月10日に10ファンが1ウォンになりました。','1953年2月15日币制改革100元改为1圜，1962年6月10日10圜改为1元。'],
+ '지폐는 1·5·10·100·500·1000환, 동전은 1959년에 10·50·100환이 나왔어요.':['Notes: 1, 5, 10, 100, 500, 1000 hwan; coins of 10, 50, 100 hwan came in 1959.','紙幣は1・5・10・100・500・1000ファン、硬貨は1959年に10・50・100ファン。','纸币1·5·10·100·500·1000圜，1959年发行10·50·100圜硬币。'],
+ '1환은 지금 돈 약 60원으로 계산했어요. 순대국 150환(1959)→약 1만 원, 시내버스 약 20환(1955)→1,500원, 담배 진달래 100환(1957)→4,500원, 영화 약 350환(1955)→약 1만 5천 원을 평균 낸 값이에요.':['1 hwan is counted as about 60 of today\'s won: the average of sundae soup 150 hwan (1959) vs about 10,000 won, a city bus about 20 hwan (1955) vs 1,500 won, Jindallae cigarettes 100 hwan (1957) vs 4,500 won and a film about 350 hwan (1955) vs about 15,000 won.','1ファンは今のお金で約60ウォンとして計算しました。','1圜按现在约60韩元计算。'],
+ '쌀은 지금보다 훨씬 비쌌어요. 1958년 쌀 한 가마(80kg)가 26,766환으로, 서울 근로자 가구 한 달 벌이 93,272환의 3할쯤이었어요.':['Rice was far dearer than today: in 1958 an 80 kg sack cost 26,766 hwan, about 30% of a Seoul worker household\'s monthly income of 93,272 hwan.','米は今よりずっと高く、1958年に80kgで26,766ファン、ソウルの勤労世帯の月収93,272ファンの約3割でした。','大米比现在贵得多：1958年80公斤26,766圜，约占首尔工薪家庭月收入93,272圜的三成。'],
+ '「기록」은 당시 값 기록에 맞춘 값, 「추정」은 기록이 없어 같은 무렵 기록된 값들과 견주어 매긴 놀이값이에요.':['"Record" follows a price on record; "Estimate" is a play price set against recorded prices of the time.','「記録」は当時の記録どおり、「推定」は記録がなく同時期の値段と比べて決めた遊び用の値段です。','“有记录”按当时记录定价，“估算”是参照同期价格定的游戏价。'],
+ '미제 초콜릿 한 개':['American chocolate bar','米国製チョコレート','美国巧克力'],'미제 껌 한 통':['Pack of American gum','米国製ガム','美国口香糖'],'군용 담요':['Army blanket','軍用毛布','军用毛毯'],'군화':['Army boots','軍靴','军靴'],
+ '고기 통조림':['Canned meat','肉の缶詰','肉罐头'],'과일 통조림':['Canned fruit','果物の缶詰','水果罐头'],'비스킷 한 봉':['Bag of biscuits','ビスケット一袋','一袋饼干'],'국밥 한 그릇':['Bowl of gukbap','クッパ一杯','一碗汤饭'],'빈대떡 한 장':['Mung bean pancake','ピンデトック','绿豆煎饼'],
+ '막걸리 한 사발':['Bowl of makgeolli','マッコリ一杯','一碗米酒'],'검게 물들인 군복':['Army uniform dyed black','黒く染めた軍服','染黑的军装'],'미군 야전 상의':['US field jacket','米軍の野戦上着','美军野战上衣'],'군복 수선':['Uniform alterations','軍服の直し','军装修改'],
+ '양담배':['Foreign cigarettes','洋タバコ','洋烟'],'외국 화장품 (크림)':['Foreign face cream','外国の化粧品(クリーム)','外国化妆品(面霜)'],'미제 라이터':['American lighter','米国製ライター','美国打火机'],'검정 고무신':['Black rubber shoes','黒いゴム靴','黑胶鞋'],'흰 고무신':['White rubber shoes','白いゴム靴','白胶鞋'],
+ '양은 냄비':['Aluminium pot','アルミ鍋','铝锅'],'성냥 한 갑':['Box of matches','マッチ一箱','一盒火柴'],'엿 한 가락':['Stick of taffy','飴一本','一根麦芽糖'],'고물과 엿 바꾸기':['Swap scrap for taffy','くず物と飴の交換','用废品换麦芽糖'],'엿장수 리어카':['Taffy cart','飴売りの屋台','麦芽糖小推车'],
+ '빈 깡통':['an empty can','空き缶','空罐'],'빈 병':['an empty bottle','空き瓶','空瓶'],'헌 고무신':['worn rubber shoes','古いゴム靴','旧胶鞋'],'쇠붙이':['scrap iron','鉄くず','废铁'],
+ '엿 사려~':['Taffy for sale!','飴はいらんかね〜','卖麦芽糖咯~'],'철컥철컥, 엿이 왔어요':['Clack clack, the taffy man is here','チャキチャキ、飴屋だよ','咔嚓咔嚓，卖糖的来啦'],'빈 병, 헌 고무신 받아요!':['Empty bottles, old shoes taken!','空き瓶、古いゴム靴、引き取るよ！','收空瓶、旧胶鞋！']};
+ for(const k in A)if(!I18N.CT[k])I18N.CT[k]=A[k]}catch(e){console.error(e)}
+if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
+try{if(H50on())renderWallet()}catch(e){}
+window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h50Trade,yeot:()=>h50Yeot};
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -10325,6 +10638,7 @@ if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent=tr('캐
 }
 </script>
 <div id="hitFx" hidden></div>
+<script src="dc11.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
