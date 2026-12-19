@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.145-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.147-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -286,6 +286,7 @@ const pp=s=>s.split(';').map(p=>p.split(',').map(Number));
 const roads=D.H.trim().split('\n').map(l=>{const[t,n,w,p]=l.split('|');return{t,n,w:+w||0,p:pp(p)}});
 // v10.107 '서울로 7017' in the map data runs above the middle of 퇴계로 (the old 서울역고가), so it is not drawn or walked as ground paving
 roads.forEach(r=>{if(r.t==='pedestrian'&&/^서울로/.test(r.n))r.sky=1});
+{const r=roads.find(r=>r.sky);if(r){const e=r.p[r.p.length-1];if(Math.hypot(e[0]+126,e[1]-262)<3)r.p.push([-150,273],[-172,283.3])}} // v10.130 서울로를 지도 가장자리 바로 앞까지(사용자 요청)
 const blds=D.B.trim().split('\n').map(l=>{const[lv,n,p]=l.split('|');const pts=pp(p);const f=pts[0],e=pts[pts.length-1];if(pts.length>2&&f[0]===e[0]&&f[1]===e[1])pts.pop();return{lv:+lv||0,n,p:pts}});
 const pois=D.P.trim().split('\n').map(l=>{const[n,k,c]=l.split('|');const[x,z]=c.split(',').map(Number);return{n,k,x,z}});
 
@@ -913,6 +914,45 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
   const v=window.__era==='1970'&&!window.__in;if(G.visible!==v)G.visible=v;if(!v)return;
   try{const n=night?1:0;if(n!==f.n){f.n=n;lampM.color.set(n?'#ffcf73':'#d8d2c0');for(const l of lights)l.visible=!!n}if(Math.hypot(pos.x-Q[0].x,pos.z-Q[0].z)<420)carsTick(dt)}catch(e){}})();
 })();
+// ---------- PANO (v10.130): 사진을 넓은 원통 화면에 펼쳐 보이고, 화면을 밀어(스와이프·드래그·방향키) 시선을 옮기는 파노라마 보기.
+// 사용자 요청: 서울로 쉼자리에서 서울로 사진을 파노라마처럼 펼쳐 보는 이벤트. 다른 명소에도 쓰도록 PANO.open({src,cap,url,title,note,arc}) 하나로 만듦.
+// Its own small WebGL view over the game, made on open and thrown away on close (phones keep one extra context only while it is open).
+(()=>{const PANO=window.PANO={on:false};
+ const tx=(k)=>{try{return TC(k)}catch(e){return k}};
+ try{Object.assign(I18N.CT,{'화면을 좌우로 밀어 둘러보세요':['Swipe left and right to look around','画面を左右にスワイプして見回しましょう','左右滑动屏幕环顾四周'],'파노라마 닫기':['Close panorama','パノラマを閉じる','关闭全景'],'원본':I18N.CT['원본']||['Original','原本','原图']})}catch(e){}
+ PANO.open=function(o){if(PANO.on||!window.THREE)return;PANO.on=true;const wrap=document.createElement('div');wrap.id='pano';
+  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:#0c1014;opacity:0;transition:opacity .6s;touch-action:none;user-select:none;-webkit-user-select:none';
+  wrap.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab"></canvas>
+   <div style="position:absolute;left:0;right:0;top:0;padding:14px 64px 26px 16px;background:linear-gradient(#000a,#0000);color:#fff;font:600 16px/1.35 system-ui,sans-serif">${esc(tx(o.title||''))}<div style="font:400 12.5px/1.4 system-ui,sans-serif;opacity:.85;margin-top:3px">${esc(tx(o.note||''))}</div></div>
+   <button aria-label="${esc(tx('파노라마 닫기'))}" style="position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;font-size:22px;cursor:pointer">✕</button>
+   <div class="ph" style="position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:10px 16px;border-radius:22px;font:600 14px system-ui,sans-serif;pointer-events:none;transition:opacity .8s;white-space:nowrap">👆 ${esc(tx('화면을 좌우로 밀어 둘러보세요'))}</div>
+   <div style="position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(#0000,#000a);color:#ddd;font:400 12px/1.4 system-ui,sans-serif">${esc(tx(o.cap||''))}${o.url?` · <a href="${o.url}" target="_blank" rel="noopener" style="color:#fff">${esc(tx('원본'))}</a>`:''}</div>`;
+  document.body.appendChild(wrap);requestAnimationFrame(()=>wrap.style.opacity=1);
+  const cv=wrap.querySelector('canvas'),hint=wrap.querySelector('.ph');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding}catch(e){wrap.remove();PANO.on=false;return}
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(56,1,.1,100),ARC=o.arc||1.95,RAD=10,AR=o.ar||(9/16),H=RAD*ARC*AR;
+  const mat=new THREE.MeshBasicMaterial({side:THREE.BackSide});const tex=new THREE.TextureLoader().load(o.src,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;mat.map=t;mat.needsUpdate=true});
+  let mesh=null;const build=e=>{if(mesh){S.remove(mesh);mesh.geometry.dispose()}const L=Math.max(.02,ARC*e),g=new THREE.CylinderGeometry(RAD,RAD,H,96,1,true,Math.PI-L/2,L),uv=g.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setX(i,.5-(uv.getX(i)-.5)*e);uv.needsUpdate=true;mesh=new THREE.Mesh(g,mat);S.add(mesh)};build(.02);
+  let yaw=-ARC*.18,pitch=0,vy=0,drag=null,touched=false,t0=performance.now(),last=t0,alive=true,vf=56;
+  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;
+   // vertical view: the whole photo height on a phone held upright, a closer crop on a wide screen so there is still room to look round
+   vf=Math.min(2*Math.atan(H/2/RAD)*180/Math.PI,2*Math.atan(Math.tan(32*Math.PI/180)/C.aspect)*180/Math.PI);C.fov=vf;C.updateProjectionMatrix()};size();addEventListener('resize',size);
+  const lim=()=>{const hf=2*Math.atan(Math.tan(vf*Math.PI/360)*C.aspect),my=Math.max(0,(ARC-hf)/2),mp=Math.max(0,Math.atan(H/2/RAD)-vf*Math.PI/360);yaw=Math.max(-my,Math.min(my,yaw));pitch=Math.max(-mp,Math.min(mp,pitch));return my};
+  const down=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now()};vy=0;cv.style.cursor='grabbing';if(!touched){touched=true;hint.style.opacity=0}};
+  const move=e=>{if(!drag)return;const k=(vf*Math.PI/180)/innerHeight,ny=drag.yaw+(e.clientX-drag.x)*k,np=drag.pitch+(e.clientY-drag.y)*k;const now=performance.now();vy=(ny-yaw)/Math.max(.008,(now-(drag.lt||drag.t))/1000);drag.lt=now;yaw=ny;pitch=np;lim()};
+  const up=()=>{drag=null;cv.style.cursor='grab'};
+  cv.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  const key=e=>{if(e.key==='Escape'){close();e.stopImmediatePropagation()}else if(e.key==='ArrowLeft'||e.key==='a'){vy=.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}else if(e.key==='ArrowRight'||e.key==='d'){vy=-.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}};addEventListener('keydown',key,true);
+  function close(){if(!alive)return;alive=false;removeEventListener('resize',size);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);wrap.style.opacity=0;
+   setTimeout(()=>{try{mesh&&mesh.geometry.dispose();mat.dispose();tex.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}wrap.remove();PANO.on=false;try{o.onClose&&o.onClose()}catch(e){}},600)}
+  PANO.close=close;wrap.querySelector('button').onclick=close;
+  (function f(){if(!alive)return;requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
+   // opening: the photo unrolls from the middle, then the view drifts slowly across until the first touch
+   const e=Math.min(1,t/1.4),ee=1-Math.pow(1-e,3);if(e<1||!mesh.userData.full){build(ee);if(e>=1)mesh.userData.full=1}
+   if(!drag){if(!touched&&t>1.2)vy+=(.07-vy)*Math.min(1,dt*1.5);yaw+=vy*dt;if(touched)vy*=Math.pow(.06,dt);const my=lim();if(!touched&&yaw>=my-1e-3)vy=-Math.abs(vy)*0;}
+   C.rotation.set(pitch,yaw,0,'YXZ');R.render(S,C)})();
+  return close};
+})();
 // ---------- SKW: 서울로 7017 상판 위 걷기 (지금 시대). 교통섬 엘리베이터로 오르내리고, 상판 위에선 유리 난간 안쪽만 걸음 ----------
 // The player's true height is the deck (pos.y = SKW.y); the main loop's gravity floor, jump and camera read SKW.
 // Only the player's own moves (between SKW.P(1) and SKW.P(0) in the main loop) see the deck as the walkable ground; NPCs never do.
@@ -948,6 +988,14 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    if(i%3){cyl(.09,1.4,trunkM,0,1.45,0,g,6);const c=new THREE.Mesh(new THREE.SphereGeometry(.95,10,8),leaf[i%4]);c.position.y=2.45;c.scale.y=.85;c.castShadow=true;g.add(c)}
    else for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),leaf[(i+k)%4]);b.position.set(Math.cos(k*1.26)*(r-.55),.98,Math.sin(k*1.26)*(r-.55));b.scale.y=.7;g.add(b)}
    BIG.push([x,z,r])}}
+ // v10.130 (사용자 요청) 서쪽 끝 엘리베이터: 끝까지 걸어온 뒤 되돌아가지 않고 바로 내려갈 수 있게. 서울로에는 실제로 여러 곳에 내려가는 길이 있음.
+ let WU=LEN-3.4;for(;WU>LEN-30;WU-=.5){const a=along(WU);if(!POTS.some(p=>Math.hypot(p[0]-a.x,p[1]-a.z)<2.3)&&!BIG.some(b=>Math.hypot(b[0]-a.x,b[1]-a.z)<b[2]+1.6))break}
+ const WA=along(WU),WL=[WA.x,WA.z];
+ {const g=new THREE.Group();g.position.set(WL[0],0,WL[1]);g.rotation.y=Math.atan2(WA.tx,WA.tz);nowG.add(g);const gl=new THREE.MeshLambertMaterial({color:'#bfe3f2',transparent:true,opacity:.42}),fr=M('#70777d');
+  for(const[x,z]of[[-.95,-.95],[.95,-.95],[-.95,.95],[.95,.95]])box(.1,DH+2.6,.1,fr,x,(DH+2.6)/2,z,g,false);
+  for(const[w,d,x,z]of[[1.9,.04,0,-.95],[1.9,.04,0,.95],[.04,1.9,-.95,0]])box(w,DH+2.4,d,gl,x,(DH+2.4)/2,z,g,false);
+  box(2.1,.14,2.1,fr,0,DH+2.62,0,g,false);sign('🛗 내려가는 곳','#3b6b55','#ffffff',1.5,.36,g,0,DH+2.25,.98,0)}
+ SKW.WL=WL;
  const glowG=new THREE.TorusGeometry(1,.035,4,28),glowM=new THREE.MeshBasicMaterial({color:'#bfe4ff'});
  const RINGS=POTS.map(p=>[p[0],p[1],.78]).concat(BIG.map(b=>[b[0],b[1],b[2]+.05]));
  const glow=new THREE.InstancedMesh(glowG,glowM,RINGS.length);{const mt=new THREE.Matrix4(),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);RINGS.forEach((r,i)=>{mt.compose(new THREE.Vector3(r[0],DH+.06,r[1]),q,new THREE.Vector3(r[2],r[2],1));glow.setMatrixAt(i,mt)})}
@@ -959,8 +1007,9 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
  btn.style.cssText='position:fixed;left:50%;top:178px;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:22px;border:0;background:#3b6b55;color:#fff;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
  document.body.appendChild(btn);
  const T=k=>{try{return tr(k)}catch(e){return k}};
+ try{Object.assign(I18N.UI,{'🛗 여기서 서울로 아래로 내려가기':['🛗 Go down from Seoullo here','🛗 ここでソウルロから下りる','🛗 从这里下首尔路'],'여기서부터 서울역 쪽은 지도 밖이에요. 끝의 엘리베이터로 바로 내려갈 수 있어요.':['Beyond here, toward Seoul Station, is outside the map. You can go straight down by the lift at the end.','ここから先のソウル駅側は地図の外です。端のエレベーターですぐに下りられます。','从这里往首尔站方向在地图之外。可以乘尽头的电梯直接下去。'],'서울로 아래 퇴계로예요. 다시 올라가려면 회현역 쪽 엘리베이터를 이용하세요.':['You are on Toegye-ro under Seoullo. To go back up, use the lift on the Hoehyeon Station side.','ソウルロの下の退渓路です。また上がるには会賢駅側のエレベーターを使ってください。','这里是首尔路下方的退溪路。想再上去，请使用会贤站一侧的电梯。'],'🛗 내려가는 곳':['🛗 Way down','🛗 下り口','🛗 下行处']});if(!I18N.CT['🛗 내려가는 곳'])I18N.CT['🛗 내려가는 곳']=I18N.UI['🛗 내려가는 곳']}catch(e){}
  try{const k='엘리베이터 안에 잠시 서 있으면 움직여요.';if(!I18N.UI[k])I18N.UI[k]=['Stand inside the lift for a moment and it will move.','エレベーターの中で少し立っていると動きます。','在电梯里站一会儿，它就会启动。']}catch(e){}
- btn.onclick=()=>{if(SKW.ride)return;btn.hidden=true;SKW.ride={t:0,up:!SKW.on};if(!SKW.on){SKW.on=1;SKW.y=0}pos.x=LIFT[0];pos.z=LIFT[1];vy=0};
+ btn.onclick=()=>{if(SKW.ride)return;btn.hidden=true;const w=!!(SKW.on&&Math.hypot(pos.x-WL[0],pos.z-WL[1])<3.6),L=w?WL:LIFT;SKW.ride={t:0,up:!SKW.on,L,w};if(!SKW.on){SKW.on=1;SKW.y=0}pos.x=L[0];pos.z=L[1];vy=0};
  const stepOut=()=>{const a=along(LU);for(const d of[2.6,-2.6,3.4,-3.4,2,-2]){for(const o of[0,1.2,-1.2]){const x=LIFT[0]+a.tx*d-a.tz*o,z=LIFT[1]+a.tz*d+a.tx*o;if(onDeck(x,z)){pos.x=x;pos.z=z;heading=Math.atan2(a.tx*Math.sign(d),a.tz*Math.sign(d));return}}}
    const p=along(LU+4);pos.x=p.x;pos.z=p.z};
  const leave=()=>{SKW.on=0;SKW.y=0;SKW.ride=null;if(pos.y>0)pos.y=0;vy=0;try{if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}}catch(e){}};
@@ -1023,29 +1072,33 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    '서울로에서 잠시 쉬어 갔어요':['You took a break up on Seoullo','ソウルロでひと休みしました','在首尔路上歇了一会儿']})}catch(e){}
  const RCARD={id:'skwrest',name:'서울로 쉼자리',desc:'',eras:['now'],ph:[],tips:[],skwr:1,px:REST?REST.x:0,pz:REST?REST.z:0};let RON=null;
  function rBox(){let d=document.getElementById('skwrbox');if(!d){d=document.createElement('div');d.id='skwrbox';d.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:40;max-width:min(560px,92vw);background:rgba(28,36,40,.74);color:#f2f6f8;border-radius:14px;padding:10px 16px;font:500 14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;transition:opacity .8s';document.body.appendChild(d)}return d}
- function rStart(){if(!REST||!SKW.on)return;RON={t:0,next:1.5,x:pos.x,z:pos.z,used:new Set()};try{yaw=REST.face}catch(e){}try{heading=REST.face;player.g.rotation.y=REST.face}catch(e){}const d=rBox();d.innerHTML=`<div style="opacity:.75;font-size:12px">🍃 ${esc(TC('내려다보는 중 · 움직이면 끝나요'))}</div><div id="skwrcap" style="margin-top:4px;min-height:22px"></div>`;d.style.opacity=1;d.style.display='block'}
+ function rStart(){if(!REST||!SKW.on)return;RON={t:0,next:1.5,x:pos.x,z:pos.z,used:new Set()};try{yaw=REST.face}catch(e){}try{heading=REST.face;player.g.rotation.y=REST.face}catch(e){}if(!panoAuto){panoAuto=1;setTimeout(()=>{if(RON)panoOpen()},1600)}const d=rBox();d.innerHTML=`<div style="opacity:.75;font-size:12px">🍃 ${esc(TC('내려다보는 중 · 움직이면 끝나요'))}</div><div id="skwrcap" style="margin-top:4px;min-height:22px"></div>`;d.style.opacity=1;d.style.display='block'}
  function rEnd(){const R=RON;RON=null;const d=document.getElementById('skwrbox');if(d){d.style.opacity=0;setTimeout(()=>{if(!RON)d.style.display='none'},800)}if(R&&R.t>20)toast(TC('서울로에서 잠시 쉬어 갔어요')+' 🍃')}
  SKW.rest=()=>RON;SKW.rStart=rStart;
+ // v10.130 (사용자 요청) 쉼자리에서 서울로 사진을 파노라마로 펼쳐 보기: 처음 쉴 때 한 번 저절로 열리고, 할 일 목록에서 다시 열 수 있음
+ const PV={src:'img/seoullo.jpg',title:'서울로 7017 · 서울역 쪽 풍경',note:'지도 밖, 이 길 서쪽 끝 서울역 앞에서 바라본 2017년 모습이에요.',cap:'서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0',url:'https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg'};
+ try{Object.assign(I18N.CT,{'서울로 7017 · 서울역 쪽 풍경':['Seoullo 7017 · toward Seoul Station','ソウルロ7017 · ソウル駅側の風景','首尔路7017 · 首尔站方向的风景'],'지도 밖, 이 길 서쪽 끝 서울역 앞에서 바라본 2017년 모습이에요.':['Outside the map: the view in 2017 from the west end of this walkway, in front of Seoul Station.','地図の外、この道の西端・ソウル駅前から見た2017年の様子です。','地图之外，这是2017年从这条路西端、首尔站前看到的景象。'],'🖼 서울역 쪽 풍경 파노라마로 보기':['🖼 See the Seoul Station view as a panorama','🖼 ソウル駅側の風景をパノラマで見る','🖼 以全景查看首尔站方向的风景']})}catch(e){}
+ const panoOpen=()=>{if(window.PANO&&!PANO.on)PANO.open(PV)};SKW.pano=panoOpen;let panoAuto=0;
  function restTick(dt){const vis=!!(REST&&SKW.on&&(window.__era||'now')==='now');if(restSp&&restSp.visible!==vis)restSp.visible=vis;const R=RON;if(!R)return;
-  if(!SKW.on||SKW.ride||Math.hypot(pos.x-R.x,pos.z-R.z)>.8||(window.__era||'now')!=='now'||(typeof card!=='undefined'&&card&&!card.hidden)){rEnd();return}R.t+=dt;if(R.t>20)sqAdd('rest');
+  if(window.PANO&&PANO.on){R.t+=dt;return}if(!SKW.on||SKW.ride||Math.hypot(pos.x-R.x,pos.z-R.z)>.8||(window.__era||'now')!=='now'||(typeof card!=='undefined'&&card&&!card.hidden)){rEnd();return}R.t+=dt;if(R.t>20)sqAdd('rest');
   if(R.t>=R.next){const wet=((window.WX8&&WX8.rain)||0)>.2,ok=wet?['rain','car','old','walk']:night?['night','car','old','stn','mkt']:['car','mkt','flw','wind','walk','old','stn'];const pool=ok.filter(k=>!R.used.has(k)),k=(pool.length?pool:ok)[Math.floor(Math.random()*(pool.length?pool:ok).length)];R.used.add(k);
    const c=document.getElementById('skwrcap');if(c){c.style.opacity=0;setTimeout(()=>{c.textContent=TC(RC[k]);c.style.transition='opacity 1.2s';c.style.opacity=1},300)}R.next=R.t+9+Math.random()*4}}
  // hooks into the shared 'what is near' and 'what can I do here' lists, set once the whole page script has run
  function hookRest(){SKW.hk=1;if(!REST)return;try{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!SKW.on||SKW.ride||RON)return null;if(Math.hypot(REST.x-pos.x,REST.z-pos.z)>2.2)return null;return{f:RCARD,key:RCARD}}}catch(e){}
   try{const _of=openFeat;openFeat=function(f){if(f&&f.skwr){rStart();return}return _of.apply(this,arguments)}}catch(e){}
-  try{const _rb=rx9Build;rx9Build=function(){const r=_rb.apply(this,arguments);try{if(near&&near.f&&near.f.skwr)return RON?{title:'',L:[]}:{title:TC('서울로 쉼자리'),L:[{l:'서울로에서 내려다보기',f:()=>rStart()}]}}catch(e){}return r}}catch(e){}}
+  try{const _rb=rx9Build;rx9Build=function(){const r=_rb.apply(this,arguments);try{if(near&&near.f&&near.f.skwr)return RON?{title:'',L:[]}:{title:TC('서울로 쉼자리'),L:[{l:'서울로에서 내려다보기',f:()=>rStart()},{l:'🖼 서울역 쪽 풍경 파노라마로 보기',f:()=>{if(!RON)rStart();panoOpen()}}]}}catch(e){}return r}}catch(e){}}
  let last=performance.now(),msgT=0;(function f(){requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{
   const E=window.__era||'now',ok=E==='now'&&!window.__in&&!drive;if(endG.visible!==(E==='now'))endG.visible=E==='now';if(nowG.visible!==(E==='now'))nowG.visible=E==='now';{const nn=E==='now'&&night;if(glow.visible!==nn)glow.visible=nn}if(!SKW.mp)mpHook();if(!SKW.hk)hookRest();restTick(dt);
   // ride the lift: 4 s up or down
-  if(SKW.ride){const R=SKW.ride;R.t+=dt;const k=Math.min(1,R.t/4),e=k*k*(3-2*k);SKW.y=R.up?DH*e:DH*(1-e);pos.x=LIFT[0];pos.z=LIFT[1];pos.y=SKW.y;vy=0;
-   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();sqAdd('up');toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(LU);for(const d of[2.2,-2.2,3,-3]){const x=LIFT[0]-a.tz*d,z=LIFT[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}}}}
+  if(SKW.ride){const R=SKW.ride;R.t+=dt;const k=Math.min(1,R.t/4),e=k*k*(3-2*k);const RL=R.L||LIFT;SKW.y=R.up?DH*e:DH*(1-e);pos.x=RL[0];pos.z=RL[1];pos.y=SKW.y;vy=0;
+   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();sqAdd('up');toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(R.w?WU:LU);for(const d of[2.2,-2.2,3,-3,4,-4]){const x=RL[0]-a.tz*d,z=RL[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}if(R.w)toast(T('서울로 아래 퇴계로예요. 다시 올라가려면 회현역 쪽 엘리베이터를 이용하세요.'))}}}
   else if(SKW.on){if(!ok||pos.y<SKW.y-1.5||nearC(pos.x,pos.z)[0]>DW+3)leave();else{SKW.y=DH;if(pos.y<DH)pos.y=DH;
-    const n=nearC(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요.'))}if(n[1]>LEN-8)sqAdd('west');}}
+    const n=nearC(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요. 끝의 엘리베이터로 바로 내려갈 수 있어요.'))}if(n[1]>LEN-8)sqAdd('west');}}
   // the button: near the lift on the island, or by the lift on the deck
-  const dl=Math.hypot(pos.x-LIFT[0],pos.z-LIFT[1]),show=ok&&!SKW.ride&&(SKW.on?dl<3.4:(dl<3.2&&pos.y<.5));
+  const dl=Math.hypot(pos.x-LIFT[0],pos.z-LIFT[1]),dw=Math.hypot(pos.x-WL[0],pos.z-WL[1]),show=ok&&!SKW.ride&&(SKW.on?(dl<3.4||dw<3.6):(dl<3.2&&pos.y<.5));
   // v10.119 standing inside the lift for a moment starts it too (a button can be missed on a phone)
-  if(ok&&!SKW.ride&&dl<1.15&&(SKW.on||pos.y<.5)){f.inT=(f.inT||0)+dt;if(!f.told){f.told=1;toast(T('엘리베이터 안에 잠시 서 있으면 움직여요.'))}if(f.inT>1.3){f.inT=0;btn.onclick()}}else f.inT=0;
-  if(show){const t=SKW.on?T('🛗 엘리베이터로 내려가기'):T('🛗 서울로 7017 올라가기');if(btn.textContent!==t)btn.textContent=t}
+  if(ok&&!SKW.ride&&(dl<1.15&&(SKW.on||pos.y<.5)||SKW.on&&dw<1.15)){f.inT=(f.inT||0)+dt;if(!f.told){f.told=1;toast(T('엘리베이터 안에 잠시 서 있으면 움직여요.'))}if(f.inT>1.3){f.inT=0;btn.onclick()}}else f.inT=0;
+  if(show){const t=SKW.on?(dw<3.6?T('🛗 여기서 서울로 아래로 내려가기'):T('🛗 엘리베이터로 내려가기')):T('🛗 서울로 7017 올라가기');if(btn.textContent!==t)btn.textContent=t}
   if(btn.hidden===show)btn.hidden=!show;
   const dp=Math.hypot(pos.x-DS[(DS.length/2)|0].x,pos.z-DS[(DS.length/2)|0].z);
   if(!made&&E==='now'&&dp<170)make();
@@ -2043,6 +2096,7 @@ blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 // SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
 Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.',
   tips:[['2006년과 2012년 정밀안전진단에서 D등급을 받았고, 2015년 12월 13일 0시부터 차가 다닐 수 없게 되었습니다.','sk2'],['2017년 5월 20일 보행길 「서울로 7017」로 다시 열렸습니다.','sk1']]},
@@ -7769,6 +7823,68 @@ const CD1={on:0,U:{rimK:{value:.2},rimC:{value:new THREE.Color('#cfe3ff')},rimMi
  sweep(){if(!CD1.on)return;scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))CD1.patch(o.material)});CD1.white(1)},
  set(on){CD1.on=on;const U=CD1.U;U.rimK.value=on?.42:.2;U.rimMix.value=on?.6:0;U.sat.value=on?1.14:1;if(on)CD1.sweep();else{for(const[c,h]of CD1.W)if(h!=null)c.setHex(h);CD1.W.clear()}}};
 window.CD1=CD1;{let off=0;try{off=localStorage.getItem('ndm-cd1')==='"off"'||localStorage.getItem('ndm-cd1')==='off'}catch(e){}if(!off){CD1.set(1);setInterval(()=>{try{CD1.sweep()}catch(e){}},2000)}}
+// v10.143 SC12: the bought scarf is wrapped around the real neck and lies on the real chest.
+// The old one was a torus and a flat box at fixed heights: on the new bodies the box went into the chest (the tail looked torn) and the ring cut into the shoulders.
+// Now: sample the body's own vertices once when the scarf is put on, build a soft roll round the neck, a knot and two tails that follow the chest, and hang it on the chest bone.
+const SC12={on:(()=>{try{return localStorage.getItem('ndm-sc12')!=='off'}catch(e){return true}})(),tex:{}};
+function sc12Tex(c){if(SC12.tex[c])return SC12.tex[c];const W=64,H=256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const b=new THREE.Color(c),hx=k=>'#'+b.clone().multiplyScalar(k).getHexString(),lt=k=>'#'+b.clone().lerp(new THREE.Color('#fff8ec'),k).getHexString();
+ g.fillStyle=hx(1);g.fillRect(0,0,W,H);
+ // woven look: soft knit lines, two pale stripes near the ends, a fringe with gaps (alpha) at the bottom
+ g.globalAlpha=.16;for(let y=0;y<H;y+=4){g.fillStyle=y%8?hx(.8):lt(.25);g.fillRect(0,y,W,2)}g.globalAlpha=1;
+ for(const y of [H-58,H-46]){g.fillStyle=lt(.62);g.fillRect(0,y,W,6)}g.fillStyle=hx(.72);g.fillRect(0,H-36,W,3);
+ g.clearRect(0,H-26,W,26);for(let x=1;x<W;x+=5){g.fillStyle=x%10<5?hx(.9):hx(.78);g.fillRect(x,H-26,3,22+((x*7)%5))}
+ const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;SC12.tex[c]=t;return t}
+function sc12Body(P){// the torso as it stands now (skinning applied) in the player's frame, as one plain mesh to cast rays at
+ const inv=new THREE.Matrix4().copy(P.g.matrixWorld).invert(),v=new THREE.Vector3(),skip=new Set(),pos=[],idx=[],wts=[];let any=0;
+ if(P.wear)P.wear.traverse(o=>skip.add(o));if(P.sc12)P.sc12.traverse(o=>skip.add(o));if(P.arms)P.arms.forEach(a=>a.traverse(o=>skip.add(o)));if(P.legs)P.legs.forEach(a=>a.traverse(o=>skip.add(o)));if(P.head)P.head.traverse(o=>skip.add(o));(P.hair||[]).forEach(h=>h&&h.traverse&&h.traverse(o=>skip.add(o)));
+ const ms=[];P.g.traverse(m=>{if(m.isMesh&&!skip.has(m)&&m.visible&&!(m.material&&m.material.transparent)&&m.geometry.attributes.position)ms.push(m)});
+ const tagged=ms.some(m=>/^(top|skin)$/.test(m.userData.nc8||''));
+ for(const m of ms){const t=m.userData.nc8||'';if(tagged?!/^(top|skin|bottom|coat|outer)$/.test(t):false)continue;const p=m.geometry.attributes.position;if(p.count>60000)continue;const base=pos.length/3;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);if(m.isSkinnedMesh)m.boneTransform(i,v);v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);pos.push(v.x,v.y,v.z);wts.push([m,i,t])}
+  const ix=m.geometry.index;if(ix)for(let i=0;i<ix.count;i++)idx.push(base+ix.getX(i));else for(let i=0;i<p.count;i++)idx.push(base+i)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+ const rc=new THREE.Raycaster();const hit=(o,d)=>{rc.set(o,d);rc.far=1;const h=rc.intersectObject(mesh,false);return h.length?h[0].point:null};
+ return{pos,wts,hit,dispose:()=>g.dispose()}}
+function sc12Build(P,col){const B=sc12Body(P);if(B.pos.length<150)return null;const V=THREE.Vector3;
+ // collar = the top of the clothes over the middle of the chest; neck centre from the skin just above it
+ let yTop=-1,cx=0,cz=0,n=0;for(let i=0;i<B.wts.length;i++){const t=B.wts[i][2],x=B.pos[i*3],y=B.pos[i*3+1];if((t==='top'||t==='coat'||t==='outer'||t==='')&&Math.abs(x)<.1&&y>yTop)yTop=y}if(yTop<.3)return null;
+ for(let i=0;i<B.wts.length;i++){const x=B.pos[i*3],y=B.pos[i*3+1],z=B.pos[i*3+2];if(y>yTop+.01&&y<yTop+.08&&Math.hypot(x,z)<.13){cx+=x;cz+=z;n++}}if(n){cx/=n;cz/=n}
+ // which way is the face: the chest bulges toward it
+ let fz=0;for(let i=0;i<B.wts.length;i++){const y=B.pos[i*3+1];if(y<yTop-.06&&y>yTop-.2)fz+=B.pos[i*3+2]}const F=1;// the player's own frame always faces +z (fz kept only as a check)
+ const K=Math.min(1.1,Math.max(.6,yTop/1.49)),yc=yTop-.006,tube=.027*(.7+.3*K),N=24,ring=[];
+ for(let i=0;i<N;i++){const a=i/N*Math.PI*2,dx=Math.sin(a),dz=Math.cos(a)*F;let r=.05;
+  for(const yy of [yc+.012,yc+.035]){const h=B.hit(new V(cx+dx*.35,yy,cz+dz*.35),new V(-dx,0,-dz));if(h){const d=Math.hypot(h.x-cx,h.z-cz);if(d<.16&&d>r)r=d}}ring.push(r)}
+ for(let k=0;k<2;k++){const r2=ring.slice();for(let i=0;i<N;i++)ring[i]=(r2[(i+N-1)%N]+r2[i]*2+r2[(i+1)%N])/4}
+ const C=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,r=ring[i]+tube*.85,f=Math.cos(a);C.push(new V(cx+Math.sin(a)*r,yc+.016-.026*Math.max(0,f)+.01*Math.max(0,-f),cz+Math.cos(a)*r*F))}
+ const tex=sc12Tex(col),mat=M(col).clone();mat.map=tex;mat.side=THREE.DoubleSide;mat.alphaTest=.5;mat.transparent=false;mat.needsUpdate=true;
+ const G=new THREE.Group();G.name='sc12';
+ const rollTex=tex.clone();rollTex.needsUpdate=true;rollTex.repeat.set(.6,.25);rollTex.offset.set(0,.5);rollTex.wrapT=THREE.RepeatWrapping;const rm=mat.clone();rm.map=rollTex;rm.alphaTest=0;
+ G.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(C,true),48,tube,8,true),rm));
+ // chest surface depth along the face direction at (x, y)
+ const front=(x,y)=>{const h=B.hit(new V(x,y,cz+F*.4),new V(0,0,-F));return h?h.z:null};
+ const kx=cx+.03,ky=yc-.03,f0=front(kx,ky);const kz=(f0==null?C[0].z:f0)+F*.026;const kn=new THREE.Mesh(new THREE.SphereGeometry(.033,10,8),rm);kn.scale.set(1.1,.9,.7);kn.position.set(kx,ky,kz);G.add(kn);
+ const tail=(x0,dx,L,w,lay,ph)=>{const S=14,P2=[],UV=[],I=[];let zp=kz;
+  for(let s=0;s<=S;s++){const u=s/S,y=ky-.015-u*L,x=x0+dx*u+Math.sin(u*2.2+ph)*.005;const f=front(x,y);let z=f==null?zp:f+F*(.014+lay);if(s===0)z=F>0?Math.min(z,kz):Math.max(z,kz);zp=z;
+   const hw=w*(.5+.08*u),tw=Math.sin(u*1.6+ph)*.1;for(const e of[-1,1]){P2.push(x+e*hw*Math.cos(tw),y,z+F*e*hw*Math.sin(tw));UV.push(e<0?0:1,1-u)}}
+  for(let s=0;s<S;s++){const a=s*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();return new THREE.Mesh(g,mat)};
+ G.add(tail(kx-.006,-.012,.26*K,.066*(.6+.4*K),0,.4));G.add(tail(kx+.012,.016,.19*K,.062*(.6+.4*K),.01,1.7));
+ G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.wear=1;o.userData.sc12=1}});
+ // the bone that carries the collar, so the scarf moves with the chest
+ let bone=null;const w=new Map();let sk=null;for(let i=0;i<B.wts.length;i++){const [m,vi]=B.wts[i];if(!m.isSkinnedMesh||B.pos[i*3+1]<yc-.12)continue;sk=m;const sw=m.geometry.attributes.skinWeight,si=m.geometry.attributes.skinIndex;if(!sw)continue;for(let j=0;j<4;j++){const gx=['getX','getY','getZ','getW'][j],b=si[gx](vi),q=sw[gx](vi);if(q>0)w.set(b,(w.get(b)||0)+q)}}
+ let best=-1,bw=0;for(const [b,q] of w)if(q>bw){bw=q;best=b}if(best>=0&&sk)bone=sk.skeleton.bones[best];
+ B.dispose();return{G,bone}}
+function sc12Apply(P){if(!P)return;if(P.sc12){if(P.sc12.parent)P.sc12.parent.remove(P.sc12);P.sc12.traverse(o=>{if(o.geometry)o.geometry.dispose()});P.sc12=null}
+ if(!SC12.on||!P.wear)return;const old=[];P.wear.traverse(o=>{if(!o.isMesh||!o.geometry)return;const q=o.geometry.parameters||{};if((o.geometry.type==='TorusGeometry'&&Math.abs(q.radius-.085)<1e-3&&Math.abs(q.tube-.035)<1e-3)||(o.geometry.type==='BoxGeometry'&&Math.abs(q.width-.07)<1e-3&&Math.abs(q.height-.22)<1e-3&&Math.abs(q.depth-.03)<1e-3))old.push(o)});
+ if(!old.length)return;const col='#'+old[0].material.color.getHexString();
+ try{P.g.updateMatrixWorld(true);const R=sc12Build(P,col);if(!R)return;old.forEach(o=>o.visible=false);
+  // G was built in the player's frame: put it under P.g, then move it onto the chest bone keeping where it is
+  P.g.add(R.G);R.G.updateMatrixWorld(true);if(R.bone)R.bone.attach(R.G);P.sc12=R.G}catch(e){console.error(e);old.forEach(o=>o.visible=true)}}
+{const _aw=applyWear;applyWear=function(P){const r=_aw.apply(this,arguments);try{sc12Apply(P)}catch(e){console.error(e)}return r}}
+window.SC12=SC12;SC12.set=v=>{SC12.on=!!v;try{localStorage.setItem('ndm-sc12',v?'on':'off')}catch(e){}if(player)applyWear(player)};
+// the one-action tap prompt reads its verb through rx9L too
+try{if(!I18N.CT['할 일 고르기'])I18N.CT['할 일 고르기']=['Choose what to do','やることを選ぶ','选择要做的事']}catch(e){}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -8227,7 +8343,7 @@ addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagN
 // the prompt shows what can be done here; refreshed a few times a second
 function rx9Tick(){const now=performance.now()/1000;if(now-RX9.t<.2)return;RX9.t=now;if(!player||typeof prompt==='undefined')return;const R=rx9Build();RX9.L=R.L;RX9.title=R.title;
  const key=R.title+'|'+R.L.map(q=>q.l).join(',');const mine=R.L.length?!!prompt.querySelector('.rx9s'):prompt.hidden;if(key!==RX9.key||!mine){if(key!==RX9.key&&RX9.open)rx9Close();RX9.key=key;
-  if(R.L.length){prompt.innerHTML='';const kb=document.createElement('kbd');kb.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';const sp=document.createElement('span');sp.className='rx9s';const one=R.L.length===1;sp.textContent=one?`${R.L[0].raw?R.L[0].l:TC(R.L[0].l)} · ${R.title}`:`${R.title} · ${TC('할 일 고르기')}`;prompt.append(kb,sp);prompt.hidden=false;prompt.onclick=e=>{e.stopPropagation();rx9Act()}}
+  if(R.L.length){prompt.innerHTML='';const kb=document.createElement('kbd');kb.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';const sp=document.createElement('span');sp.className='rx9s';const one=R.L.length===1;sp.textContent=one?`${rx9L(R.L[0].l,R.L[0].raw)} · ${R.title}`:`${R.title} · ${TC('할 일 고르기')}`;prompt.append(kb,sp);prompt.hidden=false;prompt.onclick=e=>{e.stopPropagation();rx9Act()}}
   else{prompt.hidden=true}}
  if(!R.L.length&&!prompt.hidden&&!near)prompt.hidden=true}
 // the player's answer moves: a small bow, or a nod and a hand while talking
