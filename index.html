@@ -226,7 +226,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.98</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.102</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1347,7 +1347,8 @@ const crowd=[];
  for(let i=0;i<5;i++)unit(1,'rs',{talk:'rs',sp:.6,old:1,acc:p=>acc(p,'cart')});
 }
 
-// ---------- v10.89 CD10: city data drives the crowd ( 도시정보 데이터 스레드) ----------
+
+// ---------- v10.101 CD10: city data drives the crowd (v10.x, 도시정보 데이터 스레드) ----------
 // How many people walk the market at each hour, who they are, and which lanes they use, from real data:
 //  · hour curve: S-DoT pedestrian sensor 4019 inside the market (남창동 31-1), 10-minute counts, two survey weeks (2025.5, 2026.4),
 //    cross-checked against Seoul real-time city data for 남대문시장 (correlation .92 on 2026-12-18)
@@ -1357,6 +1358,9 @@ const crowd=[];
 //    × real store density (상권분석 2025) × distance to entrances (회현역 5·6, 숭례문 side, 남대문로). Paths and terrain are untouched.
 // Daytime only by default (CD10.dayOnly). Off: CD10.on=0 (everything back as it was). CD10.vis=1 makes apply(true) also set visibility directly (tests with the walk loop frozen). Lab: CD10.set(hour,'wd'|'sat'|'sun'), CD10.mode='light'|'real'|'fixed'.
 const CD10M={"curve":{"wd":[0.039,0.037,0.037,0.023,0.013,0.022,0.038,0.069,0.13,0.239,0.487,0.763,0.97,0.96,0.911,0.799,0.638,0.403,0.186,0.099,0.083,0.059,0.044,0.043],"sat":[0.013,0.008,0.005,0.005,0.002,0.011,0.021,0.047,0.104,0.219,0.46,0.757,0.967,0.977,1.0,0.904,0.805,0.578,0.212,0.084,0.04,0.015,0.016,0.007],"sun":[0.016,0.002,0.008,0.001,0.001,0.003,0.016,0.023,0.031,0.077,0.19,0.28,0.37,0.457,0.484,0.449,0.359,0.223,0.108,0.087,0.067,0.063,0.047,0.046]},"shares":[{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.49,"fx":0.06,"wk":0.35,"rs":0.1},{"kr":0.49,"fx":0.06,"wk":0.35,"rs":0.1},{"kr":0.49,"fx":0.06,"wk":0.35,"rs":0.1},{"kr":0.49,"fx":0.06,"wk":0.35,"rs":0.1},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.72,"fx":0.15,"wk":0.1,"rs":0.03},{"kr":0.55,"fx":0.17,"wk":0.2,"rs":0.08},{"kr":0.55,"fx":0.17,"wk":0.2,"rs":0.08},{"kr":0.55,"fx":0.17,"wk":0.2,"rs":0.08},{"kr":0.55,"fx":0.17,"wk":0.2,"rs":0.08},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06},{"kr":0.3,"fx":0.04,"wk":0.6,"rs":0.06}],"age":{"child":3.3,"young":33.1,"adult":41.6,"senior":21.9},"pw":[{"kr":183.59,"fx":171.79,"wk":270.84,"rs":191.86},{"kr":19.91,"fx":15.95,"wk":30.78,"rs":15.69},{"kr":454.58,"fx":381.39,"wk":532.24,"rs":326.29},{"kr":17.15,"fx":12.8,"wk":20.09,"rs":13.58},{"kr":2.62,"fx":3.43,"wk":3.4,"rs":18.54},{"kr":92.22,"fx":74.9,"wk":131.59,"rs":72.01},{"kr":7.95,"fx":6.4,"wk":12.3,"rs":6.58},{"kr":21.85,"fx":17.76,"wk":26.38,"rs":14.67},{"kr":0.56,"fx":1.51,"wk":0.56,"rs":11.27},{"kr":0.2,"fx":0.54,"wk":0.19,"rs":3.72},{"kr":57.5,"fx":41.73,"wk":74.28,"rs":44.1},{"kr":23.81,"fx":19.06,"wk":29.83,"rs":16.37},{"kr":39.4,"fx":31.52,"wk":59.82,"rs":37.16},{"kr":72.66,"fx":61.09,"wk":80.3,"rs":60.25},{"kr":20.86,"fx":17.87,"wk":24.69,"rs":18.49},{"kr":8.49,"fx":6.8,"wk":10.38,"rs":5.92},{"kr":19.55,"fx":16.71,"wk":24.44,"rs":17.64},{"kr":0.71,"fx":1.46,"wk":0.81,"rs":10.98},{"kr":1.42,"fx":3.16,"wk":1.54,"rs":20.96},{"kr":8.02,"fx":10.36,"wk":10.19,"rs":42.13},{"kr":0.31,"fx":0.44,"wk":0.41,"rs":2.36},{"kr":3.48,"fx":3.79,"wk":5.2,"rs":19.09},{"kr":0.09,"fx":0.22,"wk":0.09,"rs":1.83},{"kr":4.47,"fx":3.14,"wk":5.74,"rs":3.39},{"kr":36.23,"fx":26.4,"wk":45.39,"rs":30.03},{"kr":1.27,"fx":2.67,"wk":1.41,"rs":22.29},{"kr":0.3,"fx":0.62,"wk":0.33,"rs":5.05},{"kr":170.95,"fx":182.51,"wk":207.1,"rs":368.12},{"kr":40.14,"fx":31.58,"wk":46.94,"rs":27.52}],"corr":0.916,"src":"S-DoT 4019(2025.5·2026.4 주간 평균), 남대문시장 실시간 도시데이터(2026-12-18), 회현동 생활인구(2026.7), 상권분석 2025"};
+// lanes calibrated to the 서울시 유동인구조사 (2009·2012–15) counts: the model spread people far more unevenly than the real alleys (log error 1.87),
+// so per-metre density is model^0.2 (fit + one-standard-error rule, log error .66). CD10.lanes('model') goes back to the raw model.
+CD10M.pwModel=CD10M.pw;CD10M.pwCal=[{"kr":237.583,"fx":234.447,"wk":256.796,"rs":239.686},{"kr":48.953,"fx":46.83,"wk":53.41,"rs":46.676},{"kr":294.934,"fx":284.759,"wk":304.386,"rs":276.009},{"kr":67.117,"fx":63.302,"wk":69.275,"rs":64.056},{"kr":105.036,"fx":110.85,"wk":110.656,"rs":155.346},{"kr":145.95,"fx":140.002,"wk":156.705,"rs":138.905},{"kr":38.331,"fx":36.704,"wk":41.827,"rs":36.908},{"kr":31.925,"fx":30.629,"wk":33.151,"rs":29.48},{"kr":18.014,"fx":21.967,"wk":18.014,"rs":32.836},{"kr":12.515,"fx":15.266,"wk":12.388,"rs":22.457},{"kr":94.714,"fx":88.832,"wk":99.691,"rs":89.819},{"kr":56.742,"fx":54.272,"wk":59.358,"rs":52.645},{"kr":64.317,"fx":61.51,"wk":69.919,"rs":63.569},{"kr":110.349,"fx":106.587,"wk":112.578,"rs":106.292},{"kr":50.056,"fx":48.531,"wk":51.772,"rs":48.863},{"kr":24.603,"fx":23.535,"wk":25.612,"rs":22.891},{"kr":47.434,"fx":45.968,"wk":49.6,"rs":46.468},{"kr":29.973,"fx":34.621,"wk":30.773,"rs":51.832},{"kr":44.504,"fx":52.225,"wk":45.232,"rs":76.247},{"kr":106.373,"fx":111.962,"wk":111.592,"rs":148.223},{"kr":25.899,"fx":27.778,"wk":27.388,"rs":38.868},{"kr":40.801,"fx":41.504,"wk":44.214,"rs":57.348},{"kr":22.224,"fx":26.575,"wk":22.224,"rs":40.595},{"kr":20.062,"fx":18.694,"wk":21.091,"rs":18.982},{"kr":77.483,"fx":72.73,"wk":81.056,"rs":74.628},{"kr":46.765,"fx":54.258,"wk":47.754,"rs":82.944},{"kr":11.72,"fx":13.551,"wk":11.945,"rs":20.614},{"kr":453.458,"fx":459.431,"wk":471.193,"rs":528.641},{"kr":76.17,"fx":72.603,"wk":78.592,"rs":70.632}];CD10M.pw=CD10M.pwCal;
 const CD10={on:1,sp:1,vis:0,dayOnly:1,mode:'light',h:14,day:'wd',ready:0,M:CD10M,last:null,
  type:p=>p.cat==='fx'?'fx':p.cat==='wk'?'wk':p.cat==='rs'?'rs':'kr'};window.CD10=CD10;
 (function(){const R=()=>rnd(),groups=new Map();
@@ -1391,6 +1395,7 @@ const CD10={on:1,sp:1,vis:0,dayOnly:1,mode:'light',h:14,day:'wd',ready:0,M:CD10M
     p.cd10h=want?0:1;if(force&&CD10.vis)p.g.visible=want;else if(!want)p.g.visible=false}}};
  CD10.stats=()=>{const v=crowd.filter(p=>!p.cd10h),by=k=>v.reduce((o,p)=>(o[k(p)]=(o[k(p)]||0)+1,o),{});const[h,day]=CD10.hour();return{h,day,visible:v.length,of:crowd.length,target:CD10.sel&&CD10.sel.tot,rest:!!(CD10.sel&&CD10.sel.rest),type:by(CD10.type),age:by(p=>p.age8||'adult')}};
  CD10.set=(h,day)=>{CD10.mode='fixed';if(h!=null)CD10.h=h;if(day)CD10.day=day;CD10.apply(true)};
+ CD10.lanes=v=>{CD10M.pw=v==='model'?CD10M.pwModel:CD10M.pwCal;CD10.place(CD10.on&&CD10.sp);CD10.apply(true)};
  CD10.toggle=v=>{CD10.on=v?1:0;CD10.place(CD10.on&&CD10.sp);CD10.apply(true)};
  if(window.__CD10OFF)CD10.on=0;if(window.__CDH!=null){CD10.mode='fixed';CD10.h=+window.__CDH;CD10.day=window.__CDDAY||'wd'}
  if(CD10.on){CD10.place(CD10.sp);CD10.apply(true)}CD10.ready=1;
@@ -7505,14 +7510,14 @@ function rx9Greet(n,talk){RX9.anim={k:talk?'talk':'bow',t0:performance.now()/100
 function rx9Build(){const L=[];let title='';const N=near;
  if(typeof PS9!=='undefined'&&PS9.on)return{title:TC('앉아 있어요'),L:[{l:'일어서기',f:()=>playerSit(false)}]};
  if(drive||ride||eating||(typeof GU_P!=='undefined'&&GU_P)||(typeof tour!=='undefined'&&tour&&tour.follow))return{title:'',L:[]};
- if(N&&N.s){const sh=N.s;title=sh.n;L.push({l:'구경하기',f:()=>openShop(sh)});const fd=rx9Food(sh);
+ if(N&&N.s){const sh=N.s,v0=rx9VendorOnly(sh);title=sh.n;L.push({l:'구경하기',f:()=>{openShop(sh);if(v0){rx10Do(v0,'face',2.6,.2);rx10Do(v0,'nod',1.2,.5);emote(v0,era==='1897'?'천천히 보시오':'천천히 보세요~',2,1)}}});const fd=rx9Food(sh);
   if(fd)L.push({l:fd.p?TCF('사 먹기 · {0}',won(fd.p)):'맛보기',raw:1,f:()=>{if(fd.p){if(wallet<fd.p){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}wallet-=fd.p;save('ndm-money',wallet);renderWallet()}
-   const v=rx9Vendor(sh);if(v)emote(v,era==='1897'?'고맙소':'맛있게 드세요~',2,1);if(fd.id)eat(fd.id);else rx9EatName(fd.n)}});
-  if(typeof ECAT!=='undefined'&&ECAT[sh.cat])L.push({l:'흥정하기',f:()=>{const v=rx9Vendor(sh);RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'조금만 깎아 주세요',1.8,1);const ok=rnd()<.45;setTimeout(()=>{if(v)emote(v,rx9T(ok?'hagY':'hagN'),2.4,1);toast(TC(ok?'흥정 성공! 상인이 깎아 주었어요':'흥정 실패. 상인이 웃으며 고개를 저어요'))},1100)}});
+   const v=v0;if(v){emote(v,era==='1897'?'고맙소':'맛있게 드세요~',2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}if(fd.id)eat(fd.id);else rx9EatName(fd.n)}});
+  if(typeof ECAT!=='undefined'&&ECAT[sh.cat]){if(v0)L.push({l:'흥정하기',f:()=>{const v=v0;rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1);RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'조금만 깎아 주세요',1.8,1);const ok=rnd()<.45;setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN'),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 상인이 깎아 주었어요':'흥정 실패. 상인이 웃으며 고개를 저어요'))},1100)}})}
   else if(canHaggle(sh.cat)&&CAT[sh.cat]){const it=CAT[sh.cat].slice(0,5).map((_,i)=>`${sh.cat}#${i}`).find(id=>!tried[id]&&priceOf(id)>0);if(it)L.push({l:'흥정하기',f:()=>{openShop(sh);hagOpen=it;hagMsg='';renderGoods(openKey)}})}
-  L.push({l:'상인에게 인사하기',f:()=>rx9Greet(rx9Vendor(sh))})}
+  if(v0)L.push({l:'상인에게 인사하기',f:()=>rx9Greet(v0)})}
  if(N&&N.f){title=title||fN(N.f);L.push({l:'알아보기',f:()=>openFeat(N.f)});const A=typeof ACT!=='undefined'&&ACT[N.f.id];if(A)L.push({l:A[0],f:A[1]})}
- if(rx9Seat()){title=title||TC(era==='1897'?'연못가 돌테두리':'쉴 자리');L.push({l:'앉기',f:()=>playerSit(true)})}
+ if(rx9Seat()){title=title||TC(era==='1897'?'연못가 돌테두리':'쉴 자리');L.push({l:'앉기',f:()=>{playerSit(true);let b=null,bd=3;for(const n of idlers){if(!n.g.visible||!rx10Seated(n))continue;const d=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if(d<bd){bd=d;b=n}}if(b){rx10Do(b,'look',2.2,.6);rx10Do(b,'nod',1.2,1)}}})}
  const np=rx9Npc();if(np&&!L.some(q=>q.l==='상인에게 인사하기')){title=title||TC('곁에 있는 사람');L.push({l:'인사하기',f:()=>rx9Greet(np)},{l:'말 걸기',f:()=>rx9Greet(np,1)})}
  return{title,L}}
 function rx9UI(){if(RX9.el)return RX9.el;const st=document.createElement('style');st.textContent='#rx9{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:7;background:rgba(255,255,255,.97);border-radius:16px;box-shadow:0 8px 28px #0003;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:200px;max-width:calc(100vw - 24px)}#rx9[hidden]{display:none}#rx9 .t{font-size:13px;color:#666;padding:2px 6px}#rx9 button{border:0;border-radius:10px;background:#f2efe8;padding:10px 12px;font-size:15px;text-align:left;cursor:pointer;min-height:44px}#rx9 button:hover,#rx9 button:focus{background:#ffe7a8}#rx9 kbd{display:inline-block;min-width:18px;margin-right:8px;color:#888;font-size:12px}';document.head.appendChild(st);
@@ -7534,8 +7539,82 @@ function rx9Tick(){const now=performance.now()/1000;if(now-RX9.t<.2)return;RX9.t
 // the player's answer moves: a small bow, or a nod and a hand while talking
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){try{rx9Tick();{const r=player&&player.head&&player.head.rotation;if(r){const C=(v,m)=>isFinite(v)?Math.max(-m,Math.min(m,v)):0;r.x=C(r.x,1.3);r.y=C(r.y,1.8);r.z=C(r.z,.9)}}const A=RX9.anim;if(A&&player){const u=performance.now()/1000-A.t0;if(u>1.6)RX9.anim=null;else{const k=Math.sin(Math.min(1,u/1.6)*Math.PI);
   // v10.98: add the bow only for this draw and take it off again, so repeated draws never pile it up (the head used to spin round)
-  const a=player.arms[1],d=A.k==='bow'?[.32*k,.18*k,0,0]:[0,.1*Math.sin(u*9)*k,-.5*k,-.7*k];player.b.rotation.x+=d[0];player.head.rotation.x+=d[1];if(a){a.rotation.x+=d[2];if(a.el)a.el.rotation.x+=d[3]}
-  let r;try{r=_r(s,c)}finally{player.b.rotation.x-=d[0];player.head.rotation.x-=d[1];if(a){a.rotation.x-=d[2];if(a.el)a.el.rotation.x-=d[3]}}return r}}}catch(e){}return _r(s,c)}}
+  // v10.102: the bow bends at the hips (legs stay upright), not the whole body tipping from the feet
+  if(A.k==='bow'&&!A.q){A.q=1;rx10Do(player,'bow',1.6,0,{deep:.45})}else if(A.k!=='bow'&&!A.q){A.q=1;rx10Do(player,'talk',1.6,0)}}}
+  rx10Apply()}catch(e){}let r;try{r=_r(s,c)}finally{rx10Restore()}return r}}
+// ---- v10.102 RX10: what the other person and the people around do when you pick something (user: "the NPC, the people nearby and the thing should respond to what you chose") ----
+// gestures are added just for the draw and taken off after it (like the player's bow), so they never pile up or fight the walk code
+const RX10={L:[],sv:[],O:new Set()};
+function rx10Now(){return performance.now()/1000}
+// k: bow, nod, shake, talk, look, face; d: delay in seconds; dur: length
+function rx10Do(n,k,dur,d,o){if(!n||!n.g)return;const t0=rx10Now()+(d||0);RX10.L=RX10.L.filter(q=>!(q.n===n&&q.k===k));RX10.L.push(Object.assign({n,k,t0,dur:dur||1.6},o||{}));if(n!==player&&!n.rx10o&&k!=='look'){n.rx10o={pk:n.pk,pk8:n.pk8,ph8:n.ph8};RX10.O.add(n);if(!n.sit8&&!rx10Seated(n))n.pk='look';if(n.s!=null){n.pk8='look';if(typeof n.ph8!=='number')n.ph8=0}}if(n!==player&&n.s!=null)n.stop=Math.max(n.stop||0,(d||0)+(dur||1.6)+.4)}
+function rx10Env(u,dur){if(u<0||u>dur)return 0;const a=Math.min(1,u/.35),b=Math.min(1,(dur-u)/.5);const e=Math.min(a,b);return e*e*(3-2*e)}
+function rx10Seated(P){return P===player?!!(typeof PS9!=='undefined'&&PS9.on):(P.act==='sit8'||P.pk8==='sit'||(P.b&&P.b.position.y<-.3))}
+function rx10Add(o,ax,v){RX10.sv.push([o,ax,o[ax]]);o[ax]+=v}
+function rx10HipBow(P,th){const hy=(P.nc&&typeof NC!=='undefined'&&NC.V[P.nc])?NC.V[P.nc].G.lR[1]:((P.legs&&P.legs[0]&&P.legs[0].position.y)||.9);
+ rx10Add(P.b.rotation,'x',th);rx10Add(P.b.position,'z',-hy*Math.sin(th));rx10Add(P.b.position,'y',hy*(1-Math.cos(th)));
+ (P.legs||[]).forEach(l=>rx10Add(l.rotation,'x',-th));(P.arms||[]).forEach(a=>rx10Add(a.rotation,'x',-th*.85));if(P.head)rx10Add(P.head.rotation,'x',th*.25)}
+function rx10Apply(){const now=rx10Now();RX10.L=RX10.L.filter(q=>now<q.t0+q.dur+.05&&q.n.g);if(RX10.O.size)for(const n of RX10.O)if(!RX10.L.some(q=>q.n===n)){RX10.O.delete(n);const o=n.rx10o;n.pk=o.pk;if(n.s!=null&&n.pk8==='look'){n.pk8=o.pk8;n.ph8=typeof o.ph8==='number'?o.ph8:0}n.rx10o=null}
+ for(const q of RX10.L){const P=q.n,u=now-q.t0,w=rx10Env(u,q.dur);if(w<=0||!P.g.visible)continue;const H=P.head;
+  if(q.face||q.k==='face'||q.k==='look'){const p=P===player?null:player.g.position;if(p){const want=Math.atan2(p.x-P.g.position.x,p.z-P.g.position.z),d=((want-P.g.rotation.y)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+   if(q.k==='look'){if(H)rx10Add(H.rotation,'y',Math.max(-1,Math.min(1,d))*w)}else rx10Add(P.g.rotation,'y',d*w)}}
+  if(q.k==='bow'){if(rx10Seated(P)){if(H)rx10Add(H.rotation,'x',.32*w)}else rx10HipBow(P,(q.deep||.42)*w)}
+  else if(q.k==='nod'){if(H)rx10Add(H.rotation,'x',.26*Math.max(0,Math.sin(u*7))*w)}
+  else if(q.k==='shake'){if(H)rx10Add(H.rotation,'y',.3*Math.sin(u*10)*w)}
+  else if(q.k==='talk'){const a=P.nc?P.arms[1]:P.arms[0];if(a&&!rx10Seated(P)){rx10Add(a.rotation,'x',-.55*w);if(a.el)rx10Add(a.el.rotation,'x',-.7*w)}if(H)rx10Add(H.rotation,'x',.08*Math.sin(u*6)*w)}}}
+function rx10Restore(){const S=RX10.sv;for(let i=S.length-1;i>=0;i--){const[o,ax,v]=S[i];o[ax]=v}S.length=0}
+// people around glance at what happened (a few, not everyone: crowds look but do not all stare)
+function rx10Glance(x,z,r,max,skip){const C=[];for(const n of [...npcs,...crowd,...idlers,...plazaWalkers]){if(!n||!n.g||!n.g.visible||n===skip||!n.head)continue;const d=Math.hypot(n.g.position.x-x,n.g.position.z-z);if(d<r)C.push([d,n])}
+ C.sort((a,b)=>a[0]-b[0]);let c=0;for(const[,n]of C){if(c>=max)break;if(Math.random()<.55){rx10Do(n,'look',1.6+Math.random(),.3+Math.random()*.8);c++}}}
+// only a real seller near the stall counts; no seller, no "greet the seller"
+function rx9VendorOnly(sh){let best=null,bd=6;for(const n of idlers){if(n.act!=='vend'||!n.g.visible)continue;const d=Math.hypot(n.g.position.x-sh.px,n.g.position.z-sh.pz),dp=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if(d<bd&&dp<9){bd=d;best=n}}return best}
+rx9Vendor=function(sh){return rx9VendorOnly(sh)};
+const RX10Y={kid:/^(k|hk|gk|bk)/};
+rx9Greet=function(n,talk){RX9.anim={k:talk?'talk':'bow',t0:rx10Now()};emote(player,talk?rx9T('ask'):rx9T('me'),1.8,1);if(!n)return;
+ const kid=n.age8==='child',old=n.age8==='senior';
+ rx10Do(n,'face',talk?4:3.2,.5);if(talk){rx10Do(n,'talk',2.4,1);rx10Do(n,'nod',1.4,2.6)}else rx10Do(n,'bow',1.6,.9,{deep:kid?.5:old?.25:.38});
+ setTimeout(()=>{try{if(n.g.visible)emote(n,talk?rx9T('talk'):rx9T('greet'),2.4,1)}catch(e){}},900);
+ if(n.g9!=null)for(const m of [...npcs,...crowd,...idlers,...plazaWalkers])if(m!==n&&m.g9===n.g9&&m.g&&m.g.visible&&Math.hypot(m.g.position.x-n.g.position.x,m.g.position.z-n.g.position.z)<3)rx10Do(m,talk?'look':'nod',1.8,1.2);
+ rx10Glance(pos.x,pos.z,6,2,n)};
+// ---- v10.102 EAT10: how the player eats, by kind of food (user: "eating tteokbokki bowl and all") ----
+// a cup or bowl is held in the other hand at the chest and eaten from with a pick or chopsticks; a drink is tipped at the lips; hand food gets smaller bite by bite
+const EAT10={q:new THREE.Quaternion(),q2:new THREE.Quaternion(),y:new THREE.Vector3(0,1,0)};
+function eat10Kind(n){n=String(n||'');if(/커피|아메리카노|라떼|생수|식혜|수정과|막걸리|주스|음료|우유|사이다|콜라|차$|녹차|보리차|숭늉/.test(n))return'drink';
+ if(/꼬치|핫도그|어묵|소떡/.test(n))return'skewer';if(/떡볶이|순대|튀김|분식/.test(n))return'cup';
+ if(/냉면|국|칼국수|수제비|백반|조림|구이|찜|보리밥|찰밥|라면|국수|비빔|죽|탕|밥|면/.test(n))return'bowl';return'hand'}
+function eat10HandPos(P,i){const el=P.arms[i]&&P.arms[i].el,V=P.nc&&typeof NC!=='undefined'&&NC.V[P.nc];if(el&&V){const e=el.position,l=e.length()||1,h=(V.hand&&V.hand[i])||.3;return{par:el,p:new THREE.Vector3(e.x/l*h,e.y/l*h,e.z/l*h)}}return{par:P.arms[i],p:new THREE.Vector3(0,-.68,.06)}}
+function eat10Props(n,kind){const mt=c=>new THREE.MeshLambertMaterial({color:c}),fc=typeof FOODC==='function'?FOODC(n):'#e9c46a',R={};
+ if(kind==='cup'||kind==='bowl'){let C;try{C=at9FoodMesh(n,false)}catch(e){C=new THREE.Group();C.add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.055,.065,10),mt(0xe9e4da)))}
+  if(kind==='cup')C.children.slice(-1).forEach(c=>{if(c.geometry&&c.geometry.parameters&&c.geometry.parameters.height===.14)C.remove(c)});R.box=C;
+  const U=new THREE.Group();if(kind==='cup'){const s=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.13,4),mt(0xd9c39a));s.position.y=.05;U.add(s);
+   const b=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.04,6),mt(fc));b.rotation.z=1.57;b.position.y=.11;U.add(b);R.bite=b}
+  else{for(const dx of[-.007,.007]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.0025,.0035,.2,4),mt(0x8a6a3a));s.position.set(dx,.07,0);U.add(s)}
+   const b=new THREE.Mesh(new THREE.SphereGeometry(.016,6,4),mt(/냉면|국수|칼국수|면/.test(n)?0xe8dcc0:0xf4f1de));b.scale.set(1,.6,1.4);b.position.y=.17;U.add(b);R.bite=b}
+  R.ut=U}
+ else if(kind==='drink'){let C;try{C=at9FoodMesh('',true)}catch(e){C=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.12,8),mt(fc))}R.cup=C}
+ else if(kind==='skewer'){const G=new THREE.Group(),s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.24,4),mt(0xd9c39a));s.position.y=.06;G.add(s);
+  const pc=[];for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.035,8),mt(fc));b.position.y=.1+i*.045;G.add(b);pc.push(b)}R.sk=G;R.pc=pc}
+ else{const f=/만두|찐빵/.test(n)?new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mt(fc)):/호떡|전|빈대떡|붕어빵|토스트/.test(n)?new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.02,12),mt(fc)):new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mt(fc));
+  if(f.geometry.type==='CylinderGeometry')f.rotation.x=1.3;R.hf=f}
+ return R}
+function eat10Start(n){if(!eating||!player)return;const P=player,kind=eat10Kind(n);try{if(eating.m&&eating.m.parent)eating.m.parent.remove(eating.m)}catch(e){}
+ eat10Clear();const R=eat10Props(n,kind),H=eat10HandPos(P,1),O=eat10HandPos(P,0);R.kind=kind;R.n=n;R.bites=0;R.up=false;
+ const put=(o,h,y)=>{if(!o)return;o.position.copy(h.p);o.position.y+=y||0;h.par.add(o)};
+ if(R.box){put(R.box,O,.03);put(R.ut,H,0)}else if(R.cup)put(R.cup,H,.02);else if(R.sk)put(R.sk,H,-.02);else if(R.hf)put(R.hf,H,.02);
+ const dummy=new THREE.Group();P.arms[1].add(dummy);eating.m=dummy;eating.e10=R}
+function eat10Clear(){const R=eating&&eating.e10;if(!R)return;for(const o of[R.box,R.ut,R.cup,R.sk,R.hf])if(o&&o.parent)o.parent.remove(o);eating.e10=null}
+// keep a container level whatever the arm does: its world turn is only the body's heading (plus a tilt)
+function eat10Level(o,tilt){if(!o||!o.parent)return;o.parent.getWorldQuaternion(EAT10.q);EAT10.q.invert();EAT10.q2.setFromAxisAngle(EAT10.y,player.g.rotation.y);o.quaternion.copy(EAT10.q).multiply(EAT10.q2);if(tilt)o.rotateX(tilt)}
+{const _e=eat;eat=function(id){_e(id);try{eat10Start(rawName(id))}catch(e){console.warn('eat10',e)}}}
+{const _e=rx9EatName;rx9EatName=function(n){_e(n);try{eat10Start(n)}catch(e){console.warn('eat10',e)}}}
+{const _t=eatTick;eatTick=function(dt,t){const R=eating&&eating.e10;if(R&&eating.t+dt>6){eat10Clear();_t(dt,t);if(player&&player.arms[0]){player.arms[0].rotation.set(0,0,0);if(player.arms[0].el)player.arms[0].el.rotation.set(0,0,0)}return}
+ _t(dt,t);if(!eating||!R||!player)return;const P=player,k=biteK(eating.t*2.6);
+ if(k>.92&&!R.up){R.up=true;R.bites++}else if(k<.15&&R.up)R.up=false;
+ if(R.box){const A=P.arms[0];const Q=EAT10.pose||[-.4,.85,0,-1.5,0,0];A.rotation.set(Q[0],Q[1],Q[2]);if(A.el)A.el.rotation.set(Q[3],Q[4],Q[5]);eat10Level(R.box,0);eat10Level(R.ut,-.9*(1-k)-.25);
+  if(R.bite)R.bite.visible=!R.up;P.head.rotation.x=.16*(1-k)-.04*k;if(R.box.children[1])R.box.children[1].scale.setScalar(Math.max(.35,1-R.bites*.09))}
+ else if(R.cup){eat10Level(R.cup,k>.7?-(k-.7)*3.2:0)}
+ else if(R.sk){eat10Level(R.sk,-.5);R.pc.forEach((b,i)=>b.visible=i<3-Math.min(3,Math.floor(R.bites/2)))}
+ else if(R.hf){const s=Math.max(.35,1-R.bites*.1);R.hf.scale.setScalar(s)}}}
 // the button's labels follow the era
 {const L0={umb:RW10L.umb.slice(),coat:RW10L.coat.slice()},L7={coat:['유삼(기름 먹인 비옷) 걸치기','Oiled rain cape (yusam)','🧥']};let e0=null;
  const _t=rw10Tick;rw10Tick=function(dt,t){if(era!==e0){e0=era;RW10L.coat=(era==='1897'?L7.coat:L0.coat).slice();if(RW10.lab)RW10.lab()}
@@ -7562,8 +7641,8 @@ function dlPace(T,dt){const vb=3.4*(window.__docK||1);let k=1;
  if(T.dlI)k=0;else if(T.dlL>0&&vb>.01){k=Math.min(1,dwLeft(T)/Math.max(.1,T.dlL)/vb);if(k<(T.dlW?.38:.5))k=0}
  if(k===0){T.dlK=0;T.dlW=false;return 0}
  T.dlK=T.dlW&&T.dlK>0?T.dlK+(k-T.dlK)*Math.min(1,dt*2.5):Math.max(.5,k);T.dlW=true;return T.dlK}
-function dlTalk(T,dt,t,on){T.dlG=Math.max(0,Math.min(1,(T.dlG||0)+(on?dt*2.5:-dt*4)));const g=T.dlG;if(g<=0)return;const A=doc.arms;if(!A||!A[1])return;
- A[1].rotation.x+=(-.42-.14*Math.sin(t*1.9))*g;A[1].rotation.z+=.12*g;if(A[1].el)A[1].el.rotation.x+=-.55*g;
+function dlTalk(T,dt,t,on){T.dlG=Math.max(0,Math.min(1,(T.dlG||0)+(on?dt*2.5:-dt*4)));const g=T.dlG,A=doc.arms;if(!A||!A[1])return;if(g<=0){if(T.dlZ){A[1].rotation.z=0;T.dlZ=0}return}
+ A[1].rotation.x+=(-.42-.14*Math.sin(t*1.9))*g;A[1].rotation.z=.12*g;T.dlZ=1;if(A[1].el)A[1].el.rotation.x+=-.55*g;
  if(A[0]&&A[0].el)A[0].el.rotation.x+=-.12*g}
 function dlStand(T,dt,t,dp){let d=Math.atan2(pos.x-T.x,pos.z-T.z)-doc.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));doc.g.rotation.y+=d*Math.min(1,dt*5);
  animate(doc,0,dt);dlTalk(T,dt,t,dp<13)}
@@ -7793,7 +7872,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.94 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.100 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -7976,7 +8055,7 @@ setInterval(()=>{try{
  if(era!=='now'||tour||(window.AT9&&AT9.on)||!QT9.spots||!QT9.spots.length)return;const n=crowd.filter(p=>p.g.visible&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)<9).length;QT9.busy=n>=10?QT9.busy+.5:Math.max(0,QT9.busy-1);
  const now=performance.now()/1000;if(QT9.busy>150&&now-QT9.hintT>600){let b=null,bd=70;for(const s of QT9.spots){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<bd){bd=d;b=s}}if(b){QT9.hintT=now;QT9.busy=0;toast(TC('북적임에서 잠시 벗어나 쉬어 갈 자리가 근처에 있어요')+` (${Math.round(bd)}m) 🍃`)}}
 }catch(e){}},500);
-// ---------- v10.94 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.100 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -8833,7 +8912,94 @@ function at9Hand(T){const P=T.P;if(!P||!P.arms||!P.arms[1])return;const L=T.part
  let want=null;if(L.state==='do'&&o&&o.kind==='food'&&A&&A.t>=(A.wait||0)){if(T===L)want=(T.meal&&T.meal.item)||o.item||o.label;else if(T.meal&&T.meal.o===o&&T.meal.eat)want=T.meal.item||o.label;else if(T.meal&&T.meal.o===o&&T.meal.drink)want='~drink'}
  if(want&&T.moving)want=null;
  if((T.hand9&&T.hand9.n)!==want){if(T.hand9&&T.hand9.m)P.arms[1].remove(T.hand9.m);T.hand9=null;if(want){let mm=null;try{mm=at9FoodMesh(want==='~drink'?'':want,want==='~drink')}catch(e){}if(mm){mm.position.set(0,-.68,.06);P.arms[1].add(mm);T.hand9={n:want,m:mm}}}}}
-// ---------- v10.94 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---- SHOP9: how a meal at a shop is shown (user's pick: stalls = stand and eat, indoor shops = seen through a window, close-up cuts at key moments, a meal card on phones) ----
+const SHOP9={on:1,slots:[null,null,null],win:[]};AT9.shop=SHOP9;
+function shop9Indoor(o){return o&&o.kind==='food'&&String(o.key||'').startsWith('s:')&&!/노점|포장마차|골목|시장|광장|거리|트럭/.test(o.label||'')}
+function shop9Menu(o){const t=at9FoodTag(o),n=o.label||'';if(t==='spicy'||/떡볶이|분식/.test(n))return['떡볶이 4,000','순대 4,000 · 튀김 3,000','어묵 1,000'];if(t==='fish')return['갈치조림 12,000','고등어구이 10,000','공기밥 1,000'];if(t==='sweet')return['호떡 2,000','꽈배기 1,500','식혜 2,500'];if(/만두/.test(n))return['고기만두 6,000','김치만두 6,000','찐빵 2,000'];if(/칼국수|국수|면/.test(n))return['칼국수 8,000','비빔국수 8,000','만두 6,000'];if(/갈비|고기|숯불/.test(n))return['돼지갈비 15,000','된장찌개 7,000','냉면 9,000'];return['오늘의 메뉴','백반 9,000','김밥 4,000']}
+function shop9Tex(lines,w,h,bg,fg,fs){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font='bold '+fs+'px sans-serif';x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,w/2,h*(i+.5)/lines.length));const t=new THREE.CanvasTexture(cv);return new THREE.MeshBasicMaterial({map:t})}
+// a small shop room far off the map, one per party slot; the window on the street shows it
+function shop9Room(k,o){let R=SHOP9.slots[k];const ox=1500+k*40,oz=1500;
+ if(!R){const G=new THREE.Group();G.position.set(ox,0,oz);scene.add(G);const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
+  const box=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x,y,z);G.add(m);return m};
+  box(7,.02,6.4,0,.01,0,0xa89478);box(7,.05,6.4,0,3,0,0xcfc4ad);box(7,3,.2,0,1.5,-3,0xc9b48f);box(.2,3,6.4,-3.5,1.5,0,0xbfa883);box(.2,3,6.4,3.5,1.5,0,0xbfa883);box(7,3,.2,0,1.5,3.2,0xbfa883);
+  const menu=box(3,1,.05,.7,2.05,-2.88,0x2b2b2b);const name=box(3.6,.45,.05,.7,2.75,-2.88,0xf5c400);
+  box(2.2,1,.7,-2.2,.5,-2.3,0xb5432c);const pan=new THREE.Mesh(new THREE.CylinderGeometry(.5,.45,.08,20),M(0xc8321b));pan.position.set(-2.2,1.05,-2.3);G.add(pan);
+  box(1.3,.05,.85,.7,.74,-.4,0xe7dcc7);box(.1,.72,.1,.7,.36,-.4,0x555555);
+  const seats=[[-.15,-.4],[1.55,-.4],[.7,-1.2]];for(const[sx,sz]of seats){const s=new THREE.Mesh(new THREE.CylinderGeometry(.18,.16,.45,12),M(0xd0402e));s.position.set(sx,.225,sz);G.add(s)}
+  for(const[px,pz]of[[.45,-.35],[.95,-.5]]){const d=new THREE.Mesh(new THREE.CylinderGeometry(.13,.1,.04,14),M(0xf4f1ea));d.position.set(px,.79,pz);G.add(d);const f=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.02,14),M(0xd2401e));f.position.set(px,.81,pz);G.add(f)}
+  
+  const cam=new THREE.PerspectiveCamera(52,1.65,.1,30);cam.position.set(ox+.7,1.55,oz+2.2);cam.lookAt(ox+.7,.95,oz-1.0);
+  const rt=new THREE.WebGLRenderTarget(384,232);R=SHOP9.slots[k]={k,G,ox,oz,menu,name,seats,cam,rt,busy:null}}
+ R.menu.material=shop9Tex(shop9Menu(o),600,200,'#2b2b2b','#ffe9a8',42);R.name.material=shop9Tex([o.label||'분식'],720,90,'#f5c400','#c8281a',54);return R}
+// where the shop front is: a ray from where they stand toward the shop, else the edge of the walkable map
+function shop9Front(L,o){let dx=L.x-o.x,dz=L.z-o.z,dl=Math.hypot(dx,dz)||1;const ux=dx/dl,uz=dz/dl;let bx=o.x,bz=o.z;
+ // from the shop's point: out to the street until walkable (point inside) or in toward the building until blocked (point outside)
+ if(!free(o.x,o.z)){let k=0;while(k<40&&!free(bx,bz)){bx+=ux*.25;bz+=uz*.25;k++}if(k>=40)return null}else{let k=0;while(k<24&&free(bx-ux*.25,bz-uz*.25)){bx-=ux*.25;bz-=uz*.25;k++}if(k>=24)return null}
+ let F={x:bx,z:bz,nx:ux,nz:uz};
+ // the real wall face just behind that edge, if one is close
+ try{const rc=new THREE.Raycaster(new THREE.Vector3(bx+ux*.4,1.6,bz+uz*.4),new THREE.Vector3(-ux,0,-uz),0,1.6);rc.camera=L.cam||camera;const objs=scene.children.filter(c=>!c.isLight&&!c.isSprite&&c.visible&&!AT9.T.some(T=>T.P.g===c||T.tag===c||T.beacon.includes(c))&&!SHOP9.slots.some(R=>R&&(R.G===c||R.busy&&R.busy.W.G===c)));
+  for(const h of rc.intersectObjects(objs,true)){const m=h.object;if(!m.isMesh||m.isSprite||m.isSkinnedMesh||m.isInstancedMesh||(m.material&&m.material.transparent)||!h.face)continue;const n=h.face.normal.clone().transformDirection(m.matrixWorld);if(Math.abs(n.y)>.3||n.x*ux+n.z*uz<.7)continue;F={x:h.point.x,z:h.point.z,nx:n.x,nz:n.z};break}}catch(e){}
+ return F}
+function shop9Window(R,F){const G=new THREE.Group();const h=Math.atan2(F.nx,F.nz);G.position.set(F.x+F.nx*.06,0,F.z+F.nz*.06);G.rotation.y=h;
+ const bk=new THREE.Mesh(new THREE.BoxGeometry(3.0,2.5,.08),new THREE.MeshLambertMaterial({color:0xe9dcc4}));bk.position.set(0,1.25,-.03);G.add(bk);const sill=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,.22),new THREE.MeshLambertMaterial({color:0x6b4a32}));sill.position.set(0,.9,.08);G.add(sill);const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.15),new THREE.MeshBasicMaterial({map:R.rt.texture}));gl.position.set(0,1.55,.02);G.add(gl);
+ const fm=new THREE.MeshLambertMaterial({color:0x2e2e2e});for(const[w,hh,x,y]of[[2.02,.07,0,2.16],[2.02,.07,0,.94],[.07,1.28,-.98,1.55],[.07,1.28,.98,1.55],[.05,1.15,0,1.55]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh,.06),fm);b.position.set(x,y,.01);G.add(b)}
+ scene.add(G);return{G,x:F.x+F.nx*.06,z:F.z+F.nz*.06,nx:F.nx,nz:F.nz}}
+// go in: the group sits at the table; the window shows them
+function shop9Enter(L){if(AT9.fast||!SHOP9.on)return;const o=L.goal;if(!shop9Indoor(o)||L.in9)return;const k=SHOP9.slots.findIndex(R=>!R||!R.busy);if(k<0)return;
+ const F=shop9Front(L,o);if(!F||Math.hypot(F.x-L.x,F.z-L.z)>9)return;const R=shop9Room(k,o);const W=shop9Window(R,F);R.busy={L,W};
+ const mem=[L,...AT9.T.filter(Q=>Q!==L&&Q.party===L&&!Q.scene&&Math.hypot(Q.x-L.x,Q.z-L.z)<8)];
+ mem.forEach((T,i)=>{const[sx,sz]=R.seats[i];T.in9={R,W,seat:{x:R.ox+sx,z:R.oz+sz,h:Math.atan2(.7-sx,-.4-sz)},out:{x:T.x,z:T.z,h:T.h}};T.path=null});
+ at9Log(`🪟 ${mem.map(T=>T.D.name).join('·')} ${o.label} 안에서 먹는 중 (창문 너머로 보여요)`,'act',L.i)}
+function shop9Exit(T){const I=T.in9;if(!I)return;T.in9=null;T.x=I.out.x;T.z=I.out.z;T.h=I.out.h+Math.PI;T.path=null;T.stkT=0;T.lastX=T.x;T.lastZ=T.z;T.ax=T.x;T.az=T.z;
+ const R=I.R;if(R.busy&&!AT9.T.some(Q=>Q.in9&&Q.in9.R===R)){scene.remove(R.busy.W.G);R.busy=null}}
+function shop9Tick(T,dt){const I=T.in9,L=T.party&&T.party!==T?T.party:T;const sd=dt*AT9.speed;
+ if(L.state!=='do'||!L.goal||L.goal.kind!=='food'||!(L.in9&&L.in9.R===I.R)||T.scene){shop9Exit(T);return false}
+ T.sayT=Math.max(0,T.sayT-dt);T.moving=0;
+ if(T===L)at9Do(T,sd);else{const A=L.act,eat=A&&A.t>=(A.wait||0);const lk=T.D.like.food??.4;T.joy=at9C(T.joy+sd*.02*(lk-.35),-1,1);T.n.bo=at9C(T.n.bo-sd*.03*lk);if(eat&&T.meal&&T.meal.eat)T.n.hu=at9C(T.n.hu-sd*.06);T.state='do';
+  const ph=Math.floor(AT9.t/4+T.i),w=A&&A.t<(A.wait||0);T.pk=w?(ph%2?'look':'phone'):T.meal&&T.meal.eat?(ph%2?'bite':'chew'):T.meal&&T.meal.drink?(ph%3?'chew':'look'):(ph%2?'look':'phone')}
+ if(T.state!=='do'){shop9Exit(T);return false}
+ at9Needs(T,sd,0);if(T.full>AT9.t)T.n.hu=at9C(T.n.hu-sd/390);else if(L.act&&L.act.t>=(L.act.wait||0))T.full=AT9.t+300;
+ const S=I.seat;T.x=S.x;T.z=S.z;T.h=S.h;const P=T.P;P.g.position.set(S.x,0,S.z);P.g.rotation.y=S.h;pose(P,T.pk||'look',AT9.t*2+T.i);P.sit8={h:.45,cross:0};try{sitPose(P)}catch(e){}
+ T.tag.position.set(S.x,(P.hy+.6)*P.g.scale.y,S.z);T.beacon[0].position.set(I.W.x,20,I.W.z);T.beacon[1].position.set(I.W.x,.3,I.W.z);at9Hand(T);T.ax=T.x;T.az=T.z;return true}
+{const _t=at9Tester;at9Tester=function(T,dt){if(T.in9&&shop9Tick(T,dt))return;_t(T,dt);
+ if(!AT9.fast&&T.party===T&&T.state==='do'&&T.goal&&T.goal.kind==='food'&&T.act&&!T.in9&&!T.act.in9Try){T.act.in9Try=1;shop9Enter(T)}
+ // the first bite: one of them says something (that brings a close-up)
+ const A=T.party===T&&T.state==='do'&&T.goal&&T.goal.kind==='food'?T.act:null;if(A&&!AT9.fast&&!A.bite9&&A.t>=(A.wait||0)){A.bite9=1;const E=AT9.T.filter(Q=>(Q===T||Q.party===T)&&(Q===T||Q.meal&&Q.meal.eat));const Q=at9Pick(E);if(Q)setTimeout(()=>{if(AT9.on)at9Say(Q,at9Pick(['음~ 이 맛이야!','쫄깃쫄깃하다!','앗 뜨거, 그래도 맛있다!','역시 시장 맛이야.','이거 진짜 맛있다!']),3)},400);shop9Card(T,1)}}}
+// render each busy room into its window
+{const _r=at9Render;at9Render=function(r0,s){const fr=(SHOP9.fr=(SHOP9.fr||0)+1);for(const R of SHOP9.slots)if(R&&R.busy&&fr%2===0){for(const T of AT9.T)T.tag.visible=true;const pr=renderer.getRenderTarget();renderer.setRenderTarget(R.rt);renderer.render(scene,R.cam);renderer.setRenderTarget(pr)}return _r(r0,s)}}
+// cameras: inside → look at the window from the street; a close-up cut overrides for a few seconds
+{const _c=at9CamT;at9CamT=function(T,dt){const C=AT9.cells&&AT9.cells[T.i],cut=C&&C.cut9&&performance.now()<C.cut9.until?C.cut9:null;
+ if(cut){shop9CutCam(T.cam,cut.S);return}
+ if(T.in9){const W=T.in9.W,c=T.cam;const tx=W.nz,tz=-W.nx;c.position.set(W.x+W.nx*2.6+tx*.55,1.8,W.z+W.nz*2.6+tz*.55);c.lookAt(W.x+tx*.55,1.75,W.z+tz*.55);return}
+ return _c(T,dt)}}
+function shop9CutCam(c,S){const v=new THREE.Vector3();S.P.head.getWorldPosition(v);if(S.in9){const h=S.in9.seat.h;let dx=Math.sin(h),dz=Math.cos(h)+1;const dl=Math.hypot(dx,dz)||1;c.position.set(v.x+dx/dl*1.75,v.y+.1,v.z+dz/dl*1.75);c.lookAt(v.x,v.y-.25,v.z);return}const h=S.h;let best=null;
+ for(const a of[.7,-.7,1.1,-1.1,.4,-.4]){const x=v.x+Math.sin(h+a)*1.6,z=v.z+Math.cos(h+a)*1.6;if(S.in9||free(x,z)&&at9ClearF(S.x,S.z,x,z)){best=[x,z];break}}
+ if(!best)best=[v.x+Math.sin(h)*1.4,v.z+Math.cos(h)*1.4];c.position.set(best[0],v.y-.05,best[1]);c.lookAt(v.x+Math.sin(h)*.15,v.y-.3,v.z+Math.cos(h)*.15)}
+// a close-up when someone in an eating group speaks (first bite, a shared bite, a treat, taste)
+function shop9Cut(S,txt){if(AT9.fast||!AT9.cells)return;const L=S.party||S;const now=performance.now();if(now<(L.cut9N||0))return;L.cut9N=now+9000;
+ for(const T of AT9.T){if(!(T===L||T.party===L))continue;const C=AT9.cells[T.i];if(!C)continue;C.cut9={S,until:now+3600};let d=C.c.querySelector('.cut9');if(!d){d=document.createElement('div');d.className='cut9';d.innerHTML='<i></i><i></i><b></b>';C.c.appendChild(d)}d.querySelector('b').textContent=`${S.D.name}: “${txt}”`;d.style.display='block';const cd=C.c.querySelector('.card9');if(cd)cd.style.display='none';clearTimeout(d._h);d._h=setTimeout(()=>{d.style.display='none'},3600)}}
+{const _s=at9Say;at9Say=function(T,txt,dur){_s(T,txt,dur);if(AT9.fast||!txt)return;const L=T.party||T;if(L.state==='do'&&L.goal&&L.goal.kind==='food'&&L.act&&L.act.t>=(L.act.wait||0)-.5&&(T===L||T.meal&&T.meal.o===L.goal))shop9Cut(T,txt)}}
+// the meal card on phones
+function shop9Card(L,first){if(AT9.fast||!AT9.cells||!at9IsCompact())return;const o=L.goal;if(!o)return;const mem=AT9.T.filter(Q=>Q===L||Q.party===L);
+ const ic=n=>/떡볶이|분식|어묵/.test(n)?'🍢':/호떡|꽈배기|붕어빵/.test(n)?'🥞':/만두/.test(n)?'🥟':/국수|칼국수|냉면/.test(n)?'🍜':/갈치|생선/.test(n)?'🐟':/튀김/.test(n)?'🍤':/순대/.test(n)?'🌭':'🍽';
+ const short=n=>n===o.label?(/떡볶이/.test(n)?'떡볶이':n):n;const grp=new Map();for(const Q of mem){const m=Q.meal;const it=Q===L||m&&m.eat?short((Q===L?m&&m.item:m.item)||o.item||o.label):m&&m.drink?'음료만':'구경';(grp.get(it)||grp.set(it,[]).get(it)).push(Q.D.name)}
+ const rows=[...grp].map(([it,ns])=>`<div>${it==='음료만'?'🥤':it==='구경'?'👀':ic(it)} ${esc(ns.join('·'))} <span>${esc(it)}</span></div>`).join('');
+ const ev=(L.card9ev||[]).slice(-1).map(s=>`<div class="e">${esc(s)}</div>`).join('');const html=`<b>${ic(o.label)} ${esc(o.label)}</b>${rows}${ev}`;
+ const show=()=>{for(const T of mem){const C=AT9.cells[T.i];if(!C)continue;let d=C.c.querySelector('.card9');if(!d){d=document.createElement('div');d.className='card9';C.c.appendChild(d)}d.innerHTML=html;d.style.display='block';clearTimeout(d._h);d._h=setTimeout(()=>{d.style.display='none'},first?7000:4500)}};
+ const C0=AT9.cells[L.i],cut=C0&&C0.cut9?C0.cut9.until-performance.now():0;if(cut>0)setTimeout(()=>{if(AT9.on)show()},cut+200);else show()}
+{const _l=at9Log;at9Log=function(msg,kind,who){_l(msg,kind,who);if(AT9.fast||!/^(🥢|💳|⏳|📸|😋|🪟)/.test(msg))return;const T=AT9.T[who];if(!T)return;const L=T.party||T;(L.card9ev||(L.card9ev=[])).push(at9Jo(msg).replace(/\s*\(.*\)$/,''));if(L.card9ev.length>4)L.card9ev.shift();if(L.act&&L.act.bite9)shop9Card(L,0)}}
+{const _dom=at9Dom;at9Dom=function(){const first=!AT9.el;_dom();if(!first||!AT9.el)return;const st=document.createElement('style');st.textContent=`
+.cut9{position:absolute;inset:0;pointer-events:none;display:none;z-index:3}.cut9 i{position:absolute;left:0;right:0;height:7%;background:#000}.cut9 i:first-child{top:0}.cut9 i:nth-child(2){bottom:0}
+.cut9 b{position:absolute;left:4%;right:4%;bottom:12%;text-align:center;color:#fff;font:700 clamp(11px,2.2vw,22px) system-ui,'Malgun Gothic',sans-serif;text-shadow:0 2px 6px #000,0 0 2px #000}
+.card9{position:absolute;left:50%;top:15%;transform:translateX(-50%);max-width:94%;white-space:nowrap;overflow:hidden;background:rgba(12,14,20,.88);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 9px;color:#eee;font:11.5px/1.45 system-ui,'Malgun Gothic',sans-serif;pointer-events:none;display:none;z-index:4}
+.card9 b{display:block;font-size:12.5px;margin-bottom:1px}.card9 span{color:#bcd}.card9 .e{color:#bcd;font-size:10.5px;white-space:normal}`;document.head.appendChild(st)}}
+
+// the overview, its lines and the bubbles see someone inside at the shop window
+function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,T.z]);T.x=T.in9.W.x+T.in9.W.nx*.6;T.z=T.in9.W.z+T.in9.W.nz*.6}try{return f()}finally{for(const[T,x,z]of sw){T.x=x;T.z=z}}}
+{const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
+{const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
+{const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
+// ---------- v10.100 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
