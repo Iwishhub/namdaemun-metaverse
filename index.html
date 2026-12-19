@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.128-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.129-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -379,7 +379,26 @@ function facade(pat,lit){const W=pat===5?1024:256;return canvasTex(W,212,(g,w,h)
     g.fillStyle=K('#bdb5a8');g.fillRect(0,184,w,28)}
   if(!lit){g.fillStyle='#0001';g.fillRect(0,h-6,w,6)}},pat===5?1/16:.25,1/3.3)}
 const winTex=[0,1,2,3,4,5].map(p=>facade(p,false)),litTex=[0,1,2,3,4,5].map(p=>facade(p,true));
-const frontTex=canvasTex(256,192,(g,w,h)=>{g.fillStyle='#2b2620';g.fillRect(0,0,w,h);g.fillStyle='#3d3730';g.fillRect(6,20,244,172);for(let i=0;i<14;i++){g.fillStyle=['#e45b4d','#f2c230','#4f8fd6','#6cbf6a','#f0f0ea','#a46ad1','#e98c3a'][i%7];g.fillRect(12+(i%7)*34,60+Math.floor(i/7)*62+(i%3)*6,26,40)}g.fillStyle='#5a534a';g.fillRect(0,0,w,14);g.fillStyle='#8a8378';g.fillRect(126,14,4,h)},.25,1);
+function drawResto(g,W,H,S){// W,H in the 512x384 design space, S = scale to the real canvas
+ g.save();g.scale(S,S);const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ R('#2b2620',0,0,512,384);R('#e9dcc2',12,40,488,344);
+ // wood wainscot and the back counter with pots
+ R('#9a6b45',12,300,488,84);R('#7d5536',12,296,488,6);
+ const sh=g.createLinearGradient(0,28,0,110);sh.addColorStop(0,'#b8bcc0');sh.addColorStop(1,'#8e9397');g.fillStyle=sh;g.fillRect(12,28,488,82);for(let y=30;y<110;y+=6){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(12,y,488,1.5)}
+ // menu boards: white plates with dish names and prices
+ const menu=['백반','김치찌개','된장찌개','제육볶음','순두부','비빔밥'];g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<6;i++){const x=22+i*80;R('#fbf8f0',x,118,72,44);R('rgba(0,0,0,.18)',x,160,72,2);g.fillStyle='#8a1f17';g.font='bold 15px "Noto Sans KR",sans-serif';g.fillText(menu[i],x+36,133);g.fillStyle='#333';g.font='12px "Noto Sans KR",sans-serif';g.fillText((8+i%3)+',000',x+36,151)}
+ // counter with steel pots and steam, a rice cooker
+ R('#b9b3a6',40,222,170,10);R('#8f8a80',40,232,170,64);for(let i=0;i<3;i++){const x=56+i*50;R('#c9ccd0',x,196,38,28);R('#a7abb0',x,196,38,5);g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x+19,182,12,9,0,0,7);g.fill()}
+ R('#ece6da',300,206,40,30);R('#d14d3c',306,214,28,5);R('#b9b3a6',290,236,180,8);R('#8f8a80',290,244,180,52);
+ // low tables with bowls and red stools
+ for(const tx of[70,330]){R('#7a5230',tx,318,120,12);R('#5e3e24',tx+6,330,8,40);R('#5e3e24',tx+106,330,8,40);
+  for(let k=0;k<3;k++){g.fillStyle='#d9dcdf';g.beginPath();g.ellipse(tx+24+k*36,314,13,6,0,0,7);g.fill();g.fillStyle=k===1?'#f6f3ea':'#b5532d';g.beginPath();g.ellipse(tx+24+k*36,312,10,3.5,0,0,7);g.fill()}
+  for(const sx of[tx-16,tx+124]){g.fillStyle='#c8322a';g.beginPath();g.ellipse(sx+6,346,14,5,0,0,7);g.fill();R('#a92a22',sx-4,346,20,24)}}
+ // warm light and the frame
+ const vg=g.createRadialGradient(256,250,40,256,250,300);vg.addColorStop(0,'rgba(255,220,160,.16)');vg.addColorStop(1,'rgba(0,0,0,.30)');g.fillStyle=vg;g.fillRect(12,110,488,274);
+ R('#5a534a',0,0,512,28);R('#8a8378',252,28,8,356);R('#6f675c',0,374,512,10);g.restore()}
+const frontTex=canvasTex(256,384,(g,w,H)=>{const h=192;g.save();g.fillStyle='#2b2620';g.fillRect(0,0,w,h);g.fillStyle='#3d3730';g.fillRect(6,20,244,172);for(let i=0;i<14;i++){g.fillStyle=['#e45b4d','#f2c230','#4f8fd6','#6cbf6a','#f0f0ea','#a46ad1','#e98c3a'][i%7];g.fillRect(12+(i%7)*34,60+Math.floor(i/7)*62+(i%3)*6,26,40)}g.fillStyle='#5a534a';g.fillRect(0,0,w,14);g.fillStyle='#8a8378';g.fillRect(126,14,4,h);g.restore();g.save();g.translate(0,192);drawResto(g,512,384,.5);g.restore()},1,1);
 const stripeTex=canvasTex(64,80,(g)=>{[['#a83a30','#f3ece0'],['#36578c','#eef0f2'],['#2f6a5a','#efebe2'],['#b98a2e','#f4ecdc'],['#cfc8ba','#b3aa9a']].forEach(([a,b],r)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?b:a;g.fillRect(i*8,r*16,8,16)}})},1,1);
 stripeTex.wrapT=THREE.ClampToEdgeWrapping;
 
@@ -481,7 +500,8 @@ const front=new Batch(),awn=new Batch(),hs=new Batch(),vs=new Batch();
 const off=(p,n,o,y)=>[p[0]+n[0]*o,y,p[1]+n[1]*o];
 edges.forEach((e,ei)=>{
   const{a,c,len,d,n}=e,u1=len/4;
-  if(!e.b.glass)front.quad(off(a,n,.06,0),off(c,n,.06,0),off(c,n,.06,3),off(a,n,.06,3),[0,0],[u1,0],[u1,1],[0,1]);
+  if(!e.kind)e.kind=nearestKind(e.m[0],e.m[1]);const fv=e.kind==='restaurant'?[.004,.496]:[.504,.996];
+  if(!e.b.glass)front.quad(off(a,n,.06,0),off(c,n,.06,0),off(c,n,.06,3),off(a,n,.06,3),[0,fv[0]],[u1,fv[0]],[u1,fv[1]],[0,fv[1]]);
   if(hash(ei,11)<.85){const row=Math.floor(hash(ei,5)*5),v0=1-(row+1)/5+.01,v1=1-row/5-.01,a1=[a[0]+d[0]*.2,a[1]+d[1]*.2],c1=[c[0]-d[0]*.2,c[1]-d[1]*.2];
     awn.quad(off(a1,n,.08,3.15),off(c1,n,.08,3.15),off(c1,n,1.7,2.6),off(a1,n,1.7,2.6),[0,v1],[len,v1],[len,v0],[0,v0])}
   if(!e.kind)e.kind=nearestKind(e.m[0],e.m[1]);
@@ -1009,7 +1029,9 @@ if(RS)(()=>{
   for(let r=0;r<3;r++){const y=130+r*82;g.fillStyle='#5e554a';g.fillRect(18,y+60,476,6);for(let x=22;x<490;){const w=14+rr()*30,h=26+rr()*30;g.fillStyle=gc[(rr()*gc.length)|0];g.fillRect(x,y+60-h,w,h);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+w-3,y+60-h,3,h);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y+60-h,w,3);x+=w+2+rr()*6}}
   const vg=g.createRadialGradient(256,250,40,256,250,300);vg.addColorStop(0,'rgba(255,230,190,.10)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(12,110,488,274);
   g.fillStyle='#5a534a';g.fillRect(0,0,W,28);g.fillStyle='#8a8378';g.fillRect(252,28,8,H);q.fillStyle='#c0c0c0';q.fillRect(0,0,W,28);q.fillRect(252,28,8,H);g.fillStyle='#6f675c';g.fillRect(0,H-10,W,10);
-  frontTex.image=c;frontTex.needsUpdate=true;NM.set(frontTex,tex(nmap(hc,2),frontTex.repeat.x,frontTex.repeat.y))}
+  {const c2=cv(W,H*2),g2=c2.getContext('2d');g2.drawImage(c,0,0);g2.save();g2.translate(0,H);drawResto(g2,512,384,W/512);g2.restore();
+   const h2=cv(W,H*2),q2=h2.getContext('2d');q2.drawImage(hc,0,0);q2.fillStyle='#404040';q2.fillRect(0,H,W,H);q2.fillStyle='#c0c0c0';q2.fillRect(0,H,W,28);q2.fillRect(252,H+28,8,H-28);for(let y=30;y<110;y+=6){q2.fillStyle='#7a7a7a';q2.fillRect(12,H+y,488,3);q2.fillStyle='#a0a0a0';q2.fillRect(12,H+y+3,488,3)}
+   frontTex.image=c2;frontTex.needsUpdate=true;NM.set(frontTex,tex(nmap(h2,2),frontTex.repeat.x,frontTex.repeat.y))}}
  // ---- awnings: canvas stripes with sag shading and dirt along the lower edge ----
  {const c=cv(128,160),g=c.getContext('2d');[['#a83a30','#f3ece0'],['#36578c','#eef0f2'],['#2f6a5a','#efebe2'],['#b98a2e','#f4ecdc'],['#cfc8ba','#b3aa9a']].forEach(([a,b],r)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?b:a;g.fillRect(i*16,r*32,16,32)}
    const gr=g.createLinearGradient(0,r*32,0,r*32+32);gr.addColorStop(0,'rgba(255,255,255,.08)');gr.addColorStop(.7,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(40,30,20,.28)');g.fillStyle=gr;g.fillRect(0,r*32,128,32)});speck(g,128,160,900,['#000','#fff'],.03,.08,2);
@@ -8239,6 +8261,35 @@ function eat11Solve(P,o,T,p0){const A=P.arms[1],set=p=>{A.rotation.set(p[0],p[1]
   P.head.getWorldPosition(EAT11.h);const box=!!(R&&R.box),port=innerHeight>innerWidth,e0=Math.min(1,SHOW.t/.9),e=e0*e0*(3-2*e0),out=SHOW.t>SHOW.dur-.5?Math.max(0,(SHOW.dur-SHOW.t)/.5):1,w=e*out;
   const near=(box?1.45:1.25)*(port?1.12:1)*(P.age8==='child'?.85:1),d=2.2+(near-2.2)*w,h=SHOW.h+.42+(.1-.42)*w,ly=EAT11.h.y-(box?.3:.2);
   camera.position.set(pos.x+Math.sin(h)*d,pos.y+1.55+(EAT11.h.y-.02-pos.y-1.55)*w,pos.z+Math.cos(h)*d);camera.lookAt(pos.x,pos.y+1.2+(ly-pos.y-1.2)*w,pos.z)}}
+// ---- v10.129 EAT12 (user: "the hand holding the bowl looks odd"): the bowl or cup sits on the palm of the other hand, held in front of the chest;
+// the chopstick (or pick) hand rests above the bowl between bites instead of lying on the holding hand ----
+function eat12Solve(P,ai,o,T,p0){const A=P.arms[ai],set=p=>{A.rotation.set(p[0],p[1],p[2]);if(A.el)A.el.rotation.set(p[3],0,p[4]);A.updateMatrixWorld(true)},
+ cost=p=>{set(p);o.getWorldPosition(EAT11.f);let c=EAT11.f.distanceToSquared(T);for(let i=0;i<5;i++)c+=.0004*(p[i]-p0[i])*(p[i]-p0[i]);return c};
+ const p=p0.slice();let c=cost(p),st=.25;for(let it=0;it<70&&st>.004;it++){let got=false;for(let i=0;i<5;i++)for(const s of[st,-st]){const q=p.slice();q[i]+=s;if(i===3)q[3]=Math.max(-2.7,Math.min(0,q[3]));const cq=cost(q);if(cq<c){c=cq;p[i]=q[i];got=true}}if(!got)st*=.5}
+ set(p);return{p,d:Math.sqrt(c)}}
+function eat12Mark(P,i){const H=eat10HandPos(P,i),o=new THREE.Object3D();o.position.copy(H.p);H.par.add(o);return o}
+{const _s=eat10Start;eat10Start=function(n){_s(n);const R=eating&&eating.e10,P=player;if(!R||!P||!R.box)return;
+  // 백반 and other rice dishes: white rice in the bowl, not the orange soup colour
+  try{if(/백반|밥/.test(n)&&!/비빔/.test(n)&&R.box.children[1]&&R.box.children[1].material){const t=R.box.children[1];t.material=t.material.clone();t.material.color.set('#f6f3ea');t.scale.y=2.2;t.position.y+=.004}}catch(e){}
+  try{const hr=P.head.rotation.x;P.head.rotation.x=0;P.g.updateMatrixWorld(true);const M=new THREE.Vector3(),F=eat11Mouth(P,M),
+    a0=new THREE.Vector3(),a1=new THREE.Vector3();P.arms[0].getWorldPosition(a0);P.arms[1].getWorldPosition(a1);const S=a1.clone().sub(a0);S.y=0;S.normalize(); // S points to the eating hand's side
+   // the bowl's own bottom, from its parts
+   let lo=0,rad=.05;R.box.children.forEach(c=>{const g=c.geometry;if(!g)return;g.computeBoundingBox();const b=g.boundingBox;lo=Math.min(lo,c.position.y+b.min.y);rad=Math.max(rad,b.max.x)});R.lo=lo;R.rad=rad;
+   const ml=eat12Mark(P,0),mr=eat12Mark(P,1),E=EATP[P.fem?'f':'m'],Q=EAT10.pose||[-.4,.85,0,-1.5,0,0];
+   // holding hand: under the middle of the chest, a little toward its own side
+   const Tl=M.clone().addScaledVector(F,.26).addScaledVector(S,-.03);Tl.y-=.36+(R.kind==='cup'?0:.02);
+   const L0=eat12Solve(P,0,ml,Tl,[Q[0],Q[1],Q[2],Q[3],Q[5]]);R.lp=L0.p;R.ld=L0.d;
+   // where the bowl will sit, so the other hand can rest over it
+   ml.getWorldPosition(EAT11.f);const top=EAT11.f.clone();top.y+=.02-lo+(R.kind==='cup'?.075:.065)/2+.11;top.addScaledVector(S,.05);
+   const Rr=eat12Solve(P,1,mr,top,E[1].slice());R.rr=Rr.p;R.rdd=Rr.d;
+   // the chopstick hand at the bite: in front of and below the mouth so the tips reach the lips
+   const Tm=M.clone().addScaledVector(F,.15).addScaledVector(S,.03);Tm.y-=.09;const Rp=eat12Solve(P,1,mr,Tm,E[0].slice());R.rp=Rp.p;R.rpd=Rp.d;
+   R.ml=ml;R.mr=mr;R.ml.visible=R.mr.visible=false;P.head.rotation.x=hr}catch(e){console.warn('eat12',e)}}}
+{const _c=eat10Clear;eat10Clear=function(){const R=eating&&eating.e10;if(R){for(const o of[R.ml,R.mr])if(o&&o.parent)o.parent.remove(o)}_c()}}
+{const _t=eatTick;eatTick=function(dt,t){_t(dt,t);const R=eating&&eating.e10,P=player;if(!R||!P||!R.box||!R.lp||!R.box.parent)return;
+  const k=biteK(eating.t*2.6),A0=P.arms[0],A1=P.arms[1],l=R.lp;A0.rotation.set(l[0],l[1],l[2]);if(A0.el)A0.el.rotation.set(l[3],0,l[4]);
+  const a=R.rp,b=R.rr,L=i=>b[i]+(a[i]-b[i])*k;A1.rotation.set(L(0),L(1),L(2));if(A1.el)A1.el.rotation.set(L(3),0,L(4));
+  P.g.updateMatrixWorld(true);R.ml.getWorldPosition(EAT11.f);const W=EAT11.f;W.y+=.02-R.lo;R.box.position.copy(R.box.parent.worldToLocal(W.clone()));eat10Level(R.box,0);R.box.updateMatrixWorld(true);eat10Aim(R,k)}}
 // the button's labels follow the era
 {const L0={umb:RW10L.umb.slice(),coat:RW10L.coat.slice()},L7={coat:['유삼(기름 먹인 비옷) 걸치기','Oiled rain cape (yusam)','🧥']};let e0=null;
  const _t=rw10Tick;rw10Tick=function(dt,t){if(era!==e0){e0=era;RW10L.coat=(era==='1897'?L7.coat:L0.coat).slice();if(RW10.lab)RW10.lab()}
