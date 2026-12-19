@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.138-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.139-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8755,7 +8755,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.136 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.139 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -9001,7 +9001,7 @@ function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.rin
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.136 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.139 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -9944,7 +9944,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.136 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.139 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -9964,7 +9964,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.136 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.139 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -9983,7 +9983,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.136 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.139 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -9995,7 +9995,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.136 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.139 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
@@ -10005,6 +10005,7 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  const vis=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};
  const M4=new THREE.Matrix4(),IV=new THREE.Vector3();
  // instanced pieces (stall boards, poles, crates): one sphere per instance
+ // block helpers are function expressions (const): as block function declarations they leaked out and replaced the game's own roomy/list/los/build (openSpot broke)
  const inst=function(o,L){if(pg(o)||!o.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||(m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();
   const gs=g.boundingSphere,I=[];let any=0;for(let i=0;i<Math.min(o.count,6000);i++){o.getMatrixAt(i,M4);M4.premultiply(o.matrixWorld);IV.copy(gs.center).applyMatrix4(M4);const sc=Math.cbrt(Math.abs(M4.determinant()))||1,r=gs.radius*sc;if(r<.25||IV.y+r<.4)continue;I.push(IV.x,IV.y,IV.z,r);any=1}
   if(any)L.push({o,I})}
@@ -10019,12 +10020,11 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  const los=function(a,b,end){const d=V.copy(b).sub(a),Ln=d.length();if(Ln<.4)return true;d.divideScalar(Ln);const C=list(a,b);if(!C.length)return true;RC.set(a,d);RC.near=.05;RC.far=Math.max(.1,Ln-(end==null?.3:end));return !RC.intersectObjects(C,false)[0]}
  // the camera is not pressed against a surface
  const DIRS=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[.7,0,.7],[-.7,0,.7],[.7,0,-.7],[-.7,0,-.7]].map(v=>new THREE.Vector3(...v).normalize());
- // v10.136 fix: these five are function expressions now; as block function declarations they replaced the game's own roomy/list/los/build (openSpot broke)
  const roomy=function(p,r){const C=list(p.clone().addScalar(-r-1),p.clone().addScalar(r+1));if(!C.length)return true;RC.near=0;RC.far=r;for(const d of DIRS){RC.set(p,d);if(RC.intersectObjects(C,false)[0])return false}return true}
  CG10.los=los;CG10.roomy=roomy;
  const heads=()=>{const L=[pHead()];if(tour&&doc.g.visible)L.push(dHead(-.25));return L};
  // judge a whole shot: start, middle and end poses
- function shotOK(S,yw){const P=S.P,asp=innerWidth/innerHeight,pts=S.pts(),A=S.anc(),fo={},H=heads();
+ const shotOK=function(S,yw){const P=S.P,asp=innerWidth/innerHeight,pts=S.pts(),A=S.anc(),fo={},H=heads();
   for(const u of[0,.5,1]){const t=u*S.dur,y=yw+(S.orbit||0)*t,el=S.el0+(S.el1-S.el0)*ease(u),dir=shotDir(y,el,new THREE.Vector3());let D=fitA(A,dir,pts,P,asp,S.minD||1.6,S.maxD||40,fo);
    if(S.dolly){D*=S.dolly[0]+(S.dolly[1]-S.dolly[0])*ease(u);fitA(A,dir,pts,P,asp,D,D,fo)}if(D>=(S.maxD||40)-.1&&u===0)return false;const cp=fo.cp;
    for(const h of H)if(!los(cp,h))return false;if(S.key&&!los(cp,S.key(),.8))return false;if(!roomy(cp,.5))return false}return true}
@@ -10034,12 +10034,28 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  // during a shot: if the view gets blocked, let go early (the camera eases back to the normal view)
  let ck=0,bad=0;const _fc=focusCam;focusCam=function(dt){_fc(dt);if(!CG10.on||!SHOT||!SHOT.on||!tour)return;if((ck+=dt)<.2)return;ck=0;
   let ok=true;try{for(const h of heads())if(!los(camera.position,h)){ok=false;break}}catch(e){}bad=ok?0:bad+1;if(bad>=2){SHOT.on=false;bad=0;CG10.n.cut++}};
- // the normal follow view during a tour: pull in in front of walls, eaves and awnings that the building check does not know
+ // the normal follow view (v10.137: always, not only on tours: in past eras the shacks and walls are not in occluders, so the camera sat inside a shack wall)
  const cs=new THREE.Vector3(),cO=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
- let cq=null;const _cc=camClear;camClear=function(tgt,dir,far){let best=_cc(tgt,dir,far);if(!CG10.on||!tour||window.__in)return best;
+ let cq=null;const _cc=camClear;camClear=function(tgt,dir,far){let best=_cc(tgt,dir,far);if(!CG10.on||window.__in)return best;
   // ray work runs at most every 0.1 s for the main camera; in between the last answer is reused while the camera has barely moved
   const nw=performance.now();if(cq&&nw-cq.t<100&&Math.abs(cq.x-tgt.x)+Math.abs(cq.z-tgt.z)<.3&&Math.abs(cq.dx-dir.x)+Math.abs(cq.dz-dir.z)<.08)return Math.min(best,cq.b);const b0=best;try{const end=cO.copy(tgt).addScaledVector(dir,best),C=list(tgt,end);if(C.length){cs.crossVectors(dir,UP).normalize();
    for(const s of[0,.3,-.3]){const o=cO.copy(tgt).addScaledVector(cs,s);RC.set(o,dir);RC.near=.05;RC.far=best;const h=RC.intersectObjects(C,false)[0];if(h&&h.distance-.35<best){best=Math.max(.45,h.distance-.35);CG10.n.pull++}}}}catch(e){}cq={t:nw,x:tgt.x,z:tgt.z,dx:dir.x,dz:dir.z,b:best<b0?best:1e9};return best};
+ // v10.137 tight alleys (1950s shacks, narrow lanes): when the camera has to come in closer than ~1.8 m the view is mostly wall and the
+ // player hides. While the player stands still (card open, listening), the camera swings slowly round to the most open side of the alley,
+ // the way a game's spring-arm camera does. A drag, a shot or walking stops it; the player's own turn always wins.
+ const DV=new THREE.Vector3(),TG=new THREE.Vector3();
+ const clearAlong=function(tgt,dir,far){const end=V.copy(tgt).addScaledVector(dir,far).clone(),C=list(tgt,end);let d=far;
+  for(let s=.6;s<far;s+=.5){const x=tgt.x+dir.x*s,z=tgt.z+dir.z*s,y=tgt.y+dir.y*s,b=bldAt(x,z);if(b&&!inPass(x,z)&&y<(b.h||10)+.5){d=s;break}}
+  if(C.length){RC.set(tgt,dir);RC.near=.05;RC.far=d;const h=RC.intersectObjects(C,false)[0];if(h)d=h.distance}return d}
+ const SW={t:0,ty:null,still:0};CG10.sw=SW;
+ const _fc2=focusCam;focusCam=function(dt){_fc2(dt);if(!CG10.on||window.__in||drive||ride||!player)return;
+  const idle=!userMoving()&&!drag&&!(SHOT&&SHOT.on)&&!(typeof MPH!=='undefined'&&MPH);if(!idle){SW.ty=null;SW.still=0;return}SW.still+=dt;
+  if(SW.ty!=null){const d=ang(SW.ty,yaw);yaw+=d*Math.min(1,dt*1.6);if(Math.abs(d)<.03)SW.ty=null;return}
+  if(SW.still<.6||(SW.t+=dt)<.5)return;SW.t=0;
+  const dir=o=>DV.set(Math.sin(yaw+o)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw+o)*Math.cos(pitch));TG.set(pos.x,(pos.y||0)+1.45,pos.z);
+  const d0=clearAlong(TG,dir(0),dist);if(d0>=Math.min(1.8,dist*.45))return;
+  let bo=0,bs=d0;for(const o of[.45,-.45,.9,-.9,1.4,-1.4,1.95,-1.95,2.5,-2.5,Math.PI]){const d=clearAlong(TG,dir(o),dist),sc=d-Math.abs(o)*.35;if(sc>bs+.8&&d>d0+1.2){bs=sc;bo=o}}
+  if(bo){SW.ty=yaw+bo;CG10.n.swing=(CG10.n.swing||0)+1}};
  // the docent stands at least an arm's length off walls, so we see the person and not just the wall behind
  const clr=(x,z)=>{let n=0;for(let j=0;j<16;j++){const a=j/16*6.2832;if(free(x+Math.cos(a)*1.2,z+Math.sin(a)*1.2))n++}return n};
  const _ds=docSpot;docSpot=function(f,fx,fz){const r0=_ds(f,fx,fz);if(!CG10.on||!r0||f.id==='gate')return r0;if(clr(r0[0],r0[1])>=14)return r0;
@@ -10050,7 +10066,7 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
 
 // v10.134 남지 그림 자료(사용자 제공): 남지기로회도. 1897 투어 남지 장소의 첫 설명에서 해설사가 그림 판을 들어 보이고, 남지 장소 카드에도 붙어요.
 // 원본은 1629년 도화서 화가 이기룡이 그린 보물 「이기룡 필 남지기로회도」(서울대학교박물관). 받은 그림이 원본인지 본뜬 계회도인지는 확인하지 못해 사용자 설명대로 적어요.
-{try{PH.e97namji=['img/e97namji.jpg','남지기로회도(南池耆老會圖) 그림 부분 · 남지 옆 집에서 연꽃을 보며 모인 노인들, 아래로 연잎 가득한 네모난 연못(남지)과 성문 · 1629년 이기룡 필 원본(보물, 서울대학교박물관)을 본뜬 계회도 · 저작권 보호기간 만료','https://encykorea.aks.ac.kr/Article/E0043850'];
+{try{PH.e97namji=['img/e97namji.jpg','이기룡 필 남지기로회도(南池耆老會圖) 부분 · 숭례문 밖 남지에서 연꽃 핀 연못을 가운데 두고 모인 기로소 원로들 · 1629년, 보물, 서울대학교박물관 관리 · 사진: 국가유산청 국가유산 디지털 서비스','https://encykorea.aks.ac.kr/Article/E0043850'];
  DOCPH.e97namji=PH.e97namji;const f=FP.e97_namji;if(f)f.ph=['e97namji'].concat((f.ph||[]).filter(k=>k!=='e97namji'));
  for(const T of TOURS)for(const s of(T.S||[]))if(s.id==='e97_namji')for(const k of['say','sayK'])if(s[k]&&s[k][0]&&!s[k][0][2])s[k][0][2]={ph:'e97namji'};
  }catch(e){console.warn('namji photo',e)}}
