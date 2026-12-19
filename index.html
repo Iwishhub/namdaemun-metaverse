@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>남대문 메타버스</title>
-<meta name="claude:search" content="숭례문과 남대문시장 골목을 실제 지도 형상 그대로 3D로 옮겨 걸어 다니는 브라우저 메타버스. 여성·남성 아바타를 골라 점프하며 구불구불한 시장 골목을 돌아다니고, 실제 가게 이름 간판, 명소 참조 사진, 블로거 꿀팁, 2025~2026년 조사 가격과 추천 메뉴, 스카프 아저씨 가게 같은 화제의 가게를 볼 수 있다. 도시 가이드북 스타일의 차분한 화면, 낮밤 전환, 실제 지도 기반 미니맵, 장바구니가 있는 가상 관광 데모.">
+<meta name="claude:search" content="숭례문과 남대문시장 골목을 실제 지도 형상 그대로 3D로 옮겨 걸어 다니는 브라우저 메타버스. 여성·남성 아바타를 골라 점프하며 구불구불한 시장 골목을 돌아다니고, 실제 가게 이름 간판, 명소 참조 사진, 블로거 꿀팁, 2025~2026년 조사 가격과 추천 메뉴, 스카프 아저씨 가게 같은 화제의 가게를 볼 수 있다. 도시 가이드북 스타일의 차분한 화면, 낮밤 전환, 실제 지도 기반 미니맵, 가게와 노점에서 그 자리에서 사는 가상 관광 데모.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@ a{color:var(--ink)}
 #bNight{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;padding:0 14px;white-space:nowrap}
 #bRain{border:1px solid var(--line);border-radius:999px;min-height:34px;min-width:34px;font-size:15px;padding:0 8px;margin-left:6px}
 #list{position:fixed;top:64px;left:16px;width:min(340px,calc(100vw - 32px));list-style:none;margin:0;padding:6px;max-height:calc(100vh - 90px);overflow:auto;display:grid;gap:2px;z-index:4}
+#bCart,#cart h2,#citems,#ctotal,#cart .mrow{display:none!important}#cart #cwal{font-size:16px!important;font-weight:700}
 #list[hidden],#prompt[hidden],#card[hidden],#cart[hidden],#quest[hidden],#race[hidden]{display:none}
 #list button{width:100%;text-align:start;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;border-radius:4px}
 #list button:hover{background:var(--soft)}
@@ -201,7 +202,7 @@ body.sheet #jump{visibility:hidden!important}
 <canvas id="map" width="440" height="372" aria-label="미니맵"></canvas>
 <button id="prompt" hidden></button>
 <aside id="card" class="panel" hidden><button class="x" id="close" aria-label="닫기">×</button><div class="k" id="ccat"></div><h2 id="ctitle"></h2><div id="cphoto"></div><div id="kidbox" class="kid" hidden></div><div id="quiz" class="quiz" hidden></div><p id="cdesc"></p><section id="tips" hidden><h3>방문 꿀팁</h3><ul id="tiplist"></ul></section><ul id="goods"></ul><small id="cnote"></small></aside>
-<aside id="cart" class="panel" hidden><button class="x" id="cartClose" aria-label="닫기">×</button><div class="k">장바구니</div><h2>담은 상품</h2><ul id="citems"></ul><div id="ctotal"><span>합계</span><span id="csum">0원</span></div><div class="mrow"><button id="cbuy" class="pri">지갑으로 사기</button><button id="cclear">비우기</button></div><p id="cwal" style="margin:8px 0 0;font-size:14px"></p><ul id="cinv"></ul><small style="margin-top:8px">게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.</small></aside>
+<aside id="cart" class="panel" hidden><button class="x" id="cartClose" aria-label="닫기">×</button><div class="k">지갑</div><h2>담은 상품</h2><ul id="citems"></ul><div id="ctotal"><span>합계</span><span id="csum">0원</span></div><div class="mrow"><button id="cbuy" class="pri">지갑으로 사기</button><button id="cclear">비우기</button></div><p id="cwal" style="margin:8px 0 0;font-size:14px"></p><ul id="cinv"></ul><small style="margin-top:8px">게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.</small></aside>
 <aside id="pick" class="panel" hidden><button class="x" id="pickClose" aria-label="닫기">×</button><div class="k">캐릭터</div><h2>누구로 걸어 볼까요?</h2><div class="who6"></div><small style="margin-top:10px">어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.</small></aside>
 <aside id="eras" class="panel" hidden><button class="x" id="erasClose" aria-label="닫기">×</button><div class="k">시간여행</div><h2>남대문의 네 시대</h2><ul id="elist"></ul><small>건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.</small></aside>
 <div id="eraFx" hidden></div>
@@ -226,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.102</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.103</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1707,6 +1708,8 @@ let visited=new Set(load('ndm-visited',[]));
 let cart=load('ndm-cart',{});if(typeof cart!=='object'||!cart)cart={};
 const item=id=>{const[k,i]=String(id).split('#');const raw=CAT[k]&&CAT[k][+i];if(!raw)return null;const[n,p,d,f]=raw.split('|');return{id,n:TC(n),p:+p,d:TC(d||''),rec:/R/.test(f||''),shop:k}};
 Object.keys(cart).forEach(id=>{const it=item(id);if(!it||!it.p||!(cart[id]>0))delete cart[id]});
+// v10.103: no shopping cart (a real market has none): things are bought on the spot at each shop or stall. Any old cart list is dropped.
+Object.keys(cart).forEach(id=>delete cart[id]);try{if(localStorage.getItem('ndm-cart')&&localStorage.getItem('ndm-cart')!=='{}')save('ndm-cart',cart)}catch(e){}
 const list=$('#list'),card=$('#card'),prompt=$('#prompt'),cartEl=$('#cart'),goods=$('#goods');
 function renderList(){const offs=FEAT.filter(f=>!inEra(f));list.innerHTML=FEAT.filter(inEra).map(p=>`<li><button data-id="${p.id}" class="${visited.has(p.id)?'done':''}">${esc(fN(p))}<span class="${p.hot&&!visited.has(p.id)?'hot':''}">${visited.has(p.id)?tr('방문함'):esc(tr(p.cat))}</span></button></li>`).join('')+(offs.length?`<li class="sep">${esc(TC('다른 시대의 명소 · 시간여행으로 그 시대로 바꾸면 갈 수 있어요'))}</li>`+offs.map(p=>`<li><button data-id="${p.id}" class="off" aria-disabled="true">${esc(fN(p))}<span>${esc(eraLbl(p))}</span></button></li>`).join(''):'');$('#stamp').textContent=`${tr('탐방')} ${FEAT.filter(f=>visited.has(f.id)).length}/${FEAT.length}`}
 const cartCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
@@ -1724,7 +1727,7 @@ const canHaggle=ck=>!FOOD.test(ck);
 const hagHTML=it=>`<div class="haggle">${hagMsg?esc(hagMsg):esc(TCF('상인: "{0}, {1}이에요. 얼마면 사시겠어요?"',it.n,won(it.p)))}${hagMsg?'':`<div class="opts">${[5,10,20].map(p=>`<button data-off="${p}" data-id="${esc(it.id)}">${TCF('{0}% 깎아 주세요 · {1}',p,won(Math.round(it.p*(1-p/100)/100)*100))}</button>`).join('')}</div>`}</div>`;
 function renderGoods(ck){if(ck&&typeof ECAT!=='undefined'&&ECAT[ck]){eraGoods(ck);return}if(!ck||!CAT[ck]){goods.innerHTML='';return}const meta=CATSRC[ck];
   const head=meta?`<h3>${TC('메뉴·가격')}</h3><p class="src">${esc(TCF('{0} 기준 · 출처',TC(meta[1])))} <a href="${SRC[meta[0]][1]}" target="_blank" rel="noopener">${esc(SRC[meta[0]][0])}</a></p>`:`<h3>${TC('상품')} <span class="badge ex">${TC('예시')}</span></h3><p class="src">${TC('업종별 예시 가격이며, 이 가게의 실제 상품이나 가격이 아닙니다.')}</p>`;
-  goods.innerHTML=head+CAT[ck].slice(0,5).map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">'+tr('추천')+'</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${deal[it.id]?`<s>${won(it.p)}</s>`:''}${won(priceOf(it.id))}</em><div class="acts">${canHaggle(ck)&&!tried[it.id]?`<button class="hg" data-id="${esc(it.id)}">${TC('흥정')}</button>`:''}<button class="add${cart[it.id]?' on':''}" data-id="${esc(it.id)}">${cart[it.id]?TCF('담음 {0}',cart[it.id]):TC('담기')}</button></div>`:`<em class="q">${TC('매장 문의')}</em><span></span>`}${hagOpen===it.id?hagHTML(it):''}</li>`).join('')}
+  goods.innerHTML=head+CAT[ck].slice(0,5).map((_,i)=>item(`${ck}#${i}`)).map(it=>`<li class="item"><div><b>${it.rec?'<span class="badge">'+tr('추천')+'</span>':''}${esc(it.n)}</b>${it.d?`<span class="d">${esc(it.d)}</span>`:''}</div>${it.p?`<em>${deal[it.id]?`<s>${won(it.p)}</s>`:''}${won(priceOf(it.id))}</em><div class="acts">${canHaggle(ck)&&!tried[it.id]?`<button class="hg" data-id="${esc(it.id)}">${TC('흥정')}</button>`:''}<button class="add buy10" data-id="${esc(it.id)}">${TC('사기')}</button></div>`:`<em class="q">${TC('매장 문의')}</em><span></span>`}${hagOpen===it.id?hagHTML(it):''}</li>`).join('')}
 renderList();renderCart();
 function mark(id){if(id&&!/^in_/.test(id)&&!visited.has(id)){visited.add(id);save('ndm-visited',[...visited]);renderList();checkQuests()}}
 let curFeat=null;
@@ -1752,7 +1755,7 @@ goods.onclick=e=>{const h=e.target.closest('.hg');if(h){hagOpen=h.dataset.id;hag
     if(ok){deal[id]=off/100;save('ndm-deal',deal);wins++;save('ndm-wins',wins);hagMsg=TCF('상인: "{0}" 흥정 성공! {1}',TC(['에이, 많이 사 가시니까 그렇게 해 드릴게요.','오늘 개시니까 깎아 드려요!','단골 되시면 더 잘해 드릴게요.'][Math.floor(rnd()*3)]),won(priceOf(id)));toast(TCF('흥정 성공! {0}% 할인',off))}
     else hagMsg=TCF('상인: "{0}" 흥정 실패. 정가로 살 수 있어요.',TC(['아이고, 그 값엔 남는 게 없어요.','그건 원가도 안 나와요~','다른 데 가 보셔도 이 값이 제일 싸요.'][Math.floor(rnd()*3)]));
     renderGoods(openKey);renderCart();checkQuests();return}
-  const b=e.target.closest('.add');if(!b)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;save('ndm-cart',cart);renderCart();renderGoods(openKey)};
+  const b=e.target.closest('.add');if(!b)return;buyNow(b.dataset.id)};
 $('#bCart').onclick=()=>{if(cartEl.hidden){card.hidden=true;questEl.hidden=true;renderCart();cartEl.hidden=false}else cartEl.hidden=true};
 // ---------- fun: toast, confetti, missions, lucky pouches, race ----------
 const questEl=$('#quest');let toastT=0;
@@ -2654,6 +2657,13 @@ function buyCart(){const ids=selIds();if(!ids.length){toast(TC('구입할 상품
   wallet-=sum;save('ndm-money',wallet);let ate=null;
   for(const id of ids){inv[id]=(inv[id]||0)+cart[id];const kd=itemKind(rawName(id));if(kd[0]==='eat'){if(!ate)ate=id}else wear[kd[0]]=id}
   for(const id of ids)delete cart[id];save('ndm-cart',cart);save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);renderCart();try{refreshGoods()}catch(e){}renderWallet();confetti();toast(TCF('{0} 결제했어요. 지갑에 {1} 남았어요.',won(sum),won(wallet)));{const wn=ids.find(id=>itemKind(rawName(id))[0]!=='eat');if(!ate&&wn){const kd=itemKind(rawName(wn));setTimeout(()=>showcase(kd[0]==='hand'?'hand':kd[0]==='cam'?'cam':'wear',rawName(wn)),700)}}try{renderBag()}catch(e){}if(ate){setTimeout(()=>eat(ate),900);inv[ate]--;if(inv[ate]<=0)delete inv[ate];save('ndm-inv',inv)}renderInv()}
+// v10.103: buy one thing right here at the shop: pay from the wallet, then wear it or eat it, as the old cart checkout did
+function buyNow(id){const it=item(id);if(!it||!it.p)return;const p=priceOf(id);if(p>wallet){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}
+  wallet-=p;save('ndm-money',wallet);inv[id]=(inv[id]||0)+1;const kd=itemKind(rawName(id)),ate=kd[0]==='eat';if(!ate)wear[kd[0]]=id;
+  save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);try{refreshGoods()}catch(e){}renderWallet();confetti();toast(TCF('{0} 결제했어요. 지갑에 {1} 남았어요.',won(p),won(wallet)));
+  if(!ate)setTimeout(()=>showcase(kd[0]==='hand'?'hand':kd[0]==='cam'?'cam':'wear',rawName(id)),700);try{renderBag()}catch(e){}
+  if(ate){setTimeout(()=>eat(id),900);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}renderInv();try{renderCart()}catch(e){}try{checkQuests()}catch(e){}}
+Object.assign(I18N.CT,{'사기':['Buy','買う','购买']});
 function renderInv(){const el=$('#cinv');if(!el)return;const ids=Object.keys(inv).filter(id=>inv[id]>0&&rawName(id));
   el.innerHTML=ids.length?`<h3>${TC('내 물건')}</h3>`+ids.map(id=>{const it=item(id),kd=itemKind(rawName(id)),on=kd[0]!=='eat'&&wear[kd[0]]===id;return`<li class="item"><div><b>${esc(it.n)}</b><span class="d">×${inv[id]}</span></div><span></span><div class="acts"><button class="hg" data-inv="${esc(id)}">${TC(kd[0]==='eat'?'먹기':on?'벗기':'착용')}</button></div></li>`}).join(''):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(b){useItem(b.dataset.inv);return}
@@ -9094,7 +9104,7 @@ const GW9={on:load('ndm-gw9','on')!=='off',P:[],view:null};window.GW9=GW9;
 {const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!GW9.on||era!=='now')return;const K=T.known||(T.known=new Set());if(K.has('gate'))return;
   for(const s of GW9.P)if(Math.abs(s.x-T.x)<18&&Math.abs(s.z-T.z)<18&&Math.hypot(s.x-T.x,s.z-T.z)<18){K.add('gate');if(T.i%2===0)T.thought=at9Jo(`숭례문이 ${s.far}m라네`);break}}}
 // ---------- language ----------
-const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','장바구니'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
+const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
 function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;$('#lang').value=LANG;document.querySelectorAll('#langL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
  STATIC.forEach(([sel,ko])=>{const el=$(sel);if(el)el.textContent=tr(ko)});if($('#modeNote'))$('#modeNote').innerHTML=LANG==='ko'?modeKo:tr('모드 안내');
