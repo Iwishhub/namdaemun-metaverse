@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.132-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.136-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -313,7 +313,8 @@ function cyl(r,h,mat,x,y,z,parent=scene,seg=10){const m=new THREE.Mesh(new THREE
 function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t}
 function fitText(g,text,maxW,size,weight=900,font='"Noto Sans KR",sans-serif'){g.font=`${weight} ${size}px ${font}`;const w=g.measureText(text).width;if(w>maxW){size*=maxW/w;g.font=`${weight} ${size}px ${font}`}return size}
 function signTex(text,bg,fg,w=512,h=128){return canvasTex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(9,9,w-18,h-18);const s=fitText(g,text,w*.84,h*.56);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+s*.06)})}
-function sign(text,bg,fg,w,h,parent,x,y,z,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:signTex(text,bg,fg,512,Math.round(512*h/w))}));m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);return m}
+function readBack(mat){mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 texelColor = texture2D( map, gl_FrontFacing ? vUv : vec2( 1.0 - vUv.x, vUv.y ) );\n texelColor = mapTexelToLinear( texelColor );\n diffuseColor *= texelColor;\n#endif')};mat.customProgramCacheKey=()=>'readBack';return mat}
+function sign(text,bg,fg,w,h,parent,x,y,z,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),readBack(new THREE.MeshBasicMaterial({map:signTex(text,bg,fg,512,Math.round(512*h/w))})));m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);return m}
 // batched geometry
 class Batch{constructor(){this.p=[];this.u=[]}
   tri(a,b,c,ua,ub,uc,up){if(up){const nx=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);if(ny<0){[b,c]=[c,b];[ub,uc]=[uc,ub]}}this.p.push(...a,...b,...c);this.u.push(...ua,...ub,...uc)}
@@ -521,7 +522,7 @@ front.mesh(M('#ffffff',{map:frontTex,emissive:new THREE.Color('#ffd27a'),emissiv
 const frontMat=scene.children[scene.children.length-1].material;
 awn.mesh(M('#ffffff',{map:stripeTex,side:THREE.DoubleSide}),true);
 hs.mesh(new THREE.MeshBasicMaterial({map:hAtlas.texture()}));
-vs.mesh(new THREE.MeshBasicMaterial({map:vAtlas.texture(),side:THREE.DoubleSide}));
+vs.mesh(new THREE.MeshBasicMaterial({map:vAtlas.texture()}));
 // interiors behind the glass, laid out after the real shops (tables and simmering pots in the hairtail-stew alley, steamer stacks at the dumpling shops, display cases at the optician, buckets at the flower market)
 const INTG=new THREE.Group();scene.add(INTG);
 // ground floors of six famous shops: real walls with a frosted shop window and a glass door, an inner wall that splits the
@@ -1998,7 +1999,7 @@ const actors=[];
   part(new THREE.CylinderGeometry(.035,.035,.34,8),M('#e8dfc8'),0,-.66,0,P.arms[0]).rotation.z=Math.PI/2;
   place(f,P,Math.atan2(GC[0]-f.x,GC[1]-f.z));actors[actors.length-1].act='point'}
  function sign2(t,parent){const tex=canvasTex(128,384,(g,w,h)=>{g.fillStyle='#1d1d1f';g.fillRect(0,0,w,h);g.strokeStyle='#c9a45c';g.lineWidth=8;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#e8d9b0';g.textAlign='center';g.textBaseline='middle';g.font='900 92px "Noto Serif KR",serif';[...t].forEach((c,i)=>g.fillText(c,w/2,70+i*120))});
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.5),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(0,1.05,.0);m.rotation.y=Math.PI;parent.add(m)}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.5),readBack(new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})));m.position.set(0,1.05,.0);m.rotation.y=Math.PI;parent.add(m)}
 }
 FEAT.forEach(f=>{if(f.person)return;const m=new THREE.Mesh(pinGeo,markerMat);m.position.set(f.px,f.id==='gate'?14:4.4,f.pz);m.userData.base=m.position.y;m.userData.f=f;scene.add(m);markers.push(m)});
 
@@ -2293,7 +2294,7 @@ function czPeople(){const L=[...npcs];if(typeof idlers!=='undefined')L.push(...i
 function czPhase(){if(era!=='now')return null;if(cerDemoT>=0)return{on:!!cerAct,pre:0,post:0};const{day}=kst();if(day===1)return null;const sec=kstSec();
  for(const[m,,k]of CER2){const a=m*60,b=a+CDUR[k];if(sec>=a-120&&sec<a)return{pre:a-sec};if(sec>=a&&sec<b)return{on:true};if(sec>=b&&sec<b+60)return{post:sec-b}}return null}
 function czClearLine(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/1.5);for(let k=1;k<N;k++){const x=ax+(bx-ax)*k/N,z=az+(bz-az)*k/N;if(bldAt(x,z)||!free(x,z))return false;if(typeof onAsph==='function'&&onAsph(x,z))return false}return true}
-function plazaRing(c,r,n=28){let bad=0;const pd=era==='1897'&&typeof pond97==='function';for(let k=0;k<n;k++){const a=k/n*6.2832,x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r;if(!free(x,z)||(pd&&pond97(x,z,.6)))bad++}return bad}
+function plazaRing(c,r,n=28){let bad=0;const pd=era==='1897'&&typeof pond97==='function';for(let k=0;k<n;k++){const a=k/n*6.2832,x=c[0]+Math.cos(a)*r,z=c[1]+Math.sin(a)*r;if(!free(x,z)||(pd&&pond97(x,z,1)))bad++}return bad}
 function plazaFit(p){p.ok8=1;if(plazaRing(p.c,p.r)===0)return;for(let i=0;i<60;i++){const c=[-170+rnd()*30,-10+rnd()*40],r=4+rnd()*8;if(plazaRing(c,r)===0){const x=c[0]+Math.cos(p.t)*r,z=c[1]+Math.sin(p.t)*r;p.c=c;p.r=r;p.g.position.set(x,0,z);return}}}
 function czOut(x,z){const c=Math.cos(GPHI),sn=Math.sin(GPHI),dx=x-GC[0],dz=z-GC[1],lx=dx*c-dz*sn,lz=dx*sn+dz*c;return Math.max(-20.5-lx,lx,Math.abs(lz)-20.5)}
 function plazaRite(p,x,z){const ph=czPhase();if(!(ph&&ph.on&&cerAct))return false;const o2=czOut(x,z);if(o2>.6)return false;return o2<czOut(p.g.position.x,p.g.position.z)}
@@ -4273,10 +4274,10 @@ function buildEraLife(id,grp){
     if(staff<16&&hash(ei,409)<.35){staff++;const v=off(e.m,e.n,.45,0);eraPerson(id,v[0]+e.d[0]*1.2,v[2]+e.d[1]*1.2,Math.atan2(e.n[0],e.n[1]),{act:'vend',call:'골라 골라!',i:ei});const q=off(e.m,e.n,1.9,0);if(free(q[0],q[2]))eraPerson(id,q[0],q[2],Math.atan2(-e.n[0],-e.n[1]),{act:'browse',i:ei+2})}}
    else if(r<.45){const c=off(e.m,e.n,.7,0);(D70=D70||[]).push([c[0],c[2]]);for(let q=0;q<3;q++)bund.push([c[0]+e.d[0]*(q-1)*.75,.3,c[2]+e.d[1]*(q-1)*.75,hash(ei,q+5)*3,.9+hash(ei,q)*.4])}
    if(hash(ei,403)<.42){const w=VW[Math.floor(hash(ei,404)*VW.length)],cc=VC[Math.floor(hash(ei,406)*VC.length)],u=at.add(w,cc[0],cc[1]),t=Math.min(1,e.len*.2),q=[e.a[0]+e.d[0]*t,e.a[1]+e.d[1]*t],y0=3.9,y1=y0+2.6+hash(ei,408)*.8;
-    for(const sg of[-1,1]){const o=[q[0]+e.d[0]*sg*.02,q[1]+e.d[1]*sg*.02],A=[o[0]+e.n[0]*.15,o[1]+e.n[1]*.15],Bq=[o[0]+e.n[0]*1.0,o[1]+e.n[1]*1.0];const[ua,ub]=sg<0?[u[0],u[2]]:[u[2],u[0]];VB.quad([A[0],y0,A[1]],[Bq[0],y0,Bq[1]],[Bq[0],y1,Bq[1]],[A[0],y1,A[1]],[ua,u[1]],[ub,u[1]],[ub,u[3]],[ua,u[3]])}}});
+    {const A=[q[0]+e.n[0]*.15,q[1]+e.n[1]*.15],Bq=[q[0]+e.n[0]*1.0,q[1]+e.n[1]*1.0];for(const[L,R]of[[A,Bq],[Bq,A]])VB.quad([L[0],y0,L[1]],[R[0],y0,R[1]],[R[0],y1,R[1]],[L[0],y1,L[1]],[u[0],u[1]],[u[2],u[1]],[u[2],u[3]],[u[0],u[3]])}}});
   inst(grp,new THREE.CylinderGeometry(.025,.025,1.6,6),M('#9a9a9a'),posts);instBox(grp,M('#9a9a9a'),bars,null,false);instBox(grp,M('#ffffff'),gar,cloth70,false);
   bjInst(grp,bund);
-  const vm=VB.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:THREE.DoubleSide}));scene.remove(vm);grp.add(vm);
+  const vm=VB.mesh(new THREE.MeshLambertMaterial({map:at.texture()}));scene.remove(vm);grp.add(vm);
   // the Central Arcade (1969) gets its name on the front
   {const f=FP.e70_central;if(f){let be=null,bd=40;for(const e of edges){if(e.len<6)continue;const dd=Math.hypot(e.m[0]-f.px,e.m[1]-f.pz);if(dd<bd){bd=dd;be=e}}if(be)sign('중앙상가','#1f4fa8','#ffffff',Math.min(be.len-1,7),1.1,grp,be.m[0]+be.n[0]*.16,7.4,be.m[1]+be.n[1]*.16,Math.atan2(be.n[0],be.n[1]))}}
   // grass and pine island round the gate
@@ -4291,11 +4292,11 @@ function buildEraLife(id,grp){
 
 // ---------- v8.4 1897 crowds: the morning market of the 1904 photographs (A-frame sellers, parasols, buyers, passers-by, firewood oxen) ----------
 const EWALK=[];
-function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
-  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));const hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u,g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k}continue}
+function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;/* v10.130 (user: people slid backwards, standing, near the gate wall): a walker is made at the start of their line but given a random spot on it, and glided there backwards when first seen; now they start on their spot */if(!w.s0){w.s0=1;P.g.position.set(w.a[0]+(w.b[0]-w.a[0])*w.u,0,w.a[1]+(w.b[1]-w.a[1])*w.u)}/* v10.130 a pause (an end, or a moment's hesitation) holds the spot: before, the spot kept moving on and the standing walker was dragged after it */if(!(w.wait>0))w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
+  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));const hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u,g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k;if(e>.15){P.g.rotation.y=Math.atan2(hx-g.x,hz-g.z);animate(P,.9,dt)}}continue}
   // v10.107 while waiting at an end other code (making room, keeping apart) could move a walker; the next step put them straight back on their line,
   // a jump of a metre or more that looked like bouncing and vanishing. Now they walk back to the line instead of jumping.
-  const x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u,g0=P.g.position,e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
+  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
@@ -4457,7 +4458,7 @@ function ob97Push(){if(era!=='1897'||!OB97.length)return;const L=[EWALK,plazaWal
  for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.w8)continue;one(P.g.position,P)}
  if(typeof player!=='undefined'&&player&&!drive&&!ride){one(pos,null)}}
 function pondHide(){try{ob97Push()}catch(e){}const e=era==='1897';if(!e){for(const p of plazaWalkers)if(p.pd97){p.pd97=0;p.g.visible=true}return}
- for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.4)){const q=pondPush(g.x,g.z,.45);g.x=q[0];g.z=q[1];p.pd97=1;
+ for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.85)){const q=pondPush(g.x,g.z,.9);g.x=q[0];g.z=q[1];p.pd97=1;
   // v10.104 someone whose way runs through the pond kept walking into the rim and bouncing back; after a few bumps they change their way
   const now=performance.now()/1000;if(!p.pb97||now-p.pb97.t>2.5)p.pb97={t:now,n:0};p.pb97.n++;p.pb97.t=now;
   if(p.w8){const w=p.w8,cur=[g.x,g.z];if(w.dir>0)w.b=cur;else w.a=cur;w.L=Math.max(.5,Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]));w.u=w.dir>0?1:0;w.dir=-w.dir;w.wait=.5+rnd()*1.5;p.pb97.n=0}
@@ -5256,7 +5257,7 @@ function haeBuild(){const h=new THREE.Group(),U={};h.userData=U;const pink=M(HPI
  U.legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.3,.36,.02);h.add(l);cyl(.22,.32,pink,0,-.17,0,l,14);part(new THREE.SphereGeometry(.23,14,10),pink,0,-.3,.07,l,[1,.4,1.25]);part(new THREE.CircleGeometry(.12,14),white,0,-.33,.33,l).rotation.x=-.4;return l});
  // props from the official poses: heart board, phone, binoculars, a snack to toss
  const hb=new THREE.Group();hb.position.set(0,1.38,.98);hb.visible=false;h.add(hb);{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#ff5f9e';g.beginPath();g.moveTo(128,232);g.bezierCurveTo(-30,120,40,10,128,72);g.bezierCurveTo(216,10,286,120,128,232);g.fill();g.fillStyle='#fff';g.font='700 56px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('해치',128,128);const t=new THREE.CanvasTexture(cv);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.75,.75),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));hb.add(pl);cyl(.02,.5,M('#e0d6c8'),0,-.5,-.02,hb,6)}
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.75,.75),readBack(new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide})));hb.add(pl);cyl(.02,.5,M('#e0d6c8'),0,-.5,-.02,hb,6)}
  const ph=new THREE.Group();ph.visible=false;U.armM.add(ph);ph.position.set(0,-1.12,.08);box(.13,.04,.24,M('#22242a'),0,0,0,ph,false);box(.11,.01,.2,M('#7ad8ff'),0,.025,0,ph,false);
  const bi=new THREE.Group();bi.visible=false;bi.position.set(0,2.03,haeZ(2.03)+.22);inn.add(bi);for(const s of[-1,1]){const c=cyl(.07,.24,M('#2b2b30'),s*.12,0,0,bi,10);c.rotation.x=Math.PI/2}box(.12,.06,.06,M('#2b2b30'),0,0,0,bi,false);
  const ck=part(new THREE.CylinderGeometry(.09,.09,.04,12),M('#c98b45'),0,0,0,h);ck.visible=false;
@@ -8613,7 +8614,7 @@ function tickBody(){
   try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
   for(const p of plazaWalkers){if(p.sh10)continue;if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
-   if(!free(x,z)||plazaRite(p,x,z)||(era==='1897'&&typeof pond97==='function'&&pond97(x,z,.5))){p.sp=-p.sp;p.hold8=(p.hold8||0)+dt;if(p.hold8>4&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)>45){p.hold8=0;p.ok8=0}/* v10.107 a new circle (a jump) only far from the player */animate(p,0,dt);continue}
+   if(!free(x,z)||plazaRite(p,x,z)||(era==='1897'&&typeof pond97==='function'&&pond97(x,z,.95))){p.sp=-p.sp;p.hold8=(p.hold8||0)+dt;if(p.hold8>4&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)>45){p.hold8=0;p.ok8=0}/* v10.107 a new circle (a jump) only far from the player */animate(p,0,dt);continue}
    p.hold8=Math.max(0,(p.hold8||0)-dt*.5);p.t=t2;p.g.position.set(x,0,z);const sg=p.sp<0?-1:1;p.g.rotation.y=Math.atan2(-Math.sin(p.t)*sg,Math.cos(p.t)*sg);animate(p,Math.min(1.4,Math.max(.6,Math.abs(p.sp)*p.r)),dt)}
   SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>rn10Tick(dt,t));SAFE(()=>ac10Tick(dt,t));SAFE(()=>jd10Tick(dt,t));SAFE(()=>lmTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
@@ -8664,7 +8665,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.128 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.136 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -8910,7 +8911,7 @@ function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.rin
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.128 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.136 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -9853,7 +9854,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.128 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.136 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -9872,6 +9873,97 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
    if(F&&F.length){FP10.n.rescue++;return F}FP10.n.raw++;return P}
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
+
+// v10.136 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
+{try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
+  for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
+  const hold=new THREE.Group();hold.position.set(0,-.33,.02);THREE.Group.prototype.add.call(el,hold);
+  const wd=M('#5a5650');const pole=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,1.5,6),wd);pole.position.y=.3;hold.add(pole);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),M('#d8b24a'));tip.position.y=1.06;hold.add(tip);
+  const fm=new THREE.MeshLambertMaterial({color:'#c4302b',side:THREE.DoubleSide});const flag=new THREE.Mesh(new THREE.PlaneGeometry(.36,.24),fm);const fg=new THREE.Group();fg.position.y=.9;hold.add(fg);flag.position.set(.18,0,0);fg.add(flag);
+  const stripe=new THREE.Mesh(new THREE.PlaneGeometry(.36,.035),new THREE.MeshLambertMaterial({color:'#f3e9d2',side:THREE.DoubleSide}));stripe.position.set(.18,-.04,.002);fg.add(stripe);
+  const qa=new THREE.Quaternion(),qb=new THREE.Quaternion();
+  const fix=()=>{if(!doc.g.visible)return;
+   // 손이 쉬고 있으면 팔꿈치를 굽혀 깃대를 든 자세로(걷는 팔 흔들기는 작게)
+   if(Math.abs(A1.rotation.x)<.8&&A1.rotation.z<.3){A1.rotation.x*=.3;A1.rotation.z=Math.max(A1.rotation.z,.1);el.rotation.x=-1.05;el.rotation.z=0}
+   doc.g.updateWorldMatrix(true,true);el.getWorldQuaternion(qa);doc.g.getWorldQuaternion(qb);hold.quaternion.copy(qa.invert().multiply(qb));
+   // 깃발은 걸을 때 살짝 펄럭
+   fg.rotation.y=Math.sin(performance.now()*.004)*.25};
+  const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
+  window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
+
+// v10.136 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
+// 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
+{const DC={C:null,k:'',hid:[]};window.DC10=DC;
+ const off=()=>{const C=DC.C;if(!C)return;if(C.g.parent)C.g.parent.remove(C.g);if(C.hood.parent)C.hood.parent.remove(C.hood);for(const h of DC.hid)h.visible=true;DC.hid=[];DC.on=0};
+ const on=()=>{const k=era+(doc.eb8?doc.eb8.id:'');if(!DC.C||DC.k!==k){off();DC.C=null;try{DC.C=rw10Coat(doc)}catch(e){DC.err=String(e);return}DC.k=k}
+  const C=DC.C;if(C.g.parent!==doc.g)doc.g.add(C.g);if(C.hood.parent!==doc.head)doc.head.add(C.hood);
+  for(const h of[...(C.ys?[]:(doc.hair||[])),...(C.hide||[])])if(h.visible){h.visible=false;DC.hid.push(h)}DC.on=1};
+ const _t=rn10Tick;rn10Tick=function(dt,t){_t(dt,t);try{const rain=RN10.was&&!window.__in&&doc.g.visible;if(rain)on();else if(DC.on)off()}catch(e){if(!DC.e2){DC.e2=1;console.warn('doc coat',e)}}};
+ // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
+ const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
+
+// ---- v10.136 도슨트 카메라 가림 막기 (CG10) ----
+// 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
+// ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
+// (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
+const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
+{const RC=new THREE.Raycaster(),V=new THREE.Vector3(),B=new THREE.Box3(),S=new THREE.Sphere(),WS=new THREE.Vector3();
+ const pg=o=>{for(let q=o;q;q=q.parent)if(q.userData&&q.userData.pg)return true;return false};
+ const vis=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};
+ const M4=new THREE.Matrix4(),IV=new THREE.Vector3();
+ // instanced pieces (stall boards, poles, crates): one sphere per instance
+ const inst=function(o,L){if(pg(o)||!o.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||(m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();
+  const gs=g.boundingSphere,I=[];let any=0;for(let i=0;i<Math.min(o.count,6000);i++){o.getMatrixAt(i,M4);M4.premultiply(o.matrixWorld);IV.copy(gs.center).applyMatrix4(M4);const sc=Math.cbrt(Math.abs(M4.determinant()))||1,r=gs.radius*sc;if(r<.25||IV.y+r<.4)continue;I.push(IV.x,IV.y,IV.z,r);any=1}
+  if(any)L.push({o,I})}
+ const build=function(){const L=[];scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.isInstancedMesh){try{inst(o,L)}catch(e){}return}if(!o.isMesh||o.isSkinnedMesh||o.isSprite||(typeof ground!=='undefined'&&o===ground))return;if(pg(o))return;
+   const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||(m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending)return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();
+   B.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(B.max.y<.4)return;B.getSize(V);if(Math.max(V.x,V.y,V.z)<.5)return;B.getBoundingSphere(S);L.push({o,c:S.center.clone(),r:S.radius})});
+  CG10.L=L;CG10.era=era;CG10.t=performance.now()/1000}
+ CG10.build=build;
+ const list=function(a,b){const now=performance.now()/1000;if(!CG10.L||CG10.era!==era||now-CG10.t>90)build();const out=[];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,L2=dx*dx+dy*dy+dz*dz||1;
+  for(const e of CG10.L){const o=e.o;if(!o.visible||!o.parent)continue;if(e.I){const I=e.I;for(let k=0;k<I.length;k+=4){let t=((I[k]-a.x)*dx+(I[k+1]-a.y)*dy+(I[k+2]-a.z)*dz)/L2;t=t<0?0:t>1?1:t;const qx=a.x+dx*t-I[k],qy=a.y+dy*t-I[k+1],qz=a.z+dz*t-I[k+2],rr=I[k+3]+.6;if(qx*qx+qy*qy+qz*qz<rr*rr){if(vis(o))out.push(o);break}}continue}const c=e.c;let t=((c.x-a.x)*dx+(c.y-a.y)*dy+(c.z-a.z)*dz)/L2;t=t<0?0:t>1?1:t;const qx=a.x+dx*t-c.x,qy=a.y+dy*t-c.y,qz=a.z+dz*t-c.z;if(qx*qx+qy*qy+qz*qz<(e.r+.6)*(e.r+.6)&&vis(o))out.push(o)}return out}
+ // a clear line from a to b (stops short of b by `end`)
+ const los=function(a,b,end){const d=V.copy(b).sub(a),Ln=d.length();if(Ln<.4)return true;d.divideScalar(Ln);const C=list(a,b);if(!C.length)return true;RC.set(a,d);RC.near=.05;RC.far=Math.max(.1,Ln-(end==null?.3:end));return !RC.intersectObjects(C,false)[0]}
+ // the camera is not pressed against a surface
+ const DIRS=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[.7,0,.7],[-.7,0,.7],[.7,0,-.7],[-.7,0,-.7]].map(v=>new THREE.Vector3(...v).normalize());
+ // v10.136 fix: these five are function expressions now; as block function declarations they replaced the game's own roomy/list/los/build (openSpot broke)
+ const roomy=function(p,r){const C=list(p.clone().addScalar(-r-1),p.clone().addScalar(r+1));if(!C.length)return true;RC.near=0;RC.far=r;for(const d of DIRS){RC.set(p,d);if(RC.intersectObjects(C,false)[0])return false}return true}
+ CG10.los=los;CG10.roomy=roomy;
+ const heads=()=>{const L=[pHead()];if(tour&&doc.g.visible)L.push(dHead(-.25));return L};
+ // judge a whole shot: start, middle and end poses
+ function shotOK(S,yw){const P=S.P,asp=innerWidth/innerHeight,pts=S.pts(),A=S.anc(),fo={},H=heads();
+  for(const u of[0,.5,1]){const t=u*S.dur,y=yw+(S.orbit||0)*t,el=S.el0+(S.el1-S.el0)*ease(u),dir=shotDir(y,el,new THREE.Vector3());let D=fitA(A,dir,pts,P,asp,S.minD||1.6,S.maxD||40,fo);
+   if(S.dolly){D*=S.dolly[0]+(S.dolly[1]-S.dolly[0])*ease(u);fitA(A,dir,pts,P,asp,D,D,fo)}if(D>=(S.maxD||40)-.1&&u===0)return false;const cp=fo.cp;
+   for(const h of H)if(!los(cp,h))return false;if(S.key&&!los(cp,S.key(),.8))return false;if(!roomy(cp,.5))return false}return true}
+ const _pick=shotPick;shotPick=function(S){if(!CG10.on||!tour)return _pick(S);CG10.n.pick++;const base=S.yaw,side=S.side||1;
+  try{for(const o of[0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.7,-2.7,Math.PI]){const yw=base+o*side;if(shotOK(S,yw)){S.yaw=yw;return true}}}catch(e){console.warn('cg10',e);return _pick(S)}
+  CG10.n.skip++;return false};
+ // during a shot: if the view gets blocked, let go early (the camera eases back to the normal view)
+ let ck=0,bad=0;const _fc=focusCam;focusCam=function(dt){_fc(dt);if(!CG10.on||!SHOT||!SHOT.on||!tour)return;if((ck+=dt)<.2)return;ck=0;
+  let ok=true;try{for(const h of heads())if(!los(camera.position,h)){ok=false;break}}catch(e){}bad=ok?0:bad+1;if(bad>=2){SHOT.on=false;bad=0;CG10.n.cut++}};
+ // the normal follow view during a tour: pull in in front of walls, eaves and awnings that the building check does not know
+ const cs=new THREE.Vector3(),cO=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+ let cq=null;const _cc=camClear;camClear=function(tgt,dir,far){let best=_cc(tgt,dir,far);if(!CG10.on||!tour||window.__in)return best;
+  // ray work runs at most every 0.1 s for the main camera; in between the last answer is reused while the camera has barely moved
+  const nw=performance.now();if(cq&&nw-cq.t<100&&Math.abs(cq.x-tgt.x)+Math.abs(cq.z-tgt.z)<.3&&Math.abs(cq.dx-dir.x)+Math.abs(cq.dz-dir.z)<.08)return Math.min(best,cq.b);const b0=best;try{const end=cO.copy(tgt).addScaledVector(dir,best),C=list(tgt,end);if(C.length){cs.crossVectors(dir,UP).normalize();
+   for(const s of[0,.3,-.3]){const o=cO.copy(tgt).addScaledVector(cs,s);RC.set(o,dir);RC.near=.05;RC.far=best;const h=RC.intersectObjects(C,false)[0];if(h&&h.distance-.35<best){best=Math.max(.45,h.distance-.35);CG10.n.pull++}}}}catch(e){}cq={t:nw,x:tgt.x,z:tgt.z,dx:dir.x,dz:dir.z,b:best<b0?best:1e9};return best};
+ // the docent stands at least an arm's length off walls, so we see the person and not just the wall behind
+ const clr=(x,z)=>{let n=0;for(let j=0;j<16;j++){const a=j/16*6.2832;if(free(x+Math.cos(a)*1.2,z+Math.sin(a)*1.2))n++}return n};
+ const _ds=docSpot;docSpot=function(f,fx,fz){const r0=_ds(f,fx,fz);if(!CG10.on||!r0||f.id==='gate')return r0;if(clr(r0[0],r0[1])>=14)return r0;
+  let best=null,bs=1e9;const base=Math.hypot(r0[0]-f.px,r0[1]-f.pz);
+  for(const r of[base,base+1,base+2,base+3,2.6,3.5,4.5])for(let k=0;k<24;k++){const a=k/24*6.2832,x=f.px+Math.cos(a)*r,z=f.pz+Math.sin(a)*r;if(!free(x,z))continue;const c=clr(x,z);
+   const sc=(16-c)*1.6+Math.hypot(x-r0[0],z-r0[1])*.5+Math.abs(r-base)*.4+Math.hypot(x-fx,z-fz)*.08;if(sc<bs){bs=sc;best=[x,z]}}
+  return best&&clr(best[0],best[1])>clr(r0[0],r0[1])?best:r0}}
+
+// v10.134 남지 그림 자료(사용자 제공): 남지기로회도. 1897 투어 남지 장소의 첫 설명에서 해설사가 그림 판을 들어 보이고, 남지 장소 카드에도 붙어요.
+// 원본은 1629년 도화서 화가 이기룡이 그린 보물 「이기룡 필 남지기로회도」(서울대학교박물관). 받은 그림이 원본인지 본뜬 계회도인지는 확인하지 못해 사용자 설명대로 적어요.
+{try{PH.e97namji=['img/e97namji.jpg','남지기로회도(南池耆老會圖) 그림 부분 · 남지 옆 집에서 연꽃을 보며 모인 노인들, 아래로 연잎 가득한 네모난 연못(남지)과 성문 · 1629년 이기룡 필 원본(보물, 서울대학교박물관)을 본뜬 계회도 · 저작권 보호기간 만료','https://encykorea.aks.ac.kr/Article/E0043850'];
+ DOCPH.e97namji=PH.e97namji;const f=FP.e97_namji;if(f)f.ph=['e97namji'].concat((f.ph||[]).filter(k=>k!=='e97namji'));
+ for(const T of TOURS)for(const s of(T.S||[]))if(s.id==='e97_namji')for(const k of['say','sayK'])if(s[k]&&s[k][0]&&!s[k][0][2])s[k][0][2]={ph:'e97namji'};
+ }catch(e){console.warn('namji photo',e)}}
 // ---- PL9 장소 지표 (장소성 순환 0회차, 2026-12-19): what the AI testers take in of the place itself, not only how they feel.
 // Per tester: market districts they really spent time in (≥20 s within 22 m of the district's spot), the share of walking time
 // with a way-finding cue in sight (Sungnyemun seen past the buildings, or a district sign/landmark close by), and the 그때 여기 history
