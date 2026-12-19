@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.131-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.132-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -4673,6 +4673,8 @@ const ERA_TOURS=[
    {id:'e70_kids',say:[['남대문시장은 전국 아동복의 90% 이상을 다루는 도매 중심지로 알려졌습니다.','na'],['1980년대에는 지방 상인들이 새벽 전세버스를 타고 와 옷을 한 짐씩 떼어 갔습니다.','kh1'],['서울역사박물관은 숙녀복이 주요 품목으로 떠오른 때를 1980년대로 봅니다.','sd1']],ask:'아동복 도매 간판을 찾아보세요.',
     sayK:[['여기는 어린이 옷을 많이 파는 골목이야. 우리나라 어린이 옷 대부분이 여기를 거쳐 갔대!','na'],['조금 뒤에는 다른 도시 상인들이 새벽 버스를 타고 와서 옷을 잔뜩 사 갔어.','kh1']],askK:'아동복 간판을 찾아봐!'}]}];
 ERA_TOURS.forEach(T=>{T.S=T.stops;T.stops=T.S.map(x=>x.id);TOURS.push(T)});
+// v10.132 (사용자 요청 2026-12-19): the scarf owner's figure is no longer a course stop; it repeats the scarf shop and the street event (the figure itself stays)
+TOURS.forEach(T=>{const i=T.stops.indexOf('p_scarf');if(i>=0){T.stops.splice(i,1);T.S.splice(i,1)}});
 // ---------- v8.6 docent engine: level, stand spots, staged scenes (photo, pointing, camera zoom), reactions, farewell ----------
 const tourLv=()=>tour&&tour.lv?tour.lv:(kidMode()?'kid':'adult');
 // where the docent stands at a stop: beside the place, never on top of a character or a stall, on the side we come from
@@ -6473,7 +6475,7 @@ function docDone(T){const st=T.T.S[T.i],n=T.T.stops.length,f=FP[T.T.stops[T.i]],
 function walkLine(T,dt){if(LANG!=='ko'&&!window.WALK_I18N)return null;const f=FP[T.T.stops[T.i]];
  if(!T.wk8||T.wk8.i!==T.i){const L=[];const W=(window.WALKT||{})[T.T.id]||{};
   if(T.i===0){const intro=(T.lv==='kid'&&T.T.introK)||T.T.intro||[];L.push(...(LANG==='ko'?intro:intro.map(LX).filter(x=>!HANG.test(x))))}
-  {const lxk=a=>LANG==='ko'?a:a.map(LX).filter(x=>!HANG.test(x));L.push(LANG==='ko'?(T.i===0?`첫 번째 장소 「${fN(f)}」${roJ(fN(f))} 갈게요. 저를 따라오세요.`:`이번엔 「${fN(f)}」${roJ(fN(f))} 가요. 걸으면서 이야기 하나 들려 드릴게요.`):TCF(T.i===0?'첫 번째 장소 「{0}」(으)로 갈게요. 저를 따라오세요.':'이번엔 「{0}」(으)로 가요. 걸으면서 이야기 하나 들려 드릴게요.',fN(f)));
+  {const lxk=a=>LANG==='ko'?a:a.map(LX).filter(x=>!HANG.test(x));L.push(LANG==='ko'?(T.i===0?`첫 번째 장소 「${fN(f)}」${roJ(fN(f))} 갈게요. 저를 따라오세요.`:`이번엔 「${fN(f)}」${roJ(fN(f))} 가요.`):TCF(T.i===0?'첫 번째 장소 「{0}」(으)로 갈게요. 저를 따라오세요.':'이번엔 「{0}」(으)로 가요.',fN(f)));
    const tz=(W.lead||{})[f.id];if(tz)L.push(...lxk(T.lv==='kid'&&tz.k?tz.k:tz.a||tz));
    const th=(T.lv==='kid'&&W.themeK)||W.theme||[];if(th.length){T.tb8=(T.tb8||0);L.push(...lxk([th[T.tb8%th.length]]));T.tb8++}}
   T.wk8={i:T.i,L,k:0,t:0,said:-1}}
@@ -6997,7 +6999,7 @@ function dwPlan(T,f){const W=(window.WALKT||{})[T.T.id]||{},ko=LANG==='ko',nm=fN
  if(T.i===0){ann=ko?`첫 번째 장소 「${nm}」${roJ(nm)} 갈게요. 저를 따라오세요.`:TCF('첫 번째 장소 「{0}」(으)로 갈게요. 저를 따라오세요.',nm);
   // the intro is told standing; the teaser goes on the walk if it fits
   kind='first';if(lead.length&&sum(lead)<=walkT+DW.slack)opt=lead}
- else{const long=ko?`이번엔 「${nm}」${roJ(nm)} 가요. 걸으면서 이야기 하나 들려 드릴게요.`:TCF('이번엔 「{0}」(으)로 가요. 걸으면서 이야기 하나 들려 드릴게요.',nm);
+ else{const long=ko?`이번엔 「${nm}」${roJ(nm)} 가요.`:TCF('이번엔 「{0}」(으)로 가요.',nm);// v10.132 사용자 요청: '걸으면서 이야기 하나 들려 드릴게요'는 빼고 바로 이야기
   const mid=ko?`이번엔 「${nm}」${roJ(nm)} 가요.`:TCF('이번엔 「{0}」(으)로 가요.',nm);
   const near=ko?`이번엔 「${nm}」${roJ(nm)} 가요. 바로 근처예요.`:TCF('이번엔 「{0}」(으)로 가요. 바로 근처예요.',nm);
   if(story.length&&dwDur(long)+sum(lead)+sum(story)<=walkT+DW.slack){kind='story';ann=long;opt=[...lead,...story];T.tb8=tb+1}
