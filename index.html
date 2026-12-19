@@ -2707,7 +2707,7 @@ let inv=load('ndm-inv',{});if(typeof inv!=='object'||!inv)inv={};let wear=load('
 // v10.5: the user asked for the characters without glasses: take them off once (they stay in the bag and can be worn again)
 if(!load('ndm-v105-gl',0)){if(wear.glasses){delete wear.glasses;save('ndm-wear',wear)}save('ndm-v105-gl',1)}
 const coinEl=document.createElement('div');coinEl.id='coin';coinEl.hidden=true;document.body.appendChild(coinEl);let coinT=0;
-function earn(n,why){n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);coinEl.innerHTML=`+${won(n)}<small>${esc(TC(why))} · ${esc(TC('지갑'))} ${won(wallet)}</small>`;coinEl.hidden=false;coinEl.classList.remove('on');void coinEl.offsetWidth;coinEl.classList.add('on');clearTimeout(coinT);coinT=setTimeout(()=>coinEl.hidden=true,2600);renderWallet()}
+function earn(n,why){if(window.NDMEarnFilter)n=window.NDMEarnFilter(n,why);n=Math.round(n/100)*100;wallet+=n;save('ndm-money',wallet);coinEl.innerHTML=`+${won(n)}<small>${esc(TC(why))} · ${esc(TC('지갑'))} ${won(wallet)}</small>`;coinEl.hidden=false;coinEl.classList.remove('on');void coinEl.offsetWidth;coinEl.classList.add('on');clearTimeout(coinT);coinT=setTimeout(()=>coinEl.hidden=true,2600);renderWallet()}
 const rndWon=(a,b)=>a+Math.random()*(b-a);
 function renderWallet(){const b=$('#bWallet');if(b)b.textContent=`${TC('지갑')} ${won(wallet)}`}
 // what a bought item does

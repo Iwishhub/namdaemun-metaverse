@@ -30,8 +30,8 @@ else if(CFG.h5&&/^ca-pub-\d+$/.test(CFG.h5)){
   adConfig({preloadAdBreaks:'on',sound:'on'});
 }
 
-// 4) 덤 규칙: 하루 5번, 한 번에 3,000원, 다음 덤까지 2분. 어린이 캐릭터에게는 광고를 권하지 않는다.
-const RULE={reward:3000,daily:5,cool:120e3};
+// 4) 덤 규칙(EC1, 2026-12-19 사용자 결정 '가격 유지, 수입 조정'): 하루 5번, 한 번에 5,000원, 다음 덤까지 2분. 어린이 캐릭터에게는 광고를 권하지 않는다.
+const RULE={reward:5000,daily:5,cool:120e3,allowance:5000,fullPlays:3,afterRate:1/3};
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 const st=()=>{const s=LS.get('ndm-dum',{});if(s.day!==today())return{day:today(),n:0,last:0};return s};
 const G=()=>window.NDMGame||{};
@@ -48,6 +48,11 @@ const T={
  none:['지금은 보여 줄 광고가 없어요. 잠시 뒤에 다시 해 보세요.','No ad is available right now. Try again later.','今は広告がありません。しばらくして試してください。','现在没有广告，请稍后再试。'],
  skip:['광고를 끝까지 보지 않아 덤은 다음 기회에.','The ad was closed early, so no bonus this time.','広告を最後まで見なかったので、おまけはまた今度。','广告没看完，下次再领。'],
  why:['광고 덤','Ad bonus','広告のおまけ','广告赠品'],
+ askLow:['돈이 모자라요. 상인이 덤을 챙겨 준대요. 짧은 광고를 끝까지 보면 {0}을 받아요. 오늘 {1}번 남았어요.','Not enough money. A merchant offers a bonus: watch a short ad to the end for {0}. {1} left today.','お金が足りません。商人がおまけをくれます。短い広告を最後まで見ると{0}。今日はあと{1}回。','钱不够。商人送你赠品：看完一段短广告可得{0}。今天还剩{1}次。'],
+ dblT:['미션 보상 두 배로','Double the mission reward','ミッション報酬を2倍に','任务奖励翻倍'],
+ dbl:['미션 보상 {0}을 받았어요. 짧은 광고를 끝까지 보면 {0}을 한 번 더 받아요.','You got {0} for the mission. Watch a short ad to the end to get {0} more.','ミッション報酬{0}をもらいました。短い広告を最後まで見るともう{0}もらえます。','任务奖励{0}已到账。看完一段短广告可再得{0}。'],
+ dblWhy:['미션 보상 두 배','Mission reward doubled','ミッション報酬2倍','任务奖励翻倍'],
+ allow:['오늘의 장보기 용돈','Today\'s shopping allowance','今日のお小遣い','今日零花钱'],
  mock:['광고 자리 (시험용)','Ad slot (test)','広告枠（テスト）','广告位（测试）'],
  close:['닫기','Close','閉じる','关闭']};
 const L=()=>({ko:0,en:1,ja:2,zh:3}[lang()]??0);
@@ -70,11 +75,13 @@ function h5Ad(){return new Promise(res=>{let shown=false,out='none';
 function showRewarded(){return provider==='mock'?mockAd():provider==='h5'?h5Ad():Promise.resolve('none')}
 
 function toast(msg){const d=document.createElement('div');d.className='dumToast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-function ask(){
-  const s=st();if(s.n>=RULE.daily)return toast(t('done'));
-  const left=Math.ceil((s.last+RULE.cool-Date.now())/1000);if(left>0)return toast(t('wait',left));
-  const o=document.createElement('div');o.id='dumAsk';
-  o.innerHTML=`<div class="dumBox"><h3>${t('title')}</h3><p>${t('ask',wonS(RULE.reward),RULE.daily-s.n)}</p><small>${t('note')}</small><div><button class="pri" id="dumGo">${t('go')}</button><button id="dumNo">${t('no')}</button></div></div>`;
+function canAd(){const s=st();return provider&&!kid()&&s.n<RULE.daily&&Date.now()>=s.last+RULE.cool}
+// o: {title, body, amount, why, count:false면 하루 덤 횟수에 넣지 않음}
+function ask(o){o=o||{};const amt=o.amount||RULE.reward;
+  const s=st();if(o.count!==false){if(s.n>=RULE.daily)return toast(t('done'));
+  const left=Math.ceil((s.last+RULE.cool-Date.now())/1000);if(left>0)return toast(t('wait',left))}
+  const opt=o;o=document.createElement('div');o.id='dumAsk';
+  o.innerHTML=`<div class="dumBox"><h3>${opt.title||t('title')}</h3><p>${opt.body||t('ask',wonS(amt),RULE.daily-s.n)}</p><small>${t('note')}</small><div><button class="pri" id="dumGo">${t('go')}</button><button id="dumNo">${t('no')}</button></div></div>`;
   document.body.appendChild(o);
   o.querySelector('#dumNo').onclick=()=>o.remove();
   o.querySelector('#dumGo').onclick=async()=>{o.remove();
@@ -82,7 +89,7 @@ function ask(){
     let ac=null;try{const a=G().ac&&G().ac();ac=a&&a.state==='running'?a:null;if(ac)ac.suspend();speechSynthesis&&speechSynthesis.cancel()}catch(e){}
     const r=await showRewarded();
     try{if(ac)ac.resume()}catch(e){}
-    if(r==='viewed'){const s2=st();s2.n++;s2.last=Date.now();LS.set('ndm-dum',s2);try{G().earn(RULE.reward,t('why'))}catch(e){}}
+    if(r==='viewed'){if(opt.count!==false){const s2=st();s2.n++;s2.last=Date.now();LS.set('ndm-dum',s2)}try{G().earn(amt,opt.why||t('why'))}catch(e){}}
     else toast(t(r==='dismissed'?'skip':'none'));refresh()};
 }
 // 5) 후원 버튼: window.NDM_SUPPORT=[{label:'토스로 후원',url:'https://toss.me/...'},{label:'Ko-fi',url:'https://ko-fi.com/...'}].
@@ -101,7 +108,7 @@ let btn=null;
 function refresh(){if(sbtn){sbtn.textContent=t('sbtn');sbtn.title=t('stitle');sbtn.hidden=!SUP.length&&isPublic}
   if(!btn)return;btn.textContent=t('btn');btn.title=t('title');btn.hidden=!provider||kid()||st().n>=RULE.daily}
 function mount(){const w=document.getElementById('bWallet');if(!w||btn)return;
-  btn=document.createElement('button');btn.id='bDum';btn.onclick=ask;w.after(btn);
+  btn=document.createElement('button');btn.id='bDum';btn.onclick=()=>ask();w.after(btn);
   sbtn=document.createElement('button');sbtn.id='bSup';sbtn.onclick=support;btn.after(sbtn);refresh();setInterval(refresh,4000)}
 const css=document.createElement('style');css.textContent=`#bDum{color:#a66f00;font-weight:700}#bSup{color:#c4302b}#bDum[hidden],#bSup[hidden]{display:none}.dumBox a{flex:1;padding:10px;border-radius:10px;text-align:center;text-decoration:none;background:#c4302b;color:#fff}
 #dumAsk,#dumAd{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0006}
@@ -110,6 +117,25 @@ const css=document.createElement('style');css.textContent=`#bDum{color:#a66f00;f
 .dumToast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:61;background:#111d;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;max-width:86vw}`;
 document.head.appendChild(css);
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',mount);else mount();
+
+// 6) 수입 조정(EC1). index.html의 earn() 첫머리가 window.NDMEarnFilter를 부른다.
+//  - 반복해서 할 수 있는 미니게임 보상: 하루 같은 게임 처음 3판은 그대로, 그 뒤로는 1/3.
+//  - 미션 완료: 광고를 보면 같은 금액을 한 번 더(하루 덤 횟수와 별개, 어린이 제외).
+//  - 하루 첫 방문(두 번째 날부터): 장보기 용돈 5,000원.
+const REPEAT=new Set(['호떡 굽기','도떼기 경매','군복 염색','지게 배달','전차 운행','가게 찾기','사진 스탬프','달리기 성공']);
+let inFilter=false;
+window.NDMEarnFilter=function(n,why){if(inFilter)return n;
+  if(REPEAT.has(why)){const g=LS.get('ndm-ec1',{});if(g.day!==today()){g.day=today();g.c={}}g.c[why]=(g.c[why]||0)+1;LS.set('ndm-ec1',g);
+    if(g.c[why]>RULE.fullPlays)n=Math.max(100,n*RULE.afterRate)}
+  if(why==='미션 완료'&&canAd()){const amt=Math.round(n/100)*100;setTimeout(()=>{if(!document.getElementById('dumAsk'))ask({title:t('dblT'),body:t('dbl',wonS(amt)),amount:amt,why:t('dblWhy'),count:false})},1800)}
+  return n};
+// 돈이 모자라다는 안내가 뜨면 덤을 권한다(강요 없음, 하루 덤 횟수 안에서).
+function watchToast(){const e=document.getElementById('toast');if(!e)return setTimeout(watchToast,1500);let last=0;
+  new MutationObserver(()=>{const x=e.textContent||'';if(/돈이 모자라|Not enough money|お金が足りません|钱不够/.test(x)&&canAd()&&Date.now()-last>60e3&&!document.getElementById('dumAsk')){last=Date.now();setTimeout(()=>ask({body:t('askLow',wonS(RULE.reward),RULE.daily-st().n)}),900)}}).observe(e,{childList:true,characterData:true,subtree:true})}
+watchToast();
+function allowance(){const g=G();if(!g.earn)return setTimeout(allowance,2000);const d=LS.get('ndm-visit',null),now=today();
+  if(d!==now){LS.set('ndm-visit',now);if(d)setTimeout(()=>{inFilter=true;try{g.earn(RULE.allowance,t('allow'))}finally{inFilter=false}},6000)}}
+allowance();
 
 window.NDMApp={platform,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
 })();
