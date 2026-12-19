@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.152-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.153-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -2049,6 +2049,7 @@ const ERA_FEAT=[
   tips:[['전쟁으로 시장 점포가 거의 남지 않아 상인들은 노점을 펼쳐 장사를 이어 갔습니다.','na']]},
  {id:'e50_dye',eras:['1950'],name:'군복 염색집',cat:'가게 · 1950년대',x:-36,z:-64,ph:[],desc:'빼돌린 군복을 검게 물들여 평상복으로 팔았습니다. 옷감이 귀하던 때라 탈색·염색집이 호황이었습니다. 이 시대 사람들이 짙은 국방색·검정 옷을 많이 입은 이유예요.',
   tips:[['『근현대 서울의 복식』은 이 무렵 탈색·염색집이 호황이었다고 전합니다.','sl1'],['지금 D동과 E동 사이의 「군복 골목」이 그 전통을 잇습니다.','op1']]},
+ {id:'e50_yeotcart',eras:['1950'],name:'엿장수 리어카',cat:'놀이 · 1950년대',x:73,z:-91,ph:[],desc:'커다란 가위를 철컥철컥 치며 리어카로 엿을 파는 엿장수입니다. 엿 한 가락은 10환이고, 빈 깡통·빈 병·헌 고무신 같은 고물 하나와도 바꿔 줍니다. 고물은 무너진 건물 둘레에서 주울 수 있어요. 리어카 모습과 자리는 연출입니다.'},
  {id:'e50_fire',eras:['1950'],name:'1954년 대화재 터',cat:'역사 · 1950년대',x:30,z:30,ph:[],desc:'1954년 6월 23일 큰불이 나 점포 1,000여 곳이 탔습니다. 이 화재로 남대문시장은 한동안 서울 1위 시장 자리를 동대문시장에 내주었습니다. 전쟁 직후에는 252개 점포가 모두 부서졌고, 그 뒤 점포 약 150곳과 노점 500여 곳이 되살아났습니다.',
   tips:[['이 시대 장면의 불탄 벽돌 건물 잔해는 전쟁과 화재의 흔적을 표현한 것이에요(위치는 연출).','na'],['1957년 서울시가 시장 운영권을 남대문시장상인연합회에 넘겼습니다.','bs1']]},
  {id:'e50_tram',eras:['1950'],name:'숭례문 앞 전찻길',cat:'교통 · 1950년대',x:-124,z:-66,ph:[],desc:'서울의 전차는 1899년 5월 4일 처음 달렸고, 1968년 11월 29일 운행을 멈췄습니다. 1950년대 숭례문 앞에도 전찻길이 지났습니다. 이 시대 장면에 전차와 미군 지프가 다니는 이유예요.',
@@ -2141,7 +2142,7 @@ FEAT.forEach(f=>{if(f.person)return;const m=new THREE.Mesh(pinGeo,markerMat);m.p
 const catOf=p=>{const k=p.k,n=p.n;
  if(/optician/.test(k))return'glasses';if(/camera|electronics/.test(k))return'camera';if(/florist/.test(k))return'flower';if(/jewel|fashion_acc/.test(k))return /모자|Hat/.test(n)?'모자':'액세서리';
  if(/shoe/.test(k))return'신발';if(/stationery|toys/.test(k))return'문구';if(/cosmetics/.test(k))return'화장품';if(/sports/.test(k))return'등산복';
- if(/clothes/.test(k))return /아동|키즈|아이들|웅이|크레용|부르뎅|MAMA|붐|아베바/.test(n)?'kids':/모자/.test(n)?'모자':/양말/.test(n)?'양말·잡화':/가방|핸드백|우주표/.test(n)?'가방':'숙녀복';
+ if(/clothes/.test(k))return /아동|키즈|아이들|웅이|크레용|부르뎅|MAMA|붐|아베바/.test(n)?'kids':/모자/.test(n)?'모자':/양말/.test(n)?'양말·잡화':/가방|핸드백|우주표/.test(n)?'가방':/숙녀/.test(n)?'숙녀복':/홈패션|침구|이불/.test(n)?'홈패션':/수입의류/.test(n)?'수입의류':/크로커다일/.test(n)?'캐주얼':'의류';
  if(/supermarket|variety/.test(k))return /그릇/.test(n)?'bowl':/인삼/.test(n)?'ginseng':/수입|도깨비|청자|남정/.test(n)?'import':/과일|식품|상회|농산물|상사/.test(n)?'식품':/꽃/.test(n)?'flower':'양말·잡화';
  if(/restaurant/.test(k))return /갈치|생선|고등어|목포/.test(n)?'galchi':/칼국수|만두|국수|냉면/.test(n)?'kalguksu':/호떡/.test(n)?'hotteok':/떡볶이|김밥|분식|어묵|순대|빈대떡/.test(n)?'분식':'한식';
  if(/fast_food/.test(k))return'분식';if(/cafe/.test(k))return'카페';if(/convenience/.test(k))return'편의점';return null};
@@ -2178,14 +2179,18 @@ const CAT={
  galchi:['갈치조림|14000|무와 함께 매콤하게 졸인 갈치','고등어구이|12000|구운 고등어와 반찬','계란찜|3000|뚝배기에 부풀린 계란찜'],
  bowl:['스텐 공기 10개|15000|식당용 스테인리스 밥공기','뚝배기|6000|1인용 찌개 뚝배기','주방칼|12000|스테인리스 다용도 칼'],
  kalguksu:['칼국수+냉면|10000|멸치 육수에 손칼국수','보리밥+칼국수+냉면|10000|나물 보리밥 세트','고기만두 10개|12000|손으로 빚은 왕만두'],
- kids:['아동 맨투맨|15000|면 기모 맨투맨','유아 내복 세트|12000|상하의 2종 세트','아동 원피스|25000|면 플리츠 원피스'],
+ kids:['아동 맨투맨|15000|면 기모 맨투맨','유아 내복 세트|12000|상하의 2종 세트','아동 원피스|25000|면 플리츠 원피스','아동 청바지|18000|허리 고무줄 데님 바지','아동 체크 셔츠|15000|면 체크 남방'],
  '양말·잡화':['양말 5켤레|5000|면 혼방 데일리 양말','장갑|5000|니트 터치 장갑','손수건|3000|면 손수건'],
  '모자':['볼캡|10000|자수 야구모자','버킷햇|12000|코듀로이 버킷햇','털모자|8000|두툼한 니트 비니'],
  '가방':['에코백|10000|캔버스 숄더백','백팩|35000|노트북 수납 백팩','크로스백|25000|가벼운 나일론 크로스백'],
  '액세서리':['귀걸이|5000|진주 장식 귀걸이','머리핀 세트|3000|5종 헤어핀','반지|8000|실버 도금 반지'],
  '신발':['운동화|30000|쿠션 깔창 운동화','수제 구두|60000|소가죽 수제 구두','슬리퍼|8000|실내외 겸용 슬리퍼'],
  '문구':['리본 롤|3000|선물 포장용 리본','포장지 10장|5000|크라프트 포장지','볼펜 세트|5000|3색 볼펜 5자루'],
- '숙녀복':['니트|25000|울 혼방 라운드 니트','원피스|35000|플리츠 롱 원피스','카디건|30000|가벼운 브이넥 카디건'],
+ '숙녀복':['니트|25000|울 혼방 라운드 니트','원피스|35000|플리츠 롱 원피스','카디건|30000|가벼운 브이넥 카디건','블라우스|25000|리본 타이 블라우스','플리츠 스커트|28000|무릎 아래 주름 치마'],
+ '의류':['옥스퍼드 셔츠|25000|면 옥스퍼드 버튼다운 셔츠','면 티셔츠|9000|두툼한 무지 반팔 티셔츠','청바지|29000|일자핏 데님 바지','슬랙스|28000|허리 밴딩 와이드 슬랙스','셔츠 원피스|35000|허리끈 달린 셔츠 원피스'],
+ '수입의류':['데님 재킷|45000|워싱 데님 재킷','체크 플란넬 셔츠|28000|도톰한 면 플란넬 셔츠','치노 바지|35000|면 치노 바지'],
+ '캐주얼':['카라 티셔츠|35000|피케 면 카라 티셔츠','면바지|39000|스트레치 면바지','니트 조끼|29000|가벼운 브이넥 니트 조끼'],
+ '홈패션':['극세사 담요|15000|포근한 무릎 담요','쿠션 커버|8000|면 자수 쿠션 커버','앞치마|10000|생활 방수 면 앞치마'],
  '화장품':['마스크팩 10장|10000|수분 시트 마스크','핸드크림|5000|휴대용 튜브','선크림|15000|SPF50+'],
  '등산복':['바람막이|40000|가벼운 방풍 재킷','등산 양말|5000|쿠션 양말','장갑|8000|기모 장갑'],
  '식품':['김 선물세트|15000|조미김 세트','건어물 모둠|20000|멸치·오징어채','제철 과일|10000|소포장 과일'],
@@ -2195,7 +2200,16 @@ const CAT={
  '편의점':['생수|1000|500ml','컵라면|1500|간편 식사','우산|8000|비상용 우산']
 };
 const CATSRC={r_st_tteok:['dcany','2026년 12월 확인'],r_st_jeon:['dcsun','2026년 12월 확인'],r_st_kkwa:['ivk','2026년 12월 확인'],r_galchi:['mg2','2026년 10~11월'],r_kal:['mg1','2026년 11월'],r_gamegol:['bk','2026년 4월'],r_hyoja:['bk','2026년 4월'],r_bwon:['dc','2025년 8월'],r_hotteok:['tvh','2026년 10월'],r_eomuk:['mh1','2023년 2월'],r_scarf:['ss','2026년 11월'],r_bowl:['dl','2026년 9월'],r_sauna:['dl','2026년 9월'],r_flower:['kt','2026년 6월'],r_wine:['al','2026년 8월'],r_007:['al','2026년 8월']};
-const CATNAME={r_st_tteok:'떡볶이·순대·어묵 노점',r_st_jeon:'빈대떡·전 노점',r_st_toast:'길거리 토스트 노점',r_st_kkwa:'꽈배기·붕어빵 노점',r_galchi:'갈치조림 골목',r_kal:'칼국수 골목',r_gamegol:'가메골 손왕만두',r_hyoja:'효자손 왕만두',r_bwon:'부원면옥',r_hotteok:'남대문 야채호떡',r_eomuk:'장우손부산어묵',r_scarf:'스카프 아저씨 가게',r_bowl:'그릇 상가',r_sauna:'사우나용품·옥반지',r_flower:'대도꽃종합상가',r_wine:'도깨비 와인가게',r_007:'007안경원',hotteok:'호떡',glasses:'안경',ginseng:'인삼',camera:'카메라·전자',flower:'꽃',import:'수입품',galchi:'생선 요리',bowl:'그릇',kalguksu:'칼국수·만두',kids:'아동복'};
+const CATNAME={r_st_tteok:'떡볶이·순대·어묵 노점',r_st_jeon:'빈대떡·전 노점',r_st_toast:'길거리 토스트 노점',r_st_kkwa:'꽈배기·붕어빵 노점',r_galchi:'갈치조림 골목',r_kal:'칼국수 골목',r_gamegol:'가메골 손왕만두',r_hyoja:'효자손 왕만두',r_bwon:'부원면옥',r_hotteok:'남대문 야채호떡',r_eomuk:'장우손부산어묵',r_scarf:'스카프 아저씨 가게',r_bowl:'그릇 상가',r_sauna:'사우나용품·옥반지',r_flower:'대도꽃종합상가',r_wine:'도깨비 와인가게',r_007:'007안경원',hotteok:'호떡',glasses:'안경',ginseng:'인삼',camera:'카메라·전자',flower:'꽃',import:'수입품',galchi:'생선 요리',bowl:'그릇',kalguksu:'칼국수·만두',kids:'아동복','의류':'의류 상가','수입의류':'수입 의류','캐주얼':'캐주얼 의류','홈패션':'홈패션·침구'};
+{const T={'의류 상가':['Clothing mall','衣料品モール','服装商场'],'수입 의류':['Imported clothing','輸入衣料','进口服装'],'캐주얼 의류':['Casual wear','カジュアルウェア','休闲服装'],'홈패션·침구':['Home textiles & bedding','ホームファッション・寝具','家纺·床品'],
+'아동 청바지':["Kids' jeans",'子どもジーンズ','儿童牛仔裤'],'허리 고무줄 데님 바지':['Elastic-waist denim','ウエストゴムのデニム','松紧腰牛仔裤'],'아동 체크 셔츠':["Kids' check shirt",'子どもチェックシャツ','儿童格子衬衫'],'면 체크 남방':['Cotton check shirt','綿のチェックシャツ','棉质格子衬衫'],
+'블라우스':['Blouse','ブラウス','女士衬衫'],'리본 타이 블라우스':['Bow-tie blouse','リボンタイのブラウス','蝴蝶结领女衬衫'],'플리츠 스커트':['Pleated skirt','プリーツスカート','百褶裙'],'무릎 아래 주름 치마':['Below-knee pleated skirt','膝下丈のプリーツスカート','过膝百褶裙'],
+'옥스퍼드 셔츠':['Oxford shirt','オックスフォードシャツ','牛津纺衬衫'],'면 옥스퍼드 버튼다운 셔츠':['Cotton oxford button-down','綿のオックスフォード・ボタンダウン','棉质牛津纺纽扣领衬衫'],'면 티셔츠':['Cotton T-shirt','綿のTシャツ','棉T恤'],'두툼한 무지 반팔 티셔츠':['Heavyweight plain tee','厚手の無地半袖Tシャツ','厚实纯色短袖T恤'],
+'청바지':['Jeans','ジーンズ','牛仔裤'],'일자핏 데님 바지':['Straight-fit denim','ストレートデニム','直筒牛仔裤'],'슬랙스':['Slacks','スラックス','西裤'],'허리 밴딩 와이드 슬랙스':['Elastic-waist wide slacks','ウエストゴムのワイドスラックス','松紧腰阔腿西裤'],'셔츠 원피스':['Shirt dress','シャツワンピース','衬衫连衣裙'],'허리끈 달린 셔츠 원피스':['Belted shirt dress','ベルト付きシャツワンピース','系带衬衫连衣裙'],
+'데님 재킷':['Denim jacket','デニムジャケット','牛仔夹克'],'워싱 데님 재킷':['Washed denim jacket','ウォッシュ加工のデニムジャケット','水洗牛仔夹克'],'체크 플란넬 셔츠':['Check flannel shirt','チェックのネルシャツ','格子法兰绒衬衫'],'도톰한 면 플란넬 셔츠':['Thick cotton flannel shirt','厚手の綿ネルシャツ','厚棉法兰绒衬衫'],'치노 바지':['Chinos','チノパン','卡其裤'],'면 치노 바지':['Cotton chinos','綿のチノパン','棉质卡其裤'],
+'카라 티셔츠':['Polo shirt','ポロシャツ','POLO衫'],'피케 면 카라 티셔츠':['Cotton piqué polo','綿の鹿の子ポロシャツ','棉质珠地POLO衫'],'면바지':['Cotton trousers','コットンパンツ','棉裤'],'스트레치 면바지':['Stretch cotton trousers','ストレッチコットンパンツ','弹力棉裤'],'니트 조끼':['Knit vest','ニットベスト','针织背心'],'가벼운 브이넥 니트 조끼':['Light V-neck knit vest','薄手のVネックニットベスト','轻薄V领针织背心'],
+'극세사 담요':['Microfiber blanket','マイクロファイバーのブランケット','超细纤维毯'],'포근한 무릎 담요':['Cozy lap blanket','ふんわりひざ掛け','柔软盖膝毯'],'쿠션 커버':['Cushion cover','クッションカバー','靠垫套'],'면 자수 쿠션 커버':['Embroidered cotton cushion cover','綿の刺繍クッションカバー','棉质刺绣靠垫套'],'앞치마':['Apron','エプロン','围裙'],'생활 방수 면 앞치마':['Water-resistant cotton apron','撥水加工の綿エプロン','防泼水棉围裙']};
+ for(const k in T)if(!I18N.CT[k])I18N.CT[k]=T[k]}
 
 // ---------- UI ----------
 let visited=new Set(load('ndm-visited',[]));
@@ -3114,17 +3128,17 @@ function itemKind(raw){const n=raw;if(EDIBLE.test(n))return['eat'];
   if(/볼캡/.test(n))return['hat','cap'];if(/버킷햇/.test(n))return['hat','bucket'];if(/털모자/.test(n))return['hat','beanie'];
   if(/선글라스/.test(n))return['glasses','sun'];if(/안경/.test(n))return['glasses','clear'];
   if(/스카프/.test(n))return['scarf'];if(/백팩/.test(n))return['bag','pack'];if(/에코백|목욕 가방|때밀이/.test(n))return['bag','tote'];if(/크로스백/.test(n))return['bag','cross'];
-  if(/니트|원피스|카디건|맨투맨|바람막이|내복/.test(n))return['top',n];if(/운동화|구두|슬리퍼/.test(n))return['shoes',n];
+  if(/청바지|슬랙스|스커트|면바지|치노/.test(n))return['bottom',n];if(/니트|원피스|카디건|맨투맨|바람막이|내복|셔츠|블라우스|재킷/.test(n))return['top',n];if(/운동화|구두|슬리퍼/.test(n))return['shoes',n];
   if(/옥반지|반지/.test(n))return['ring',/옥/.test(n)?(/보랏/.test(n)?'#8e6bb5':'#3f8f5f'):'#d8d8d8'];if(/귀걸이|머리핀/.test(n))return['ear'];
   if(/꽃다발|꽃 한 단|장미|조화/.test(n))return['hand','flower'];if(/화분/.test(n))return['hand','pot'];if(/우산/.test(n))return['hand','umbrella'];
   if(/카메라|렌즈|삼각대/.test(n))return['cam'];return['hand','shop']}
 const rawName=id=>{const[k,i]=String(id).split('#');return CAT[k]&&CAT[k][+i]?CAT[k][+i].split('|')[0]:''};
-const TOPC={'니트':'#b5543c','원피스':'#6b4e8a','카디건':'#d9c8a9','맨투맨':'#3d6e9e','바람막이':'#2f7a5a','내복':'#e8b7c0'},SHOEC={'운동화':'#f2f2f0','구두':'#3a2418','슬리퍼':'#2f6690'};
-function applyWear(P){if(!P)return;if(P.wear){P.b.remove(P.wear);P.wear.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const W=new THREE.Group();P.wear=W;P.b.add(W);const H=new THREE.Group();W.add(H);P.cOrig=P.cOrig||[...P.c0];P.shoeOrig=P.shoeOrig||P.legs.map(l=>l.shoe&&l.shoe.material);P.tm.color.set(P.cOrig[0]);P.c0[0]=P.cOrig[0];P.legs.forEach((l,i)=>{if(l.shoe)l.shoe.material=P.shoeOrig[i]});[P.arms[0],P.arms[1]].forEach(a=>{for(const c of[...a.children,...(a.el?a.el.children:[])])if(c.userData.wear)c.parent.remove(c)});for(const c of[...P.g.children])if(c.userData.shopBag&&c.userData.wear)P.g.remove(c);for(let i=BAGS.length-1;i>=0;i--)if(BAGS[i].P===P&&BAGS[i].g.userData.wear)BAGS.splice(i,1);if(window.__era&&window.__era!=='now')return;
+const TOPC={'셔츠 원피스':'#a9c1dc','니트 조끼':'#8a7a5c','니트':'#b5543c','원피스':'#6b4e8a','플란넬':'#9c3b32','체크':'#b8463a','카라':'#2c4a7a','티셔츠':'#f0efe9','셔츠':'#dfe8f2','블라우스':'#f3e4e6','재킷':'#4f6f96','카디건':'#d9c8a9','맨투맨':'#3d6e9e','바람막이':'#2f7a5a','내복':'#e8b7c0'},BOTC={'청바지':'#3d5a80','슬랙스':'#3b3b40','스커트':'#5b4a6b','면바지':'#c2ae8a','치노':'#b9a57e'},SHOEC={'운동화':'#f2f2f0','구두':'#3a2418','슬리퍼':'#2f6690'};
+function applyWear(P){if(!P)return;if(P.wear){P.b.remove(P.wear);P.wear.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const W=new THREE.Group();P.wear=W;P.b.add(W);const H=new THREE.Group();W.add(H);P.cOrig=P.cOrig||[...P.c0];P.shoeOrig=P.shoeOrig||P.legs.map(l=>l.shoe&&l.shoe.material);P.tm.color.set(P.cOrig[0]);P.c0[0]=P.cOrig[0];if(P.bm&&P.cOrig[1]){P.bm.color.set(P.cOrig[1]);P.c0[1]=P.cOrig[1]}P.legs.forEach((l,i)=>{if(l.shoe)l.shoe.material=P.shoeOrig[i]});[P.arms[0],P.arms[1]].forEach(a=>{for(const c of[...a.children,...(a.el?a.el.children:[])])if(c.userData.wear)c.parent.remove(c)});for(const c of[...P.g.children])if(c.userData.shopBag&&c.userData.wear)P.g.remove(c);for(let i=BAGS.length-1;i>=0;i--)if(BAGS[i].P===P&&BAGS[i].g.userData.wear)BAGS.splice(i,1);if(window.__era&&window.__era!=='now')return;
   // the head group follows the head mesh (kids have bigger heads)
   H.position.copy(P.head.position);H.scale.copy(P.head.scale);
   const k=id=>id?itemKind(rawName(id)):null;const hy=P.hy;
-  const hat=k(wear.hat),gl=k(wear.glasses),sc=k(wear.scarf),bg=k(wear.bag),tp=k(wear.top),sh=k(wear.shoes),rg=k(wear.ring),ea=k(wear.ear),hd=k(wear.hand),cm=k(wear.cam);
+  const hat=k(wear.hat),gl=k(wear.glasses),sc=k(wear.scarf),bg=k(wear.bag),tp=k(wear.top),bt=k(wear.bottom),sh=k(wear.shoes),rg=k(wear.ring),ea=k(wear.ear),hd=k(wear.hand),cm=k(wear.cam);
   // v10.5: on the new heads, worn items sit on the measured eye line and crown (the old offsets put the glasses inside the face)
   const HM=P.nc&&NC.V[P.nc]&&NC.V[P.nc].hm,GH=new THREE.Group(),HT=new THREE.Group();H.add(GH);H.add(HT);if(HM){GH.position.set(0,HM.eye[0]-.022,HM.eye[1]+.014-.112);HT.position.y=HM.htop-.125;HT.scale.setScalar(Math.max(1,HM.hw/.118))}
   if(hat){const m=M(hat[1]==='beanie'?'#7a2a22':hat[1]==='bucket'?'#c9b48a':'#26364d');if(hat[1]==='beanie')part(new THREE.SphereGeometry(.13,12,8,0,Math.PI*2,0,Math.PI*.55),m,0,.02,0,HT,[1,1.1,1]);
@@ -3132,7 +3146,8 @@ function applyWear(P){if(!P)return;if(P.wear){P.b.remove(P.wear);P.wear.traverse
   if(gl){const m=M(gl[1]==='sun'?'#111':'#2a2a2a'),lens=gl[1]==='sun'?M('#1a1a22'):new THREE.MeshBasicMaterial({color:'#cfe6f2',transparent:true,opacity:.22,depthWrite:false});for(const x of[-.045,.045]){const l=box(.07,.045,.01,lens,x,.01,.112,GH,false);if(l&&gl[1]!=='sun')l.renderOrder=4;box(.074,.006,.012,m,x,.034,.113,GH,false);box(.074,.005,.012,m,x,-.0125,.113,GH,false);for(const e of[-1,1])box(.005,.047,.012,m,x+e*.0355,.011,.113,GH,false)}box(.02,.006,.012,m,0,.022,.114,GH,false)}
   if(sc){const m=M(['#c4302b','#e9c46a','#2f6690','#8e5572'][Object.keys(inv).length%4]);part(new THREE.TorusGeometry(.085,.035,6,14),m,0,hy-.18,0,W).rotation.x=Math.PI/2;box(.07,.22,.03,m,.05,hy-.32,.1,W,false)}
   if(bg){const m=M(bg[1]==='pack'?'#2d3540':bg[1]==='tote'?'#e8e0d0':'#7a4b2e');if(bg[1]==='pack'){box(.32,.4,.16,m,0,1.2,-.17,W,false);packStraps(P,W,1.2,-.17,.4,.16)}else if(bg[1]==='tote')box(.26,.3,.06,m,.27,.86,0,W,false);else{box(.2,.16,.06,m,-.2,.98,.12,W,false);box(.02,.6,.02,M('#3a2a1e'),0,1.25,.14,W,false).rotation.z=.7}}
-  if(tp&&P.tm){const c=Object.entries(TOPC).find(([k2])=>tp[1].includes(k2));if(c){P.tm.color.set(c[1]);P.c0[0]=c[1]}}
+  if(tp&&P.tm){const c=Object.entries(TOPC).find(([k2])=>tp[1].includes(k2));if(c){P.tm.color.set(c[1]);P.c0[0]=c[1];if(/원피스/.test(tp[1])&&P.bm&&!bt&&P.nc&&NC.V[P.nc]&&NC.V[P.nc].sex==='f'){P.bm.color.set(c[1]);P.c0[1]=c[1]}}}
+  if(bt&&P.bm){const c=Object.entries(BOTC).find(([k2])=>bt[1].includes(k2));if(c){P.bm.color.set(c[1]);P.c0[1]=c[1]}}
   if(sh){const c=Object.entries(SHOEC).find(([k2])=>sh[1].includes(k2));if(c)P.legs.forEach(l=>{const s=l.shoe;if(s){s.material=M(c[1])}})}
   if(rg){const g=new THREE.Mesh(new THREE.TorusGeometry(.03,.01,6,10),M(rg[1]));g.position.set(0,-.62,.04);g.userData.wear=1;P.arms[1].add(g)}
   if(ea){for(const x of[-.115,.115]){const e=new THREE.Mesh(new THREE.SphereGeometry(.018,6,4),M('#f2efe8'));e.position.set(x,-.03,0);H.add(e)}}
@@ -10545,6 +10560,7 @@ function h50Build(grp){
   const V=eraPerson('1950',S.x+S.lat[0]*1.05,S.z+S.lat[1]*1.05,Math.atan2(-S.lat[0],-S.lat[1]),{act:'vend',call:'엿 사려~ 고물 받아요!',fem:false,i:3});
   h50Yeot={V,x:S.x,z:S.z,sc};
   const[sx,sz]=[S.x-S.lat[0]*1.2,S.z-S.lat[1]*1.2];shops.push({n:'엿장수 리어카',cat:'e50_yeot',px:sx,pz:sz,era8:'1950',eraStall:1});
+  {const f=FP.e50_yeotcart;if(f){f.px=sx;f.pz=sz;try{const m=markers.find(q=>q.userData.f===f);if(m)m.position.set(sx,m.position.y,sz)}catch(e){}}}
   for(let q=0;q<2;q++)eraPerson('1950',S.x-S.lat[0]*1.6+S.d[0]*(q?.7:-.5),S.z-S.lat[1]*1.6+S.d[1]*(q?.7:-.5),Math.atan2(S.lat[0],S.lat[1]),{act:'browse',kid:true,i:5+q})}
  // scrap piles: an empty can, a bottle and rusty bits beside the street, mostly near the burnt-out shells
  const ruins=blds.filter(b=>b.ruin50).map(b=>{let x=0,z=0;b.p.forEach(p=>{x+=p[0];z+=p[1]});return[x/b.p.length,z/b.p.length]});
@@ -10558,6 +10574,9 @@ function h50Build(grp){
   box(.5,.03,.4,M('#6b6258'),.05,.012,.02,g,false);H50J.push({x:g.position.x,z:g.position.z,g,k,t:0})})}
 function h50JunkNear(){if(!H50on())return null;const now=performance.now()/1000;let b=null,bd=1.8;for(const j of H50J){if(j.t>now)continue;const d=Math.hypot(j.x-pos.x,j.z-pos.z);if(d<bd){bd=d;b=j}}return b}
 function h50Pick(j){j.t=performance.now()/1000+240;j.g.visible=false;RX9.anim={k:'bow',t0:performance.now()/1000};try{mClick()}catch(e){}h50AddJunk(1,j.k)}
+// the cart is also a place in the list and on the map; standing at it, the cart's own menu wins over the place card
+{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!H50on()||!h50Yeot||window.__in)return null;const s=shops.find(q=>q.cat==='e50_yeot');if(!s||Math.hypot(s.px-pos.x,s.pz-pos.z)>4.5)return null;return{s,key:s}}}
+try{I18N.FT.e50_yeotcart=[['Taffy cart','飴売りの屋台','麦芽糖小推车'],['A taffy seller pushing a handcart, clacking big scissors. Buy a stick of taffy for 10 hwan, or swap a piece of scrap (an empty can, bottle or old rubber shoe) for one. Scrap lies round the ruined buildings.','大きなはさみを鳴らして手押し車で飴を売る飴屋。飴一本10ファン、またはくず物1つと交換できます。','推着小车、敲着大剪刀卖麦芽糖的小贩。一根10圜，也可以用一件废品换。']]}catch(e){}
 // menu: buy & eat, haggle, trade scrap, pick scrap
 {const _rb=rx9Build;rx9Build=function(){const R=_rb.apply(this,arguments);if(!H50on()||eating||drive||ride||(typeof PS9!=='undefined'&&PS9.on))return R;
   const j=h50JunkNear();if(j&&!(typeof PS9!=='undefined'&&PS9.on)&&!eating){R.title=R.title||TC('고물 더미');R.L.unshift({l:TCF('고물 줍기 · {0}',TC(j.k)),raw:1,f:()=>h50Pick(j)})}
