@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.117-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.118-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -709,8 +709,8 @@ sign('회현역 5','#2a8dd6','#ffffff',3,.9,exitG,0,3.8,2.05,0);sign('회현역 
    box(2.6,.25,2.6,M('#5d646a'),0,DH+1.72,0,g);sign('서울로 엘리베이터','#3b6b55','#ffffff',2,.5,g,0,2.7,1.13,0);sign('서울로 엘리베이터','#3b6b55','#ffffff',2,.5,g,0,2.7,-1.13,Math.PI);deckMeshes.push(g)}
   // when the camera looks down on the player walking under the deck, the deck turns see-through so the player stays in view
   {const mats=[dM,sM];mats.forEach(m=>{m.transparent=true});const seg=[];for(let i=0;i<DS.length-1;i+=3){const b=DS[Math.min(DS.length-1,i+3)];seg.push([[DS[i].x,DS[i].z],[b.x,b.z]])}
-   let fade=1;window.SKY10={DH,seg,mats};
-   (function f(){requestAnimationFrame(f);let under=false;try{if(camera.position.y>DH-1.2){for(const[a,b]of seg)if(segDist(pos.x,pos.z,a,b)[0]<DW+2.5){under=true;break}}}catch(e){return}
+   let fade=1;window.SKY10={DH,seg,mats,S,DS,k0,DW};
+   (function f(){requestAnimationFrame(f);let under=false;try{if(camera.position.y>DH-1.2&&!(window.SKW&&SKW.on)){for(const[a,b]of seg)if(segDist(pos.x,pos.z,a,b)[0]<DW+2.5){under=true;break}}}catch(e){return}
     const t=under?.28:1;if(Math.abs(fade-t)<.01)return;fade+=(t-fade)*.15;for(const m of mats){m.opacity=fade;m.depthWrite=fade>.95}})()}
  }}
 MKs('x1');
@@ -718,6 +718,184 @@ MKs('x1');
 const skyM=[0,1,2].map(i=>M(['#9aa6b0','#b4b0a8','#8d98a2'][i],{map:winTex[i]}));
 for(let i=0;i<90;i++){const a=rnd()*Math.PI*2,r=440+rnd()*220,x=40+Math.cos(a)*r,z=Math.sin(a)*r;if(x>300&&z>200)continue;const w=20+rnd()*26,h=24+rnd()*70;box(w,h,w,skyM[i%3],x,h/2,z,scene,false)}
 MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI*2,0,Math.PI/2),M('#4f7f4a'));hill.scale.y=.42;hill.position.set(620,0,520);scene.add(hill);
+// ---------- SK70: 1970 시대 서울역고가도로 (1970.8.15 준공, 2015.12.13 차량 통제, 2017 서울로 7017) ----------
+// The same structure as the 서울로 7017 deck (window.SKY10), drawn outside the 회현역 출구 group so it is seen only in the 1970 era:
+// a 10.3 m concrete road deck with parapets and lamp posts, the 퇴계로 end coming down to the street as a walled ramp, cars on it.
+// Turn off: localStorage ndm-sk70="0".
+(()=>{const K=window.SKY10;if(!K||!K.S||!K.S.length)return;try{if(localStorage.getItem('ndm-sk70')==='0')return}catch(e){}
+ const S=K.S,DH=K.DH,iR=Math.max(0,K.k0-3);let sd=7017;const rr=()=>{sd=sd*16807%2147483647;return(sd-1)/2147483646};
+ const G=new THREE.Group();G.visible=false;scene.add(G);
+ const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ // ramp: from the first sample (east end) that stands on the median island, rising to the deck height by the island lift
+ let i0=0;for(let i=0;i<iR;i++){if(S[i].ok){i0=i;break}}
+ if(iR-i0<8)i0=Math.max(0,iR-40);
+ const HW=5.15;
+ const P=S.map((s,i)=>{let y,cx=s.x,cz=s.z;
+  if(i<i0)return null;
+  if(i>=iR)y=DH;else y=DH*sm((i-i0)/(iR-i0));
+  const lo=1-sm(y/4.5);if(s.ok){cx=s.x+(s.cx-s.x)*lo;cz=s.z+(s.cz-s.z)*lo}
+  const hw=s.ok?Math.min(HW,s.h+.25)+(HW-Math.min(HW,s.h+.25))*(1-lo):HW;
+  return{x:cx,z:cz,y,hw,tx:s.tx,tz:s.tz,ok:s.ok,s}});
+ const Q=P.filter(Boolean);
+ // smooth the centre and direction so the deck edge runs straight
+ for(let k=0;k<2;k++)for(let i=1;i<Q.length-1;i++){Q[i].x=(Q[i-1].x+2*Q[i].x+Q[i+1].x)/4;Q[i].z=(Q[i-1].z+2*Q[i].z+Q[i+1].z)/4}
+ for(let i=0;i<Q.length;i++){const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],L=Math.hypot(b.x-a.x,b.z-a.z)||1;Q[i].tx=(b.x-a.x)/L;Q[i].tz=(b.z-a.z)/L;Q[i].nx=-Q[i].tz;Q[i].nz=Q[i].tx}
+ let acc=0;Q.forEach((q,i)=>{if(i)acc+=Math.hypot(q.x-Q[i-1].x,q.z-Q[i-1].z,q.y-Q[i-1].y);q.u=acc});const LEN=acc;
+ const at=(q,o,y)=>[q.x+q.nx*o,y,q.z+q.nz*o];
+ const roadTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.fillStyle='#4a4b4c';g.fillRect(0,0,128,256);for(let i=0;i<900;i++){const v=60+rr()*40|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(rr()*128,rr()*256,2,2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+ const concTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#a9a395';g.fillRect(0,0,128,128);for(let i=0;i<700;i++){const v=140+rr()*50|0;g.fillStyle=`rgba(${v},${v-4},${v-14},.6)`;g.fillRect(rr()*128,rr()*128,2,2)}g.fillStyle='rgba(70,64,55,.25)';for(let i=0;i<6;i++)g.fillRect(rr()*128,0,1+rr()*2,128);g.fillStyle='rgba(60,55,48,.5)';g.fillRect(0,0,128,2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+ const mRoad=M('#ffffff',{map:roadTex,side:THREE.DoubleSide}),mConc=M('#ffffff',{map:concTex,side:THREE.DoubleSide}),mUnder=M('#8d887d',{side:THREE.DoubleSide}),mY=M('#e2b631'),mW=M('#efefe6');
+ const top=new Batch(),side=new Batch(),par=new Batch(),yl=new Batch(),wl=new Batch(),DT=.9;
+ for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1],ua=a.u/6,ub=b.u/6;
+  top.quad(at(a,a.hw,a.y),at(a,-a.hw,a.y),at(b,-b.hw,b.y),at(b,b.hw,b.y),[0,ua],[1,ua],[1,ub],[0,ub],true);
+  // girder sides while in the air; a solid retaining wall down to the street on the low part of the ramp
+  const ya0=a.y<2.6?0:a.y-DT,yb0=b.y<2.6?0:b.y-DT;
+  for(const o of[1,-1]){side.quad(at(a,o*a.hw,ya0),at(b,o*b.hw,yb0),at(b,o*b.hw,b.y),at(a,o*a.hw,a.y),[ua,ya0/3],[ub,yb0/3],[ub,b.y/3],[ua,a.y/3]);
+   // concrete parapet 0.9 m, 0.25 m thick
+   const pa=a.hw-.25,pb=b.hw-.25;par.quad(at(a,o*pa,a.y),at(b,o*pb,b.y),at(b,o*pb,b.y+.9),at(a,o*pa,a.y+.9),[ua,0],[ub,0],[ub,.3],[ua,.3]);
+   par.quad(at(a,o*a.hw,a.y+.9),at(b,o*b.hw,b.y+.9),at(b,o*pb,b.y+.9),at(a,o*pa,a.y+.9),[ua,0],[ub,0],[ub,.05],[ua,.05]);
+   par.quad(at(a,o*(a.hw+.01),a.y-.05),at(b,o*(b.hw+.01),b.y-.05),at(b,o*(b.hw+.01),b.y+.9),at(a,o*(a.hw+.01),a.y+.9),[ua,0],[ub,0],[ub,.3],[ua,.3])}
+  if(a.y>=2.6||b.y>=2.6)side.quad(at(a,a.hw,a.y-DT),at(a,-a.hw,a.y-DT),at(b,-b.hw,b.y-DT),at(b,b.hw,b.y-DT),[0,0],[1,0],[1,1],[0,1]);
+  // double yellow centre line, dashed white lane lines
+  for(const o of[.12,-.12])yl.quad(at(a,o+.06,a.y+.02),at(a,o-.06,a.y+.02),at(b,o-.06,b.y+.02),at(b,o+.06,b.y+.02),[0,0],[1,0],[1,1],[0,1],true);
+  if(Math.floor(a.u/4)%2===0&&a.hw>4.4)for(const o of[2.55,-2.55])wl.quad(at(a,o+.07,a.y+.02),at(a,o-.07,a.y+.02),at(b,o-.07,b.y+.02),at(b,o+.07,b.y+.02),[0,0],[1,0],[1,1],[0,1],true)}
+ // end walls: the open west end of the drawn deck
+ {const a=Q[Q.length-1];side.quad(at(a,a.hw,a.y-DT),at(a,-a.hw,a.y-DT),at(a,-a.hw,a.y+.9),at(a,a.hw,a.y+.9),[0,0],[1,0],[1,1],[0,1])}
+ const mk=(b,m,c)=>{const o=b.mesh(m,c);G.add(o);return o};
+ const dTop=mk(top,mRoad,false),dSide=mk(side,mConc,true),dPar=mk(par,mConc,true);mk(yl,mY);mk(wl,mW);
+ // piers: a square column with a cap beam, standing on the median island
+ const pM=M('#a7a297',{map:concTex});let lastP=-99;
+ Q.forEach((q,i)=>{if(q.y<3.5||!q.ok||q.s.h<.7||i-lastP<11)return;lastP=i;const s=q.s,h=q.y-DT;
+  const c=new THREE.Mesh(new THREE.BoxGeometry(1.1,h,1.1),pM);c.position.set(s.cx,h/2,s.cz);c.rotation.y=Math.atan2(q.tx,q.tz);c.castShadow=true;G.add(c);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(q.hw*1.7,.7,1.3),pM);cap.position.set(s.cx,h-.35,s.cz);cap.rotation.y=Math.atan2(q.tx,q.tz);cap.castShadow=true;G.add(cap)});
+ // lamp posts every ~30 m, both sides in turn: a tall pole with a curved arm and a sodium lamp
+ const poleM=M('#7c8086'),lampM=new THREE.MeshBasicMaterial({color:'#ffd58a'}),lamps=[];
+ {let nx=10,k=0;for(const q of Q){if(q.u<nx||q.y<1)continue;nx+=30;k++;const o=(k%2?1:-1)*(q.hw-.15),x=q.x+q.nx*o,z=q.z+q.nz*o;
+   const g=new THREE.Group();g.position.set(x,q.y,z);g.rotation.y=Math.atan2(-q.nx*Math.sign(o),-q.nz*Math.sign(o));G.add(g);
+   cyl(.09,7.5,poleM,0,4.65,0,g,8);box(.1,.1,1.6,poleM,0,8.3,.75,g,false);const l=box(.5,.16,.8,lampM,0,8.2,1.5,g,false);lamps.push(l)}}
+ // road sign at the 퇴계로 foot of the ramp
+ {const q=Q[Math.min(Q.length-1,6)];if(q){const g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=Math.atan2(q.tx,q.tz)+Math.PI;G.add(g);
+   for(const o of[-2.2,2.2])cyl(.08,5.2,poleM,o,2.6,0,g,8);sign('서울역 고가도로 · 만리동·청파동','#2f6b4a','#ffffff',5.2,1.1,g,0,4.7,-.06,0)}}
+ // cars on the deck: right-hand traffic, 40 km/h, back to the street end when they reach the drawn end
+ const bodyG=new THREE.BoxGeometry(1.7,.75,4.3),cabG=new THREE.BoxGeometry(1.5,.6,2.2),wheelG=new THREE.CylinderGeometry(.33,.33,.22,10),busG=new THREE.BoxGeometry(2.4,2.5,10),glassM=M('#3c4a55'),tyreM=M('#1b1b1b');
+ const COL=['#e8e2d0','#2f4a7a','#8a2a22','#d9b23c','#3a3a3a','#4a6a4a','#7a6a52','#c9c2ae'];
+ const cars=[],lights=[],headM=new THREE.MeshBasicMaterial({color:'#fff3c8'}),tailM=new THREE.MeshBasicMaterial({color:'#d8312a'});
+ const mkCar=(bus,col)=>{const g=new THREE.Group(),b=new THREE.Group();g.add(b);
+  if(bus){const m=new THREE.Mesh(busG,M(col));m.position.y=1.6;b.add(m);const w=new THREE.Mesh(new THREE.BoxGeometry(2.45,.7,9.4),glassM);w.position.y=2.1;b.add(w);const s=new THREE.Mesh(new THREE.BoxGeometry(2.42,.25,10.02),M('#efe8d2'));s.position.y=.95;b.add(s)}
+  else{const m=new THREE.Mesh(bodyG,M(col));m.position.y=.72;b.add(m);const c=new THREE.Mesh(cabG,glassM);c.position.set(0,1.38,-.2);b.add(c);const r=new THREE.Mesh(new THREE.BoxGeometry(1.45,.06,2.0),M(col));r.position.set(0,1.7,-.2);b.add(r)}
+  for(const[x,z]of bus?[[1.1,3.4],[-1.1,3.4],[1.1,-3.4],[-1.1,-3.4]]:[[.8,1.35],[-.8,1.35],[.8,-1.35],[-.8,-1.35]]){const w=new THREE.Mesh(wheelG,tyreM);w.rotation.z=Math.PI/2;w.position.set(x,.33,z);b.add(w)}
+  // head and tail lamps, lit at night
+  const hl=new THREE.Group();for(const sx of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.05),headM);h.position.set(sx*(bus?.85:.55),bus?.8:.75,bus?5.02:2.16);hl.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.24,.14,.05),tailM);t.position.set(sx*(bus?.95:.6),bus?.9:.78,bus?-5.02:-2.16);hl.add(t)}b.add(hl);lights.push(hl);
+  b.traverse(o=>{if(o.isMesh&&o.parent!==hl)o.castShadow=true});G.add(g);return g};
+ for(let i=0;i<12;i++){const bus=i===3||i===9,dir=i%2?-1:1;cars.push({g:mkCar(bus,bus?(i===3?'#3d6e8f':'#5c7d3a'):COL[i%COL.length]),dir,u:(i/12)*LEN+rr()*8,v:(9+rr()*4)*(bus?.85:1),len:bus?10:4.3})}
+ let j=0;const pt=u=>{u=Math.max(0,Math.min(LEN,u));while(j>0&&Q[j].u>u)j--;while(j<Q.length-2&&Q[j+1].u<u)j++;const a=Q[j],b=Q[j+1],t=(u-a.u)/((b.u-a.u)||1);return{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:a.y+(b.y-a.y)*t,nx:a.nx,nz:a.nz,tx:a.tx,tz:a.tz}};
+ function carsTick(dt){cars.sort((a,b)=>a.u-b.u);
+  for(const c of cars){const ahead=cars.filter(o=>o!==c&&o.dir===c.dir).map(o=>(o.u-c.u)*c.dir).filter(d=>d>0);const gap=ahead.length?Math.min(...ahead):1e9,want=gap<c.len+6?0:gap<c.len+16?c.v*.5:c.v;
+   c.sp=(c.sp||c.v)+(want-(c.sp||c.v))*Math.min(1,dt*2);c.u+=c.dir*c.sp*dt;
+   if(c.dir>0&&c.u>LEN-3){c.u=0}else if(c.dir<0&&c.u<0){c.u=LEN-3}
+   const p=pt(c.u),p2=pt(c.u+c.dir*2),q=Q[j],o=c.dir*Math.min(1.75,q.hw*.48);c.g.position.set(p.x+p.nx*o,p.y,p.z+p.nz*o);
+   const dx=p2.x-p.x,dz=p2.z-p.z,dy=p2.y-p.y;c.g.rotation.set(0,Math.atan2(dx,dz),0);c.g.children[0].rotation.x=-Math.atan2(dy,Math.hypot(dx,dz)||1)}}
+ // the player cannot walk through the low part of the ramp (solid retaining walls) in the 1970 era
+ const LOW=Q.filter(q=>q.y<2.4),bb=LOW.length?[Math.min(...LOW.map(q=>q.x))-6,Math.max(...LOW.map(q=>q.x))+6,Math.min(...LOW.map(q=>q.z))-6,Math.max(...LOW.map(q=>q.z))+6]:null;
+ const onRamp=(x,z)=>{if(!bb||x<bb[0]||x>bb[1]||z<bb[2]||z>bb[3])return false;for(let i=0;i<Q.length-1&&Q[i].y<2.4;i++){const a=Q[i],b=Q[i+1],d=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(d[0]<a.hw+.2)return true}return false};
+ const _bl=blocked;blocked=function(x,z){if(_bl(x,z))return true;return window.__era==='1970'&&!window.__in&&onRamp(x,z)};
+ // under the deck the camera sees through it, like the 서울로 deck
+ for(const m of[mRoad,mConc]){m.transparent=true;K.mats.push(m)}
+ window.SK70={G,Q,LEN,cars,onRamp,on:1};
+ let last=performance.now();(function f(){requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+  const v=window.__era==='1970'&&!window.__in;if(G.visible!==v)G.visible=v;if(!v)return;
+  try{const n=night?1:0;if(n!==f.n){f.n=n;lampM.color.set(n?'#ffcf73':'#d8d2c0');for(const l of lights)l.visible=!!n}if(Math.hypot(pos.x-Q[0].x,pos.z-Q[0].z)<420)carsTick(dt)}catch(e){}})();
+})();
+// ---------- SKW: 서울로 7017 상판 위 걷기 (지금 시대). 교통섬 엘리베이터로 오르내리고, 상판 위에선 유리 난간 안쪽만 걸음 ----------
+// The player's true height is the deck (pos.y = SKW.y); the main loop's gravity floor, jump and camera read SKW.
+// Only the player's own moves (between SKW.P(1) and SKW.P(0) in the main loop) see the deck as the walkable ground; NPCs never do.
+// Deck strollers are their own small group (not in npcs / walkPaths, so the 도시정보 crowd weights stay as they are).
+// Turn off: localStorage ndm-skw="0".
+(()=>{const K=window.SKY10;if(!K||!K.DS||K.DS.length<8)return;let off=false;try{off=localStorage.getItem('ndm-skw')==='0'}catch(e){}
+ const DS=K.DS,DH=K.DH,DW=K.DW,IN=DW-.55;
+ const SKW=window.SKW={on:0,y:0,pl:0,ride:null,P(v){this.pl=v}};if(off)return;
+ // arc length along the deck
+ const AL=[0];for(let i=1;i<DS.length;i++)AL.push(AL[i-1]+Math.hypot(DS[i].x-DS[i-1].x,DS[i].z-DS[i-1].z));const LEN=AL[AL.length-1];
+ const along=u=>{u=Math.max(0,Math.min(LEN,u));let i=0;while(i<DS.length-2&&AL[i+1]<u)i++;const a=DS[i],b=DS[i+1],t=(u-AL[i])/((AL[i+1]-AL[i])||1),tx=b.x-a.x,tz=b.z-a.z,L=Math.hypot(tx,tz)||1;return{x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,tx:tx/L,tz:tz/L}};
+ // nearest point on the centreline: [distance, arc length, side offset]
+ const near=(x,z)=>{let best=[1e9,0,0];for(let i=0;i<DS.length-1;i++){const a=DS[i],b=DS[i+1],dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz||1;let t=((x-a.x)*dx+(z-a.z)*dz)/L2;const raw=t;t=Math.max(0,Math.min(1,t));const px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(x-px,z-pz);
+   if(d<best[0]){const L=Math.sqrt(L2),side=((x-a.x)*(-dz)+(z-a.z)*dx)/L;best=[d,AL[i]+t*L,side,(i===0&&raw<0)||(i===DS.length-2&&raw>1)]}}return best};
+ // planters and the lift shaft stand on the deck
+ const POTS=[];for(let i=4;i<DS.length-2;i+=7){const s=DS[i],o=(i%14<7?1:-1)*1.8;POTS.push([s.x-s.tz*o,s.z+s.tx*o])}
+ const ls=DS[Math.min(DS.length-1,5)],LIFT=[ls.ok?ls.cx:ls.x,ls.ok?ls.cz:ls.z],LU=AL[Math.min(DS.length-1,5)];
+ const onDeck=(x,z)=>{const n=near(x,z);if(n[3]||n[0]>IN||n[1]<1.2||n[1]>LEN-2.2)return false;for(const p of POTS)if(Math.hypot(x-p[0],z-p[1])<1.05)return false;for(const b of BIG)if(Math.hypot(x-b[0],z-b[1])<b[2]+.3)return false;if(Math.hypot(x-LIFT[0],z-LIFT[1])<1.55)return false;return true};
+ // the drawn deck ends at the west map edge: a railing and a sign there
+ const endG=new THREE.Group();{const e=DS[DS.length-1],p=DS[DS.length-2],tx=e.x-p.x,tz=e.z-p.z,L=Math.hypot(tx,tz)||1;endG.position.set(e.x-tx/L*1.5,DH,e.z-tz/L*1.5);endG.rotation.y=Math.atan2(tx,tz);scene.add(endG);
+  box(DW*2-.2,1.1,.08,new THREE.MeshLambertMaterial({color:'#cfe6ee',transparent:true,opacity:.45}),0,.62,0,endG,false);box(DW*2-.2,.08,.12,M('#70777d'),0,1.2,0,endG,false);
+  sign('서울역 방면 · 지도 밖','#3b6b55','#ffffff',2.6,.55,endG,0,1.7,-.08,Math.PI);cyl(.05,1.5,M('#70777d'),0,.95,0,endG,6)}
+ // v10.118 deck detail (now era): slab joints every 2 m (the deck was relaid as 2 m x 10 m slabs), larger round planters with small trees,
+ // strip lights round every planter at night (551 planters carry strip lights)
+ const nowG=new THREE.Group();scene.add(nowG);const BIG=[];
+ {const j=new Batch();for(let u=2;u<LEN;u+=2){const a=along(u),nx=-a.tz,nz=a.tx,w=.025;const P=(o,d)=>[a.x+nx*o+a.tx*d,DH+.012,a.z+nz*o+a.tz*d];j.quad(P(DW-.1,-w),P(-DW+.1,-w),P(-DW+.1,w),P(DW-.1,w),[0,0],[1,0],[1,1],[0,1],true)}
+  for(const o of[DW-.55,-(DW-.55)]){for(let u=0;u<LEN-1;u+=1){const a=along(u),b=along(u+1),P=(q,oo)=>[q.x-q.tz*oo,DH+.013,q.z+q.tx*oo];j.quad(P(a,o-.18),P(a,o+.18),P(b,o+.18),P(b,o-.18),[0,0],[1,0],[1,1],[0,1],true)}}
+  const m=j.mesh(M('#b9b4aa'));nowG.add(m)}
+ {const potM=M('#d3cec4'),rimM=M('#bdb7ab'),soilM=M('#5a4a3a'),leaf=[M('#5f8f4e'),M('#6f9a52'),M('#4f7f46'),M('#8aa65a')],trunkM=M('#6b4f3a');
+  for(let i=11;i<DS.length-4;i+=14){const s=DS[i],o=(i%28<14?-1:1)*1.75,x=s.x-s.tz*o,z=s.z+s.tx*o;if(POTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<3.2)||Math.hypot(x-LIFT[0],z-LIFT[1])<4)continue;
+   const r=1.25+((i*7)%5)*.12,g=new THREE.Group();g.position.set(x,DH,z);nowG.add(g);
+   cyl(r,.75,potM,0,.375,0,g,20);cyl(r+.04,.08,rimM,0,.77,0,g,20);cyl(r-.12,.04,soilM,0,.78,0,g,16);
+   if(i%3){cyl(.09,1.4,trunkM,0,1.45,0,g,6);const c=new THREE.Mesh(new THREE.SphereGeometry(.95,10,8),leaf[i%4]);c.position.y=2.45;c.scale.y=.85;c.castShadow=true;g.add(c)}
+   else for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),leaf[(i+k)%4]);b.position.set(Math.cos(k*1.26)*(r-.55),.98,Math.sin(k*1.26)*(r-.55));b.scale.y=.7;g.add(b)}
+   BIG.push([x,z,r])}}
+ const glowG=new THREE.TorusGeometry(1,.035,4,28),glowM=new THREE.MeshBasicMaterial({color:'#bfe4ff'});
+ const RINGS=POTS.map(p=>[p[0],p[1],.78]).concat(BIG.map(b=>[b[0],b[1],b[2]+.05]));
+ const glow=new THREE.InstancedMesh(glowG,glowM,RINGS.length);{const mt=new THREE.Matrix4(),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);RINGS.forEach((r,i)=>{mt.compose(new THREE.Vector3(r[0],DH+.06,r[1]),q,new THREE.Vector3(r[2],r[2],1));glow.setMatrixAt(i,mt)})}
+ glow.visible=false;nowG.add(glow);
+ SKW.onDeck=onDeck;SKW.near=near;SKW.LIFT=LIFT;SKW.LEN=LEN;
+ const _bl=blocked;blocked=function(x,z){if(SKW.pl&&SKW.on){if(SKW.ride)return Math.hypot(x-pos.x,z-pos.z)>.05;return!onDeck(x,z)}return _bl(x,z)};
+ // the lift button
+ const btn=document.createElement('button');btn.id='skwBtn';btn.hidden=true;
+ btn.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:22px;border:0;background:#3b6b55;color:#fff;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
+ document.body.appendChild(btn);
+ const T=k=>{try{return tr(k)}catch(e){return k}};
+ btn.onclick=()=>{if(SKW.ride)return;btn.hidden=true;SKW.ride={t:0,up:!SKW.on};if(!SKW.on){SKW.on=1;SKW.y=0}pos.x=LIFT[0];pos.z=LIFT[1];vy=0};
+ const stepOut=()=>{const a=along(LU);for(const d of[2.6,-2.6,3.4,-3.4,2,-2]){for(const o of[0,1.2,-1.2]){const x=LIFT[0]+a.tx*d-a.tz*o,z=LIFT[1]+a.tz*d+a.tx*o;if(onDeck(x,z)){pos.x=x;pos.z=z;heading=Math.atan2(a.tx*Math.sign(d),a.tz*Math.sign(d));return}}}
+   const p=along(LU+4);pos.x=p.x;pos.z=p.z};
+ const leave=()=>{SKW.on=0;SKW.y=0;SKW.ride=null;if(pos.y>0)pos.y=0;vy=0;try{if(!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}}catch(e){}};
+ // strollers on the deck: made when the player first comes near, with the world's random sequence put back afterwards
+ const W=[],S8=[];let made=false;
+ function make(){made=true;const s0=seed;try{const C=['#3b4a5c','#7a6a58','#c9c2b5','#5c6b5a','#8b3a32','#4a5568','#a89f91','#6d5d6e','#2f2f33'],B=['#26292e','#55504a','#2c3a4a','#3d3d42'];
+   for(let i=0;i<9;i++){const p=person(C[i%C.length],B[i%B.length],.94+(i%3)*.04,i%2===0);p.u=LEN*(i+.5)/9;p.dir=i%2?1:-1;p.sp=.85+(i%4)*.12;p.lane=[-2.75,0,2.75][i%3];p.wait=0;p.look=0;
+    p.g.traverse(o=>o.castShadow=false);
+    const um=new THREE.Group(),cn=new THREE.Mesh(new THREE.ConeGeometry(.62,.32,10,1,true),new THREE.MeshLambertMaterial({color:['#2c3e50','#8b2b2b','#e7e2d6','#3b6b55'][i%4],side:THREE.DoubleSide}));cn.position.y=2.12;um.add(cn);const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.9,4),M('#333'));st.position.set(0,1.7,0);um.add(st);um.visible=false;p.g.add(um);p.um=um;W.push(p)}
+   // two people sit on the rims of the larger planters, looking out
+   for(let k=0;k<Math.min(2,BIG.length);k++){const b=BIG[(k*2+1)%BIG.length],p=person(C[(k+4)%C.length],B[(k+1)%B.length],.96,k===0);const n=near(b[0],b[1]),a=along(n[1]),sg=Math.sign(n[2])||1,ox=-a.tz*sg,oz=a.tx*sg;
+    const x=b[0]-ox*(b[2]+.18),z=b[1]-oz*(b[2]+.18);p.g.position.set(x,DH+.72-.9*p.g.scale.y,z);p.g.rotation.y=Math.atan2(-ox,-oz);p.legs.forEach(l=>{l.rotation.x=-1.45;if(l.kn)l.kn.rotation.x=1.45});p.arms.forEach(a=>a.rotation.x=-.35);p.sit=1;p.g.traverse(o=>o.castShadow=false);S8.push(p)}}catch(e){console.warn('skw make',e)}seed=s0}
+ function walkersTick(dt,vis){const wet=((window.WX8&&WX8.rain)||0)>.15;for(const p of S8)p.g.visible=vis&&!wet;for(const p of W){p.g.visible=vis;if(!vis)continue;if(p.um&&p.um.visible!==wet)p.um.visible=wet;
+   if(p.wait>0){p.wait-=dt;animate(p,0,dt);continue}
+   const nu=p.u+p.dir*p.sp*dt;if(nu<2||nu>LEN-2){p.dir*=-1;p.wait=1+((p.u*7)%3);continue}
+   const a=along(nu),x=a.x-a.tz*p.lane,z=a.z+a.tx*p.lane;
+   // stop for a while at a planter to look out, now and then; give way to the player
+   if(Math.hypot(x-pos.x,z-pos.z)<1.1&&SKW.on){p.wait=.8;animate(p,0,dt);continue}
+   const blk=(x,z)=>{for(const q of POTS)if(Math.hypot(x-q[0],z-q[1])<1.2)return true;for(const b of BIG)if(Math.hypot(x-b[0],z-b[1])<b[2]+.45)return true;return Math.hypot(x-LIFT[0],z-LIFT[1])<1.9};
+   const hit=blk(x,z);
+   if(hit){const a2=along(nu+p.dir*1.5);const fl=[-2.75,0,2.75].filter(l=>l!==p.lane&&!blk(a.x-a.tz*l,a.z+a.tx*l)&&!blk(a2.x-a2.tz*l,a2.z+a2.tx*l));p.lane=fl.length?fl[(p.u|0)%fl.length]:(p.lane===0?2.75:0);if((p.u|0)%5===0){p.wait=4+(p.u%4);p.g.rotation.y=Math.atan2(-a.tz*Math.sign(p.lane||1),a.tx*Math.sign(p.lane||1))}continue}
+   p.u=nu;p.g.position.set(x,DH,z);p.g.rotation.y=Math.atan2(a.tx*p.dir,a.tz*p.dir);animate(p,p.sp,dt)}}
+ // friend mode: send the deck height, and show friends who are up on the deck at that height
+ function mpHook(){SKW.mp=1;try{const _pub=mpPub;mpPub=function(sub,obj){if(obj&&obj.t==='p')obj.sy=SKW.on?+(+SKW.y).toFixed(2):0;return _pub(sub,obj)};
+   const _on=mpOn;mpOn=function(m){_on(m);try{if(m&&m.t==='p'){const P=peers.get(m.id);if(P)P.sy=Math.max(0,Math.min(20,+m.sy||0))}}catch(e){}};
+   const _tk=mpTick;mpTick=function(dt){_tk(dt);for(const[id,P]of peers){if(P.d||!P.P.g.visible)continue;const g=P.P.g;if(!P.sy){if(g.position.y>.5)g.position.y=0;continue}g.position.y=P.sy;tmpV.set(g.position.x,(P.P.hy+.45)*g.scale.y+P.sy,g.position.z).project(camera);
+     if(!P.tag.hidden)P.tag.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;if(!P.bub.hidden)P.bub.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight-22}px)`}}}catch(e){}}
+ let last=performance.now(),msgT=0;(function f(){requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;try{
+  const E=window.__era||'now',ok=E==='now'&&!window.__in&&!drive;if(endG.visible!==(E==='now'))endG.visible=E==='now';if(nowG.visible!==(E==='now'))nowG.visible=E==='now';{const nn=E==='now'&&night;if(glow.visible!==nn)glow.visible=nn}if(!SKW.mp)mpHook();
+  // ride the lift: 4 s up or down
+  if(SKW.ride){const R=SKW.ride;R.t+=dt;const k=Math.min(1,R.t/4),e=k*k*(3-2*k);SKW.y=R.up?DH*e:DH*(1-e);pos.x=LIFT[0];pos.z=LIFT[1];pos.y=SKW.y;vy=0;
+   if(k>=1){SKW.ride=null;setTimeout(()=>{try{mpSend(true)}catch(e){}},50);if(R.up){SKW.y=DH;pos.y=DH;stepOut();toast(T('서울로 7017 위예요. 화분 사이를 걸어 보세요. 서울역 쪽은 지도 밖이에요.'))}else{leave();const a=along(LU);for(const d of[2.2,-2.2,3,-3]){const x=LIFT[0]-a.tz*d,z=LIFT[1]+a.tx*d;if(free(x,z)){pos.x=x;pos.z=z;break}}}}}
+  else if(SKW.on){if(!ok||pos.y<SKW.y-1.5||near(pos.x,pos.z)[0]>DW+3)leave();else{SKW.y=DH;if(pos.y<DH)pos.y=DH;
+    const n=near(pos.x,pos.z);msgT-=dt;if(n[1]>LEN-8&&msgT<=0){msgT=10;toast(T('여기서부터 서울역 쪽은 지도 밖이에요.'))}}}
+  // the button: near the lift on the island, or by the lift on the deck
+  const dl=Math.hypot(pos.x-LIFT[0],pos.z-LIFT[1]),show=ok&&!SKW.ride&&(SKW.on?dl<3.4:(dl<3.2&&pos.y<.5));
+  if(show){const t=SKW.on?T('🛗 엘리베이터로 내려가기'):T('🛗 서울로 7017 올라가기');if(btn.textContent!==t)btn.textContent=t}
+  if(btn.hidden===show)btn.hidden=!show;
+  const dp=Math.hypot(pos.x-DS[(DS.length/2)|0].x,pos.z-DS[(DS.length/2)|0].z);
+  if(!made&&E==='now'&&dp<170)make();
+  if(made)walkersTick(dt,E==='now'&&!window.__in&&dp<190);
+ }catch(e){}})();
+})();
 MKs('tw0');const towerM=M('#f2f0ea');cyl(3,90,towerM,620,145,520,scene);cyl(10,12,towerM,620,165,520,scene,16);cyl(1,40,M('#d63b2f'),620,192,520,scene);
 
 MKs('tw1');
@@ -1701,6 +1879,14 @@ Object.assign(QUIZ,{
 blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let k=0;k<P.length;k++){const p=P[k],q=P[(k+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]}A=Math.abs(A)/2;if(A<90||A>700)return;if(Math.hypot(b.cx-40,b.cz+40)>260)return;if(hash(i,301)<.24)b.ruin50=1});
 
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
+// SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
+Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
+FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다.',
+  tips:[['2006년과 2012년 정밀안전진단에서 D등급을 받았고, 2015년 12월 13일 0시부터 차가 다닐 수 없게 되었습니다.','sk2'],['2017년 5월 20일 보행길 「서울로 7017」로 다시 열렸습니다.','sk1']]},
+ {id:'seoullo',eras:['now'],name:'서울로 7017',cat:'보행길 · 2017년',x:30,z:205,ph:[],desc:'1970년에 지은 서울역 고가도로를 고쳐 2017년 5월 20일 문을 연 공중 보행길입니다. 길이 1,024m, 폭 10.3m이고, 원형 화분 645개에 50과 228종의 꽃과 나무를 심었어요. 이 지도에는 회현역 쪽 끝부분만 들어 있습니다.',
+  tips:[['이름의 7017은 고가가 생긴 1970년의 70과 새로 이어진 보행길 17개의 17을 합친 숫자예요.','sk1'],['화분 551개에 띠조명이 있어 밤에도 길이 밝아요.','sk1']]});
+Object.assign(QUIZ,{e70_sky:[['서울역 고가도로가 개통한 해는?',['1970년','1988년','2017년'],0,'1970년 8월 15일에 개통했어요. 「서울로 7017」의 70이 이 해를 뜻해요.','sk1']],
+ seoullo:[['「서울로 7017」의 17은 무엇을 뜻할까요?',['새로 이어진 보행길 17개','고가 높이 17m','17번째 고가도로'],0,'1970년의 70과 새로 이어진 보행길 17개의 17을 합친 이름이에요.','sk1']]});
 const FP=Object.fromEntries(FEAT.map(f=>[f.id,f]));
 FEAT.forEach(f=>{const[x,z]=openSpot(...nearFree(f.x,f.z));f.px=x;f.pz=z});
 // the 1897 wall and the pond only exist in that era: stand beside them, not inside
@@ -3065,7 +3251,7 @@ function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scen
 $('#bNight').onclick=()=>env9Cycle();$('#bRain').onclick=()=>{if(ENV9.raining)e9StopRain();else e9StartRain()};
 
 const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.42,dist=(COARSE&&innerHeight>innerWidth)?5.8:6.2,heading=yaw+Math.PI,vy=0;
-const jump=()=>{if(drive||ride)return;if(pos.y<=0.001){vy=6.3}};
+const jump=()=>{if(drive||ride||(window.SKW&&SKW.ride))return;if(pos.y<=(window.SKW&&SKW.on?SKW.y:0)+0.001){vy=6.3}};
 function teleport(f){teleport0(f);const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
 function teleport0(f){if(window.__in){window.__in=null;try{IN.grp.visible=false;setNight(night)}catch(e){}}if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
 
@@ -6240,6 +6426,20 @@ const FTE={"e97_chang":[["Seonhyecheong Changnae Market","宣恵庁 倉内場","
 
 // ---------- v9.8 every word follows the language: menus, signs on photos, docent, and what people say ----------
 // XD (Korean → [en, ja, zh]) and FTE (past-era places) come from t97data.js
+Object.assign(XD,{"서울역 고가도로 (1970년 개통)":["Seoul Station Overpass (opened 1970)","ソウル駅高架道路（1970年開通）","首尔站高架路（1970年通车）"],"도로 · 1970년대":["Road · 1970s","道路 · 1970年代","道路 · 1970年代"],
+"1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다.":["An elevated road opened on 15 August 1970. It climbed from Toegye-ro on the Namdaemun Market side, crossed over Seoul Station and ran on toward Mallidong and Cheongpa-dong; at its highest it stood 17 m above the street. The ramp coming down into the middle of Toegye-ro and the cars running on it are how this era looked.","1970年8月15日に開通した高架道路です。南大門市場側の退渓路から上がってソウル駅の上を越え、万里洞・青坡洞の方へ続いていました。道路から最も高い所は17mでした。退渓路の真ん中に下りてくる坂道と、その上を走る車がこの時代の姿です。","1970年8月15日通车的高架路。从南大门市场一侧的退溪路上去，越过首尔站，一直通往万里洞、青坡洞方向，离路面最高处有17米。退溪路中间缓缓下来的坡道和在上面行驶的汽车，就是这个年代的样子。"],
+"2006년과 2012년 정밀안전진단에서 D등급을 받았고, 2015년 12월 13일 0시부터 차가 다닐 수 없게 되었습니다.":["It was rated D in the detailed safety inspections of 2006 and 2012, and cars were barred from midnight on 13 December 2015.","2006年と2012年の精密安全診断でD等級となり、2015年12月13日0時から車は通れなくなりました。","在2006年和2012年的精密安全诊断中被评为D级，从2015年12月13日0点起禁止车辆通行。"],
+"2017년 5월 20일 보행길 「서울로 7017」로 다시 열렸습니다.":["It reopened on 20 May 2017 as the walkway 'Seoullo 7017'.","2017年5月20日、歩行路「ソウルロ7017」として再び開かれました。","2017年5月20日作为步行道“首尔路7017”重新开放。"],
+"서울로 7017":["Seoullo 7017","ソウルロ7017","首尔路7017"],"보행길 · 2017년":["Walkway · 2017","歩行路 · 2017年","步行道 · 2017年"],
+"1970년에 지은 서울역 고가도로를 고쳐 2017년 5월 20일 문을 연 공중 보행길입니다. 길이 1,024m, 폭 10.3m이고, 원형 화분 645개에 50과 228종의 꽃과 나무를 심었어요. 이 지도에는 회현역 쪽 끝부분만 들어 있습니다.":["A skywalk that opened on 20 May 2017 in the rebuilt 1970 Seoul Station Overpass. It is 1,024 m long and 10.3 m wide, with 645 round planters holding flowers and trees of 228 species in 50 families. Only its Hoehyeon Station end is inside this map.","1970年に造られたソウル駅高架道路を改修し、2017年5月20日に開いた空中歩道です。長さ1,024m、幅10.3mで、645個の丸い植木鉢に50科228種の花と木が植えられています。この地図には会賢駅側の端だけが入っています。","由1970年建成的首尔站高架路改造而成、于2017年5月20日开放的空中步道。全长1,024米、宽10.3米，645个圆形花盆里种着50科228种花木。本地图只包含靠近会贤站的一端。"],
+"이름의 7017은 고가가 생긴 1970년의 70과 새로 이어진 보행길 17개의 17을 합친 숫자예요.":["The 7017 in the name joins the 70 of 1970, when the overpass was built, and the 17 new walkways linked to it.","名前の7017は、高架ができた1970年の70と、新しくつながった17本の歩行路の17を合わせた数字です。","名字里的7017，是高架建成的1970年的70，加上新连通的17条步行道的17。"],
+"화분 551개에 띠조명이 있어 밤에도 길이 밝아요.":["551 planters carry strip lights, so the walkway stays bright at night.","551個の植木鉢に帯状の照明があり、夜も道が明るいです。","551个花盆装有灯带，夜里步道也很明亮。"],
+"서울역 고가도로가 개통한 해는?":["When did the Seoul Station Overpass open?","ソウル駅高架道路が開通した年は？","首尔站高架路是哪一年通车的？"],"1970년":["1970","1970年","1970年"],"1988년":["1988","1988年","1988年"],"2017년":["2017","2017年","2017年"],
+"1970년 8월 15일에 개통했어요. 「서울로 7017」의 70이 이 해를 뜻해요.":["It opened on 15 August 1970. The 70 in 'Seoullo 7017' stands for that year.","1970年8月15日に開通しました。「ソウルロ7017」の70はこの年を表します。","1970年8月15日通车。“首尔路7017”里的70就是指这一年。"],
+"「서울로 7017」의 17은 무엇을 뜻할까요?":["What does the 17 in 'Seoullo 7017' stand for?","「ソウルロ7017」の17は何を表すでしょう？","“首尔路7017”里的17代表什么？"],"새로 이어진 보행길 17개":["17 newly linked walkways","新しくつながった17本の歩行路","新连通的17条步行道"],"고가 높이 17m":["The deck is 17 m high","高架の高さ17m","高架高17米"],"17번째 고가도로":["The 17th overpass","17番目の高架道路","第17座高架路"],
+"1970년의 70과 새로 이어진 보행길 17개의 17을 합친 이름이에요.":["The name joins the 70 of 1970 and the 17 of the 17 newly linked walkways.","1970年の70と、新しくつながった17本の歩行路の17を合わせた名前です。","这个名字由1970年的70和新连通的17条步行道的17组成。"],
+"서울역 고가도로 · 만리동·청파동":["Seoul Station Overpass · Mallidong, Cheongpa-dong","ソウル駅高架道路 · 万里洞・青坡洞","首尔站高架路 · 万里洞、青坡洞"]});
+
 for(const k in XD){if(!I18N.CT[k])I18N.CT[k]=XD[k];if(!I18N.UI[k])I18N.UI[k]=XD[k]}
 Object.assign(I18N.FT,FTE);
 const HANG=/[가-힣]/;
@@ -8187,15 +8387,15 @@ function tickBody(){
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9,sp=(run?12:5.5)*(BOOST>0?1.3:1)*(window.__spK||1);
   if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
-  if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
+  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let ok=false;for(const r of[.5,-.5,1,-1,1.4,-1.4]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt,mz=pos.z+(-vx*s2+vz*c2)*sp*dt;if(free(mx,mz)){pos.x=mx;pos.z=mz;ok=true;break}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
   let followAnim=0;if(tour&&tour.follow&&m<=.05&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
    if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!followAnim&&m<=.05&&typeof fr9Walk==='function'){try{followAnim=fr9Walk(dt)}catch(e){}}
-  if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
-  vy-=19*dt;pos.y=Math.max(0,pos.y+vy*dt);if(pos.y===0&&vy<0)vy=0;
-  animate(player,pos.y>0?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>0){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
+  if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}if(window.SKW)SKW.pl=0;
+  const FL13=(window.SKW&&SKW.on?SKW.y:0);vy-=19*dt;pos.y=Math.max(FL13,pos.y+vy*dt);if(pos.y===FL13&&vy<0)vy=0;
+  animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
   try{sepTick(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
   for(const p of plazaWalkers){if(p.sh10)continue;if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
@@ -8235,7 +8435,7 @@ function tickBody(){
   if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
   if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
   // camera with wall avoidance
-  tgt.set(pos.x,(player&&player.gu&&!drive?Math.max(.75,Math.min(1.1,(player.guH||1.4)*.72)):1.45)+pos.y*.5,pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  tgt.set(pos.x,(player&&player.gu&&!drive?Math.max(.75,Math.min(1.1,(player.guH||1.4)*.72)):1.45)+(pos.y-(window.SKW&&SKW.on?SKW.y:0))*.5+(window.SKW&&SKW.on?SKW.y:0),pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
   if(player&&!drive&&!ride)player.g.visible=camD>.95;
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);SAFE(()=>focusCam(dt));
