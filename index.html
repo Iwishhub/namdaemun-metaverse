@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f3a37">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="남대문">
 <title>남대문 메타버스</title>
 <meta name="claude:search" content="숭례문과 남대문시장 골목을 실제 지도 형상 그대로 3D로 옮겨 걸어 다니는 브라우저 메타버스. 여성·남성 아바타를 골라 점프하며 구불구불한 시장 골목을 돌아다니고, 실제 가게 이름 간판, 명소 참조 사진, 블로거 꿀팁, 2025~2026년 조사 가격과 추천 메뉴, 스카프 아저씨 가게 같은 화제의 가게를 볼 수 있다. 도시 가이드북 스타일의 차분한 화면, 낮밤 전환, 실제 지도 기반 미니맵, 가게와 노점에서 그 자리에서 사는 가상 관광 데모.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -7318,6 +7324,8 @@ const FH10={drop:{hf1:.34,hf2:.32,hkf:.3},cache:new Map(),
 {const _t=rx9Tick;rx9Tick=function(){_t.apply(this,arguments);if(tour10On()){try{if(typeof prompt!=='undefined'&&!prompt.hidden)prompt.hidden=true;if(RX9.open)rx9Close()}catch(e){}}}}
 {const _d=driveHintTick;driveHintTick=function(){_d.apply(this,arguments);if(tour10On()&&!drive&&!ride){rideHint=null;driveHint=null;if(!bDrive.hidden)bDrive.hidden=true}}}
 {const _g=toggleDrive;toggleDrive=function(){if(tour10On()&&!drive&&!ride)return;return _g.apply(this,arguments)}}
+// app layer hook (app.js): rewarded-ad bonus and platform code reach the game only through this
+window.NDMGame={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),ac:()=>AC,lang:()=>LANG,wallet:()=>wallet};
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -9503,5 +9511,6 @@ if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent=tr('캐
 }
 </script>
 <div id="hitFx" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>
