@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.135</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.137</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -534,6 +534,85 @@ const INTG=new THREE.Group();scene.add(INTG);
 // ground floors of six famous shops: real walls with a frosted shop window and a glass door, an inner wall that splits the
 // customer hall from the kitchen or stock room, furniture after the real shops, staff and customers.
 // The layout is a rough sketch of how these shops are usually arranged (hall in front, work area behind), not a surveyed plan.
+// ---- FL11 대도꽃종합상가 안쪽 (2026-12-19): the flower market behind the clear shop window.
+// After published descriptions of the real market (E-월드 3층, 남대문시장4길 21): about seventy small stalls face each other
+// across aisles; cut flowers stand sorted by kind on a platform a little above the aisle floor, in water pails; roses are the
+// most numerous, with lilies, baby's breath, tulips, yellow freesia, carnations, hydrangea, gladiolus, gentian and alstroemeria;
+// bunches are wrapped in newspaper and tied with string, and a paper price slip lies on the flowers; other stalls sell only
+// artificial flowers and wreaths, baskets and vases, pot plants, and wrapping paper and ribbon.
+// (경향신문 2017-08-31, 내 손안에 서울 2022·2026, 비짓서울, Creatrip.)  Staged, not recorded: the real market is upstairs on the
+// 3rd floor (stairs only); here it is shown behind the ground-floor window so it can be seen from the lane. Stall positions,
+// counts and colours of pails are an arrangement, not a survey. FL11.on=0 (localStorage ndm-fl11="off") gives the old two rows.
+const FL11={on:(()=>{try{return localStorage.getItem('ndm-fl11')!=='off'}catch(e){return true}})()};window.FL11=FL11;
+function fl11Flower(o){const{G,L,hall,inZ,put,ppl,IM,toFront,toBack,wx0}=o;
+ let sd=20261219;const rr=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296,pk=a=>a[(rr()*a.length)|0];
+ const I={pail:[],stem:[],head:[],leaf:[],pot:[],card:[],roll:[],bask:[],ring:[],news:[]};
+ const add=(k,x,y,z,sx,sy,sz,col,rx,ry,rz)=>I[k].push([x,y,z*inZ,sx,sy,sz,col,rx||0,ry||0,(rz||0)*inZ]);
+ const PAIL=['#5f6f7a','#2f4f6a','#3a3d40','#b9c0c4','#3f6b5a'],GREEN=['#3f7a3a','#4a8a44','#356b33'];
+ const tint=(c,k)=>{const q=new THREE.Color(c);q.offsetHSL((rr()-.5)*.03,0,(rr()-.5)*k);return'#'+q.getHexString()};
+ // kinds named in the sources; n heads, r head radius, h stem height above the pail, sp spread of the bunch
+ const K={rose:{c:['#c4243a','#d93a55','#f08fb0','#f7c3cf','#f2cf4a','#f8f1e4','#f5b79a','#b01e30'],n:11,r:.062,h:.36,sp:.17},
+  lily:{c:['#fbf7ee','#f6c6d2','#f2a53a'],n:6,r:.095,h:.5,sp:.18,ry:.6},gyp:{c:['#fdfdfa','#f4f6f2'],n:20,r:.042,h:.44,sp:.21},
+  tulip:{c:['#d8283a','#f2c230','#f08fb0','#8f5ac8','#f7f1e6','#f2772a'],n:10,r:.05,h:.32,sp:.15,ry:1.4},
+  freesia:{c:['#f6d42a','#f8de55'],n:13,r:.045,h:.36,sp:.17},carn:{c:['#e8567a','#f4a6bd','#c4243a','#fbeef0','#f2a65a'],n:11,r:.06,h:.34,sp:.17},
+  hyd:{c:['#6f8fe0','#9b7bd6','#e79ac0','#bfe0c8'],n:5,r:.11,h:.34,sp:.15},glad:{c:['#e0475b','#f4a6bd','#fbf7ee','#f2a53a'],n:10,r:.055,h:.85,spike:1},
+  gent:{c:['#4a55c8','#5a48b8'],n:9,r:.042,h:.5,spike:1},als:{c:['#f2772a','#f08fb0','#f6d42a'],n:12,r:.048,h:.36,sp:.17}};
+ function bunch(kind,x,y,z,pail=true){const k=K[kind],col=pk(k.c),top=y+(pail?.32:0)+k.h;
+  if(pail)add('pail',x,y+.16,z,.15,.32,.15,pk(PAIL));
+  add('stem',x,top-k.h/2-.04,z,k.spike?.045:.06,k.h,k.spike?.045:.06,pk(GREEN));if(!k.spike)add('leaf',x,top-.13,z,k.sp*.85,.09,k.sp*.85,pk(GREEN));
+  for(let j=0;j<k.n;j++){const a=j*2.39996+rr();if(k.spike){const t=j/(k.n-1);add('head',x+Math.cos(a)*.035,top-k.h*.55*(1-t),z+Math.sin(a)*.035,k.r,k.r*1.15,k.r,tint(col,.08))}
+   else{const th=Math.acos(1-(j+.5)/k.n*.8),rad=Math.sin(th)*k.sp;add('head',x+Math.cos(a)*rad,top-.1+Math.cos(th)*k.sp*.75+rr()*.015,z+Math.sin(a)*rad,k.r,k.r*(k.ry||.9),k.r,tint(col,.08))}}
+  if(rr()<.3)add('card',x+.03,top+.09,z-.02,.1,.07,.004,'#fffdf2',-.5,rr()-.5)}
+ // a stall's display: a platform a little above the aisle floor, the back row one step higher
+ const sm=['#62686c','#565c60'],farT=hall>=4.7?3:hall>=4.1?2:hall>=3.5?1:0;
+ const stand=(x0,x1,z0,dir,tiers)=>{for(let t=0;t<tiers;t++){const d=.42,h=dir>0?.2+t*.2:.2+(tiers-1-t)*.2;add('card',(x0+x1)/2,h/2,z0+dir*(t*d+d/2),x1-x0,h,d,sm[t%2])}};
+ const FRESH=[['rose','rose','carn','rose','gyp'],['lily','rose','freesia','tulip','rose'],['hyd','rose','als','gyp','glad'],['rose','tulip','rose','gent','carn'],['freesia','rose','lily','rose','tulip']];
+ const xs=wx0+.35,xe=L/2-.35,n=Math.max(2,Math.round((xe-xs)/3)),sw=(xe-xs)/n,zb=hall-.2,TYPE=['f','f','a','f','p','f','w'];
+ const boards={f:['생화','#b4436e'],a:['조화 · 리스','#7a3d8c'],p:['화분 · 화초','#2f6a4a'],w:['포장 · 리본','#9a5a1e']},bt={};
+ for(let i=0;i<n;i++){const x0=xs+i*sw+.08,x1=xs+(i+1)*sw-.08,ty=TYPE[i%TYPE.length],mx=(x0+x1)/2,cnt=Math.max(3,Math.floor((x1-x0)/.42));
+  // window side: two steps of pails, seen from the lane through the glass
+  stand(x0,x1,.4,1,2);
+  // far side of the aisle, against the inner wall: three steps
+  stand(x0,x1,zb,-1,farT);
+  const at=(row,far)=>far?[zb-(row*.42+.21),.2+(farT-1-row)*.2]:[.4+row*.42+.21,.2+row*.2];
+  for(const far of[0,1])for(let row=0;row<(far?farT:2);row++){const[z,y]=at(row,far),mix=FRESH[(i+row+far*2)%FRESH.length];
+   for(let k=0;k<cnt;k++){const x=x0+(k+.5)*(x1-x0)/cnt;
+    if(ty==='f')bunch(mix[Math.floor(k*mix.length/cnt)],x,y,z);
+    else if(ty==='a'){// artificial flowers stand in baskets, no water pails
+     if(k%2===0){add('bask',x,y+.09,z,.16,.18,.16,pk(['#b98a4e','#a67a3e','#caa46a']));bunch(pk(['rose','hyd','tulip','carn']),x,y+.1,z,false)}
+     else add('pot',x,y+.11,z,.1,.22,.1,pk(['#f4f1ea','#9fc5d6','#2f4f6a','#e9d9b0']))}
+    else if(ty==='p'){add('pot',x,y+.09,z,.12,.18,.12,pk(['#b5603a','#c87a4e','#f4f1ea','#3a3d40']));const s=.13+rr()*.08,g=pk(GREEN);
+     add('head',x,y+.18+s*.9,z,s,s*(1+rr()*.6),s,g);if(rr()<.4)for(let j=0;j<4;j++){const a=j*1.6+rr();add('head',x+Math.cos(a)*s*.6,y+.18+s*1.5,z+Math.sin(a)*s*.6,.035,.035,.035,pk(['#e8567a','#f6d42a','#fbf7ee','#9b7bd6']))}}
+    else{// wrapping paper stands in rolls, ribbon on spools
+     if(row===0&&!far||far&&row<2)for(let j=0;j<2;j++)add('roll',x+(j-.5)*.16,y+.42,z,.045,.84,.045,pk(['#f4c6d0','#f7e7a6','#cfe3f2','#d9c9a4','#f8f4ea','#c9dfc4','#e9b0a0']),(rr()-.5)*.12,0,(rr()-.5)*.12);
+     else add('ring',x,y+.09,z,.11,.11,.07,pk(['#d8283a','#f6d42a','#f08fb0','#fbf7ee','#6f8fe0','#3f7a3a','#c9a25a']),Math.PI/2)}}}
+  // wreaths on the wall behind the artificial-flower stall
+  if(ty==='a'&&farT)for(let k=0;k<3;k++){const x=x0+(k+.5)*(x1-x0)/3,y=1.75+(k%2)*.35;for(let j=0;j<12;j++){const a=j/12*6.283;add('head',x+Math.cos(a)*.22,y+Math.sin(a)*.22,zb-.08,.075,.075,.05,j%3?pk(GREEN):pk(['#c4243a','#fbf7ee','#f6d42a','#f08fb0']))}}
+  // the stall's trade on a small board hung over its window-side display
+  const[txt,bg]=boards[ty];if(!bt[ty])bt[ty]=new THREE.MeshBasicMaterial({map:signTex(txt,bg,'#ffffff',512,128)});
+  if(typeof readBack==='function'&&!bt[ty].rb){readBack(bt[ty]).side=THREE.DoubleSide;bt[ty].rb=1}
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.24),bt[ty]);bd.position.set(mx,2.52,1.05*inZ);bd.rotation.y=inZ>0?Math.PI:0;G.add(bd)}
+ // a dark low backdrop behind the far display, so the colours read against it
+ if(farT)put(xe-xs,1.5,.03,IM('#55655e'),(xs+xe)/2,.75,zb+.02);
+ // a work table in the aisle with bunches wrapped in newspaper, a ball of string and a pile of papers
+ const az=(1.24+zb-farT*.42)/2,tx=Math.min(xe-1.2,xs+sw*1.5),tz=az;put(1.3,.06,.6,IM('#8a5a36'),tx,.78,tz);for(const sx of[-.58,.58])for(const sz of[-.24,.24])put(.06,.76,.06,IM('#6b4528'),tx+sx,.38,tz+sz);
+ for(let k=0;k<3;k++){const x=tx-.42+k*.3;add('news',x,.86,tz,.07,.42,.07,'#d9d6cc',Math.PI/2,0,(rr()-.5)*.5);const kd=pk(['rose','tulip','carn']);for(let j=0;j<5;j++)add('head',x+(rr()-.5)*.1,.88+rr()*.04,tz+.24+rr()*.06,.04,.04,.04,tint(pk(K[kd].c),.06))}
+ add('ring',tx+.5,.85,tz-.12,.06,.06,.08,'#c9a25a');put(.34,.1,.26,IM('#cfcbc0'),tx+.45,.86,tz+.1);
+ // sellers and customers in the aisle
+ const s1=ppl('#f4f1ea','#3f6b45',tx,tz+.55,toFront,true,false);s1.arms.forEach(a=>a.rotation.x=-1);
+ const P=[['#3f6b45','#2a2a2a',xs+sw*.5,az+.3,toFront,true],['#9b6bd6','#2a2a2a',xs+sw*.9,az-.2,toFront,true],['#2f4f6a','#3a3a3a',xs+sw*2.6,az+.25,toBack,false],['#c8322a','#2a2a52',xs+sw*3.4,az,toFront,true],['#e8e2d0','#4a4a52',xs+sw*4.5,az+.2,toBack,true],['#6b7b5a','#2a2a2a',xs+sw*5.6,az-.1,toFront,false]];
+ P.forEach((p,k)=>{if(p[2]>xe-.4)return;const q=ppl(p[0],p[1],p[2],p[3],p[4],p[5],false);q.arms[k%2].rotation.x=-.9});
+ // one mesh per kind of thing
+ const d=new THREE.Object3D(),c=new THREE.Color(),bs=new THREE.Sphere(new THREE.Vector3(0,1.4,hall/2*inZ),L/2+4),grp=new THREE.Group();G.add(grp);
+ const mk=(k,geo)=>{const A=I[k];if(!A.length)return;geo.boundingSphere=bs;const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff'}),A.length);
+  A.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.scale.set(a[3],a[4],a[5]);d.rotation.set(a[7],a[8],a[9]);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,c.set(a[6]))});
+  m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.castShadow=false;m.receiveShadow=false;grp.add(m)};
+ mk('pail',new THREE.CylinderGeometry(1,.8,1,10));mk('stem',new THREE.CylinderGeometry(1,.55,1,7));mk('head',new THREE.IcosahedronGeometry(1,0));mk('leaf',new THREE.SphereGeometry(1,5,3));
+ mk('pot',new THREE.CylinderGeometry(1,.72,1,10));mk('card',new THREE.BoxGeometry(1,1,1));mk('roll',new THREE.CylinderGeometry(1,1,1,8));mk('bask',new THREE.CylinderGeometry(1,.8,1,10));
+ mk('ring',new THREE.CylinderGeometry(1,1,1,12));mk('news',new THREE.CylinderGeometry(1,.45,1,8));
+ FL11.grp=grp;FL11.count=Object.fromEntries(Object.entries(I).map(([k,v])=>[k,v.length]));FL11.stalls=n;
+ // the small things are drawn only when you are near
+ setInterval(()=>{try{const w=G.getWorldPosition(new THREE.Vector3());grp.visible=Math.hypot(w.x-pos.x,w.z-pos.z)<L/2+90}catch(e){}},700)}
 function buildInteriors(){const IM=c=>new THREE.MeshLambertMaterial({color:c});
  const wallM=IM('#d8cfc0'),innerM=IM('#efe8dc'),frameM=IM('#3a3a3a'),floorM=IM('#bfae94'),tileM=IM('#d9d4ca');
  const frost=new THREE.MeshLambertMaterial({color:'#e9f2f4',transparent:true,opacity:.72,depthWrite:false});
@@ -560,9 +639,9 @@ function buildInteriors(){const IM=c=>new THREE.MeshLambertMaterial({color:c});
   const doorX=-L/2+1.3,dw=1.2;put(L,.7,.18,wallM,0,H-.35,.1);put(dw+.2,.12,.2,frameM,doorX,2.4,.1);
   put(Math.max(.01,doorX-dw/2+L/2),2.4,.18,wallM,(-L/2+doorX-dw/2)/2,1.2,.1);
   const door=put(dw,2.36,.05,clear,doorX,1.18,.1);for(const sx of[-1,1])put(.06,2.4,.08,frameM,doorX+sx*dw/2,1.2,.1);put(.05,.4,.05,IM('#c9a45c'),doorX+dw/2-.15,1.1,.04);
-  const wx0=doorX+dw/2,wx1=L/2;put(wx1-wx0,.85,.18,wallM,(wx0+wx1)/2,.43,.1);
-  const bays=Math.max(1,Math.round((wx1-wx0)/1.6));for(let k=0;k<bays;k++){const bw=(wx1-wx0)/bays,cx=wx0+bw*(k+.5);put(bw-.08,1.8,.05,frost,cx,1.75,.1);put(.08,1.85,.1,frameM,wx0+bw*k,1.75,.1)}
-  put(.08,1.85,.1,frameM,wx1,1.75,.1);put(wx1-wx0,.08,.1,frameM,(wx0+wx1)/2,.86,.1);put(wx1-wx0,.08,.1,frameM,(wx0+wx1)/2,2.66,.1);
+  const wx0=doorX+dw/2,wx1=L/2,fl=b.glass==='flower'&&FL11.on,kh=fl?.3:.85,gH=2.65-kh;put(wx1-wx0,kh,.18,wallM,(wx0+wx1)/2,kh/2,.1);
+  const bays=Math.max(1,Math.round((wx1-wx0)/1.6));for(let k=0;k<bays;k++){const bw=(wx1-wx0)/bays,cx=wx0+bw*(k+.5);put(bw-.08,gH,.05,fl?(FL11.glass||(FL11.glass=new THREE.MeshLambertMaterial({color:'#dff0f5',transparent:true,opacity:.14,depthWrite:false}))):frost,cx,kh+gH/2,.1);put(.08,gH+.05,.1,frameM,wx0+bw*k,kh+gH/2,.1)}
+  put(.08,gH+.05,.1,frameM,wx1,kh+gH/2,.1);put(wx1-wx0,.08,.1,frameM,(wx0+wx1)/2,kh+.01,.1);put(wx1-wx0,.08,.1,frameM,(wx0+wx1)/2,2.66,.1);
   const vn=put(Math.min(3,wx1-wx0-.4),.38,.01,vinyl((F.name||'').replace(/ \(.*\)/,'')),(wx0+wx1)/2,2.2,.06);vn.rotation.y=flip?0:Math.PI;vn.renderOrder=4;
   // floor, ceiling lights, inner wall with a doorway to the back
   const hall=Math.min(depth-.3,Math.max(2.6,depth*.6));put(L-.3,.03,depth-.2,b.glass==='mandu'||b.glass==='hyoja'?tileM:floorM,0,.02,depth/2);
@@ -591,6 +670,7 @@ function buildInteriors(){const IM=c=>new THREE.MeshLambertMaterial({color:c});
    for(const x of[-W*.5,W*.3]){put(1.4,.9,.55,IM('#f4f4f2'),x,.45,1.3);put(1.4,.04,.55,new THREE.MeshLambertMaterial({color:'#bfe0ee',transparent:true,opacity:.5}),x,.92,1.3);for(let k=0;k<5;k++)put(.16,.04,.06,IM(['#1d1d1f','#7a4a2a','#c4302b','#2b5aa8','#c9a45c'][k]),x-.5+k*.25,.85,1.3)}
    put(.6,1.4,.05,IM('#a9c9d9'),-W+.6,1.5,hall-.12);const op=ppl('#f4f4f2','#2a2a2a',W*.3,1.9,toFront,false,false);op.arms[1].rotation.x=-.8;const cu=ppl('#3d6e9e','#2a2a2a',-W*.5,.75+1.1,toBack,true,false);cu.arms[1].rotation.x=-1.8;
    put(.5,1.1,.5,IM('#e8e8e8'),W*.5,.55,hall+1);put(.3,.25,.3,IM('#2a2a2a'),W*.5,1.22,hall+1);cy(.18,.45,IM('#2a2a2a'),W*.5,.23,hall+1.6)}
+  else if(b.glass==='flower'&&FL11.on){fl11Flower({G,L,hall,inZ,put,ppl,IM,toFront,toBack,wx0})}
   else if(b.glass==='flower'){
    const cols=['#e0475b','#f2c230','#f08fb0','#ffffff','#9b6bd6','#ff8a3d'];let k=0;for(let r=0;r<2;r++)for(let x=-W*.8;x<=W*.8;x+=.55){const z=.7+r*.6;cy(.18,.35+r*.25,IM('#6b7b88'),x,(.35+r*.25)/2,z);const bl=new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),IM(cols[k++%cols.length]));bl.position.set(x,.5+r*.25,z*inZ);bl.scale.y=.8;G.add(bl)}
    put(1.4,.9,.6,wood,W*.4,.45,hall-.8);const fl=ppl('#f4f1ea','#3f6b45',W*.4,hall-.2,toFront,true,false);fl.arms[1].rotation.x=-.9;ppl('#9b6bd6','#2a2a2a',-W*.3,2.2,toBack,true,false);
@@ -8674,7 +8754,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.133 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.136 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -8920,7 +9000,7 @@ function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.rin
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.133 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.136 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -9864,7 +9944,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.133 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.136 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -9884,7 +9964,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.133 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.136 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -9903,7 +9983,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.133 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.136 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -9915,7 +9995,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.133 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.136 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
@@ -9925,21 +10005,22 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  const vis=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true};
  const M4=new THREE.Matrix4(),IV=new THREE.Vector3();
  // instanced pieces (stall boards, poles, crates): one sphere per instance
- function inst(o,L){if(pg(o)||!o.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||(m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();
+ const inst=function(o,L){if(pg(o)||!o.count)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||(m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();
   const gs=g.boundingSphere,I=[];let any=0;for(let i=0;i<Math.min(o.count,6000);i++){o.getMatrixAt(i,M4);M4.premultiply(o.matrixWorld);IV.copy(gs.center).applyMatrix4(M4);const sc=Math.cbrt(Math.abs(M4.determinant()))||1,r=gs.radius*sc;if(r<.25||IV.y+r<.4)continue;I.push(IV.x,IV.y,IV.z,r);any=1}
   if(any)L.push({o,I})}
- function build(){const L=[];scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.isInstancedMesh){try{inst(o,L)}catch(e){}return}if(!o.isMesh||o.isSkinnedMesh||o.isSprite||(typeof ground!=='undefined'&&o===ground))return;if(pg(o))return;
+ const build=function(){const L=[];scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.isInstancedMesh){try{inst(o,L)}catch(e){}return}if(!o.isMesh||o.isSkinnedMesh||o.isSprite||(typeof ground!=='undefined'&&o===ground))return;if(pg(o))return;
    const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||(m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending)return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();
    B.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(B.max.y<.4)return;B.getSize(V);if(Math.max(V.x,V.y,V.z)<.5)return;B.getBoundingSphere(S);L.push({o,c:S.center.clone(),r:S.radius})});
   CG10.L=L;CG10.era=era;CG10.t=performance.now()/1000}
  CG10.build=build;
- function list(a,b){const now=performance.now()/1000;if(!CG10.L||CG10.era!==era||now-CG10.t>90)build();const out=[];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,L2=dx*dx+dy*dy+dz*dz||1;
+ const list=function(a,b){const now=performance.now()/1000;if(!CG10.L||CG10.era!==era||now-CG10.t>90)build();const out=[];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,L2=dx*dx+dy*dy+dz*dz||1;
   for(const e of CG10.L){const o=e.o;if(!o.visible||!o.parent)continue;if(e.I){const I=e.I;for(let k=0;k<I.length;k+=4){let t=((I[k]-a.x)*dx+(I[k+1]-a.y)*dy+(I[k+2]-a.z)*dz)/L2;t=t<0?0:t>1?1:t;const qx=a.x+dx*t-I[k],qy=a.y+dy*t-I[k+1],qz=a.z+dz*t-I[k+2],rr=I[k+3]+.6;if(qx*qx+qy*qy+qz*qz<rr*rr){if(vis(o))out.push(o);break}}continue}const c=e.c;let t=((c.x-a.x)*dx+(c.y-a.y)*dy+(c.z-a.z)*dz)/L2;t=t<0?0:t>1?1:t;const qx=a.x+dx*t-c.x,qy=a.y+dy*t-c.y,qz=a.z+dz*t-c.z;if(qx*qx+qy*qy+qz*qz<(e.r+.6)*(e.r+.6)&&vis(o))out.push(o)}return out}
  // a clear line from a to b (stops short of b by `end`)
- function los(a,b,end){const d=V.copy(b).sub(a),Ln=d.length();if(Ln<.4)return true;d.divideScalar(Ln);const C=list(a,b);if(!C.length)return true;RC.set(a,d);RC.near=.05;RC.far=Math.max(.1,Ln-(end==null?.3:end));return !RC.intersectObjects(C,false)[0]}
+ const los=function(a,b,end){const d=V.copy(b).sub(a),Ln=d.length();if(Ln<.4)return true;d.divideScalar(Ln);const C=list(a,b);if(!C.length)return true;RC.set(a,d);RC.near=.05;RC.far=Math.max(.1,Ln-(end==null?.3:end));return !RC.intersectObjects(C,false)[0]}
  // the camera is not pressed against a surface
  const DIRS=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[.7,0,.7],[-.7,0,.7],[.7,0,-.7],[-.7,0,-.7]].map(v=>new THREE.Vector3(...v).normalize());
- function roomy(p,r){const C=list(p.clone().addScalar(-r-1),p.clone().addScalar(r+1));if(!C.length)return true;RC.near=0;RC.far=r;for(const d of DIRS){RC.set(p,d);if(RC.intersectObjects(C,false)[0])return false}return true}
+ // v10.136 fix: these five are function expressions now; as block function declarations they replaced the game's own roomy/list/los/build (openSpot broke)
+ const roomy=function(p,r){const C=list(p.clone().addScalar(-r-1),p.clone().addScalar(r+1));if(!C.length)return true;RC.near=0;RC.far=r;for(const d of DIRS){RC.set(p,d);if(RC.intersectObjects(C,false)[0])return false}return true}
  CG10.los=los;CG10.roomy=roomy;
  const heads=()=>{const L=[pHead()];if(tour&&doc.g.visible)L.push(dHead(-.25));return L};
  // judge a whole shot: start, middle and end poses
@@ -9966,6 +10047,13 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
   for(const r of[base,base+1,base+2,base+3,2.6,3.5,4.5])for(let k=0;k<24;k++){const a=k/24*6.2832,x=f.px+Math.cos(a)*r,z=f.pz+Math.sin(a)*r;if(!free(x,z))continue;const c=clr(x,z);
    const sc=(16-c)*1.6+Math.hypot(x-r0[0],z-r0[1])*.5+Math.abs(r-base)*.4+Math.hypot(x-fx,z-fz)*.08;if(sc<bs){bs=sc;best=[x,z]}}
   return best&&clr(best[0],best[1])>clr(r0[0],r0[1])?best:r0}}
+
+// v10.134 남지 그림 자료(사용자 제공): 남지기로회도. 1897 투어 남지 장소의 첫 설명에서 해설사가 그림 판을 들어 보이고, 남지 장소 카드에도 붙어요.
+// 원본은 1629년 도화서 화가 이기룡이 그린 보물 「이기룡 필 남지기로회도」(서울대학교박물관). 받은 그림이 원본인지 본뜬 계회도인지는 확인하지 못해 사용자 설명대로 적어요.
+{try{PH.e97namji=['img/e97namji.jpg','남지기로회도(南池耆老會圖) 그림 부분 · 남지 옆 집에서 연꽃을 보며 모인 노인들, 아래로 연잎 가득한 네모난 연못(남지)과 성문 · 1629년 이기룡 필 원본(보물, 서울대학교박물관)을 본뜬 계회도 · 저작권 보호기간 만료','https://encykorea.aks.ac.kr/Article/E0043850'];
+ DOCPH.e97namji=PH.e97namji;const f=FP.e97_namji;if(f)f.ph=['e97namji'].concat((f.ph||[]).filter(k=>k!=='e97namji'));
+ for(const T of TOURS)for(const s of(T.S||[]))if(s.id==='e97_namji')for(const k of['say','sayK'])if(s[k]&&s[k][0]&&!s[k][0][2])s[k][0][2]={ph:'e97namji'};
+ }catch(e){console.warn('namji photo',e)}}
 // ---- PL9 장소 지표 (장소성 순환 0회차, 2026-12-19): what the AI testers take in of the place itself, not only how they feel.
 // Per tester: market districts they really spent time in (≥20 s within 22 m of the district's spot), the share of walking time
 // with a way-finding cue in sight (Sungnyemun seen past the buildings, or a district sign/landmark close by), and the 그때 여기 history
