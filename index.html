@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.127</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.130</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -385,7 +385,26 @@ function facade(pat,lit){const W=pat===5?1024:256;return canvasTex(W,212,(g,w,h)
     g.fillStyle=K('#bdb5a8');g.fillRect(0,184,w,28)}
   if(!lit){g.fillStyle='#0001';g.fillRect(0,h-6,w,6)}},pat===5?1/16:.25,1/3.3)}
 const winTex=[0,1,2,3,4,5].map(p=>facade(p,false)),litTex=[0,1,2,3,4,5].map(p=>facade(p,true));
-const frontTex=canvasTex(256,192,(g,w,h)=>{g.fillStyle='#2b2620';g.fillRect(0,0,w,h);g.fillStyle='#3d3730';g.fillRect(6,20,244,172);for(let i=0;i<14;i++){g.fillStyle=['#e45b4d','#f2c230','#4f8fd6','#6cbf6a','#f0f0ea','#a46ad1','#e98c3a'][i%7];g.fillRect(12+(i%7)*34,60+Math.floor(i/7)*62+(i%3)*6,26,40)}g.fillStyle='#5a534a';g.fillRect(0,0,w,14);g.fillStyle='#8a8378';g.fillRect(126,14,4,h)},.25,1);
+function drawResto(g,W,H,S){// W,H in the 512x384 design space, S = scale to the real canvas
+ g.save();g.scale(S,S);const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ R('#2b2620',0,0,512,384);R('#e9dcc2',12,40,488,344);
+ // wood wainscot and the back counter with pots
+ R('#9a6b45',12,300,488,84);R('#7d5536',12,296,488,6);
+ const sh=g.createLinearGradient(0,28,0,110);sh.addColorStop(0,'#b8bcc0');sh.addColorStop(1,'#8e9397');g.fillStyle=sh;g.fillRect(12,28,488,82);for(let y=30;y<110;y+=6){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(12,y,488,1.5)}
+ // menu boards: white plates with dish names and prices
+ const menu=['백반','김치찌개','된장찌개','제육볶음','순두부','비빔밥'];g.textAlign='center';g.textBaseline='middle';
+ for(let i=0;i<6;i++){const x=22+i*80;R('#fbf8f0',x,118,72,44);R('rgba(0,0,0,.18)',x,160,72,2);g.fillStyle='#8a1f17';g.font='bold 15px "Noto Sans KR",sans-serif';g.fillText(menu[i],x+36,133);g.fillStyle='#333';g.font='12px "Noto Sans KR",sans-serif';g.fillText((8+i%3)+',000',x+36,151)}
+ // counter with steel pots and steam, a rice cooker
+ R('#b9b3a6',40,222,170,10);R('#8f8a80',40,232,170,64);for(let i=0;i<3;i++){const x=56+i*50;R('#c9ccd0',x,196,38,28);R('#a7abb0',x,196,38,5);g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x+19,182,12,9,0,0,7);g.fill()}
+ R('#ece6da',300,206,40,30);R('#d14d3c',306,214,28,5);R('#b9b3a6',290,236,180,8);R('#8f8a80',290,244,180,52);
+ // low tables with bowls and red stools
+ for(const tx of[70,330]){R('#7a5230',tx,318,120,12);R('#5e3e24',tx+6,330,8,40);R('#5e3e24',tx+106,330,8,40);
+  for(let k=0;k<3;k++){g.fillStyle='#d9dcdf';g.beginPath();g.ellipse(tx+24+k*36,314,13,6,0,0,7);g.fill();g.fillStyle=k===1?'#f6f3ea':'#b5532d';g.beginPath();g.ellipse(tx+24+k*36,312,10,3.5,0,0,7);g.fill()}
+  for(const sx of[tx-16,tx+124]){g.fillStyle='#c8322a';g.beginPath();g.ellipse(sx+6,346,14,5,0,0,7);g.fill();R('#a92a22',sx-4,346,20,24)}}
+ // warm light and the frame
+ const vg=g.createRadialGradient(256,250,40,256,250,300);vg.addColorStop(0,'rgba(255,220,160,.16)');vg.addColorStop(1,'rgba(0,0,0,.30)');g.fillStyle=vg;g.fillRect(12,110,488,274);
+ R('#5a534a',0,0,512,28);R('#8a8378',252,28,8,356);R('#6f675c',0,374,512,10);g.restore()}
+const frontTex=canvasTex(256,384,(g,w,H)=>{const h=192;g.save();g.fillStyle='#2b2620';g.fillRect(0,0,w,h);g.fillStyle='#3d3730';g.fillRect(6,20,244,172);for(let i=0;i<14;i++){g.fillStyle=['#e45b4d','#f2c230','#4f8fd6','#6cbf6a','#f0f0ea','#a46ad1','#e98c3a'][i%7];g.fillRect(12+(i%7)*34,60+Math.floor(i/7)*62+(i%3)*6,26,40)}g.fillStyle='#5a534a';g.fillRect(0,0,w,14);g.fillStyle='#8a8378';g.fillRect(126,14,4,h);g.restore();g.save();g.translate(0,192);drawResto(g,512,384,.5);g.restore()},1,1);
 const stripeTex=canvasTex(64,80,(g)=>{[['#a83a30','#f3ece0'],['#36578c','#eef0f2'],['#2f6a5a','#efebe2'],['#b98a2e','#f4ecdc'],['#cfc8ba','#b3aa9a']].forEach(([a,b],r)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?b:a;g.fillRect(i*8,r*16,8,16)}})},1,1);
 stripeTex.wrapT=THREE.ClampToEdgeWrapping;
 
@@ -487,7 +506,8 @@ const front=new Batch(),awn=new Batch(),hs=new Batch(),vs=new Batch();
 const off=(p,n,o,y)=>[p[0]+n[0]*o,y,p[1]+n[1]*o];
 edges.forEach((e,ei)=>{
   const{a,c,len,d,n}=e,u1=len/4;
-  if(!e.b.glass)front.quad(off(a,n,.06,0),off(c,n,.06,0),off(c,n,.06,3),off(a,n,.06,3),[0,0],[u1,0],[u1,1],[0,1]);
+  if(!e.kind)e.kind=nearestKind(e.m[0],e.m[1]);const fv=e.kind==='restaurant'?[.004,.496]:[.504,.996];
+  if(!e.b.glass)front.quad(off(a,n,.06,0),off(c,n,.06,0),off(c,n,.06,3),off(a,n,.06,3),[0,fv[0]],[u1,fv[0]],[u1,fv[1]],[0,fv[1]]);
   if(hash(ei,11)<.85){const row=Math.floor(hash(ei,5)*5),v0=1-(row+1)/5+.01,v1=1-row/5-.01,a1=[a[0]+d[0]*.2,a[1]+d[1]*.2],c1=[c[0]-d[0]*.2,c[1]-d[1]*.2];
     awn.quad(off(a1,n,.08,3.15),off(c1,n,.08,3.15),off(c1,n,1.7,2.6),off(a1,n,1.7,2.6),[0,v1],[len,v1],[len,v0],[0,v0])}
   if(!e.kind)e.kind=nearestKind(e.m[0],e.m[1]);
@@ -1015,7 +1035,9 @@ if(RS)(()=>{
   for(let r=0;r<3;r++){const y=130+r*82;g.fillStyle='#5e554a';g.fillRect(18,y+60,476,6);for(let x=22;x<490;){const w=14+rr()*30,h=26+rr()*30;g.fillStyle=gc[(rr()*gc.length)|0];g.fillRect(x,y+60-h,w,h);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+w-3,y+60-h,3,h);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y+60-h,w,3);x+=w+2+rr()*6}}
   const vg=g.createRadialGradient(256,250,40,256,250,300);vg.addColorStop(0,'rgba(255,230,190,.10)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(12,110,488,274);
   g.fillStyle='#5a534a';g.fillRect(0,0,W,28);g.fillStyle='#8a8378';g.fillRect(252,28,8,H);q.fillStyle='#c0c0c0';q.fillRect(0,0,W,28);q.fillRect(252,28,8,H);g.fillStyle='#6f675c';g.fillRect(0,H-10,W,10);
-  frontTex.image=c;frontTex.needsUpdate=true;NM.set(frontTex,tex(nmap(hc,2),frontTex.repeat.x,frontTex.repeat.y))}
+  {const c2=cv(W,H*2),g2=c2.getContext('2d');g2.drawImage(c,0,0);g2.save();g2.translate(0,H);drawResto(g2,512,384,W/512);g2.restore();
+   const h2=cv(W,H*2),q2=h2.getContext('2d');q2.drawImage(hc,0,0);q2.fillStyle='#404040';q2.fillRect(0,H,W,H);q2.fillStyle='#c0c0c0';q2.fillRect(0,H,W,28);q2.fillRect(252,H+28,8,H-28);for(let y=30;y<110;y+=6){q2.fillStyle='#7a7a7a';q2.fillRect(12,H+y,488,3);q2.fillStyle='#a0a0a0';q2.fillRect(12,H+y+3,488,3)}
+   frontTex.image=c2;frontTex.needsUpdate=true;NM.set(frontTex,tex(nmap(h2,2),frontTex.repeat.x,frontTex.repeat.y))}}
  // ---- awnings: canvas stripes with sag shading and dirt along the lower edge ----
  {const c=cv(128,160),g=c.getContext('2d');[['#a83a30','#f3ece0'],['#36578c','#eef0f2'],['#2f6a5a','#efebe2'],['#b98a2e','#f4ecdc'],['#cfc8ba','#b3aa9a']].forEach(([a,b],r)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?b:a;g.fillRect(i*16,r*32,16,32)}
    const gr=g.createLinearGradient(0,r*32,0,r*32+32);gr.addColorStop(0,'rgba(255,255,255,.08)');gr.addColorStop(.7,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(40,30,20,.28)');g.fillStyle=gr;g.fillRect(0,r*32,128,32)});speck(g,128,160,900,['#000','#fff'],.03,.08,2);
@@ -1439,14 +1461,18 @@ function ncSleeveGeo(c,V){const M8=NC.slG||(NC.slG=new Map());let g=M8.get(c);if
    const u=Math.max(0,Math.min(1,(ey+.06-y)/.12)),e=u*u*(3-2*u),A=Math.sign(x)===s5?5:7;SI[i*4]=A;SI[i*4+1]=A+1;SI[i*4+2]=0;SI[i*4+3]=0;W[i*4]=1-e;W[i*4+1]=e;W[i*4+2]=0;W[i*4+3]=0}
   g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4))}
  g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));M8.set(c,g);return g}
-function ncChimaSit(g0){if(g0.userData.sit)return g0.userData.sit;const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=p.count;
+// v10.130 the hip and knee heights come from the skeleton (a girl's knee is 4 cm lower than the fixed .52), and the back and sides of the
+// skirt below the hip are folded up onto the seat: left on the torso bone they hung down through the seat (into the pond rim) in torn points
+function ncChimaSit(g0,P){let hy=.9,ky=.52;try{const S=P&&P.ncSkel,m=new THREE.Matrix4();if(S){hy=m.copy(S.boneInverses[1]).invert().elements[13];ky=m.copy(S.boneInverses[2]).invert().elements[13]}}catch(e){}
+ const key=hy.toFixed(3)+ky.toFixed(3);g0.userData.sitK=g0.userData.sitK||{};if(g0.userData.sitK[key])return g0.userData.sitK[key];const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=p.count;
  let z0=1e9,z1=-1e9;for(let i=0;i<N;i++){z0=Math.min(z0,p.getZ(i));z1=Math.max(z1,p.getZ(i))}const cz=(z0+z1)/2,SI=new Float32Array(N*4),SW=new Float32Array(N*4),cl=v=>Math.max(0,Math.min(1,v));
- for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=cl((.93-y)/.13),f=cl((Math.cos(Math.atan2(x,z-cz))+.1)/.6),a=cl(.5+x/.1),kn=y<.52;
+ for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=cl((hy+.03-y)/.13),f=cl((cl((Math.cos(Math.atan2(x,z-cz))+.1)/.6)-.42)/.16),a=cl(.5+x/.22),kn=y<ky;
+  if(y<hy&&f<1){const u=1-f,d=hy-y,yc=hy-d*.12,sp=1+.28*d/hy*u;p.setXYZ(i,x*(1+(sp-1)),y+(yc-y)*u,cz+(z-cz)*(1+(sp-1)))}
   const o0=si.getX(i),o1=si.getY(i);let w0=sw.getX(i),w1=sw.getY(i);const ws=(w0+w1)||1;w0/=ws;w1/=ws;
   SI[i*4]=kn?2:1;SI[i*4+1]=kn?4:3;SI[i*4+2]=0;SI[i*4+3]=o0;
   SW[i*4]=h*f*(1-a);SW[i*4+1]=h*f*a;SW[i*4+2]=h*(1-f);SW[i*4+3]=1-h;
   if(o1!==o0&&w1>0){/* keep the second original bone where the top blends */SW[i*4+3]=(1-h)*w0;if(h<1e-3){SI[i*4+2]=o1;SW[i*4+2]=(1-h)*w1}}}
- g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g0.userData.sit=g;return g}
+ g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g.computeVertexNormals();g0.userData.sitK[key]=g;return g}
 function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===vid)return;if(cur){cur.m.forEach(m=>m.parent&&m.parent.remove(m));P.eb8=null}
  const own=[];P.g.traverse(o=>{if(o.userData.nc8)own.push(o)});
  // v10.83 the head mesh is baked with a hole where its own hair sits; under a different hairdo (a parted, pulled-back hanbok style) that hole
@@ -1464,7 +1490,7 @@ function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===
  own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
  const mat=c=>c.m==='top'?P.tm:c.m==='bottom'?P.bm:c.m==='shoes'?shoeMat:c.m==='skin'?skinM:c.m==='hair'?hairMat:ncFix(c.c);const made=[];
  for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
-  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):c.m==='top'&&/^(hf|hkf|hm|hkm)/.test(V.id)?ncSleeveGeo(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0):g0;return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
+  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):c.m==='top'&&/^(hf|hkf|hm|hkm)/.test(V.id)?ncSleeveGeo(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0,P):g0;if(m.material&&m.material.side!==(st?2:0)){m.material.side=st?2:0;m.material.needsUpdate=true}return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
   const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
  if(P.eb8sc){if(P.eb8sc.userData.on)P.eb8sc.parent&&P.eb8sc.parent.remove(P.eb8sc);P.eb8sc.material=hairMat;P.head.add(P.eb8sc);made.push(P.eb8sc);P.eb8sc.userData.on=1;P.eb8sc=null}
  P.eb8={id:vid,m:made}}
@@ -7551,12 +7577,16 @@ setInterval(()=>{try{TO10.walk(scene)}catch(e){}},1500);
 // The brim goes to the height where the head (hair, topknot) is no wider than the crown's base; the crown base is a little wider, like a real 대우.
 const GF10={q:new Set(),fit(p){const G=p.eg2,H=p.head;if(!G||!H||G.parent!==H)return 1;if(p.eb8&&!p.eb8.m.length)return 0;
  const key=(p.eb8?p.eb8.id:'-')+(p.nc||'');if(G.userData.fk===key)return 1;
- if(G.userData.y0==null)G.userData.y0=G.position.y;const cr=G.children[1];if(cr&&!cr.userData.s0){cr.userData.s0=1;cr.scale.x=cr.scale.z=1.16}
+ if(G.userData.y0==null)G.userData.y0=G.position.y;const cr=G.children[1];
  H.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(H.matrixWorld).invert(),mm=new THREE.Matrix4(),v=new THREE.Vector3(),pts=[];
  H.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q&&q!==H){if(q===G||!q.visible)return;q=q.parent}const a=o.geometry&&o.geometry.attributes.position;if(!a)return;mm.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mm);if(v.y>0)pts.push(v.x,v.y,v.z)}});
  if(pts.length<30)return 0;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,top=-1e9;for(let i=0;i<pts.length;i+=3){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);z0=Math.min(z0,pts[i+2]);z1=Math.max(z1,pts[i+2]);top=Math.max(top,pts[i+1])}
- const cx=(x0+x1)/2,cz=(z0+z1)/2,R=.095*1.16*.97;let by=-1e9;for(let i=0;i<pts.length;i+=3)if(Math.hypot(pts[i]-cx,pts[i+2]-cz)>R)by=Math.max(by,pts[i+1]);
- const base=.075,want=Math.max(base,Math.min(top-.035,by+.006));G.position.set(cx,G.userData.y0+(want-base),cz);G.userData.fk=key;return 1},
+ const cx=(x0+x1)/2,cz=(z0+z1)/2;
+ // v10.130 the brim sat on the very top of the head (the crown base was far narrower than the head), so the head looked as if it pushed up
+ // through the hat. Now the brim goes round the head about 7 cm under its top, and the crown's base is widened to the head there.
+ const want=Math.max(.075,top-.07);let Rh=0;for(let i=0;i<pts.length;i+=3)if(pts[i+1]>=want-.004)Rh=Math.max(Rh,Math.hypot(pts[i]-cx,pts[i+2]-cz));
+ if(cr){const rb=Math.max(.1,Math.min(.17,Rh*1.03)),k=rb.toFixed(3);GF10.cg=GF10.cg||{};const g2=GF10.cg[k]||(GF10.cg[k]=new THREE.CylinderGeometry(.085,rb,.16,16));cr.geometry=g2;cr.scale.set(1,1,1)}
+ const base=.075;G.position.set(cx,G.userData.y0+(want-base),cz);G.userData.fk=key;return 1},
  tick(){for(const p of GF10.q){try{if(!p.eg2||GF10.fit(p))GF10.q.delete(p)}catch(e){GF10.q.delete(p)}}}};
 {const _d=dress;dress=function(p){const r=_d.apply(this,arguments);try{if(p&&p.eg2)GF10.q.add(p)}catch(e){}return r}}
 {const _e=ncEraBody;ncEraBody=function(P){const r=_e.apply(this,arguments);try{if(P&&P.eg2){P.eg2.userData.fk=null;GF10.q.add(P)}}catch(e){}return r}}
@@ -8013,7 +8043,7 @@ function ys10Coat(P){const g=new THREE.Group(),hood=new THREE.Group(),L=P.eb8.m;
 // (cross-legged). playerSit(true,{x,z,h,face,cross}) sits at a given spot (for other code, e.g. a quiet resting place); playerSit(false) stands.
 const PS9={on:false,h:0,x:0,z:0,face:0,cross:0,el:null};
 function ps9Spot(){const x=pos.x,z=pos.z;
- if(era==='1897'&&typeof pond97==='function'&&pond97(x,z,1.6)&&!pond97(x,z,0)){const q=pondPush(x,z,-.25),gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],c=[GC[0]+gu[0]*34+gv[0]*24,GC[1]+gu[1]*34+gv[1]*24];
+ if(era==='1897'&&typeof pond97==='function'&&pond97(x,z,1.6)&&!pond97(x,z,0)){const q=pondPush(x,z,-.08),gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],c=[GC[0]+gu[0]*34+gv[0]*24,GC[1]+gu[1]*34+gv[1]*24];
   const o=pondPush(x,z,.6);return{x:q[0],z:q[1],h:.45,face:Math.atan2(o[0]-q[0],o[1]-q[1])}}
  let best=null,bd=2.2;for(const n of idlers){if(!n.sit8||n.sit8.h<.25||!n.g.visible||n.act==='vend')continue;const g=n.g.position,d=Math.hypot(g.x-x,g.z-z);if(d<bd&&d>.55){bd=d;best={x:x+(g.x-x)*(1-.6/d),z:z+(g.z-z)*(1-.6/d),h:n.sit8.h,face:n.g.rotation.y}}}
  return best||{x,z,h:.03,face:player.g.rotation.y,cross:1}}
@@ -8247,6 +8277,35 @@ function eat11Solve(P,o,T,p0){const A=P.arms[1],set=p=>{A.rotation.set(p[0],p[1]
   P.head.getWorldPosition(EAT11.h);const box=!!(R&&R.box),port=innerHeight>innerWidth,e0=Math.min(1,SHOW.t/.9),e=e0*e0*(3-2*e0),out=SHOW.t>SHOW.dur-.5?Math.max(0,(SHOW.dur-SHOW.t)/.5):1,w=e*out;
   const near=(box?1.45:1.25)*(port?1.12:1)*(P.age8==='child'?.85:1),d=2.2+(near-2.2)*w,h=SHOW.h+.42+(.1-.42)*w,ly=EAT11.h.y-(box?.3:.2);
   camera.position.set(pos.x+Math.sin(h)*d,pos.y+1.55+(EAT11.h.y-.02-pos.y-1.55)*w,pos.z+Math.cos(h)*d);camera.lookAt(pos.x,pos.y+1.2+(ly-pos.y-1.2)*w,pos.z)}}
+// ---- v10.129 EAT12 (user: "the hand holding the bowl looks odd"): the bowl or cup sits on the palm of the other hand, held in front of the chest;
+// the chopstick (or pick) hand rests above the bowl between bites instead of lying on the holding hand ----
+function eat12Solve(P,ai,o,T,p0){const A=P.arms[ai],set=p=>{A.rotation.set(p[0],p[1],p[2]);if(A.el)A.el.rotation.set(p[3],0,p[4]);A.updateMatrixWorld(true)},
+ cost=p=>{set(p);o.getWorldPosition(EAT11.f);let c=EAT11.f.distanceToSquared(T);for(let i=0;i<5;i++)c+=.0004*(p[i]-p0[i])*(p[i]-p0[i]);return c};
+ const p=p0.slice();let c=cost(p),st=.25;for(let it=0;it<70&&st>.004;it++){let got=false;for(let i=0;i<5;i++)for(const s of[st,-st]){const q=p.slice();q[i]+=s;if(i===3)q[3]=Math.max(-2.7,Math.min(0,q[3]));const cq=cost(q);if(cq<c){c=cq;p[i]=q[i];got=true}}if(!got)st*=.5}
+ set(p);return{p,d:Math.sqrt(c)}}
+function eat12Mark(P,i){const H=eat10HandPos(P,i),o=new THREE.Object3D();o.position.copy(H.p);H.par.add(o);return o}
+{const _s=eat10Start;eat10Start=function(n){_s(n);const R=eating&&eating.e10,P=player;if(!R||!P||!R.box)return;
+  // 백반 and other rice dishes: white rice in the bowl, not the orange soup colour
+  try{if(/백반|밥/.test(n)&&!/비빔/.test(n)&&R.box.children[1]&&R.box.children[1].material){const t=R.box.children[1];t.material=t.material.clone();t.material.color.set('#f6f3ea');t.scale.y=2.2;t.position.y+=.004}}catch(e){}
+  try{const hr=P.head.rotation.x;P.head.rotation.x=0;P.g.updateMatrixWorld(true);const M=new THREE.Vector3(),F=eat11Mouth(P,M),
+    a0=new THREE.Vector3(),a1=new THREE.Vector3();P.arms[0].getWorldPosition(a0);P.arms[1].getWorldPosition(a1);const S=a1.clone().sub(a0);S.y=0;S.normalize(); // S points to the eating hand's side
+   // the bowl's own bottom, from its parts
+   let lo=0,rad=.05;R.box.children.forEach(c=>{const g=c.geometry;if(!g)return;g.computeBoundingBox();const b=g.boundingBox;lo=Math.min(lo,c.position.y+b.min.y);rad=Math.max(rad,b.max.x)});R.lo=lo;R.rad=rad;
+   const ml=eat12Mark(P,0),mr=eat12Mark(P,1),E=EATP[P.fem?'f':'m'],Q=EAT10.pose||[-.4,.85,0,-1.5,0,0];
+   // holding hand: under the middle of the chest, a little toward its own side
+   const Tl=M.clone().addScaledVector(F,.26).addScaledVector(S,-.03);Tl.y-=.36+(R.kind==='cup'?0:.02);
+   const L0=eat12Solve(P,0,ml,Tl,[Q[0],Q[1],Q[2],Q[3],Q[5]]);R.lp=L0.p;R.ld=L0.d;
+   // where the bowl will sit, so the other hand can rest over it
+   ml.getWorldPosition(EAT11.f);const top=EAT11.f.clone();top.y+=.02-lo+(R.kind==='cup'?.075:.065)/2+.11;top.addScaledVector(S,.05);
+   const Rr=eat12Solve(P,1,mr,top,E[1].slice());R.rr=Rr.p;R.rdd=Rr.d;
+   // the chopstick hand at the bite: in front of and below the mouth so the tips reach the lips
+   const Tm=M.clone().addScaledVector(F,.15).addScaledVector(S,.03);Tm.y-=.09;const Rp=eat12Solve(P,1,mr,Tm,E[0].slice());R.rp=Rp.p;R.rpd=Rp.d;
+   R.ml=ml;R.mr=mr;R.ml.visible=R.mr.visible=false;P.head.rotation.x=hr}catch(e){console.warn('eat12',e)}}}
+{const _c=eat10Clear;eat10Clear=function(){const R=eating&&eating.e10;if(R){for(const o of[R.ml,R.mr])if(o&&o.parent)o.parent.remove(o)}_c()}}
+{const _t=eatTick;eatTick=function(dt,t){_t(dt,t);const R=eating&&eating.e10,P=player;if(!R||!P||!R.box||!R.lp||!R.box.parent)return;
+  const k=biteK(eating.t*2.6),A0=P.arms[0],A1=P.arms[1],l=R.lp;A0.rotation.set(l[0],l[1],l[2]);if(A0.el)A0.el.rotation.set(l[3],0,l[4]);
+  const a=R.rp,b=R.rr,L=i=>b[i]+(a[i]-b[i])*k;A1.rotation.set(L(0),L(1),L(2));if(A1.el)A1.el.rotation.set(L(3),0,L(4));
+  P.g.updateMatrixWorld(true);R.ml.getWorldPosition(EAT11.f);const W=EAT11.f;W.y+=.02-R.lo;R.box.position.copy(R.box.parent.worldToLocal(W.clone()));eat10Level(R.box,0);R.box.updateMatrixWorld(true);eat10Aim(R,k)}}
 // the button's labels follow the era
 {const L0={umb:RW10L.umb.slice(),coat:RW10L.coat.slice()},L7={coat:['유삼(기름 먹인 비옷) 걸치기','Oiled rain cape (yusam)','🧥']};let e0=null;
  const _t=rw10Tick;rw10Tick=function(dt,t){if(era!==e0){e0=era;RW10L.coat=(era==='1897'?L7.coat:L0.coat).slice();if(RW10.lab)RW10.lab()}
@@ -8611,7 +8670,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.109 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.128 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -8695,9 +8754,30 @@ function ht9Mini(){const L=[];let x=pos.x,z=pos.z;const left=HT9.mk.filter(m=>Ma
 ht9Mini();TOURS.push(MINI3);
 const MINI3I={intro:MINI3.intro.slice(),outro:MINI3.outro.slice()};
 // from a sign's card: only that spot's story, then the course ends (user request 2026-12-19)
-{const _st=startTour;startTour=function(T){if(T&&T.id==='mini3'){const one=MINI3.one&&FP[MINI3.one];MINI3.one=null;
- MINI3.single=!!one;if(one){MINI3.stops=[one.id];MINI3.S=[{id:one.id,say:ht9Say(one)}];MINI3.intro=['3분 골목 역사를 맡은 도슨트입니다.','이 자리의 옛 이야기를 짧게 들려드릴게요.'];MINI3.outro=['여기까지예요. 함께해 주셔서 고맙습니다.']}
- else{MINI3.intro=MINI3I.intro.slice();MINI3.outro=MINI3I.outro.slice();if(!ht9Mini()){toast(TC('여기서는 가까운 옛 이야기가 없어요'));return}}}return _st.apply(this,arguments)}}
+{const _st=startTour;startTour=function(T){let one=null;if(T&&T.id==='mini3'){one=MINI3.one&&FP[MINI3.one];MINI3.one=null;
+ MINI3.single=!!one;if(one){MINI3.stops=[one.id];MINI3.intro=['3분 골목 역사를 맡은 도슨트입니다.','이 자리의 옛 이야기를 짧게 들려드릴게요.'];MINI3.S=[{id:one.id,say:MINI3.intro.map(x=>[x,'']).concat(ht9Say(one))}];MINI3.outro=['여기까지예요. 함께해 주셔서 고맙습니다.']}
+ else{MINI3.intro=MINI3I.intro.slice();MINI3.outro=MINI3I.outro.slice();if(!ht9Mini()){toast(TC('여기서는 가까운 옛 이야기가 없어요'));return}}}
+ const r=_st.apply(this,arguments);if(one&&tour&&tour.T===MINI3)SAFE(()=>mini1Here());return r}}
+// v10.126 한 자리 듣기: 도슨트는 걸어가지 않고 이용자 앞 트인 자리에 서서 소개 뒤 바로 이 자리 이야기를 해요
+function mini1Spot(){const px=pos.x,pz=pos.z,occ=[];let ha=heading;try{const cx=pos.x-camera.position.x,cz=pos.z-camera.position.z;if(Math.hypot(cx,cz)>.5)ha=Math.atan2(cx,cz)}catch(e){}
+ for(const a of[idlers,crowd])for(const p of a)if(p.g&&p.g.visible&&Math.abs(p.g.position.x-px)+Math.abs(p.g.position.z-pz)<9)occ.push([p.g.position.x,p.g.position.z]);
+ if(typeof DG10!=='undefined')for(const P of DG10.M)if(P.g&&P.g.visible)occ.push([P.g.position.x,P.g.position.z]);
+ let best=null,bs=1e9;for(const r of[2.6,2.2,3.1,1.9,3.6])for(let k=0;k<25;k++){const da=(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12,a=ha+da,x=px+Math.sin(a)*r,z=pz+Math.cos(a)*r;if(!free(x,z))continue;
+  let los=1;for(let s=.2;s<1;s+=.2)if(!free(px+(x-px)*s,pz+(z-pz)*s)){los=0;break}if(!los)continue;
+  let cl=0;for(let j=0;j<8;j++){const b=j/8*Math.PI*2;if(free(x+Math.sin(b)*.9,z+Math.cos(b)*.9))cl++}
+  let oc=0;for(const o of occ){const d=Math.hypot(o[0]-x,o[1]-z);if(d<1.3)oc+=2;else if(d<2)oc+=.6}
+  const sc=Math.abs(Math.abs(da)-.26)*1.1+Math.abs(r-2.6)*.9+(8-cl)*.8+oc*1.5;if(sc<bs){bs=sc;best=[x,z]}}
+ return best||nearFree(px+Math.sin(ha)*2.5,pz+Math.cos(ha)*2.5,6)}
+function mini1Here(){const T=tour,[x,z]=mini1Spot();T.x=x;T.z=z;T.trail=[[x,z]];T.path=[];T.pi=0;T.state='here';T.li=0;T.lt=0;T.spk='';T.done8=null;T.wrapL=null;
+ doc.g.visible=true;doc.g.position.set(x,0,z);doc.g.rotation.y=Math.atan2(pos.x-x,pos.z-z);renderTourBar()}
+// 같은 투어 예약 관람객 무리는 한 자리 듣기에는 부르지 않아요(도슨트와 이용자 사이를 가리지 않게)
+if(typeof dg10Solo==='function'){const _ds=dg10Solo;dg10Solo=function(T){if(T&&T.id==='mini3'&&MINI3.single)return false;return _ds.apply(this,arguments)}}
+// 다른 언어: 이 자리 설명 앞에 소개 두 줄
+{const _ss=stopSay;stopSay=function(){const r=_ss.apply(this,arguments);if(LANG!=='ko'&&tour&&tour.T===MINI3&&MINI3.single)return MINI3.intro.map(x=>[TC(x),'']).concat(r);return r}}
+// 끝인사: '함께 걸어 주셔서'·'투어를 마칠까요?' 대신 한 자리 듣기에 맞는 말, 그리고 저절로 끝
+{const _dd=docDone;docDone=function(T){if(!(T&&T.T===MINI3&&MINI3.single))return _dd.apply(this,arguments);
+ const w=TC('여기까지가 이 자리의 옛 이야기예요. 들어 주셔서 고마워요.');T.wrapL=w;try{docLine(T,-1)}catch(e){}say(w,LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}));renderTourBar()}}
+Object.assign(I18N.CT,{'3분 골목 역사를 맡은 도슨트입니다.':["I'm your docent for 3-minute alley history.",'3分路地の歴史を担当するドーセントです。','我是“3分钟小巷历史”的讲解员。'],'이 자리의 옛 이야기를 짧게 들려드릴게요.':["Here's a short story of this spot long ago.",'この場所の昔の話を短くお話ししますね。','给您简单讲讲这里过去的故事。'],'여기까지가 이 자리의 옛 이야기예요. 들어 주셔서 고마워요.':["That's the old story of this spot. Thanks for listening.",'この場所の昔の話はここまでです。聞いてくれてありがとうございます。','这里的老故事就讲到这儿。谢谢您的聆听。']});
 Object.assign(I18N.CT,{'여기서는 가까운 옛 이야기가 없어요':['No old stories close to here','この近くには昔の話がありません','这附近没有老故事']});
 // the card's box gets a button for the short course
 {const _of3=openFeat;openFeat=function(f){const r=_of3(f);if(f&&f.tw){const box=document.getElementById('ht9box');if(box&&!box.querySelector('.mini')){const b=document.createElement('button');b.className='mini';b.textContent='🎧 '+TC('3분 골목 역사 듣기');b.style.cssText='margin:6px 0 0 6px;padding:6px 10px;border-radius:8px;border:1px solid #7a5a2e;background:#fff;cursor:pointer';b.onclick=()=>{try{closeCard()}catch(e){}MINI3.one=f.id;startTour(MINI3)};box.append(b)}}return r}}
@@ -8822,7 +8902,7 @@ setInterval(()=>{try{
  const now=performance.now()/1000;if(QT9.busy>150&&now-QT9.hintT>600){let b=null,bd=70;for(const s of QT9.spots){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<bd){bd=d;b=s}}if(b){QT9.hintT=now;QT9.busy=0;toast(TC('북적임에서 잠시 벗어나 쉬어 갈 자리가 근처에 있어요')+` (${Math.round(bd)}m) 🍃`)}}
 }catch(e){}},500);
 // ---- HT9 a single story from a sign's card ends by itself once told (user request 2026-12-19)
-setInterval(()=>{try{if(!tour||tour.T!==MINI3||!MINI3.single||tour.state!=='here'||tour.done8!==tour.i){if(tour)tour._end9=0;return}const n=performance.now();if(!tour._end9)tour._end9=n+3500;else if(n>tour._end9){tour._end9=0;endTour()}}catch(e){}},300);
+setInterval(()=>{try{if(!tour||tour.T!==MINI3||!MINI3.single||tour.state!=='here'||tour.done8!==tour.i){if(tour)tour._end9=0;return}const n=performance.now();if(!tour._end9){tour._end9=n+3500;tour._end9x=n+10000}else if(n>tour._end9){let b=0;try{b=SND.voice&&talkBusy()}catch(e){}if(b&&n<tour._end9x)return;tour._end9=0;endTour()}}catch(e){}},300);
 // ---- HT9 '이 자리의 옛 모습 보러 가기': that era only within a circle round the sign; step out of it (or press the button) and it is today again (user request 2026-12-19)
 const HT9V={r:70,warn:12,cur:null,ring:null,btn:null};
 function ht9Visit(m){const e=m.f.eras[0];try{closeCard()}catch(x){}try{setEra(e)}catch(x){}if(era!==e)return;
@@ -8836,7 +8916,7 @@ function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.rin
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.109 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.128 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -9780,7 +9860,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.109 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.128 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
