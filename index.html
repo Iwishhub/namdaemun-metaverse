@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.159</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.161</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8032,6 +8032,123 @@ function hk12Sweep(root){if(!HK12.on)return;const ER=hk12Era();if(!ER)return;(ro
 HK12.set=v=>{HK12.on=!!v;try{localStorage.setItem('ndm-hk12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.hk12g0&&!v){o.geometry=o.userData.hk12g0;delete o.userData.hk12g0}o.userData.hk12d=0});if(v)hk12Sweep()};
 window.HK12=HK12;window.hk12Sweep=hk12Sweep;setInterval(()=>{try{hk12Sweep()}catch(e){}},1500);
 
+// v10.160 FS1 (design round, approved without the ring): fashion items redesigned so they are worth collecting.
+// Glasses with real rims, temples and a catch-light; caps with a curved visor, panels and an embroidered gate; bucket hat in corduroy; beanie with rib cuff and pom-pom;
+// pearl drop earrings; a ring that sits on the finger with a stone; cross-body bag with a flap, buckle and a strap that lies on the chest; canvas tote with a printed gate.
+// Everything is built once when the item is put on (no per-frame cost); textures are small canvases shared by colour.
+(function(){
+const FS1=window.FS1={on:(()=>{try{return localStorage.getItem('ndm-fs1')!=='off'}catch(e){return true}})(),tex:{}};const V3=THREE.Vector3;
+const cvT=(k,w,h,draw)=>{if(FS1.tex[k])return FS1.tex[k];const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;FS1.tex[k]=t;return t};
+const shade=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString(),tint=(c,k)=>'#'+new THREE.Color(c).lerp(new THREE.Color('#fff6e6'),k).getHexString();
+const metal=c=>new THREE.MeshPhongMaterial({color:c,specular:'#fff3d6',shininess:90});
+const gloss=(c,s)=>new THREE.MeshPhongMaterial({color:c,specular:'#ffffff',shininess:s||60});
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function avi(w,h){const s=new THREE.Shape();s.moveTo(-w/2,h*.35);s.bezierCurveTo(-w/2,h*.62,w/2,h*.62,w/2,h*.3);s.bezierCurveTo(w/2,-h*.25,w*.1,-h*.55,-w*.12,-h*.5);s.bezierCurveTo(-w*.42,-h*.45,-w/2,-h*.1,-w/2,h*.35);return s}
+const ext=(shape,d)=>{const g=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0012,bevelSegments:2,curveSegments:10});g.translate(0,0,-d/2);return g};
+// ---------- glasses ----------
+function glasses(GH,kind){const old=GH.children.slice();if(!old.length)return;old.forEach(o=>GH.remove(o));
+ const sun=kind==='sun',horn=kind==='horn';const fm=sun?metal('#c9a35c'):horn?gloss('#4a2c1a',40):metal('#b8b2a8');
+ const w=sun?.068:.066,h=sun?.05:horn?.046:.044,th=horn?.006:.0028;
+ for(const sx of[-1,1]){const cx=sx*.045;
+  const outer=sun?avi(w+th*2,h+th*2):rr(w+th*2,h+th*2,horn?.014:.019),inner=sun?avi(w,h):rr(w,h,horn?.011:.016);outer.holes.push(inner);
+  const rim=new THREE.Mesh(ext(outer,horn?.006:.003),fm);rim.position.set(cx,.01,.113);if(sx<0&&sun)rim.scale.x=-1;GH.add(rim);
+  const lm=sun?new THREE.MeshPhongMaterial({color:'#1e2a33',specular:'#9fc3e0',shininess:120,transparent:true,opacity:.9}):new THREE.MeshBasicMaterial({color:'#d6ecf6',transparent:true,opacity:.16,depthWrite:false});
+  const lens=new THREE.Mesh(new THREE.ShapeGeometry(sun?avi(w,h):rr(w,h,.016),10),lm);lens.position.set(cx,.01,.1125);if(sx<0&&sun)lens.scale.x=-1;lens.renderOrder=4;GH.add(lens);
+  // catch-light: a thin slanted highlight, what makes glasses read as glass in a photo
+  const hl=new THREE.Mesh(new THREE.PlaneGeometry(.006,h*.62),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:sun?.55:.38,depthWrite:false}));hl.position.set(cx-sx*.014+.01,.016,.1145);hl.rotation.z=-.5;hl.renderOrder=5;GH.add(hl);
+  // temple arm back to the ear, with a small hinge
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(horn?.006:.0035,horn?.007:.004,.11),fm);tl.position.set(sx*(.045+w/2+th),.018,.06);tl.rotation.y=sx*-.06;GH.add(tl);
+  if(horn){const pin=new THREE.Mesh(new THREE.BoxGeometry(.004,.003,.008),metal('#d9c38a'));pin.position.set(cx+sx*.026,.026,.117);GH.add(pin)}
+  if(!horn){const pad=new THREE.Mesh(new THREE.SphereGeometry(.005,6,4),new THREE.MeshBasicMaterial({color:'#e9f2f4',transparent:true,opacity:.6}));pad.position.set(sx*.013,-.004,.106);GH.add(pad)}}
+ const br=sun?new THREE.Mesh(new THREE.TorusGeometry(.012,.0016,5,12,Math.PI),fm):new THREE.Mesh(new THREE.TorusGeometry(.011,horn?.0032:.0018,5,12,Math.PI),fm);br.position.set(0,.017,.113);GH.add(br);
+ if(sun){const tb=new THREE.Mesh(new THREE.BoxGeometry(.03,.0022,.0022),fm);tb.position.set(0,.035,.113);GH.add(tb)}
+ GH.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+// ---------- hats ----------
+const EMB=(g,x,y,s,c)=>{// a small embroidered gate: stone base, arch, two-tier roof (a generic silhouette, drawn here)
+ g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=c;g.strokeStyle=c;g.lineWidth=1.6;
+ g.fillRect(-14,4,28,9);g.clearRect(-4,7,8,6);g.beginPath();g.moveTo(-20,4);g.quadraticCurveTo(0,-2,20,4);g.lineTo(16,0);g.quadraticCurveTo(0,-5,-16,0);g.closePath();g.fill();
+ g.fillRect(-10,-6,20,5);g.beginPath();g.moveTo(-15,-6);g.quadraticCurveTo(0,-12,15,-6);g.lineTo(11,-10);g.quadraticCurveTo(0,-14,-11,-10);g.closePath();g.fill();g.restore()};
+function capTex(c){return cvT('cap'+c,256,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);
+ for(let i=0;i<6;i++){const x=(i/6+.25/6*0)*W;g.fillStyle=shade(c,.72);g.fillRect(x-1,0,2,H);g.fillStyle=tint(c,.25);g.globalAlpha=.5;for(let y=2;y<H;y+=5){g.fillRect(x-4,y,1.5,2);g.fillRect(x+3,y,1.5,2)}g.globalAlpha=1}
+ // grommets and the gate badge on the front panel (u = .25 is the front of the sphere)
+ })}
+function corTex(c){return cvT('cor'+c,128,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=4){const gr=g.createLinearGradient(x,0,x+4,0);gr.addColorStop(0,shade(c,.78));gr.addColorStop(.5,tint(c,.18));gr.addColorStop(1,shade(c,.78));g.fillStyle=gr;g.fillRect(x,0,4,H)}})}
+function brimTex(c){return cvT('brim'+c,128,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=4){g.fillStyle=x%8?shade(c,.85):tint(c,.12);g.fillRect(x,0,2,H)}g.strokeStyle=shade(c,.6);g.setLineDash([3,3]);g.lineWidth=1.2;for(const r of[.47,.42,.37]){g.beginPath();g.arc(W/2,H/2,r*W,0,Math.PI*2);g.stroke()}})}
+function knitTex(c){return cvT('knit'+c,128,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=6)for(let y=0;y<H;y+=6){g.fillStyle=shade(c,.8);g.beginPath();g.ellipse(x+1.5,y+3,1.4,2.8,.35,0,7);g.fill();g.fillStyle=tint(c,.15);g.beginPath();g.ellipse(x+4.5,y+3,1.4,2.8,-.35,0,7);g.fill()}})}
+function visor(){const S=10,T=6,P=[],I=[];for(let i=0;i<=S;i++){const u=i/S*2-1;for(let j=0;j<=T;j++){const v=j/T;const x=u*.1*(1-v*.25),z=-.07+v*.14*(1-u*u*.42),y=-.018*u*u-.012*v*v;P.push(x,y,z)}}
+ for(let i=0;i<S;i++)for(let j=0;j<T;j++){const a=i*(T+1)+j,b=a+T+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const top=new THREE.BufferGeometry();top.setAttribute('position',new THREE.Float32BufferAttribute(P,3));top.setIndex(I);top.computeVertexNormals();return top}
+function hats(H,kind,P){const L=[];H.traverse(c=>{if(c.isMesh&&c.geometry)L.push(c)});
+ for(const c of L){const g=c.geometry,q=g.parameters||{},col='#'+c.material.color.getHexString();
+  if(g.type==='SphereGeometry'&&q.radius>.1){
+   if(kind==='cap'){const m=c.material.clone();m.color.set('#ffffff');m.map=capTex(col);c.material=m;
+    const bt=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),c.material.clone());bt.material.map=null;bt.material.color.set(shade(col,.85));bt.position.y=q.radius*.98;bt.scale.y=.55;c.add(bt);const em=new THREE.Mesh(new THREE.PlaneGeometry(.06,.04),new THREE.MeshLambertMaterial({transparent:true,alphaTest:.3,map:cvT('emb',96,64,(g,W,H)=>{EMB(g,W/2,H*.56,1.7,'#f4ead2');g.fillStyle='#e9c46a';g.fillRect(W/2-12,H*.9,24,2.5)})}));const a=.5;em.position.set(0,q.radius*Math.sin(a)*1.0,q.radius*Math.cos(a)*1.01);em.rotation.x=-a;c.add(em)}
+   else if(kind==='bucket'){const m=c.material.clone();m.color.set('#ffffff');m.map=corTex(col);c.material=m;
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(q.radius*1.005,q.radius*1.01,.03,24,1,true),M(shade(col,.62)));band.position.y=.016;c.add(band);
+    const lab=new THREE.Mesh(new THREE.PlaneGeometry(.035,.018),new THREE.MeshLambertMaterial({map:cvT('lab',64,32,(g,W,H)=>{g.fillStyle='#2b2b2b';g.fillRect(0,0,W,H);g.fillStyle='#f2e6c8';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('NDM',W/2,22)})}));lab.position.set(q.radius*.72,.03,q.radius*.7);lab.rotation.y=Math.PI/4;c.add(lab)}
+   else if(kind==='beanie'){const m=c.material.clone();m.color.set('#ffffff');m.map=knitTex(col);c.material=m;
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(q.radius*1.04,q.radius*1.05,.05,24,1,true),new THREE.MeshLambertMaterial({map:corTex(shade(col,.95)),side:THREE.DoubleSide}));const th=q.thetaLength||Math.PI;cuff.position.y=Math.cos(th)*q.radius+.024;c.add(cuff);
+    const pom=new THREE.Mesh(new THREE.IcosahedronGeometry(.04,1),new THREE.MeshLambertMaterial({map:knitTex(tint(col,.55)),flatShading:true}));pom.position.y=q.radius+.022;c.add(pom)}}
+  else if(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&q.depth>.1&&kind==='cap'){c.geometry=visor();const m=c.material.clone();m.side=THREE.DoubleSide;c.material=m;
+   const ed=new THREE.Mesh(new THREE.TorusGeometry(.1,.003,4,20,Math.PI*.9),M(shade(col,.7)));ed.rotation.x=Math.PI/2;ed.position.set(0,-.016,-.0);ed.scale.set(1,.7,1);c.add(ed)}
+  else if(g.type==='CylinderGeometry'&&q.radiusTop>.15&&kind==='bucket'){const m=c.material.clone();m.color.set('#ffffff');m.map=brimTex(col);c.material=m;c.scale.y*=1.3;
+   // let the brim droop: bend the cylinder's rim down
+   const p=c.geometry.attributes.position;const g2=c.geometry.clone();const p2=g2.attributes.position;for(let i=0;i<p2.count;i++){const r=Math.hypot(p2.getX(i),p2.getZ(i));p2.setY(i,p2.getY(i)-Math.max(0,r-.12)*.35)}g2.computeVertexNormals();c.geometry=g2}}}
+// ---------- earrings, ring ----------
+function earrings(H){const L=[];H.children.forEach(c=>{if(c.isMesh&&c.geometry.type==='SphereGeometry'&&Math.abs((c.geometry.parameters||{}).radius-.018)<1e-3)L.push(c)});
+ for(const c of L){const g=new THREE.Group();g.position.copy(c.position);H.remove(c);H.add(g);
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(.0065,.0013,5,12),metal('#d8b46a'));hook.rotation.y=Math.PI/2;g.add(hook);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.0035,6,4),metal('#d8b46a'));cap.position.y=-.0085;g.add(cap);
+  const pearl=new THREE.Mesh(new THREE.SphereGeometry(.0105,12,10),new THREE.MeshPhongMaterial({color:'#ffffff',specular:'#ffffff',shininess:140,emissive:'#1c1c22'}));pearl.position.y=-.02;pearl.scale.y=1.12;g.add(pearl)}}
+function ring(P,kind){const a=P.arms[1];let old=null;a.traverse(o=>{if(o.isMesh&&o.userData.wear&&o.geometry.type==='TorusGeometry')old=o});if(!old)return;const col='#'+old.material.color.getHexString();old.parent.remove(old);
+ const el=a.el||a;let hx=0,hy=-.34,hz=0;const V=P.nc&&NC.V[P.nc];if(V&&a.el){const e=a.el.position,l=e.length()||1,h=(V.hand[1]||.3)*1.06;hx=e.x/l*h;hy=e.y/l*h;hz=e.z/l*h}
+ // find a finger: a thin slice of the skin across the hand, a little past the palm; take the middle finger's cross-section
+ P.g.updateMatrixWorld(true);const wp=new V3(hx,hy,hz),wd=new V3(hx,hy,hz).normalize();el.localToWorld(wp);const sh=new V3();el.getWorldPosition(sh);const dir=wp.clone().sub(sh).normalize();
+ let ctr=null,rad=.009;try{const B=sc12Body(P),m4=P.g.matrixWorld;const S=[];const q=new V3();for(let i=0;i<B.wts.length;i++){if(B.wts[i][2]!=='skin')continue;q.set(B.pos[i*3],B.pos[i*3+1],B.pos[i*3+2]).applyMatrix4(m4);const t=q.clone().sub(wp).dot(dir);if(t>.03&&t<.046&&q.distanceTo(wp)<.1)S.push(q.clone())}B.dispose();
+  if(S.length>4){const c0=S.reduce((a,p)=>a.add(p),new V3()).multiplyScalar(1/S.length);// lateral axis = widest spread
+   let ax=new V3(),best=0;for(const p of S){const d=p.clone().sub(c0);d.sub(dir.clone().multiplyScalar(d.dot(dir)));if(d.length()>best){best=d.length();ax=d.clone().normalize()}}
+   const L2=S.map(p=>[p.clone().sub(c0).dot(ax),p]).sort((a,b)=>a[0]-b[0]);const md=L2[Math.floor(L2.length*.5)][0];const F=L2.filter(x=>Math.abs(x[0]-md)<.011).map(x=>x[1]);
+   ctr=F.reduce((a,p)=>a.add(p),new V3()).multiplyScalar(1/F.length);let r=0;for(const p of F){const d=p.clone().sub(ctr);d.sub(dir.clone().multiplyScalar(d.dot(dir)));r=Math.max(r,d.length())}rad=Math.min(.014,Math.max(.006,r*1.12))}}catch(e){console.error(e)}
+ const g=new THREE.Group();g.userData.wear=1;el.add(g);if(ctr){el.worldToLocal(ctr);g.position.copy(ctr)}else g.position.set(hx*1.15,hy*1.15,hz*1.15);
+ // the ring's axis runs along the finger
+ const ld=dir.clone().transformDirection(new THREE.Matrix4().copy(el.matrixWorld).invert());g.quaternion.setFromUnitVectors(new V3(0,0,1),ld);
+ const jade=col!=='#d8d8d8';
+ const band=new THREE.Mesh(new THREE.TorusGeometry(rad+.0025,.0024,6,18),jade?gloss(col,70):metal('#dcdcdc'));g.add(band);
+ const st=new THREE.Mesh(new THREE.SphereGeometry(jade?.0062:.0045,10,8),jade?new THREE.MeshPhongMaterial({color:tint(col,.12),specular:'#ffffff',shininess:120}):new THREE.MeshPhongMaterial({color:'#eaf6ff',specular:'#ffffff',shininess:160,emissive:'#223'}));st.position.y=rad+.005;st.scale.y=.6;g.add(st);
+ if(!jade)for(let i=0;i<4;i++){const pr=new THREE.Mesh(new THREE.BoxGeometry(.0013,.004,.0013),metal('#dcdcdc'));const t=i*Math.PI/2+Math.PI/4;pr.position.set(Math.cos(t)*.004,rad+.004,Math.sin(t)*.004);g.add(pr)}}
+// ---------- bags ----------
+function toteTex(c){return cvT('tote'+c,128,160,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);g.globalAlpha=.12;for(let y=0;y<H;y+=2){g.fillStyle=y%4?'#000':'#fff';g.fillRect(0,y,W,1)}g.globalAlpha=1;
+ g.fillStyle='#c4302b';g.beginPath();g.arc(W/2,H*.44,34,0,7);g.fill();EMB(g,W/2,H*.47,2.1,'#1f2a3a');g.fillStyle='#1f2a3a';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('NAMDAEMUN',W/2,H*.82);g.font='10px sans-serif';g.fillText('SEOUL · 1398',W/2,H*.9)})}
+function bags(P,kind){const W=P.wear;if(!W)return;const L=[];W.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry')L.push(o)});
+ if(kind==='tote'){const b=L.find(o=>{const q=o.geometry.parameters;return Math.abs(q.width-.26)<1e-3&&Math.abs(q.height-.3)<1e-3});if(!b)return;
+  const col='#'+b.material.color.getHexString();const m=new THREE.MeshLambertMaterial({map:toteTex(col)});const ms=[M(shade(col,.9)),M(shade(col,.9)),M(shade(col,.85)),M(shade(col,.85)),m,m];b.material=ms;
+  for(const sx of[-.06,.06]){const h=new THREE.Mesh(new THREE.TorusGeometry(.07,.008,5,14,Math.PI),M(shade(col,.75)));h.position.set(sx,.15,0);h.scale.set(.55,1.6,1);b.add(h)}}
+ if(kind==='cross'){const bd=L.find(o=>{const q=o.geometry.parameters;return Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.16)<1e-3}),st=L.find(o=>{const q=o.geometry.parameters;return Math.abs(q.height-.6)<1e-3});if(!bd)return;
+  const col='#'+bd.material.color.getHexString();bd.geometry=new THREE.ExtrudeGeometry(rr(.2,.15,.035),{depth:.05,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:3});bd.geometry.translate(0,0,-.025);bd.material=gloss(col,25);
+  const flap=new THREE.Mesh(new THREE.ExtrudeGeometry((()=>{const s=new THREE.Shape();s.moveTo(-.104,.08);s.lineTo(.104,.08);s.lineTo(.104,-.01);s.quadraticCurveTo(.104,-.05,.06,-.05);s.lineTo(-.06,-.05);s.quadraticCurveTo(-.104,-.05,-.104,-.01);s.closePath();return s})(),{depth:.006,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2}),gloss(shade(col,.85),30));flap.position.z=.034;bd.add(flap);
+  const bk=new THREE.Mesh(new THREE.TorusGeometry(.012,.003,5,4),metal('#d8b46a'));bk.position.set(0,-.035,.045);bk.rotation.z=Math.PI/4;bd.add(bk);
+  const stitch=new THREE.Mesh(new THREE.PlaneGeometry(.17,.002),new THREE.MeshBasicMaterial({color:tint(col,.5)}));stitch.position.set(0,.06,.044);bd.add(stitch);
+  // strap: from the right shoulder over the chest to the bag, lying on the body
+  if(st&&typeof sc12Body==='function'){st.visible=false;try{P.g.updateMatrixWorld(true);const B=sc12Body(P);const bw=new V3();bd.getWorldPosition(bw);P.g.worldToLocal(bw);
+   let yT=-1;for(let i=0;i<B.wts.length;i++){const x=B.pos[i*3],y=B.pos[i*3+1];if(Math.abs(x)<.1&&y>yT)yT=y}
+   const shY=(x,z)=>{const h=B.hit(new V3(x,yT+.4,z),new V3(0,-1,0));return h?h.y:yT-.04};const A=new V3(.11,shY(.11,0)+.008,0),Pts=[];const S=16;for(let s=0;s<=S;s++){const u=s/S;const x=A.x+(bw.x-A.x)*u,y=A.y+(bw.y+.08-A.y)*u;let z=null;
+     if(u===0){z=.0}else{const h=B.hit(new V3(x,y,.5),new V3(0,0,-1));z=h?h.z+.012:(Pts.length?Pts[Pts.length-1].z:.1)}Pts.push(new V3(x,y+(u===0?.02:0),z))}
+   // over the shoulder: a few points going back
+   Pts.unshift(new V3(.11,shY(.11,-.06)+.008,-.06),new V3(.1,shY(.1,-.1)-.04,-.12));B.dispose();
+   const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Pts),40,.009,4,false),M('#3a2a1e'));tube.scale.z=1;tube.userData.wear=1;tube.userData.fs1=1;
+   const bone=(()=>{const S2=P.ncSkel;return null})();P.g.add(tube);P.fs1Strap=tube}catch(e){console.error(e);st.visible=true}}}}
+// ---------- hook ----------
+function fs1Apply(P){if(!P)return;if(P.fs1Strap){if(P.fs1Strap.parent)P.fs1Strap.parent.remove(P.fs1Strap);P.fs1Strap=null}if(!FS1.on||!P.wear||P!==player)return;
+ const k=id=>id?itemKind(rawName(id)):null,H=P.wear.children[0];if(!H)return;
+ const gl=k(wear.glasses),hat=k(wear.hat),bg=k(wear.bag);
+ try{if(gl){const GH=H.children.find(c=>c.isGroup&&c.children.some(m=>m.isMesh&&m.geometry.type==='BoxGeometry'&&Math.abs(m.geometry.parameters.width-.07)<1e-3));if(GH)glasses(GH,gl[1]==='sun'?'sun':/뿔테/.test(rawName(wear.glasses))?'horn':'metal')}}catch(e){console.error(e)}
+ try{if(hat)hats(H,hat[1],P)}catch(e){console.error(e)}
+ try{if(wear.ear)earrings(H)}catch(e){console.error(e)}
+ try{if(bg)bags(P,bg[1])}catch(e){console.error(e)}}
+const _aw=applyWear;applyWear=function(P){const r=_aw.apply(this,arguments);try{fs1Apply(P)}catch(e){console.error(e)}return r};
+FS1.set=v=>{FS1.on=!!v;try{localStorage.setItem('ndm-fs1',v?'on':'off')}catch(e){}if(player)applyWear(player)};
+})();
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -8693,6 +8810,68 @@ function eat12Mark(P,i){const H=eat10HandPos(P,i),o=new THREE.Object3D();o.posit
   const k=biteK(eating.t*2.6),A0=P.arms[0],A1=P.arms[1],l=R.lp;A0.rotation.set(l[0],l[1],l[2]);if(A0.el)A0.el.rotation.set(l[3],0,l[4]);
   const a=R.rp,b=R.rr,L=i=>b[i]+(a[i]-b[i])*k;A1.rotation.set(L(0),L(1),L(2));if(A1.el)A1.el.rotation.set(L(3),0,L(4));
   P.g.updateMatrixWorld(true);R.ml.getWorldPosition(EAT11.f);const W=EAT11.f;W.y+=.02-R.lo;R.box.position.copy(R.box.parent.worldToLocal(W.clone()));eat10Level(R.box,0);R.box.updateMatrixWorld(true);eat10Aim(R,k)}}
+// ---- v10.160 BUY13 (user: "when buying, a front shot of the character if possible, and an event or action tied to the thing is a must") ----
+// every bought (or newly put on) thing: the camera comes round to the front, framed on where the thing is, and the character does something
+// with it: settles a hat, pushes up glasses, straightens a scarf, looks down at new clothes and shows both sides, tries the shoes with a toe tap,
+// shows the bag over the shoulder, looks at a ring, touches an earring, smells flowers, takes a picture with a new camera; the seller reacts
+const BUY13={t:0};
+function buy13Env(t,d){const a=Math.min(1,Math.max(0,t/.55)),b=Math.min(1,Math.max(0,(d-t)/.6));return a*a*(3-2*a)*b*b*(3-2*b)}
+function buy13Plan(P,k,sub,n){const M=new THREE.Vector3();P.g.updateMatrixWorld(true);const F=eat11Mouth(P,M),a0=new THREE.Vector3(),a1=new THREE.Vector3();P.arms[0].getWorldPosition(a0);P.arms[1].getWorldPosition(a1);
+ const S=a1.clone().sub(a0);S.y=0;S.normalize();const up=new THREE.Vector3(0,1,0),T=(f,s,u)=>M.clone().addScaledVector(F,f).addScaledVector(S,s).addScaledVector(up,u);
+ const pl={k,sub,n,arm:[null,null]},solve=(i,Tg)=>{const mk=eat12Mark(P,i),A=P.arms[i],r0=[A.rotation.x,A.rotation.y,A.rotation.z,A.el?A.el.rotation.x:0,A.el?A.el.rotation.z:0],
+   p0=i?[-1.2,-.4,.1,-1.9,-.3]:[-1.2,.4,-.1,-1.9,.3],r=eat12Solve(P,i,mk,Tg,p0);A.rotation.set(r0[0],r0[1],r0[2]);if(A.el)A.el.rotation.set(r0[3],0,r0[4]);mk.parent.remove(mk);pl.arm[i]=r.p};
+ // where the camera frames (height above the feet as a share of the eye height) and how far it stands
+ const eye=M.y-P.g.position.y;let fy=.92,d=1.35,say='✨';
+ if(k==='hat'){solve(0,T(.02,-.1,.17));solve(1,T(.02,.1,.17));say=TC('딱 맞아요!')}
+ else if(k==='glasses'){solve(1,T(.1,.015,.065));say=sub==='sun'?'😎':TC('잘 보여요!')}
+ else if(k==='scarf'){solve(0,T(.07,-.05,-.13));solve(1,T(.07,.05,-.13));fy=.85;say=TC('따뜻해요')}
+ else if(k==='ear'){solve(1,T(-.02,.085,.02));say=TC('반짝반짝')}
+ else if(k==='ring'){solve(1,T(.27,.03,-.2));fy=.82;say='💍'}
+ else if(k==='top'||k==='bottom'){solve(0,T(.02,-.17,-.68));solve(1,T(.02,.17,-.68));fy=k==='top'?.7:.5;d=2.5;say=TC('잘 어울려요?')}
+ else if(k==='shoes'){fy=.45;d=2.6;say=TC('발이 편해요!')}
+ else if(k==='bag'){solve(1,T(.05,.1,-.22));fy=.72;d=2.1;say=TC('넉넉하게 들어가요')}
+ else if(k==='cam'){solve(0,T(.14,-.05,.06));solve(1,T(.14,.05,.06));pl.ct=T(.12,0,.07);say=TC('찰칵!')}
+ else if(k==='hand'&&sub==='flower'){solve(0,T(.11,-.02,-.17));pl.lvl=-.45;fy=.88;say=TC('향긋해요')}
+ else if(k==='hand'&&sub==='umbrella'){solve(0,T(.17,-.06,-.42));pl.lvl=0;say='☂';fy=1.02;d=2.4}
+ else if(k==='hand'&&sub==='pot'){solve(0,T(.28,-.03,-.3));pl.lvl=0;fy=.88;d=1.7;say=TC('잘 키울게요')}
+ else if(k==='hand'){solve(0,T(.3,-.06,-.3));fy=.78;d=1.6;say=TC('마음에 들어요')}
+ pl.ct=pl.ct||null;if(k==='hand'&&(sub==='flower'||sub==='pot'||sub==='umbrella')){pl.hg=null;P.arms[0].traverse(o=>{if(!pl.hg&&o!==P.arms[0]&&o.isGroup&&o.userData.wear&&!o.userData.shopBag&&o.children.length)pl.hg=o});if(pl.hg){pl.hp=pl.hg.position.clone();pl.hq=pl.hg.quaternion.clone();pl.hm=eat12Mark(P,0)}}pl.fy=fy*eye;pl.d=d*(P.age8==='child'?.8:1);pl.say=say;return pl}
+{const _s=showcase;showcase=function(kind,name){_s(kind,name);if(!SHOW||kind==='eat'||!player)return;
+  try{const kd=itemKind(String(name||'')),P=player;SHOW.b13=buy13Plan(P,kind==='cam'?'cam':kd[0],kd[1],name);SHOW.dur=Math.max(SHOW.dur,4.8);h50Face(P,'happy');
+   // the seller nearby answers the purchase
+   const recent=performance.now()-BUY13.t<2500,sh=near&&near.s,v=recent&&sh&&typeof rx9VendorOnly==='function'?rx9VendorOnly(sh):null;
+   if(v){const wearK=/hat|glasses|scarf|top|bottom|shoes|ear|ring|bag/.test(SHOW.b13.k);setTimeout(()=>{try{rx10Do(v,'face',3,0);rx10Do(v,'nod',1.2,.4);emote(v,TC(wearK?'아이고, 잘 어울리네요!':'잘 쓰세요!'),2.2,1)}catch(e){}},1400)}}catch(e){console.warn('buy13',e)}}}
+{const _e=endShow;endShow=function(){const B=SHOW&&SHOW.b13,P=player;_e();if(B&&P){try{h50Face(P,null);P.head.rotation.set(0,0,0);for(const A of P.arms){A.rotation.set(0,0,0);if(A.el)A.el.rotation.set(0,0,0)}if(B.cb&&B.cp)B.cb.position.copy(B.cp);if(B.hg){B.hg.position.copy(B.hp);B.hg.quaternion.copy(B.hq)}if(B.hm&&B.hm.parent)B.hm.parent.remove(B.hm);for(const L of P.legs||[]){L.rotation.x=0;if(L.kn)L.kn.rotation.x=0}}catch(e){}}}}
+{const _a=buyNow;buyNow=function(){BUY13.t=performance.now();return _a.apply(this,arguments)}}
+{const _a=buyCart;buyCart=function(){BUY13.t=performance.now();return _a.apply(this,arguments)}}
+if(typeof h50Buy==='function'){const _a=h50Buy;h50Buy=function(){BUY13.t=performance.now();return _a.apply(this,arguments)}}
+{const _c=showCam;showCam=function(dt){_c(dt);const S=SHOW,P=player;if(!S||!S.b13||!P)return;const B=S.b13,t=S.t,w=buy13Env(t,S.dur),h=S.h;
+  // the front shot: straight on, a little to the side, at the height of the thing
+  const e0=Math.min(1,t/.7),e=e0*e0*(3-2*e0),d=2.4+(B.d-2.4)*e,ch=h+.35+(.12-.35)*e,gy=P.g.position.y,ty=gy+B.fy;
+  camera.position.set(pos.x+Math.sin(ch)*d,pos.y+1.55+(ty+.08-pos.y-1.55)*e,pos.z+Math.cos(ch)*d);camera.lookAt(pos.x,pos.y+1.2+(ty-pos.y-1.2)*e,pos.z);
+  // no full spin: face the camera, show the sides with a gentle turn where it suits the thing
+  let yaw=0;if(B.k==='top'||B.k==='bottom')yaw=.6*Math.sin(t*2.1)*w;else if(B.k==='bag')yaw=2.3*Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-1)/2.6))*Math.PI))*w;else if(B.k==='ear')yaw=-.35*w;P.g.rotation.y=h+yaw;
+  for(let i=0;i<2;i++){const p=B.arm[i];if(!p)continue;const A=P.arms[i];let k=w;
+   if(B.k==='glasses')k=w*(.88+.12*Math.sin(t*7));if(B.k==='hat')k=w*(t<2.6?1:.97+.03*Math.sin(t*9));
+   const c=[A.rotation.x,A.rotation.y,A.rotation.z,A.el?A.el.rotation.x:0,A.el?A.el.rotation.z:0],L=j=>c[j]+(p[j]-c[j])*k;A.rotation.set(L(0),L(1),L(2));if(A.el)A.el.rotation.set(L(3),0,L(4))}
+  const H=P.head;if(B.k==='top'||B.k==='bottom'){H.rotation.x=(t<1.8?.38:.05)*w}else if(B.k==='shoes'){H.rotation.x=.42*w}else if(B.k==='ring'||(B.k==='hand'&&B.sub!=='flower'&&B.sub!=='umbrella')){H.rotation.x=.12*w}else if(B.k==='ear'){H.rotation.z=.16*w}else if(B.k==='scarf'){H.rotation.x=-.08*w}
+  if(B.k==='shoes'&&P.legs&&P.legs[1]){const tap=Math.max(0,Math.sin((t-.8)*4.2))*(t>.8&&t<3.8?1:0)*w,L=P.legs[1];L.rotation.x=-.45*tap;if(L.kn)L.kn.rotation.x=.75*tap}
+  // the old showcase raised the right arm for hand things and cameras; here the hand that holds the thing moves, the other rests
+  if((B.k==='hand'||B.k==='cam')&&!B.arm[1]){const A=P.arms[1];A.rotation.set(A.rotation.x*(1-w),A.rotation.y*(1-w),A.rotation.z*(1-w));if(A.el)A.el.rotation.set(A.el.rotation.x*(1-w),0,A.el.rotation.z*(1-w))}
+  if(B.hg&&B.hm&&B.hg.parent){B.hm.getWorldPosition(EAT11.f);const L=B.hg.parent.worldToLocal(EAT11.f.clone());B.hg.position.copy(B.hp).lerp(L,w);if(w>.02){eat10Level(B.hg,(B.lvl||0)*w)}else B.hg.quaternion.copy(B.hq)}
+  // the camera comes off the chest to the eyes
+  if(B.k==='cam'&&P.wear){if(!B.cb){P.wear.traverse(o=>{const g=o.geometry;if(!B.cb&&g&&g.type==='BoxGeometry'&&g.parameters.width===.14&&g.parameters.height===.09)B.cb=o});if(B.cb)B.cp=B.cb.position.clone()}
+   if(B.cb&&B.ct){const L=B.cb.parent.worldToLocal(B.ct.clone());B.cb.position.copy(B.cp).lerp(L,w)}}
+  // the moment of the action: a word, a sparkle, the camera's flash and shutter
+  const at=B.k==='cam'?1.6:1.3;if(!B.said&&t>at){B.said=1;emote(P,B.say,1.8);if(B.k==='cam'){try{shutter()}catch(e){}const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:40;pointer-events:none;opacity:.85;transition:opacity .5s';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity='0'));setTimeout(()=>f.remove(),700)}}
+  if(t>S.dur-1.1&&!B.smile){B.smile=1;try{h50Face(P,'star')}catch(e){}}}}
+// no "one more turn" text any more: the card says what the character does with the thing
+{const W={'새로 착용했어요. 한 바퀴 돌아볼게요!':'새로 착용했어요. 어때요?'};SHOWTXT.wear[1]=W[SHOWTXT.wear[1]]||SHOWTXT.wear[1];try{I18N.CT['새로 착용했어요. 어때요?']=['Put on something new. How does it look?','新しく身につけました。どうですか?','新穿戴上了,怎么样?']}catch(e){}}
+try{Object.assign(I18N.CT,{'딱 맞아요!':['Fits just right!','ぴったり!','正合适!'],'잘 보여요!':['I can see clearly!','よく見える!','看得好清楚!'],'따뜻해요':['So warm','あったかい','好暖和'],'반짝반짝':['Sparkly','キラキラ','闪闪发亮'],'잘 어울려요?':['Does it suit me?','似合う?','合适吗?'],'발이 편해요!':['So comfy!','足が楽!','脚好舒服!'],'넉넉하게 들어가요':['Lots of room','たっぷり入る','能装好多'],'찰칵!':['Click!','カシャ!','咔嚓!'],'향긋해요':['Smells lovely','いい香り','好香'],'마음에 들어요':['I love it','気に入った','我很喜欢'],'아이고, 잘 어울리네요!':['Oh, that really suits you!','あら、よく似合うね!','哎呀,真合适!'],'잘 쓰세요!':['Enjoy it!','大事に使ってね!','好好用吧!']})}catch(e){}
+// a ring was drawn 6 cm across, like a bangle: now about 2.5 cm
+function buy13Ring(P){try{if(P&&P.arms&&P.arms[1])P.arms[1].traverse(o=>{if(o.userData.wear&&o.geometry&&o.geometry.type==='TorusGeometry'&&o.geometry.parameters.radius===.03)o.scale.setScalar(.42)})}catch(e){}}
+{const _w=applyWear;applyWear=function(P){const r=_w.apply(this,arguments);buy13Ring(P);setTimeout(()=>buy13Ring(P),0);return r}}
+try{Object.assign(I18N.CT,{'잘 키울게요':['I will look after it','大事に育てます','我会好好养的']})}catch(e){}
 // the button's labels follow the era
 {const L0={umb:RW10L.umb.slice(),coat:RW10L.coat.slice()},L7={coat:['유삼(기름 먹인 비옷) 걸치기','Oiled rain cape (yusam)','🧥']};let e0=null;
  const _t=rw10Tick;rw10Tick=function(dt,t){if(era!==e0){e0=era;RW10L.coat=(era==='1897'?L7.coat:L0.coat).slice();if(RW10.lab)RW10.lab()}
