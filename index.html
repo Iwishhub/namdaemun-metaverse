@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.161-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.162-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -952,6 +952,21 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    if(!drag){if(!touched&&t>1.2)vy+=(.07-vy)*Math.min(1,dt*1.5);yaw+=vy*dt;if(touched)vy*=Math.pow(.06,dt);const my=lim();if(!touched&&yaw>=my-1e-3)vy=-Math.abs(vy)*0;}
    C.rotation.set(pitch,yaw,0,'YXZ');R.render(S,C)})();
   return close};
+ // v10.161 (사용자 선택 '1897 그때 여기·숭례문 광장'): 옛 사진(1904)이 있는 카드와 숭례문 카드에서 사진을 파노라마로 펼쳐 보기.
+ // 카드를 처음 열 때 한 번 저절로 펼쳐지고(이벤트), 그 뒤엔 사진을 누르거나 버튼으로 다시 열어요. 본 카드는 ndm-pano에 기억.
+ setTimeout(()=>{try{const KEYS=['e97gate','e97street','gate'];const seen=new Set((()=>{try{return JSON.parse(localStorage.getItem('ndm-pano')||'[]')}catch(e){return[]}})());
+  Object.assign(I18N.CT,{'🖼 옛 사진 파노라마로 펼쳐 보기':['🖼 Open the old photo as a panorama','🖼 古い写真をパノラマで広げて見る','🖼 以全景展开老照片'],'🖼 숭례문 광장 풍경 파노라마로 보기':['🖼 See Sungnyemun Plaza as a panorama','🖼 崇礼門広場の風景をパノラマで見る','🖼 以全景查看崇礼门广场'],
+   '120여 년 전 이 자리 근처의 사진이에요. 화면을 밀어 둘러보고 3D 장면과 견주어 보세요.':['A photo of this area some 120 years ago. Swipe to look around and compare it with the 3D scene.','120年ほど前のこの辺りの写真です。画面をスワイプして見回し、3D の場面と比べてみましょう。','这是大约120年前这一带的照片。滑动屏幕环顾四周，和3D场景比一比。'],
+   '숭례문 앞 광장에서 바라본 지금의 숭례문이에요. 화면을 밀어 둘러보세요.':['Sungnyemun today, seen from the plaza in front of it. Swipe to look around.','門の前の広場から見た今の崇礼門です。画面をスワイプして見回しましょう。','从门前广场看到的今天的崇礼门。滑动屏幕环顾四周。']});
+  const op=(k,f)=>{if(PANO.on||!PH[k])return;const[src,cap,url]=PH[k],im=new Image();im.onload=()=>{const ar=im.naturalHeight/im.naturalWidth||.6;PANO.open({src,cap,url,title:(()=>{try{return fN(f)}catch(e){return f.name}})(),note:k==='gate'?'숭례문 앞 광장에서 바라본 지금의 숭례문이에요. 화면을 밀어 둘러보세요.':'120여 년 전 이 자리 근처의 사진이에요. 화면을 밀어 둘러보고 3D 장면과 견주어 보세요.',ar,arc:Math.min(1.95,1.35/ar)})};im.src=src};
+  PANO.photo=op;
+  const _of=openFeat;openFeat=function(f){const r=_of.apply(this,arguments);try{
+   const old=document.getElementById('panobtns');if(old)old.remove();const ks=((f&&f.ph)||[]).filter(k=>KEYS.includes(k)&&PH[k]);const box=document.getElementById('cphoto');if(!ks.length||!box)return r;
+   const d=document.createElement('div');d.id='panobtns';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px';
+   ks.forEach((k,i)=>{const b=document.createElement('button');b.className='cardbtn';b.textContent=TC(k==='gate'?'🖼 숭례문 광장 풍경 파노라마로 보기':'🖼 옛 사진 파노라마로 펼쳐 보기')+(ks.length>1&&k!=='gate'?` ${i+1}`:'');b.onclick=()=>op(k,f);d.appendChild(b)});box.after(d);
+   box.querySelectorAll('img').forEach((im,i)=>{const k=f.ph[i];if(KEYS.includes(k)){im.style.cursor='zoom-in';im.onclick=()=>op(k,f)}});
+   const id=f.id+':'+ks[0];if(!seen.has(id)){seen.add(id);try{localStorage.setItem('ndm-pano',JSON.stringify([...seen]))}catch(e){}setTimeout(()=>{try{if(!card.hidden&&curFeat===f)op(ks[0],f)}catch(e){}},900)}
+  }catch(e){}return r}}catch(e){console.warn('pano hook',e)}},0);
 })();
 // ---------- SKW: 서울로 7017 상판 위 걷기 (지금 시대). 교통섬 엘리베이터로 오르내리고, 상판 위에선 유리 난간 안쪽만 걸음 ----------
 // The player's true height is the deck (pos.y = SKW.y); the main loop's gravity floor, jump and camera read SKW.
@@ -2097,6 +2112,7 @@ blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 // SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
 Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.',
