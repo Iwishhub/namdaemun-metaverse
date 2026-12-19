@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.115</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.117</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -369,8 +369,7 @@ function facade(pat,lit){const W=pat===5?1024:256;return canvasTex(W,212,(g,w,h)
     g.fillStyle=lit?'#000':'#e8e2d8';g.fillRect(36,50,72,96);g.fillRect(148,50,72,96);g.fillStyle=win;g.fillRect(42,56,60,84);g.fillRect(154,56,60,84);g.fillStyle=K('#d6cfc3');g.fillRect(30,146,84,8);g.fillRect(142,146,84,8)}
   else{const P=[['#1f4fa8','#fff'],['#c8322a','#fff'],['#f2f0ea','#1f4fa8'],['#1f6f5c','#fff'],['#f2c230','#222'],['#ffffff','#c8322a'],['#333','#f2c230']];
     g.fillStyle=K('#ddd6cb');g.fillRect(0,0,w,h);
-    for(let i=0;i<4;i++){const x0=i*256,c=P[Math.floor(hash(i,77)*P.length)];g.fillStyle=lit?'#000':c[0];g.fillRect(x0+6,8,244,70);
-      if(!lit){g.fillStyle=c[1];for(let k=0;k<4;k++)g.fillRect(x0+30+k*50,30,36,26);g.fillRect(x0+30,62,180,6)}
+    for(let i=0;i<4;i++){const x0=i*256,c=P[Math.floor(hash(i,77)*P.length)];if(!lit){g.fillStyle=['#8fa3b8','#b98f86','#c9bfa8','#93ab9f','#cdb98a','#b5b0a8','#9a9aa6'][Math.floor(hash(i,77)*7)];g.fillRect(x0+14,70,228,12)}
       g.fillStyle=fr;g.fillRect(x0+14,92,228,84);g.fillStyle=win;for(let k=0;k<3;k++)g.fillRect(x0+20+k*76,98,70,72)}
     g.fillStyle=K('#bdb5a8');g.fillRect(0,184,w,28)}
   if(!lit){g.fillStyle='#0001';g.fillRect(0,h-6,w,6)}},pat===5?1/16:.25,1/3.3)}
@@ -888,8 +887,8 @@ if(RS)(()=>{
  const blot=(g,w,h,n,col,r0,r1,a)=>{for(let i=0;i<n;i++){const x=rr()*w,y=rr()*h,r=r0+rr()*(r1-r0),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a*(.4+rr()*.6)));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}};
  const streaks=(g,x0,x1,y0,len,a)=>{for(let x=x0;x<x1;x+=1+rr()*3){const L=len*(.3+rr()*.7),gr=g.createLinearGradient(0,y0,0,y0+L);gr.addColorStop(0,`rgba(40,36,30,${a*(.5+rr()*.5)})`);gr.addColorStop(1,'rgba(40,36,30,0)');g.fillStyle=gr;g.fillRect(x,y0,.8+rr()*1.6,L)}};
  const glass=(g,x,y,w,h,k)=>{const gr=g.createLinearGradient(x,y,x+w*.4,y+h);gr.addColorStop(0,'#9fb4c2');gr.addColorStop(.45,'#5d7181');gr.addColorStop(1,'#2f3a44');g.fillStyle=gr;g.fillRect(x,y,w,h);
-  const r=hash(k,91);if(r<.35){g.fillStyle='rgba(235,232,222,.55)';for(let yy=y+3;yy<y+h*(.4+hash(k,92)*.5);yy+=4)g.fillRect(x+2,yy,w-4,2)}else if(r<.6){g.fillStyle=hash(k,93)<.5?'rgba(214,196,160,.7)':'rgba(170,190,200,.6)';g.fillRect(x+2,y+2,w*.32,h-4);g.fillRect(x+w*.68-2,y+2,w*.32,h-4)}
-  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.moveTo(x+w*.18,y);g.lineTo(x+w*.46,y);g.lineTo(x+w*.16,y+h);g.lineTo(x-w*.12,y+h);g.closePath();g.fill();g.restore()};
+  const r=hash(k,91);if(r<.3){g.fillStyle='rgba(235,232,222,.34)';g.fillRect(x,y,w,h*(.25+hash(k,92)*.3))}
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='rgba(255,255,255,.11)';g.beginPath();g.moveTo(x+w*.18,y);g.lineTo(x+w*.46,y);g.lineTo(x+w*.16,y+h);g.lineTo(x-w*.12,y+h);g.closePath();g.fill();g.restore()};
  // ---- facades: same layout as the old tiles (so the lit windows at night still match), drawn at twice the size with relief ----
  const NM=new Map();
  function facadeRS(pat){const S=2,W=(pat===5?1024:256)*S,Hh=212*S,c=cv(W,Hh),g=c.getContext('2d'),hc=cv(W,Hh),q=hc.getContext('2d');
@@ -910,9 +909,7 @@ if(RS)(()=>{
      win(36,50,72,96,4,'#e8e2d8');win(148,50,72,96,5,'#e8e2d8');R('#d6cfc3',30,146,84,8);R('#d6cfc3',142,146,84,8);HR(230,30,146,84,8);HR(230,142,146,84,8)}
   else{const P=[['#1f4fa8','#fff'],['#c8322a','#fff'],['#f2f0ea','#1f4fa8'],['#1f6f5c','#fff'],['#f2c230','#222'],['#ffffff','#c8322a'],['#333','#f2c230']];
     R('#ddd6cb',0,0,W/S,212);speck(g,W,Hh,W*Hh/30,['#8a847a','#ffffff'],.04,.12,2);
-    for(let i=0;i<4;i++){const x0=i*256,cc=P[Math.floor(hash(i,77)*P.length)];R(cc[0],x0+6,8,244,70);HR(200,x0+6,8,244,70);R('rgba(255,255,255,.12)',x0+6,8,244,8);R('rgba(0,0,0,.18)',x0+6,74,244,4);
-      g.fillStyle=cc[1];for(let k=0;k<4;k++)g.fillRect((x0+30+k*50)*S,30*S,36*S,26*S);g.fillRect((x0+30)*S,62*S,180*S,6*S);
-      streaks(g,(x0+8)*S,(x0+248)*S,80*S,30*S,.2);
+    for(let i=0;i<4;i++){const x0=i*256,cc=P[Math.floor(hash(i,77)*P.length)];{const q5=['#8fa3b8','#b98f86','#c9bfa8','#93ab9f','#cdb98a','#b5b0a8','#9a9aa6'][Math.floor(hash(i,77)*7)];R(q5,x0+14,70,228,12);HR(190,x0+14,70,228,12);R('rgba(255,255,255,.18)',x0+14,70,228,3);R('rgba(0,0,0,.14)',x0+14,81,228,2)}
       R('#d9d4cc',x0+14,92,228,84);HR(170,x0+14,92,228,84);for(let k=0;k<3;k++){glass(g,(x0+20+k*76)*S,98*S,70*S,72*S,i*3+k+20);HR(60,x0+20+k*76,98,70,72)}}
     R('#bdb5a8',0,184,W/S,28);HR(165,0,184,W/S,28)}
   // floor slab grime and a little soot along the top of each floor
@@ -6010,7 +6007,8 @@ pickV=function(lang,g,i,pref){if(!voices.length)loadV();let L=voices.filter(v=>v
 Object.assign(VOICE,{p_yang:[1,.98,{g:'m',a:'adult',i:1,pref:/hyunsu|한국어 ?3(?!\d)|ko-kr-x-koc|minsu/i}],p_jeong:[.97,.9,{g:'m',a:'middle',i:0,pref:/injoon|한국어 ?4(?!\d)|ko-kr-x-kod|minsu/i}],
  p_scarf:[1,1.08,{g:'m',a:'middle',i:0,pref:/injoon|한국어 ?4(?!\d)|ko-kr-x-kod|minsu/i}],guard:[1,1.02,{g:'m',a:'young',i:1}]});
 // volume: full within 3 m, then fading only a little (to 60%) toward the edge of the hearing range
-const vAt=at=>{if(!at)return 1;const d=Math.hypot(at[0]-pos.x,at[1]-pos.z),n=Math.min(3,at[2]*.4);return 1-.4*Math.max(0,Math.min(1,(d-n)/Math.max(.1,at[2]-n)))};
+/* v10.116 (user: figures' voices carried too far): a natural fall-off, full only close by, about half at 6-8 m, gone at the edge of the hearing range; wide ranges (ceremony, docent) fall a little more gently */
+const vAt=at=>{if(!at)return 1;const R=at[2],d=Math.hypot(at[0]-pos.x,at[1]-pos.z),n=Math.min(2.5,R*.25),k=Math.max(0,Math.min(1,(d-n)/Math.max(.1,R-n)));return Math.pow(Math.min(1,(n+1)/(d+1)),R>14?.5:.8)*(1-k*k*k)};
 let vWarned=false;
 mkU=function(text,lang,pitch,rate,prof){const u=new SpeechSynthesisUtterance(text.replace(/[『』「」“”"]/g,''));u.lang=VCODE[lang];prof=prof||{g:'f',a:'adult'};
  const v=pickV(lang,prof.g,prof.i,prof.pref);if(v)u.voice=v;const vg=v?vG2(v):'?';
@@ -7134,7 +7132,8 @@ const N11K={
  drum:{snd:45,see:30,v:.05,a:.55,dur:8,w:[0,4,3,1,0],ln:'수문장 북소리 들으셨어요? 가슴이 둥둥해요.'},
  applause:{snd:20,see:14,v:.45,a:.55,dur:4,w:[1,4,2,1,0],ln:''},
  player:{snd:4,see:9,v:.3,a:.4,dur:3,w:[2,4,1,0,0],ln:''},
- gather:{snd:0,see:12,v:0,a:.35,dur:5,w:[3,3,2,1,0],ln:''}};
+ gather:{snd:0,see:12,v:0,a:.35,dur:5,w:[3,3,2,1,0],ln:''},
+ figure:{snd:8,see:9,v:.25,a:.45,dur:6,w:[2,3,3,1,0],ln:'저기 옛날 분 이야기 들으셨어요? 재밌더라고요.'}};
 const N11ICON={watch:'👀',approach:'❗',avoid:'💦'};
 function n11P(P){if(P.p11)return P.p11;const E=P.em8,ex=E?E.ex:.3+rnd()*.7;// personality: outgoing follows how expressive they already are
  const p={ext:Math.min(1,.6*ex+.4*rnd()),sen:rnd(),cur:P.age8==='child'?.6+.4*rnd():rnd(),hb:{dl:.7+rnd()*.6,tp:.85+rnd()*.3,am:.8+rnd()*.4}};
@@ -8277,28 +8276,34 @@ const PF1={on:ST1.on,list:[],i:0,scanT:0,K:.0026,hid:0,v:new THREE.Vector3()};wi
   scene.traverse(o=>{const p=o.isMesh&&o.geometry&&o.geometry.parameters;if(p&&o.geometry.type==='ConeGeometry'&&p.radius===2&&p.height===4.5){o.geometry=G;AN1.trees++;if(!AN1.pine){AN1.pine=o.material;o.material.color.set('#4f9a4a')}}})}
  // 화면 후처리: 색 보정 + 빛 번짐 (+ 등급 hi 에서 윤곽선)
  const base=renderer.__base,gl2=renderer.capabilities.isWebGL2,sz=new THREE.Vector2();let rt=null,rtLine=null;
+ // 깊이를 highp로 읽지 못하는 기기에선 윤곽선을 끔(낮은 정밀도로 읽으면 옷·바닥에 등고선 같은 잔선이 생김)
+ const hp=(()=>{try{const g=renderer.getContext(),f=g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT);return !!f&&f.precision>=23}catch(e){return false}})();
  const aa=renderer.getContext().getContextAttributes().antialias;
  const U=AN1.U=Object.assign({tZ:{value:null},uPx:{value:new THREE.Vector2()},uNF:{value:new THREE.Vector2(.08,1200)},uLine:{value:0},uGlow:{value:.38},uDiff:{value:.08},
   uCam:{value:new THREE.Vector3()},uCY:{value:new THREE.Vector3()}},GR1.U);
- function mkRT(line){renderer.getDrawingBufferSize(sz);const ss=line&&renderer.getPixelRatio()<1.5?1.5:1,w=Math.round(sz.x*ss),h=Math.round(sz.y*ss);
+ function mkRT(line){renderer.getDrawingBufferSize(sz);const ms=gl2&&(aa||line)&&!!THREE.WebGLMultisampleRenderTarget,ss=line&&!ms&&renderer.getPixelRatio()<1.5?1.5:1,w=Math.round(sz.x*ss),h=Math.round(sz.y*ss);
   if(rt&&rt.width===w&&rt.height===h&&rtLine===line)return;if(rt){if(rt.depthTexture)rt.depthTexture.dispose();rt.dispose()}rtLine=line;
   const o={minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false,generateMipmaps:true};
-  if(!line&&gl2&&aa&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(w,h,o);rt.samples=4}
+  if(ms){rt=new THREE.WebGLMultisampleRenderTarget(w,h,o);rt.samples=4}
   else rt=new THREE.WebGLRenderTarget(w,h,o);
   if(gl2||renderer.extensions.get('WEBGL_depth_texture'))rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);// 깊이 24비트(없으면 16비트라 먼 현판·기둥이 겹쳐 보임)
   U.uPx.value.set(1/w,1/h)}
  const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
-  fragmentShader:`uniform sampler2D tD,tZ;uniform float uCon,uSat,uVig,uExp,uLine,uGlow,uDiff;uniform vec3 uLift,uGain,uCam,uCY;uniform vec2 uPx,uNF;varying vec2 vU;
+  fragmentShader:`uniform sampler2D tD;uniform highp sampler2D tZ;uniform float uCon,uSat,uVig,uExp,uLine,uGlow,uDiff;uniform vec3 uLift,uGain,uCam,uCY;uniform vec2 uPx,uNF;varying vec2 vU;
   float Q(vec2 u){return mix(1./uNF.x,1./uNF.y,texture2D(tZ,u).x);}
   float WY(vec2 u,float q){vec2 n=u*2.-1.;return uCam.x+(uCY.z+n.x*uCam.y*uCY.x+n.y*uCam.z*uCY.y)/q;}
   void main(){vec3 c=texture2D(tD,vU).rgb;
-   if(uLine>0.){vec2 ua=vU+vec2(uPx.x,0.),ub=vU-vec2(uPx.x,0.),ue=vU+vec2(0.,uPx.y),uf=vU-vec2(0.,uPx.y);
-    float qc=Q(vU),a=Q(ua),b=Q(ub),e=Q(ue),f=Q(uf),qm=max(max(max(a,b),max(e,f)),qc);
-    float L=(abs(a+b-2.*qc)+abs(e+f-2.*qc))/qm;
-    float ym=max(max(max(WY(ua,a),WY(ub,b)),max(WY(ue,e),WY(uf,f))),WY(vU,qc));
-    float ed=smoothstep(.0009,.0022,L)*(1.-smoothstep(70.,150.,1./qm))*smoothstep(.22,.45,ym);c=mix(c,c*vec3(.20,.19,.30),ed*uLine);}
+   if(uLine>0.){// 윤곽선은 바깥 실루엣만: 앞 물체가 가리는 자리의 '뒤쪽' 화소에, 거리의 4%·14cm 넘는 깊이 차에서만 긋는다(주름·굴곡·무늬엔 선 없음)
+    float qc=Q(vU),T=max(.04,.14*qc);vec2 p=uPx;
+    float a=Q(vU+vec2(p.x,0.)),b=Q(vU-vec2(p.x,0.)),e=Q(vU+vec2(0.,p.y)),f=Q(vU-vec2(0.,p.y));
+    float a2=Q(vU+vec2(2.*p.x,0.)),b2=Q(vU-vec2(2.*p.x,0.)),e2=Q(vU+vec2(0.,2.*p.y)),f2=Q(vU-vec2(0.,2.*p.y));
+    float L1=max(max(a+b-2.*qc,e+f-2.*qc),0.)/max(max(a,b),max(e,f));
+    float L2=max(max(a2+b2-2.*qc,e2+f2-2.*qc),0.)/max(max(a2,b2),max(e2,f2));
+    float ym=max(max(max(WY(vU+vec2(p.x,0.),a),WY(vU-vec2(p.x,0.),b)),max(WY(vU+vec2(0.,p.y),e),WY(vU-vec2(0.,p.y),f))),WY(vU,qc));
+    float ed=max(smoothstep(T,T*1.7,L1),.42*smoothstep(T,T*1.7,L2))*(1.-smoothstep(45.,110.,1./max(max(a,b),max(e,f))))*smoothstep(.22,.45,ym);
+    c=mix(c,c*vec3(.34,.31,.42),ed*uLine);}
    vec3 bl=(texture2D(tD,vU,3.6).rgb+texture2D(tD,vU,5.4).rgb)*.5;
    c=mix(c,1.-(1.-c)*(1.-bl),uDiff);c+=max(bl-.7,0.)*uGlow;
    c=clamp(c*uExp,0.,1.);vec3 s=c*c*(3.-2.*c);c=mix(c,s,uCon);c=c*(1.-.10*c*c);c/=.90;
@@ -8313,7 +8318,7 @@ const PF1={on:ST1.on,list:[],i:0,scanT:0,K:.0026,hid:0,v:new THREE.Vector3()};wi
   hemi.color.multiply(CH);hemi.groundColor.multiply(CG);hemi.intensity*=.92;sun.color.multiply(CS);sun.intensity*=.96-.36*nk;
   let multi=false;try{multi=AT9.on}catch(e){}
   try{if(!ST1.grade||multi||renderer.getScissorTest()||renderer.getRenderTarget()!==null)inner(s,c);
-   else{const line=AN1.line&&ST1.tier==='hi';mkRT(line);U.uLine.value=line?.8:0;U.uGlow.value=.3*(1-.7*nk);U.uDiff.value=.05*(1-.6*nk);
+   else{const line=AN1.line&&hp&&ST1.tier==='hi';mkRT(line);U.uLine.value=line?.72:0;U.uGlow.value=.3*(1-.7*nk);U.uDiff.value=.05*(1-.6*nk);
     if(line){const e=c.matrixWorld.elements,t=Math.tan(c.fov*Math.PI/360);U.uNF.value.set(c.near,c.far);U.uCam.value.set(e[13],t*c.aspect,t);U.uCY.value.set(e[1],e[5],-e[9])}
     renderer.setRenderTarget(rt);inner(s,c);const I=renderer.info.render;ST1.ic=I.calls;ST1.it=I.triangles;renderer.setRenderTarget(null);U.tD.value=rt.texture;U.tZ.value=rt.depthTexture||null;base(qs,qc)}}
   finally{hemi.color.setHex(S[0]);hemi.groundColor.setHex(S[1]);hemi.intensity=S[2];sun.color.setHex(S[3]);sun.intensity=S[4]}};
@@ -8375,7 +8380,7 @@ function tickBody(){
     if(a.act==='wave'){P.arms[1].rotation.x=-1.9;P.arms[1].rotation.z=.35*Math.sin(t*7);P.head.rotation.y=.25*Math.sin(t*3.5)}
     else if(a.act==='write'){P.arms[1].rotation.x=-1.25+.25*Math.sin(t*1.6);P.arms[1].rotation.z=.1*Math.sin(t*3.2)}
     else{const k=(Math.sin(t*.8)+1)/2;P.arms[1].rotation.x=-1.4*Math.max(0,k*1.6-.6);P.arms[0].rotation.x=-.5}
-    const show=d<26&&!tour;if(show){a.t+=dt;const ln=a.f.lines[a.i][0],hold=a.sp&&(talkBusy()||performance.now()-(a.vEnd||0)<600)&&a.t<25;if(a.t>Math.max(4.5,readT(ln)+1.5)&&!hold){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<11&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],Object.assign({},v[2],{at:[a.f.px,a.f.pz,11],who:a}))}
+    const show=d<26&&!tour;if(show){a.t+=dt;const ln=a.f.lines[a.i][0],hold=a.sp&&(talkBusy()||performance.now()-(a.vEnd||0)<600)&&a.t<25;if(a.t>Math.max(4.5,readT(ln)+1.5)&&!hold){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<8&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],Object.assign({},v[2],{at:[a.f.px,a.f.pz,12],who:a}));/* v10.116 NPC stage 3: people standing where the voice is loud enough turn, listen or come closer */if(typeof n11Emit==='function')SAFE(()=>n11Emit('figure',a.f.px,a.f.pz,{src:[P]}))}
       tmpV.set(a.f.px,P.g.position.y+(P.hy+.55)*P.g.scale.y,a.f.pz).project(camera);
       if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(TC(l))}<small>${tr('출처')}: ${esc(SRC[s0][0])}</small>`}
         a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}

@@ -31,28 +31,34 @@ const PF1={on:ST1.on,list:[],i:0,scanT:0,K:.0026,hid:0,v:new THREE.Vector3()};wi
   scene.traverse(o=>{const p=o.isMesh&&o.geometry&&o.geometry.parameters;if(p&&o.geometry.type==='ConeGeometry'&&p.radius===2&&p.height===4.5){o.geometry=G;AN1.trees++;if(!AN1.pine){AN1.pine=o.material;o.material.color.set('#4f9a4a')}}})}
  // 화면 후처리: 색 보정 + 빛 번짐 (+ 등급 hi 에서 윤곽선)
  const base=renderer.__base,gl2=renderer.capabilities.isWebGL2,sz=new THREE.Vector2();let rt=null,rtLine=null;
+ // 깊이를 highp로 읽지 못하는 기기에선 윤곽선을 끔(낮은 정밀도로 읽으면 옷·바닥에 등고선 같은 잔선이 생김)
+ const hp=(()=>{try{const g=renderer.getContext(),f=g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT);return !!f&&f.precision>=23}catch(e){return false}})();
  const aa=renderer.getContext().getContextAttributes().antialias;
  const U=AN1.U=Object.assign({tZ:{value:null},uPx:{value:new THREE.Vector2()},uNF:{value:new THREE.Vector2(.08,1200)},uLine:{value:0},uGlow:{value:.38},uDiff:{value:.08},
   uCam:{value:new THREE.Vector3()},uCY:{value:new THREE.Vector3()}},GR1.U);
- function mkRT(line){renderer.getDrawingBufferSize(sz);const ss=line&&renderer.getPixelRatio()<1.5?1.5:1,w=Math.round(sz.x*ss),h=Math.round(sz.y*ss);
+ function mkRT(line){renderer.getDrawingBufferSize(sz);const ms=gl2&&(aa||line)&&!!THREE.WebGLMultisampleRenderTarget,ss=line&&!ms&&renderer.getPixelRatio()<1.5?1.5:1,w=Math.round(sz.x*ss),h=Math.round(sz.y*ss);
   if(rt&&rt.width===w&&rt.height===h&&rtLine===line)return;if(rt){if(rt.depthTexture)rt.depthTexture.dispose();rt.dispose()}rtLine=line;
   const o={minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false,generateMipmaps:true};
-  if(!line&&gl2&&aa&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(w,h,o);rt.samples=4}
+  if(ms){rt=new THREE.WebGLMultisampleRenderTarget(w,h,o);rt.samples=4}
   else rt=new THREE.WebGLRenderTarget(w,h,o);
   if(gl2||renderer.extensions.get('WEBGL_depth_texture'))rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);// 깊이 24비트(없으면 16비트라 먼 현판·기둥이 겹쳐 보임)
   U.uPx.value.set(1/w,1/h)}
  const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
-  fragmentShader:`uniform sampler2D tD,tZ;uniform float uCon,uSat,uVig,uExp,uLine,uGlow,uDiff;uniform vec3 uLift,uGain,uCam,uCY;uniform vec2 uPx,uNF;varying vec2 vU;
+  fragmentShader:`uniform sampler2D tD;uniform highp sampler2D tZ;uniform float uCon,uSat,uVig,uExp,uLine,uGlow,uDiff;uniform vec3 uLift,uGain,uCam,uCY;uniform vec2 uPx,uNF;varying vec2 vU;
   float Q(vec2 u){return mix(1./uNF.x,1./uNF.y,texture2D(tZ,u).x);}
   float WY(vec2 u,float q){vec2 n=u*2.-1.;return uCam.x+(uCY.z+n.x*uCam.y*uCY.x+n.y*uCam.z*uCY.y)/q;}
   void main(){vec3 c=texture2D(tD,vU).rgb;
-   if(uLine>0.){vec2 ua=vU+vec2(uPx.x,0.),ub=vU-vec2(uPx.x,0.),ue=vU+vec2(0.,uPx.y),uf=vU-vec2(0.,uPx.y);
-    float qc=Q(vU),a=Q(ua),b=Q(ub),e=Q(ue),f=Q(uf),qm=max(max(max(a,b),max(e,f)),qc);
-    float L=(abs(a+b-2.*qc)+abs(e+f-2.*qc))/qm;
-    float ym=max(max(max(WY(ua,a),WY(ub,b)),max(WY(ue,e),WY(uf,f))),WY(vU,qc));
-    float ed=smoothstep(.0009,.0022,L)*(1.-smoothstep(70.,150.,1./qm))*smoothstep(.22,.45,ym);c=mix(c,c*vec3(.20,.19,.30),ed*uLine);}
+   if(uLine>0.){// 윤곽선은 바깥 실루엣만: 앞 물체가 가리는 자리의 '뒤쪽' 화소에, 거리의 4%·14cm 넘는 깊이 차에서만 긋는다(주름·굴곡·무늬엔 선 없음)
+    float qc=Q(vU),T=max(.04,.14*qc);vec2 p=uPx;
+    float a=Q(vU+vec2(p.x,0.)),b=Q(vU-vec2(p.x,0.)),e=Q(vU+vec2(0.,p.y)),f=Q(vU-vec2(0.,p.y));
+    float a2=Q(vU+vec2(2.*p.x,0.)),b2=Q(vU-vec2(2.*p.x,0.)),e2=Q(vU+vec2(0.,2.*p.y)),f2=Q(vU-vec2(0.,2.*p.y));
+    float L1=max(max(a+b-2.*qc,e+f-2.*qc),0.)/max(max(a,b),max(e,f));
+    float L2=max(max(a2+b2-2.*qc,e2+f2-2.*qc),0.)/max(max(a2,b2),max(e2,f2));
+    float ym=max(max(max(WY(vU+vec2(p.x,0.),a),WY(vU-vec2(p.x,0.),b)),max(WY(vU+vec2(0.,p.y),e),WY(vU-vec2(0.,p.y),f))),WY(vU,qc));
+    float ed=max(smoothstep(T,T*1.7,L1),.42*smoothstep(T,T*1.7,L2))*(1.-smoothstep(45.,110.,1./max(max(a,b),max(e,f))))*smoothstep(.22,.45,ym);
+    c=mix(c,c*vec3(.34,.31,.42),ed*uLine);}
    vec3 bl=(texture2D(tD,vU,3.6).rgb+texture2D(tD,vU,5.4).rgb)*.5;
    c=mix(c,1.-(1.-c)*(1.-bl),uDiff);c+=max(bl-.7,0.)*uGlow;
    c=clamp(c*uExp,0.,1.);vec3 s=c*c*(3.-2.*c);c=mix(c,s,uCon);c=c*(1.-.10*c*c);c/=.90;
@@ -67,7 +73,7 @@ const PF1={on:ST1.on,list:[],i:0,scanT:0,K:.0026,hid:0,v:new THREE.Vector3()};wi
   hemi.color.multiply(CH);hemi.groundColor.multiply(CG);hemi.intensity*=.92;sun.color.multiply(CS);sun.intensity*=.96-.36*nk;
   let multi=false;try{multi=AT9.on}catch(e){}
   try{if(!ST1.grade||multi||renderer.getScissorTest()||renderer.getRenderTarget()!==null)inner(s,c);
-   else{const line=AN1.line&&ST1.tier==='hi';mkRT(line);U.uLine.value=line?.8:0;U.uGlow.value=.3*(1-.7*nk);U.uDiff.value=.05*(1-.6*nk);
+   else{const line=AN1.line&&hp&&ST1.tier==='hi';mkRT(line);U.uLine.value=line?.72:0;U.uGlow.value=.3*(1-.7*nk);U.uDiff.value=.05*(1-.6*nk);
     if(line){const e=c.matrixWorld.elements,t=Math.tan(c.fov*Math.PI/360);U.uNF.value.set(c.near,c.far);U.uCam.value.set(e[13],t*c.aspect,t);U.uCY.value.set(e[1],e[5],-e[9])}
     renderer.setRenderTarget(rt);inner(s,c);const I=renderer.info.render;ST1.ic=I.calls;ST1.it=I.triangles;renderer.setRenderTarget(null);U.tD.value=rt.texture;U.tZ.value=rt.depthTexture||null;base(qs,qc)}}
   finally{hemi.color.setHex(S[0]);hemi.groundColor.setHex(S[1]);hemi.intensity=S[2];sun.color.setHex(S[3]);sun.intensity=S[4]}};
