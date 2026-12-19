@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.129-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.130-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1455,14 +1455,18 @@ function ncSleeveGeo(c,V){const M8=NC.slG||(NC.slG=new Map());let g=M8.get(c);if
    const u=Math.max(0,Math.min(1,(ey+.06-y)/.12)),e=u*u*(3-2*u),A=Math.sign(x)===s5?5:7;SI[i*4]=A;SI[i*4+1]=A+1;SI[i*4+2]=0;SI[i*4+3]=0;W[i*4]=1-e;W[i*4+1]=e;W[i*4+2]=0;W[i*4+3]=0}
   g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4))}
  g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));M8.set(c,g);return g}
-function ncChimaSit(g0){if(g0.userData.sit)return g0.userData.sit;const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=p.count;
+// v10.130 the hip and knee heights come from the skeleton (a girl's knee is 4 cm lower than the fixed .52), and the back and sides of the
+// skirt below the hip are folded up onto the seat: left on the torso bone they hung down through the seat (into the pond rim) in torn points
+function ncChimaSit(g0,P){let hy=.9,ky=.52;try{const S=P&&P.ncSkel,m=new THREE.Matrix4();if(S){hy=m.copy(S.boneInverses[1]).invert().elements[13];ky=m.copy(S.boneInverses[2]).invert().elements[13]}}catch(e){}
+ const key=hy.toFixed(3)+ky.toFixed(3);g0.userData.sitK=g0.userData.sitK||{};if(g0.userData.sitK[key])return g0.userData.sitK[key];const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=p.count;
  let z0=1e9,z1=-1e9;for(let i=0;i<N;i++){z0=Math.min(z0,p.getZ(i));z1=Math.max(z1,p.getZ(i))}const cz=(z0+z1)/2,SI=new Float32Array(N*4),SW=new Float32Array(N*4),cl=v=>Math.max(0,Math.min(1,v));
- for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=cl((.93-y)/.13),f=cl((Math.cos(Math.atan2(x,z-cz))+.1)/.6),a=cl(.5+x/.1),kn=y<.52;
+ for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=cl((hy+.03-y)/.13),f=cl((cl((Math.cos(Math.atan2(x,z-cz))+.1)/.6)-.42)/.16),a=cl(.5+x/.22),kn=y<ky;
+  if(y<hy&&f<1){const u=1-f,d=hy-y,yc=hy-d*.12,sp=1+.28*d/hy*u;p.setXYZ(i,x*(1+(sp-1)),y+(yc-y)*u,cz+(z-cz)*(1+(sp-1)))}
   const o0=si.getX(i),o1=si.getY(i);let w0=sw.getX(i),w1=sw.getY(i);const ws=(w0+w1)||1;w0/=ws;w1/=ws;
   SI[i*4]=kn?2:1;SI[i*4+1]=kn?4:3;SI[i*4+2]=0;SI[i*4+3]=o0;
   SW[i*4]=h*f*(1-a);SW[i*4+1]=h*f*a;SW[i*4+2]=h*(1-f);SW[i*4+3]=1-h;
   if(o1!==o0&&w1>0){/* keep the second original bone where the top blends */SW[i*4+3]=(1-h)*w0;if(h<1e-3){SI[i*4+2]=o1;SW[i*4+2]=(1-h)*w1}}}
- g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g0.userData.sit=g;return g}
+ g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g.computeVertexNormals();g0.userData.sitK[key]=g;return g}
 function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===vid)return;if(cur){cur.m.forEach(m=>m.parent&&m.parent.remove(m));P.eb8=null}
  const own=[];P.g.traverse(o=>{if(o.userData.nc8)own.push(o)});
  // v10.83 the head mesh is baked with a hole where its own hair sits; under a different hairdo (a parted, pulled-back hanbok style) that hole
@@ -1480,7 +1484,7 @@ function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===
  own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
  const mat=c=>c.m==='top'?P.tm:c.m==='bottom'?P.bm:c.m==='shoes'?shoeMat:c.m==='skin'?skinM:c.m==='hair'?hairMat:ncFix(c.c);const made=[];
  for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
-  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):c.m==='top'&&/^(hf|hkf|hm|hkm)/.test(V.id)?ncSleeveGeo(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0):g0;return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
+  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):c.m==='top'&&/^(hf|hkf|hm|hkm)/.test(V.id)?ncSleeveGeo(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0,P):g0;if(m.material&&m.material.side!==(st?2:0)){m.material.side=st?2:0;m.material.needsUpdate=true}return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
   const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
  if(P.eb8sc){if(P.eb8sc.userData.on)P.eb8sc.parent&&P.eb8sc.parent.remove(P.eb8sc);P.eb8sc.material=hairMat;P.head.add(P.eb8sc);made.push(P.eb8sc);P.eb8sc.userData.on=1;P.eb8sc=null}
  P.eb8={id:vid,m:made}}
@@ -7567,12 +7571,16 @@ setInterval(()=>{try{TO10.walk(scene)}catch(e){}},1500);
 // The brim goes to the height where the head (hair, topknot) is no wider than the crown's base; the crown base is a little wider, like a real 대우.
 const GF10={q:new Set(),fit(p){const G=p.eg2,H=p.head;if(!G||!H||G.parent!==H)return 1;if(p.eb8&&!p.eb8.m.length)return 0;
  const key=(p.eb8?p.eb8.id:'-')+(p.nc||'');if(G.userData.fk===key)return 1;
- if(G.userData.y0==null)G.userData.y0=G.position.y;const cr=G.children[1];if(cr&&!cr.userData.s0){cr.userData.s0=1;cr.scale.x=cr.scale.z=1.16}
+ if(G.userData.y0==null)G.userData.y0=G.position.y;const cr=G.children[1];
  H.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(H.matrixWorld).invert(),mm=new THREE.Matrix4(),v=new THREE.Vector3(),pts=[];
  H.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q&&q!==H){if(q===G||!q.visible)return;q=q.parent}const a=o.geometry&&o.geometry.attributes.position;if(!a)return;mm.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mm);if(v.y>0)pts.push(v.x,v.y,v.z)}});
  if(pts.length<30)return 0;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,top=-1e9;for(let i=0;i<pts.length;i+=3){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);z0=Math.min(z0,pts[i+2]);z1=Math.max(z1,pts[i+2]);top=Math.max(top,pts[i+1])}
- const cx=(x0+x1)/2,cz=(z0+z1)/2,R=.095*1.16*.97;let by=-1e9;for(let i=0;i<pts.length;i+=3)if(Math.hypot(pts[i]-cx,pts[i+2]-cz)>R)by=Math.max(by,pts[i+1]);
- const base=.075,want=Math.max(base,Math.min(top-.035,by+.006));G.position.set(cx,G.userData.y0+(want-base),cz);G.userData.fk=key;return 1},
+ const cx=(x0+x1)/2,cz=(z0+z1)/2;
+ // v10.130 the brim sat on the very top of the head (the crown base was far narrower than the head), so the head looked as if it pushed up
+ // through the hat. Now the brim goes round the head about 7 cm under its top, and the crown's base is widened to the head there.
+ const want=Math.max(.075,top-.07);let Rh=0;for(let i=0;i<pts.length;i+=3)if(pts[i+1]>=want-.004)Rh=Math.max(Rh,Math.hypot(pts[i]-cx,pts[i+2]-cz));
+ if(cr){const rb=Math.max(.1,Math.min(.17,Rh*1.03)),k=rb.toFixed(3);GF10.cg=GF10.cg||{};const g2=GF10.cg[k]||(GF10.cg[k]=new THREE.CylinderGeometry(.085,rb,.16,16));cr.geometry=g2;cr.scale.set(1,1,1)}
+ const base=.075;G.position.set(cx,G.userData.y0+(want-base),cz);G.userData.fk=key;return 1},
  tick(){for(const p of GF10.q){try{if(!p.eg2||GF10.fit(p))GF10.q.delete(p)}catch(e){GF10.q.delete(p)}}}};
 {const _d=dress;dress=function(p){const r=_d.apply(this,arguments);try{if(p&&p.eg2)GF10.q.add(p)}catch(e){}return r}}
 {const _e=ncEraBody;ncEraBody=function(P){const r=_e.apply(this,arguments);try{if(P&&P.eg2){P.eg2.userData.fk=null;GF10.q.add(P)}}catch(e){}return r}}
@@ -8027,7 +8035,7 @@ function ys10Coat(P){const g=new THREE.Group(),hood=new THREE.Group(),L=P.eb8.m;
 // (cross-legged). playerSit(true,{x,z,h,face,cross}) sits at a given spot (for other code, e.g. a quiet resting place); playerSit(false) stands.
 const PS9={on:false,h:0,x:0,z:0,face:0,cross:0,el:null};
 function ps9Spot(){const x=pos.x,z=pos.z;
- if(era==='1897'&&typeof pond97==='function'&&pond97(x,z,1.6)&&!pond97(x,z,0)){const q=pondPush(x,z,-.25),gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],c=[GC[0]+gu[0]*34+gv[0]*24,GC[1]+gu[1]*34+gv[1]*24];
+ if(era==='1897'&&typeof pond97==='function'&&pond97(x,z,1.6)&&!pond97(x,z,0)){const q=pondPush(x,z,-.08),gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],c=[GC[0]+gu[0]*34+gv[0]*24,GC[1]+gu[1]*34+gv[1]*24];
   const o=pondPush(x,z,.6);return{x:q[0],z:q[1],h:.45,face:Math.atan2(o[0]-q[0],o[1]-q[1])}}
  let best=null,bd=2.2;for(const n of idlers){if(!n.sit8||n.sit8.h<.25||!n.g.visible||n.act==='vend')continue;const g=n.g.position,d=Math.hypot(g.x-x,g.z-z);if(d<bd&&d>.55){bd=d;best={x:x+(g.x-x)*(1-.6/d),z:z+(g.z-z)*(1-.6/d),h:n.sit8.h,face:n.g.rotation.y}}}
  return best||{x,z,h:.03,face:player.g.rotation.y,cross:1}}
