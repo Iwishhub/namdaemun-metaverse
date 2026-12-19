@@ -13,8 +13,9 @@ const platform=window.Capacitor?'capacitor':/AppsInToss|TossApp/i.test(navigator
 
 // 3) 광고 공급자. 하나만 고른다.
 const CFG=window.NDM_ADS||{};
-// 시험용 가짜 광고는 공개판(github.io)에서는 켜지지 않는다.
-const testMode=!/github\.io$/.test(location.hostname)&&(Q.get('adtest')==='1'||LS.get('ndm-adtest',false));
+// 시험용 가짜 광고: 공개판(github.io)에서는 절대 켜지지 않는다. 개발판(그 밖의 주소)은 진짜 광고 계정이 없으면 기본으로 켜진다.
+const isPublic=/github\.io$/.test(location.hostname);
+const testMode=!isPublic&&(Q.get('adtest')==='1'||LS.get('ndm-adtest',false)||!(CFG.h5&&/^ca-pub-\d+$/.test(CFG.h5)));
 let provider=null;
 if(testMode)provider='mock';
 else if(CFG.h5&&/^ca-pub-\d+$/.test(CFG.h5)){
@@ -56,9 +57,9 @@ const wonS=n=>{try{return G().won(n)}catch(e){return n.toLocaleString()+'원'}};
 function mockAd(){return new Promise(res=>{
   const o=document.createElement('div');o.id='dumAd';
   o.innerHTML=`<div class="dumAdBox"><b>${t('mock')}</b><span id="dumAdT">5</span><button id="dumAdX">${t('close')}</button></div>`;
-  document.body.appendChild(o);let n=5,ok=false;
-  const iv=setInterval(()=>{n--;const e=o.querySelector('#dumAdT');if(e)e.textContent=n>0?n:'✓';if(n<=0){ok=true;clearInterval(iv)}},1000);
-  o.querySelector('#dumAdX').onclick=()=>{clearInterval(iv);o.remove();res(ok?'viewed':'dismissed')};
+  document.body.appendChild(o);const t0=Date.now();let ok=false;
+  const iv=setInterval(()=>{const n=5-Math.floor((Date.now()-t0)/1000);const e=o.querySelector('#dumAdT');if(e)e.textContent=n>0?n:'✓';if(n<=0){ok=true;clearInterval(iv)}},250);
+  o.querySelector('#dumAdX').onclick=()=>{clearInterval(iv);o.remove();res(ok||Date.now()-t0>=5000?'viewed':'dismissed')};
 })}
 function h5Ad(){return new Promise(res=>{let shown=false,out='none';
   adBreak({type:'reward',name:'dum',
@@ -84,11 +85,25 @@ function ask(){
     if(r==='viewed'){const s2=st();s2.n++;s2.last=Date.now();LS.set('ndm-dum',s2);try{G().earn(RULE.reward,t('why'))}catch(e){}}
     else toast(t(r==='dismissed'?'skip':'none'));refresh()};
 }
+// 5) 후원 버튼: window.NDM_SUPPORT=[{label:'토스로 후원',url:'https://toss.me/...'},{label:'Ko-fi',url:'https://ko-fi.com/...'}].
+//    링크가 없으면 공개판에서는 숨고, 개발판에서는 '준비 중' 안내로 보인다. 후원은 게임 속 혜택과 관계없다.
+const SUP=(window.NDM_SUPPORT||[]).filter(x=>x&&/^https:\/\//.test(x.url));
+Object.assign(T,{sbtn:['💛 후원','💛 Support','💛 応援','💛 支持'],
+ stitle:['남대문 메타버스 응원하기','Support Namdaemun Metaverse','南大門メタバースを応援','支持南大门元宇宙'],
+ sbody:['재미있게 둘러보셨다면 후원으로 응원해 주세요. 더 많은 골목과 시대를 만드는 데 씁니다. 후원해도 게임 속 혜택은 없어요.','If you enjoyed the walk, you can support us. It helps build more alleys and eras. Support gives no in-game perks.','楽しんでいただけたら応援してください。路地や時代を増やすのに使います。ゲーム内の特典はありません。','如果喜欢，欢迎支持我们，用于制作更多街巷和年代。支持不会带来游戏内奖励。'],
+ snone:['(개발판 시험) 후원 링크를 아직 넣지 않았어요.','(Dev test) No support link yet.','（開発版テスト）応援リンクはまだありません。','（开发版测试）还没有支持链接。']});
+function support(){const o=document.createElement('div');o.id='dumAsk';
+  const links=SUP.map(x=>`<a class="pri" href="${x.url.replace(/"/g,'&quot;')}" target="_blank" rel="noopener">${x.label.replace(/[<>&]/g,'')}</a>`).join('');
+  o.innerHTML=`<div class="dumBox"><h3>${t('stitle')}</h3><p>${t('sbody')}</p>${links?'':`<small>${t('snone')}</small>`}<div>${links}<button id="dumNo">${t('close')}</button></div></div>`;
+  document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.id==='dumNo'||e.target.tagName==='A')o.remove()}}
+let sbtn=null;
 let btn=null;
-function refresh(){if(!btn)return;btn.textContent=t('btn');btn.title=t('title');btn.hidden=!provider||kid()||st().n>=RULE.daily}
+function refresh(){if(sbtn){sbtn.textContent=t('sbtn');sbtn.title=t('stitle');sbtn.hidden=!SUP.length&&isPublic}
+  if(!btn)return;btn.textContent=t('btn');btn.title=t('title');btn.hidden=!provider||kid()||st().n>=RULE.daily}
 function mount(){const w=document.getElementById('bWallet');if(!w||btn)return;
-  btn=document.createElement('button');btn.id='bDum';btn.onclick=ask;w.after(btn);refresh();setInterval(refresh,4000)}
-const css=document.createElement('style');css.textContent=`#bDum{color:#a66f00;font-weight:700}#bDum[hidden]{display:none}
+  btn=document.createElement('button');btn.id='bDum';btn.onclick=ask;w.after(btn);
+  sbtn=document.createElement('button');sbtn.id='bSup';sbtn.onclick=support;btn.after(sbtn);refresh();setInterval(refresh,4000)}
+const css=document.createElement('style');css.textContent=`#bDum{color:#a66f00;font-weight:700}#bSup{color:#c4302b}#bDum[hidden],#bSup[hidden]{display:none}.dumBox a{flex:1;padding:10px;border-radius:10px;text-align:center;text-decoration:none;background:#c4302b;color:#fff}
 #dumAsk,#dumAd{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0006}
 .dumBox{background:#fff;border-radius:14px;padding:18px 20px;width:min(340px,88vw);box-shadow:0 10px 30px #0004}.dumBox h3{margin:0 0 6px;font-size:17px}.dumBox p{margin:0 0 6px}.dumBox small{color:#6f6c66}.dumBox div{display:flex;gap:8px;margin-top:12px}.dumBox button{flex:1;padding:10px;border-radius:10px;background:#f0eee9}.dumBox .pri{background:#c4302b;color:#fff}
 .dumAdBox{background:#222;color:#fff;border-radius:12px;width:min(420px,90vw);aspect-ratio:16/9;display:grid;place-items:center;gap:6px;padding:14px}.dumAdBox span{font-size:34px;font-weight:900}.dumAdBox button{padding:8px 16px;border-radius:8px;background:#fff;color:#111}
@@ -96,5 +111,5 @@ const css=document.createElement('style');css.textContent=`#bDum{color:#a66f00;f
 document.head.appendChild(css);
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',mount);else mount();
 
-window.NDMApp={platform,provider:()=>provider,showRewarded,rule:RULE,state:st};
+window.NDMApp={platform,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
 })();
