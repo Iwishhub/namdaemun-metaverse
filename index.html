@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.154</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.156</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8417,7 +8417,7 @@ function rx9Build(){const L=[];let title='';const N=near;
  if(N&&N.s){const sh=N.s,v0=rx9VendorOnly(sh);title=sh.n;L.push({l:'구경하기',f:()=>{openShop(sh);if(v0){rx10Do(v0,'face',2.6,.2);rx10Do(v0,'nod',1.2,.5);emote(v0,rx9T('browse',v0),2,1)}}});const fd=rx9Food(sh);
   if(fd)L.push({l:fd.p?TCF('사 먹기 · {0}',won(fd.p)):'맛보기',raw:1,f:()=>{if(fd.p){if(wallet<fd.p){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}wallet-=fd.p;save('ndm-money',wallet);renderWallet()}
    const v=v0;if(v){emote(v,rx9T('eat',v),2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}if(fd.id)eat(fd.id);else rx9EatName(fd.n)}});
-  if(typeof ECAT!=='undefined'&&ECAT[sh.cat]){if(v0)L.push({l:'흥정하기',f:()=>{const v=v0;rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1);RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'조금만 깎아 주세요',1.8,1);const ok=rnd()<.45;setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 상인이 깎아 주었어요':'흥정 실패. 상인이 웃으며 고개를 저어요'))},1100)}})}
+  if(typeof ECAT!=='undefined'&&ECAT[sh.cat]){if(v0)L.push({l:'흥정하기',f:()=>{const v=v0;window.fc13&&fc13(v,4);rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1);RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'조금만 깎아 주세요',1.8,1);const ok=rnd()<.45;setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 상인이 깎아 주었어요':'흥정 실패. 상인이 웃으며 고개를 저어요'))},1100)}})}
   else if(canHaggle(sh.cat)&&CAT[sh.cat]){const it=CAT[sh.cat].slice(0,5).map((_,i)=>`${sh.cat}#${i}`).find(id=>!tried[id]&&priceOf(id)>0);if(it)L.push({l:'흥정하기',f:()=>{openShop(sh);hagOpen=it;hagMsg='';renderGoods(openKey)}})}
   if(v0)L.push({l:'상인에게 인사하기',f:()=>rx9Greet(v0)})}
  if(N&&N.f){title=title||fN(N.f);L.push({l:'알아보기',f:()=>openFeat(N.f)});const A=typeof ACT!=='undefined'&&ACT[N.f.id];if(actOk(N.f.id,A))L.push({l:A[0],f:A[1]})}
@@ -8505,7 +8505,17 @@ function rx10Glance(x,z,r,max,skip){const C=[];for(const n of [...npcs,...crowd,
 function rx9VendorOnly(sh){let best=null,bd=6;for(const n of idlers){if(n.act!=='vend'||!n.g.visible)continue;const d=Math.hypot(n.g.position.x-sh.px,n.g.position.z-sh.pz),dp=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if(d<bd&&dp<9){bd=d;best=n}}return best}
 rx9Vendor=function(sh){return rx9VendorOnly(sh)};
 const RX10Y={kid:/^(k|hk|gk|bk)/};
-rx9Greet=function(n,talk){RX9.anim={k:talk?'talk':'bow',t0:rx10Now()};emote(player,talk?rx9T('ask',n):rx9T('me',n),1.8,1);if(!n)return;
+// ---- v10.156 FC13: the player turns to the person they greet or talk to (user: "인사하기나 대화를 하면 대화 대상 쪽을 향하게") ----
+// a short smooth turn of the body toward them (about a third of a second), held while the exchange lasts; moving the stick ends it at once.
+// not while seated, driving, riding, eating, on a tour or in a close-up: those keep their own facing.
+window.FC13=null;
+window.fc13=function(n,hold){try{if(!n||!n.g||!player)return;FC13={n,until:rx10Now()+(hold||3.2)}}catch(e){}};
+window.fc13Tick=function(dt,moving){const F=FC13;if(!F)return;
+ if(moving||rx10Now()>F.until||!F.n.g||!F.n.g.visible){FC13=null;return}
+ if(drive||ride||(typeof eating!=='undefined'&&eating)||(typeof PS9!=='undefined'&&PS9.on)||(typeof SHOW!=='undefined'&&SHOW)||(typeof tour!=='undefined'&&tour))return;
+ const v=new THREE.Vector3();F.n.g.getWorldPosition(v);const dx=v.x-pos.x,dz=v.z-pos.z;if(Math.hypot(dx,dz)<.25)return;
+ let d=Math.atan2(dx,dz)-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*7);player.guIdle=0};
+rx9Greet=function(n,talk){RX9.anim={k:talk?'talk':'bow',t0:rx10Now()};emote(player,talk?rx9T('ask',n):rx9T('me',n),1.8,1);if(!n)return;fc13(n,talk?4:3.2);
  const kid=n.age8==='child',old=n.age8==='senior';
  rx10Do(n,'face',talk?4:3.2,.5);if(talk){rx10Do(n,'talk',2.4,1);rx10Do(n,'nod',1.4,2.6)}else rx10Do(n,'bow',1.6,.9,{deep:kid?.5:old?.25:.38});
  setTimeout(()=>{try{if(n.g.visible)emote(n,talk?rx9T('talk',n):rx9T('greet',n),2.4,1)}catch(e){}},900);
@@ -8943,7 +8953,7 @@ function tickBody(){
   if(!followAnim&&m<=.05&&typeof fr9Walk==='function'){try{followAnim=fr9Walk(dt)}catch(e){}}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}if(window.SKW)SKW.pl=0;
   const FL13=(window.SKW&&SKW.on?SKW.y:0);vy-=19*dt;pos.y=Math.max(FL13,pos.y+vy*dt);if(pos.y===FL13&&vy<0)vy=0;
-  animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
+  animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}try{window.fc13Tick&&fc13Tick(dt,m>.05||!!followAnim)}catch(e){}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
   try{sepTick(dt);sp12(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)&&!halt){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
   for(const p of plazaWalkers){if(p.sh10)continue;if(p.rx12h&&p.rx12h>performance.now()/1000){animate(p,0,dt);continue}if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
@@ -10480,7 +10490,8 @@ Object.assign(SRC,{
  h50c:['서울연구원 데이터서울, 「일상소비 생활」 (화랑 약 40환, 진달래 100환·1957)','https://data.si.re.kr/data-seoul/%EC%A7%80%ED%91%9C%EB%A1%9C-%EB%B3%B8-%EC%84%9C%EC%9A%B8-%EB%B3%80%EC%B2%9C-2010/346'],
  h50b:['내 손안에 서울, 「광복 70년 서울의 변천사」 (1955 버스 2원·영화 35원 = 지금 단위, 당시 20환·350환)','https://mediahub.seoul.go.kr/archives/900732'],
  h50r:['에브리뉴스, 「쌀 한가마니 값 1950년대는 위풍당당」 (1958 쌀 80kg 26,766환, 가구 월급 93,272환)','http://www.everynews.co.kr/news/articleView.html?idxno=28658'],
- h50y:['한국민족문화대백과사전, 「엿」','https://encykorea.aks.ac.kr/Article/E0035926']});
+ h50y:['한국민족문화대백과사전, 「엿장수」 (판엿을 쇠붙이와 가위로 끊어 팖, 종이·쇠·빈병 같은 고물과 바꿔 줌)','https://encykorea.aks.ac.kr/Article/E0037163'],
+ h50z:['서울신문, 「솜씨 | 엿장수 가위소리」 (2010, 흰 가락엿·모판엿, 구멍 난 고무신과 바꿔 먹기, 엿치기)','https://m.seoul.co.kr/news/2010/10/31/20101031401001']});
 // [이름, 값(환), 근거 r=기록·e=추정·x=팔지 않음, 종류 eat/top/shoes/hand, 설명]
 const H50={
  e50_us:[['미제 초콜릿 한 개',100,'e','eat','미군 부대에서 흘러나온 귀한 과자. 담배 한 갑 값과 비슷하게 매김'],['미제 껌 한 통',30,'e','eat','아이들이 미군 트럭을 따라다니며 외치던 그 껌'],['군용 담요',1500,'e','hand','겨울을 나는 데 귀한 물건'],['군화',2000,'e','shoes','튼튼해서 인기였던 신발']],
@@ -10490,7 +10501,7 @@ const H50={
  e50_dye:[['검게 물들인 군복',1000,'e','top','염색 삯을 포함한 값'],['군복 수선',0,'x','','몸에 맞게 줄이는 일. 옷을 사면 그냥 맞춰 줘요']],
  e50_cig:[['양담배',0,'x','','단속 대상이던 외국 담배. 놀이에서는 팔지 않아요. 참고로 국산 진달래는 한 갑 100환(1957), 화랑은 약 40환이었어요','h50c'],['외국 화장품 (크림)',300,'e','hand','미제 크림 한 통'],['미제 라이터',0,'x','','놀이에서는 팔지 않아요']],
  e50_shoe:[['검정 고무신',150,'e','shoes','질기고 싸서 누구나 신던 신'],['흰 고무신',200,'e','shoes','나들이용'],['양은 냄비',300,'e','hand','가볍고 싼 냄비'],['성냥 한 갑',10,'e','hand','살림 필수품']],
- e50_yeot:[['엿 한 가락',10,'e','eat','가위 장단에 맞춰 끊어 주는 엿'],['고물과 엿 바꾸기',0,'t','','빈 깡통·빈 병·헌 고무신 같은 고물 하나에 엿 한 가락','h50y']]};
+ e50_yeot:[['엿 한 가락',10,'e','eat','하얀 밀가루를 묻힌 가락엿. 엿가위 등으로 툭 쳐서 끊어 줘요','h50z'],['고물과 엿 바꾸기',0,'t','','빈 깡통·빈 병·헌 고무신 같은 고물 하나에 엿 한 가락','h50y']]};
 ECAT.e50_yeot={n:'엿장수 리어카',src:'h50y',it:[['엿','가위로 끊어 파는 엿'],['고물 바꾸기','고물을 가져오면 엿과 바꿔 줌']],note:'리어카 모습은 연출입니다.'};
 CATNAME.e50_yeot='엿장수 리어카';
 // each 1950 stall gets a CAT list of the things it really sells, priced in today's won (환 × 60), so bag, wearing and eating all work as before
@@ -10519,12 +10530,17 @@ function h50Buy(id){const it=item(id);if(!it||!it.p)return;const p=priceOf(id);i
  if(ate){setTimeout(()=>eat(id),900);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}try{renderBag()}catch(e){}try{renderInv()}catch(e){}try{checkQuests()}catch(e){}
  const v=h50VendorAt();if(v){try{emote(v,TC(ate?'맛있게 드세요':'잘 쓰세요'),2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}catch(e){}}
  if(openKey&&ECAT[openKey])try{eraGoods(openKey)}catch(e){}}
+// 가락엿 in the hand (사용자 지적 2026-12-19: 노란 공 모양이 이상함) — a cream-white floured stick, holes showing at the snapped ends
+{const _eh=eat11Hand;eat11Hand=function(n,fc){if(!/엿/.test(String(n||'')))return _eh.apply(this,arguments);const G=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.014,.015,.16,10),L(0xf3ecdc));st.scale.set(1,1,.85);G.add(st);
+  for(const y of[.0802,-.0802]){const h=new THREE.Mesh(new THREE.CircleGeometry(.0045,8),L(0x9a8a6a));h.position.set(.003,y,.002);h.rotation.x=y>0?-Math.PI/2:Math.PI/2;G.add(h);const h2=h.clone();h2.position.set(-.005,y,-.003);h2.scale.setScalar(.7);G.add(h2)}
+  G.rotation.x=.35;G.userData.r=.03;return G}}
 // a canned food leaves an empty can behind (scrap for the taffy man)
 {const _eat=eat;eat=function(id){const r=_eat.apply(this,arguments);try{if(/통조림/.test(rawName(id)))setTimeout(()=>h50AddJunk(1,'빈 깡통'),6500)}catch(e){}return r}}
 function h50VendorAt(){const s=near&&near.s;if(!s)return null;try{return rx9VendorOnly(s)}catch(e){return null}}
 function h50Haggle(ck,v){const ids=H50[ck].map((r,i)=>H50ID[ck+'#'+i]).filter(Boolean);if(!ids.length)return;
  if(ids.every(id=>tried[id])){toast(TC('이 천막에서는 이미 흥정했어요'));return}
- if(v){rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1)}RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'좀 싸게 해 줘요',1.8,1);
+ if(v){window.fc13&&fc13(v,4);rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1)}RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'좀 싸게 해 줘요',1.8,1);
  const ok=rnd()<.5;ids.forEach(id=>{tried[id]=1;if(ok)deal[id]=.1});save('ndm-tried',tried);save('ndm-deal',deal);
  setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 이 천막 물건을 1할(10%) 깎아 줘요':'흥정 실패. 상인이 값을 그대로 받겠대요'));if(openKey===ck)try{eraGoods(ck)}catch(e){}},1100)}
 function h50Trade(){const v=h50VendorAt();if(h50Junk<1){toast(TC('고물이 없어요. 무너진 건물 둘레에서 빈 깡통이나 빈 병을 찾아보세요'));if(v)emote(v,TC('고물 가져오면 엿 줘!'),2,1);return}
@@ -10542,13 +10558,13 @@ const H50NOTE=()=>`<details class="h50d"><summary>${TC('1950년대 돈 이야기
  goods.innerHTML=`<h3>${TC('그 시절 물건과 값')}</h3><p class="src">${TCF('값은 1950년대 후반 무렵 · 단위 환 · 가진 돈 {0}',hwan(h50Of(wallet)))}${s?` · ${TC('품목 출처')} <a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:''}${E.note?' · '+esc(TC(E.note)):''}</p>`+
  H50[ck].map((r,i)=>{const id=H50ID[ck+'#'+i],badge=r[2]==='r'?`<span class="badge">${TC('기록')}</span>`:r[2]==='e'?`<span class="badge ex">${TC('추정')}</span>`:'';
   const src=r[5]&&SRC[r[5]]?` <a href="${SRC[r[5]][1]}" target="_blank" rel="noopener">${TC('출처')}</a>`:'';
-  if(r[2]==='t')return`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))} · ${TCF('가진 고물 {0}개',h50Junk)}${src}</span></div><em class="q">${TC('고물 1개')}</em><div class="acts"><button class="add" data-h50t="1">${TC('바꾸기')}</button></div></li>`;
+  if(r[2]==='t')return(ck==='e50_yeot'?`<li class="item"><div><b>${TC('아이들에게 엿 사 주기')}</b><span class="d">${TC('리어카 앞 아이 둘에게 한 가락씩')}</span></div><em>${hwan(20)}</em><div class="acts"><button class="add" data-h50k="buy">${TC('사 주기')}</button></div></li><li class="item"><div><b>${TC('아이들과 엿 나눠 먹기')}</b><span class="d">${TC('한 가락을 사서 똑똑 끊어 셋이 나눠 먹어요')}</span></div><em>${hwan(10)}</em><div class="acts"><button class="add" data-h50k="share">${TC('나눠 먹기')}</button></div></li>`:'')+`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))} · ${TCF('가진 고물 {0}개',h50Junk)}${src}</span></div><em class="q">${TC('고물 1개')}</em><div class="acts"><button class="add" data-h50t="1">${TC('바꾸기')}</button></div></li>`;
   if(r[2]==='x')return`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))}${src}</span></div><em class="q">${TC('팔지 않음')}</em><span></span></li>`;
   const h=h50Hw(id),dl=deal[id];
   return`<li class="item"><div><b>${badge}${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))}${src} · ${TCF('지금 돈 약 {0}',won(priceOf(id)))}</span></div><em>${dl?`<s>${hwan(r[1])}</s>`:''}${hwan(h)}</em><div class="acts"><button class="add" data-h50="${esc(id)}">${TC(r[3]==='eat'?'사 먹기':'사기')}</button></div></li>`}).join('')+
  (H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!tried[H50ID[ck+'#'+i]])?`<li class="item"><div><span class="d">${TC('흥정은 한 천막에 한 번. 잘되면 1할 깎아 줘요.')}</span></div><span></span><div class="acts"><button class="hg" data-h50h="${esc(ck)}">${TC('흥정')}</button></div></li>`:'')+H50NOTE()}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-h50],[data-h50t],[data-h50h]');if(!b||!b.closest('#goods'))return;e.stopPropagation();
- if(b.dataset.h50)h50Buy(b.dataset.h50);else if(b.dataset.h50t)h50Trade();else h50Haggle(b.dataset.h50h,h50VendorAt())},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h50],[data-h50t],[data-h50h],[data-h50k]');if(!b||!b.closest('#goods'))return;e.stopPropagation();
+ if(b.dataset.h50k){h50Treat(b.dataset.h50k);return}if(b.dataset.h50)h50Buy(b.dataset.h50);else if(b.dataset.h50t)h50Trade();else h50Haggle(b.dataset.h50h,h50VendorAt())},true);
 {const st=document.createElement('style');st.textContent='.h50d{margin:10px 0 4px;font-size:13px;line-height:1.5}.h50d summary{cursor:pointer;font-weight:700;padding:6px 0}.h50d ul{margin:4px 0 6px;padding-left:18px}.h50d li{margin:3px 0}';document.head.appendChild(st)}
 // bag: scrap count line
 {const _rb=renderBag;renderBag=function(){const r=_rb.apply(this,arguments);try{const el=$('#bagList');if(el&&h50Junk>0)el.insertAdjacentHTML('beforeend',`<li class="item"><div><b>🥫 ${TC('고물')}</b><span class="d">${TCF('{0}개 · 1950년대 엿장수에게 엿과 바꿔요',h50Junk)}</span></div><span></span></li>`)}catch(e){}return r}}
@@ -10564,44 +10580,93 @@ function h50Build(grp){
   // a two-wheeled handcart with a flat wooden tray of taffy slabs and the big scissors
   B(1.0,.06,1.6,'#7a5a3a',0,.8,0);for(const x of[-.52,.52])B(.04,.12,1.6,'#6a4a30',x,.88,0);for(const x of[-.6,.6]){const w=cyl(.3,.05,M('#2a2a2a'),x,.3,.1,G,14);w.rotation.z=Math.PI/2}
   for(const x of[-.35,.35]){const h=cyl(.022,.85,M('#6a4a30'),x,.8,-1.15,G,5);h.rotation.x=Math.PI/2}
-  B(.86,.05,1.1,'#d8c39a',0,.86,.1);for(let q=0;q<10;q++)B(.07,.035,.42,q%2?'#c99a52':'#b8843e',-.34+(q%5)*.17,.9,-.15+Math.floor(q/5)*.5);
-  const sc=new THREE.Group();sc.position.set(.3,.92,.55);sc.rotation.y=.6;G.add(sc);for(const r of[-.18,.18]){const bl=box(.035,.012,.42,M('#5a5a5a'),0,0,0,sc,false);bl.rotation.y=r}
+  B(.86,.05,1.1,'#8a6a44',0,.86,.1);B(.8,.03,.5,'#e9dcbc',0,.9,-.12);{const bc=['#c4302b','#2f7a4a','#d9a62a','#3a5a9a','#f2efe8'];for(let q=0;q<18;q++)B(.03,.012,.02,bc[q%5],-.34+hash(q,3)*.68,.92,-.33+hash(q,5)*.42)}
+  for(let q=0;q<9;q++){const st=cyl(.013,.4,M(q%3?'#f4eee0':'#ece2c8'),-.3+(q%5)*.04+(q>4?.02:0),.905+(q>4?.025:0),.38,G,7);st.rotation.x=Math.PI/2;st.rotation.z=(q%3-1)*.06}
+  const sc=new THREE.Group();sc.position.set(.3,.95,.18);sc.rotation.y=.6;G.add(sc);for(const r of[-.18,.18]){const bl=box(.035,.012,.42,M('#5a5a5a'),0,0,0,sc,false);bl.rotation.y=r}
   sign('엿 · 고물 삽니다','#e8d9b8','#3a2416',1.05,.3,G,0,1.25,-.85,Math.PI);
   const V=eraPerson('1950',S.x+S.lat[0]*1.05,S.z+S.lat[1]*1.05,Math.atan2(-S.lat[0],-S.lat[1]),{act:'vend',call:'엿 사려~ 고물 받아요!',fem:false,i:3});
   h50Yeot={V,x:S.x,z:S.z,sc};
   const[sx,sz]=[S.x-S.lat[0]*1.2,S.z-S.lat[1]*1.2];shops.push({n:'엿장수 리어카',cat:'e50_yeot',px:sx,pz:sz,era8:'1950',eraStall:1});
   {const f=FP.e50_yeotcart;if(f){f.px=sx;f.pz=sz;try{const m=markers.find(q=>q.userData.f===f);if(m)m.position.set(sx,m.position.y,sz)}catch(e){}}}
-  for(let q=0;q<2;q++)eraPerson('1950',S.x-S.lat[0]*1.6+S.d[0]*(q?.7:-.5),S.z-S.lat[1]*1.6+S.d[1]*(q?.7:-.5),Math.atan2(S.lat[0],S.lat[1]),{act:'browse',kid:true,i:5+q})}
- // scrap piles: an empty can, a bottle and rusty bits beside the street, mostly near the burnt-out shells
- const ruins=blds.filter(b=>b.ruin50).map(b=>{let x=0,z=0;b.p.forEach(p=>{x+=p[0];z+=p[1]});return[x/b.p.length,z/b.p.length]});
- const targets=(ruins.length?ruins:[[0,0]]).filter((p,i)=>i%Math.max(1,Math.floor(ruins.length/8))===0).slice(0,8);
+  h50Yeot.kids=[];for(let q=0;q<2;q++)h50Yeot.kids.push(eraPerson('1950',S.x-S.lat[0]*1.6+S.d[0]*(q?.7:-.5),S.z-S.lat[1]*1.6+S.d[1]*(q?.7:-.5),Math.atan2(S.lat[0],S.lat[1]),{act:'browse',kid:true,fem:q===1,i:5+q}))}
+ // scrap: tucked into corners against walls all over the area, away from the main market street, so it has to be looked for (사용자 의견 2026-12-19)
+ const mpD=(x,z)=>{let d=1e9;for(let k=0;k<mainPath.length-1;k++)d=Math.min(d,segDist(x,z,mainPath[k],mainPath[k+1])[0]);return d};
+ H50P.length=0;edges.forEach((e,ei)=>{if(Math.hypot(e.m[0]-40,e.m[1]+60)>175)return;for(const end of[0,1]){const c=end?e.c:e.a,sg=end?-1:1;
+  const x=c[0]+e.d[0]*.7*sg+e.n[0]*.45,z=c[1]+e.d[1]*.7*sg+e.n[1]*.45;if(!free(x,z)||mpD(x,z)<7)continue;if(cartPts.some(([q])=>Math.hypot(q[0]-x,q[1]-z)<4))continue;H50P.push({x,z,h:hash(ei,end+91)})}});
+ H50P.sort((p,q)=>p.h-q.h);
  const kinds=['빈 깡통','빈 병','헌 고무신','쇠붙이'];
- targets.forEach((t,i)=>{const S=h50Spot(t[0],t[1],7,1);if(!S)return;const g=new THREE.Group();g.position.set(S.x+S.lat[0]*.6,0,S.z+S.lat[1]*.6);g.rotation.y=i*1.7;g.scale.setScalar(1.35);grp.add(g);const k=kinds[i%4];
+ for(let i=0;i<12;i++){const g=new THREE.Group();g.visible=false;grp.add(g);const k=kinds[i%4];
   if(k==='빈 깡통'){const c=cyl(.06,.14,M('#9a9a96'),0,.07,0,g,8);c.rotation.z=Math.PI/2;cyl(.06,.13,M('#b8322a'),.18,.065,.1,g,8)}
   else if(k==='빈 병'){const b=cyl(.05,.24,M('#3f6a4a'),0,.06,0,g,8);b.rotation.z=Math.PI/2;cyl(.05,.22,M('#7a6a4a'),.15,.11,.12,g,8)}
   else if(k==='헌 고무신'){box(.1,.06,.27,M('#1d1d1f'),0,.03,0,g,false);box(.1,.06,.27,M('#2a2a2a'),.14,.03,.06,g,false).rotation.y=.5}
   else{box(.3,.03,.08,M('#7a4a2e'),0,.02,0,g,false).rotation.y=.4;box(.2,.05,.05,M('#5a3a22'),.06,.05,.08,g,false)}
-  box(.5,.03,.4,M('#6b6258'),.05,.012,.02,g,false);H50J.push({x:g.position.x,z:g.position.z,g,k,t:0})})}
-function h50JunkNear(){if(!H50on())return null;const now=performance.now()/1000;let b=null,bd=1.8;for(const j of H50J){if(j.t>now)continue;const d=Math.hypot(j.x-pos.x,j.z-pos.z);if(d<bd){bd=d;b=j}}return b}
-function h50Pick(j){j.t=performance.now()/1000+240;j.g.visible=false;RX9.anim={k:'bow',t0:performance.now()/1000};try{mClick()}catch(e){}h50AddJunk(1,j.k)}
+  g.scale.setScalar(1.3);const j={g,k,t:0,x:0,z:0};H50J.push(j);h50Place(j,i)}}
+// a scrap spot far from the others still lying about (spread over the whole area)
+const H50P=[];
+function h50Place(j,seed){const used=H50J.filter(q=>q!==j&&q.g.visible);let best=null,bs=-1;const n=H50P.length;if(!n){j.g.visible=false;return}
+ for(let k=0;k<Math.min(n,40);k++){const c=H50P[Math.floor((seed!=null?hash(seed,k+7):Math.random())*n)];if(Math.hypot(c.x-pos.x,c.z-pos.z)<12&&seed==null)continue;let dmin=1e9;for(const q of used)dmin=Math.min(dmin,Math.hypot(q.x-c.x,q.z-c.z));if(dmin>bs){bs=dmin;best=c}}
+ best=best||H50P[0];j.x=best.x;j.z=best.z;j.g.position.set(best.x,0,best.z);j.g.rotation.y=(seed||0)*1.7+Math.random();j.g.visible=true;j.t=0}
+// picked scrap comes back after 3 minutes, somewhere else
+setInterval(()=>{try{const now=performance.now()/1000;for(const j of H50J)if(!j.g.visible&&j.t&&now>=j.t)h50Place(j)}catch(e){}},5000);
+function h50JunkNear(){if(!H50on())return null;const now=performance.now()/1000;let b=null,bd=2.2;for(const j of H50J){if(!j.g.visible)continue;const d=Math.hypot(j.x-pos.x,j.z-pos.z);if(d<bd){bd=d;b=j}}return b}
+function h50Pick(j){j.t=performance.now()/1000+180;j.g.visible=false;RX9.anim={k:'bow',t0:performance.now()/1000};try{mClick()}catch(e){}h50AddJunk(1,j.k)}
 // the cart is also a place in the list and on the map; standing at it, the cart's own menu wins over the place card
 {const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!H50on()||!h50Yeot||window.__in)return null;const s=shops.find(q=>q.cat==='e50_yeot');if(!s||Math.hypot(s.px-pos.x,s.pz-pos.z)>4.5)return null;return{s,key:s}}}
 try{I18N.FT.e50_yeotcart=[['Taffy cart','飴売りの屋台','麦芽糖小推车'],['A taffy seller pushing a handcart, clacking big scissors. Buy a stick of taffy for 10 hwan, or swap a piece of scrap (an empty can, bottle or old rubber shoe) for one. Scrap lies round the ruined buildings.','大きなはさみを鳴らして手押し車で飴を売る飴屋。飴一本10ファン、またはくず物1つと交換できます。','推着小车、敲着大剪刀卖麦芽糖的小贩。一根10圜，也可以用一件废品换。']]}catch(e){}
+// ---- H50b (사용자 요청 2026-12-19): treat the children at the taffy cart, their delight and thanks; sweet things bring a smile
+const H50SW=/엿|초콜릿|껌|비스킷|과일 통조림|사탕|호떡|꿀|붕어빵|꽈배기|계란빵|빙수|약과|강정|캔디|달고나|솜사탕|팥|찐빵/;
+function h50Face(P,kind){if(!P||!P.head)return;try{if(P.nc&&typeof NC!=='undefined'&&NC.V[P.nc]&&NC.V[P.nc].faceX){plFace(P,kind?(kind==='cute'?'happy':kind==='star'?'beam':kind):null);return}
+  const fm=P.head.children.find(o=>o.geometry===FACEG);if(!fm)return;if(kind){if(!P.h50f)P.h50f=fm.material;const m=pFaceGet(!!P.fem,kind);if(fm.material!==m){fm.material=m;if(P.faceD)P.faceD.material=m}}else if(P.h50f){fm.material=P.h50f;if(P.faceD)P.faceD.material=P.h50f;P.h50f=null}}catch(e){}}
+const h50Now=()=>performance.now()/1000;
+function h50KidsFree(){return h50Yeot&&h50Yeot.kids&&h50Yeot.kids.every(K=>!K.h50j||h50Now()-K.h50j.t0>K.h50j.dur)}
+function h50Stick(K,len){try{const H=eat10HandPos(K,1),m=new THREE.Mesh(new THREE.CylinderGeometry(.012,.013,len,8),new THREE.MeshLambertMaterial({color:0xf3ecdc}));m.position.copy(H.p);m.rotation.x=.3;H.par.add(m);return m}catch(e){return null}}
+const H50THX=[['와아! 엿이다!','고맙습니다!!','최고예요!'],['우와, 진짜요?','고맙습니다!','잘 먹겠습니다!']];
+function h50Treat(mode){if(!h50Yeot||!h50Yeot.kids)return;if(!h50KidsFree()){toast(TC('아이들이 아직 엿을 먹고 있어요'));return}
+ const cost=(mode==='buy'?20:10)*H50R;if(wallet<cost){toast(TCF('돈이 모자라요. {0} 필요한데 {1} 있어요. 미션이나 놀이로 돈을 모아 보세요',hwan(cost/H50R),hwan(h50Of(wallet))));return}
+ wallet-=cost;save('ndm-money',wallet);renderWallet();try{document.querySelector('#card').hidden=true}catch(e){}
+ const V=h50Yeot.V;if(V){try{rx10Do(V,'face',3,0);rx10Do(V,'nod',1.2,.3)}catch(e){}emote(V,TC(mode==='buy'?'옜다, 하나씩 받아라!':'똑똑 끊어 줄게, 나눠 먹어라'),2.2,1)}
+ RX9.anim={k:'talk',t0:h50Now()};emote(player,TC(mode==='buy'?'하나씩 먹어!':'우리 같이 나눠 먹자!'),2,1);
+ if(mode==='share'){const id=H50ID['e50_yeot#0'];inv[id]=(inv[id]||0)+1;setTimeout(()=>{try{eat(id);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}catch(e){}},2600)}
+ h50Yeot.kids.forEach((K,i)=>{const t0=h50Now()+.9+i*.35;K.h50j={t0,dur:12,stick:null,len:mode==='buy'?.15:.08,i,mode};const L=H50THX[i%2];
+  setTimeout(()=>{if(!K.g.visible)return;K.h50j.stick=h50Stick(K,K.h50j.len);emote(K,TC(L[0]),1.8,1);h50Face(K,'star')},900+i*350);
+  setTimeout(()=>{emote(K,TC(L[1]),2,1);try{rx10Do(K,'bow',1.6,0,{deep:.45})}catch(e){}},3200+i*400);
+  setTimeout(()=>{emote(K,i?'😋':TC(L[2]),1.8,1);h50Face(K,'cute')},6200+i*500);
+  setTimeout(()=>{try{if(K.h50j&&K.h50j.stick&&K.h50j.stick.parent)K.h50j.stick.parent.remove(K.h50j.stick)}catch(e){}h50Face(K,null)},12900+i*350)});
+ // passers-by notice the kindness
+ setTimeout(()=>{try{rx10Glance&&rx10Glance()}catch(e){}if(V)emote(V,TC('허허, 마음씨도 곱다'),2.2,1)},4600);
+ try{confetti()}catch(e){}}
+// per frame: the children hop with arms up, bow (rx10), then nibble and chew; everything is put back after the draw
+{const _r=renderer.render.bind(renderer);renderer.render=function(sc,cam){const now=h50Now(),undo=[];
+ try{if(H50on()&&h50Yeot&&h50Yeot.kids)for(const K of h50Yeot.kids){const J=K.h50j;if(!J||!K.g.visible)continue;const u=now-J.t0;if(u<0||u>J.dur)continue;
+   const A=K.arms,sv=[K.b?K.b.position.y:0,...A.map(a=>[a.rotation.x,a.rotation.y,a.rotation.z,a.el?a.el.rotation.x:0,a.el?a.el.rotation.z:0])];undo.push([K,sv]);
+   if(u<2.2){const k=Math.min(1,u*3)*Math.min(1,(2.2-u)*3);if(K.b)K.b.position.y+=Math.abs(Math.sin(u*9))*.13*k;A.forEach((a,s)=>{a.rotation.x=-2.7*k;a.rotation.z=(s?-1:1)*.35*k;if(a.el)a.el.rotation.x=-.2*k})}
+   else if(u>5&&u<J.dur-.6){const k=(Math.sin((u-5)*2.4)*.5+.5);handToMouth(K,k);try{chewMouth(K.head,u,k<.6)}catch(e){}if(K.b&&u%2.6<.35)K.b.position.y+=Math.sin((u%2.6)/.35*Math.PI)*.05}}}catch(e){}
+ // my own face while eating something sweet
+ try{if(player){const sw=!!(eating&&H50SW.test(String(eating.n||'')));if(sw){const k=(eating.t||0)>2.2?'star':'cute';if(player.h50sw!==k){player.h50sw=k;h50Face(player,k)}}else if(player.h50sw){player.h50sw=null;h50Face(player,null)}}}catch(e){}
+ const r=_r(sc,cam);
+ for(const[K,sv]of undo){if(K.b)K.b.position.y=sv[0];K.arms.forEach((a,i)=>{const q=sv[i+1];a.rotation.set(q[0],q[1],q[2]);if(a.el){a.el.rotation.x=q[3];a.el.rotation.z=q[4]}})}
+ return r}}
+// the taffy cart's own card text, and room for the close button on small screens
+{const _os=openShop;openShop=function(s){const r=_os.apply(this,arguments);try{if(s&&s.cat==='e50_yeot'){const f=FP.e50_yeotcart;$('#cdesc').textContent=f?fD(f):''}}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent='#card #ccat,#card #ctitle,#card #cdesc{padding-right:44px}';document.head.appendChild(st)}
 // menu: buy & eat, haggle, trade scrap, pick scrap
 {const _rb=rx9Build;rx9Build=function(){const R=_rb.apply(this,arguments);if(!H50on()||eating||drive||ride||(typeof PS9!=='undefined'&&PS9.on))return R;
   const j=h50JunkNear();if(j&&!(typeof PS9!=='undefined'&&PS9.on)&&!eating){R.title=R.title||TC('고물 더미');R.L.unshift({l:TCF('고물 줍기 · {0}',TC(j.k)),raw:1,f:()=>h50Pick(j)})}
   const sh=near&&near.s;if(!sh||!H50[sh.cat])return R;const ck=sh.cat;let v0=null;try{v0=rx9VendorOnly(sh)}catch(e){}
   R.L=R.L.filter(q=>q.l!=='맛보기'&&q.l!=='흥정하기'&&!/^사 먹기/.test(q.l));let at=Math.max(1,R.L.findIndex(q=>q.l==='구경하기')+1);
   const add=o=>{R.L.splice(at++,0,o)};
-  if(ck==='e50_yeot'){const id=H50ID['e50_yeot#0'];add({l:TCF('엿 사 먹기 · {0}',hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)});add({l:TCF('고물과 엿 바꾸기 · 고물 {0}개',h50Junk),raw:1,f:h50Trade});return R}
+  if(ck==='e50_yeot'){const id=H50ID['e50_yeot#0'];add({l:TCF('엿 사 먹기 · {0}',hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)});add({l:TCF('고물과 엿 바꾸기 · 고물 {0}개',h50Junk),raw:1,f:h50Trade});if(h50KidsFree()){add({l:TCF('아이들에게 엿 사 주기 · {0}',hwan(20)),raw:1,f:()=>h50Treat('buy')});add({l:TCF('아이들과 엿 나눠 먹기 · {0}',hwan(10)),raw:1,f:()=>h50Treat('share')})}return R}
   const fi=H50[ck].findIndex(r=>r[3]==='eat'&&r[2]!=='x');if(fi>=0){const id=H50ID[ck+'#'+fi];add({l:TCF('{0} 사 먹기 · {1}',TC(H50[ck][fi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}
   else{const wi=H50[ck].findIndex(r=>r[3]&&r[3]!=='eat'&&r[3]!=='hand'&&r[2]!=='x');if(wi>=0){const id=H50ID[ck+'#'+wi];add({l:TCF('{0} 사기 · {1}',TC(H50[ck][wi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}}
   if(v0&&H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!tried[H50ID[ck+'#'+i]]))add({l:'흥정하기',f:()=>h50Haggle(ck,v0)});return R}}
+// sound goes through the game's audio once it runs, or its own context started on the first touch or key (휴대폰은 첫 터치 뒤에만 소리가 남)
+function h50AC(){if(typeof AC!=='undefined'&&AC&&AC.state==='running')return AC;return window.__actx||null}
+for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{try{const C=window.__actx||(window.__actx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume()}catch(e){}},{capture:true,passive:true});
 // the taffy man's scissors: a clack-clack rhythm you hear as you come near, and now and then a call
 setInterval(()=>{try{if(!H50on()||!h50Yeot||!player||document.hidden)return;const d=Math.hypot(h50Yeot.x-pos.x,h50Yeot.z-pos.z);if(d>16)return;
  const sc=h50Yeot.sc;if(sc){sc.rotation.z=.25;setTimeout(()=>sc.rotation.z=0,120)}
- if(typeof AC!=='undefined'&&AC&&AC.state==='running'&&!(typeof SND!=='undefined'&&SND.amb===false)){const C=AC,now=C.currentTime,vol=.22*Math.max(0,1-d/16);
-  for(const[dl,v]of[[0,1],[.16,.8],[.42,1]]){const n=C.sampleRate*.035|0,b=C.createBuffer(1,n,C.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=4;const g=C.createGain();g.gain.value=vol*v;s.connect(f).connect(g).connect(C.destination);s.start(now+dl)}}
+ const C=h50AC();if(C&&C.state==='running'&&!(typeof SND!=='undefined'&&SND.perf===false)){const now=C.currentTime,vol=(typeof SND!=='undefined'&&SND.vol!=null?SND.vol*1.6:.8)*Math.max(0,1-d/16);
+  for(const[dl,v]of[[0,1],[.16,.8],[.42,1]]){const n=C.sampleRate*.035|0,b=C.createBuffer(1,n,C.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=2.5;const g=C.createGain();g.gain.value=vol*v;s.connect(f).connect(g).connect(C.destination);s.start(now+dl)}}
  if(rnd()<.12&&h50Yeot.V)emote(h50Yeot.V,TC(['엿 사려~','철컥철컥, 엿이 왔어요','빈 병, 헌 고무신 받아요!'][Math.floor(rnd()*3)]),2.2,1)}catch(e){}},1400);
 // words for the other languages
 try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'],'{0} 냈어요. 남은 돈 {1}':['Paid {0}. {1} left.','{0}払いました。残り{1}','付了{0}，还剩{1}'],
@@ -10631,6 +10696,11 @@ try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'
  '양은 냄비':['Aluminium pot','アルミ鍋','铝锅'],'성냥 한 갑':['Box of matches','マッチ一箱','一盒火柴'],'엿 한 가락':['Stick of taffy','飴一本','一根麦芽糖'],'고물과 엿 바꾸기':['Swap scrap for taffy','くず物と飴の交換','用废品换麦芽糖'],'엿장수 리어카':['Taffy cart','飴売りの屋台','麦芽糖小推车'],
  '빈 깡통':['an empty can','空き缶','空罐'],'빈 병':['an empty bottle','空き瓶','空瓶'],'헌 고무신':['worn rubber shoes','古いゴム靴','旧胶鞋'],'쇠붙이':['scrap iron','鉄くず','废铁'],
  '엿 사려~':['Taffy for sale!','飴はいらんかね〜','卖麦芽糖咯~'],'철컥철컥, 엿이 왔어요':['Clack clack, the taffy man is here','チャキチャキ、飴屋だよ','咔嚓咔嚓，卖糖的来啦'],'빈 병, 헌 고무신 받아요!':['Empty bottles, old shoes taken!','空き瓶、古いゴム靴、引き取るよ！','收空瓶、旧胶鞋！']};
+ Object.assign(A,{'아이들에게 엿 사 주기 · {0}':['Buy the kids taffy · {0}','子どもたちに飴を買う · {0}','给孩子们买糖 · {0}'],'아이들과 엿 나눠 먹기 · {0}':['Share taffy with the kids · {0}','子どもたちと飴を分ける · {0}','和孩子们分糖吃 · {0}'],
+ '아이들에게 엿 사 주기':['Buy the kids taffy','子どもたちに飴を買う','给孩子们买糖'],'아이들과 엿 나눠 먹기':['Share taffy with the kids','子どもたちと飴を分ける','和孩子们分糖吃'],'리어카 앞 아이 둘에게 한 가락씩':['One stick each for the two kids at the cart','屋台の前の子ども二人に一本ずつ','给推车前的两个孩子一人一根'],
+ '한 가락을 사서 똑똑 끊어 셋이 나눠 먹어요':['Buy one stick, snap it and share it three ways','一本買って折り、三人で分けます','买一根掰开，三个人分着吃'],'사 주기':['Treat','買ってあげる','请客'],'나눠 먹기':['Share','分ける','分享'],'아이들이 아직 엿을 먹고 있어요':['The kids are still eating their taffy','子どもたちはまだ飴を食べています','孩子们还在吃糖'],
+ '옜다, 하나씩 받아라!':['Here, one each!','ほら、一本ずつだ！','来，一人一根！'],'똑똑 끊어 줄게, 나눠 먹어라':['I\'ll snap it for you, share it','折ってやるから分けて食べな','给你们掰开，分着吃吧'],'하나씩 먹어!':['One each!','一本ずつどうぞ！','一人一根！'],'우리 같이 나눠 먹자!':['Let\'s share!','一緒に分けて食べよう！','我们一起分着吃吧！'],
+ '와아! 엿이다!':['Wow! Taffy!','わあ！飴だ！','哇！是麦芽糖！'],'고맙습니다!!':['Thank you!!','ありがとうございます！！','谢谢！！'],'최고예요!':['You\'re the best!','最高です！','你最好了！'],'우와, 진짜요?':['Really? For me?','ほんとに？','真的吗？'],'고맙습니다!':['Thank you!','ありがとうございます！','谢谢！'],'잘 먹겠습니다!':['Thanks for the treat!','いただきます！','我开动啦！'],'허허, 마음씨도 곱다':['Ho ho, what a kind heart','ほほう、優しい子だね','呵呵，心肠真好']});
  for(const k in A)if(!I18N.CT[k])I18N.CT[k]=A[k]}catch(e){console.error(e)}
 if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
 try{if(H50on())renderWallet()}catch(e){}
