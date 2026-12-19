@@ -1,4 +1,4 @@
-// ---------- v10.108 애니풍 반실사 룩(AN1) + 성능 준비(PF1) ----------
+// ---------- v10.110 애니풍 반실사 룩(AN1) + 성능 준비(PF1) ----------
 // 룩: 두 단계 음영(위 an1chunk), 색 있는 그림자, 뭉게구름 하늘, 둥근 나무, 은은한 빛 번짐. 윤곽선은 기기 등급 hi 에서만. 끄기: #env=old / ndm-env=old / ndm-look=old
 // 성능: 그림자 지도는 두 프레임에 한 번, 화면에서 3픽셀도 안 되는 먼 소품은 그리지 않음(layers 5로 숨김; visible 은 건드리지 않음)
 const AN1={on:ST1.on&&!!window.AN1_ON,line:true,sky:null,trees:0,mt:0,fr:0};window.AN1=AN1;
