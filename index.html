@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.109</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.111-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -7260,6 +7260,46 @@ N12.test=k=>{const t=EMO9.t||0,W=npcs.filter(P=>n12Walker(P)&&n12Free(P,t)&&!(P.
 // person get renderOrder 5: drawn after the faces, still depth-tested against the opaque head, so they never cover a face behind them.
 const TO10={n:0,walk(o){if(o.userData&&o.userData.pg)return;if(o.renderOrder===0&&o.material&&!Array.isArray(o.material)&&o.material.transparent&&o.material.depthTest!==false){o.renderOrder=5;TO10.n++}const c=o.children;for(let i=0;i<c.length;i++)TO10.walk(c[i])}};
 setInterval(()=>{try{TO10.walk(scene)}catch(e){}},1500);
+// ---------- v10.111 the gat sits on the head: the crown was narrower than the head, so the top of the head (white on old men) came up through the brim ----------
+// The brim goes to the height where the head (hair, topknot) is no wider than the crown's base; the crown base is a little wider, like a real 대우.
+const GF10={q:new Set(),fit(p){const G=p.eg2,H=p.head;if(!G||!H||G.parent!==H)return 1;if(p.eb8&&!p.eb8.m.length)return 0;
+ const key=(p.eb8?p.eb8.id:'-')+(p.nc||'');if(G.userData.fk===key)return 1;
+ if(G.userData.y0==null)G.userData.y0=G.position.y;const cr=G.children[1];if(cr&&!cr.userData.s0){cr.userData.s0=1;cr.scale.x=cr.scale.z=1.16}
+ H.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(H.matrixWorld).invert(),mm=new THREE.Matrix4(),v=new THREE.Vector3(),pts=[];
+ H.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q&&q!==H){if(q===G||!q.visible)return;q=q.parent}const a=o.geometry&&o.geometry.attributes.position;if(!a)return;mm.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mm);if(v.y>0)pts.push(v.x,v.y,v.z)}});
+ if(pts.length<30)return 0;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,top=-1e9;for(let i=0;i<pts.length;i+=3){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);z0=Math.min(z0,pts[i+2]);z1=Math.max(z1,pts[i+2]);top=Math.max(top,pts[i+1])}
+ const cx=(x0+x1)/2,cz=(z0+z1)/2,R=.095*1.16*.97;let by=-1e9;for(let i=0;i<pts.length;i+=3)if(Math.hypot(pts[i]-cx,pts[i+2]-cz)>R)by=Math.max(by,pts[i+1]);
+ const base=.075,want=Math.max(base,Math.min(top-.035,by+.006));G.position.set(cx,G.userData.y0+(want-base),cz);G.userData.fk=key;return 1},
+ tick(){for(const p of GF10.q){try{if(!p.eg2||GF10.fit(p))GF10.q.delete(p)}catch(e){GF10.q.delete(p)}}}};
+{const _d=dress;dress=function(p){const r=_d.apply(this,arguments);try{if(p&&p.eg2)GF10.q.add(p)}catch(e){}return r}}
+{const _e=ncEraBody;ncEraBody=function(P){const r=_e.apply(this,arguments);try{if(P&&P.eg2){P.eg2.userData.fk=null;GF10.q.add(P)}}catch(e){}return r}}
+setInterval(()=>GF10.tick(),700);
+// ---------- v10.111 1897 women and girls: the parted hairdo started high on the crown and left a very broad forehead ----------
+// A hair-coloured layer cut from the head's own surface brings the hairline down over the upper forehead, a softly rounded line
+// (lowest at the centre parting's sides, rising a little to the temples), lying just over the skin and the face decal.
+const FH10={drop:{hf1:.34,hf2:.32,hkf:.3},cache:new Map(),
+ geo(V){if(FH10.cache.has(V.id))return FH10.cache.get(V.id);let out=null;try{
+  const hs=V.ch.find(c=>c.s==='h'&&c.m==='skin'),hr=V.ch.find(c=>c.s==='h'&&c.m==='hair'),fc=V.ch.find(c=>c.s==='h'&&c.m==='face');if(!hs||!hr)throw 0;
+  const S=ncGeo(hs),Hh=ncGeo(hr),F=fc?ncGeo(fc):S;S.computeBoundingBox();F.computeBoundingBox();const B=S.boundingBox,FB=F.boundingBox,cz=(B.min.z+B.max.z)/2,rz=(B.max.z-B.min.z)/2,hw=(B.max.x-B.min.x)/2;
+  // the hairline now: lowest hair on the front, in 1 cm columns across the forehead
+  const ha=Hh.attributes.position,NB=24,xw=hw*.62,yH=new Array(NB).fill(1e9),bi=x=>Math.max(0,Math.min(NB-1,Math.floor((x+xw)/(2*xw)*NB)));
+  for(let i=0;i<ha.count;i++){const x=ha.getX(i),y=ha.getY(i),z=ha.getZ(i);if(Math.abs(x)>xw||z<cz+rz*.45||y<FB.min.y+(FB.max.y-FB.min.y)*.45)continue;const b=bi(x);yH[b]=Math.min(yH[b],y)}
+  let last=null;for(let b=0;b<NB;b++)if(yH[b]<1e9){last=yH[b];break}if(last==null)throw 0;for(let b=0;b<NB;b++){if(yH[b]>=1e9)yH[b]=last;else last=yH[b]}
+  const sm=yH.map((_,b)=>{let a=0,n=0;for(let k=-2;k<=2;k++){const j=b+k;if(j>=0&&j<NB){a+=yH[j];n++}}return a/n});
+  // how far down: a share of the forehead (hairline to the top of the face's features, taken as 62% up the face box)
+  const brow=FB.min.y+(FB.max.y-FB.min.y)*.62,dk=FH10.drop[V.id]||.3;
+  const L=x=>{const t=Math.max(-1,Math.min(1,x/xw)),b=(t+1)/2*(NB-1),i=Math.floor(b),f=b-i,yh=sm[i]*(1-f)+sm[Math.min(NB-1,i+1)]*f,d=Math.max(0,yh-brow)*dk*(1-.45*t*t);return yh-d};
+  const pa=S.attributes.position,na=S.attributes.normal,ix=S.index.array,P=[],N=[],v=i=>[pa.getX(i),pa.getY(i),pa.getZ(i),na.getX(i),na.getY(i),na.getZ(i)];
+  const val=q=>q[1]-L(q[0]),lerp=(a,b,t)=>a.map((u,k)=>u+(b[k]-u)*t),off=.009;
+  for(let t=0;t<ix.length;t+=3){const T=[v(ix[t]),v(ix[t+1]),v(ix[t+2])];if(T.some(q=>q[2]<cz+rz*.2||Math.abs(q[0])>xw*1.15))continue;
+   if(T.every(q=>q[1]>L(q[0])+.05))continue;// well inside the old hair: not needed
+   let poly=[];for(let k=0;k<3;k++){const a=T[k],b=T[(k+1)%3],va=val(a),vb=val(b);if(va>=0)poly.push(a);if((va>=0)!==(vb>=0)){const u=va/(va-vb);poly.push(lerp(a,b,u))}}
+   if(poly.length<3)continue;for(let k=1;k<poly.length-1;k++)for(const q of[poly[0],poly[k],poly[k+1]]){const l=Math.hypot(q[3],q[4],q[5])||1;P.push(q[0]+q[3]/l*off,q[1]+q[4]/l*off,q[2]+q[5]/l*off);N.push(q[3]/l,q[4]/l,q[5]/l)}}
+  if(P.length<9)throw 0;out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(P,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));out.computeBoundingSphere()}catch(e){out=null}
+  FH10.cache.set(V.id,out);return out},
+ on(P){if(!P||!P.eb8||!/^(hf|hkf)/.test(P.eb8.id)||!P.head)return;const V=NC.V[P.eb8.id],g=V&&FH10.geo(V);if(!g)return;const hm=P.eb8.m.find(m=>m.parent===P.head&&m.userData&&m.userData.sc8);const mat=hm?hm.material:null;if(!mat)return;
+  const m=new THREE.Mesh(g,mat);m.userData.fh10=1;m.castShadow=false;P.head.add(m);P.eb8.m.push(m)}};
+{const _e=ncEraBody;ncEraBody=function(P,vid){const had=P&&P.eb8&&P.eb8.id;const r=_e.apply(this,arguments);try{if(P&&P.eb8&&P.eb8.id!==had)FH10.on(P)}catch(e){}return r}}
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -7580,6 +7620,8 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
   const c=new THREE.SkinnedMesh(G,matS);c.bind(skB,bM);c.frustumCulled=false;c.castShadow=false;c.renderOrder=2;g.add(c)}
  // hood: close to the head (hair tucked in), open at the face, thin edge, small peak
  let bb=null;try{P.head.geometry.computeBoundingBox();bb=P.head.geometry.boundingBox}catch(e){}
+ // v10.111 the head mesh has a hole where the hair sits, so its box stopped short of the crown and the hood squashed the head flat; take the top and width from the hair too
+ try{if(bb){const b0=bb;bb=bb.clone();const v=new THREE.Vector3(),cyH=(bb.max.y+bb.min.y)/2;for(const h of(P.hair||[])){if(!h||!h.geometry||h.parent!==P.head)continue;const a=h.geometry.attributes.position;h.updateMatrix();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(h.matrix);if(v.y<cyH)continue;bb.max.y=Math.max(bb.max.y,v.y);bb.min.x=Math.min(bb.min.x,v.x);bb.max.x=Math.max(bb.max.x,v.x);bb.max.z=Math.max(bb.max.z,v.z);bb.min.z=Math.min(bb.min.z,v.z)}}bb.min.x=Math.max(bb.min.x,b0.min.x-.01);bb.max.x=Math.min(bb.max.x,b0.max.x+.01);bb.min.z=Math.max(bb.min.z,b0.min.z-.02);bb.max.z=Math.min(bb.max.z,b0.max.z+.01);bb.max.y=Math.min(bb.max.y,b0.max.y+.045)}}catch(e){}
  const hx2=bb?(bb.max.x-bb.min.x)/2:.2,hy2=bb?(bb.max.y-bb.min.y)/2:.15,hz2=bb?(bb.max.z-bb.min.z)/2:.2,cy=bb?(bb.max.y+bb.min.y)/2:-.08,cz2=bb?(bb.max.z+bb.min.z)/2:0;
  const hm=new THREE.MeshPhongMaterial({color:cc[0],specular:'#3a3a3a',shininess:30,transparent:true,opacity:Math.min(.96,cc[1]+.04),side:THREE.DoubleSide,depthWrite:cc[1]>.8});
  const hood=new THREE.Group(),A0=1.05;const sh=new THREE.Mesh(new THREE.SphereGeometry(1,28,16,0,6.2832,A0,Math.PI-A0),hm);sh.rotation.x=Math.PI/2;hood.add(sh);
