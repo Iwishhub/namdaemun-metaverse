@@ -12,7 +12,7 @@ const GR1={U:{tD:{value:null},uCon:{value:.3},uSat:{value:1.06},uLift:{value:new
  const aa=renderer.getContextAttributes&&renderer.getContext().getContextAttributes().antialias;
  function mkRT(){renderer.getDrawingBufferSize(sz);if(rt&&rt.width===sz.x&&rt.height===sz.y)return;if(rt)rt.dispose();
   const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false};
-  if(gl2&&aa&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(sz.x,sz.y,o);rt.samples=4}else rt=new THREE.WebGLRenderTarget(sz.x,sz.y,o)}
+  if(gl2&&aa&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(sz.x,sz.y,o);rt.samples=4}else rt=new THREE.WebGLRenderTarget(sz.x,sz.y,o);if(renderer.capabilities.isWebGL2||renderer.extensions.get('WEBGL_depth_texture'))rt.depthTexture=new THREE.DepthTexture(sz.x,sz.y,THREE.UnsignedIntType)}
  const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:GR1.U,depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.0,1.0);}',

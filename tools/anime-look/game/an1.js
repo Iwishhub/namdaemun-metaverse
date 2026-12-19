@@ -38,7 +38,8 @@ const PF1={on:ST1.on,list:[],i:0,scanT:0,K:.0026,hid:0,v:new THREE.Vector3()};wi
   if(rt&&rt.width===w&&rt.height===h&&rtLine===line)return;if(rt){if(rt.depthTexture)rt.depthTexture.dispose();rt.dispose()}rtLine=line;
   const o={minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false,generateMipmaps:true};
   if(!line&&gl2&&aa&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(w,h,o);rt.samples=4}
-  else{rt=new THREE.WebGLRenderTarget(w,h,o);if(line)rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType)}
+  else rt=new THREE.WebGLRenderTarget(w,h,o);
+  if(gl2||renderer.extensions.get('WEBGL_depth_texture'))rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);// 깊이 24비트(없으면 16비트라 먼 현판·기둥이 겹쳐 보임)
   U.uPx.value.set(1/w,1/h)}
  const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
  const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,
