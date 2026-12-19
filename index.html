@@ -227,7 +227,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.103</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.104</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1109,6 +1109,20 @@ function ncEraSkin(c,V){const M8=NC.skG||(NC.skG=new Map());let g=M8.get(c);if(g
 // v10.85 seated chima: the skirt bones follow the thighs, so on a bench the front swung up level with the thighs and stuck far out.
 // A second copy of the chima for sitting: below the hips its front rides on the thighs and, past the knees, on the shins
 // (so it lies over the lap and falls to the feet), its back stays with the body. Swapped in while both thighs are raised.
+// v10.104 hanbok sleeves: the baked weights tied the low end of the wide sleeve (the cuff, hanging by the hip) and the inner sleeve partly to the body or legs,
+// so raising an arm stretched the sleeve back to the hip. Below the armpit a sleeve vertex now follows only its arm; around the armpit it leans to the arm.
+function ncSleeveGeo(c,V){const M8=NC.slG||(NC.slG=new Map());let g=M8.get(c);if(g)return g;g=ncGeo(c).clone();const p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,I=si.array,W=sw.array.slice(),N=p.count;
+ const ay=(V.G&&V.G.aL?V.G.aL[1]:1.4),y0=ay-.15,y1=ay-.03;
+ for(let i=0;i<N;i++){const y=p.getY(i);if(y>y1)continue;let a=0;for(let j=0;j<4;j++){const ix=I[i*4+j];if(ix>=5&&ix<=8)a+=W[i*4+j]}if(a<=.02||a>=.999)continue;
+  const want=y<y0?1:Math.max(a,Math.min(1,a+(.85-a)*((y1-y)/(y1-y0))));if(want<=a)continue;const f=want/a,r=(1-want)/Math.max(1e-6,1-a);
+  for(let j=0;j<4;j++){const ix=I[i*4+j];W[i*4+j]*=(ix>=5&&ix<=8)?f:r}}
+ // women's jeogori is short: below its hem (about the chest) every top vertex is sleeve, except the ribbon (goreum) at the front centre.
+ // Those all follow their own arm (upper arm above the elbow, forearm below), whatever the bake gave them.
+ if(/^(hf|hkf)/.test(V.id)&&V.G&&V.G.eL){let sx=0;for(let i=0;i<N;i++){for(let j=0;j<4;j++)if(I[i*4+j]===5&&W[i*4+j]>.6)sx+=p.getX(i)}const s5=sx<0?-1:1,hem=ay*.86,ey=ay+V.G.eL[1];
+  const SI=new Float32Array(I);for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y>=hem||(Math.abs(x)<.075*ay/1.4&&z>0))continue;
+   const u=Math.max(0,Math.min(1,(ey+.06-y)/.12)),e=u*u*(3-2*u),A=Math.sign(x)===s5?5:7;SI[i*4]=A;SI[i*4+1]=A+1;SI[i*4+2]=0;SI[i*4+3]=0;W[i*4]=1-e;W[i*4+1]=e;W[i*4+2]=0;W[i*4+3]=0}
+  g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4))}
+ g.setAttribute('skinWeight',new THREE.BufferAttribute(W,4));M8.set(c,g);return g}
 function ncChimaSit(g0){if(g0.userData.sit)return g0.userData.sit;const g=g0.clone(),p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=p.count;
  let z0=1e9,z1=-1e9;for(let i=0;i<N;i++){z0=Math.min(z0,p.getZ(i));z1=Math.max(z1,p.getZ(i))}const cz=(z0+z1)/2,SI=new Float32Array(N*4),SW=new Float32Array(N*4),cl=v=>Math.max(0,Math.min(1,v));
  for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),h=cl((.93-y)/.13),f=cl((Math.cos(Math.atan2(x,z-cz))+.1)/.6),a=cl(.5+x/.1),kn=y<.52;
@@ -1134,7 +1148,7 @@ function ncEraBody(P,vid){if(!P||!P.ncB)return;const cur=P.eb8;if(cur&&cur.id===
  own.forEach(o=>{if(!keep(o)&&o.visible){o.visible=false;o.userData.nc8h=1}});
  const mat=c=>c.m==='top'?P.tm:c.m==='bottom'?P.bm:c.m==='shoes'?shoeMat:c.m==='skin'?skinM:c.m==='hair'?hairMat:ncFix(c.c);const made=[];
  for(const c of V.ch){if(c.m==='face'||(c.s==='h'&&c.m==='skin'))continue;
-  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0):g0;return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
+  if(c.s==='sk'){const m=new THREE.SkinnedMesh(c.m==='bottom'&&/^(hm|hk|r)/.test(V.id)?ncBajiGeo(c,V):c.m==='skin'&&/^(hf|hkf)/.test(V.id)?ncEraSkin(c,V):c.m==='top'&&/^(hf|hkf|hm|hkm)/.test(V.id)?ncSleeveGeo(c,V):ncGeo(c),ncSk(mat(c)));m.castShadow=true;m.bind(P.ncSkel,P.ncBindM);m.onBeforeRender=P.ncDrv;if(c.m==='bottom'&&/^(hf|hkf)/.test(V.id)){const g0=m.geometry,dv=P.ncDrv;m.onBeforeRender=function(){const L=P.legs,st=L&&L[0]&&L[1]&&L[0].rotation.x<-1&&L[1].rotation.x<-1;m.geometry=st?ncChimaSit(g0):g0;return dv.apply(this,arguments)}}P.g.add(m);made.push(m);continue}
   const par=c.s==='h'?P.head:P.ncB[c.s];if(!par)continue;const m=new THREE.Mesh(ncGeo(c),mat(c));m.castShadow=true;if(c.s==='h'){const hp=V.G.h,op=NC.V[P.nc].G.h;}par.add(m);made.push(m)}
  if(P.eb8sc){if(P.eb8sc.userData.on)P.eb8sc.parent&&P.eb8sc.parent.remove(P.eb8sc);P.eb8sc.material=hairMat;P.head.add(P.eb8sc);made.push(P.eb8sc);P.eb8sc.userData.on=1;P.eb8sc=null}
  P.eb8={id:vid,m:made}}
@@ -3942,12 +3956,12 @@ function ox97(grp,x,z,ry){const G=new THREE.Group();G.position.set(x,0,z);G.rota
  for(let q=0;q<4;q++){const c=cyl(.07,1.2,M('#7a5a3a'),0,1.55+(q>1?.13:0),-.12+(q%2)*.24,G,6);c.rotation.z=Math.PI/2}return G}
 function market97(grp,cx,cz,R,o){const id='1897',pts=[];const pick=(sep=1.4)=>{for(let k=0;k<60;k++){const a=rnd()*6.283,r=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(free(x,z)&&!pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<sep)){pts.push([x,z]);return[x,z]}}return null};
  const KINDS=o.kinds,CALLS={veg:'배추 사려~',fruit:'감 사려~',wood:'나무 사려~',rice:'쌀 사려~',pots:'옹기 사려~',fish:'굴비 사려~'};
- for(let k=0;k<o.jige;k++){const p=pick(2.2);if(!p)break;const kind=KINDS[k%KINDS.length],ry=rnd()*6.283,G=new THREE.Group();G.position.set(p[0],0,p[1]);G.rotation.y=ry;grp.add(G);jige97(G,kind);if(k%3===0)parasol(G,.75,.55);
+ for(let k=0;k<o.jige;k++){const p=pick(2.2);if(!p)break;const kind=KINDS[k%KINDS.length],ry=rnd()*6.283,G=new THREE.Group();G.position.set(p[0],0,p[1]);G.rotation.y=ry;grp.add(G);jige97(G,kind);OB97.push([p[0],p[1],.8]);if(k%3===0){parasol(G,.75,.55);OB97.push([p[0]+.75*Math.cos(ry)+.55*Math.sin(ry),p[1]-.75*Math.sin(ry)+.55*Math.cos(ry),.3])}
   const d=[Math.sin(ry),Math.cos(ry)],v=[p[0]+d[0]*.75,p[1]+d[1]*.75];eraPerson(id,v[0],v[1],ry,{act:'vend',sit:k%4===3?null:{h:.03,cross:1},call:CALLS[kind],i:k,fem:k%5===2});
   const nb=k%3;for(let q=0;q<nb;q++){const lat=[d[1],-d[0]],s=q?1:-1,c=[p[0]+d[0]*2.0+lat[0]*s*.55,p[1]+d[1]*2.0+lat[1]*s*.55];if(!free(c[0],c[1]))continue;pts.push(c);eraPerson(id,c[0],c[1],Math.atan2(-d[0],-d[1]),{act:'browse',i:k+q,porter:q===1&&k%2===0,fem:rnd()<.5})}}
  for(let k=0;k<(o.chat||0);k++){const p=pick(2.4);if(!p)break;const n=2+(k%2);for(let q=0;q<n;q++){const a=q/n*6.283,x=p[0]+Math.cos(a)*.7,z=p[1]+Math.sin(a)*.7;if(!free(x,z))continue;const P=eraPerson(id,x,z,Math.atan2(p[0]-x,p[1]-z),{act:'chat',i:k*3+q});P.cx=p[0];P.cz=p[1]}}
  walkers(id,cx,cz,R,o.walk||0,{porter:1});
- for(let k=0;k<(o.ox||0);k++){const p=pick(3);if(!p)break;const ry=rnd()*6.283;ox97(grp,p[0],p[1],ry);const lx=p[0]+Math.cos(ry)*1.9,lz=p[1]-Math.sin(ry)*1.9;eraPerson(id,lx,lz,ry+Math.PI/2,{act:'vend',call:'장작 사려~',i:k,fem:false})}}
+ for(let k=0;k<(o.ox||0);k++){const p=pick(3);if(!p)break;const ry=rnd()*6.283;ox97(grp,p[0],p[1],ry);for(const xx of[-.6,0,.6])OB97.push([p[0]+Math.cos(ry)*xx,p[1]-Math.sin(ry)*xx,.75]);const lx=p[0]+Math.cos(ry)*1.9,lz=p[1]-Math.sin(ry)*1.9;eraPerson(id,lx,lz,ry+Math.PI/2,{act:'vend',call:'장작 사려~',i:k,fem:false})}}
 // ---------- v8.6 busier streets in the 1950s and 1970s: shoppers, people carrying cloth bundles, browsers at the shopfronts ----------
 // v10.27 보따리: 달걀 같은 공 대신 보자기로 싼 짐. 네모나게 각진 몸통(주름·처짐), 위에서 모아 묶은 매듭과 두 귀,
 // 무늬 천(꽃무늬·체크·줄무늬·민무늬 테두리). 등에 질 때는 천 끝을 어깨 너머 가슴 앞에서 묶고, 머리에 일 때는 똬리를 받친다.
@@ -4021,7 +4035,9 @@ function crowd70(grp){const id='1970',n0=EWALK.length;
  for(const p of mainPath){for(let k=0;k<2;k++){const[x,z]=nearFree(p[0]+(rnd()-.5)*10,p[1]+(rnd()-.5)*10,6);for(let j=0;j<2;j++){const a=j*Math.PI,px=x+Math.cos(a)*.6,pz=z+Math.sin(a)*.6;if(free(px,pz)){const P=eraPerson(id,px,pz,Math.atan2(x-px,z-pz),{act:'chat',i:k*2+j});P.cx=x;P.cz=z}}}}}
 function crowd50(grp){const id='1950',n0=EWALK.length;for(const p of mainPath)walkers(id,p[0],p[1],11,6,{porter:1});{const f=FP.e50_yankee;if(f)walkers(id,f.px,f.pz,9,6,{porter:1})}
  EWALK.slice(n0).forEach((P,k)=>{if(P.fem?k%5<2:k%5===2)bundleOn(P,k)})}
-function crowd97(grp){
+// v10.104 1897 things people must walk round: A-frame stalls, their parasols, firewood oxen. [x,z,r]
+var OB97=OB97||[];
+function crowd97(grp){OB97=[];
  const f1=FP.e97_chang,f2=FP.e97_chil,f3=FP.e97_namji,f4=FP.e97_wall;
  if(f1)market97(grp,f1.px,f1.pz,16,{jige:16,kinds:['fish','veg','rice','fruit','fish','wood','pots','veg'],chat:5,walk:14,ox:2});
  if(f2){market97(grp,f2.px,f2.pz,12,{jige:9,kinds:['fish','fish','fish','veg'],chat:2,walk:8,ox:1});
@@ -4065,8 +4081,16 @@ const HG9={t:0,n:0};function headGuard(t){if(t-HG9.t<1)return;HG9.t=t;const L=[.
   if(!isFinite(r.x)||!isFinite(r.y)||!isFinite(r.z)){r.set(0,0,0);bad='rot'}if(!isFinite(p.x)||!isFinite(p.y)||!isFinite(p.z)){p.set(0,n.hy||1.66,0);bad+='pos'}
   if(Math.abs(r.x)>1.3||Math.abs(r.y)>1.8||Math.abs(r.z)>.9){r.set(Math.max(-1.3,Math.min(1.3,r.x)),Math.max(-1.8,Math.min(1.8,r.y)),Math.max(-.9,Math.min(.9,r.z)));bad+='far'}if(!H.visible){H.visible=true;bad+='vis'}if(n.b&&H.parent!==n.b&&!H.parent){n.b.add(H);bad+='par'}if(n.b&&!isFinite(n.b.position.y)){n.b.position.set(0,0,0);bad+='b'}
   if(bad&&HG9.n++<3)console.warn('headGuard',bad,n.nc,n.pk8,n.act)}}
-function pondHide(){const e=era==='1897';if(!e){for(const p of plazaWalkers)if(p.pd97){p.pd97=0;p.g.visible=true}return}
- for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.4)){const q=pondPush(g.x,g.z,.45);g.x=q[0];g.z=q[1];p.pd97=1}}}
+// v10.104 people (and the player) kept out of the 1897 stalls and oxen: a soft push to the edge of each one's circle; sellers at their own stall stay
+function ob97Push(){if(era!=='1897'||!OB97.length)return;const L=[EWALK,plazaWalkers,npcs,idlers];
+ const one=(g,P)=>{for(const o of OB97){const dx=g.x-o[0],dz=g.z-o[1];if(Math.abs(dx)>o[2]+.3||Math.abs(dz)>o[2]+.3)continue;const R=o[2]+(P?.25:.3),d=Math.hypot(dx,dz);if(d<R){const k=d>1e-3?1/d:0,ux=d>1e-3?dx*k:1,uz=d>1e-3?dz*k:0;g.x=o[0]+ux*R;g.z=o[1]+uz*R}}};
+ for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend')continue;one(P.g.position,P)}
+ if(typeof player!=='undefined'&&player&&!drive&&!ride){one(pos,null)}}
+function pondHide(){try{ob97Push()}catch(e){}const e=era==='1897';if(!e){for(const p of plazaWalkers)if(p.pd97){p.pd97=0;p.g.visible=true}return}
+ for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.4)){const q=pondPush(g.x,g.z,.45);g.x=q[0];g.z=q[1];p.pd97=1;
+  // v10.104 someone whose way runs through the pond kept walking into the rim and bouncing back; after a few bumps they change their way
+  const now=performance.now()/1000;if(!p.pb97||now-p.pb97.t>2.5)p.pb97={t:now,n:0};p.pb97.n++;p.pb97.t=now;
+  if(p.pb97.n>3){p.pb97.n=0;if(p.c&&p.r!=null){if(pond97(p.c[0],p.c[1],p.r+1)){const d=pondPush(p.c[0],p.c[1],p.r+1.5);p.c=[d[0],d[1]]}}else if(p.dir!=null){p.dir=-p.dir;if(p.g)p.g.rotation.y+=Math.PI}else if(p.tx!=null){p.tx=g.x;p.tz=g.z}else if(p.g)p.g.rotation.y+=Math.PI}}}}
 // ---------- v8.4 trams of the 1950s: double track set in stone setts, overhead wire on poles, a cream and green car with a trolley pole ----------
 const TRAM_H=5.7;
 // the tram ran from Jongno down Namdaemun-ro past the gate and on along today's Sejong-daero towards Seoul Station and Yongsan
@@ -7490,7 +7514,7 @@ function ps9UI(){let b=PS9.el;if(!b){const st=document.createElement('style');st
 // v10.91: no V key any more; sitting is offered at a seat (RX9 below)
 // each frame: stand up when the player moves away; otherwise hold the seated pose, set last before drawing
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){try{if(player&&PS9.el!==undefined){ps9UI();const busy=drive||ride||(typeof GU_P!=='undefined'&&GU_P)||(typeof tour!=='undefined'&&tour);PS9.el.style.display='none';
-  if(PS9.on){const K=typeof keys!=='undefined'?keys:{},mv=K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown||K.arrowleft||K.arrowright||K[' ']||(typeof joy!=='undefined'&&(Math.abs(joy.x||0)>.15||Math.abs(joy.y||0)>.15));if(busy||mv||Math.hypot(pos.x-PS9.x,pos.z-PS9.z)>1.5)playerSit(false);else{pos.x=PS9.x;pos.z=PS9.z;player.g.position.x=PS9.x;player.g.position.z=PS9.z;const P=player;player.g.rotation.y=PS9.face;P.b.position.y=PS9.h+.05-.9;P.b.rotation.x=Math.min(P.b.rotation.x,.1);
+  if(PS9.on){const K=typeof keys!=='undefined'?keys:{},mv=K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown||K.arrowleft||K.arrowright||K[' ']||(typeof joy!=='undefined'&&(Math.abs(joy.x||0)>.15||Math.abs(joy.y||0)>.15));if(busy||mv||Math.hypot(pos.x-PS9.x,pos.z-PS9.z)>1.5)playerSit(false);else{pos.x=PS9.x;pos.z=PS9.z;player.g.position.x=PS9.x;player.g.position.z=PS9.z;const P=player;player.g.rotation.y=PS9.face;{const sc=P.g.scale.y||1,hy=(P.nc&&NC.V[P.nc])?NC.V[P.nc].G.lR[1]:.9;P.b.position.y=PS9.h/sc+.05-hy}/* v10.104 the seat height fits the body: a child's hips are lower, so it no longer sank into the stone */P.b.rotation.x=Math.min(P.b.rotation.x,.1);
    P.legs.forEach(l=>{l.rotation.set(-1.5,0,0);if(l.kn)l.kn.rotation.set(PS9.cross?2.75:1.5,0,0)});if(PS9.cross){P.legs[0].rotation.z=-.5;P.legs[1].rotation.z=.5}
    for(const a of P.arms){a.rotation.set(-.42,0,-Math.sign(a.position.x)*.06);if(a.el)a.el.rotation.set(-.62,0,0)}}}}}catch(e){}return _r(s,c)}}
 // ---------- v10.91 reactions (RX9, user request): near a thing or a person, E (or a tap on the prompt) offers what one can do there ----------
@@ -7505,7 +7529,7 @@ const RX9TXT={greet:{now:['안녕하세요!','반가워요~','네, 안녕하세�
  ask:{now:['여기 처음 와 봤어요','뭐가 맛있어요?'],'1897':['장 구경 왔소','무엇이 좋소?'],'1950':['구경 왔어요'],'1970':['구경 왔어요']},
  hagY:{'1897':['허허, 그리 하시오','많이 사 가니 깎아 드리리다'],'1950':['그럼 조금만 빼 드릴게요'],'1970':['에이, 그럼 그렇게 해요']},
  hagN:{'1897':['그 값엔 남는 게 없소','아이고, 그건 안 되오'],'1950':['그 값엔 못 드려요'],'1970':['그건 원가도 안 나와요~']}};
-const rx9T=(k)=>{const A=RX9TXT[k][era]||RX9TXT[k].now||RX9TXT[k]['1970'];return A[Math.floor(rnd()*A.length)]};
+let rx9T=(k)=>{const A=RX9TXT[k][era]||RX9TXT[k].now||RX9TXT[k]['1970'];return A[Math.floor(rnd()*A.length)]};
 function rx9Seat(){const x=pos.x,z=pos.z;
  if(era==='1897'&&typeof pond97==='function'&&pond97(x,z,1.8)&&!pond97(x,z,0))return{};
  for(const n of idlers){if(!n.sit8||n.sit8.h<.25||!n.g.visible||n.act==='vend')continue;const g=n.g.position;if(Math.hypot(g.x-x,g.z-z)<2.4)return{}}return null}
@@ -7520,10 +7544,10 @@ function rx9Greet(n,talk){RX9.anim={k:talk?'talk':'bow',t0:performance.now()/100
 function rx9Build(){const L=[];let title='';const N=near;
  if(typeof PS9!=='undefined'&&PS9.on)return{title:TC('앉아 있어요'),L:[{l:'일어서기',f:()=>playerSit(false)}]};
  if(drive||ride||eating||(typeof GU_P!=='undefined'&&GU_P)||(typeof tour!=='undefined'&&tour&&tour.follow))return{title:'',L:[]};
- if(N&&N.s){const sh=N.s,v0=rx9VendorOnly(sh);title=sh.n;L.push({l:'구경하기',f:()=>{openShop(sh);if(v0){rx10Do(v0,'face',2.6,.2);rx10Do(v0,'nod',1.2,.5);emote(v0,era==='1897'?'천천히 보시오':'천천히 보세요~',2,1)}}});const fd=rx9Food(sh);
+ if(N&&N.s){const sh=N.s,v0=rx9VendorOnly(sh);title=sh.n;L.push({l:'구경하기',f:()=>{openShop(sh);if(v0){rx10Do(v0,'face',2.6,.2);rx10Do(v0,'nod',1.2,.5);emote(v0,rx9T('browse',v0),2,1)}}});const fd=rx9Food(sh);
   if(fd)L.push({l:fd.p?TCF('사 먹기 · {0}',won(fd.p)):'맛보기',raw:1,f:()=>{if(fd.p){if(wallet<fd.p){toast(TC('돈이 모자라요. 고양이와 복주머니를 찾거나 미션을 하면 돈을 받아요.'));return}wallet-=fd.p;save('ndm-money',wallet);renderWallet()}
-   const v=v0;if(v){emote(v,era==='1897'?'고맙소':'맛있게 드세요~',2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}if(fd.id)eat(fd.id);else rx9EatName(fd.n)}});
-  if(typeof ECAT!=='undefined'&&ECAT[sh.cat]){if(v0)L.push({l:'흥정하기',f:()=>{const v=v0;rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1);RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'조금만 깎아 주세요',1.8,1);const ok=rnd()<.45;setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN'),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 상인이 깎아 주었어요':'흥정 실패. 상인이 웃으며 고개를 저어요'))},1100)}})}
+   const v=v0;if(v){emote(v,rx9T('eat',v),2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}if(fd.id)eat(fd.id);else rx9EatName(fd.n)}});
+  if(typeof ECAT!=='undefined'&&ECAT[sh.cat]){if(v0)L.push({l:'흥정하기',f:()=>{const v=v0;rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1);RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'조금만 깎아 주세요',1.8,1);const ok=rnd()<.45;setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 상인이 깎아 주었어요':'흥정 실패. 상인이 웃으며 고개를 저어요'))},1100)}})}
   else if(canHaggle(sh.cat)&&CAT[sh.cat]){const it=CAT[sh.cat].slice(0,5).map((_,i)=>`${sh.cat}#${i}`).find(id=>!tried[id]&&priceOf(id)>0);if(it)L.push({l:'흥정하기',f:()=>{openShop(sh);hagOpen=it;hagMsg='';renderGoods(openKey)}})}
   if(v0)L.push({l:'상인에게 인사하기',f:()=>rx9Greet(v0)})}
  if(N&&N.f){title=title||fN(N.f);L.push({l:'알아보기',f:()=>openFeat(N.f)});const A=typeof ACT!=='undefined'&&ACT[N.f.id];if(A)L.push({l:A[0],f:A[1]})}
@@ -7552,6 +7576,33 @@ function rx9Tick(){const now=performance.now()/1000;if(now-RX9.t<.2)return;RX9.t
   // v10.102: the bow bends at the hips (legs stay upright), not the whole body tipping from the feet
   if(A.k==='bow'&&!A.q){A.q=1;rx10Do(player,'bow',1.6,0,{deep:.45})}else if(A.k!=='bow'&&!A.q){A.q=1;rx10Do(player,'talk',1.6,0)}}}
   rx10Apply()}catch(e){}let r;try{r=_r(s,c)}finally{rx10Restore()}return r}}
+// ---- v10.104 RX11 (user: "what NPCs say should depend on my character"): who the player is (child, young, grown-up; woman or man) and who answers
+// (child, young, adult, elder) choose the words and the level of speech. 1897 keeps plain period forms (해라·하오·하게), nothing more specific is made up.
+function rx11Me(){const w=typeof who==='string'?who:'gy';return{k:/k$/.test(w)?'kid':/y$/.test(w)?'young':'adult',f:/^g/.test(w)}}
+function rx11Them(n){const a=n&&n.age8;return a==='child'?'kid':a==='senior'?'old':a==='young'?'young':'adult'}
+const RX11={
+ greet:{'1897':{kid:{kid:['안녕!','너도 장 구경 왔니?'],old:['오냐, 착하구나','허허, 인사성이 밝구나'],adult:['그래, 어서 오너라','오냐, 반갑다'],young:['그래, 안녕']},
+   young:{kid:['안녕하셔요'],old:['그래, 반갑네','젊은이, 어서 오게'],adult:['어서 오시오','반갑소']},adult:{kid:['안녕하셔요, 어르신'],old:['반갑소','어서 오시오']}},
+  now:{kid:{kid:['안녕!','너도 놀러 왔어?'],old:['아이고, 인사도 잘하네','그래, 안녕~'],adult:['어머, 안녕~','그래, 안녕!'],young:['안녕~','반가워!']},
+   young:{kid:['안녕하세요!'],old:['아이고, 반가워요'],young:['아, 네! 안녕하세요~','반가워요'],adult:['네, 안녕하세요','반가워요~']},
+   adult:{kid:['안녕하세요!'],old:['네, 반가워요'],young:['아, 안녕하세요!'],adult:['네, 안녕하세요','반갑습니다']}}},
+ talk:{'1897':{kid:{kid:['저기 엿장수 왔어','같이 구경할래?'],old:['어른 손 놓치지 말거라','장 구경 왔느냐?'],adult:['장 구경 왔느냐?','사람 많으니 조심하거라'],young:['장 구경 왔구나','부모님은 어디 계시니?']},
+   young:{kid:['저 장 구경 왔어요'],old:['요즘 젊은이들은 바쁘구먼','천천히 둘러보게']},adult:{kid:['저 엄니 기다려요']}},
+  now:{kid:{kid:['저기 호떡 맛있어','같이 구경할래?'],old:['엄마 아빠랑 왔니?','길 잃지 않게 조심해~'],adult:['엄마 아빠랑 왔니?','호떡 먹어 봤니?','길 잃지 않게 조심해~']},
+   young:{kid:['저 엄마 기다려요','호떡 사러 왔어요'],old:['젊은 사람이 시장 구경 왔구먼','천천히 구경해요'],young:['저쪽 골목도 가 봐요!','여기 처음이세요?']},
+   adult:{kid:['저 엄마 기다려요'],old:['요즘 시장 많이 좋아졌어요']}}},
+ me:{'1897':{kid:['안녕하셔요!']},now:{kid:['안녕하세요!'],young:['안녕하세요~']}},
+ ask:{'1897':{kid:['이건 뭐예요?','엿 있어요?']},now:{kid:['이건 뭐예요?','같이 놀래?']}},
+ hagY:{'1897':{kid:{_:['허허, 꼬마가 흥정을 다 하네. 옜다','요 녀석, 그래 깎아 주마']}},now:{kid:{_:['그래, 귀여우니까 깎아 줄게','어이구, 그래 조금 빼 줄게']}}},
+ hagN:{'1897':{kid:{_:['어림없다, 요 녀석','그건 안 된다']}},now:{kid:{_:['그건 안 된단다~','꼬마야, 그건 정가야']}}},
+ browse:{'1897':{kid:{_:['구경하거라','만지지 말고 눈으로 보거라']},_:{_:['천천히 보시오','구경하시오']}},
+  now:{kid:{_:['천천히 보렴','구경하고 가~']},young:{_:['천천히 보세요~'],f:['언니, 천천히 보고 가요~'],m:['총각, 천천히 보고 가요~']},adult:{_:['천천히 보세요~'],f:['사모님, 천천히 보세요~'],m:['사장님, 천천히 보세요~']}}},
+ eat:{'1897':{kid:{_:['옜다, 먹어 보거라']},_:{_:['고맙소','맛있게 드시오']}},now:{kid:{_:['맛있게 먹으렴~','뜨거우니까 호호 불어 먹어']},_:{_:['맛있게 드세요~','많이 드세요~']}}}};
+function rx11Pick(A){return A&&A.length?A[Math.floor(rnd()*A.length)]:null}
+function rx11Line(k,n){const T=RX11[k];if(!T)return null;const E=T[era]||(era!=='1897'?T.now:null);if(!E)return null;const me=rx11Me(),th=rx11Them(n);
+ if(k==='me'||k==='ask')return rx11Pick(E[me.k]);
+ const M=E[me.k]||E._;if(!M)return null;return rx11Pick((me.f?M.f:M.m)||M[th]||M._)}
+{const _t=rx9T;rx9T=function(k,n){return rx11Line(k,n)||(RX9TXT[k]?_t(k):'')}}
 // ---- v10.102 RX10: what the other person and the people around do when you pick something (user: "the NPC, the people nearby and the thing should respond to what you chose") ----
 // gestures are added just for the draw and taken off after it (like the player's bow), so they never pile up or fight the walk code
 const RX10={L:[],sv:[],O:new Set()};
@@ -7580,10 +7631,10 @@ function rx10Glance(x,z,r,max,skip){const C=[];for(const n of [...npcs,...crowd,
 function rx9VendorOnly(sh){let best=null,bd=6;for(const n of idlers){if(n.act!=='vend'||!n.g.visible)continue;const d=Math.hypot(n.g.position.x-sh.px,n.g.position.z-sh.pz),dp=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if(d<bd&&dp<9){bd=d;best=n}}return best}
 rx9Vendor=function(sh){return rx9VendorOnly(sh)};
 const RX10Y={kid:/^(k|hk|gk|bk)/};
-rx9Greet=function(n,talk){RX9.anim={k:talk?'talk':'bow',t0:rx10Now()};emote(player,talk?rx9T('ask'):rx9T('me'),1.8,1);if(!n)return;
+rx9Greet=function(n,talk){RX9.anim={k:talk?'talk':'bow',t0:rx10Now()};emote(player,talk?rx9T('ask',n):rx9T('me',n),1.8,1);if(!n)return;
  const kid=n.age8==='child',old=n.age8==='senior';
  rx10Do(n,'face',talk?4:3.2,.5);if(talk){rx10Do(n,'talk',2.4,1);rx10Do(n,'nod',1.4,2.6)}else rx10Do(n,'bow',1.6,.9,{deep:kid?.5:old?.25:.38});
- setTimeout(()=>{try{if(n.g.visible)emote(n,talk?rx9T('talk'):rx9T('greet'),2.4,1)}catch(e){}},900);
+ setTimeout(()=>{try{if(n.g.visible)emote(n,talk?rx9T('talk',n):rx9T('greet',n),2.4,1)}catch(e){}},900);
  if(n.g9!=null)for(const m of [...npcs,...crowd,...idlers,...plazaWalkers])if(m!==n&&m.g9===n.g9&&m.g&&m.g.visible&&Math.hypot(m.g.position.x-n.g.position.x,m.g.position.z-n.g.position.z)<3)rx10Do(m,talk?'look':'nod',1.8,1.2);
  rx10Glance(pos.x,pos.z,6,2,n)};
 // ---- v10.102 EAT10: how the player eats, by kind of food (user: "eating tteokbokki bowl and all") ----
