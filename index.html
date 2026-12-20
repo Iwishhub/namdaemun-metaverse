@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.156</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.167</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -926,38 +926,81 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
 (()=>{const PANO=window.PANO={on:false};
  const tx=(k)=>{try{return TC(k)}catch(e){return k}};
  try{Object.assign(I18N.CT,{'화면을 좌우로 밀어 둘러보세요':['Swipe left and right to look around','画面を左右にスワイプして見回しましょう','左右滑动屏幕环顾四周'],'파노라마 닫기':['Close panorama','パノラマを閉じる','关闭全景'],'원본':I18N.CT['원본']||['Original','原本','原图']})}catch(e){}
- PANO.open=function(o){if(PANO.on||!window.THREE)return;PANO.on=true;const wrap=document.createElement('div');wrap.id='pano';
-  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:#0c1014;opacity:0;transition:opacity .6s;touch-action:none;user-select:none;-webkit-user-select:none';
+ // v10.163 연출 검토 반영(영화·사진 감독 관점): 어두운 공간에 휜 스크린이 먼저 보이고 카메라가 다가가는 오프닝, 사진의 실제 화각에 맞춘 원통 폭,
+ // 사진마다 '주인공 지점'으로 천천히 둘러보기, 안내 문구는 아래쪽에 4.5초만, 가장자리 어둡게, 스캔 여백 잘라 내기, 위아래로 볼 때 검은 쐐기 안 생기게,
+ // 닫을 때 3D 시점을 사진 속 방향으로 돌려 '같은 자리'로 이어 줌.
+ // CFG: 사진별 [잘라낼 왼·오른·위·아래 비율], 실제 화각(도), 주인공 지점 u(0 왼쪽~1 오른쪽)·v(0 위~1 아래), 닫을 때 바라볼 곳 look()
+ PANO.CFG={'img/seoullo.jpg':{crop:[0,0,0,0],hfov:66,poi:[.56,.42],look:()=>{const K=window.SKY10;if(!K||!K.DS)return null;const e=K.DS[K.DS.length-1];return[e.x-e.tx*0,e.z]}},
+  'img/gate.jpg':{crop:[0,0,0,0],hfov:68,poi:[.24,.62],look:()=>typeof GC!=='undefined'?GC:null},
+  'img/e97gate.jpg':{crop:[.024,.024,.035,.03],hfov:52,poi:[.24,.45],look:()=>typeof GC!=='undefined'?GC:null,old:1},
+  'img/e97street.jpg':{crop:[.012,.016,.01,.01],hfov:46,poi:[.22,.2],look:()=>typeof GC!=='undefined'?GC:null,old:1}};
+ PANO.open=function(o){if(PANO.on||!window.THREE)return;PANO.on=true;const cf=Object.assign({crop:[0,0,0,0],hfov:66,poi:[.5,.5]},PANO.CFG[o.src]||{},o.cfg||{});
+  const wrap=document.createElement('div');wrap.id='pano';
+  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:#07090c;opacity:0;transition:opacity .5s;touch-action:none;user-select:none;-webkit-user-select:none';
   wrap.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab"></canvas>
-   <div style="position:absolute;left:0;right:0;top:0;padding:14px 64px 26px 16px;background:linear-gradient(#000a,#0000);color:#fff;font:600 16px/1.35 system-ui,sans-serif">${esc(tx(o.title||''))}<div style="font:400 12.5px/1.4 system-ui,sans-serif;opacity:.85;margin-top:3px">${esc(tx(o.note||''))}</div></div>
+   <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,${cf.old?.55:.38}) 100%)"></div>
+   <div class="pt" style="position:absolute;left:0;right:0;top:0;padding:14px 64px 26px 16px;background:linear-gradient(#000a,#0000);color:#fff;font:600 16px/1.35 system-ui,sans-serif;opacity:0;transition:opacity 1s">${esc(tx(o.title||''))}<div style="font:400 12.5px/1.4 system-ui,sans-serif;opacity:.85;margin-top:3px">${esc(tx(o.note||''))}</div></div>
    <button aria-label="${esc(tx('파노라마 닫기'))}" style="position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;font-size:22px;cursor:pointer">✕</button>
-   <div class="ph" style="position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:10px 16px;border-radius:22px;font:600 14px system-ui,sans-serif;pointer-events:none;transition:opacity .8s;white-space:nowrap">👆 ${esc(tx('화면을 좌우로 밀어 둘러보세요'))}</div>
-   <div style="position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(#0000,#000a);color:#ddd;font:400 12px/1.4 system-ui,sans-serif">${esc(tx(o.cap||''))}${o.url?` · <a href="${o.url}" target="_blank" rel="noopener" style="color:#fff">${esc(tx('원본'))}</a>`:''}</div>`;
+   <div class="ph" style="position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:9px 15px;border-radius:22px;font:600 13.5px system-ui,sans-serif;pointer-events:none;transition:opacity .8s;white-space:nowrap;opacity:0">👆 ${esc(tx('화면을 좌우로 밀어 둘러보세요'))}</div>
+   <div class="pc" style="position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(#0000,#000a);color:#ddd;font:400 12px/1.4 system-ui,sans-serif;opacity:0;transition:opacity 1s">${esc(tx(o.cap||''))}${o.url?` · <a href="${o.url}" target="_blank" rel="noopener" style="color:#fff">${esc(tx('원본'))}</a>`:''}</div>`;
   document.body.appendChild(wrap);requestAnimationFrame(()=>wrap.style.opacity=1);
-  const cv=wrap.querySelector('canvas'),hint=wrap.querySelector('.ph');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding}catch(e){wrap.remove();PANO.on=false;return}
-  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(56,1,.1,100),ARC=o.arc||1.95,RAD=10,AR=o.ar||(9/16),H=RAD*ARC*AR;
-  const mat=new THREE.MeshBasicMaterial({side:THREE.BackSide});const tex=new THREE.TextureLoader().load(o.src,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;mat.map=t;mat.needsUpdate=true});
+  const cv=wrap.querySelector('canvas'),hint=wrap.querySelector('.ph');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.setClearColor('#07090c')}catch(e){wrap.remove();PANO.on=false;return}
+  const[cl,cr,ct,cb]=cf.crop,ARi=(o.ar||(9/16))*(1-ct-cb)/(1-cl-cr);
+  // the screen is as wide as the lens really saw (a wider screen bends straight walls at the edges)
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.1,200),ARC=o.arc||Math.min(2.2,cf.hfov*Math.PI/180),RAD=10,H=RAD*ARC*ARi;
+  const mat=new THREE.MeshBasicMaterial({side:THREE.BackSide,color:'#000'});const tex=new THREE.TextureLoader().load(o.src,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.repeat.set(1-cl-cr,1-ct-cb);t.offset.set(cl,cb);t.needsUpdate=true;mat.map=t;mat.color.set('#fff');mat.needsUpdate=true});
   let mesh=null;const build=e=>{if(mesh){S.remove(mesh);mesh.geometry.dispose()}const L=Math.max(.02,ARC*e),g=new THREE.CylinderGeometry(RAD,RAD,H,96,1,true,Math.PI-L/2,L),uv=g.attributes.uv;
    for(let i=0;i<uv.count;i++)uv.setX(i,.5-(uv.getX(i)-.5)*e);uv.needsUpdate=true;mesh=new THREE.Mesh(g,mat);S.add(mesh)};build(.02);
-  let yaw=-ARC*.18,pitch=0,vy=0,drag=null,touched=false,t0=performance.now(),last=t0,alive=true,vf=56;
-  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;
-   // vertical view: the whole photo height on a phone held upright, a closer crop on a wide screen so there is still room to look round
-   vf=Math.min(2*Math.atan(H/2/RAD)*180/Math.PI,2*Math.atan(Math.tan(32*Math.PI/180)/C.aspect)*180/Math.PI);C.fov=vf;C.updateProjectionMatrix()};size();addEventListener('resize',size);
-  const lim=()=>{const hf=2*Math.atan(Math.tan(vf*Math.PI/360)*C.aspect),my=Math.max(0,(ARC-hf)/2),mp=Math.max(0,Math.atan(H/2/RAD)-vf*Math.PI/360);yaw=Math.max(-my,Math.min(my,yaw));pitch=Math.max(-mp,Math.min(mp,pitch));return my};
-  const down=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now()};vy=0;cv.style.cursor='grabbing';if(!touched){touched=true;hint.style.opacity=0}};
-  const move=e=>{if(!drag)return;const k=(vf*Math.PI/180)/innerHeight,ny=drag.yaw+(e.clientX-drag.x)*k,np=drag.pitch+(e.clientY-drag.y)*k;const now=performance.now();vy=(ny-yaw)/Math.max(.008,(now-(drag.lt||drag.t))/1000);drag.lt=now;yaw=ny;pitch=np;lim()};
+  const yawU=u=>(.5-u)*ARC,pitU=v=>Math.atan((.5-v)*H/RAD);
+  let yaw=0,pitch=0,vy=0,drag=null,touched=false,t0=performance.now(),last=t0,alive=true,vf=50,hf=1,z0=20,auto=null;
+  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;const asp=C.aspect,vMax=2*Math.atan(H/2/RAD);
+   // vertical view: the whole photo height on a phone held upright; on a wide screen, zoom until about 70% of the photo's width shows, so there is room to look round
+   const vByW=2*Math.atan(Math.tan(ARC*.7/2)/asp);vf=Math.min(vMax*.97,vByW);hf=2*Math.atan(Math.tan(vf/2)*asp);C.fov=vf*180/Math.PI;C.updateProjectionMatrix();
+   // the opening shot: far enough back to see the whole curved screen
+   const A=ARC/2;z0=Math.max(RAD*Math.sin(A)/Math.tan(hf/2),(H/2)/Math.tan(vf/2))*1.14-RAD*Math.cos(A)};size();addEventListener('resize',size);
+  // how far you may look before an edge would show; the corners of the view reach further than its middle when tilted
+  const lim=()=>{const tv=Math.tan(vf/2),th=Math.tan(hf/2),cornerUp=Math.atan(tv/Math.sqrt(1+th*th)*Math.sqrt(1+th*th)),mp=Math.max(0,Math.atan(H/2/RAD)-Math.atan(tv*Math.sqrt(1+th*th)));pitch=Math.max(-mp,Math.min(mp,pitch));
+   const sideAt=Math.atan(th/Math.cos(Math.min(1.2,Math.abs(pitch)+vf/2))),my=Math.max(0,ARC/2-Math.max(hf/2,sideAt)*1.02);yaw=Math.max(-my,Math.min(my,yaw));return my};
+  const stopAuto=()=>{if(!touched){touched=true;hint.style.opacity=0}auto=null};
+  const down=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now()};vy=0;cv.style.cursor='grabbing';stopAuto()};
+  const move=e=>{if(!drag)return;const k=vf/innerHeight,ny=drag.yaw+(e.clientX-drag.x)*k,np=drag.pitch+(e.clientY-drag.y)*k;const now=performance.now();vy=(ny-yaw)/Math.max(.008,(now-(drag.lt||drag.t))/1000);drag.lt=now;yaw=ny;pitch=np;lim()};
   const up=()=>{drag=null;cv.style.cursor='grab'};
   cv.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
-  const key=e=>{if(e.key==='Escape'){close();e.stopImmediatePropagation()}else if(e.key==='ArrowLeft'||e.key==='a'){vy=.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}else if(e.key==='ArrowRight'||e.key==='d'){vy=-.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}};addEventListener('keydown',key,true);
+  const key=e=>{if(e.key==='Escape'){close();e.stopImmediatePropagation()}else if(e.key==='ArrowLeft'){vy=.9;stopAuto();e.stopImmediatePropagation()}else if(e.key==='ArrowRight'){vy=-.9;stopAuto();e.stopImmediatePropagation()}};addEventListener('keydown',key,true);
   function close(){if(!alive)return;alive=false;removeEventListener('resize',size);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);wrap.style.opacity=0;
-   setTimeout(()=>{try{mesh&&mesh.geometry.dispose();mat.dispose();tex.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}wrap.remove();PANO.on=false;try{o.onClose&&o.onClose()}catch(e){}},600)}
+   // match cut: back in the 3D world, look the way the photo looks
+   try{const L=cf.look&&cf.look();if(L){const dx=L[0]-pos.x,dz=L[1]-pos.z;if(Math.hypot(dx,dz)>2)yaw3(Math.atan2(-dx,-dz))}}catch(e){}
+   setTimeout(()=>{try{mesh&&mesh.geometry.dispose();mat.dispose();tex.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}wrap.remove();PANO.on=false;try{o.onClose&&o.onClose()}catch(e){}},550)}
   PANO.close=close;wrap.querySelector('button').onclick=close;
+  const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   (function f(){if(!alive)return;requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
-   // opening: the photo unrolls from the middle, then the view drifts slowly across until the first touch
-   const e=Math.min(1,t/1.4),ee=1-Math.pow(1-e,3);if(e<1||!mesh.userData.full){build(ee);if(e>=1)mesh.userData.full=1}
-   if(!drag){if(!touched&&t>1.2)vy+=(.07-vy)*Math.min(1,dt*1.5);yaw+=vy*dt;if(touched)vy*=Math.pow(.06,dt);const my=lim();if(!touched&&yaw>=my-1e-3)vy=-Math.abs(vy)*0;}
+   // 0–0.9 s the screen unrolls in the dark; 0.5–2.3 s the camera moves in to it; then a slow look across to the photo's main subject
+   const eU=Math.min(1,Math.max(0,(t-.1)/.8)),eD=Math.min(1,Math.max(0,(t-.5)/1.8));if(eU<1||!mesh.userData.full){build(1-Math.pow(1-eU,3));if(eU>=1)mesh.userData.full=1}
+   C.position.z=z0*(1-ease(eD));
+   if(eD>=1&&!touched&&auto===null){const my=lim(),py=Math.max(-my,Math.min(my,yawU(cf.poi[0])));auto={t:0,y0:Math.max(-my,Math.min(my,py>0?-my*.6:my*.6)),y1:py,p1:pitU(cf.poi[1])*.6};yaw=auto.y0;
+    hint.style.opacity=1;wrap.querySelector('.pt').style.opacity=1;wrap.querySelector('.pc').style.opacity=1;setTimeout(()=>{if(alive)hint.style.opacity=0},4500)}
+   if(eD<1){C.rotation.set(0,0,0);R.render(S,C);return}
+   if(auto){auto.t+=dt;const k=ease(Math.min(1,auto.t/3.2));yaw=auto.y0+(auto.y1-auto.y0)*k;pitch=auto.p1*k;lim();if(auto.t>=3.2)auto=null}
+   else if(!drag){yaw+=vy*dt;vy*=Math.pow(.06,dt);lim()}
    C.rotation.set(pitch,yaw,0,'YXZ');R.render(S,C)})();
   return close};
+ // turn the 3D camera (and the player) to a heading, used by the match cut
+ function yaw3(y){try{yaw=y}catch(e){}try{heading=y+Math.PI;player.g.rotation.y=heading}catch(e){}}
+ // v10.161 (사용자 선택 '1897 그때 여기·숭례문 광장'): 옛 사진(1904)이 있는 카드와 숭례문 카드에서 사진을 파노라마로 펼쳐 보기.
+ // 카드를 처음 열 때 한 번 저절로 펼쳐지고(이벤트), 그 뒤엔 사진을 누르거나 버튼으로 다시 열어요. 본 카드는 ndm-pano에 기억.
+ setTimeout(()=>{try{const KEYS=['e97gate','e97street','gate'];const seen=new Set((()=>{try{return JSON.parse(localStorage.getItem('ndm-pano')||'[]')}catch(e){return[]}})());
+  Object.assign(I18N.CT,{'🖼 옛 사진 파노라마로 펼쳐 보기':['🖼 Open the old photo as a panorama','🖼 古い写真をパノラマで広げて見る','🖼 以全景展开老照片'],'🖼 숭례문 광장 풍경 파노라마로 보기':['🖼 See Sungnyemun Plaza as a panorama','🖼 崇礼門広場の風景をパノラマで見る','🖼 以全景查看崇礼门广场'],
+   '120여 년 전 이 자리 근처의 사진이에요. 화면을 밀어 둘러보고 3D 장면과 견주어 보세요.':['A photo of this area some 120 years ago. Swipe to look around and compare it with the 3D scene.','120年ほど前のこの辺りの写真です。画面をスワイプして見回し、3D の場面と比べてみましょう。','这是大约120年前这一带的照片。滑动屏幕环顾四周，和3D场景比一比。'],
+   '숭례문 앞 광장에서 바라본 지금의 숭례문이에요. 화면을 밀어 둘러보세요.':['Sungnyemun today, seen from the plaza in front of it. Swipe to look around.','門の前の広場から見た今の崇礼門です。画面をスワイプして見回しましょう。','从门前广场看到的今天的崇礼门。滑动屏幕环顾四周。']});
+  const op=(k,f)=>{if(PANO.on||!PH[k])return;const[src,cap,url]=PH[k],im=new Image();im.onload=()=>{const ar=im.naturalHeight/im.naturalWidth||.6;PANO.open({src,cap,url,title:(()=>{try{return fN(f)}catch(e){return f.name}})(),note:k==='gate'?'숭례문 앞 광장에서 바라본 지금의 숭례문이에요. 화면을 밀어 둘러보세요.':'120여 년 전 이 자리 근처의 사진이에요. 화면을 밀어 둘러보고 3D 장면과 견주어 보세요.',ar})};im.src=src};
+  PANO.photo=op;
+  const _of=openFeat;openFeat=function(f){const r=_of.apply(this,arguments);try{
+   const old=document.getElementById('panobtns');if(old)old.remove();const ks=((f&&f.ph)||[]).filter(k=>KEYS.includes(k)&&PH[k]);const box=document.getElementById('cphoto');if(!ks.length||!box)return r;
+   const d=document.createElement('div');d.id='panobtns';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px';
+   ks.forEach((k,i)=>{const b=document.createElement('button');b.className='cardbtn';b.textContent=TC(k==='gate'?'🖼 숭례문 광장 풍경 파노라마로 보기':'🖼 옛 사진 파노라마로 펼쳐 보기')+(ks.length>1&&k!=='gate'?` ${i+1}`:'');b.onclick=()=>op(k,f);d.appendChild(b)});box.after(d);
+   box.querySelectorAll('img').forEach((im,i)=>{const k=f.ph[i];if(KEYS.includes(k)){im.style.cursor='zoom-in';im.onclick=()=>op(k,f)}});
+   const id=f.id+':'+ks[0];if(!seen.has(id)){seen.add(id);try{localStorage.setItem('ndm-pano',JSON.stringify([...seen]))}catch(e){}setTimeout(()=>{try{if(!card.hidden&&curFeat===f)op(ks[0],f)}catch(e){}},900)}
+  }catch(e){}return r}}catch(e){console.warn('pano hook',e)}},0);
 })();
 // ---------- SKW: 서울로 7017 상판 위 걷기 (지금 시대). 교통섬 엘리베이터로 오르내리고, 상판 위에선 유리 난간 안쪽만 걸음 ----------
 // The player's true height is the deck (pos.y = SKW.y); the main loop's gravity floor, jump and camera read SKW.
@@ -1682,8 +1725,8 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  g.userData.pg=1;g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
-function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
- p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=.55*k+.75*run;if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
+function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
+ p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=(.55*k+.75*run)*(p.sk12l&&window.SK12&&SK12.on?SK12.stride:1);if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
  const rb8=p.nc&&/^r/.test(p.nc),sw8=rb8?.32:.7;p.arms[0].rotation.x=-a*sw8;p.arms[1].rotation.x=a*sw8;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
  // v10.9: while walking the arms open slightly so the swinging hands pass beside the thighs, not through them (more for wider female hips)
  if(p.nc&&k>0){const ab=(rb8?.11:p.fem?.085:.05)*Math.min(1,k*2);if(p.pull!==0)p.arms[0].rotation.z=-ab;if(p.pull!==1)p.arms[1].rotation.z=ab}
@@ -2103,6 +2146,8 @@ blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 // SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
 Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.',
@@ -3456,7 +3501,7 @@ function e9Sound(dt){if(!AC||AC.state!=='running'||!SND.amb){if(E9S.on){for(cons
  let sd=99;if(era==='now'&&typeof STALLS!=='undefined')for(const s of STALLS){const d=Math.hypot(s.x-pos.x,s.z-pos.z);if(d<sd)sd=d}
  const sz=inside?0:Math.pow(Math.max(0,1-sd/14),2)*.22*(1-ENV9.rain*.5);E9S.sizzle.gain.setTargetAtTime(sz,T,.4);
  let n=0;if(typeof idlers!=='undefined')for(const P of idlers){if(!P.g.visible)continue;const d=Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z);if(d<14)n+=1-d/14}
- E9S.crowd.gain.setTargetAtTime(inside?0:Math.min(.32,n*.035)*(1-ENV9.rain*.4)*(1-((typeof EMO9!=='undefined'&&EMO9.hush)||0)),T,.7)}
+ E9S.crowd.gain.setTargetAtTime(inside?0:Math.min(.16,n*.018)*(1-ENV9.rain*.4)*(1-((typeof EMO9!=='undefined'&&EMO9.hush)||0)),T,.7)}
 // ---- day → dusk → night button ----
 function e9Label(){const k=night?'낮 보기':ENV9.duskT?'밤 보기':'노을 보기';if(ENV9.lab!==k){ENV9.lab=k;const b=$('#bNight');if(b)b.textContent=tr(k)}}
 function env9Cycle(){if(night){setNight(false);ENV9.duskT=0}else if(ENV9.duskT){ENV9.duskT=0;setNight(true)}else ENV9.duskT=1;ENV9.lab='';e9Label()}
@@ -3747,8 +3792,8 @@ function loopNoise(kind,dest){const s=AC.createBufferSource();s.buffer=noiseBuf(
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  const comp=AC.createDynamicsCompressor();comp.connect(AC.destination);AC._comp=comp;bgmG=AC.createGain();bgmG.connect(comp);ambG=AC.createGain();ambG.connect(comp);
  // market murmur: two band-passed noise layers with slow swells
- mur=AC.createGain();mur.gain.value=0;mur.connect(ambG);for(const[f,q]of[[520,1.2],[1150,2.2]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=AC.createGain();g.gain.value=.5;bp.connect(g);g.connect(mur);loopNoise('white',bp);
-   const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.13+Math.random()*.2;lg.gain.value=.25;lfo.connect(lg);lg.connect(g.gain);lfo.start()}
+ mur=AC.createGain();mur.gain.value=0;mur.connect(ambG);for(const[f,q]of[[520,1.2],[1150,2.2]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=AC.createGain();g.gain.value=.2;bp.connect(g);g.connect(mur);loopNoise('white',bp);
+   const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.13+Math.random()*.2;lg.gain.value=.1;lfo.connect(lg);lg.connect(g.gain);lfo.start()}
  // traffic: low rumble
  trf=AC.createGain();trf.gain.value=0;trf.connect(ambG);{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.connect(trf);loopNoise('brown',lp)}
  applySnd();seqT=AC.currentTime+.2;setInterval(schedule,90)}
@@ -4467,10 +4512,20 @@ function buildEraLife(id,grp){
 // ---------- v8.4 1897 crowds: the morning market of the 1904 photographs (A-frame sellers, parasols, buyers, passers-by, firewood oxen) ----------
 const EWALK=[];
 function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;/* v10.130 (user: people slid backwards, standing, near the gate wall): a walker is made at the start of their line but given a random spot on it, and glided there backwards when first seen; now they start on their spot */if(!w.s0){w.s0=1;P.g.position.set(w.a[0]+(w.b[0]-w.a[0])*w.u,0,w.a[1]+(w.b[1]-w.a[1])*w.u)}/* v10.130 a pause (an end, or a moment's hesitation) holds the spot: before, the spot kept moving on and the standing walker was dragged after it */if(!(w.wait>0))w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
-  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));const hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u,g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k;if(e>.15){P.g.rotation.y=Math.atan2(hx-g.x,hz-g.z);animate(P,.9,dt)}}continue}
+  if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));let hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u;{const o=w97o(P,w,dt,hx,hz);if(o){hx+=o[0];hz+=o[1]}}const g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k;if(e>.15){P.g.rotation.y=Math.atan2(hx-g.x,hz-g.z);animate(P,.9,dt)}}continue}
   // v10.107 while waiting at an end other code (making room, keeping apart) could move a walker; the next step put them straight back on their line,
   // a jump of a metre or more that looked like bouncing and vanishing. Now they walk back to the line instead of jumping.
-  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
+  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}{const o=w97o(P,w,dt,x,z);if(o){x+=o[0];z+=o[1];e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
+// v10.167 W97 (daily NPC review 2026-12-20: two 1897 line walkers passing each other went through each other, down to 0.12 m apart):
+// a walker who comes within 1.1 m of another walker, or of anyone standing or sitting on the line, steps a little to the side (up to 0.4 m),
+// away from them, and eases back onto the line once clear. Only walkers within 45 m of the player are checked.
+const W97={t:-1e9,L:[]};
+function w97o(P,w,dt,x,z){const g=P.g.position;if(Math.hypot(g.x-pos.x,g.z-pos.z)>45){w.lo=0;return null}
+ const lx=(w.b[0]-w.a[0])/w.L,lz=(w.b[1]-w.a[1])/w.L,nx=-lz,nz=lx;let want=0,bd=2.6;
+ const now=performance.now();if(!(now-W97.t<120)){W97.t=now;W97.L=[];const S=new Set();for(const A of[EWALK,idlers,npcs])for(const Q of A)if(Q&&Q.g&&Q.g.visible&&Q.g.parent&&!S.has(Q)){const q=Q.g.position;if(Math.hypot(q.x-pos.x,q.z-pos.z)<47){S.add(Q);W97.L.push(Q)}}}
+ for(const Q of W97.L){if(Q===P||!Q.g.visible)continue;const q=Q.g.position,dx=q.x-g.x,dz=q.z-g.z,d=Math.hypot(dx,dz);if(d>=bd)continue;
+  const ahead=(dx*lx+dz*lz)*w.dir,lat=Math.abs(dx*nx+dz*nz);if(w.wait>0?d>1.1:(ahead<-.3||(d>1.1&&lat>.75)))continue;bd=d;let side=dx*nx+dz*nz;if(Math.abs(side)<.02)side=(P.id8||(P.id8=Math.random()))>(Q.id8||(Q.id8=Math.random()))?1:-1;want=(side>0?-1:1)*.4*(Q.w8&&Q.w8.lo&&Math.sign(Q.w8.lo)===(side>0?1:-1)?.6:1)}
+ if(want&&!free(x+nx*want,z+nz*want))want=0;w.lo=(w.lo||0)+(want-(w.lo||0))*Math.min(1,dt*(want?4.5:1.2));if(Math.abs(w.lo)<.01)return null;return[nx*w.lo,nz*w.lo]}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
@@ -7827,7 +7882,7 @@ const FH10={drop:{hf1:.34,hf2:.32,hkf:.3},cache:new Map(),
 {const _d=driveHintTick;driveHintTick=function(){_d.apply(this,arguments);if(tour10On()&&!drive&&!ride){rideHint=null;driveHint=null;if(!bDrive.hidden)bDrive.hidden=true}}}
 {const _g=toggleDrive;toggleDrive=function(){if(tour10On()&&!drive&&!ride)return;return _g.apply(this,arguments)}}
 // app layer hook (app.js): rewarded-ad bonus and platform code reach the game only through this
-window.NDMGame={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),ac:()=>AC,lang:()=>LANG,wallet:()=>wallet};
+window.NDMGame={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),ac:()=>AC,lang:()=>LANG,wallet:()=>wallet,pos:()=>[pos.x,pos.z,heading],cats:()=>cats.filter(c=>!catGot.has(c.id)).map(c=>[c.x,c.z]),bags:()=>bags.filter(b=>!bagGot.has(b.id)).map(b=>[b.x,b.z]),era:()=>era,places:()=>FEAT.filter(f=>f.px!=null&&inEra(f)).map(f=>[f.id,fN(f),f.px,f.pz]),go:id=>{const f=FP[id];if(f&&!window.__in){pos.set(f.px,0,f.pz);vy=0}},cer:()=>CER2,setNight:n=>setNight(n),tr:s=>TC(s)};
 // v10.119 BB12 (user: "talking to an NPC, the bubbles overlap and the NPC's words can't be seen"):
 // the floating word bubbles above heads (emote sprites) now remember who said them; when someone near you answers,
 // your own bubble fades at once, the answer is drawn a quarter larger, and bubbles that would cover one another on screen stack upward (answers stay at the speaker's head, yours moves)
@@ -7983,6 +8038,200 @@ function ws12Sweep(root){if(!WS12.on)return;(root||scene).traverse(o=>{if(!o.isS
   o.userData.ws12d=1;const s=o.skeleton;if(!s||s.bones.length<9)return;const ER=ws12Era();if(ER&&ER.has(o.geometry))return;let skin=null;if(o.parent)o.parent.children.forEach(c=>{if(c.isSkinnedMesh&&c.userData.nc8==='skin'&&c.skeleton===s)skin=c});const g=ws12Fix(o,skin);if(g){o.userData.ws12g0=o.geometry;o.geometry=g;WS12.n++}})}
 WS12.set=v=>{WS12.on=!!v;try{localStorage.setItem('ndm-ws12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.ws12g0&&!v){o.geometry=o.userData.ws12g0;delete o.userData.ws12g0;o.userData.ws12d=0}});if(v)ws12Sweep()};
 window.WS12=WS12;setInterval(()=>{try{ws12Sweep()}catch(e){}},1500);
+// v10.153 HK12: on the hanbok bodies (hkf, hf1 ...) the skin under the chima at the side of the chest is partly rigged to the arm.
+// Lift the arm and that hidden skin is pulled out through the chima, which looks like a tear in the side.
+// Fix, once per skin geometry of the era bodies: drop the skin triangles that sit inside the torso under the clothes and move with the arm.
+// Same mesh, same attributes, a shorter index: no extra draw calls.
+const HK12={on:(()=>{try{return localStorage.getItem('ndm-hk12')!=='off'}catch(e){return true}})(),c:new Map(),n:0,dx:.03,lo:.42,rng:.3,st:2.0};
+function hk12Fix(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.attributes.skinIndex||!sk||sk.bones.length<9)return null;let r=HK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,p=g.attributes.position,ix=g.index,N=p.count,K=['getX','getY','getZ','getW'];
+  const arm=new Float32Array(N);for(let i=0;i<N;i++){let a=0;for(const k of K){const b=si[k](i);if(b>=5&&b<=8)a+=sw[k](i)}arm[i]=a}
+  const B=sk.bones,q0=[5,7].map(i=>B[i].quaternion.clone()),root=B[0].parent||B[0];const mv=new Float32Array(N);const v=new THREE.Vector3(),w=new THREE.Vector3(),b0=[];
+  root.updateMatrixWorld(true);for(let i=0;i<N;i++){b0.push(o.boneTransform(i,new THREE.Vector3().fromBufferAttribute(p,i)).clone())}
+  for(const [ax,an] of [['x',-1.6],['z',1.6],['z',-1.6],['x',-2.8]]){for(const i of[5,7]){B[i].quaternion.copy(q0[i===5?0:1]);B[i].rotateOnAxis(new THREE.Vector3(ax==='x'?1:0,0,ax==='z'?1:0),an)}root.updateMatrixWorld(true);
+   for(let i=0;i<N;i++){if(arm[i]<.02)continue;w.fromBufferAttribute(p,i);o.boneTransform(i,w);const d=w.distanceTo(b0[i]);if(d>mv[i])mv[i]=d}}
+  [5,7].forEach((i,j)=>B[i].quaternion.copy(q0[j]));root.updateMatrixWorld(true);
+  const shM=[5,7].map(b=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[b]).invert()));
+  const shY=Math.min(shM[0].y,shM[1].y),shX=Math.min(Math.abs(shM[0].x),Math.abs(shM[1].x)),S=shY/1.35;
+  const chima=!!o.userData.hk12chima,keep=[];let cut=0;for(let t=0;t<ix.count;t+=3){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)];const cx=Math.abs((p.getX(vv[0])+p.getX(vv[1])+p.getX(vv[2]))/3),cy=(p.getY(vv[0])+p.getY(vv[1])+p.getY(vv[2]))/3,cz=(p.getZ(vv[0])+p.getZ(vv[1])+p.getZ(vv[2]))/3;
+   const am=Math.max(arm[vv[0]],arm[vv[1]],arm[vv[2]]),moves=Math.max(mv[vv[0]],mv[vv[1]],mv[vv[2]])>.03*S;
+   const collar=cy>shY-.13*S&&cx<.07*S&&cz>0;
+   // (1) skin inside the torso that the raised arm drags out through the clothes
+   const drag=cx<shX+.03*S&&cy<shY-.04*S&&cy>shY-.42*S&&moves;
+   // (2) under a chima, the hip and waist skin is never meant to be seen; some of it pokes through the side of the skirt
+   const under=chima&&cx<shX+.14*S&&cy<shY-.04*S&&cy>shY*.5&&am<.5;
+   if(!collar&&(drag||under||false&&cx<shX+.03*S&&cy<shY-.04*S&&cy>shY-.42*S)){cut++;continue}keep.push(...vv)}
+  if(cut){const g2=new THREE.BufferGeometry();for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setIndex(N>65535?new THREE.Uint32BufferAttribute(keep,1):new THREE.Uint16BufferAttribute(keep,1));g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.userData.hk12={cut};r=g2}
+ }catch(e){console.error(e);r=null}
+ HK12.c.set(g,r);return r}
+
+// (3) the jeogori of hf1/hf2: the underside of the sleeve is stitched to the side down to the waist with mixed arm/body weights.
+// Lift the arm and those triangles stretch into a pale strip from the armpit to the waist. Drop just those stretched triangles;
+// the chima and the rest of the jeogori stay as they are.
+function hk12Top(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.attributes.skinIndex||!sk||sk.bones.length<9)return null;const key='t';let r=HK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,p=g.attributes.position,ix=g.index,N=p.count,K=['getX','getY','getZ','getW'];
+  const arm=new Float32Array(N);for(let i=0;i<N;i++){let a=0;for(const k of K){const b=si[k](i);if(b>=5&&b<=8)a+=sw[k](i)}arm[i]=a}
+  const B=sk.bones,q0=[5,7].map(i=>B[i].quaternion.clone()),root=B[0].parent||B[0];const st=new Float32Array(ix.count/3);
+  const tri=(P2,t)=>{const a=P2[ix.getX(t)],b=P2[ix.getX(t+1)],c=P2[ix.getX(t+2)];return Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a))};
+  const bind=[];for(let i=0;i<N;i++)bind.push(new THREE.Vector3().fromBufferAttribute(p,i));const L0=[];for(let t=0;t<ix.count;t+=3)L0.push(tri(bind,t)||1e-4);
+  for(const [ax,an] of [['x',-1.6],['z',1.6],['z',-1.6],['x',-2.8]]){for(const i of[5,7]){B[i].quaternion.copy(q0[i===5?0:1]);B[i].rotateOnAxis(new THREE.Vector3(ax==='x'?1:0,0,ax==='z'?1:0),an)}root.updateMatrixWorld(true);
+   const P2=[];for(let i=0;i<N;i++){const w=new THREE.Vector3().fromBufferAttribute(p,i);o.boneTransform(i,w);P2.push(w)}
+   for(let t=0,k=0;t<ix.count;t+=3,k++){const s2=tri(P2,t)/L0[k];if(s2>st[k])st[k]=s2}}
+  [5,7].forEach((i,j)=>B[i].quaternion.copy(q0[j]));root.updateMatrixWorld(true);
+  const keep=[];let cut=0;for(let t=0,k=0;t<ix.count;t+=3,k++){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)],a=vv.map(j=>arm[j]);if(Math.max(...a)-Math.min(...a)>HK12.rng&&st[k]>HK12.st){cut++;continue}keep.push(...vv)}
+  if(cut){const g2=new THREE.BufferGeometry();for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setIndex(N>65535?new THREE.Uint32BufferAttribute(keep,1):new THREE.Uint16BufferAttribute(keep,1));g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.userData.hk12={cut};r=g2}
+ }catch(e){console.error(e);r=null}
+ HK12.c.set(g,r);return r}
+function hk12Era(){if(typeof NC==='undefined'||!NC.V||!NC.geo)return null;const sz=NC.geo.size+(NC.slG?NC.slG.size:0);if(HK12.era&&HK12.sz===sz)return HK12.era;HK12.sz=sz;const E=new Map();for(const id in NC.V){if(!/^(hf|hm|hk|r)/.test(id))continue;const ch=/^(hf|hkf)/.test(id);for(const c of NC.V[id].ch){if(c.m!=='skin'&&c.m!=='top')continue;for(const a of[NC.geo.get(c),NC.slG&&NC.slG.get(c)]){if(!a)continue;const o0=E.get(a);E.set(a,{ch:ch||!!(o0&&o0.ch),m:c.m})}}}HK12.era=E;return E}
+function hk12Sweep(root){if(!HK12.on)return;const ER=hk12Era();if(!ER)return;(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.hk12d)return;const e=ER.get(o.geometry);if(!e)return;o.userData.hk12d=1;const t8=e.m;o.userData.hk12chima=e.ch;if(t8==='top'&&!e.ch)return;const g=t8==='top'?hk12Top(o):hk12Fix(o);if(g){o.userData.hk12g0=o.geometry;o.geometry=g;HK12.n++}})}
+HK12.set=v=>{HK12.on=!!v;try{localStorage.setItem('ndm-hk12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.hk12g0&&!v){o.geometry=o.userData.hk12g0;delete o.userData.hk12g0}o.userData.hk12d=0});if(v)hk12Sweep()};
+window.HK12=HK12;window.hk12Sweep=hk12Sweep;setInterval(()=>{try{hk12Sweep()}catch(e){}},1500);
+
+// v10.160 FS1 (design round, approved without the ring): fashion items redesigned so they are worth collecting.
+// Glasses with real rims, temples and a catch-light; caps with a curved visor, panels and an embroidered gate; bucket hat in corduroy; beanie with rib cuff and pom-pom;
+// pearl drop earrings; a ring that sits on the finger with a stone; cross-body bag with a flap, buckle and a strap that lies on the chest; canvas tote with a printed gate.
+// Everything is built once when the item is put on (no per-frame cost); textures are small canvases shared by colour.
+(function(){
+const FS1=window.FS1={on:(()=>{try{return localStorage.getItem('ndm-fs1')!=='off'}catch(e){return true}})(),tex:{}};const V3=THREE.Vector3;
+const cvT=(k,w,h,draw)=>{if(FS1.tex[k])return FS1.tex[k];const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;FS1.tex[k]=t;return t};
+const shade=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString(),tint=(c,k)=>'#'+new THREE.Color(c).lerp(new THREE.Color('#fff6e6'),k).getHexString();
+const metal=c=>new THREE.MeshPhongMaterial({color:c,specular:'#fff3d6',shininess:90});
+const gloss=(c,s)=>new THREE.MeshPhongMaterial({color:c,specular:'#ffffff',shininess:s||60});
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function avi(w,h){const s=new THREE.Shape();s.moveTo(-w/2,h*.35);s.bezierCurveTo(-w/2,h*.62,w/2,h*.62,w/2,h*.3);s.bezierCurveTo(w/2,-h*.25,w*.1,-h*.55,-w*.12,-h*.5);s.bezierCurveTo(-w*.42,-h*.45,-w/2,-h*.1,-w/2,h*.35);return s}
+const ext=(shape,d)=>{const g=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelThickness:.0015,bevelSize:.0012,bevelSegments:2,curveSegments:10});g.translate(0,0,-d/2);return g};
+// ---------- glasses ----------
+function glasses(GH,kind){const old=GH.children.slice();if(!old.length)return;old.forEach(o=>GH.remove(o));
+ const sun=kind==='sun',horn=kind==='horn';const fm=sun?metal('#c9a35c'):horn?gloss('#4a2c1a',40):metal('#b8b2a8');
+ const w=sun?.068:.066,h=sun?.05:horn?.046:.044,th=horn?.006:.0028;
+ for(const sx of[-1,1]){const cx=sx*.045;
+  const outer=sun?avi(w+th*2,h+th*2):rr(w+th*2,h+th*2,horn?.014:.019),inner=sun?avi(w,h):rr(w,h,horn?.011:.016);outer.holes.push(inner);
+  const rim=new THREE.Mesh(ext(outer,horn?.006:.003),fm);rim.position.set(cx,.01,.113);if(sx<0&&sun)rim.scale.x=-1;GH.add(rim);
+  const lm=sun?new THREE.MeshPhongMaterial({color:'#1e2a33',specular:'#9fc3e0',shininess:120,transparent:true,opacity:.9}):new THREE.MeshBasicMaterial({color:'#d6ecf6',transparent:true,opacity:.16,depthWrite:false});
+  const lens=new THREE.Mesh(new THREE.ShapeGeometry(sun?avi(w,h):rr(w,h,.016),10),lm);lens.position.set(cx,.01,.1125);if(sx<0&&sun)lens.scale.x=-1;lens.renderOrder=4;GH.add(lens);
+  // catch-light: a thin slanted highlight, what makes glasses read as glass in a photo
+  const hl=new THREE.Mesh(new THREE.PlaneGeometry(.006,h*.62),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:sun?.55:.38,depthWrite:false}));hl.position.set(cx-sx*.014+.01,.016,.1145);hl.rotation.z=-.5;hl.renderOrder=5;GH.add(hl);
+  // temple arm back to the ear, with a small hinge
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(horn?.006:.0035,horn?.007:.004,.11),fm);tl.position.set(sx*(.045+w/2+th),.018,.06);tl.rotation.y=sx*-.06;GH.add(tl);
+  if(horn){const pin=new THREE.Mesh(new THREE.BoxGeometry(.004,.003,.008),metal('#d9c38a'));pin.position.set(cx+sx*.026,.026,.117);GH.add(pin)}
+  if(!horn){const pad=new THREE.Mesh(new THREE.SphereGeometry(.005,6,4),new THREE.MeshBasicMaterial({color:'#e9f2f4',transparent:true,opacity:.6}));pad.position.set(sx*.013,-.004,.106);GH.add(pad)}}
+ const br=sun?new THREE.Mesh(new THREE.TorusGeometry(.012,.0016,5,12,Math.PI),fm):new THREE.Mesh(new THREE.TorusGeometry(.011,horn?.0032:.0018,5,12,Math.PI),fm);br.position.set(0,.017,.113);GH.add(br);
+ if(sun){const tb=new THREE.Mesh(new THREE.BoxGeometry(.03,.0022,.0022),fm);tb.position.set(0,.035,.113);GH.add(tb)}
+ GH.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+// ---------- hats ----------
+const EMB=(g,x,y,s,c)=>{// a small embroidered gate: stone base, arch, two-tier roof (a generic silhouette, drawn here)
+ g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=c;g.strokeStyle=c;g.lineWidth=1.6;
+ g.fillRect(-14,4,28,9);g.clearRect(-4,7,8,6);g.beginPath();g.moveTo(-20,4);g.quadraticCurveTo(0,-2,20,4);g.lineTo(16,0);g.quadraticCurveTo(0,-5,-16,0);g.closePath();g.fill();
+ g.fillRect(-10,-6,20,5);g.beginPath();g.moveTo(-15,-6);g.quadraticCurveTo(0,-12,15,-6);g.lineTo(11,-10);g.quadraticCurveTo(0,-14,-11,-10);g.closePath();g.fill();g.restore()};
+function capTex(c){return cvT('cap'+c,256,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);
+ for(let i=0;i<6;i++){const x=(i/6+.25/6*0)*W;g.fillStyle=shade(c,.72);g.fillRect(x-1,0,2,H);g.fillStyle=tint(c,.25);g.globalAlpha=.5;for(let y=2;y<H;y+=5){g.fillRect(x-4,y,1.5,2);g.fillRect(x+3,y,1.5,2)}g.globalAlpha=1}
+ // grommets and the gate badge on the front panel (u = .25 is the front of the sphere)
+ })}
+function corTex(c){return cvT('cor'+c,128,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=4){const gr=g.createLinearGradient(x,0,x+4,0);gr.addColorStop(0,shade(c,.78));gr.addColorStop(.5,tint(c,.18));gr.addColorStop(1,shade(c,.78));g.fillStyle=gr;g.fillRect(x,0,4,H)}})}
+function brimTex(c){return cvT('brim'+c,128,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=4){g.fillStyle=x%8?shade(c,.85):tint(c,.12);g.fillRect(x,0,2,H)}g.strokeStyle=shade(c,.6);g.setLineDash([3,3]);g.lineWidth=1.2;for(const r of[.47,.42,.37]){g.beginPath();g.arc(W/2,H/2,r*W,0,Math.PI*2);g.stroke()}})}
+function knitTex(c){return cvT('knit'+c,128,128,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let x=0;x<W;x+=6)for(let y=0;y<H;y+=6){g.fillStyle=shade(c,.8);g.beginPath();g.ellipse(x+1.5,y+3,1.4,2.8,.35,0,7);g.fill();g.fillStyle=tint(c,.15);g.beginPath();g.ellipse(x+4.5,y+3,1.4,2.8,-.35,0,7);g.fill()}})}
+function visor(){const S=10,T=6,P=[],I=[];for(let i=0;i<=S;i++){const u=i/S*2-1;for(let j=0;j<=T;j++){const v=j/T;const x=u*.1*(1-v*.25),z=-.07+v*.14*(1-u*u*.42),y=-.018*u*u-.012*v*v;P.push(x,y,z)}}
+ for(let i=0;i<S;i++)for(let j=0;j<T;j++){const a=i*(T+1)+j,b=a+T+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const top=new THREE.BufferGeometry();top.setAttribute('position',new THREE.Float32BufferAttribute(P,3));top.setIndex(I);top.computeVertexNormals();return top}
+function hats(H,kind,P){const L=[];H.traverse(c=>{if(c.isMesh&&c.geometry)L.push(c)});
+ for(const c of L){const g=c.geometry,q=g.parameters||{},col='#'+c.material.color.getHexString();
+  if(g.type==='SphereGeometry'&&q.radius>.1){
+   if(kind==='cap'){const m=c.material.clone();m.color.set('#ffffff');m.map=capTex(col);c.material=m;
+    const bt=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),c.material.clone());bt.material.map=null;bt.material.color.set(shade(col,.85));bt.position.y=q.radius*.98;bt.scale.y=.55;c.add(bt);const em=new THREE.Mesh(new THREE.PlaneGeometry(.06,.04),new THREE.MeshLambertMaterial({transparent:true,alphaTest:.3,map:cvT('emb',96,64,(g,W,H)=>{EMB(g,W/2,H*.56,1.7,'#f4ead2');g.fillStyle='#e9c46a';g.fillRect(W/2-12,H*.9,24,2.5)})}));const a=.5;em.position.set(0,q.radius*Math.sin(a)*1.0,q.radius*Math.cos(a)*1.01);em.rotation.x=-a;c.add(em)}
+   else if(kind==='bucket'){const m=c.material.clone();m.color.set('#ffffff');m.map=corTex(col);c.material=m;
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(q.radius*1.005,q.radius*1.01,.03,24,1,true),M(shade(col,.62)));band.position.y=.016;c.add(band);
+    const lab=new THREE.Mesh(new THREE.PlaneGeometry(.035,.018),new THREE.MeshLambertMaterial({map:cvT('lab',64,32,(g,W,H)=>{g.fillStyle='#2b2b2b';g.fillRect(0,0,W,H);g.fillStyle='#f2e6c8';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('NDM',W/2,22)})}));lab.position.set(q.radius*.72,.03,q.radius*.7);lab.rotation.y=Math.PI/4;c.add(lab)}
+   else if(kind==='beanie'){const m=c.material.clone();m.color.set('#ffffff');m.map=knitTex(col);c.material=m;
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(q.radius*1.04,q.radius*1.05,.05,24,1,true),new THREE.MeshLambertMaterial({map:corTex(shade(col,.95)),side:THREE.DoubleSide}));const th=q.thetaLength||Math.PI;cuff.position.y=Math.cos(th)*q.radius+.024;c.add(cuff);
+    const pom=new THREE.Mesh(new THREE.IcosahedronGeometry(.04,1),new THREE.MeshLambertMaterial({map:knitTex(tint(col,.55)),flatShading:true}));pom.position.y=q.radius+.022;c.add(pom)}}
+  else if(g.type==='BoxGeometry'&&Math.abs(q.width-.2)<1e-3&&q.depth>.1&&kind==='cap'){c.geometry=visor();const m=c.material.clone();m.side=THREE.DoubleSide;c.material=m;
+   const ed=new THREE.Mesh(new THREE.TorusGeometry(.1,.003,4,20,Math.PI*.9),M(shade(col,.7)));ed.rotation.x=Math.PI/2;ed.position.set(0,-.016,-.0);ed.scale.set(1,.7,1);c.add(ed)}
+  else if(g.type==='CylinderGeometry'&&q.radiusTop>.15&&kind==='bucket'){const m=c.material.clone();m.color.set('#ffffff');m.map=brimTex(col);c.material=m;c.scale.y*=1.3;
+   // let the brim droop: bend the cylinder's rim down
+   const p=c.geometry.attributes.position;const g2=c.geometry.clone();const p2=g2.attributes.position;for(let i=0;i<p2.count;i++){const r=Math.hypot(p2.getX(i),p2.getZ(i));p2.setY(i,p2.getY(i)-Math.max(0,r-.12)*.35)}g2.computeVertexNormals();c.geometry=g2}}}
+// ---------- earrings, ring ----------
+function earrings(H){const L=[];H.children.forEach(c=>{if(c.isMesh&&c.geometry.type==='SphereGeometry'&&Math.abs((c.geometry.parameters||{}).radius-.018)<1e-3)L.push(c)});
+ for(const c of L){const g=new THREE.Group();g.position.copy(c.position);H.remove(c);H.add(g);
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(.0065,.0013,5,12),metal('#d8b46a'));hook.rotation.y=Math.PI/2;g.add(hook);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.0035,6,4),metal('#d8b46a'));cap.position.y=-.0085;g.add(cap);
+  const pearl=new THREE.Mesh(new THREE.SphereGeometry(.0105,12,10),new THREE.MeshPhongMaterial({color:'#ffffff',specular:'#ffffff',shininess:140,emissive:'#1c1c22'}));pearl.position.y=-.02;pearl.scale.y=1.12;g.add(pearl)}}
+function ring(P,kind){const a=P.arms[1];let old=null;a.traverse(o=>{if(o.isMesh&&o.userData.wear&&o.geometry.type==='TorusGeometry')old=o});if(!old)return;const col='#'+old.material.color.getHexString();old.parent.remove(old);
+ const el=a.el||a;let hx=0,hy=-.34,hz=0;const V=P.nc&&NC.V[P.nc];if(V&&a.el){const e=a.el.position,l=e.length()||1,h=(V.hand[1]||.3)*1.06;hx=e.x/l*h;hy=e.y/l*h;hz=e.z/l*h}
+ // find a finger: a thin slice of the skin across the hand, a little past the palm; take the middle finger's cross-section
+ P.g.updateMatrixWorld(true);const wp=new V3(hx,hy,hz),wd=new V3(hx,hy,hz).normalize();el.localToWorld(wp);const sh=new V3();el.getWorldPosition(sh);const dir=wp.clone().sub(sh).normalize();
+ let ctr=null,rad=.009;try{const B=sc12Body(P),m4=P.g.matrixWorld;const S=[];const q=new V3();for(let i=0;i<B.wts.length;i++){if(B.wts[i][2]!=='skin')continue;q.set(B.pos[i*3],B.pos[i*3+1],B.pos[i*3+2]).applyMatrix4(m4);const t=q.clone().sub(wp).dot(dir);if(t>.03&&t<.046&&q.distanceTo(wp)<.1)S.push(q.clone())}B.dispose();
+  if(S.length>4){const c0=S.reduce((a,p)=>a.add(p),new V3()).multiplyScalar(1/S.length);// lateral axis = widest spread
+   let ax=new V3(),best=0;for(const p of S){const d=p.clone().sub(c0);d.sub(dir.clone().multiplyScalar(d.dot(dir)));if(d.length()>best){best=d.length();ax=d.clone().normalize()}}
+   const L2=S.map(p=>[p.clone().sub(c0).dot(ax),p]).sort((a,b)=>a[0]-b[0]);const md=L2[Math.floor(L2.length*.5)][0];const F=L2.filter(x=>Math.abs(x[0]-md)<.011).map(x=>x[1]);
+   ctr=F.reduce((a,p)=>a.add(p),new V3()).multiplyScalar(1/F.length);let r=0;for(const p of F){const d=p.clone().sub(ctr);d.sub(dir.clone().multiplyScalar(d.dot(dir)));r=Math.max(r,d.length())}rad=Math.min(.014,Math.max(.006,r*1.12))}}catch(e){console.error(e)}
+ const g=new THREE.Group();g.userData.wear=1;el.add(g);if(ctr){el.worldToLocal(ctr);g.position.copy(ctr)}else g.position.set(hx*1.15,hy*1.15,hz*1.15);
+ // the ring's axis runs along the finger
+ const ld=dir.clone().transformDirection(new THREE.Matrix4().copy(el.matrixWorld).invert());g.quaternion.setFromUnitVectors(new V3(0,0,1),ld);
+ const jade=col!=='#d8d8d8';
+ const band=new THREE.Mesh(new THREE.TorusGeometry(rad+.0025,.0024,6,18),jade?gloss(col,70):metal('#dcdcdc'));g.add(band);
+ const st=new THREE.Mesh(new THREE.SphereGeometry(jade?.0062:.0045,10,8),jade?new THREE.MeshPhongMaterial({color:tint(col,.12),specular:'#ffffff',shininess:120}):new THREE.MeshPhongMaterial({color:'#eaf6ff',specular:'#ffffff',shininess:160,emissive:'#223'}));st.position.y=rad+.005;st.scale.y=.6;g.add(st);
+ if(!jade)for(let i=0;i<4;i++){const pr=new THREE.Mesh(new THREE.BoxGeometry(.0013,.004,.0013),metal('#dcdcdc'));const t=i*Math.PI/2+Math.PI/4;pr.position.set(Math.cos(t)*.004,rad+.004,Math.sin(t)*.004);g.add(pr)}}
+// ---------- bags ----------
+function toteTex(c){return cvT('tote'+c,128,160,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);g.globalAlpha=.12;for(let y=0;y<H;y+=2){g.fillStyle=y%4?'#000':'#fff';g.fillRect(0,y,W,1)}g.globalAlpha=1;
+ g.fillStyle='#c4302b';g.beginPath();g.arc(W/2,H*.44,34,0,7);g.fill();EMB(g,W/2,H*.47,2.1,'#1f2a3a');g.fillStyle='#1f2a3a';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('NAMDAEMUN',W/2,H*.82);g.font='10px sans-serif';g.fillText('SEOUL · 1398',W/2,H*.9)})}
+function bags(P,kind){const W=P.wear;if(!W)return;const L=[];W.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry')L.push(o)});
+ if(kind==='tote'){const b=L.find(o=>{const q=o.geometry.parameters;return Math.abs(q.width-.26)<1e-3&&Math.abs(q.height-.3)<1e-3});if(!b)return;
+  const col='#'+b.material.color.getHexString();const m=new THREE.MeshLambertMaterial({map:toteTex(col)});const ms=[M(shade(col,.9)),M(shade(col,.9)),M(shade(col,.85)),M(shade(col,.85)),m,m];b.material=ms;
+  for(const sx of[-.06,.06]){const h=new THREE.Mesh(new THREE.TorusGeometry(.07,.008,5,14,Math.PI),M(shade(col,.75)));h.position.set(sx,.15,0);h.scale.set(.55,1.6,1);b.add(h)}}
+ if(kind==='cross'){const bd=L.find(o=>{const q=o.geometry.parameters;return Math.abs(q.width-.2)<1e-3&&Math.abs(q.height-.16)<1e-3}),st=L.find(o=>{const q=o.geometry.parameters;return Math.abs(q.height-.6)<1e-3});if(!bd)return;
+  const col='#'+bd.material.color.getHexString();bd.geometry=new THREE.ExtrudeGeometry(rr(.2,.15,.035),{depth:.05,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:3});bd.geometry.translate(0,0,-.025);bd.material=gloss(col,25);
+  const flap=new THREE.Mesh(new THREE.ExtrudeGeometry((()=>{const s=new THREE.Shape();s.moveTo(-.104,.08);s.lineTo(.104,.08);s.lineTo(.104,-.01);s.quadraticCurveTo(.104,-.05,.06,-.05);s.lineTo(-.06,-.05);s.quadraticCurveTo(-.104,-.05,-.104,-.01);s.closePath();return s})(),{depth:.006,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2}),gloss(shade(col,.85),30));flap.position.z=.034;bd.add(flap);
+  const bk=new THREE.Mesh(new THREE.TorusGeometry(.012,.003,5,4),metal('#d8b46a'));bk.position.set(0,-.035,.045);bk.rotation.z=Math.PI/4;bd.add(bk);
+  const stitch=new THREE.Mesh(new THREE.PlaneGeometry(.17,.002),new THREE.MeshBasicMaterial({color:tint(col,.5)}));stitch.position.set(0,.06,.044);bd.add(stitch);
+  // strap: from the right shoulder over the chest to the bag, lying on the body
+  if(st&&typeof sc12Body==='function'){st.visible=false;try{P.g.updateMatrixWorld(true);const B=sc12Body(P);const bw=new V3();bd.getWorldPosition(bw);P.g.worldToLocal(bw);
+   let yT=-1;for(let i=0;i<B.wts.length;i++){const x=B.pos[i*3],y=B.pos[i*3+1];if(Math.abs(x)<.1&&y>yT)yT=y}
+   const shY=(x,z)=>{const h=B.hit(new V3(x,yT+.4,z),new V3(0,-1,0));return h?h.y:yT-.04};const A=new V3(.11,shY(.11,0)+.008,0),Pts=[];const S=16;for(let s=0;s<=S;s++){const u=s/S;const x=A.x+(bw.x-A.x)*u,y=A.y+(bw.y+.08-A.y)*u;let z=null;
+     if(u===0){z=.0}else{const h=B.hit(new V3(x,y,.5),new V3(0,0,-1));z=h?h.z+.012:(Pts.length?Pts[Pts.length-1].z:.1)}Pts.push(new V3(x,y+(u===0?.02:0),z))}
+   // over the shoulder: a few points going back
+   Pts.unshift(new V3(.11,shY(.11,-.06)+.008,-.06),new V3(.1,shY(.1,-.1)-.04,-.12));B.dispose();
+   const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Pts),40,.009,4,false),M('#3a2a1e'));tube.scale.z=1;tube.userData.wear=1;tube.userData.fs1=1;
+   const bone=(()=>{const S2=P.ncSkel;return null})();P.g.add(tube);P.fs1Strap=tube}catch(e){console.error(e);st.visible=true}}}}
+// ---------- hook ----------
+function fs1Apply(P){if(!P)return;if(P.fs1Strap){if(P.fs1Strap.parent)P.fs1Strap.parent.remove(P.fs1Strap);P.fs1Strap=null}if(!FS1.on||!P.wear||P!==player)return;
+ const k=id=>id?itemKind(rawName(id)):null,H=P.wear.children[0];if(!H)return;
+ const gl=k(wear.glasses),hat=k(wear.hat),bg=k(wear.bag);
+ try{if(gl){const GH=H.children.find(c=>c.isGroup&&c.children.some(m=>m.isMesh&&m.geometry.type==='BoxGeometry'&&Math.abs(m.geometry.parameters.width-.07)<1e-3));if(GH)glasses(GH,gl[1]==='sun'?'sun':/뿔테/.test(rawName(wear.glasses))?'horn':'metal')}}catch(e){console.error(e)}
+ try{if(hat)hats(H,hat[1],P)}catch(e){console.error(e)}
+ try{if(wear.ear)earrings(H)}catch(e){console.error(e)}
+ try{if(bg)bags(P,bg[1])}catch(e){console.error(e)}}
+const _aw=applyWear;applyWear=function(P){const r=_aw.apply(this,arguments);try{fs1Apply(P)}catch(e){console.error(e)}return r};
+FS1.set=v=>{FS1.on=!!v;try{localStorage.setItem('ndm-fs1',v?'on':'off')}catch(e){}if(player)applyWear(player)};
+})();
+
+// v10.162 SK12: long skirts and chima no longer split up the middle or open into a tent when the wearer walks.
+// Cause: every skirt vertex followed one leg (left or right), all the way down to the hem. A step pulled the front and back
+// of the hem apart (a tent from the side) and opened the seam between the legs (a slit up the front).
+// Fix, once per skirt geometry: below the hips the cloth follows both hips in a smooth blend across the middle, only partly
+// (more of it stays with the body), and never the knees. Same mesh, same draw calls.
+const SK12={ver:0,stride:.7,on:(()=>{try{return localStorage.getItem('ndm-sk12')!=='off'}catch(e){return true}})(),c:new Map(),n:0,leg:.5,w:.11};
+function sk12Set(){if(SK12.set8)return SK12.set8;if(typeof NC==='undefined'||!NC.V||!NC.geo)return null;const S=new Set();for(const id in NC.V)for(const c of NC.V[id].ch){if(c.m!=='bottom')continue;for(const a of[NC.geo.get(c),NC.slG&&NC.slG.get(c)])if(a)S.add(a)}SK12.set8=S;SK12.sz=NC.geo.size;return S}
+function sk12Fix(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.attributes.skinIndex||!sk||sk.bones.length<5)return null;let r=SK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const bp=i=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert());const L=[1,2,3,4].map(i=>({i,p:bp(i)}));L.sort((a,b)=>b.p.y-a.p.y);const hips=L.slice(0,2).sort((a,b)=>a.p.x-b.p.x),knees=L.slice(2).map(a=>a.i);
+  const hipY=(hips[0].p.y+hips[1].p.y)/2,legs=new Set([1,2,3,4]);const p=g.attributes.position,N=p.count;let miny=9;for(let i=0;i<N;i++)miny=Math.min(miny,p.getY(i));
+  // a skirt has cloth across the middle well below the crotch; trousers do not
+  let mid=0;for(let i=0;i<N;i++)if(Math.abs(p.getX(i))<.03&&p.getY(i)<hipY-.25)mid++;if(mid<3||miny>hipY-.3){SK12.c.set(g,null);return null}
+  const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;const SI=new (si.array.constructor)(si.array.length),SW=new Float32Array(sw.array.length);SI.set(si.array);SW.set(sw.array);
+  const top=hipY-.02,span=Math.max(.2,top-miny);
+  for(let i=0;i<N;i++){const y=p.getY(i);if(y>=top)continue;let wl=0;for(let c=0;c<4;c++){if(legs.has(SI[i*4+c]))wl+=SW[i*4+c]}if(wl<.01)continue;
+   const k=Math.min(1,(top-y)/(span*.35));const Lw=Math.min(wl,SK12.leg)*k+wl*(1-k);const x=p.getX(i),t=Math.min(1,Math.max(0,(x+SK12.w)/(2*SK12.w))),s=t*t*(3-2*t);
+   // keep the non-leg weights (scaled), then the two hips
+   const keep=[];let ko=0;for(let c=0;c<4;c++){const b=SI[i*4+c],w=SW[i*4+c];if(!legs.has(b)&&w>0){keep.push([b,w]);ko+=w}}if(!keep.length){keep.push([0,1]);ko=1}
+   const E=keep.map(([b,w])=>[b,w/ko*(1-Lw)]);E.push([hips[0].i,Lw*(1-s)],[hips[1].i,Lw*s]);E.sort((a,b)=>b[1]-a[1]);const E4=E.slice(0,4);const tot=E4.reduce((a,e)=>a+e[1],0)||1;
+   for(let c=0;c<4;c++){const e=E4[c];SI[i*4+c]=e?e[0]:0;SW[i*4+c]=e?e[1]/tot:0}}
+  let kneeY=9;for(const ki of knees)kneeY=Math.min(kneeY,bp(ki).y);const g2=new THREE.BufferGeometry();g2.userData.sk12long=miny<kneeY-.12;for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4,si.normalized));g2.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));if(g.index)g2.setIndex(g.index);g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.groups=g.groups;r=g2}catch(e){console.error(e);r=null}
+ SK12.c.set(g,r);return r}
+function sk12Sweep(root){if(!SK12.on)return;if(SK12.set8&&typeof NC!=='undefined'&&NC.geo.size!==SK12.sz)SK12.set8=null;const S=sk12Set();if(!S)return;(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.sk12d||!S.has(o.geometry))return;o.userData.sk12d=1;const g=sk12Fix(o);if(g){o.userData.sk12g0=o.geometry;o.geometry=g;SK12.n++;SK12.ver++}})}
+SK12.set=v=>{SK12.on=!!v;SK12.ver++;try{localStorage.setItem('ndm-sk12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.sk12g0&&!v){o.geometry=o.userData.sk12g0;delete o.userData.sk12g0}o.userData.sk12d=0});if(v)sk12Sweep()};
+window.SK12=SK12;window.sk12Sweep=sk12Sweep;setInterval(()=>{try{sk12Sweep()}catch(e){}},1500);
+// people in a long skirt or chima take shorter steps (the legs no longer push through the front of the cloth); read by animate()
+function sk12f(p){const S=window.SK12;if(!S||!S.on||!p||!p.g)return 1;if(p.sk12v!==S.ver||(p.sk12t=(p.sk12t||0)+1)>240){p.sk12v=S.ver;p.sk12t=0;let L=false;p.g.traverse(o=>{if(!L&&o.isSkinnedMesh&&o.visible&&o.geometry.userData.sk12long)L=true});p.sk12l=L}return p.sk12l?S.stride:1}
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -8644,6 +8893,68 @@ function eat12Mark(P,i){const H=eat10HandPos(P,i),o=new THREE.Object3D();o.posit
   const k=biteK(eating.t*2.6),A0=P.arms[0],A1=P.arms[1],l=R.lp;A0.rotation.set(l[0],l[1],l[2]);if(A0.el)A0.el.rotation.set(l[3],0,l[4]);
   const a=R.rp,b=R.rr,L=i=>b[i]+(a[i]-b[i])*k;A1.rotation.set(L(0),L(1),L(2));if(A1.el)A1.el.rotation.set(L(3),0,L(4));
   P.g.updateMatrixWorld(true);R.ml.getWorldPosition(EAT11.f);const W=EAT11.f;W.y+=.02-R.lo;R.box.position.copy(R.box.parent.worldToLocal(W.clone()));eat10Level(R.box,0);R.box.updateMatrixWorld(true);eat10Aim(R,k)}}
+// ---- v10.160 BUY13 (user: "when buying, a front shot of the character if possible, and an event or action tied to the thing is a must") ----
+// every bought (or newly put on) thing: the camera comes round to the front, framed on where the thing is, and the character does something
+// with it: settles a hat, pushes up glasses, straightens a scarf, looks down at new clothes and shows both sides, tries the shoes with a toe tap,
+// shows the bag over the shoulder, looks at a ring, touches an earring, smells flowers, takes a picture with a new camera; the seller reacts
+const BUY13={t:0};
+function buy13Env(t,d){const a=Math.min(1,Math.max(0,t/.55)),b=Math.min(1,Math.max(0,(d-t)/.6));return a*a*(3-2*a)*b*b*(3-2*b)}
+function buy13Plan(P,k,sub,n){const M=new THREE.Vector3();P.g.updateMatrixWorld(true);const F=eat11Mouth(P,M),a0=new THREE.Vector3(),a1=new THREE.Vector3();P.arms[0].getWorldPosition(a0);P.arms[1].getWorldPosition(a1);
+ const S=a1.clone().sub(a0);S.y=0;S.normalize();const up=new THREE.Vector3(0,1,0),T=(f,s,u)=>M.clone().addScaledVector(F,f).addScaledVector(S,s).addScaledVector(up,u);
+ const pl={k,sub,n,arm:[null,null]},solve=(i,Tg)=>{const mk=eat12Mark(P,i),A=P.arms[i],r0=[A.rotation.x,A.rotation.y,A.rotation.z,A.el?A.el.rotation.x:0,A.el?A.el.rotation.z:0],
+   p0=i?[-1.2,-.4,.1,-1.9,-.3]:[-1.2,.4,-.1,-1.9,.3],r=eat12Solve(P,i,mk,Tg,p0);A.rotation.set(r0[0],r0[1],r0[2]);if(A.el)A.el.rotation.set(r0[3],0,r0[4]);mk.parent.remove(mk);pl.arm[i]=r.p};
+ // where the camera frames (height above the feet as a share of the eye height) and how far it stands
+ const eye=M.y-P.g.position.y;let fy=.92,d=1.35,say='✨';
+ if(k==='hat'){solve(0,T(.02,-.1,.17));solve(1,T(.02,.1,.17));say=TC('딱 맞아요!')}
+ else if(k==='glasses'){solve(1,T(.1,.015,.065));say=sub==='sun'?'😎':TC('잘 보여요!')}
+ else if(k==='scarf'){solve(0,T(.07,-.05,-.13));solve(1,T(.07,.05,-.13));fy=.85;say=TC('따뜻해요')}
+ else if(k==='ear'){solve(1,T(-.02,.085,.02));say=TC('반짝반짝')}
+ else if(k==='ring'){solve(1,T(.27,.03,-.2));fy=.82;say='💍'}
+ else if(k==='top'||k==='bottom'){solve(0,T(.02,-.17,-.68));solve(1,T(.02,.17,-.68));fy=k==='top'?.7:.5;d=2.5;say=TC('잘 어울려요?')}
+ else if(k==='shoes'){fy=.45;d=2.6;say=TC('발이 편해요!')}
+ else if(k==='bag'){solve(1,T(.05,.1,-.22));fy=.72;d=2.1;say=TC('넉넉하게 들어가요')}
+ else if(k==='cam'){solve(0,T(.14,-.05,.06));solve(1,T(.14,.05,.06));pl.ct=T(.12,0,.07);say=TC('찰칵!')}
+ else if(k==='hand'&&sub==='flower'){solve(0,T(.11,-.02,-.17));pl.lvl=-.45;fy=.88;say=TC('향긋해요')}
+ else if(k==='hand'&&sub==='umbrella'){solve(0,T(.17,-.06,-.42));pl.lvl=0;say='☂';fy=1.02;d=2.4}
+ else if(k==='hand'&&sub==='pot'){solve(0,T(.28,-.03,-.3));pl.lvl=0;fy=.88;d=1.7;say=TC('잘 키울게요')}
+ else if(k==='hand'){solve(0,T(.3,-.06,-.3));fy=.78;d=1.6;say=TC('마음에 들어요')}
+ pl.ct=pl.ct||null;if(k==='hand'&&(sub==='flower'||sub==='pot'||sub==='umbrella')){pl.hg=null;P.arms[0].traverse(o=>{if(!pl.hg&&o!==P.arms[0]&&o.isGroup&&o.userData.wear&&!o.userData.shopBag&&o.children.length)pl.hg=o});if(pl.hg){pl.hp=pl.hg.position.clone();pl.hq=pl.hg.quaternion.clone();pl.hm=eat12Mark(P,0)}}pl.fy=fy*eye;pl.d=d*(P.age8==='child'?.8:1);pl.say=say;return pl}
+{const _s=showcase;showcase=function(kind,name){_s(kind,name);if(!SHOW||kind==='eat'||!player)return;
+  try{const kd=itemKind(String(name||'')),P=player;SHOW.b13=buy13Plan(P,kind==='cam'?'cam':kd[0],kd[1],name);SHOW.dur=Math.max(SHOW.dur,4.8);h50Face(P,'happy');
+   // the seller nearby answers the purchase
+   const recent=performance.now()-BUY13.t<2500,sh=near&&near.s,v=recent&&sh&&typeof rx9VendorOnly==='function'?rx9VendorOnly(sh):null;
+   if(v){const wearK=/hat|glasses|scarf|top|bottom|shoes|ear|ring|bag/.test(SHOW.b13.k);setTimeout(()=>{try{rx10Do(v,'face',3,0);rx10Do(v,'nod',1.2,.4);emote(v,TC(wearK?'아이고, 잘 어울리네요!':'잘 쓰세요!'),2.2,1)}catch(e){}},1400)}}catch(e){console.warn('buy13',e)}}}
+{const _e=endShow;endShow=function(){const B=SHOW&&SHOW.b13,P=player;_e();if(B&&P){try{h50Face(P,null);P.head.rotation.set(0,0,0);for(const A of P.arms){A.rotation.set(0,0,0);if(A.el)A.el.rotation.set(0,0,0)}if(B.cb&&B.cp)B.cb.position.copy(B.cp);if(B.hg){B.hg.position.copy(B.hp);B.hg.quaternion.copy(B.hq)}if(B.hm&&B.hm.parent)B.hm.parent.remove(B.hm);for(const L of P.legs||[]){L.rotation.x=0;if(L.kn)L.kn.rotation.x=0}}catch(e){}}}}
+{const _a=buyNow;buyNow=function(){BUY13.t=performance.now();return _a.apply(this,arguments)}}
+{const _a=buyCart;buyCart=function(){BUY13.t=performance.now();return _a.apply(this,arguments)}}
+if(typeof h50Buy==='function'){const _a=h50Buy;h50Buy=function(){BUY13.t=performance.now();return _a.apply(this,arguments)}}
+{const _c=showCam;showCam=function(dt){_c(dt);const S=SHOW,P=player;if(!S||!S.b13||!P)return;const B=S.b13,t=S.t,w=buy13Env(t,S.dur),h=S.h;
+  // the front shot: straight on, a little to the side, at the height of the thing
+  const e0=Math.min(1,t/.7),e=e0*e0*(3-2*e0),d=2.4+(B.d-2.4)*e,ch=h+.35+(.12-.35)*e,gy=P.g.position.y,ty=gy+B.fy;
+  camera.position.set(pos.x+Math.sin(ch)*d,pos.y+1.55+(ty+.08-pos.y-1.55)*e,pos.z+Math.cos(ch)*d);camera.lookAt(pos.x,pos.y+1.2+(ty-pos.y-1.2)*e,pos.z);
+  // no full spin: face the camera, show the sides with a gentle turn where it suits the thing
+  let yaw=0;if(B.k==='top'||B.k==='bottom')yaw=.6*Math.sin(t*2.1)*w;else if(B.k==='bag')yaw=2.3*Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-1)/2.6))*Math.PI))*w;else if(B.k==='ear')yaw=-.35*w;P.g.rotation.y=h+yaw;
+  for(let i=0;i<2;i++){const p=B.arm[i];if(!p)continue;const A=P.arms[i];let k=w;
+   if(B.k==='glasses')k=w*(.88+.12*Math.sin(t*7));if(B.k==='hat')k=w*(t<2.6?1:.97+.03*Math.sin(t*9));
+   const c=[A.rotation.x,A.rotation.y,A.rotation.z,A.el?A.el.rotation.x:0,A.el?A.el.rotation.z:0],L=j=>c[j]+(p[j]-c[j])*k;A.rotation.set(L(0),L(1),L(2));if(A.el)A.el.rotation.set(L(3),0,L(4))}
+  const H=P.head;if(B.k==='top'||B.k==='bottom'){H.rotation.x=(t<1.8?.38:.05)*w}else if(B.k==='shoes'){H.rotation.x=.42*w}else if(B.k==='ring'||(B.k==='hand'&&B.sub!=='flower'&&B.sub!=='umbrella')){H.rotation.x=.12*w}else if(B.k==='ear'){H.rotation.z=.16*w}else if(B.k==='scarf'){H.rotation.x=-.08*w}
+  if(B.k==='shoes'&&P.legs&&P.legs[1]){const tap=Math.max(0,Math.sin((t-.8)*4.2))*(t>.8&&t<3.8?1:0)*w,L=P.legs[1];L.rotation.x=-.45*tap;if(L.kn)L.kn.rotation.x=.75*tap}
+  // the old showcase raised the right arm for hand things and cameras; here the hand that holds the thing moves, the other rests
+  if((B.k==='hand'||B.k==='cam')&&!B.arm[1]){const A=P.arms[1];A.rotation.set(A.rotation.x*(1-w),A.rotation.y*(1-w),A.rotation.z*(1-w));if(A.el)A.el.rotation.set(A.el.rotation.x*(1-w),0,A.el.rotation.z*(1-w))}
+  if(B.hg&&B.hm&&B.hg.parent){B.hm.getWorldPosition(EAT11.f);const L=B.hg.parent.worldToLocal(EAT11.f.clone());B.hg.position.copy(B.hp).lerp(L,w);if(w>.02){eat10Level(B.hg,(B.lvl||0)*w)}else B.hg.quaternion.copy(B.hq)}
+  // the camera comes off the chest to the eyes
+  if(B.k==='cam'&&P.wear){if(!B.cb){P.wear.traverse(o=>{const g=o.geometry;if(!B.cb&&g&&g.type==='BoxGeometry'&&g.parameters.width===.14&&g.parameters.height===.09)B.cb=o});if(B.cb)B.cp=B.cb.position.clone()}
+   if(B.cb&&B.ct){const L=B.cb.parent.worldToLocal(B.ct.clone());B.cb.position.copy(B.cp).lerp(L,w)}}
+  // the moment of the action: a word, a sparkle, the camera's flash and shutter
+  const at=B.k==='cam'?1.6:1.3;if(!B.said&&t>at){B.said=1;emote(P,B.say,1.8);if(B.k==='cam'){try{shutter()}catch(e){}const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:40;pointer-events:none;opacity:.85;transition:opacity .5s';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity='0'));setTimeout(()=>f.remove(),700)}}
+  if(t>S.dur-1.1&&!B.smile){B.smile=1;try{h50Face(P,'star')}catch(e){}}}}
+// no "one more turn" text any more: the card says what the character does with the thing
+{const W={'새로 착용했어요. 한 바퀴 돌아볼게요!':'새로 착용했어요. 어때요?'};SHOWTXT.wear[1]=W[SHOWTXT.wear[1]]||SHOWTXT.wear[1];try{I18N.CT['새로 착용했어요. 어때요?']=['Put on something new. How does it look?','新しく身につけました。どうですか?','新穿戴上了,怎么样?']}catch(e){}}
+try{Object.assign(I18N.CT,{'딱 맞아요!':['Fits just right!','ぴったり!','正合适!'],'잘 보여요!':['I can see clearly!','よく見える!','看得好清楚!'],'따뜻해요':['So warm','あったかい','好暖和'],'반짝반짝':['Sparkly','キラキラ','闪闪发亮'],'잘 어울려요?':['Does it suit me?','似合う?','合适吗?'],'발이 편해요!':['So comfy!','足が楽!','脚好舒服!'],'넉넉하게 들어가요':['Lots of room','たっぷり入る','能装好多'],'찰칵!':['Click!','カシャ!','咔嚓!'],'향긋해요':['Smells lovely','いい香り','好香'],'마음에 들어요':['I love it','気に入った','我很喜欢'],'아이고, 잘 어울리네요!':['Oh, that really suits you!','あら、よく似合うね!','哎呀,真合适!'],'잘 쓰세요!':['Enjoy it!','大事に使ってね!','好好用吧!']})}catch(e){}
+// a ring was drawn 6 cm across, like a bangle: now about 2.5 cm
+function buy13Ring(P){try{if(P&&P.arms&&P.arms[1])P.arms[1].traverse(o=>{if(o.userData.wear&&o.geometry&&o.geometry.type==='TorusGeometry'&&o.geometry.parameters.radius===.03)o.scale.setScalar(.42)})}catch(e){}}
+{const _w=applyWear;applyWear=function(P){const r=_w.apply(this,arguments);buy13Ring(P);setTimeout(()=>buy13Ring(P),0);return r}}
+try{Object.assign(I18N.CT,{'잘 키울게요':['I will look after it','大事に育てます','我会好好养的']})}catch(e){}
 // the button's labels follow the era
 {const L0={umb:RW10L.umb.slice(),coat:RW10L.coat.slice()},L7={coat:['유삼(기름 먹인 비옷) 걸치기','Oiled rain cape (yusam)','🧥']};let e0=null;
  const _t=rw10Tick;rw10Tick=function(dt,t){if(era!==e0){e0=era;RW10L.coat=(era==='1897'?L7.coat:L0.coat).slice();if(RW10.lab)RW10.lab()}
@@ -8652,8 +8963,9 @@ function eat12Mark(P,i){const H=eat10HandPos(P,i),o=new THREE.Object3D();o.posit
 // v10.70 speech bubbles never cover an open panel (place card, cart, missions...): a bubble slides out beside the panel,
 // and hides while its speaker stands behind the panel. Panels also sit above bubbles.
 const BUB10CSS=document.createElement('style');BUB10CSS.textContent='.bubble:after{left:calc(50% + var(--b10,0px))}';document.head.appendChild(BUB10CSS);
-const BUB10='#card,#cart,#quest,#tours,#list,#bag,#snapv,#pick,#eras';
-function bub10(){const R=[];document.querySelectorAll(BUB10).forEach(e=>{if(e.hidden||!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width>40&&r.height>40)R.push(r)});
+// v10.165: the money chip (top right on PC) is also kept clear, so a speech bubble (e.g. 정도전 at the gate) is not hidden under it
+const BUB10='#card,#cart,#quest,#tours,#list,#bag,#snapv,#pick,#eras,#money';
+function bub10(){const R=[];document.querySelectorAll(BUB10).forEach(e=>{if(e.hidden||!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width>40&&r.height>24)R.push(r)});
  const B=document.querySelectorAll('.bubble');for(const el of B){if(el.hidden&&!el._b10&&!el._h10)continue;let tf=el.style.transform||'';if(el._b10&&tf.endsWith(el._b10))tf=tf.slice(0,-el._b10.length);
   if(el._b10){el._b10='';el.style.transform=tf;el.style.removeProperty('--b10')}if(el._h10){el._h10=0;el.style.visibility=''}if(el.hidden||!R.length)continue;
   const b=el.getBoundingClientRect();if(!b.width)continue;const ax=b.left+b.width/2,ay=b.bottom+10;let dx=0,hide=false;
@@ -10429,10 +10741,10 @@ const RT10={on:1,M:{},C:{
  food:{last:'hotteok',before:[['mandu','hyoja']]},
  culture:{first:'flower',last:'kids',before:[['west','dokkaebi'],['dokkaebi','main']]},
  kids:{last:'hotteok',before:[['gate','p_jeong'],['gate','p_yang'],['gate','west'],['west','main']]},
- quick:{last:'info',before:[['gate','guard'],['west','main'],['west','hotteok'],['west','scarf']]},
- e1897:{last:'e97_chang',before:[['e97_chil','e97_chang']]},
+ quick:{last:'info',before:[['gate','guard'],['gate','west'],['west','main'],['west','hotteok'],['west','scarf']]},// v10.163 숭례문 → 시장 입구 (TX10 검토)
+ e1897:{first:'gate',last:'e97_chang',before:[['e97_chil','e97_chang']]},// v10.163 the intro says 「숭례문 앞입니다」
  e1950:{last:'e50_fire',before:[]},
- e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
+ e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids'],['e70_central','e70_dok']]},// v10.163 1962 → 1968·69 → 1970s–80s
  shop:{last:'kids',before:[]}}};window.RT10=RT10;
 RT10.pt=k=>{const f=FP[k];return f?nearFree(f.px,f.pz,8):null};
 RT10.len=(a,b)=>{if(!a||!b)return 1e5;const D=Math.hypot(a[0]-b[0],a[1]-b[1]);let P=null;try{P=astar(a[0],a[1],b[0],b[1])}catch(e){}
@@ -10705,6 +11017,42 @@ try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'
 if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
 try{if(H50on())renderWallet()}catch(e){}
 window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h50Trade,yeot:()=>h50Yeot};
+// ---- TX10 도슨트 구간 연결 (v10.163, 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
+// transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
+// "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
+// easy-talk (kid) tours switching to polite speech for that line; walking stories repeating each other within one tour (3–4 stories
+// for 5–7 legs) or repeating what a stop says in full (curfew bells after the guard stop, the three markets before Chilpae).
+// 1) after a farewell that already named the next place, the walk opens straight with the teaser (the line stays when the farewell was skipped)
+// 2) no "갈게요/따라오세요" for a first stop under 15 m away, when a teaser already leads there, nor in easy-talk mode (its intro says 나를 따라와)
+// 3) each walking story is told once per tour, a story sharing 3+ key words with any stop of the course is left out, and the
+//    stories go to the longest legs (60 m and more; a story about the gate goes on the leg leaving or reaching the gate area); short hops
+//    keep only the teaser. TX10.on=0 gives the old walk talk.
+const TX10={on:1};window.TX10=TX10;
+TX10.SW=new Set('남대문 시장 숭례문 서울 이곳 여기 지금 사람 사람들 가게 상인 상인들 우리 있어요 있었어요 했어요 합니다 입니다 됐어요 되었어요 이야기 시대 시절 오늘 많아 많이 함께 다시 한번 정도'.split(' '));
+TX10.GATE=new Set(['gate','p_jeong','p_yang','guard','e97_wall','e97_namji','e70_gate','e50_tram']);TX10.GW=/숭례문|성문|성벽|도성|잡상|현판/;
+TX10.tok=s=>{const o=new Set();for(const x of String(s||'').match(/[가-힣]{2,}|\d{3,4}/g)||[]){const y=x.replace(/(에는|에서|으로|이라|라고|이나|에게|까지|부터|처럼|은|는|이|가|을|를|에|의|와|과|도|로|만)$/,'');if(y.length>=2&&!TX10.SW.has(y))o.add(y)}return o};
+TX10.dup=(a,lines)=>{const A=TX10.tok(a);return lines.some(l=>{let c=0;for(const w of TX10.tok(l))if(A.has(w)&&++c>=3)return true;return false})};
+// which leg tells which story: longest legs first, no repeats, nothing a stop of this course already covers
+TX10.assign=function(T){const W=(window.WALKT||{})[T.T.id]||{},kid=T.lv==='kid',pool=((kid&&W.themeK)||W.theme||[]).slice();
+ const all=[];for(const s of T.T.S)for(const k of['say','sayK'])for(const x of s[k]||[])all.push(x[0]);
+ const ok=pool.filter(l=>!TX10.dup(l,all)),n=T.T.stops.length,base=T.T.base8||T.T,len=[];
+ let M=null;try{if(window.RT10)M=RT10.mat(base)}catch(e){}
+ for(let i=1;i<n;i++){let d=0;if(M){const a=base.stops.indexOf(T.T.stops[i-1]),b=base.stops.indexOf(T.T.stops[i]);if(a>=0&&b>=0)d=M.M[a][b]}else{const p=FP[T.T.stops[i-1]],q=FP[T.T.stops[i]];d=Math.hypot(p.px-q.px,p.pz-q.pz)*1.3}len.push([i,d])}
+ // a story about the gate itself goes on the leg that leaves (or reaches) the gate area; the others take the longest legs left
+ const G=TX10.GATE,gs=ok.filter(l=>TX10.GW.test(l)),os=ok.filter(l=>!TX10.GW.test(l)),A={};len.sort((a,b)=>b[1]-a[1]);
+ for(const l of gs){const e=len.find(([i,d])=>!A[i]&&d>=40&&(G.has(T.T.stops[i-1])!==G.has(T.T.stops[i])));if(e)A[e[0]]=l}
+ let k=0;for(const[i,d]of len){if(k>=os.length||d<60)break;if(!A[i])A[i]=os[k++]}
+ T.thA8=A;T.thA8lv=T.lv;return A};
+{const _lt=legTo;legTo=function(i){const T=tour,heard=!!(T&&T.wrapL&&T.i===i-1);_lt(i);if(tour)tour.wh8=heard?i:-1}}
+{const _dp=dwPlan;dwPlan=function(T,f){if(!TX10.on||!T||!T.T)return _dp(T,f);
+ if(!T.thA8||T.thA8lv!==T.lv)TX10.assign(T);
+ const W=(window.WALKT||{})[T.T.id],line=T.thA8[T.i];let P;
+ if(W){const th=W.theme,thK=W.themeK;W.theme=line?[line]:[];if(thK!==undefined)W.themeK=line?[line]:[];try{P=_dp(T,f)}finally{W.theme=th;if(thK!==undefined)W.themeK=thK}}else P=_dp(T,f);
+ const np=P.np||0,ann=P.L[np];
+ // first leg: the intro already greets and a teaser names the way, so "갈게요, 따라오세요" only when nothing else leads there
+ const drop=T.i>0?T.wh8===T.i:(T.lv==='kid'||dwLeft(T)<15||P.L.length>np+1);
+ if(ann&&drop){P.L.splice(np,1);P.need=Math.max(0,P.need-dwDur(ann))}
+ return P}}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -10723,6 +11071,174 @@ applyLang();
 tick();
 const L=$('#loading'),hide=()=>{L.style.opacity=0;setTimeout(()=>L.remove(),600)};
 if(load('ndm-avatar-chosen',false))hide();else{$('#loadmsg').textContent=tr('캐릭터를 골라 시장 골목을 걸어 보세요');const C=$('#choose');C.style.display='grid';$('#modeNote').hidden=false;C.onclick=e=>{const b=e.target.closest('button');if(!b)return;setWho(b.dataset.w);save('ndm-avatar-chosen',true);hide()}}
+
+// ---------- v10.158 AC12: 먹방 도감과 오늘의 스타일 점수 (사용자 제안 2026-12-19: 음식을 다 먹거나 패션 점수가 높으면 특별한 일이 생기게) ----------
+// 먹방 도감: 다 먹은 음식만 기록(ndm-ate). 5종 = 상인이 단골로 알아봄, 15종 = 가끔 덤, 가게 메뉴 완주 = 상인 인사와 용돈, 전부(아이 20종) = 남대문 먹방왕(박수·금빛 숟가락 배지).
+// 오늘의 스타일: 착용 칸·색 어울림·계절과 날씨·새 옷 기분으로 0~100점(ndm-fs). 60 = 지나가던 사람이 돌아봄, 80 = 칭찬과 사진 부탁, 95 = 남문패션 즉석 런웨이(이벤트 감독 EV9로 한 번에 하나).
+// 반응은 현대(now)에서만, 도슨트 투어·차·탈것·파수의식 중엔 쉬어요. AC12.on=0 이면 모두 멈춤.
+const AC12={on:1,ate:load('ndm-ate',{}),got:new Set(load('ndm-ach',[])),fs:load('ndm-fs',null),badge:load('ndm-badge','on')!=='off',vc:new Map(),dumT:-1e9,lookT:0,praiseT:0,rwT:-1e9,tk:0,last:-1,dex:null};
+if(typeof AC12.ate!=='object'||!AC12.ate)AC12.ate={};if(!AC12.fs||typeof AC12.fs!=='object')AC12.fs={sig:null,t:Date.now(),rw:''};
+window.AC12=AC12;
+{const T={
+ '먹방 도감':['Food log','食べ歩き図鑑','美食图鉴'],
+ '먹방 도감에 「{0}」 등록! ({1}/{2})':['"{0}" added to your food log! ({1}/{2})','食べ歩き図鑑に「{0}」を登録！（{1}/{2}）','「{0}」收入美食图鉴！（{1}/{2}）'],
+ '5종: 상인이 단골로 알아봐요 · 15종: 가끔 덤 · 전부: 남대문 먹방왕':['5 kinds: vendors know you · 15: sometimes a freebie · all: Namdaemun Food King','5種：お店の人が常連として覚えてくれる · 15種：ときどきおまけ · 全部：南大門グルメ王','5种：摊主认出你是熟客 · 15种：偶尔送一份 · 全部：南大门美食王'],
+ '아이 도감: 20종을 먹으면 남대문 먹방왕':['Kids log: eat 20 kinds to become Namdaemun Food King','子ども図鑑：20種食べると南大門グルメ王','儿童图鉴：吃满20种成为南大门美食王'],
+ '단골 손님이 되었어요! 이제 상인들이 알아봐요':['You are a regular now! Vendors will recognise you','常連さんになりました！お店の人が覚えてくれます','你成了熟客！摊主们会认出你'],
+ '골목 미식가! 이제 가끔 덤을 받아요':['Alley gourmet! Now and then you get a freebie','路地のグルメ！ときどきおまけがもらえます','小巷美食家！偶尔会多送一份'],
+ '상인이 덤으로 「{0}」 하나를 더 줬어요!':['The vendor threw in an extra "{0}"!','お店の人がおまけに「{0}」をもう一つくれました！','摊主多送了一份「{0}」！'],
+ '「{0}」 메뉴를 모두 먹었어요!':['You have eaten everything at "{0}"!','「{0}」のメニューを全部食べました！','「{0}」的菜单全部吃过了！'],
+ '가게 메뉴 완주':['Whole menu eaten','メニュー制覇','吃遍整份菜单'],
+ '남대문 먹방왕':['Namdaemun Food King','南大門グルメ王','南大门美食王'],
+ '남대문 먹방왕이 되었어요! 금빛 숟가락 배지를 달아 드렸어요.':['You are the Namdaemun Food King! Here is a golden spoon badge.','南大門グルメ王になりました！金のスプーンバッジをどうぞ。','你成为南大门美食王！为你别上金汤匙徽章。'],
+ '금빛 숟가락 배지':['Golden spoon badge','金のスプーンバッジ','金汤匙徽章'],
+ '달기':['Pin on','つける','别上'],'떼기':['Take off','外す','取下'],
+ '오늘의 스타일':["Today's style",'今日のスタイル','今日穿搭'],
+ '{0}점':['{0} pts','{0}点','{0}分'],
+ '차림':['Outfit','コーデ','搭配'],'색 어울림':['Colours','色の相性','配色'],'계절·날씨':['Season & weather','季節・天気','季节·天气'],'새 옷 기분':['Fresh look','新しい気分','新鲜感'],
+ '60 눈길 · 80 칭찬 · 95 런웨이':['60 glances · 80 compliments · 95 runway','60 視線 · 80 ほめ言葉 · 95 ランウェイ','60 回头 · 80 夸奖 · 95 走秀'],
+ '💡 {0} 칸을 채우면 +5':['💡 Fill the {0} slot: +5','💡 {0}の枠を埋めると +5','💡 补上{0}：+5'],
+ '💡 색을 두 가지 안쪽으로 맞추면 더 좋아요':['💡 Keep to two colour families for more points','💡 色を2系統以内にまとめるともっと良くなります','💡 颜色控制在两种以内会更好'],
+ '💡 비 올 땐 우산을 들어 보세요':['💡 Hold an umbrella in the rain','💡 雨の日は傘を持ってみて','💡 下雨时拿把伞吧'],
+ '💡 옷을 갈아입으면 새 옷 기분이 다시 올라요':['💡 Change something to refresh the look','💡 着替えると新しい気分がまた上がります','💡 换件衣服新鲜感就会回升'],
+ '💡 철에 맞는 옷이나 액세서리를 더해 보세요':['💡 Add something that suits the season','💡 季節に合う服や小物を足してみて','💡 加点应季的衣服或配饰'],
+ '시간여행 중엔 옛날 옷차림이라 점수를 쉬어요':['While time travelling you wear period clothes, so the score rests','タイムトラベル中は昔の服装なので点数はお休み','时光旅行中穿的是旧时衣服，分数暂停'],
+ '스타일 점수 {0} → {1}':['Style score {0} → {1}','スタイル点数 {0} → {1}','穿搭分 {0} → {1}'],
+ '남문패션 즉석 런웨이!':['Pop-up "Nammun Fashion" runway!','南門ファッション・即席ランウェイ！','南门时装 即兴走秀！'],
+ '1970년대 이 일대 여성복은 「남문패션」이라 불리며 유행을 이끌었어요.':['In the 1970s women\'s clothing from here, called "Nammun Fashion", set the trends.','1970年代、この一帯の婦人服は「南門ファッション」と呼ばれ流行をリードしました。','1970年代这一带的女装被称为“南门时装”，引领潮流。'],
+ '런웨이 기념 사진을 남겨 드렸어요':['A runway photo for you','ランウェイの記念写真をどうぞ','为你留下走秀纪念照'],
+ '모자':['Hat','帽子','帽子'],'안경':['Glasses','メガネ','眼镜'],'스카프':['Scarf','スカーフ','围巾'],'가방':['Bag','かばん','包'],'옷':['Top','服','上衣'],'신발':['Shoes','靴','鞋'],'반지':['Ring','指輪','戒指'],'액세서리':['Accessory','アクセサリー','配饰'],'손에 드는 것':['Hand-held','手に持つ物','手拿的东西'],'카메라':['Camera','カメラ','相机']};
+ for(const k in T){if(!I18N.CT[k])I18N.CT[k]=T[k];if(!I18N.UI[k])I18N.UI[k]=T[k]}}
+const AC12L={// 상인·행인 말: 내 캐릭터(아이/청년·어른)에 맞춰
+ reg:{kid:['또 왔구나! 맛있었어?','어이구, 또 왔네~'],big:['또 오셨네요! 맛있게 드셨어요?','단골 오셨네~','아이고, 또 오셨어요!']},
+ dum:{kid:['이건 덤이야, 맛있게 먹어~'],big:['이건 덤이에요~','단골이니까 하나 더!']},
+ menu:{kid:['우리 집 메뉴 다 먹었네!'],big:['우리 집 메뉴 다 드셨네요!','이제 진짜 단골이시네~']},
+ king:{kid:['우와, 다 먹었대!','먹방왕이다!'],big:['축하해요, 먹방왕!','시장 음식 다 드셨대요!','대단하시네~']},
+ look:['✨','👀'],
+ praise:{kid:['옷 예쁘게 입었네!','멋쟁이네~','누구 옷이 이렇게 예뻐?'],big:['어머, 옷 잘 입으셨네요','멋쟁이시네요!','어디서 사셨어요? 예쁘다','오늘 스타일 좋네요~']},
+ photo:{kid:['사진 한 장 찍어도 돼?'],big:['사진 한 장 찍어도 될까요?']},
+ rw:['와, 화보 같아요!','남문패션 부활이다!','멋있다~','📸','👏']};
+{const tl={'또 왔구나! 맛있었어?':['Back again! Was it good?','また来たね！おいしかった？','又来啦！好吃吗？'],'어이구, 또 왔네~':['Oh, you came back~','あら、また来たね〜','哎呀，又来啦~'],'또 오셨네요! 맛있게 드셨어요?':['Back again! Did you enjoy it?','また来てくれましたね！おいしかったですか？','您又来啦！吃得好吗？'],'단골 오셨네~':['Our regular is here~','常連さんだね〜','老主顾来啦~'],'아이고, 또 오셨어요!':['Oh, you are back!','あらまあ、また来てくれた！','哎哟，您又来了！'],
+ '이건 덤이야, 맛있게 먹어~':['This one is on me, enjoy~','これはおまけ、おいしく食べてね〜','这个送你，慢慢吃~'],'이건 덤이에요~':['This one is on the house~','これはおまけです〜','这个送您~'],'단골이니까 하나 더!':['One more for a regular!','常連さんだからもう一つ！','老主顾再送一个！'],
+ '우리 집 메뉴 다 먹었네!':['You ate our whole menu!','うちのメニュー全部食べたね！','我们家的菜全吃遍啦！'],'우리 집 메뉴 다 드셨네요!':['You have tried our whole menu!','うちのメニュー全部召し上がりましたね！','我们家的菜您全尝过了！'],'이제 진짜 단골이시네~':['A true regular now~','もう本物の常連さんですね〜','真是老主顾了~'],
+ '우와, 다 먹었대!':['Wow, they ate everything!','わあ、全部食べたって！','哇，全吃遍了！'],'먹방왕이다!':["It's the Food King!",'グルメ王だ！','美食王！'],'축하해요, 먹방왕!':['Congratulations, Food King!','おめでとう、グルメ王！','恭喜，美食王！'],'시장 음식 다 드셨대요!':['They tried every food in the market!','市場の食べ物を全部食べたって！','市场的吃的全尝遍了！'],'대단하시네~':['Amazing~','すごいですね〜','真厉害~'],
+ '옷 예쁘게 입었네!':['What a nice outfit!','服、かわいいね！','衣服真好看！'],'멋쟁이네~':['Looking sharp~','おしゃれだね〜','真时髦~'],'누구 옷이 이렇게 예뻐?':['Whose lovely outfit is this?','誰の服、こんなにかわいいの？','谁的衣服这么好看？'],'어머, 옷 잘 입으셨네요':['Oh, you dress well','あら、着こなしが素敵ですね','哎呀，衣服穿得真好'],'멋쟁이시네요!':['So stylish!','おしゃれですね！','真时髦！'],'어디서 사셨어요? 예쁘다':['Where did you buy that? Lovely','どこで買ったんですか？素敵','在哪儿买的？真好看'],'오늘 스타일 좋네요~':['Great style today~','今日のスタイル、いいですね〜','今天穿得真好~'],
+ '사진 한 장 찍어도 돼?':['Can I take a photo?','写真一枚撮ってもいい？','能拍张照吗？'],'사진 한 장 찍어도 될까요?':['May I take a photo?','写真を一枚撮ってもいいですか？','可以拍一张照片吗？'],
+ '와, 화보 같아요!':['Wow, like a magazine shoot!','わあ、グラビアみたい！','哇，像画报一样！'],'남문패션 부활이다!':['Nammun Fashion is back!','南門ファッションの復活だ！','南门时装复活啦！'],'멋있다~':['Cool~','かっこいい〜','好帅~']};
+ for(const k in tl){I18N.CT[k]=tl[k];if(!I18N.UI[k])I18N.UI[k]=tl[k]}}
+const ac12Me=()=>{try{return rx11Me().k==='kid'?'kid':'big'}catch(e){return'big'}};
+const ac12Pick=a=>a[Math.floor(Math.random()*a.length)];
+function ac12Busy(){try{return !AC12.on||era!=='now'||!player||tour10On()||drive||ride||cerAct}catch(e){return true}}
+// ----- 먹방 도감 -----
+function ac12Dex(){if(AC12.dex&&AC12.dex.length)return AC12.dex;const L=[],seen=new Set();
+ for(const s of shops){if(s.era8||!CAT[s.cat])continue;CAT[s.cat].slice(0,5).forEach((r,i)=>{const n=r.split('|')[0];if(seen.has(n)||itemKind(n)[0]!=='eat')return;seen.add(n);L.push({n,cat:s.cat,g:CATNAME[s.cat]||s.n||s.cat,id:`${s.cat}#${i}`})})}
+ return AC12.dex=L}
+const ac12AteN=()=>ac12Dex().filter(d=>AC12.ate[d.n]).length;
+const ac12Goal=()=>{const N=ac12Dex().length;return kidMode()?Math.min(20,N):N};
+function ac12Got(k){if(AC12.got.has(k))return false;AC12.got.add(k);save('ndm-ach',[...AC12.got]);return true}
+function ac12Vendor(r){let best=null,bd=r||9;for(const n of idlers){if(n.act!=='vend'||!n.g||!n.g.visible)continue;const d=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if(d<bd){bd=d;best=n}}return best}
+function ac12Say(n,txt,dur){try{emote(n,TC(txt),dur||2.2,1)}catch(e){}}
+function ac12Ate(n){const dex=ac12Dex(),d=dex.find(q=>q.n===n),first=!AC12.ate[n];AC12.ate[n]=(AC12.ate[n]||0)+1;save('ndm-ate',AC12.ate);if(!d)return;
+ const k=ac12AteN(),me=ac12Me(),v=era==='now'?ac12Vendor(9):null,now=performance.now()/1000;let said=0;
+ if(first)setTimeout(()=>toast(TCF('먹방 도감에 「{0}」 등록! ({1}/{2})',TC(n),k,dex.length)),2700);
+ // 단골: 같은 상인이 3분에 한 번
+ if(v&&(k>=5||!first)&&now-(AC12.vc.get(v)||-1e9)>180){AC12.vc.set(v,now);said=1;setTimeout(()=>{try{rx10Do(v,'face',3,0);rx10Do(v,'nod',1.4,.4);ac12Say(v,ac12Pick(AC12L.reg[me]))}catch(e){}},900)}
+ // 덤: 15종부터, 4분에 한 번, 1/4 확률
+ if(v&&k>=15&&now-AC12.dumT>240&&Math.random()<.25){AC12.dumT=now;inv[d.id]=(inv[d.id]||0)+1;save('ndm-inv',inv);setTimeout(()=>{try{ac12Say(v,ac12Pick(AC12L.dum[me]));rx10Do(v,'bow',1.2,.2,{deep:.2});toast(TCF('상인이 덤으로 「{0}」 하나를 더 줬어요!',TC(n)));renderBag()}catch(e){}},said?3200:900)}
+ // 가게 메뉴 완주
+ const sm=CAT[d.cat].slice(0,5).map(r=>r.split('|')[0]).filter(q=>itemKind(q)[0]==='eat');if(sm.length>=3&&sm.every(q=>AC12.ate[q])&&ac12Got('menu:'+d.cat)){setTimeout(()=>{try{if(v){rx10Do(v,'face',3,0);rx10Do(v,'bow',1.6,.3,{deep:.35});ac12Say(v,ac12Pick(AC12L.menu[me]))}earn(1000,'가게 메뉴 완주');toast(TCF('「{0}」 메뉴를 모두 먹었어요!',TC(d.g)))}catch(e){}},4200)}
+ if(k>=5&&ac12Got('f5'))setTimeout(()=>{toast(TC('단골 손님이 되었어요! 이제 상인들이 알아봐요'));confetti()},5600);
+ if(k>=15&&ac12Got('f15'))setTimeout(()=>{toast(TC('골목 미식가! 이제 가끔 덤을 받아요'));confetti()},5600);
+ if(k>=ac12Goal()&&ac12Got('fall'))setTimeout(ac12King,3000);
+ try{renderBag()}catch(e){}}
+function ac12King(){AC12.badge=true;save('ndm-badge','on');try{applyWear(player)}catch(e){}confetti();setTimeout(confetti,900);
+ try{showcase('wear',TC('남대문 먹방왕'));$('#showD').textContent=TC('남대문 먹방왕이 되었어요! 금빛 숟가락 배지를 달아 드렸어요.')}catch(e){}
+ if(era==='now'){const t=EMO9.t||0;try{EMO8.sig.push({x:pos.x,z:pos.z,r:18,k:'clap',t0:t})}catch(e){}try{rx10Glance(pos.x,pos.z,16,8)}catch(e){}
+  const me=ac12Me();let c=0;for(const n of idlers){if(c>=3||n.act!=='vend'||!n.g.visible)continue;if(Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z)<20){const nn=n;setTimeout(()=>{try{rx10Do(nn,'face',3,0);rx10Do(nn,'bow',1.6,.2,{deep:.3});ac12Say(nn,ac12Pick(AC12L.king[me]))}catch(e){}},600+c*900);c++}}}
+ toast(TC('남대문 먹방왕이 되었어요! 금빛 숟가락 배지를 달아 드렸어요.'))}
+{const _t=eatTick;eatTick=function(dt,t){const E=eating;_t(dt,t);if(E&&E.n&&!eating)try{ac12Ate(E.n)}catch(e){console.warn('ac12',e)}try{ac12Tick(dt)}catch(e){}}}
+// 금빛 숟가락 배지: 가슴 왼쪽, 현대에서만(옛 시대 옷엔 안 닮)
+{const _aw=applyWear;applyWear=function(P){_aw.apply(this,arguments);try{if(P!==player||!P||!P.wear||!AC12.badge||!AC12.got.has('fall')||(window.__era&&window.__era!=='now'))return;
+ const g=new THREE.Group();g.userData.wear=1;const hy=P.hy||1.6,kid=kidMode();g.position.set(-.085*(kid?.8:1),hy-(kid?.36:.4),kid?.12:.155);
+ const gold=new THREE.MeshStandardMaterial({color:'#f0c341',metalness:.25,roughness:.35,emissive:'#5a3d00',emissiveIntensity:.35});const disc=new THREE.Mesh(new THREE.CylinderGeometry(.034,.034,.008,16),gold);disc.rotation.x=Math.PI/2;g.add(disc);
+ const sp=new THREE.Mesh(new THREE.SphereGeometry(.011,8,6),M('#fff3c4'));sp.scale.set(1,1.3,.45);sp.position.set(0,.008,.007);g.add(sp);const st=new THREE.Mesh(new THREE.BoxGeometry(.006,.028,.004),M('#fff3c4'));st.position.set(0,-.012,.006);g.add(st);
+ for(const x of[-.016,.016]){const r=new THREE.Mesh(new THREE.BoxGeometry(.012,.03,.003),M('#c4302b'));r.position.set(x,-.042,0);r.rotation.z=x>0?-.25:.25;g.add(r)}
+ P.wear.add(g)}catch(e){console.warn('ac12 badge',e)}}}
+// ----- 오늘의 스타일 점수 -----
+const AC12S=['hat','glasses','scarf','bag','top','shoes','ring','ear','hand','cam'];
+function ac12Col(k,kd,n){if(k==='hat')return kd[1]==='beanie'?'#7a2a22':kd[1]==='bucket'?'#c9b48a':'#26364d';if(k==='scarf')return['#c4302b','#e9c46a','#2f6690','#8e5572'][Object.keys(inv).length%4];
+ if(k==='bag')return kd[1]==='pack'?'#2d3540':kd[1]==='tote'?'#e8e0d0':'#7a4b2e';if(k==='top'){const c=Object.entries(TOPC).find(([q])=>n.includes(q));return c?c[1]:null}if(k==='shoes'){const c=Object.entries(SHOEC).find(([q])=>n.includes(q));return c?c[1]:null}
+ if(k==='ring')return kd[1];if(k==='hand'&&kd[1]==='umbrella')return'#2f6690';return null}
+function ac12Style(){const W=AC12S.filter(k=>wear[k]&&rawName(wear[k])),N=W.map(k=>rawName(wear[k])),has=re=>N.some(n=>re.test(n));
+ const fill=Math.min(40,W.length*5);
+ // 색: 채도 있는 색을 색상 무리로 묶어 셈(무채색·흰색·검정은 어디에나 어울림)
+ const hues=[];for(const k of W){const n=rawName(wear[k]),c=ac12Col(k,itemKind(n),n);if(!c)continue;const h={};new THREE.Color(c).getHSL(h);if(h.s>.25&&h.l>.18&&h.l<.85)hues.push(h.h*360)}
+ const grp=[];for(const h of hues){if(!grp.some(g=>{const d=Math.abs(g-h);return Math.min(d,360-d)<40}))grp.push(h)}
+ let har=W.length<2?Math.round(W.length*6):grp.length<=1?20:grp.length===2?(()=>{const d=Math.abs(grp[0]-grp[1]),dd=Math.min(d,360-d);return dd>150?18:14})():grp.length===3?9:4;
+ // 계절·날씨: 실제 달 + 지금 하늘
+ const m=new Date().getMonth()+1,rain=(window.RAIN||0)>.25,night=(window.ENV9&&ENV9.nightK>.5);let ctx=0;
+ const SEA=m===12||m<=2?/털모자|니트|스카프|내복|장갑|카디건/:m>=6&&m<=8?/선글라스|버킷햇|슬리퍼|원피스|볼캡/:/카디건|바람막이|볼캡|운동화|스카프|니트/;
+ ctx+=Math.min(10,N.filter(n=>SEA.test(n)).length*5);
+ if(rain)ctx+=wear.hand&&/우산/.test(rawName(wear.hand))?10:0;else if(has(/선글라스/))ctx+=night?-5:5;
+ if(wear.ring||wear.ear||(wear.hand&&/꽃|장미/.test(rawName(wear.hand))))ctx+=5;ctx=Math.max(0,Math.min(25,ctx));
+ // 새 옷 기분: 옷차림을 바꾼 지 20분까지 15점, 60분에 0
+ const sig=AC12S.map(k=>wear[k]||'').join(',');if(AC12.fs.sig!==sig){AC12.fs.sig=sig;AC12.fs.t=Date.now();save('ndm-fs',AC12.fs)}
+ const age=(Date.now()-AC12.fs.t)/60000,fresh=W.length?(age<20?15:age>60?0:Math.round(15*(60-age)/40)):0;
+ const s=Math.max(0,Math.min(100,fill+har+ctx+fresh));
+ let tip='';const miss=AC12S.filter(k=>!wear[k]&&k!=='cam');if(rain&&!(wear.hand&&/우산/.test(rawName(wear.hand))))tip=TC('💡 비 올 땐 우산을 들어 보세요');else if(fill<40&&miss.length)tip=TCF('💡 {0} 칸을 채우면 +5',TC(KLAB[miss[0]]||miss[0]));else if(har<14)tip=TC('💡 색을 두 가지 안쪽으로 맞추면 더 좋아요');else if(ctx<10)tip=TC('💡 철에 맞는 옷이나 액세서리를 더해 보세요');else if(fresh<8)tip=TC('💡 옷을 갈아입으면 새 옷 기분이 다시 올라요');
+ return{s,fill,har,ctx,fresh,tip,sig}}
+// ----- 소지품 창: 스타일 카드 + 먹방 도감 -----
+{const st=document.createElement('style');st.textContent=`#ac12s{margin:4px 0 12px;padding:10px 14px;border-radius:12px;background:#f6f2fb;border:1px solid #e0d4ee}#ac12s .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}#ac12s .t span{font-size:13px;color:#5b3f86;font-weight:700}#ac12s .t b{font-size:20px;color:#5b3f86;font-variant-numeric:tabular-nums}#ac12s .t i{font-style:normal;color:#e2a72e;letter-spacing:1px;font-size:14px}
+#ac12s .bar{position:relative;height:8px;border-radius:5px;background:#e6dcf2;margin:8px 0 4px;overflow:visible}#ac12s .bar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#a98bd6,#e85d9c)}#ac12s .bar u{position:absolute;top:-3px;width:2px;height:14px;background:#5b3f86;opacity:.35}
+#ac12s .pt{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#6b5a85;margin-top:4px}#ac12s .tip,#ac12s .lv{font-size:11.5px;color:#6b5a85;margin-top:4px}
+#ac12d{margin:12px 0 6px;border-radius:12px;background:#fff8ef;border:1px solid #f0dcc0}#ac12d>summary{cursor:pointer;padding:10px 14px;font-weight:700;color:#8a4b12;display:flex;justify-content:space-between;align-items:center;list-style:none}#ac12d>summary::-webkit-details-marker{display:none}#ac12d>summary b{font-variant-numeric:tabular-nums}
+#ac12d .in{padding:0 14px 12px}#ac12d .g{font-size:12px;color:#8a6a44;margin:8px 0 4px;font-weight:700}#ac12d .cs{display:flex;flex-wrap:wrap;gap:4px}#ac12d .c{font-size:11.5px;padding:3px 8px;border-radius:999px;background:#efe7dc;color:#a8998a}#ac12d .c.on{background:#ffd9a8;color:#6b3a00;font-weight:700}#ac12d .lv{font-size:11.5px;color:#8a6a44;margin-top:8px}
+#ac12d .bar{height:6px;border-radius:4px;background:#f0e2cc;margin:0 14px 10px}#ac12d .bar>i{display:block;height:100%;border-radius:4px;background:#e8902a}#ac12b{display:flex;align-items:center;justify-content:space-between;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fff3c4;border:1px solid #ecd27a;font-size:13px;font-weight:700;color:#7a5200}`;document.head.appendChild(st);
+ const bs=$('#bagState');if(bs){const a=document.createElement('div');a.id='ac12s';bs.parentNode.insertBefore(a,bs);const d=document.createElement('details');d.id='ac12d';const L=$('#bagList');L.parentNode.insertBefore(d,L.nextSibling)}}
+function ac12Render(){const A=$('#ac12s'),D=$('#ac12d');if(!A||!D)return;
+ if(era!=='now'){A.innerHTML=`<div class="t"><span>${esc(TC('오늘의 스타일'))}</span></div><div class="tip">${esc(TC('시간여행 중엔 옛날 옷차림이라 점수를 쉬어요'))}</div>`}
+ else{const S=ac12Style(),stars='★★★★★'.slice(0,Math.round(S.s/20))+'☆☆☆☆☆'.slice(0,5-Math.round(S.s/20));
+  A.innerHTML=`<div class="t"><span>${esc(TC('오늘의 스타일'))} <i>${stars}</i></span><b>${esc(TCF('{0}점',S.s))}</b></div><div class="bar"><i style="width:${S.s}%"></i><u style="left:60%"></u><u style="left:80%"></u><u style="left:95%"></u></div><div class="lv">${esc(TC('60 눈길 · 80 칭찬 · 95 런웨이'))}</div><div class="pt"><span>${esc(TC('차림'))} ${S.fill}/40</span><span>${esc(TC('색 어울림'))} ${S.har}/20</span><span>${esc(TC('계절·날씨'))} ${S.ctx}/25</span><span>${esc(TC('새 옷 기분'))} ${S.fresh}/15</span></div>${S.tip?`<div class="tip">${esc(S.tip)}</div>`:''}`}
+ const dex=ac12Dex(),k=ac12AteN(),open=D.open,G=[];for(const q of dex){let g=G.find(x=>x[0]===q.g);if(!g)G.push(g=[q.g,[]]);g[1].push(q)}
+ const king=AC12.got.has('fall');
+ D.innerHTML=`<summary><span>🍜 ${esc(TC('먹방 도감'))}</span><b>${k}/${dex.length}</b></summary><div class="bar"><i style="width:${dex.length?k/dex.length*100:0}%"></i></div><div class="in">${G.map(([g,L])=>`<div class="g">${esc(TC(g))} ${L.filter(q=>AC12.ate[q.n]).length}/${L.length}</div><div class="cs">${L.map(q=>`<span class="c${AC12.ate[q.n]?' on':''}">${esc(TC(q.n))}</span>`).join('')}</div>`).join('')}<div class="lv">${esc(TC(kidMode()?'아이 도감: 20종을 먹으면 남대문 먹방왕':'5종: 상인이 단골로 알아봐요 · 15종: 가끔 덤 · 전부: 남대문 먹방왕'))}</div>${king?`<div id="ac12b"><span>🥄 ${esc(TC('금빛 숟가락 배지'))}</span><button class="hg" id="ac12bb">${esc(TC(AC12.badge?'떼기':'달기'))}</button></div>`:''}</div>`;D.open=open}
+{const _rb=renderBag;renderBag=function(){_rb.apply(this,arguments);try{ac12Render()}catch(e){console.warn('ac12 render',e)}}}
+document.addEventListener('click',e=>{if(e.target.id==='ac12bb'){AC12.badge=!AC12.badge;save('ndm-badge',AC12.badge?'on':'off');applyWear(player);ac12Render()}});
+// ----- 점수에 따른 주변 반응 -----
+function ac12People(r){const L=[];for(const n of [...npcs,...crowd]){if(!n||!n.g||!n.g.visible||!n.head||n.cv9||n.ev9)continue;const d=Math.hypot(n.g.position.x-pos.x,n.g.position.z-pos.z);if(d<r&&d>1.2)L.push([d,n])}L.sort((a,b)=>a[0]-b[0]);return L.map(x=>x[1])}
+function ac12Open(x,z){let a=0,b=0;for(let i=0;i<16;i++){const q=i/16*6.283,sx=Math.sin(q),sz=Math.cos(q);if(free(x+sx*2.6,z+sz*2.6)&&free(x+sx*1.3,z+sz*1.3))a++;if(free(x+sx*4.2,z+sz*4.2))b++}return a>=15&&b>=11}
+function ac12Flash(){try{const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;opacity:.5;z-index:30;pointer-events:none;transition:opacity .45s';document.body.appendChild(f);setTimeout(()=>f.style.opacity=0,50);setTimeout(()=>f.remove(),600);shutter()}catch(e){}}
+function ac12Tick(dt){if((AC12.tk+=dt)<1)return;AC12.tk=0;if(ac12Busy()||SHOW)return;let S;try{S=ac12Style()}catch(e){return}
+ if(AC12.last>=0&&S.s!==AC12.last&&Math.abs(S.s-AC12.last)>=5&&$('#bag').hidden)toast(TCF('스타일 점수 {0} → {1}',AC12.last,S.s));AC12.last=S.s;
+ const t=performance.now()/1000,me=ac12Me();
+ if(S.s>=95&&!EV9.cur&&AC12.fs.rw!==S.sig&&t-AC12.rwT>600&&ac12People(16).length>=3&&ac12Open(pos.x,pos.z)){AC12.rwT=t;if(e9Ev('ac12rw')==='ac12rw'){AC12.fs.rw=S.sig;save('ndm-fs',AC12.fs);return}}
+ if(S.s>=80&&t>AC12.praiseT){AC12.praiseT=t+60+Math.random()*40;const v=ac12Vendor(7),P=ac12People(6).filter(n=>n.age8!=='child'),n=v||P[0];
+  if(n){rx10Do(n,'face',3,0);rx10Do(n,'nod',1.2,.6);if(!v&&Math.random()<.35){ac12Say(n,ac12Pick(AC12L.photo[me]));setTimeout(()=>{try{e9Icon(n,'📸',1.2);ac12Flash()}catch(e){}},1900)}else ac12Say(n,ac12Pick(AC12L.praise[me]))}return}
+ if(S.s>=60&&t>AC12.lookT){AC12.lookT=t+25+Math.random()*20;const P=ac12People(7);let c=0;for(const n of P){if(c>=(S.s>=80?3:2))break;if(Math.random()<.6){rx10Do(n,'look',1.8+Math.random(),.2+c*.4);if(!c)try{e9Icon(n,ac12Pick(AC12L.look),1)}catch(e){}c++}}}}
+// 즉석 런웨이: 근처 사람 넷이 시야 밖 10~16m에서 걸어와(갑자기 나타나지 않음) 내 뒤쪽에 반원으로 서고, 주변 사람들도 멈춰 돌아봄.
+// 나는 한 바퀴 돌고(쇼케이스 카메라) 박수·플래시, 끝나면 기념 사진을 남기고 모였던 사람들은 다시 걸어 나감.
+const AC12X=[];function ac12Extra(i){if(AC12X[i])return AC12X[i];const C=[['#e85d9c','#2a2a2e',1,true],['#2f6690','#3a3a40',1.02,false],['#f2c230','#3f4b5c',.98,true],['#5b3f86','#2a2a2e',1,false]][i];const P=person(C[0],C[1],C[2],C[3]);P.age8='young';P.g.visible=false;scene.add(P.g);return AC12X[i]=P}
+EV9D.ac12rw={need:()=>false,
+ start(t){const h=heading,S={L:[],X:[],ph:0,fl:0,say:0,clap:0,snap:0};
+  for(let i=0;i<4;i++){const a=h+Math.PI+(-1.1+i*.73),r=3.4+(i%2)*.8;let tx=pos.x+Math.sin(a)*r,tz=pos.z+Math.cos(a)*r;if(!free(tx,tz)){const q=nearFree(tx,tz,2.5);if(!q||Math.hypot(q[0]-pos.x,q[1]-pos.z)<2.2)continue;tx=q[0];tz=q[1]}
+   const P=ac12Extra(i),sp=e9Spawn(tx,tz,10,16);P.g.position.set(sp[0],0,sp[1]);P.g.rotation.y=Math.atan2(tx-sp[0],tz-sp[1]);P.g.visible=true;S.X.push({P,tx,tz,ar:0,ex:null})}
+  S.L=ac12People(12).filter(n=>n.stop!==undefined||e9Walk(n)).slice(0,6);S.L.forEach(n=>{n.stop=40;n.cr9=n.g.rotation.y});
+  if(S.X.length+S.L.length<3){S.X.forEach(x=>x.P.g.visible=false);S.L.forEach(n=>n.stop=.01);return null}
+  toast(TC('남문패션 즉석 런웨이!'));return S},
+ tick(S,dt,t){if(era!=='now')return false;const u=t-S.t0,face=n=>{const w=Math.atan2(pos.x-n.g.position.x,pos.z-n.g.position.z);n.cr9=(n.cr9??n.g.rotation.y)+wrapA(w-(n.cr9??n.g.rotation.y))*Math.min(1,dt*3);n.g.rotation.y=n.cr9};
+  if(S.ph===0){let all=1;for(const x of S.X){if(!x.ar){x.ar=e9StepTo(x.P,x.tx,x.tz,1.7,dt,.4);if(!x.ar)all=0}else{face(x.P);pose(x.P,'look',t)}}for(const n of S.L){face(n);pose(n,'look',t)}
+   if(all||u>14){S.ph=1;S.t1=t;S.fl=t+1.2;S.say=t+.6;try{showcase('wear',TC('남문패션 즉석 런웨이!'));$('#showD').textContent=TC('1970년대 이 일대 여성복은 「남문패션」이라 불리며 유행을 이끌었어요.');SHOW.dur=9}catch(e){}}return true}
+  const A=[...S.X.map(x=>x.P),...S.L];
+  if(S.ph===1){const v=t-S.t1;for(const n of A){face(n);try{e9Look(n,pos.x,pos.z)}catch(e){}pose(n,v>1.5&&v<8.5?'clap':'look',v>1.5?e9ClapT(n,t):t)}
+   if(!S.clap&&v>1.5){S.clap=1;try{EMO8.sig.push({x:pos.x,z:pos.z,r:14,k:'clap',t0:t})}catch(e){}}
+   if(t>S.fl&&v<8.5){S.fl=t+.9+Math.random()*1.4;const n=A[Math.floor(Math.random()*A.length)];try{e9Icon(n,'📸',.9)}catch(e){}ac12Flash()}
+   if(t>S.say&&v<8.5){S.say=t+1.8+Math.random();const n=A[Math.floor(Math.random()*A.length)];ac12Say(n,ac12Pick(AC12L.rw),1.6)}
+   if(v>9.2){S.ph=2;S.t2=t;try{endShow()}catch(e){}setTimeout(()=>{try{snapReq=1;toast(TC('런웨이 기념 사진을 남겨 드렸어요'))}catch(e){}},250);S.L.forEach(n=>n.stop=.01)}return true}
+  if(S.ph===2&&t-S.t2<1){for(const x of S.X){face(x.P);pose(x.P,'wave',t)}return true}
+  let left=1;for(const x of S.X){if(!x.P.g.visible)continue;if(e9Leave(x,x.P,dt,1.3))x.P.g.visible=false;else left=0}return !left&&u<60},
+ end(S){S.L.forEach(n=>n.stop=.01);S.X.forEach(x=>x.P.g.visible=false)}};
+{const _se=setEra;setEra=function(){try{if(EV9.cur&&EV9.cur.k==='ac12rw'){e9EvEnd();endShow()}}catch(e){}const r=_se.apply(this,arguments);try{ac12Render()}catch(e){}return r}}
+
 }
 }
 </script>
