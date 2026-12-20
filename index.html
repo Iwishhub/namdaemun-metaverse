@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.165-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.166-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1719,8 +1719,8 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  g.userData.pg=1;g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
-function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
- p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=.55*k+.75*run;if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
+function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
+ p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=(.55*k+.75*run)*(p.sk12l&&window.SK12&&SK12.on?SK12.stride:1);if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
  const rb8=p.nc&&/^r/.test(p.nc),sw8=rb8?.32:.7;p.arms[0].rotation.x=-a*sw8;p.arms[1].rotation.x=a*sw8;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
  // v10.9: while walking the arms open slightly so the swinging hands pass beside the thighs, not through them (more for wider female hips)
  if(p.nc&&k>0){const ab=(rb8?.11:p.fem?.085:.05)*Math.min(1,k*2);if(p.pull!==0)p.arms[0].rotation.z=-ab;if(p.pull!==1)p.arms[1].rotation.z=ab}
@@ -8185,6 +8185,34 @@ function fs1Apply(P){if(!P)return;if(P.fs1Strap){if(P.fs1Strap.parent)P.fs1Strap
 const _aw=applyWear;applyWear=function(P){const r=_aw.apply(this,arguments);try{fs1Apply(P)}catch(e){console.error(e)}return r};
 FS1.set=v=>{FS1.on=!!v;try{localStorage.setItem('ndm-fs1',v?'on':'off')}catch(e){}if(player)applyWear(player)};
 })();
+
+// v10.162 SK12: long skirts and chima no longer split up the middle or open into a tent when the wearer walks.
+// Cause: every skirt vertex followed one leg (left or right), all the way down to the hem. A step pulled the front and back
+// of the hem apart (a tent from the side) and opened the seam between the legs (a slit up the front).
+// Fix, once per skirt geometry: below the hips the cloth follows both hips in a smooth blend across the middle, only partly
+// (more of it stays with the body), and never the knees. Same mesh, same draw calls.
+const SK12={ver:0,stride:.7,on:(()=>{try{return localStorage.getItem('ndm-sk12')!=='off'}catch(e){return true}})(),c:new Map(),n:0,leg:.5,w:.11};
+function sk12Set(){if(SK12.set8)return SK12.set8;if(typeof NC==='undefined'||!NC.V||!NC.geo)return null;const S=new Set();for(const id in NC.V)for(const c of NC.V[id].ch){if(c.m!=='bottom')continue;for(const a of[NC.geo.get(c),NC.slG&&NC.slG.get(c)])if(a)S.add(a)}SK12.set8=S;SK12.sz=NC.geo.size;return S}
+function sk12Fix(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.attributes.skinIndex||!sk||sk.bones.length<5)return null;let r=SK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const bp=i=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert());const L=[1,2,3,4].map(i=>({i,p:bp(i)}));L.sort((a,b)=>b.p.y-a.p.y);const hips=L.slice(0,2).sort((a,b)=>a.p.x-b.p.x),knees=L.slice(2).map(a=>a.i);
+  const hipY=(hips[0].p.y+hips[1].p.y)/2,legs=new Set([1,2,3,4]);const p=g.attributes.position,N=p.count;let miny=9;for(let i=0;i<N;i++)miny=Math.min(miny,p.getY(i));
+  // a skirt has cloth across the middle well below the crotch; trousers do not
+  let mid=0;for(let i=0;i<N;i++)if(Math.abs(p.getX(i))<.03&&p.getY(i)<hipY-.25)mid++;if(mid<3||miny>hipY-.3){SK12.c.set(g,null);return null}
+  const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;const SI=new (si.array.constructor)(si.array.length),SW=new Float32Array(sw.array.length);SI.set(si.array);SW.set(sw.array);
+  const top=hipY-.02,span=Math.max(.2,top-miny);
+  for(let i=0;i<N;i++){const y=p.getY(i);if(y>=top)continue;let wl=0;for(let c=0;c<4;c++){if(legs.has(SI[i*4+c]))wl+=SW[i*4+c]}if(wl<.01)continue;
+   const k=Math.min(1,(top-y)/(span*.35));const Lw=Math.min(wl,SK12.leg)*k+wl*(1-k);const x=p.getX(i),t=Math.min(1,Math.max(0,(x+SK12.w)/(2*SK12.w))),s=t*t*(3-2*t);
+   // keep the non-leg weights (scaled), then the two hips
+   const keep=[];let ko=0;for(let c=0;c<4;c++){const b=SI[i*4+c],w=SW[i*4+c];if(!legs.has(b)&&w>0){keep.push([b,w]);ko+=w}}if(!keep.length){keep.push([0,1]);ko=1}
+   const E=keep.map(([b,w])=>[b,w/ko*(1-Lw)]);E.push([hips[0].i,Lw*(1-s)],[hips[1].i,Lw*s]);E.sort((a,b)=>b[1]-a[1]);const E4=E.slice(0,4);const tot=E4.reduce((a,e)=>a+e[1],0)||1;
+   for(let c=0;c<4;c++){const e=E4[c];SI[i*4+c]=e?e[0]:0;SW[i*4+c]=e?e[1]/tot:0}}
+  let kneeY=9;for(const ki of knees)kneeY=Math.min(kneeY,bp(ki).y);const g2=new THREE.BufferGeometry();g2.userData.sk12long=miny<kneeY-.12;for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4,si.normalized));g2.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));if(g.index)g2.setIndex(g.index);g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.groups=g.groups;r=g2}catch(e){console.error(e);r=null}
+ SK12.c.set(g,r);return r}
+function sk12Sweep(root){if(!SK12.on)return;if(SK12.set8&&typeof NC!=='undefined'&&NC.geo.size!==SK12.sz)SK12.set8=null;const S=sk12Set();if(!S)return;(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.sk12d||!S.has(o.geometry))return;o.userData.sk12d=1;const g=sk12Fix(o);if(g){o.userData.sk12g0=o.geometry;o.geometry=g;SK12.n++;SK12.ver++}})}
+SK12.set=v=>{SK12.on=!!v;SK12.ver++;try{localStorage.setItem('ndm-sk12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.sk12g0&&!v){o.geometry=o.userData.sk12g0;delete o.userData.sk12g0}o.userData.sk12d=0});if(v)sk12Sweep()};
+window.SK12=SK12;window.sk12Sweep=sk12Sweep;setInterval(()=>{try{sk12Sweep()}catch(e){}},1500);
+// people in a long skirt or chima take shorter steps (the legs no longer push through the front of the cloth); read by animate()
+function sk12f(p){const S=window.SK12;if(!S||!S.on||!p||!p.g)return 1;if(p.sk12v!==S.ver||(p.sk12t=(p.sk12t||0)+1)>240){p.sk12v=S.ver;p.sk12t=0;let L=false;p.g.traverse(o=>{if(!L&&o.isSkinnedMesh&&o.visible&&o.geometry.userData.sk12long)L=true});p.sk12l=L}return p.sk12l?S.stride:1}
 
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
