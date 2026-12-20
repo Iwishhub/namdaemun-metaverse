@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.161</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.166</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -926,38 +926,81 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
 (()=>{const PANO=window.PANO={on:false};
  const tx=(k)=>{try{return TC(k)}catch(e){return k}};
  try{Object.assign(I18N.CT,{'화면을 좌우로 밀어 둘러보세요':['Swipe left and right to look around','画面を左右にスワイプして見回しましょう','左右滑动屏幕环顾四周'],'파노라마 닫기':['Close panorama','パノラマを閉じる','关闭全景'],'원본':I18N.CT['원본']||['Original','原本','原图']})}catch(e){}
- PANO.open=function(o){if(PANO.on||!window.THREE)return;PANO.on=true;const wrap=document.createElement('div');wrap.id='pano';
-  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:#0c1014;opacity:0;transition:opacity .6s;touch-action:none;user-select:none;-webkit-user-select:none';
+ // v10.163 연출 검토 반영(영화·사진 감독 관점): 어두운 공간에 휜 스크린이 먼저 보이고 카메라가 다가가는 오프닝, 사진의 실제 화각에 맞춘 원통 폭,
+ // 사진마다 '주인공 지점'으로 천천히 둘러보기, 안내 문구는 아래쪽에 4.5초만, 가장자리 어둡게, 스캔 여백 잘라 내기, 위아래로 볼 때 검은 쐐기 안 생기게,
+ // 닫을 때 3D 시점을 사진 속 방향으로 돌려 '같은 자리'로 이어 줌.
+ // CFG: 사진별 [잘라낼 왼·오른·위·아래 비율], 실제 화각(도), 주인공 지점 u(0 왼쪽~1 오른쪽)·v(0 위~1 아래), 닫을 때 바라볼 곳 look()
+ PANO.CFG={'img/seoullo.jpg':{crop:[0,0,0,0],hfov:66,poi:[.56,.42],look:()=>{const K=window.SKY10;if(!K||!K.DS)return null;const e=K.DS[K.DS.length-1];return[e.x-e.tx*0,e.z]}},
+  'img/gate.jpg':{crop:[0,0,0,0],hfov:68,poi:[.24,.62],look:()=>typeof GC!=='undefined'?GC:null},
+  'img/e97gate.jpg':{crop:[.024,.024,.035,.03],hfov:52,poi:[.24,.45],look:()=>typeof GC!=='undefined'?GC:null,old:1},
+  'img/e97street.jpg':{crop:[.012,.016,.01,.01],hfov:46,poi:[.22,.2],look:()=>typeof GC!=='undefined'?GC:null,old:1}};
+ PANO.open=function(o){if(PANO.on||!window.THREE)return;PANO.on=true;const cf=Object.assign({crop:[0,0,0,0],hfov:66,poi:[.5,.5]},PANO.CFG[o.src]||{},o.cfg||{});
+  const wrap=document.createElement('div');wrap.id='pano';
+  wrap.style.cssText='position:fixed;inset:0;z-index:90;background:#07090c;opacity:0;transition:opacity .5s;touch-action:none;user-select:none;-webkit-user-select:none';
   wrap.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab"></canvas>
-   <div style="position:absolute;left:0;right:0;top:0;padding:14px 64px 26px 16px;background:linear-gradient(#000a,#0000);color:#fff;font:600 16px/1.35 system-ui,sans-serif">${esc(tx(o.title||''))}<div style="font:400 12.5px/1.4 system-ui,sans-serif;opacity:.85;margin-top:3px">${esc(tx(o.note||''))}</div></div>
+   <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,${cf.old?.55:.38}) 100%)"></div>
+   <div class="pt" style="position:absolute;left:0;right:0;top:0;padding:14px 64px 26px 16px;background:linear-gradient(#000a,#0000);color:#fff;font:600 16px/1.35 system-ui,sans-serif;opacity:0;transition:opacity 1s">${esc(tx(o.title||''))}<div style="font:400 12.5px/1.4 system-ui,sans-serif;opacity:.85;margin-top:3px">${esc(tx(o.note||''))}</div></div>
    <button aria-label="${esc(tx('파노라마 닫기'))}" style="position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fffe;font-size:22px;cursor:pointer">✕</button>
-   <div class="ph" style="position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:10px 16px;border-radius:22px;font:600 14px system-ui,sans-serif;pointer-events:none;transition:opacity .8s;white-space:nowrap">👆 ${esc(tx('화면을 좌우로 밀어 둘러보세요'))}</div>
-   <div style="position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(#0000,#000a);color:#ddd;font:400 12px/1.4 system-ui,sans-serif">${esc(tx(o.cap||''))}${o.url?` · <a href="${o.url}" target="_blank" rel="noopener" style="color:#fff">${esc(tx('원본'))}</a>`:''}</div>`;
+   <div class="ph" style="position:absolute;left:50%;top:76%;transform:translate(-50%,-50%);background:#000a;color:#fff;padding:9px 15px;border-radius:22px;font:600 13.5px system-ui,sans-serif;pointer-events:none;transition:opacity .8s;white-space:nowrap;opacity:0">👆 ${esc(tx('화면을 좌우로 밀어 둘러보세요'))}</div>
+   <div class="pc" style="position:absolute;left:0;right:0;bottom:0;padding:22px 16px 12px;background:linear-gradient(#0000,#000a);color:#ddd;font:400 12px/1.4 system-ui,sans-serif;opacity:0;transition:opacity 1s">${esc(tx(o.cap||''))}${o.url?` · <a href="${o.url}" target="_blank" rel="noopener" style="color:#fff">${esc(tx('원본'))}</a>`:''}</div>`;
   document.body.appendChild(wrap);requestAnimationFrame(()=>wrap.style.opacity=1);
-  const cv=wrap.querySelector('canvas'),hint=wrap.querySelector('.ph');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding}catch(e){wrap.remove();PANO.on=false;return}
-  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(56,1,.1,100),ARC=o.arc||1.95,RAD=10,AR=o.ar||(9/16),H=RAD*ARC*AR;
-  const mat=new THREE.MeshBasicMaterial({side:THREE.BackSide});const tex=new THREE.TextureLoader().load(o.src,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;mat.map=t;mat.needsUpdate=true});
+  const cv=wrap.querySelector('canvas'),hint=wrap.querySelector('.ph');let R=null;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.setClearColor('#07090c')}catch(e){wrap.remove();PANO.on=false;return}
+  const[cl,cr,ct,cb]=cf.crop,ARi=(o.ar||(9/16))*(1-ct-cb)/(1-cl-cr);
+  // the screen is as wide as the lens really saw (a wider screen bends straight walls at the edges)
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.1,200),ARC=o.arc||Math.min(2.2,cf.hfov*Math.PI/180),RAD=10,H=RAD*ARC*ARi;
+  const mat=new THREE.MeshBasicMaterial({side:THREE.BackSide,color:'#000'});const tex=new THREE.TextureLoader().load(o.src,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.repeat.set(1-cl-cr,1-ct-cb);t.offset.set(cl,cb);t.needsUpdate=true;mat.map=t;mat.color.set('#fff');mat.needsUpdate=true});
   let mesh=null;const build=e=>{if(mesh){S.remove(mesh);mesh.geometry.dispose()}const L=Math.max(.02,ARC*e),g=new THREE.CylinderGeometry(RAD,RAD,H,96,1,true,Math.PI-L/2,L),uv=g.attributes.uv;
    for(let i=0;i<uv.count;i++)uv.setX(i,.5-(uv.getX(i)-.5)*e);uv.needsUpdate=true;mesh=new THREE.Mesh(g,mat);S.add(mesh)};build(.02);
-  let yaw=-ARC*.18,pitch=0,vy=0,drag=null,touched=false,t0=performance.now(),last=t0,alive=true,vf=56;
-  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;
-   // vertical view: the whole photo height on a phone held upright, a closer crop on a wide screen so there is still room to look round
-   vf=Math.min(2*Math.atan(H/2/RAD)*180/Math.PI,2*Math.atan(Math.tan(32*Math.PI/180)/C.aspect)*180/Math.PI);C.fov=vf;C.updateProjectionMatrix()};size();addEventListener('resize',size);
-  const lim=()=>{const hf=2*Math.atan(Math.tan(vf*Math.PI/360)*C.aspect),my=Math.max(0,(ARC-hf)/2),mp=Math.max(0,Math.atan(H/2/RAD)-vf*Math.PI/360);yaw=Math.max(-my,Math.min(my,yaw));pitch=Math.max(-mp,Math.min(mp,pitch));return my};
-  const down=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now()};vy=0;cv.style.cursor='grabbing';if(!touched){touched=true;hint.style.opacity=0}};
-  const move=e=>{if(!drag)return;const k=(vf*Math.PI/180)/innerHeight,ny=drag.yaw+(e.clientX-drag.x)*k,np=drag.pitch+(e.clientY-drag.y)*k;const now=performance.now();vy=(ny-yaw)/Math.max(.008,(now-(drag.lt||drag.t))/1000);drag.lt=now;yaw=ny;pitch=np;lim()};
+  const yawU=u=>(.5-u)*ARC,pitU=v=>Math.atan((.5-v)*H/RAD);
+  let yaw=0,pitch=0,vy=0,drag=null,touched=false,t0=performance.now(),last=t0,alive=true,vf=50,hf=1,z0=20,auto=null;
+  const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;const asp=C.aspect,vMax=2*Math.atan(H/2/RAD);
+   // vertical view: the whole photo height on a phone held upright; on a wide screen, zoom until about 70% of the photo's width shows, so there is room to look round
+   const vByW=2*Math.atan(Math.tan(ARC*.7/2)/asp);vf=Math.min(vMax*.97,vByW);hf=2*Math.atan(Math.tan(vf/2)*asp);C.fov=vf*180/Math.PI;C.updateProjectionMatrix();
+   // the opening shot: far enough back to see the whole curved screen
+   const A=ARC/2;z0=Math.max(RAD*Math.sin(A)/Math.tan(hf/2),(H/2)/Math.tan(vf/2))*1.14-RAD*Math.cos(A)};size();addEventListener('resize',size);
+  // how far you may look before an edge would show; the corners of the view reach further than its middle when tilted
+  const lim=()=>{const tv=Math.tan(vf/2),th=Math.tan(hf/2),cornerUp=Math.atan(tv/Math.sqrt(1+th*th)*Math.sqrt(1+th*th)),mp=Math.max(0,Math.atan(H/2/RAD)-Math.atan(tv*Math.sqrt(1+th*th)));pitch=Math.max(-mp,Math.min(mp,pitch));
+   const sideAt=Math.atan(th/Math.cos(Math.min(1.2,Math.abs(pitch)+vf/2))),my=Math.max(0,ARC/2-Math.max(hf/2,sideAt)*1.02);yaw=Math.max(-my,Math.min(my,yaw));return my};
+  const stopAuto=()=>{if(!touched){touched=true;hint.style.opacity=0}auto=null};
+  const down=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now()};vy=0;cv.style.cursor='grabbing';stopAuto()};
+  const move=e=>{if(!drag)return;const k=vf/innerHeight,ny=drag.yaw+(e.clientX-drag.x)*k,np=drag.pitch+(e.clientY-drag.y)*k;const now=performance.now();vy=(ny-yaw)/Math.max(.008,(now-(drag.lt||drag.t))/1000);drag.lt=now;yaw=ny;pitch=np;lim()};
   const up=()=>{drag=null;cv.style.cursor='grab'};
   cv.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
-  const key=e=>{if(e.key==='Escape'){close();e.stopImmediatePropagation()}else if(e.key==='ArrowLeft'||e.key==='a'){vy=.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}else if(e.key==='ArrowRight'||e.key==='d'){vy=-.9;touched=true;hint.style.opacity=0;e.stopImmediatePropagation()}};addEventListener('keydown',key,true);
+  const key=e=>{if(e.key==='Escape'){close();e.stopImmediatePropagation()}else if(e.key==='ArrowLeft'){vy=.9;stopAuto();e.stopImmediatePropagation()}else if(e.key==='ArrowRight'){vy=-.9;stopAuto();e.stopImmediatePropagation()}};addEventListener('keydown',key,true);
   function close(){if(!alive)return;alive=false;removeEventListener('resize',size);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);wrap.style.opacity=0;
-   setTimeout(()=>{try{mesh&&mesh.geometry.dispose();mat.dispose();tex.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}wrap.remove();PANO.on=false;try{o.onClose&&o.onClose()}catch(e){}},600)}
+   // match cut: back in the 3D world, look the way the photo looks
+   try{const L=cf.look&&cf.look();if(L){const dx=L[0]-pos.x,dz=L[1]-pos.z;if(Math.hypot(dx,dz)>2)yaw3(Math.atan2(-dx,-dz))}}catch(e){}
+   setTimeout(()=>{try{mesh&&mesh.geometry.dispose();mat.dispose();tex.dispose();R.dispose();R.forceContextLoss&&R.forceContextLoss()}catch(e){}wrap.remove();PANO.on=false;try{o.onClose&&o.onClose()}catch(e){}},550)}
   PANO.close=close;wrap.querySelector('button').onclick=close;
+  const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   (function f(){if(!alive)return;requestAnimationFrame(f);const now=performance.now(),dt=Math.min(.05,(now-last)/1000),t=(now-t0)/1000;last=now;
-   // opening: the photo unrolls from the middle, then the view drifts slowly across until the first touch
-   const e=Math.min(1,t/1.4),ee=1-Math.pow(1-e,3);if(e<1||!mesh.userData.full){build(ee);if(e>=1)mesh.userData.full=1}
-   if(!drag){if(!touched&&t>1.2)vy+=(.07-vy)*Math.min(1,dt*1.5);yaw+=vy*dt;if(touched)vy*=Math.pow(.06,dt);const my=lim();if(!touched&&yaw>=my-1e-3)vy=-Math.abs(vy)*0;}
+   // 0–0.9 s the screen unrolls in the dark; 0.5–2.3 s the camera moves in to it; then a slow look across to the photo's main subject
+   const eU=Math.min(1,Math.max(0,(t-.1)/.8)),eD=Math.min(1,Math.max(0,(t-.5)/1.8));if(eU<1||!mesh.userData.full){build(1-Math.pow(1-eU,3));if(eU>=1)mesh.userData.full=1}
+   C.position.z=z0*(1-ease(eD));
+   if(eD>=1&&!touched&&auto===null){const my=lim(),py=Math.max(-my,Math.min(my,yawU(cf.poi[0])));auto={t:0,y0:Math.max(-my,Math.min(my,py>0?-my*.6:my*.6)),y1:py,p1:pitU(cf.poi[1])*.6};yaw=auto.y0;
+    hint.style.opacity=1;wrap.querySelector('.pt').style.opacity=1;wrap.querySelector('.pc').style.opacity=1;setTimeout(()=>{if(alive)hint.style.opacity=0},4500)}
+   if(eD<1){C.rotation.set(0,0,0);R.render(S,C);return}
+   if(auto){auto.t+=dt;const k=ease(Math.min(1,auto.t/3.2));yaw=auto.y0+(auto.y1-auto.y0)*k;pitch=auto.p1*k;lim();if(auto.t>=3.2)auto=null}
+   else if(!drag){yaw+=vy*dt;vy*=Math.pow(.06,dt);lim()}
    C.rotation.set(pitch,yaw,0,'YXZ');R.render(S,C)})();
   return close};
+ // turn the 3D camera (and the player) to a heading, used by the match cut
+ function yaw3(y){try{yaw=y}catch(e){}try{heading=y+Math.PI;player.g.rotation.y=heading}catch(e){}}
+ // v10.161 (사용자 선택 '1897 그때 여기·숭례문 광장'): 옛 사진(1904)이 있는 카드와 숭례문 카드에서 사진을 파노라마로 펼쳐 보기.
+ // 카드를 처음 열 때 한 번 저절로 펼쳐지고(이벤트), 그 뒤엔 사진을 누르거나 버튼으로 다시 열어요. 본 카드는 ndm-pano에 기억.
+ setTimeout(()=>{try{const KEYS=['e97gate','e97street','gate'];const seen=new Set((()=>{try{return JSON.parse(localStorage.getItem('ndm-pano')||'[]')}catch(e){return[]}})());
+  Object.assign(I18N.CT,{'🖼 옛 사진 파노라마로 펼쳐 보기':['🖼 Open the old photo as a panorama','🖼 古い写真をパノラマで広げて見る','🖼 以全景展开老照片'],'🖼 숭례문 광장 풍경 파노라마로 보기':['🖼 See Sungnyemun Plaza as a panorama','🖼 崇礼門広場の風景をパノラマで見る','🖼 以全景查看崇礼门广场'],
+   '120여 년 전 이 자리 근처의 사진이에요. 화면을 밀어 둘러보고 3D 장면과 견주어 보세요.':['A photo of this area some 120 years ago. Swipe to look around and compare it with the 3D scene.','120年ほど前のこの辺りの写真です。画面をスワイプして見回し、3D の場面と比べてみましょう。','这是大约120年前这一带的照片。滑动屏幕环顾四周，和3D场景比一比。'],
+   '숭례문 앞 광장에서 바라본 지금의 숭례문이에요. 화면을 밀어 둘러보세요.':['Sungnyemun today, seen from the plaza in front of it. Swipe to look around.','門の前の広場から見た今の崇礼門です。画面をスワイプして見回しましょう。','从门前广场看到的今天的崇礼门。滑动屏幕环顾四周。']});
+  const op=(k,f)=>{if(PANO.on||!PH[k])return;const[src,cap,url]=PH[k],im=new Image();im.onload=()=>{const ar=im.naturalHeight/im.naturalWidth||.6;PANO.open({src,cap,url,title:(()=>{try{return fN(f)}catch(e){return f.name}})(),note:k==='gate'?'숭례문 앞 광장에서 바라본 지금의 숭례문이에요. 화면을 밀어 둘러보세요.':'120여 년 전 이 자리 근처의 사진이에요. 화면을 밀어 둘러보고 3D 장면과 견주어 보세요.',ar})};im.src=src};
+  PANO.photo=op;
+  const _of=openFeat;openFeat=function(f){const r=_of.apply(this,arguments);try{
+   const old=document.getElementById('panobtns');if(old)old.remove();const ks=((f&&f.ph)||[]).filter(k=>KEYS.includes(k)&&PH[k]);const box=document.getElementById('cphoto');if(!ks.length||!box)return r;
+   const d=document.createElement('div');d.id='panobtns';d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px';
+   ks.forEach((k,i)=>{const b=document.createElement('button');b.className='cardbtn';b.textContent=TC(k==='gate'?'🖼 숭례문 광장 풍경 파노라마로 보기':'🖼 옛 사진 파노라마로 펼쳐 보기')+(ks.length>1&&k!=='gate'?` ${i+1}`:'');b.onclick=()=>op(k,f);d.appendChild(b)});box.after(d);
+   box.querySelectorAll('img').forEach((im,i)=>{const k=f.ph[i];if(KEYS.includes(k)){im.style.cursor='zoom-in';im.onclick=()=>op(k,f)}});
+   const id=f.id+':'+ks[0];if(!seen.has(id)){seen.add(id);try{localStorage.setItem('ndm-pano',JSON.stringify([...seen]))}catch(e){}setTimeout(()=>{try{if(!card.hidden&&curFeat===f)op(ks[0],f)}catch(e){}},900)}
+  }catch(e){}return r}}catch(e){console.warn('pano hook',e)}},0);
 })();
 // ---------- SKW: 서울로 7017 상판 위 걷기 (지금 시대). 교통섬 엘리베이터로 오르내리고, 상판 위에선 유리 난간 안쪽만 걸음 ----------
 // The player's true height is the deck (pos.y = SKW.y); the main loop's gravity floor, jump and camera read SKW.
@@ -1682,8 +1725,8 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  g.userData.pg=1;g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
-function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run),c=Math.cos(p.ph);
- p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=.55*k+.75*run;if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
+function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
+ p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=(.55*k+.75*run)*(p.sk12l&&window.SK12&&SK12.on?SK12.stride:1);if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
  const rb8=p.nc&&/^r/.test(p.nc),sw8=rb8?.32:.7;p.arms[0].rotation.x=-a*sw8;p.arms[1].rotation.x=a*sw8;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
  // v10.9: while walking the arms open slightly so the swinging hands pass beside the thighs, not through them (more for wider female hips)
  if(p.nc&&k>0){const ab=(rb8?.11:p.fem?.085:.05)*Math.min(1,k*2);if(p.pull!==0)p.arms[0].rotation.z=-ab;if(p.pull!==1)p.arms[1].rotation.z=ab}
@@ -2103,6 +2146,8 @@ blds.forEach((b,i)=>{if(pip(b.cx,b.cz,market))return;let A=0;const P=b.p;for(let
 const quizOk=new Set(load('ndm-quiz',[]));const QN=Object.values(QUIZ).reduce((a,q)=>a+q.length,0);
 // SK70: 서울역 고가도로(1970)와 서울로 7017(지금) 안내 카드·퀴즈
 Object.assign(SRC,{sk1:['내 손안에 서울, 「숫자로 보는 \'서울로7017\'」(2017.4)','https://mediahub.seoul.go.kr/archives/1078264'],sk2:['내 손안에 서울, 「서울역 고가에 대해 가장 궁금한 10가지」(2015.10)','https://mediahub.seoul.go.kr/archives/926688'],sk3:['국가기록원, 「기록으로 보는 고가도로」','https://theme.archives.go.kr/next/koreaOfRecord/highRoad.do']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
+Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 Object.assign(PH,{seoullo:['img/seoullo.jpg','서울로 7017 위에서 본 옛 서울역 (2017) · Christian Bolz, CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Seoullo_7017_Overview.jpg']});
 FEAT.push({id:'e70_sky',eras:['1970'],name:'서울역 고가도로 (1970년 개통)',cat:'도로 · 1970년대',x:30,z:205,ph:[],desc:'1970년 8월 15일 개통한 고가도로입니다. 남대문시장 쪽 퇴계로에서 올라가 서울역 위를 넘어 만리동·청파동 쪽으로 이어졌고, 도로에서 가장 높은 곳은 17m였어요. 퇴계로 가운데로 내려오는 경사로와 그 위를 달리는 차들이 이 시대의 모습입니다. 지금 시대로 돌아가면 같은 자리가 걷는 길 「서울로 7017」이 되어 있어요.',
@@ -8149,6 +8194,34 @@ const _aw=applyWear;applyWear=function(P){const r=_aw.apply(this,arguments);try{
 FS1.set=v=>{FS1.on=!!v;try{localStorage.setItem('ndm-fs1',v?'on':'off')}catch(e){}if(player)applyWear(player)};
 })();
 
+// v10.162 SK12: long skirts and chima no longer split up the middle or open into a tent when the wearer walks.
+// Cause: every skirt vertex followed one leg (left or right), all the way down to the hem. A step pulled the front and back
+// of the hem apart (a tent from the side) and opened the seam between the legs (a slit up the front).
+// Fix, once per skirt geometry: below the hips the cloth follows both hips in a smooth blend across the middle, only partly
+// (more of it stays with the body), and never the knees. Same mesh, same draw calls.
+const SK12={ver:0,stride:.7,on:(()=>{try{return localStorage.getItem('ndm-sk12')!=='off'}catch(e){return true}})(),c:new Map(),n:0,leg:.5,w:.11};
+function sk12Set(){if(SK12.set8)return SK12.set8;if(typeof NC==='undefined'||!NC.V||!NC.geo)return null;const S=new Set();for(const id in NC.V)for(const c of NC.V[id].ch){if(c.m!=='bottom')continue;for(const a of[NC.geo.get(c),NC.slG&&NC.slG.get(c)])if(a)S.add(a)}SK12.set8=S;SK12.sz=NC.geo.size;return S}
+function sk12Fix(o){const g=o.geometry,sk=o.skeleton;if(!g||!g.attributes.skinIndex||!sk||sk.bones.length<5)return null;let r=SK12.c.get(g);if(r!==undefined)return r;r=null;
+ try{const bp=i=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert());const L=[1,2,3,4].map(i=>({i,p:bp(i)}));L.sort((a,b)=>b.p.y-a.p.y);const hips=L.slice(0,2).sort((a,b)=>a.p.x-b.p.x),knees=L.slice(2).map(a=>a.i);
+  const hipY=(hips[0].p.y+hips[1].p.y)/2,legs=new Set([1,2,3,4]);const p=g.attributes.position,N=p.count;let miny=9;for(let i=0;i<N;i++)miny=Math.min(miny,p.getY(i));
+  // a skirt has cloth across the middle well below the crotch; trousers do not
+  let mid=0;for(let i=0;i<N;i++)if(Math.abs(p.getX(i))<.03&&p.getY(i)<hipY-.25)mid++;if(mid<3||miny>hipY-.3){SK12.c.set(g,null);return null}
+  const si=g.attributes.skinIndex,sw=g.attributes.skinWeight;const SI=new (si.array.constructor)(si.array.length),SW=new Float32Array(sw.array.length);SI.set(si.array);SW.set(sw.array);
+  const top=hipY-.02,span=Math.max(.2,top-miny);
+  for(let i=0;i<N;i++){const y=p.getY(i);if(y>=top)continue;let wl=0;for(let c=0;c<4;c++){if(legs.has(SI[i*4+c]))wl+=SW[i*4+c]}if(wl<.01)continue;
+   const k=Math.min(1,(top-y)/(span*.35));const Lw=Math.min(wl,SK12.leg)*k+wl*(1-k);const x=p.getX(i),t=Math.min(1,Math.max(0,(x+SK12.w)/(2*SK12.w))),s=t*t*(3-2*t);
+   // keep the non-leg weights (scaled), then the two hips
+   const keep=[];let ko=0;for(let c=0;c<4;c++){const b=SI[i*4+c],w=SW[i*4+c];if(!legs.has(b)&&w>0){keep.push([b,w]);ko+=w}}if(!keep.length){keep.push([0,1]);ko=1}
+   const E=keep.map(([b,w])=>[b,w/ko*(1-Lw)]);E.push([hips[0].i,Lw*(1-s)],[hips[1].i,Lw*s]);E.sort((a,b)=>b[1]-a[1]);const E4=E.slice(0,4);const tot=E4.reduce((a,e)=>a+e[1],0)||1;
+   for(let c=0;c<4;c++){const e=E4[c];SI[i*4+c]=e?e[0]:0;SW[i*4+c]=e?e[1]/tot:0}}
+  let kneeY=9;for(const ki of knees)kneeY=Math.min(kneeY,bp(ki).y);const g2=new THREE.BufferGeometry();g2.userData.sk12long=miny<kneeY-.12;for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4,si.normalized));g2.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));if(g.index)g2.setIndex(g.index);g2.boundingSphere=g.boundingSphere;if(!g2.boundingSphere)g2.computeBoundingSphere();g2.groups=g.groups;r=g2}catch(e){console.error(e);r=null}
+ SK12.c.set(g,r);return r}
+function sk12Sweep(root){if(!SK12.on)return;if(SK12.set8&&typeof NC!=='undefined'&&NC.geo.size!==SK12.sz)SK12.set8=null;const S=sk12Set();if(!S)return;(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.sk12d||!S.has(o.geometry))return;o.userData.sk12d=1;const g=sk12Fix(o);if(g){o.userData.sk12g0=o.geometry;o.geometry=g;SK12.n++;SK12.ver++}})}
+SK12.set=v=>{SK12.on=!!v;SK12.ver++;try{localStorage.setItem('ndm-sk12',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.sk12g0&&!v){o.geometry=o.userData.sk12g0;delete o.userData.sk12g0}o.userData.sk12d=0});if(v)sk12Sweep()};
+window.SK12=SK12;window.sk12Sweep=sk12Sweep;setInterval(()=>{try{sk12Sweep()}catch(e){}},1500);
+// people in a long skirt or chima take shorter steps (the legs no longer push through the front of the cloth); read by animate()
+function sk12f(p){const S=window.SK12;if(!S||!S.on||!p||!p.g)return 1;if(p.sk12v!==S.ver||(p.sk12t=(p.sk12t||0)+1)>240){p.sk12v=S.ver;p.sk12t=0;let L=false;p.g.traverse(o=>{if(!L&&o.isSkinnedMesh&&o.visible&&o.geometry.userData.sk12long)L=true});p.sk12l=L}return p.sk12l?S.stride:1}
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -8880,8 +8953,9 @@ try{Object.assign(I18N.CT,{'잘 키울게요':['I will look after it','大事に
 // v10.70 speech bubbles never cover an open panel (place card, cart, missions...): a bubble slides out beside the panel,
 // and hides while its speaker stands behind the panel. Panels also sit above bubbles.
 const BUB10CSS=document.createElement('style');BUB10CSS.textContent='.bubble:after{left:calc(50% + var(--b10,0px))}';document.head.appendChild(BUB10CSS);
-const BUB10='#card,#cart,#quest,#tours,#list,#bag,#snapv,#pick,#eras';
-function bub10(){const R=[];document.querySelectorAll(BUB10).forEach(e=>{if(e.hidden||!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width>40&&r.height>40)R.push(r)});
+// v10.165: the money chip (top right on PC) is also kept clear, so a speech bubble (e.g. 정도전 at the gate) is not hidden under it
+const BUB10='#card,#cart,#quest,#tours,#list,#bag,#snapv,#pick,#eras,#money';
+function bub10(){const R=[];document.querySelectorAll(BUB10).forEach(e=>{if(e.hidden||!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width>40&&r.height>24)R.push(r)});
  const B=document.querySelectorAll('.bubble');for(const el of B){if(el.hidden&&!el._b10&&!el._h10)continue;let tf=el.style.transform||'';if(el._b10&&tf.endsWith(el._b10))tf=tf.slice(0,-el._b10.length);
   if(el._b10){el._b10='';el.style.transform=tf;el.style.removeProperty('--b10')}if(el._h10){el._h10=0;el.style.visibility=''}if(el.hidden||!R.length)continue;
   const b=el.getBoundingClientRect();if(!b.width)continue;const ax=b.left+b.width/2,ay=b.bottom+10;let dx=0,hide=false;
@@ -10657,10 +10731,10 @@ const RT10={on:1,M:{},C:{
  food:{last:'hotteok',before:[['mandu','hyoja']]},
  culture:{first:'flower',last:'kids',before:[['west','dokkaebi'],['dokkaebi','main']]},
  kids:{last:'hotteok',before:[['gate','p_jeong'],['gate','p_yang'],['gate','west'],['west','main']]},
- quick:{last:'info',before:[['gate','guard'],['west','main'],['west','hotteok'],['west','scarf']]},
- e1897:{last:'e97_chang',before:[['e97_chil','e97_chang']]},
+ quick:{last:'info',before:[['gate','guard'],['gate','west'],['west','main'],['west','hotteok'],['west','scarf']]},// v10.163 숭례문 → 시장 입구 (TX10 검토)
+ e1897:{first:'gate',last:'e97_chang',before:[['e97_chil','e97_chang']]},// v10.163 the intro says 「숭례문 앞입니다」
  e1950:{last:'e50_fire',before:[]},
- e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
+ e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids'],['e70_central','e70_dok']]},// v10.163 1962 → 1968·69 → 1970s–80s
  shop:{last:'kids',before:[]}}};window.RT10=RT10;
 RT10.pt=k=>{const f=FP[k];return f?nearFree(f.px,f.pz,8):null};
 RT10.len=(a,b)=>{if(!a||!b)return 1e5;const D=Math.hypot(a[0]-b[0],a[1]-b[1]);let P=null;try{P=astar(a[0],a[1],b[0],b[1])}catch(e){}
@@ -10933,6 +11007,42 @@ try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'
 if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
 try{if(H50on())renderWallet()}catch(e){}
 window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h50Trade,yeot:()=>h50Yeot};
+// ---- TX10 도슨트 구간 연결 (v10.163, 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
+// transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
+// "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
+// easy-talk (kid) tours switching to polite speech for that line; walking stories repeating each other within one tour (3–4 stories
+// for 5–7 legs) or repeating what a stop says in full (curfew bells after the guard stop, the three markets before Chilpae).
+// 1) after a farewell that already named the next place, the walk opens straight with the teaser (the line stays when the farewell was skipped)
+// 2) no "갈게요/따라오세요" for a first stop under 15 m away, when a teaser already leads there, nor in easy-talk mode (its intro says 나를 따라와)
+// 3) each walking story is told once per tour, a story sharing 3+ key words with any stop of the course is left out, and the
+//    stories go to the longest legs (60 m and more; a story about the gate goes on the leg leaving or reaching the gate area); short hops
+//    keep only the teaser. TX10.on=0 gives the old walk talk.
+const TX10={on:1};window.TX10=TX10;
+TX10.SW=new Set('남대문 시장 숭례문 서울 이곳 여기 지금 사람 사람들 가게 상인 상인들 우리 있어요 있었어요 했어요 합니다 입니다 됐어요 되었어요 이야기 시대 시절 오늘 많아 많이 함께 다시 한번 정도'.split(' '));
+TX10.GATE=new Set(['gate','p_jeong','p_yang','guard','e97_wall','e97_namji','e70_gate','e50_tram']);TX10.GW=/숭례문|성문|성벽|도성|잡상|현판/;
+TX10.tok=s=>{const o=new Set();for(const x of String(s||'').match(/[가-힣]{2,}|\d{3,4}/g)||[]){const y=x.replace(/(에는|에서|으로|이라|라고|이나|에게|까지|부터|처럼|은|는|이|가|을|를|에|의|와|과|도|로|만)$/,'');if(y.length>=2&&!TX10.SW.has(y))o.add(y)}return o};
+TX10.dup=(a,lines)=>{const A=TX10.tok(a);return lines.some(l=>{let c=0;for(const w of TX10.tok(l))if(A.has(w)&&++c>=3)return true;return false})};
+// which leg tells which story: longest legs first, no repeats, nothing a stop of this course already covers
+TX10.assign=function(T){const W=(window.WALKT||{})[T.T.id]||{},kid=T.lv==='kid',pool=((kid&&W.themeK)||W.theme||[]).slice();
+ const all=[];for(const s of T.T.S)for(const k of['say','sayK'])for(const x of s[k]||[])all.push(x[0]);
+ const ok=pool.filter(l=>!TX10.dup(l,all)),n=T.T.stops.length,base=T.T.base8||T.T,len=[];
+ let M=null;try{if(window.RT10)M=RT10.mat(base)}catch(e){}
+ for(let i=1;i<n;i++){let d=0;if(M){const a=base.stops.indexOf(T.T.stops[i-1]),b=base.stops.indexOf(T.T.stops[i]);if(a>=0&&b>=0)d=M.M[a][b]}else{const p=FP[T.T.stops[i-1]],q=FP[T.T.stops[i]];d=Math.hypot(p.px-q.px,p.pz-q.pz)*1.3}len.push([i,d])}
+ // a story about the gate itself goes on the leg that leaves (or reaches) the gate area; the others take the longest legs left
+ const G=TX10.GATE,gs=ok.filter(l=>TX10.GW.test(l)),os=ok.filter(l=>!TX10.GW.test(l)),A={};len.sort((a,b)=>b[1]-a[1]);
+ for(const l of gs){const e=len.find(([i,d])=>!A[i]&&d>=40&&(G.has(T.T.stops[i-1])!==G.has(T.T.stops[i])));if(e)A[e[0]]=l}
+ let k=0;for(const[i,d]of len){if(k>=os.length||d<60)break;if(!A[i])A[i]=os[k++]}
+ T.thA8=A;T.thA8lv=T.lv;return A};
+{const _lt=legTo;legTo=function(i){const T=tour,heard=!!(T&&T.wrapL&&T.i===i-1);_lt(i);if(tour)tour.wh8=heard?i:-1}}
+{const _dp=dwPlan;dwPlan=function(T,f){if(!TX10.on||!T||!T.T)return _dp(T,f);
+ if(!T.thA8||T.thA8lv!==T.lv)TX10.assign(T);
+ const W=(window.WALKT||{})[T.T.id],line=T.thA8[T.i];let P;
+ if(W){const th=W.theme,thK=W.themeK;W.theme=line?[line]:[];if(thK!==undefined)W.themeK=line?[line]:[];try{P=_dp(T,f)}finally{W.theme=th;if(thK!==undefined)W.themeK=thK}}else P=_dp(T,f);
+ const np=P.np||0,ann=P.L[np];
+ // first leg: the intro already greets and a teaser names the way, so "갈게요, 따라오세요" only when nothing else leads there
+ const drop=T.i>0?T.wh8===T.i:(T.lv==='kid'||dwLeft(T)<15||P.L.length>np+1);
+ if(ann&&drop){P.L.splice(np,1);P.need=Math.max(0,P.need-dwDur(ann))}
+ return P}}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
