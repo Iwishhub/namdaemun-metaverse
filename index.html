@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.168</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.169</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -4531,7 +4531,7 @@ function w97o(P,w,dt,x,z){const g=P.g.position;if(Math.hypot(g.x-pos.x,g.z-pos.z
  for(const Q of W97.L){if(Q===P||!Q.g.visible)continue;const q=Q.g.position,dx=q.x-g.x,dz=q.z-g.z,d=Math.hypot(dx,dz);if(d>=bd)continue;
   const ahead=(dx*lx+dz*lz)*w.dir,lat=Math.abs(dx*nx+dz*nz);if(w.wait>0?d>1.1:(ahead<-.3||(d>1.1&&lat>.75)))continue;bd=d;let side=dx*nx+dz*nz;if(w.lq===Q&&w.ls)side=w.ls;else{if(Math.abs(side)<.05)side=(P.id8||(P.id8=Math.random()))>(Q.id8||(Q.id8=Math.random()))?1:-1;w.lq=Q;w.ls=side>0?1:-1}want=(side>0?-1:1)*.4}
  if(!want)w.lq=null;
- if(want&&!free(x+nx*want,z+nz*want))want=0;w.lo=(w.lo||0)+(want-(w.lo||0))*Math.min(1,dt*(want?4.5:1.2));if(Math.abs(w.lo)<.01)return null;return[nx*w.lo,nz*w.lo]}
+ if(P.y13)want=P.y13;if(want&&!free(x+nx*want,z+nz*want))want=0;w.lo=(w.lo||0)+(want-(w.lo||0))*Math.min(1,dt*(want?4.5:1.2));if(Math.abs(w.lo)<.01)return null;return[nx*w.lo,nz*w.lo]}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
 // walkers wandering inside a circle of the given radius
@@ -7798,6 +7798,99 @@ function n12Debug(t){if(N12.fr%20===0){if(N12.L){scene.remove(N12.L);N12.L.geome
  if(N11.el){const S=N12.st,k={friend:0,rival:0,reg:0};const seen=new Set();for(const[a,m]of N12.rel){for(const[b,R]of m){if(seen.has(b))continue;k[R.k]=(k[R.k]||0)+1}seen.add(a)}
   N11.el.textContent+=`\n3-1 관계: 친분 ${k.friend} · 앙숙 ${k.rival} · 단골 ${k.reg}  (만남 ${S.meet} 외면 ${S.cold} 단골인사 ${S.regular} 상인수다 ${S.vchat} 일행수다 ${S.ichat||0} 줄수다 ${S.small||0} 투덜 ${S.vgrumble} 화해 ${S.makeup})\n3-2 불완전함: 멈칫 ${S.pause} 고민 ${S.choose} 딴짓 ${S.fidget} 되돌아감 ${S.turn} 기다림 ${S.wait} 부딪힐뻔 ${S.oops} · ${N12.ms.toFixed(2)}ms`}}
 {const _e9b=emo9Tick;emo9Tick=function(dt,t){_e9b(dt,t);SAFE(()=>n12Tick(dt,t))}}
+// ---------- v10.169 N13: 1897 people know each other, hesitate and give way (daily NPC review 2026-12-20, user pick) ----------
+// The 3-1/3-2 behaviour of N12 only ran in the present day. In 1897 nobody recognised anyone, so the market looked like strangers on rails.
+// Here the 1897 line walkers (EWALK) and stall keepers get the same ideas in a form that fits the time:
+//  - acquaintances stop, bow a little to each other and exchange a line in 하오·하게체; rivals look away
+//  - a junior (child, young person, porter) who meets an elder or a man in 두루마기 on the same line steps aside, stops and bows; the elder nods
+//  - stall keepers next to each other chat or grumble; a regular passing a stall gets called over
+//  - small imperfections: a pause to look around, weighing two stalls, setting a gat straight, retying an 옷고름, hands behind the back, "아차!" and back
+// Light: only walkers within 30 m (phone 18 m) are looked at, an eighth of them per frame; at most 2 (phone 1) hesitating at once, each walker about once a minute.
+const N13={on:1,act:new Set(),fr:0,ms:0,vt:0,st:{meet:0,cold:0,yield:0,regular:0,vchat:0,grumble:0,pause:0,choose:0,fidget:0,turn:0}};window.N13=N13;
+const N13L={
+ meet:[['허허, 자네 아닌가!','아이고, 이게 얼마 만인가'],['장 보러 나왔소?','그렇소, 찬거리 좀 사러 왔소'],['어디 가는 길이오?','칠패 장에 가는 길이오'],['요즘 어찌 지내나?','그럭저럭 지내네']],
+ meetF:[['장 보러 나왔소?','네, 찬거리 좀 사러요'],['아이고, 오랜만이오','그간 별일 없으셨소?']],
+ yJ:['먼저 가십시오','어서 지나가시지요'],yJk:['먼저 가셔요'],yS:['허허, 고맙네','그래, 수고하게'],
+ reg:['어서 오시오!','또 왔구려, 좋은 물건 있소','이리 와 보시오'],
+ vchat:[['오늘 장사 어떻소?','그저 그렇소, 형님은?'],['이것 좀 봐 주시오','그러지, 다녀오시오'],['점심은 뭘로 하겠소?','국밥이나 한 그릇 하세']],
+ grumble:['저 집은 오늘도 손님이 많구먼…','흥…'],turn:['아차!','에구, 두고 왔네']};
+const n13Pick=A=>A[Math.floor(rnd()*A.length)];
+// standing in the street of 1897: 0 child, 1 young or porter, 2 grown man or woman, 3 elder or a man in 두루마기·도포
+function n13Rank(P){const id=P.eb8&&P.eb8.id||'';if(/^hk/.test(id)||P.age8==='child')return 0;if(P.age8==='senior'||/^r[12]$/.test(id))return 3;if(P.carry8||/^(hf1|hm1)$/.test(id)||P.age8==='young')return 1;return 2}
+function n13Fem(P){return !!(P.eb8&&/^(hf|hkf)/.test(P.eb8.id))||!!P.fem}
+function n13Free(P,now){return P.g.visible&&!P.n13&&!(P.w8.wait>0)&&!((P.rx12h||0)>now)&&!P.ev9&&!P.dg10}
+function n13Dir(P){const w=P.w8;return[(w.b[0]-w.a[0])/w.L*w.dir,(w.b[1]-w.a[1])/w.L*w.dir]}
+function n13Start(P,o,t){P.n13=Object.assign({t0:t},o);N13.act.add(P);if(P.w8)P.w8.wait=Math.max(P.w8.wait||0,o.until-t)}
+function n13End(P){P.n13=null;P.y13=0;N13.act.delete(P)}
+function n13Busy(){let c=0;for(const P of N13.act)if(P.n13&&/^(pause|choose|fidget|turn)$/.test(P.n13.k))c++;return c}
+function n13Vend(){return idlers.filter(V=>V.era8==='1897'&&V.act==='vend'&&V.g.visible&&Math.abs(V.g.position.x-pos.x)+Math.abs(V.g.position.z-pos.z)<50)}
+// acquaintances on the street (7% of pairs, a few rivals): the same two people always relate the same way
+function n13Rel(P,Q){let R=n12Get(P,Q);if(R)return R;const h=n12H(n12Id(P),n12Id(Q),97);if(h<.07)return n12Set(P,Q,{f:.35+.3*n12H(n12Id(P),n12Id(Q),98),fam:.5,k:'friend'});if(h>.985)return n12Set(P,Q,{f:-.4,fam:.4,k:'rival'});return null}
+function n13Meet(P,Q,R,t){const now=rx10Now();
+ if(R.f>.3){if(!n12PairOK(P,Q,t,90))return false;const dur=2.8+rnd()*1.4,L=n13Pick(n13Fem(P)&&n13Fem(Q)?N13L.meetF:N13L.meet),[j,s]=n13Rank(P)<n13Rank(Q)?[P,Q]:[Q,P];
+  for(const[a,b]of[[P,Q],[Q,P]])n13Start(a,{k:'meet',Q:b,until:t+dur},t);
+  rx10Do(j,'bow',1.3,.3,{deep:n13Rank(s)-n13Rank(j)>=2?.4:.24});rx10Do(s,n13Rank(s)>n13Rank(j)?'nod':'bow',1.2,.5,{deep:.2});
+  emote(P,L[0],1.8,1);setTimeout(()=>SAFE(()=>emote(Q,L[1],1.8,1)),1300);n12Bump(P,Q,.03,'meet');N13.st.meet++;return true}
+ if(R.f<-.3){if(!n12PairOK(P,Q,t,60))return false;for(const[a,b]of[[P,Q],[Q,P]]){const ax=a.g.position.x,az=a.g.position.z;a.n13c={x:2*ax-b.g.position.x,z:2*az-b.g.position.z,until:t+2}}if(rnd()<.35)e9Icon(P,'😒',1);N13.st.cold++;return true}return false}
+// giving way: the junior steps to the side, stops and bows; the elder nods and walks on
+function n13Yield(J,S,t){if(!n12PairOK(J,S,t,60))return false;const[dx,dz]=n13Dir(J),sx=S.g.position.x-J.g.position.x,sz=S.g.position.z-J.g.position.z,side=(sx*-dz+sz*dx)>0?-1:1;
+ const dur=1.9+rnd()*.6;n13Start(J,{k:'yield',Q:S,until:t+dur},t);J.y13=side*.75;rx10Do(J,'bow',1.3,.35,{deep:n13Rank(S)-n13Rank(J)>=2?.42:.3});rx10Do(S,'nod',1,.7);
+ if(rnd()<.6)emote(J,n13Pick(n13Rank(J)===0?N13L.yJk:N13L.yJ),1.6,1);if(rnd()<.4)setTimeout(()=>SAFE(()=>emote(S,n13Pick(N13L.yS),1.5,1)),1100);N13.st.yield++;return true}
+function n13Regular(P,V,t){if(t<(V.rg13||0)||!n12PairOK(P,V,t,60))return false;V.rg13=t+20;emote(V,n13Pick(N13L.reg),1.8,1);V.pk='call';V.pt=1.8;rx10Do(P,'nod',1,.5);
+ if(rnd()<.5)n13Start(P,{k:'meet',Q:V,until:t+1.6},t);n12Bump(P,V,.02,'regular');N13.st.regular++;return true}
+// stall keepers: the two nearest neighbours (25 m) are mostly friends, some rivals
+function n13VendorLife(t){if(t<N13.vt)return;N13.vt=t+10+rnd()*8;const V=n13Vend();if(V.length<2)return;const a=n13Pick(V);
+ const near=V.filter(b=>b!==a&&a.g.position.distanceTo(b.g.position)<25).sort((p,q)=>a.g.position.distanceTo(p.g.position)-a.g.position.distanceTo(q.g.position)).slice(0,2);if(!near.length)return;const b=n13Pick(near);
+ let R=n12Get(a,b);if(!R){const h=n12H(n12Id(a),n12Id(b),99);R=n12Set(a,b,h<.12?{f:-.5,fam:.9,k:'rival'}:h<.82?{f:.5,fam:.9,k:'friend'}:{f:.05,fam:.6,k:'acq'})}
+ if(R.f>.3){if(!n12PairOK(a,b,t,80))return;const L=n13Pick(N13L.vchat);a.pk='call';a.pt=2;emote(a,L[0],2,1);setTimeout(()=>SAFE(()=>{emote(b,L[1],2,1);b.pk='laugh';b.pt=1.6}),1700);n12Bump(a,b,.02,'chat');N13.st.vchat++}
+ else if(R.f<-.3){if(!n12PairOK(a,b,t,90))return;a.pk='fold';a.pt=2.2;emote(a,n13Pick(N13L.grumble),1.6,1);N13.st.grumble++}}
+function n13Imperfect(P,t,fk){if(!fk&&n13Busy()>=(COARSE?1:2))return false;const p=n11P(P),g=P.g.position;
+ let v1=null,v2=null;for(const V of n13Vend()){const d=Math.hypot(V.g.position.x-g.x,V.g.position.z-g.z);if(d<5.5){if(!v1)v1=V;else if(V.g.position.distanceTo(v1.g.position)>2){v2=V;break}}}
+ const W=[['pause',.9+.8*p.sen],['fidget',1.2],['turn',.15+.15*p.cur]];if(v1&&v2)W.push(['choose',1.6+1.2*p.cur]);let s=0;for(const w of W)s+=w[1];let r=rnd()*s,k='pause';for(const w of W){r-=w[1];if(r<=0){k=w[0];break}}if(fk)k=fk;
+ if(k==='choose'&&!(v1&&v2)){const S=n13Vend().sort((a,b)=>a.g.position.distanceTo(g)-b.g.position.distanceTo(g));v1=S[0];v2=S[1];if(!v2)k='pause'}
+ const[dx,dz]=n13Dir(P);
+ if(k==='pause'){const dur=.6+rnd()*.8+.4*p.sen,side=rnd()<.5?1:-1;n13Start(P,{k:'pause',until:t+dur,ax:g.x+dz*side*4+dx*2,az:g.z-dx*side*4+dz*2,bx:g.x-dz*side*4+dx*2,bz:g.z+dx*side*4+dz*2},t);N13.st.pause++}
+ else if(k==='choose'){const dur=2.2+rnd()*1.4;n13Start(P,{k:'choose',A:v1,B:v2,until:t+dur,sw:t+.9,pose:rnd()<.5?'chin':'look'},t);N13.st.choose++}
+ else if(k==='turn'){const dur=1.3+rnd()*.5;n13Start(P,{k:'turn',until:t+dur,flip:1},t);if(rnd()<.4)emote(P,n13Pick(N13L.turn),1.4);N13.st.turn++}
+ else{const F=[];if(P.eg2&&!P.carry8)F.push('gat','gat');if(n13Fem(P)&&!P.carry8)F.push('goreum');if(!P.carry8&&n13Rank(P)>=2)F.push('behind');F.push('sky');if(P.carry8)F.push('shift');
+  const f=fk==='fidget'&&F.includes('gat')?'gat':n13Pick(F);n13Start(P,{k:'fidget',sub:f,until:t+(f==='behind'?3:1.8)*(.85+rnd()*.3)},t);N13.st.fidget++}
+ return true}
+// pose a standing walker (nothing else poses a 1897 walker while it waits)
+function n13Pose(P,R,t,dt){const u=t-R.t0,A=P.nc?[P.arms[1],P.arms[0]]:P.arms,E=i=>A[i].el||{rotation:{x:0,z:0}},env=Math.min(1,u*3,(R.until-t)*3);
+ if(R.k==='fidget'&&R.sub==='behind'){animate(P,0,dt);bhArms(P);return}
+ animate(P,0,dt);pose(P,R.k==='choose'?R.pose:'look',t+(P.ph2||0));if(P.carry8)headCarryPose(P);
+ if(R.k==='fidget'){if(R.sub==='gat'){A[1].rotation.x=-2.5*env;A[1].rotation.z=.25*env;E(1).rotation.x=-1.3*env;P.head.rotation.x=.12*env}
+  else if(R.sub==='goreum'){A[0].rotation.x=A[1].rotation.x=-.55*env;E(0).rotation.x=E(1).rotation.x=-1.55*env;A[0].rotation.z=-.25*env;A[1].rotation.z=.25*env;P.head.rotation.x=.38*env;P.head.rotation.y=0}
+  else if(R.sub==='sky'){P.head.rotation.x=-.32*env;P.head.rotation.y*=.3}
+  else if(R.sub==='shift'){P.b.position.y=-.05*Math.max(0,Math.sin(u*5))*env}}}
+function n13Tick(dt,t){if(era!=='1897'||!player||!N13.on){if(N13.act.size)for(const P of[...N13.act])n13End(P);return}const t0=performance.now();N13.fr++;const now=rx10Now();
+ n13VendorLife(t);const RR=COARSE?18:30,step=8,ph=N13.fr%step;let V=null;
+ for(let i=ph;i<EWALK.length;i+=step){const P=EWALK[i];if(!n13Free(P,now))continue;const g=P.g.position;if(Math.abs(g.x-pos.x)+Math.abs(g.z-pos.z)>RR)continue;
+  if(P.h13==null){P.h13=t+3+rnd()*12;continue}const[dx,dz]=n13Dir(P);let done=false;
+  for(const Q of EWALK){if(done)break;if(Q===P||!Q.g.visible||Q.n13)continue;const q=Q.g.position,ex=q.x-g.x,ez=q.z-g.z,d=Math.hypot(ex,ez);if(d>3.2||d<.3)continue;
+   const ahead=ex*dx+ez*dz;if(ahead<0)continue;const[qx,qz]=n13Dir(Q),head=dx*qx+dz*qz<-.5,lat=Math.abs(ex*-dz+ez*dx);
+   const R=n13Rel(P,Q);if(R&&!(Q.w8.wait>0)&&n13Meet(P,Q,R,t)){done=true;break}
+   if(head&&d<2.6&&lat<1.1&&!(Q.w8.wait>0)){const rp=n13Rank(P),rq=n13Rank(Q);if(rp!==rq&&n13Yield(rp<rq?P:Q,rp<rq?Q:P,t)){done=true;break}}}
+  if(done)continue;
+  if(!P.r13v){if(!V)V=n13Vend();for(const W of V){if(W.g.position.distanceTo(g)<3.6){P.r13v=1;if(n12H(n12Id(P),n12Id(W),96)<.25){n12Set(P,W,{f:.6,fam:.8,k:'reg'});done=n13Regular(P,W,t)}break}}}
+  if(done||t<P.h13)continue;P.h13=t+(45+rnd()*45)*(1.2-.4*n11P(P).sen);n13Imperfect(P,t)}
+ for(const P of[...N13.act]){const R=P.n13;if(!R){N13.act.delete(P);continue}if(t>R.until||!P.g.visible||P.dg10||P.ev9){if(R.k==='turn'&&R.flip&&P.w8)P.w8.dir=-P.w8.dir;n13End(P);continue}
+  const g=P.g.position;
+  if((R.k==='meet'||R.k==='yield')&&R.Q&&R.Q.g){const w=Math.atan2(R.Q.g.position.x-g.x,R.Q.g.position.z-g.z);if(R.k==='meet'){if(R.fr==null)R.fr=P.g.rotation.y;R.fr+=wrapA(w-R.fr)*Math.min(1,dt*4);P.g.rotation.y=R.fr}n13Pose(P,R,t,dt);e9Look(P,R.Q.g.position.x,R.Q.g.position.z,.5)}
+  else if(R.k==='pause'){n13Pose(P,R,t,dt);const h=t-R.t0<(R.until-R.t0)*.5;e9Look(P,h?R.ax:R.bx,h?R.az:R.bz,.25)}
+  else if(R.k==='choose'){n13Pose(P,R,t,dt);if(t>R.sw){R.sw=t+.8+rnd()*.5;R.f=!R.f}const W=R.f?R.B:R.A;e9Look(P,W.g.position.x,W.g.position.z,.3)}
+  else n13Pose(P,R,t,dt)}
+ for(const P of EWALK)if(P.n13c){if(t>P.n13c.until)P.n13c=null;else e9Look(P,P.n13c.x,P.n13c.z,.4)}
+ N13.ms=N13.ms*.95+(performance.now()-t0)*.05}
+{const _e9c=emo9Tick;emo9Tick=function(dt,t){_e9c(dt,t);SAFE(()=>n13Tick(dt,t))}}
+N13.sum=()=>({st:N13.st,act:N13.act.size,ms:+N13.ms.toFixed(3)});
+// test: make the nearest free walker do k (meet, yield, regular, pause, choose, fidget, gat, turn)
+N13.test=k=>{const t=EMO9.t||0,now=rx10Now();const L=EWALK.filter(P=>n13Free(P,now)).sort((a,b)=>a.g.position.distanceTo(pos)-b.g.position.distanceTo(pos));const P=L[0];if(!P)return'none';
+ if(k==='meet'||k==='yield'){const Q=L.slice(1).sort((a,b)=>a.g.position.distanceTo(P.g.position)-b.g.position.distanceTo(P.g.position))[0];if(!Q)return'no pair';N12.pairT.clear();
+  if(k==='meet')return n13Meet(P,Q,n12Set(P,Q,{f:.6,fam:.6,k:'friend'}),t)?'meet':'fail';const rp=n13Rank(P),rq=n13Rank(Q);return n13Yield(rp<=rq?P:Q,rp<=rq?Q:P,t)?'yield':'fail'}
+ if(k==='regular'){const V=n13Vend().sort((a,b)=>a.g.position.distanceTo(P.g.position)-b.g.position.distanceTo(P.g.position))[0];if(!V)return'no vendor';V.rg13=0;N12.pairT.clear();return n13Regular(P,V,t)?'regular':'fail'}
+ if(k==='vchat'){N13.vt=0;N12.pairT.clear();n13VendorLife(t);return'vchat'}
+ return n13Imperfect(P,t,k==='gat'?'fidget':k)?k:'fail'};
 N12.sum=()=>{const k={friend:0,rival:0,reg:0,acq:0};const seen=new Set();for(const[a,m]of N12.rel){for(const[b,R]of m){if(seen.has(b))continue;k[R.k]=(k[R.k]||0)+1}seen.add(a)}return{rel:k,st:N12.st,act:N12.act.size,ms:+N12.ms.toFixed(3)}};
 N12.probe=()=>{const AC={};for(const P of idlers){AC[P.act]=(AC[P.act]||0)+1};N12.acts=AC;const AV=idlers.filter(P=>P.act==='vend'||P.act==='cook'||P.act==='staff');const nn=AV.map(V=>{let m=1e9;for(const W of AV)if(W!==V)m=Math.min(m,V.g.position.distanceTo(W.g.position));return+m.toFixed(1)}).sort((a,b)=>a-b);N12.nn=nn;const tag=N11.bTag;let bw=0,bwf=0;for(const P of npcs){if(n12Walker(P)&&Math.abs(P.g.position.x-pos.x)+Math.abs(P.g.position.z-pos.z)<28){bw++;if(n12Free(P,EMO9.t||0)&&!(P.stop>0))bwf++}}return{acts:AC,allV:AV.length,nn:nn.filter((x,i)=>i%Math.max(1,Math.floor(nn.length/10))===0),vend:EMO9.vend.length,vendR:EMO9.vend.filter(v=>v.r12).length,npcs:npcs.length,bw,bwf,g9:EMO9.g9.size,fr:N12.fr}};
 
