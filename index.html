@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.167</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.168</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -4515,16 +4515,22 @@ function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=
   if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));let hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u;{const o=w97o(P,w,dt,hx,hz);if(o){hx+=o[0];hz+=o[1]}}const g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k;if(e>.15){P.g.rotation.y=Math.atan2(hx-g.x,hz-g.z);animate(P,.9,dt)}}continue}
   // v10.107 while waiting at an end other code (making room, keeping apart) could move a walker; the next step put them straight back on their line,
   // a jump of a metre or more that looked like bouncing and vanishing. Now they walk back to the line instead of jumping.
-  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}{const o=w97o(P,w,dt,x,z);if(o){x+=o[0];z+=o[1];e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}}
+  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}{const o=w97o(P,w,dt,x,z);if(o){x+=o[0];z+=o[1];e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}try{w97sep()}catch(e){}}
 // v10.167 W97 (daily NPC review 2026-12-20: two 1897 line walkers passing each other went through each other, down to 0.12 m apart):
 // a walker who comes within 1.1 m of another walker, or of anyone standing or sitting on the line, steps a little to the side (up to 0.4 m),
 // away from them, and eases back onto the line once clear. Only walkers within 45 m of the player are checked.
 const W97={t:-1e9,L:[]};
+// v10.168 (build thread re-measure: still 1–3 close passes a minute, down to .12 m): a last pass keeps walkers at least .5 m from each other
+// and from people standing on their way; a standing person is not moved, the walker gets the whole push
+function w97sep(){const L=W97.L;if(!L||!L.length)return;for(let i=0;i<L.length;i++){const A=L[i];if(!A.w8||!A.g.visible)continue;const a=A.g.position;
+ for(let j=0;j<L.length;j++){if(j===i)continue;const B=L[j];if(!B.g.visible||(B.w8&&j<i))continue;const b=B.g.position,dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=.5)continue;
+  let ux=dx/(d||1),uz=dz/(d||1);if(d<1e-3){ux=1;uz=0}const k=.5-d;if(B.w8){if(free(a.x-ux*k/2,a.z-uz*k/2)){a.x-=ux*k/2;a.z-=uz*k/2}if(free(b.x+ux*k/2,b.z+uz*k/2)){b.x+=ux*k/2;b.z+=uz*k/2}}else if(!B.sit8&&free(a.x-ux*k,a.z-uz*k)){a.x-=ux*k;a.z-=uz*k}}}}
 function w97o(P,w,dt,x,z){const g=P.g.position;if(Math.hypot(g.x-pos.x,g.z-pos.z)>45){w.lo=0;return null}
  const lx=(w.b[0]-w.a[0])/w.L,lz=(w.b[1]-w.a[1])/w.L,nx=-lz,nz=lx;let want=0,bd=2.6;
- const now=performance.now();if(!(now-W97.t<120)){W97.t=now;W97.L=[];const S=new Set();for(const A of[EWALK,idlers,npcs])for(const Q of A)if(Q&&Q.g&&Q.g.visible&&Q.g.parent&&!S.has(Q)){const q=Q.g.position;if(Math.hypot(q.x-pos.x,q.z-pos.z)<47){S.add(Q);W97.L.push(Q)}}}
+ const now=performance.now();if(!(now-W97.t<120)){W97.t=now;W97.L=[];const S=new Set();for(const A of[EWALK,idlers,npcs,typeof plazaWalkers!=='undefined'?plazaWalkers:[],typeof crowd!=='undefined'?crowd:[]])for(const Q of A)if(Q&&Q.g&&Q.g.visible&&Q.g.parent&&!S.has(Q)){const q=Q.g.position;if(Math.hypot(q.x-pos.x,q.z-pos.z)<47){S.add(Q);W97.L.push(Q)}}}
  for(const Q of W97.L){if(Q===P||!Q.g.visible)continue;const q=Q.g.position,dx=q.x-g.x,dz=q.z-g.z,d=Math.hypot(dx,dz);if(d>=bd)continue;
-  const ahead=(dx*lx+dz*lz)*w.dir,lat=Math.abs(dx*nx+dz*nz);if(w.wait>0?d>1.1:(ahead<-.3||(d>1.1&&lat>.75)))continue;bd=d;let side=dx*nx+dz*nz;if(Math.abs(side)<.02)side=(P.id8||(P.id8=Math.random()))>(Q.id8||(Q.id8=Math.random()))?1:-1;want=(side>0?-1:1)*.4*(Q.w8&&Q.w8.lo&&Math.sign(Q.w8.lo)===(side>0?1:-1)?.6:1)}
+  const ahead=(dx*lx+dz*lz)*w.dir,lat=Math.abs(dx*nx+dz*nz);if(w.wait>0?d>1.1:(ahead<-.3||(d>1.1&&lat>.75)))continue;bd=d;let side=dx*nx+dz*nz;if(w.lq===Q&&w.ls)side=w.ls;else{if(Math.abs(side)<.05)side=(P.id8||(P.id8=Math.random()))>(Q.id8||(Q.id8=Math.random()))?1:-1;w.lq=Q;w.ls=side>0?1:-1}want=(side>0?-1:1)*.4}
+ if(!want)w.lq=null;
  if(want&&!free(x+nx*want,z+nz*want))want=0;w.lo=(w.lo||0)+(want-(w.lo||0))*Math.min(1,dt*(want?4.5:1.2));if(Math.abs(w.lo)<.01)return null;return[nx*w.lo,nz*w.lo]}
 const lineFree=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=.5){const u=s/L;if(!free(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))return false}return true};
 function eraWalker(id,a,b,o={}){const P=eraPerson(id,a[0],a[1],0,{...o,act:'walk8'});P.w8={a,b,u:rnd(),dir:rnd()<.5?1:-1,sp:.75+rnd()*.45,L:Math.hypot(b[0]-a[0],b[1]-a[1]),wait:0};EWALK.push(P);return P}
