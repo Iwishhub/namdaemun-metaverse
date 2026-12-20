@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.170-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.172-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1065,7 +1065,7 @@ MKs('s1');const hill=new THREE.Mesh(new THREE.SphereGeometry(240,28,12,0,Math.PI
    // two people sit on the rims of the larger planters, looking out
    for(let k=0;k<Math.min(2,BIG.length);k++){const b=BIG[(k*2+1)%BIG.length],p=person(C[(k+4)%C.length],B[(k+1)%B.length],.96,k===0);const n=nearC(b[0],b[1]),a=along(n[1]),sg=Math.sign(n[2])||1,ox=-a.tz*sg,oz=a.tx*sg;
     const x=b[0]-ox*(b[2]+.18),z=b[1]-oz*(b[2]+.18);p.g.position.set(x,DH+.72-.9*p.g.scale.y,z);p.g.rotation.y=Math.atan2(-ox,-oz);p.legs.forEach(l=>{l.rotation.x=-1.45;if(l.kn)l.kn.rotation.x=1.45});p.arms.forEach(a=>a.rotation.x=-.35);p.sit=1;p.g.traverse(o=>o.castShadow=false);S8.push(p)}}catch(e){console.warn('skw make',e)}seed=s0}
- function walkersTick(dt,vis){const wet=((window.WX8&&WX8.rain)||0)>.15;for(const p of S8)p.g.visible=vis&&!wet;for(const p of W){p.g.visible=vis;if(!vis)continue;if(p.um&&p.um.visible!==wet)p.um.visible=wet;
+ function walkersTick(dt,vis){const wet=((window.WX8&&WX8.rain)||0)>.15;for(const p of S8)p.g.visible=vis&&!wet;for(const p of W){p.g.visible=vis;if(!vis)continue;if(window.SKWU)SKWU(p,wet);else if(p.um&&p.um.visible!==wet)p.um.visible=wet;
    if(p.wait>0){p.wait-=dt;animate(p,0,dt);continue}
    const nu=p.u+p.dir*p.sp*dt;if(nu<2||nu>LEN-2){p.dir*=-1;p.wait=1+((p.u*7)%3);continue}
    const a=along(nu),x=a.x-a.tz*p.lane,z=a.z+a.tx*p.lane;
@@ -9410,7 +9410,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.170 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.172 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -9656,7 +9656,7 @@ function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.rin
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.170 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.172 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -10599,7 +10599,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.170 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.172 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -10619,7 +10619,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.170 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.172 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -10638,7 +10638,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.170 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.172 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -10650,7 +10650,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.170 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.172 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
@@ -10762,6 +10762,30 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
   for(const e of BAGS){if(e.P!==n)continue;if(e.el===O.el){k++;continue}if(e.el!==A.el&&e.el!==A)continue;
    const h=e.h.clone();h.x=-h.x;h.z+=k*.05;const wasUp=!e.down;if(wasUp&&e.g.parent)e.g.parent.remove(e.g);e.el=O.el;e.h=h;e.sd=-(e.sd||1);if(wasUp){O.el.add(e.g);e.g.position.copy(h);e.g.rotation.set(0,Math.PI/2,0)}e.px=null;k++}};
  const _rt2=rn10Tick;rn10Tick=function(dt,t){_rt2(dt,t);try{for(const n of RN10.hold)mv(n)}catch(e){}}}
+// ---- v10.171 해설사가 노점·수레 같은 소품 위에 서지 않게 (DS11) ----
+// 사용자 제보(2026-12-20): 1897 칠패 시장에서 해설사가 수레와 겹쳐 섬. 해설사 자리는 걸을 수 있는 땅(free)과 사람만 보고 골랐는데,
+// 옛 시대 노점·좌판·수레·파라솔 같은 소품은 걷기 지도에 없어 그 위를 골랐음. 이제 정류장 둘레 7m 안 소품의 바닥 자리를 모아(0.5m 여유) 피해서 섬.
+{const DS11={on:1,n:{moved:0,ok:0},c:null};window.DS11=DS11;const BX=new THREE.Box3(),M4=new THREE.Matrix4(),SP=new THREE.Sphere();
+ const props=(f)=>{const now=performance.now()/1000,k=era+':'+f.id;if(DS11.c&&DS11.c.k===k&&now-DS11.c.t<20)return DS11.c.L;const L=[],C=[f.px,f.pz];scene.updateMatrixWorld(true);
+  scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||o.isSprite||o===ground)return;for(let q=o;q;q=q.parent){if(!q.visible)return;if(q.userData&&q.userData.pg)return}
+   const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&((m.transparent&&m.opacity<.5)||m.blending===THREE.AdditiveBlending))return;
+   if(o.isInstancedMesh){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const gs=o.geometry.boundingSphere;
+    for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);SP.copy(gs).applyMatrix4(M4).applyMatrix4(o.matrixWorld);const r=SP.radius;if(r>3||SP.center.y-r>1.8||SP.center.y+r<.25)continue;if(Math.hypot(SP.center.x-C[0],SP.center.z-C[1])>7+r)continue;L.push([SP.center.x-r,SP.center.x+r,SP.center.z-r,SP.center.z+r])}return}
+   BX.setFromObject(o);if(BX.isEmpty()||BX.max.y<.25||BX.min.y>1.8)return;if(BX.max.x-BX.min.x>6||BX.max.z-BX.min.z>6)return;
+   const cx=Math.max(BX.min.x,Math.min(C[0],BX.max.x)),cz=Math.max(BX.min.z,Math.min(C[1],BX.max.z));if(Math.hypot(cx-C[0],cz-C[1])>7)return;L.push([BX.min.x,BX.max.x,BX.min.z,BX.max.z])});
+  DS11.c={k,t:now,L};return L};
+ const hit=(L,x,z,m)=>{for(const b of L)if(x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)return true;return false};
+ const clr=(x,z)=>{let n=0;for(let j=0;j<12;j++){const a=j/12*6.2832;if(free(x+Math.cos(a)*1.1,z+Math.sin(a)*1.1))n++}return n};
+ DS11.blocked=(f,x,z)=>hit(props(f),x,z,.45);
+ const _ds=docSpot;docSpot=function(f,fx,fz){const r0=_ds(f,fx,fz);if(!DS11.on||!r0||!f||f.id==='gate'||f.id==='e70_gate')return r0;let L;try{L=props(f)}catch(e){return r0}
+  if(!hit(L,r0[0],r0[1],.45)){DS11.n.ok++;return r0}
+  let best=null,bs=1e9;for(const r of[2.6,3.2,3.9,4.6,5.4,6.2])for(let k=0;k<24;k++){const a=k/24*6.2832,x=f.px+Math.cos(a)*r,z=f.pz+Math.sin(a)*r;if(!free(x,z)||hit(L,x,z,.55))continue;
+   const sc=(12-clr(x,z))*1.5+Math.hypot(x-r0[0],z-r0[1])*.6+r*.5+Math.hypot(x-fx,z-fz)*.06;if(sc<bs){bs=sc;best=[x,z]}}
+  if(best){DS11.n.moved++;return best}return r0}}
+// ---- v10.172 서울로 산책객 우산은 손에 (SKWU) ----
+// 사용자 제보(2026-12-20): 서울로 위 산책객의 우산이 머리에 꽂힌 것처럼 보임. 산책객 우산은 몸 한가운데 머리 위에 세운 막대였고 팔은 내려져 있었음.
+// 이제 시장 사람들과 같은 손 우산(rn10Open: 빈손에 쥐고 팔을 들어 위로)으로 바꿈. 서울로 걷기 코드(walkersTick)는 이 함수만 부름.
+window.SKWU=function(p,wet){try{if(p.um)p.um.visible=false;const on=wet&&p.g.visible;if(on&&!p.umb10){rn10Open(p,(typeof EMO9!=='undefined'&&EMO9.t)||performance.now()/1000)}else if(!on&&p.umb10)rn10Close(p)}catch(e){if(p.um)p.um.visible=wet}};
 // ---- PL9 장소 지표 (장소성 순환 0회차, 2026-12-19): what the AI testers take in of the place itself, not only how they feel.
 // Per tester: market districts they really spent time in (≥20 s within 22 m of the district's spot), the share of walking time
 // with a way-finding cue in sight (Sungnyemun seen past the buildings, or a district sign/landmark close by), and the 그때 여기 history
