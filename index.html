@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<div id="ver">v10.162-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<div id="ver">v10.163-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -10663,10 +10663,10 @@ const RT10={on:1,M:{},C:{
  food:{last:'hotteok',before:[['mandu','hyoja']]},
  culture:{first:'flower',last:'kids',before:[['west','dokkaebi'],['dokkaebi','main']]},
  kids:{last:'hotteok',before:[['gate','p_jeong'],['gate','p_yang'],['gate','west'],['west','main']]},
- quick:{last:'info',before:[['gate','guard'],['west','main'],['west','hotteok'],['west','scarf']]},
- e1897:{last:'e97_chang',before:[['e97_chil','e97_chang']]},
+ quick:{last:'info',before:[['gate','guard'],['gate','west'],['west','main'],['west','hotteok'],['west','scarf']]},// v10.163 숭례문 → 시장 입구 (TX10 검토)
+ e1897:{first:'gate',last:'e97_chang',before:[['e97_chil','e97_chang']]},// v10.163 the intro says 「숭례문 앞입니다」
  e1950:{last:'e50_fire',before:[]},
- e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids']]},
+ e1970:{before:[['e70_gate','e70_central'],['e70_central','e70_kids'],['e70_central','e70_dok']]},// v10.163 1962 → 1968·69 → 1970s–80s
  shop:{last:'kids',before:[]}}};window.RT10=RT10;
 RT10.pt=k=>{const f=FP[k];return f?nearFree(f.px,f.pz,8):null};
 RT10.len=(a,b)=>{if(!a||!b)return 1e5;const D=Math.hypot(a[0]-b[0],a[1]-b[1]);let P=null;try{P=astar(a[0],a[1],b[0],b[1])}catch(e){}
@@ -10939,6 +10939,42 @@ try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'
 if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
 try{if(H50on())renderWallet()}catch(e){}
 window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h50Trade,yeot:()=>h50Yeot};
+// ---- TX10 도슨트 구간 연결 (v10.163, 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
+// transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
+// "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
+// easy-talk (kid) tours switching to polite speech for that line; walking stories repeating each other within one tour (3–4 stories
+// for 5–7 legs) or repeating what a stop says in full (curfew bells after the guard stop, the three markets before Chilpae).
+// 1) after a farewell that already named the next place, the walk opens straight with the teaser (the line stays when the farewell was skipped)
+// 2) no "갈게요/따라오세요" for a first stop under 15 m away, when a teaser already leads there, nor in easy-talk mode (its intro says 나를 따라와)
+// 3) each walking story is told once per tour, a story sharing 3+ key words with any stop of the course is left out, and the
+//    stories go to the longest legs (60 m and more; a story about the gate goes on the leg leaving or reaching the gate area); short hops
+//    keep only the teaser. TX10.on=0 gives the old walk talk.
+const TX10={on:1};window.TX10=TX10;
+TX10.SW=new Set('남대문 시장 숭례문 서울 이곳 여기 지금 사람 사람들 가게 상인 상인들 우리 있어요 있었어요 했어요 합니다 입니다 됐어요 되었어요 이야기 시대 시절 오늘 많아 많이 함께 다시 한번 정도'.split(' '));
+TX10.GATE=new Set(['gate','p_jeong','p_yang','guard','e97_wall','e97_namji','e70_gate','e50_tram']);TX10.GW=/숭례문|성문|성벽|도성|잡상|현판/;
+TX10.tok=s=>{const o=new Set();for(const x of String(s||'').match(/[가-힣]{2,}|\d{3,4}/g)||[]){const y=x.replace(/(에는|에서|으로|이라|라고|이나|에게|까지|부터|처럼|은|는|이|가|을|를|에|의|와|과|도|로|만)$/,'');if(y.length>=2&&!TX10.SW.has(y))o.add(y)}return o};
+TX10.dup=(a,lines)=>{const A=TX10.tok(a);return lines.some(l=>{let c=0;for(const w of TX10.tok(l))if(A.has(w)&&++c>=3)return true;return false})};
+// which leg tells which story: longest legs first, no repeats, nothing a stop of this course already covers
+TX10.assign=function(T){const W=(window.WALKT||{})[T.T.id]||{},kid=T.lv==='kid',pool=((kid&&W.themeK)||W.theme||[]).slice();
+ const all=[];for(const s of T.T.S)for(const k of['say','sayK'])for(const x of s[k]||[])all.push(x[0]);
+ const ok=pool.filter(l=>!TX10.dup(l,all)),n=T.T.stops.length,base=T.T.base8||T.T,len=[];
+ let M=null;try{if(window.RT10)M=RT10.mat(base)}catch(e){}
+ for(let i=1;i<n;i++){let d=0;if(M){const a=base.stops.indexOf(T.T.stops[i-1]),b=base.stops.indexOf(T.T.stops[i]);if(a>=0&&b>=0)d=M.M[a][b]}else{const p=FP[T.T.stops[i-1]],q=FP[T.T.stops[i]];d=Math.hypot(p.px-q.px,p.pz-q.pz)*1.3}len.push([i,d])}
+ // a story about the gate itself goes on the leg that leaves (or reaches) the gate area; the others take the longest legs left
+ const G=TX10.GATE,gs=ok.filter(l=>TX10.GW.test(l)),os=ok.filter(l=>!TX10.GW.test(l)),A={};len.sort((a,b)=>b[1]-a[1]);
+ for(const l of gs){const e=len.find(([i,d])=>!A[i]&&d>=40&&(G.has(T.T.stops[i-1])!==G.has(T.T.stops[i])));if(e)A[e[0]]=l}
+ let k=0;for(const[i,d]of len){if(k>=os.length||d<60)break;if(!A[i])A[i]=os[k++]}
+ T.thA8=A;T.thA8lv=T.lv;return A};
+{const _lt=legTo;legTo=function(i){const T=tour,heard=!!(T&&T.wrapL&&T.i===i-1);_lt(i);if(tour)tour.wh8=heard?i:-1}}
+{const _dp=dwPlan;dwPlan=function(T,f){if(!TX10.on||!T||!T.T)return _dp(T,f);
+ if(!T.thA8||T.thA8lv!==T.lv)TX10.assign(T);
+ const W=(window.WALKT||{})[T.T.id],line=T.thA8[T.i];let P;
+ if(W){const th=W.theme,thK=W.themeK;W.theme=line?[line]:[];if(thK!==undefined)W.themeK=line?[line]:[];try{P=_dp(T,f)}finally{W.theme=th;if(thK!==undefined)W.themeK=thK}}else P=_dp(T,f);
+ const np=P.np||0,ann=P.L[np];
+ // first leg: the intro already greets and a teaser names the way, so "갈게요, 따라오세요" only when nothing else leads there
+ const drop=T.i>0?T.wh8===T.i:(T.lv==='kid'||dwLeft(T)<15||P.L.length>np+1);
+ if(ann&&drop){P.L.splice(np,1);P.need=Math.max(0,P.need-dwDur(ann))}
+ return P}}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
