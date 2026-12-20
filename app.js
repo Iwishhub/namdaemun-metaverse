@@ -105,11 +105,12 @@ function support(){const o=document.createElement('div');o.id='dumAsk';
   document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.id==='dumNo'||e.target.tagName==='A')o.remove()}}
 let sbtn=null;
 let btn=null;
-function refresh(){if(sbtn){sbtn.textContent=t('sbtn');sbtn.title=t('stitle');sbtn.hidden=!SUP.length&&isPublic}
+function refresh(){if(tbtn)tbtn.textContent=t('tbtn');if(sbtn){sbtn.textContent=t('sbtn');sbtn.title=t('stitle');sbtn.hidden=!SUP.length&&isPublic}
   if(!btn)return;btn.textContent=t('btn');btn.title=t('title');btn.hidden=!provider||kid()||st().n>=RULE.daily}
 function mount(){const w=document.getElementById('bWallet');if(!w||btn)return;
   btn=document.createElement('button');btn.id='bDum';btn.onclick=()=>ask();w.after(btn);
-  sbtn=document.createElement('button');sbtn.id='bSup';sbtn.onclick=support;btn.after(sbtn);refresh();setInterval(refresh,4000)}
+  sbtn=document.createElement('button');sbtn.id='bSup';sbtn.onclick=support;btn.after(sbtn);
+  tbtn=document.createElement('button');tbtn.id='bToday';tbtn.onclick=()=>TD.open();w.before(tbtn);refresh();setInterval(refresh,4000)}
 const css=document.createElement('style');css.textContent=`#bDum{color:#a66f00;font-weight:700}#bSup{color:#c4302b}#bDum[hidden],#bSup[hidden]{display:none}.dumBox a{flex:1;padding:10px;border-radius:10px;text-align:center;text-decoration:none;background:#c4302b;color:#fff}
 #dumAsk,#dumAd{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0006}
 .dumBox{background:#fff;border-radius:14px;padding:18px 20px;width:min(340px,88vw);box-shadow:0 10px 30px #0004}.dumBox h3{margin:0 0 6px;font-size:17px}.dumBox p{margin:0 0 6px}.dumBox small{color:#6f6c66}.dumBox div{display:flex;gap:8px;margin-top:12px}.dumBox button{flex:1;padding:10px;border-radius:10px;background:#f0eee9}.dumBox .pri{background:#c4302b;color:#fff}
@@ -121,21 +122,114 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',mount);el
 // 6) 수입 조정(EC1). index.html의 earn() 첫머리가 window.NDMEarnFilter를 부른다.
 //  - 반복해서 할 수 있는 미니게임 보상: 하루 같은 게임 처음 3판은 그대로, 그 뒤로는 1/3.
 //  - 미션 완료: 광고를 보면 같은 금액을 한 번 더(하루 덤 횟수와 별개, 어린이 제외).
-//  - 하루 첫 방문(두 번째 날부터): 장보기 용돈 5,000원.
+//  - 하루 첫 방문 용돈은 7) 출석 도장판이 맡는다.
 const REPEAT=new Set(['호떡 굽기','도떼기 경매','군복 염색','지게 배달','전차 운행','가게 찾기','사진 스탬프','달리기 성공']);
 let inFilter=false;
 window.NDMEarnFilter=function(n,why){if(inFilter)return n;
   if(REPEAT.has(why)){const g=LS.get('ndm-ec1',{});if(g.day!==today()){g.day=today();g.c={}}g.c[why]=(g.c[why]||0)+1;LS.set('ndm-ec1',g);
     if(g.c[why]>RULE.fullPlays)n=Math.max(100,n*RULE.afterRate)}
   if(why==='미션 완료'&&canAd()){const amt=Math.round(n/100)*100;setTimeout(()=>{if(!document.getElementById('dumAsk'))ask({title:t('dblT'),body:t('dbl',wonS(amt)),amount:amt,why:t('dblWhy'),count:false})},1800)}
+  try{TD.onEarn(why)}catch(e){}
   return n};
 // 돈이 모자라다는 안내가 뜨면 덤을 권한다(강요 없음, 하루 덤 횟수 안에서).
 function watchToast(){const e=document.getElementById('toast');if(!e)return setTimeout(watchToast,1500);let last=0;
   new MutationObserver(()=>{const x=e.textContent||'';if(/돈이 모자라|Not enough money|お金が足りません|钱不够/.test(x)&&canAd()&&Date.now()-last>60e3&&!document.getElementById('dumAsk')){last=Date.now();setTimeout(()=>ask({body:t('askLow',wonS(RULE.reward),RULE.daily-st().n)}),900)}}).observe(e,{childList:true,characterData:true,subtree:true})}
 watchToast();
-function allowance(){const g=G();if(!g.earn)return setTimeout(allowance,2000);const d=LS.get('ndm-visit',null),now=today();
-  if(d!==now){LS.set('ndm-visit',now);if(d)setTimeout(()=>{inFilter=true;try{g.earn(RULE.allowance,t('allow'))}finally{inFilter=false}},6000)}}
-allowance();
 
-window.NDMApp={platform,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
+// 7) 1주 차 묶음(DY1, 2026-12-20 사용자 "만들어줘"): '📅 오늘' 창 = 오늘의 부탁 3개 · 출석 도장판 · 행사 시간표 · 광고로 받는 힌트/바로 가기.
+Object.assign(T,{
+ tbtn:['📅 오늘','📅 Today','📅 今日','📅 今天'],ttitle:['오늘의 남대문','Namdaemun today','今日の南大門','今天的南大门'],
+ req:['오늘의 부탁','Today\'s requests','今日のお願い','今日请求'],reqNote:['상인들이 매일 다른 부탁을 해요. 하나에 {0}, 셋 다 하면 {1} 더.','Merchants ask for something new every day. {0} each, {1} more for all three.','商人が毎日違うお願いをします。1つ{0}、3つ全部で{1}追加。','商人每天有不同的请求。每个{0}，全部完成再加{1}。'],
+ reqDone:['부탁 들어줌','Request done','お願い達成','请求完成'],reqAll:['오늘의 부탁 모두 완료','All of today\'s requests','今日のお願いを全部達成','今日请求全部完成'],
+ stamp:['출석 도장','Daily stamps','出席スタンプ','签到'],stampNote:['매일 들르면 도장을 찍어 줘요. 7일째에는 큰 용돈.','Drop by every day for a stamp. A big allowance on day 7.','毎日来るとスタンプ。7日目は大きなお小遣い。','每天来盖章，第7天有大红包。'],
+ stampWhy:['출석 도장 {0}일째','Stamp day {0}','スタンプ{0}日目','签到第{0}天'],
+ gapT:['도장 이어 붙이기','Keep your stamps','スタンプをつなぐ','续上签到'],gap:['어제 못 들르셔서 도장이 끊길 뻔했어요. 짧은 광고를 끝까지 보면 이어서 {0}일째 도장을 찍어 드려요. 그냥 넘기면 1일째부터 다시 시작해요.','You missed yesterday. Watch a short ad to the end to keep going with day {0}. Otherwise you start again at day 1.','昨日来られなかったのでスタンプが途切れそうです。短い広告を最後まで見ると{0}日目に続きます。見ないと1日目から。','昨天没来，签到快断了。看完短广告可续到第{0}天，否则从第1天重新开始。'],
+ sched:['오늘의 행사','Today\'s events','今日の行事','今日活动'],schedNote:['숭례문 파수의식은 실제 한국 시간에 맞춰 열려요(월요일 쉼).','The Sungnyemun guard ceremony follows real Korean time (no ceremony on Mondays).','崇礼門の守門儀式は実際の韓国時間に合わせて行われます（月曜休み）。','崇礼门守门仪式按韩国实际时间举行（周一休息）。'],
+ now:['지금','Now','今','现在'],soon:['{0}분 뒤','In {0} min','{0}分後','{0}分钟后'],over:['끝남','Over','終了','已结束'],monday:['오늘은 월요일이라 파수의식이 쉬어요.','No guard ceremony today (Monday).','今日は月曜日なので守門儀式はお休み。','今天周一，守门仪式休息。'],
+ fest:['달빛축제(숭례문 광장, 밤)','Moonlight Festival (plaza, at night)','月明かり祭り（広場、夜）','月光节（广场，夜晚）'],festGo:['밤으로 바꿔 보기','Switch to night','夜にする','切换到夜晚'],
+ help:['광고 보고 도움 받기','Help for an ad','広告を見て助けてもらう','看广告获得帮助'],
+ hintB:['🐈 가장 가까운 고양이·복주머니 방향 (1분)','🐈 Nearest cat or lucky pouch (1 min)','🐈 一番近い猫・福袋の方向（1分）','🐈 最近的猫或福袋方向（1分钟）'],
+ goB:['🚶 원하는 곳으로 바로 가기','🚶 Go straight to a place','🚶 行きたい場所へすぐ行く','🚶 直接去想去的地方'],
+ left:['오늘 {0}번 남음','{0} left today','今日あと{0}回','今天还剩{0}次'],
+ hintNone:['찾을 고양이와 복주머니가 남아 있지 않아요.','No cats or pouches left to find.','探す猫も福袋も残っていません。','没有可找的猫和福袋了。'],
+ hintIn:['시대나 실내에서는 힌트를 쓸 수 없어요. 지금 시대 바깥에서 써 주세요.','Hints work outdoors in the present day only.','ヒントは現在の屋外でだけ使えます。','提示只能在现代的室外使用。'],
+ cat:['고양이','Cat','猫','猫'],bok:['복주머니','Lucky pouch','福袋','福袋'],
+ dirs:[['앞','오른쪽 앞','오른쪽','오른쪽 뒤','뒤','왼쪽 뒤','왼쪽','왼쪽 앞'],['ahead','ahead right','right','behind right','behind','behind left','left','ahead left'],['前','右前','右','右後ろ','後ろ','左後ろ','左','左前'],['前方','右前方','右边','右后方','后方','左后方','左边','左前方']],
+ pick:['어디로 갈까요?','Where to?','どこへ行きますか？','去哪里？'],close2:['닫기','Close','閉じる','关闭']});
+const TQ={cat:{n:['고양이 1마리 찾기','Find 1 cat','猫を1匹見つける','找到1只猫'],need:1,why:['고양이를 찾았어요'],ok:g=>g.cats&&g.cats().length>=1},
+ bok:{n:['복주머니 2개 찾기','Find 2 lucky pouches','福袋を2つ見つける','找到2个福袋'],need:2,why:['복주머니'],ok:g=>g.bags&&g.bags().length>=2},
+ quiz:{n:['정보 카드 퀴즈 2문제 맞히기','Answer 2 quiz questions','クイズに2問正解','答对2道题'],need:2,why:['퀴즈 정답']},
+ game:{n:['미니게임 한 판 하기','Play a mini-game','ミニゲームを1回','玩一局小游戏'],need:1,why:[...REPEAT]},
+ buy:{n:['가게나 노점에서 두 번 사기','Buy twice at shops or stalls','店や屋台で2回買う','在店铺或摊位买两次'],need:2,ev:'buy'},
+ era:{n:['다른 시대 둘러보기','Visit another era','別の時代を訪ねる','去另一个年代看看'],need:1,ev:'era'},
+ station:{n:['회현역 5번 출구까지 걸어가 보기','Walk to Hoehyeon Station','会賢駅まで歩く','走到会贤站'],need:1,ev:'station'},
+ mission:{n:['미션 하나 끝내기','Finish a mission','ミッションを1つ完了','完成一个任务'],need:1,why:['미션 완료']}};
+const TDR={each:3000,all:5000,stamps:[3000,3000,5000,3000,3000,5000,20000],hint:3,go:3,total:12};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const giveRaw=(n,why)=>{inFilter=true;try{G().earn(n,why);if(TD.last.w!=null)TD.last.w=G().wallet()}catch(e){}finally{inFilter=false}};
+const adCount=k=>{const a=LS.get('ndm-ads',{});return a.day===today()?(a[k]||0):0};
+const adUse=k=>{let a=LS.get('ndm-ads',{});if(a.day!==today())a={day:today()};a[k]=(a[k]||0)+1;a.all=(a.all||0)+1;LS.set('ndm-ads',a)};
+const adLeft=(k,cap)=>Math.max(0,Math.min(cap-adCount(k),TDR.total-adCount('all')-st().n));
+async function watch(){let ac=null;try{const a=G().ac&&G().ac();ac=a&&a.state==='running'?a:null;if(ac)ac.suspend();speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  const r=await showRewarded();try{if(ac)ac.resume()}catch(e){}if(r!=='viewed')toast(t(r==='dismissed'?'skip':'none'));return r==='viewed'}
+const TD={
+ st(){let d=LS.get('ndm-today',null);if(!d||d.day!==today()){const g=G(),pool=Object.keys(TQ).filter(k=>!TQ[k].ok||TQ[k].ok(g));let h=hash(today());const pick=[];
+   while(pick.length<3&&pool.length){const i=h%pool.length;pick.push(pool.splice(i,1)[0]);h=hash(String(h))}
+   d={day:today(),q:pick.map(k=>({k,c:0,done:false})),all:false};LS.set('ndm-today',d)}return d},
+ bump(test){const d=TD.st();let ch=false;for(const q of d.q){const Q=TQ[q.k];if(q.done||!test(Q,q.k))continue;q.c++;ch=true;
+   if(q.c>=Q.need){q.done=true;setTimeout(()=>giveRaw(TDR.each,t('reqDone')+' · '+Q.n[L()]),400)}}
+   if(ch){if(!d.all&&d.q.every(q=>q.done)){d.all=true;setTimeout(()=>giveRaw(TDR.all,t('reqAll')),2200)}LS.set('ndm-today',d);TD.render()}},
+ onEarn(why){if(inFilter)return;TD.bump(Q=>Q.why&&Q.why.includes(why))},
+ last:{w:null,era:'now'},
+ poll(){const g=G();if(!g.wallet)return;const w=g.wallet();if(TD.last.w!=null&&w<TD.last.w)TD.bump(Q=>Q.ev==='buy');TD.last.w=w;
+   const e=g.era&&g.era();if(e&&e!=='now'&&TD.last.era==='now')TD.bump(Q=>Q.ev==='era');if(e)TD.last.era=e;
+   if(g.pos&&g.places&&e==='now'){const p=g.pos(),gt=g.places().find(x=>x[0]==='station');if(gt&&Math.hypot(p[0]-gt[2],p[1]-gt[3])<18)TD.bump(Q=>Q.ev==='station')}},
+ // 출석: 하루 한 번. 어제 빠졌으면 광고로 이어 붙이기를 권한다.
+ stamp(){const g=G();if(!g.earn)return setTimeout(TD.stamp,2000);const a=LS.get('ndm-stamp',{n:0,last:null});if(a.last===today())return;
+   const y=new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);
+   const go=keep=>{a.n=keep?(a.n%7)+1:1;a.last=today();LS.set('ndm-stamp',a);giveRaw(TDR.stamps[a.n-1],t('stampWhy',a.n));TD.render()};
+   if(a.last&&a.last!==y&&a.n>0&&canAd()&&adLeft('gap',1)>0){setTimeout(()=>{const o=document.createElement('div');o.id='dumAsk';
+     o.innerHTML=`<div class="dumBox"><h3>${t('gapT')}</h3><p>${t('gap',(a.n%7)+1)}</p><small>${t('note')}</small><div><button class="pri" id="dumGo">${t('go')}</button><button id="dumNo">${t('no')}</button></div></div>`;
+     document.body.appendChild(o);o.querySelector('#dumNo').onclick=()=>{o.remove();go(false)};o.querySelector('#dumGo').onclick=async()=>{o.remove();const ok=await watch();if(ok)adUse('gap');go(ok)}},5000)}
+   else setTimeout(()=>go(a.last===y),5000)},
+ sched(){const g=G(),d=new Date(Date.now()+9*3600e3),day=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes();const rows=[];
+   if(day===1)rows.push(`<li>${t('monday')}</li>`);else for(const[mm,n]of(g.cer?g.cer():[])){const hh=String(Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0');
+     const s=m>=mm&&m<mm+2?`<b class="tdNow">${t('now')}</b>`:m<mm?(mm-m<=60?`<b>${t('soon',mm-m)}</b>`:''):`<span class="tdOver">${t('over')}</span>`;rows.push(`<li><span>${hh}</span> ${g.tr?g.tr(n):n} ${s}</li>`)}
+   rows.push(`<li><span>🌙</span> ${t('fest')} <button id="tdNight">${t('festGo')}</button></li>`);return rows.join('')},
+ render(){const box=document.getElementById('tdBox');if(!box)return;const d=TD.st(),a=LS.get('ndm-stamp',{n:0,last:null});
+   const qs=d.q.map(q=>{const Q=TQ[q.k];return`<li class="${q.done?'ok':''}">${q.done?'✅':'⬜'} ${Q.n[L()]} <small>${Math.min(q.c,Q.need)}/${Q.need}</small></li>`}).join('');
+   const stamps=TDR.stamps.map((r,i)=>`<span class="${i<a.n?'on':''}">${i<a.n?'🔴':i+1}<small>${wonS(r)}</small></span>`).join('');
+   const hl=adLeft('hint',TDR.hint),gl=adLeft('go',TDR.go),ads=provider&&!kid();
+   box.innerHTML=`<h3>${t('ttitle')}</h3><h4>${t('req')}</h4><small>${t('reqNote',wonS(TDR.each),wonS(TDR.all))}</small><ul class="tdQ">${qs}</ul>
+   <h4>${t('stamp')}</h4><small>${t('stampNote')}</small><div class="tdS">${stamps}</div>
+   <h4>${t('sched')}</h4><small>${t('schedNote')}</small><ul class="tdC">${TD.sched()}</ul>
+   ${ads?`<h4>${t('help')}</h4><div class="tdA"><button id="tdHint" ${hl?'':'disabled'}>${t('hintB')} <small>${t('left',hl)}</small></button><button id="tdGo" ${gl?'':'disabled'}>${t('goB')} <small>${t('left',gl)}</small></button></div>`:''}
+   <div class="tdF"><button id="tdX">${t('close2')}</button></div>`},
+ open(){let o=document.getElementById('tdWrap');if(o){o.remove();return}o=document.createElement('div');o.id='tdWrap';o.innerHTML='<div id="tdBox" class="dumBox"></div>';document.body.appendChild(o);TD.render();
+   o.onclick=async e=>{const id=e.target.closest('button')?.id;if(e.target===o||id==='tdX')return o.remove();
+     if(id==='tdNight'){try{G().setNight(true)}catch(_){}o.remove()}
+     if(id==='tdHint'){o.remove();TD.hint()}if(id==='tdGo'){o.remove();TD.goPick()}}},
+ async hint(){const g=G();if(g.era()!=='now'||window.__in)return toast(t('hintIn'));const targets=[...g.cats().map(p=>[...p,'cat']),...g.bags().map(p=>[...p,'bok'])];if(!targets.length)return toast(t('hintNone'));
+   if(!await watch())return;adUse('hint');const el=document.createElement('div');el.className='dumToast tdHintEl';document.body.appendChild(el);const t0=Date.now();
+   const iv=setInterval(()=>{const L2=G().cats().map(p=>[...p,'cat']).concat(G().bags().map(p=>[...p,'bok']));const[x,z,h]=G().pos();
+     if(!L2.length||Date.now()-t0>60e3||G().era()!=='now'){clearInterval(iv);el.remove();return}
+     let b=null,bd=1e9;for(const q of L2){const dd=Math.hypot(q[0]-x,q[1]-z);if(dd<bd){bd=dd;b=q}}
+     let ang=Math.atan2(b[0]-x,b[1]-z)-h;ang=((ang%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;const k=(Math.round(-ang/(Math.PI/4))+8)%8;
+     el.textContent=`${b[2]==='cat'?'🐈':'🧧'} ${t(b[2])} · ${T.dirs[L()][k]} ${Math.round(bd)}m`},400)},
+ goPick(){const g=G(),ids=['gate','west','station','info','galchi','kal','hotteok','scarf','daedo','main'];const P=g.places().filter(p=>ids.includes(p[0]));
+   const o=document.createElement('div');o.id='dumAsk';o.innerHTML=`<div class="dumBox"><h3>${t('pick')}</h3><div class="tdP">${P.map(p=>`<button data-go="${p[0]}">${p[1]}</button>`).join('')}</div><div><button id="dumNo">${t('close2')}</button></div></div>`;
+   document.body.appendChild(o);o.onclick=async e=>{const b=e.target.closest('button');if(!b&&e.target!==o)return;if(!b||b.id==='dumNo')return o.remove();o.remove();
+     if(window.__in)return toast(t('hintIn'));if(!await watch())return;adUse('go');G().go(b.dataset.go)}}};
+setInterval(()=>{try{TD.poll()}catch(e){}},500);
+TD.stamp();
+css.textContent+=`#tdWrap{position:fixed;inset:0;z-index:59;display:grid;place-items:center;background:#0005}#tdBox{max-height:86vh;overflow:auto;width:min(420px,92vw)}#tdBox h4{margin:12px 0 2px;font-size:15px}
+#tdBox ul{list-style:none;margin:6px 0;padding:0}#tdBox li{padding:4px 0;border-bottom:1px solid #eee;display:flex;gap:6px;align-items:center;flex-wrap:wrap}#tdBox li small{margin-left:auto}#tdBox li.ok{color:#2c7a3a}
+.tdS{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.tdS span{border:1px dashed #d8c8a8;border-radius:8px;text-align:center;padding:4px 0;font-weight:700;font-size:13px;display:grid}.tdS span.on{background:#fff3e6;border-style:solid}.tdS small{font-weight:400;font-size:10px;color:#6f6c66}
+.tdC li span{font-variant-numeric:tabular-nums;color:#6f6c66}.tdNow{color:#c4302b}.tdOver{color:#aaa;margin-left:auto}#tdNight{margin-left:auto;padding:4px 8px;border-radius:8px;background:#2f3a37;color:#fff;font-size:12px}
+.tdA{display:grid;gap:6px;margin-top:6px}.tdA button{flex:none;text-align:left;padding:9px 10px;border-radius:10px;background:#fff7e0}.tdA button[disabled]{opacity:.45}.tdA small{color:#6f6c66}
+.tdP{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.tdP button{padding:9px;border-radius:10px;background:#f0eee9}.tdHintEl{top:auto;bottom:120px;font-size:16px}
+#bToday{font-weight:700}#bToday[hidden]{display:none}`;
+let tbtn=null;
+
+window.NDMApp={platform,TD,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
 })();
