@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.178-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.179-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8744,7 +8744,7 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
  const matS=mat.clone();matS.side=THREE.DoubleSide;
  let H=0;for(const m of SK){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)H=Math.max(H,p.getY(i))}H=H||1.5;
  const skinC=P.head&&P.head.material&&P.head.material.color,isBody=m=>skinC&&m.material&&m.material.color&&m.material.color.equals(skinC);
- const cut=H*.33;let skB=null,bM=null,hem=1e9,hx=0,hz0=1e9,hz1=-1e9,lx=0,lz0=1e9,lz1=-1e9,pantTop=0;
+ const cut=H*.33;const HP=[],LP=[],SV=[],TV=[];let skB=null,bM=null,hem=1e9,hx=0,hz0=1e9,hz1=-1e9,lx=0,lz0=1e9,lz1=-1e9,pantTop=0;
  const add=(G0,keep,offF,colF,m)=>{const pos=G0.attributes.position,nor=G0.attributes.normal,si=G0.attributes.skinIndex,sw=G0.attributes.skinWeight,N=pos.count,W=rw10Weld(pos,nor),P2=new Float32Array(N*3),C=new Float32Array(N*3);
   for(let i=0;i<N;i++){const o=offF(i);P2[i*3]=pos.getX(i)+W[i*3]*o;P2[i*3+1]=pos.getY(i)+W[i*3+1]*o;P2[i*3+2]=pos.getZ(i)+W[i*3+2]*o;const k=colF(i);C[i*3]=C[i*3+1]=C[i*3+2]=k}
   const idx=G0.index?G0.index.array:[...Array(N).keys()],I=[];for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(keep(a)&&keep(b)&&keep(c))I.push(a,b,c)}if(!I.length)return;
@@ -8757,18 +8757,32 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
    add(G,i=>arm(i)&&pos.getY(i)>wr,()=>H*.012,()=>1,m);continue}
   let up=0,sk=0,lg=0,mn=1e9;for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(y>H*.5)up++;if(skirt(i))sk++;if(leg(i))lg++;mn=Math.min(mn,y)}
   if(lg>pos.count*.3){// trousers: not copied; measure the hips for the panel
-   for(let i=0;i<pos.count;i++){const y=pos.getY(i);pantTop=Math.max(pantTop,y);if(y>cut&&y<H*.56){lx=Math.max(lx,Math.abs(pos.getX(i)));lz0=Math.min(lz0,pos.getZ(i));lz1=Math.max(lz1,pos.getZ(i))}}continue}
+   if(window.RC14!==false&&cc[1]>=.8&&G.index){// v10.179: the trousers' seat and thighs poked through the coat's skirt as the legs swung; while the coat is on,
+    // the trousers are swapped for a copy cut off just above the coat's hem (nothing under the skirt is ever seen)
+    const ix=G.index.array,I=[],lim=cut+H*.05;for(let t=0;t<ix.length;t+=3){if(Math.max(pos.getY(ix[t]),pos.getY(ix[t+1]),pos.getY(ix[t+2]))<lim+H*.05)I.push(ix[t],ix[t+1],ix[t+2])}
+    if(I.length){const g3=G.clone();g3.setIndex(I);const c3=new THREE.SkinnedMesh(g3,m.material);c3.bind(m.skeleton,m.bindMatrix);c3.frustumCulled=false;c3.castShadow=m.castShadow;g.add(c3);hide.push(m)}}
+   for(let i=0;i<pos.count;i++){const y=pos.getY(i);pantTop=Math.max(pantTop,y);TV.push(pos.getX(i),y,pos.getZ(i));if(y>cut&&y<H*.56){LP.push(pos.getX(i),pos.getZ(i));lx=Math.max(lx,Math.abs(pos.getX(i)));lz0=Math.min(lz0,pos.getZ(i));lz1=Math.max(lz1,pos.getZ(i))}}continue}
   if(sk>pos.count*.3){// a skirt or dress skirt: copy its upper part as the coat's lower panel, keep the real skirt showing below
    add(G,i=>pos.getY(i)>cut,()=>H*.014,i=>1-.07*Math.abs(Math.sin(Math.atan2(pos.getX(i),pos.getZ(i))*5)),m);hem=Math.min(hem,cut);continue}
   if(up>pos.count*.5){// the shirt (and collar): hidden while the coat is on; its torso copied 6 mm out, the sleeves come from the arms instead
    hide.push(m);let sb=1e9;for(let i=0;i<pos.count;i++)if(!arm(i))sb=Math.min(sb,pos.getY(i));
    add(G,()=>true,i=>arm(i)?H*.014:H*.006,i=>{const zip=Math.abs(pos.getX(i))<H*.009&&nor.getZ(i)>.4&&pos.getY(i)<H*.8;return zip?.6:1},m);
-   if(sb<hem){hem=sb}for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(!arm(i)&&y<sb+H*.03){hx=Math.max(hx,Math.abs(pos.getX(i)));hz0=Math.min(hz0,pos.getZ(i));hz1=Math.max(hz1,pos.getZ(i))}}}}
+   if(sb<hem){hem=sb}for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(!arm(i))SV.push(pos.getX(i),y,pos.getZ(i));if(!arm(i)&&y<sb+H*.03){HP.push(pos.getX(i),pos.getZ(i));hx=Math.max(hx,Math.abs(pos.getX(i)));hz0=Math.min(hz0,pos.getZ(i));hz1=Math.max(hz1,pos.getZ(i))}}}}
  // one flared panel from just inside the shirt hem down to mid-thigh, over the trousers
- if(lx>0&&skB&&hem<1e9&&hem>cut+.05){const top=hem+H*.03,hgt=top-cut,rx0=Math.max(hx*1.03,lx*1.12)+H*.008,rz0=Math.max((hz1-hz0)/2*1.03,(lz1-lz0)/2*1.15)+H*.008,cz=hz1>hz0?(hz0+hz1)/2:(lz0+lz1)/2,
+ // v10.179: most trousers rise above the visible shirt hem (the shirt's tail is tucked in), so a panel starting at the shirt's lowest point left
+ // a band of trousers showing between the coat's top and its skirt. Start the panel just under the trouser waist instead, inside the shirt copy.
+ const RC=window.RC14!==false&&pantTop>hem;if(RC){const t0=pantTop-H*.012;HP.length=0;for(const A of[SV,TV])for(let i=0;i<A.length;i+=3)if(A[i+1]>t0-H*.03&&A[i+1]<t0+H*.012)HP.push(A[i],A[i+2])}
+ if(lx>0&&skB&&hem<1e9&&hem>cut+.05){const top=RC?pantTop-H*.012:hem+H*.03,hgt=top-cut,rx0=Math.max(hx*1.03,lx*1.12)+H*.008,rz0=Math.max((hz1-hz0)/2*1.03,(lz1-lz0)/2*1.15)+H*.008,cz=hz1>hz0?(hz0+hz1)/2:(lz0+lz1)/2,
   rx1=Math.max(rx0*1.1,lx*1.18+H*.01),rz1=Math.max(rz0*1.12,(lz1-lz0)/2*1.25+H*.01),G=new THREE.CylinderGeometry(1,1,hgt,28,4,true);
   const p=G.attributes.position,N=p.count,si=new Float32Array(N*4),sw=new Float32Array(N*4),C=new Float32Array(N*3),nb=skB.bones.length;
-  for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=(.5-y/hgt),rx=rx0+(rx1-rx0)*f,rz=rz0+(rz1-rz0)*f,an=Math.atan2(x,z);p.setXYZ(i,x*rx,y+cut+hgt/2,z*rz+cz);
+  // v10.179 (user: "the raincoat's seat looks odd, the front too"): the panel was an oval sized from the widest point of the trousers, so it stood off the
+  // waist like a box with its open top showing. Now each direction has its own radius: the top tucks just under the shirt hem, the bottom clears the thighs.
+  const RB=window.RC14===false?null:(()=>{const n=36,top=new Array(n).fill(0),bot=new Array(n).fill(0),bin=(x,z)=>((Math.round(Math.atan2(x,z-cz)/(2*Math.PI)*n)%n)+n)%n;
+   for(let i=0;i<HP.length;i+=2){const k=bin(HP[i],HP[i+1]);top[k]=Math.max(top[k],Math.hypot(HP[i],HP[i+1]-cz))}for(let i=0;i<LP.length;i+=2){const k=bin(LP[i],LP[i+1]);bot[k]=Math.max(bot[k],Math.hypot(LP[i],LP[i+1]-cz))}
+   const fill=A=>{for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(!A[k])A[k]=Math.max(A[(k+n-1)%n],A[(k+1)%n])*.98;return A},sm=(A,w)=>A.map((_,k)=>{let s3=0,c=0;for(let d=-w;d<=w;d++){s3+=A[(k+d+n)%n];c++}return s3/c});
+   const T=sm(fill(top),2),B=sm(fill(bot),3);if(T.some(v=>!v)||B.some(v=>!v))return null;const Tm=T.map((v,k)=>Math.max(v,B[k]*.98)+H*.003),Bm=B.map((v,k)=>Math.max(v*(window.RC14b||1.24)+H*.016,Tm[k]*1.1));
+   return a=>{const f=(a/(2*Math.PI)*n%n+n)%n,k=Math.floor(f),u=f-k,L=(A)=>A[k%n]*(1-u)+A[(k+1)%n]*u;return[L(Tm),L(Bm)]}})();
+  for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=(.5-y/hgt);let rx=rx0+(rx1-rx0)*f,rz=rz0+(rz1-rz0)*f;const an=Math.atan2(x,z);if(RB){const q=RB(an),e=Math.pow(f,window.RC14e||.55),r=q[0]+(q[1]-q[0])*e;rx=rz=r}p.setXYZ(i,x*rx,y+cut+hgt/2,z*rz+cz);
    if(nb>10){si[i*4]=z>=0?9:10;sw[i*4]=Math.min(1,f*1.15);si[i*4+1]=0;sw[i*4+1]=1-sw[i*4]}else{si[i*4]=0;sw[i*4]=1}
    const zip=Math.abs(x*rx)<H*.009&&z>.5,k=zip?.6:1-.08*f*Math.abs(Math.sin(an*4.5));C[i*3]=C[i*3+1]=C[i*3+2]=k}
   G.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));G.setAttribute('color',new THREE.BufferAttribute(C,3));G.computeVertexNormals();
@@ -11576,7 +11590,7 @@ EV9D.ac12rw={need:()=>false,
 
 // 공개판: 화제의 스타 NPC 버스킹은 개발판에만 있음
 
-// ---------- v10.178 MEM14: vendors remember you (NPC 3-4, user pick 2026-12-22 "어제 만난 사람 기억") ----------
+// ---------- v10.179 MEM14: vendors remember you (NPC 3-4, user pick 2026-12-22 "어제 만난 사람 기억") ----------
 // What you did with a stall keeper (a greeting, a haggle, a purchase) is kept in this browser only (localStorage 'ndm-mem14'):
 // which stall, on which day, how many days you came, and the last thing you bought there. Come back another day (or later the same day)
 // and the keeper knows you: "어제 오셨죠?", "며칠 만이에요", "오랜만이에요", then asks about what you bought. Once per keeper per visit.
