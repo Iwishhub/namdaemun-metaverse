@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.177</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.179</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8752,7 +8752,7 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
  const matS=mat.clone();matS.side=THREE.DoubleSide;
  let H=0;for(const m of SK){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)H=Math.max(H,p.getY(i))}H=H||1.5;
  const skinC=P.head&&P.head.material&&P.head.material.color,isBody=m=>skinC&&m.material&&m.material.color&&m.material.color.equals(skinC);
- const cut=H*.33;let skB=null,bM=null,hem=1e9,hx=0,hz0=1e9,hz1=-1e9,lx=0,lz0=1e9,lz1=-1e9,pantTop=0;
+ const cut=H*.33;const HP=[],LP=[],SV=[],TV=[];let skB=null,bM=null,hem=1e9,hx=0,hz0=1e9,hz1=-1e9,lx=0,lz0=1e9,lz1=-1e9,pantTop=0;
  const add=(G0,keep,offF,colF,m)=>{const pos=G0.attributes.position,nor=G0.attributes.normal,si=G0.attributes.skinIndex,sw=G0.attributes.skinWeight,N=pos.count,W=rw10Weld(pos,nor),P2=new Float32Array(N*3),C=new Float32Array(N*3);
   for(let i=0;i<N;i++){const o=offF(i);P2[i*3]=pos.getX(i)+W[i*3]*o;P2[i*3+1]=pos.getY(i)+W[i*3+1]*o;P2[i*3+2]=pos.getZ(i)+W[i*3+2]*o;const k=colF(i);C[i*3]=C[i*3+1]=C[i*3+2]=k}
   const idx=G0.index?G0.index.array:[...Array(N).keys()],I=[];for(let t=0;t<idx.length;t+=3){const a=idx[t],b=idx[t+1],c=idx[t+2];if(keep(a)&&keep(b)&&keep(c))I.push(a,b,c)}if(!I.length)return;
@@ -8765,18 +8765,32 @@ function rw10Coat(P,col){const g=new THREE.Group(),SK=P.g.children.filter(o=>o.i
    add(G,i=>arm(i)&&pos.getY(i)>wr,()=>H*.012,()=>1,m);continue}
   let up=0,sk=0,lg=0,mn=1e9;for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(y>H*.5)up++;if(skirt(i))sk++;if(leg(i))lg++;mn=Math.min(mn,y)}
   if(lg>pos.count*.3){// trousers: not copied; measure the hips for the panel
-   for(let i=0;i<pos.count;i++){const y=pos.getY(i);pantTop=Math.max(pantTop,y);if(y>cut&&y<H*.56){lx=Math.max(lx,Math.abs(pos.getX(i)));lz0=Math.min(lz0,pos.getZ(i));lz1=Math.max(lz1,pos.getZ(i))}}continue}
+   if(window.RC14!==false&&cc[1]>=.8&&G.index){// v10.179: the trousers' seat and thighs poked through the coat's skirt as the legs swung; while the coat is on,
+    // the trousers are swapped for a copy cut off just above the coat's hem (nothing under the skirt is ever seen)
+    const ix=G.index.array,I=[],lim=cut+H*.05;for(let t=0;t<ix.length;t+=3){if(Math.max(pos.getY(ix[t]),pos.getY(ix[t+1]),pos.getY(ix[t+2]))<lim+H*.05)I.push(ix[t],ix[t+1],ix[t+2])}
+    if(I.length){const g3=G.clone();g3.setIndex(I);const c3=new THREE.SkinnedMesh(g3,m.material);c3.bind(m.skeleton,m.bindMatrix);c3.frustumCulled=false;c3.castShadow=m.castShadow;g.add(c3);hide.push(m)}}
+   for(let i=0;i<pos.count;i++){const y=pos.getY(i);pantTop=Math.max(pantTop,y);TV.push(pos.getX(i),y,pos.getZ(i));if(y>cut&&y<H*.56){LP.push(pos.getX(i),pos.getZ(i));lx=Math.max(lx,Math.abs(pos.getX(i)));lz0=Math.min(lz0,pos.getZ(i));lz1=Math.max(lz1,pos.getZ(i))}}continue}
   if(sk>pos.count*.3){// a skirt or dress skirt: copy its upper part as the coat's lower panel, keep the real skirt showing below
    add(G,i=>pos.getY(i)>cut,()=>H*.014,i=>1-.07*Math.abs(Math.sin(Math.atan2(pos.getX(i),pos.getZ(i))*5)),m);hem=Math.min(hem,cut);continue}
   if(up>pos.count*.5){// the shirt (and collar): hidden while the coat is on; its torso copied 6 mm out, the sleeves come from the arms instead
    hide.push(m);let sb=1e9;for(let i=0;i<pos.count;i++)if(!arm(i))sb=Math.min(sb,pos.getY(i));
    add(G,()=>true,i=>arm(i)?H*.014:H*.006,i=>{const zip=Math.abs(pos.getX(i))<H*.009&&nor.getZ(i)>.4&&pos.getY(i)<H*.8;return zip?.6:1},m);
-   if(sb<hem){hem=sb}for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(!arm(i)&&y<sb+H*.03){hx=Math.max(hx,Math.abs(pos.getX(i)));hz0=Math.min(hz0,pos.getZ(i));hz1=Math.max(hz1,pos.getZ(i))}}}}
+   if(sb<hem){hem=sb}for(let i=0;i<pos.count;i++){const y=pos.getY(i);if(!arm(i))SV.push(pos.getX(i),y,pos.getZ(i));if(!arm(i)&&y<sb+H*.03){HP.push(pos.getX(i),pos.getZ(i));hx=Math.max(hx,Math.abs(pos.getX(i)));hz0=Math.min(hz0,pos.getZ(i));hz1=Math.max(hz1,pos.getZ(i))}}}}
  // one flared panel from just inside the shirt hem down to mid-thigh, over the trousers
- if(lx>0&&skB&&hem<1e9&&hem>cut+.05){const top=hem+H*.03,hgt=top-cut,rx0=Math.max(hx*1.03,lx*1.12)+H*.008,rz0=Math.max((hz1-hz0)/2*1.03,(lz1-lz0)/2*1.15)+H*.008,cz=hz1>hz0?(hz0+hz1)/2:(lz0+lz1)/2,
+ // v10.179: most trousers rise above the visible shirt hem (the shirt's tail is tucked in), so a panel starting at the shirt's lowest point left
+ // a band of trousers showing between the coat's top and its skirt. Start the panel just under the trouser waist instead, inside the shirt copy.
+ const RC=window.RC14!==false&&pantTop>hem;if(RC){const t0=pantTop-H*.012;HP.length=0;for(const A of[SV,TV])for(let i=0;i<A.length;i+=3)if(A[i+1]>t0-H*.03&&A[i+1]<t0+H*.012)HP.push(A[i],A[i+2])}
+ if(lx>0&&skB&&hem<1e9&&hem>cut+.05){const top=RC?pantTop-H*.012:hem+H*.03,hgt=top-cut,rx0=Math.max(hx*1.03,lx*1.12)+H*.008,rz0=Math.max((hz1-hz0)/2*1.03,(lz1-lz0)/2*1.15)+H*.008,cz=hz1>hz0?(hz0+hz1)/2:(lz0+lz1)/2,
   rx1=Math.max(rx0*1.1,lx*1.18+H*.01),rz1=Math.max(rz0*1.12,(lz1-lz0)/2*1.25+H*.01),G=new THREE.CylinderGeometry(1,1,hgt,28,4,true);
   const p=G.attributes.position,N=p.count,si=new Float32Array(N*4),sw=new Float32Array(N*4),C=new Float32Array(N*3),nb=skB.bones.length;
-  for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=(.5-y/hgt),rx=rx0+(rx1-rx0)*f,rz=rz0+(rz1-rz0)*f,an=Math.atan2(x,z);p.setXYZ(i,x*rx,y+cut+hgt/2,z*rz+cz);
+  // v10.179 (user: "the raincoat's seat looks odd, the front too"): the panel was an oval sized from the widest point of the trousers, so it stood off the
+  // waist like a box with its open top showing. Now each direction has its own radius: the top tucks just under the shirt hem, the bottom clears the thighs.
+  const RB=window.RC14===false?null:(()=>{const n=36,top=new Array(n).fill(0),bot=new Array(n).fill(0),bin=(x,z)=>((Math.round(Math.atan2(x,z-cz)/(2*Math.PI)*n)%n)+n)%n;
+   for(let i=0;i<HP.length;i+=2){const k=bin(HP[i],HP[i+1]);top[k]=Math.max(top[k],Math.hypot(HP[i],HP[i+1]-cz))}for(let i=0;i<LP.length;i+=2){const k=bin(LP[i],LP[i+1]);bot[k]=Math.max(bot[k],Math.hypot(LP[i],LP[i+1]-cz))}
+   const fill=A=>{for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(!A[k])A[k]=Math.max(A[(k+n-1)%n],A[(k+1)%n])*.98;return A},sm=(A,w)=>A.map((_,k)=>{let s3=0,c=0;for(let d=-w;d<=w;d++){s3+=A[(k+d+n)%n];c++}return s3/c});
+   const T=sm(fill(top),2),B=sm(fill(bot),3);if(T.some(v=>!v)||B.some(v=>!v))return null;const Tm=T.map((v,k)=>Math.max(v,B[k]*.98)+H*.003),Bm=B.map((v,k)=>Math.max(v*(window.RC14b||1.24)+H*.016,Tm[k]*1.1));
+   return a=>{const f=(a/(2*Math.PI)*n%n+n)%n,k=Math.floor(f),u=f-k,L=(A)=>A[k%n]*(1-u)+A[(k+1)%n]*u;return[L(Tm),L(Bm)]}})();
+  for(let i=0;i<N;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=(.5-y/hgt);let rx=rx0+(rx1-rx0)*f,rz=rz0+(rz1-rz0)*f;const an=Math.atan2(x,z);if(RB){const q=RB(an),e=Math.pow(f,window.RC14e||.55),r=q[0]+(q[1]-q[0])*e;rx=rz=r}p.setXYZ(i,x*rx,y+cut+hgt/2,z*rz+cz);
    if(nb>10){si[i*4]=z>=0?9:10;sw[i*4]=Math.min(1,f*1.15);si[i*4+1]=0;sw[i*4+1]=1-sw[i*4]}else{si[i*4]=0;sw[i*4]=1}
    const zip=Math.abs(x*rx)<H*.009&&z>.5,k=zip?.6:1-.08*f*Math.abs(Math.sin(an*4.5));C[i*3]=C[i*3+1]=C[i*3+2]=k}
   G.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));G.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));G.setAttribute('color',new THREE.BufferAttribute(C,3));G.computeVertexNormals();
@@ -11734,6 +11748,56 @@ function ds14Copy(P,u){const A=ds14Arms(P),bt=u/DSB-.25,bar=Math.floor(bt/4),b4=
 DS14.go=()=>{DS14.next=1;DS14.wait=0;return 'ok'};
 // test hook: DS14.manual=1, then DS14.step(sec) runs the show on its own clock at 30 steps a second
 DS14.step=function(sec){DS14.mt=DS14.mt||(EMO9.t||0);DS14.mc=1;try{for(let i=0;i<sec*30;i++){DS14.mt+=1/30;ds14Tick(1/30,DS14.mt)}}finally{DS14.mc=0}return DS14.S?DS14.S.ph:'-'};DS14.end=ds14End;
+
+// ---------- v10.179 MEM14: vendors remember you (NPC 3-4, user pick 2026-12-22 "어제 만난 사람 기억") ----------
+// What you did with a stall keeper (a greeting, a haggle, a purchase) is kept in this browser only (localStorage 'ndm-mem14'):
+// which stall, on which day, how many days you came, and the last thing you bought there. Come back another day (or later the same day)
+// and the keeper knows you: "어제 오셨죠?", "며칠 만이에요", "오랜만이에요", then asks about what you bought. Once per keeper per visit.
+// Vendors are found again by era and their (seeded, so stable) spot. Friend/rival changes between neighbouring vendors (N12) are kept too.
+// Stage 4: this is the long-term memory a slower mind would read. Nothing personal leaves the browser.
+const MEM14={on:1,k:'ndm-mem14',d:null,seen:new Set(),t0:Date.now(),nt:0,st:{greet:0,ask:0,rec:0}};window.MEM14=MEM14;
+function m14Day(off){const d=new Date(Date.now()-(off||0)*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function m14Load(){if(MEM14.d)return MEM14.d;let d=null;try{d=JSON.parse(localStorage.getItem(MEM14.k)||'null')}catch(e){}if(!d||typeof d!=='object')d={};d.v=d.v||{};d.r=d.r||{};return MEM14.d=d}
+function m14Save(){const d=m14Load();const K=Object.keys(d.v);if(K.length>80){K.sort((a,b)=>(d.v[a].t||0)-(d.v[b].t||0));for(const k of K.slice(0,K.length-80))delete d.v[k]}try{localStorage.setItem(MEM14.k,JSON.stringify(d))}catch(e){}}
+function m14Key(V){if(!V||!V.g)return null;if(V.k14)return V.k14;const p=V.g.position;return V.k14=(V.era8||era)+':'+Math.round(p.x)+','+Math.round(p.z)}
+function m14Vendor(V){return V&&(V.act==='vend'||V.act==='cook'||V.act==='staff')}
+// write down a meeting with a keeper (kind: greet, haggle, buy; what: the item's own name)
+function m14Rec(V,kind,what){if(!MEM14.on||!m14Vendor(V))return;const d=m14Load(),k=m14Key(V),today=m14Day();let e=d.v[k];if(!e)e=d.v[k]={n:0,d:'',t:0};
+ if(e.d!==today){e.n++;e.d0=e.d;e.d=today}e.t=Date.now();if(kind==='buy'&&what)e.b=what;MEM14.seen.add(k);MEM14.st.rec++;m14Save()}
+const M14L={
+ ko:{now:{same:'또 오셨네요~',d1:'어제 오셨죠? 또 오셨네요!',few:'며칠 만이에요, 반가워요!',long:'아이고, 오랜만이에요!',kid:'어제 왔던 꼬마 손님이네!',ask:'지난번에 사 간 {0}, 괜찮았어요?'},
+  e1897:{same:'또 왔구려',d1:'어제 왔던 손님 아니오? 또 왔구려!',few:'며칠 만이오, 반갑소',long:'아이고, 이게 얼마 만이오!',kid:'어제 왔던 아이로구나!',ask:'지난번 사 간 {0}, 쓸 만하오?'},
+  old:{same:'또 왔네요~',d1:'어제 왔던 손님이네! 또 왔어요?',few:'며칠 만이네요, 반가워요',long:'아이고, 이게 얼마 만이에요!',kid:'어제 왔던 꼬마로구나!',ask:'지난번 {0}, 괜찮았어요?'}},
+ en:{same:'Back again!',d1:'You came by yesterday, right? Welcome back!',few:'It\'s been a few days, good to see you!',long:'Oh, it\'s been ages!',kid:'You came yesterday, little one!',ask:'Was the {0} you bought last time all right?'},
+ ja:{same:'また来てくれたね〜',d1:'昨日も来たよね?またありがとう!',few:'数日ぶりだね、うれしいよ!',long:'あら、久しぶり!',kid:'昨日来た子だね!',ask:'この前の{0}、どうだった?'},
+ zh:{same:'又来啦~',d1:'你昨天来过吧?又来啦!',few:'好几天没见了,真高兴!',long:'哎呀,好久不见!',kid:'昨天来过的小朋友呀!',ask:'上次买的{0},还好吗?'}};
+function m14Lines(){const L=LANG!=='ko'&&M14L[LANG];if(L)return L;const K=M14L.ko;return era==='1897'?K.e1897:era==='now'?K.now:K.old}
+// a keeper close by who has met you before greets you once this visit
+function m14Tick(){if(!MEM14.on||!player||drive||ride)return;const now=Date.now();if(now<MEM14.nt)return;MEM14.nt=now+500;
+ if(typeof tour!=='undefined'&&tour)return;const d=m14Load();let best=null,bd=4.5;
+ for(const V of idlers){if(!m14Vendor(V)||!V.g.visible)continue;const p=V.g.position,dd=Math.hypot(p.x-pos.x,p.z-pos.z);if(dd<bd){const k=m14Key(V);if(d.v[k]&&!MEM14.seen.has(k)){bd=dd;best=V}}}
+ if(!best)return;const k=m14Key(best),e=d.v[k];MEM14.seen.add(k);
+ // the same visit (less than 20 minutes ago, this page) is not a return
+ if(e.t>MEM14.t0||now-e.t<20*60e3)return;
+ const gap=Math.round((Date.parse(m14Day())-Date.parse(e.d))/864e5),L=m14Lines(),kid=typeof rx11Me==='function'&&rx11Me().k==='kid';
+ const say=gap<=0?L.same:gap===1?(kid?L.kid:L.d1):gap<7?L.few:L.long;
+ try{rx10Do(best,'face',3.2,0);rx10Do(best,gap>=7?'bow':'nod',1.3,.4,{deep:.3})}catch(x){}best.pk='call';best.pt=2;emote(best,say,2.2,1);MEM14.st.greet++;
+ if(e.b){const nm=typeof TC==='function'?TC(e.b):e.b;setTimeout(()=>SAFE(()=>{if(best.g.visible){emote(best,L.ask.replace('{0}',nm),2.4,1);MEM14.st.ask++}}),2300)}
+ e.t=now;if(e.d!==m14Day()){e.n++;e.d0=e.d;e.d=m14Day()}m14Save()}
+{const _g=rx9Greet;rx9Greet=function(n,talk){const r=_g(n,talk);try{if(m14Vendor(n))m14Rec(n,'greet')}catch(e){}return r}}
+function m14Shop(){try{if(typeof openPos!=='undefined'&&openPos){const sh={px:openPos[0],pz:openPos[1]};let best=null,bd=6;for(const n of idlers){if(!m14Vendor(n)||!n.g.visible)continue;const dd=Math.hypot(n.g.position.x-sh.px,n.g.position.z-sh.pz);if(dd<bd){bd=dd;best=n}}return best}}catch(e){}return null}
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b(id);try{if(wallet<w0)m14Rec(m14Shop(),'buy',rawName(id))}catch(e){}return r}}
+if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wallet;const r=_h(id);try{if(wallet<w0)m14Rec(m14Shop()||(typeof h50VendorAt==='function'&&h50VendorAt()),'buy',rawName(id))}catch(e){}return r}}
+{const _c=buyCart;buyCart=function(){const ids=typeof selIds==='function'?selIds():[],w0=wallet;const r=_c.apply(this,arguments);try{if(wallet<w0&&ids.length)m14Rec(m14Shop(),'buy',rawName(ids[ids.length-1]))}catch(e){}return r}}
+// N12: changes in how two neighbouring keepers get on are kept with them
+{const _s=n12Set;n12Set=function(P,Q,R){try{if(MEM14.on&&m14Vendor(P)&&m14Vendor(Q)&&R){const d=m14Load(),k=[m14Key(P),m14Key(Q)].sort().join('|');if(d.r[k]!=null&&R.why==null){R.f=d.r[k];R.k=R.f>.3?'friend':R.f<-.3?'rival':'acq'}}}catch(e){}return _s(P,Q,R)}}
+{const _bp=n12Bump;n12Bump=function(P,Q,dd,why){const R=_bp(P,Q,dd,why);try{if(MEM14.on&&m14Vendor(P)&&m14Vendor(Q)&&R){const d=m14Load();d.r[[m14Key(P),m14Key(Q)].sort().join('|')]=+R.f.toFixed(3);m14Save()}}catch(e){}return R}}
+{const _e9m=emo9Tick;emo9Tick=function(dt,t){_e9m(dt,t);SAFE(()=>m14Tick())}}
+MEM14.dump=()=>m14Load();
+MEM14.greetNear=()=>{let best=null,bd=9;for(const V of idlers){if(!m14Vendor(V)||!V.g.visible)continue;const dd=Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z);if(dd<bd){bd=dd;best=V}}if(best)rx9Greet(best);return !!best};
+// test: pretend the nearest keeper met you `days` days ago (and sold you `what`), and allow a greeting again
+MEM14.test=(days,what)=>{let best=null,bd=9;for(const V of idlers){if(!m14Vendor(V)||!V.g.visible)continue;const dd=Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z);if(dd<bd){bd=dd;best=V}}if(!best)return null;
+ const d=m14Load(),k=m14Key(best);d.v[k]={n:1,d:m14Day(days),t:Date.now()-Math.max(days,1)*864e5,b:what||undefined};MEM14.seen.delete(k);MEM14.nt=0;m14Save();return{k,d:bd}};
 
 }
 }
