@@ -1,0 +1,5 @@
+// render the whole song offline and measure it: level per bar, clipping, spectrum balance
+module.exports=async(p,ev,W)=>{await ev(`(()=>{const G=ds14Geo();const[x,z]=ds14At(G,8,1);pos.x=x;pos.z=z;return 1})()`);await W(300);
+console.log(await p.evaluate(async()=>{const r=await __E(`(async()=>{const real=AC,out=[];const oc=new OfflineAudioContext(1,44100*32,44100);const eo=e9Out;const G=ds14Geo();
+ try{const g=oc.createGain();g.gain.value=1;g.connect(oc.destination);const f=ds14Bar.toString().replace('const G=e9Out(x,z,.9,0,1);','const G=__g;');window.__g=g;AC=oc;const B=eval('('+f+')');for(let i=0;i<16;i++)B(G.x,G.z,i,.05+i*DSBAR)}finally{AC=real}
+ const b=await oc.startRendering(),d=b.getChannelData(0);let pk=0;const bars=[];for(let i=0;i<16;i++){let s=0,n=0;for(let k=Math.floor(i*DSBAR*44100);k<(i+1)*DSBAR*44100&&k<d.length;k++){s+=d[k]*d[k];n++;pk=Math.max(pk,Math.abs(d[k]))}bars.push(+Math.sqrt(s/n).toFixed(3))}return JSON.stringify({pk:+pk.toFixed(2),bars,acState:real&&real.state})})()`);return r}))};

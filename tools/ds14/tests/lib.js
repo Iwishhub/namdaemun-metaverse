@@ -1,0 +1,4 @@
+const fs=require('fs');
+exports.init=async(ev,f,s,d)=>{await ev(`(()=>{DS14.manual=1;const G=ds14Geo();const[x,z]=ds14At(G,${f},${s});pos.x=x;pos.z=z;player.g.position.set(x,0,z);heading=Math.atan2(G.x-x,G.z-z)+1.2;yaw=heading+Math.PI;pitch=.1;dist=${d||6};
+ window.__shot=(cf,cs,h,tf,ts,th,fov,w,hh)=>{const C=new THREE.PerspectiveCamera(fov||40,(w||1100)/(hh||733),.1,500);const[x,z]=ds14At(G,cf,cs);C.position.set(x,h,z);const[a,b]=ds14At(G,tf,ts);C.lookAt(a,th,b);C.updateMatrixWorld();renderer.setPixelRatio(1);renderer.setSize(w||1100,hh||733,false);renderer.render(scene,C);return renderer.domElement.toDataURL('image/jpeg',.82)};return 1})()`)};
+exports.save=(u,p)=>{if(!u||!u.startsWith('data:')){console.log('noimg',String(u).slice(0,200));return}fs.writeFileSync(p,Buffer.from(u.split(',')[1],'base64'))};

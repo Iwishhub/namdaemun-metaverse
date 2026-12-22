@@ -1,0 +1,2 @@
+module.exports=async(p,ev,W)=>{await ev(`(()=>{const G=ds14Geo();const[x,z]=ds14At(G,9,2);pos.x=x;pos.z=z;heading=Math.atan2(G.x-x,G.z-z);yaw=heading+Math.PI;DS14.manual=1;DS14.go();DS14.step(40);window.__fc=()=>Math.round(Math.abs(wrapA(Math.atan2(G.x-pos.x,G.z-pos.z)-player.g.rotation.y))*57);return 1})()`);
+await ev(`(player.guIdle=11,1)`);for(let i=0;i<4;i++){await W(3500);console.log(process.env.TAG,'idle>10s, degrees away from stage:',await ev(`__fc()+' idle '+player.guIdle.toFixed(1)`))}};

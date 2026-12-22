@@ -1,0 +1,5 @@
+const L=require('./lib.js');module.exports=async(p,ev,W)=>{const T=process.env.TAG;await L.init(ev,8,2);await ev(`DS14.go();DS14.step(1);DS14.step(+${process.env.AT||40});1`);
+const st=()=>ev(`({ph:DS14.S?DS14.S.ph:'none',M:DS14.M.filter(P=>P.g.visible).length,X:DS14.X.filter(P=>P.g.visible).length,R:[...npcs,...idlers,...plazaWalkers].filter(P=>P.dj||(P.ev9&&P.ev9.k==='star')).length,bar:!!(DS14.act&&!DS14.act.hidden),on:document.body.classList.contains('ds14on'),cer:!!cerAct,fest:FEST.on,cam:!!(DS14.S&&DS14.S.cam),err:DS14.err||0})`);
+console.log(T,'before',await st());
+const f={rain:`Object.defineProperty(WX8,'rain',{get:()=>1,set:v=>{},configurable:true})`,fest:`night=true`,cer:`cerDemoT=0`,era:`setEra('1897')`,tour:`startTour&&0`,car:`(pos.x+=60,1)`}[T];console.log(T,'trigger',String(await ev(f)).slice(0,80));for(let i=0;i<10;i++){await W(700);if(T==='rain'||T==='era'||T==='car')break;const q=JSON.parse(await st());if(q.cer||q.fest)break}
+await ev(`DS14.step(.3)`);console.log(T,'after .3s',await st());await ev(`DS14.step(12)`);console.log(T,'after 12s',await st());await ev(`DS14.step(32)`);console.log(T,'after 44s',await st())};
