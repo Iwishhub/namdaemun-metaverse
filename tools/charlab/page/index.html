@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>캐릭터 3D 테스트판</title>
+<meta name="claude:search" content="캐릭터 두 명을 지금 방식과 새 방식으로 나란히 세워 돌려 보는 3D 비교 화면. 서기, 걷기, 만세, 인사, 앉기 동작을 눌러 옷과 관절이 깨지는지 살피고, 여러 명을 세워 화면 속도를 잰다. 노란 무대 위의 캐릭터 뷰어, 모델 비교기.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:#dfb45c;--floor:#cf9f42;--panel:light-dark(#fff,#1d1517);--ink:light-dark(#241a1c,#f6ece6);--soft:light-dark(#6d5a5c,#c3b0aa);--line:light-dark(#e3d8d2,#43343a);--wine:light-dark(#7f2b3c,#e58a9a);--on:light-dark(#fff,#241a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.5 'Gothic A1',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:10px 16px}
+h1{font-size:22px;font-weight:800;margin:0;line-height:1.2}
+#stage{position:relative;flex:1;min-height:0;background:var(--stage);touch-action:none;cursor:grab;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;top:12px;width:min(50%,250px);text-align:center;color:#241a1c;pointer-events:none;font-weight:800;font-size:18px;line-height:1.3}.tag small{display:block;font-weight:400;font-size:14px}
+#tb{left:50%}#ta{right:50%}#msg{position:absolute;inset:auto 16px 14px;text-align:center;color:#241a1c;font-weight:600;pointer-events:none}
+footer{padding:10px 16px 14px;display:grid;gap:8px;overflow:auto;max-height:46%}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:600 16px 'Gothic A1',system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--on)}button:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+#speed{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--soft);font-size:14px}#res{color:var(--ink)}
+</style></head><body>
+<header><h1>캐릭터 3D 테스트판</h1><div class="row" id="who"><button id="w-man" data-v="man">흰 셔츠 남자</button><button id="w-woman" data-v="woman">1897년 한복 여성</button></div></header>
+<div id="stage"><div class="tag" id="ta">지금 게임<small id="ia"></small></div><div class="tag" id="tb">새 방식 (MPFB 몸)<small id="ib"></small></div><div id="msg">인물을 불러오는 중입니다.</div></div>
+<footer>
+<div class="row" id="pose"></div>
+<div class="row" id="view"></div>
+<div id="speed"><button id="bench">속도 재기 (40명씩)</button><span id="res">지금 방식과 새 방식을 40명씩 차례로 세워 화면 속도를 잽니다.</span></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script><script src="current.js"></script><script src="models.js"></script>
+<script src="lab.js"></script>
+</body></html>
