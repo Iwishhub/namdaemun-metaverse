@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.173</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.177</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8100,8 +8100,8 @@ function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.at
   for(let t=0,k=0;t<ix.count;t+=3,k++){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)],a=vv.map(j=>arm[j]);if(Math.max(...a)-Math.min(...a)>.3&&st[k]>2.0&&Math.min(...vv.map(j=>p.getY(j)))<shY-.06)bad++}
   g.userData.ws12bad=bad;if(bad<1){WS12.c.set(g,null);return null}
   // new sleeves: the old ones are welded to the sides; keep the body of the top and give it two clean tubes rigged to the arm bones
-  const shX=Math.min(Math.abs(shM[0].x),Math.abs(shM[1].x));const keep=[],lin=[];for(let t=0;t<ix.count;t+=3){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)];const cx=Math.abs(vv.reduce((s3,j)=>s3+p.getX(j),0)/3);
-   if(cx<shX-.02)lin.push(...vv);const cy=vv.reduce((s3,j)=>s3+p.getY(j),0)/3;if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)continue;if(cx>shX-.035&&cy>shY-.09)continue;keep.push(...vv)}
+  const shX=Math.min(Math.abs(shM[0].x),Math.abs(shM[1].x));const keep=[],lin=[],sb14=[];for(let t=0;t<ix.count;t+=3){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)];const cx=Math.abs(vv.reduce((s3,j)=>s3+p.getX(j),0)/3);
+   if(window.WS14L!==false&&cx<shX-.02)lin.push(...vv);const cy=vv.reduce((s3,j)=>s3+p.getY(j),0)/3;if(window.WS14===false){if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)continue;if(cx>shX-.035&&cy>shY-.09)continue}else{if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX+.005)continue;if((Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)||(cx>shX-.035&&cy>shY-.09))sb14.push(...vv)}keep.push(...vv)}
   const uv=g.attributes.uv,att={position:[],normal:[],uv:[],skinIndex:[],skinWeight:[]},I=[];let base=N;
   for(let side=0;side<2;side++){const S=shM[side],E=elM[side],bS=side?7:5,bE=side?8:6;
    // sleeve extent and size from the old sleeve's own vertices
@@ -8110,7 +8110,7 @@ function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.at
    const LSE=S.distanceTo(E);let tMax=0;const rad=[];const v=new THREE.Vector3();for(const i of sv){v.fromBufferAttribute(p,i).sub(S);const t=v.dot(dir);if(t>tMax)tMax=t;const r=v.clone().sub(dir.clone().multiplyScalar(t)).length();rad.push([t,r])}
    const R=tt=>{let m=0,n=0;for(const [t,r] of rad)if(Math.abs(t-tt)<.05){m+=r;n++}return n?Math.min(.09,m/n):.05};
    const RN=18,SEG=12,t0=-.035,t1=tMax;
-   const r0=Math.max(.035,R(.02)*(window.WS13cap===false?1.1:1.0)),CAP=[[.97,-.0],[.8,.55],[.45,.88],[.08,1]];const NR=CAP.length+RN;for(let qi=0;qi<=NR;qi++){const ri=Math.max(0,qi-CAP.length),f=ri/RN,cp=qi<CAP.length?CAP[CAP.length-1-qi]:null,t=cp?t0-r0*cp[1]*(window.WS13cap===false?.9:.5):t0+(t1-t0)*f,c=S.clone().add(dir.clone().multiplyScalar(t)),r=cp?r0*cp[0]:Math.max(.035,R(Math.max(.02,t))*(window.WS13cap===false?(ri===0?1.1:ri===1?1.04:.97):(ri===0?1.03:ri===1?1.0:.97)));
+   const r0=Math.max(.035,R(.02)*(window.WS13cap===false?1.1:(window.WS14r||.82))),CAP=[[.97,-.0],[.8,.55],[.45,.88],[.08,1]];const NR=CAP.length+RN;for(let qi=0;qi<=NR;qi++){const ri=Math.max(0,qi-CAP.length),f=ri/RN,cp=qi<CAP.length?CAP[CAP.length-1-qi]:null,t=cp?t0-r0*cp[1]*(window.WS13cap===false?.9:(window.WS14c||.2)):t0+(t1-t0)*f,c=S.clone().add(dir.clone().multiplyScalar(t)),r=cp?r0*cp[0]:Math.max(.035,R(Math.max(.02,t))*(window.WS13cap===false?(ri===0?1.1:ri===1?1.04:.97):(ri===0?(window.WS14r||.82):ri===1?1.0:.97)));
     // weights: shoulder ring half with the body, then shoulder, blending to the elbow around it
     const we=Math.min(1,Math.max(0,(t-(LSE-.08))/.16)),wb=(window.FT13&&window.WS13cap===false)?(ri===0?.25:ri===1?.08:0):(cp?.5+.4*cp[1]:ri===0?.4:ri===1?.22:ri===2?.08:0);// v10.173: the shoulder cap mostly stays with the body, so it no longer rises as a point when the arm moves
     let near=sv[0],nd=1e9;for(const i of sv){v.fromBufferAttribute(p,i);const d=v.distanceTo(c);if(d<nd){nd=d;near=i}}
@@ -8128,7 +8128,10 @@ function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.at
      for(let c=0;c<4;c++){const e=E2[c];att.skinIndex.push(e?e[0]:0)}for(let c=0;c<4;c++){const e=E2[c];att.skinWeight.push(e?e[1]/tot:0)}}I.push(id)}}
   const g2=new THREE.BufferGeometry();const M2=base;
   const kv=new Set(keep);
-  for(const k of ['position','normal','uv','skinIndex','skinWeight']){const A=g.attributes[k];if(!A&&k!=='normal')continue;const s2=k==='uv'?2:k==='skinIndex'||k==='skinWeight'?4:3;const C=A?A.array.constructor:Float32Array,arr=new C(M2*s2);if(A)arr.set(A.array.subarray(0,N*s2));arr.set(att[k],N*s2);if(k==='skinWeight'){const IA=g.attributes.skinIndex.array;for(const j of kv){let t3=0;for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)arr[j*4+c]=0;else t3+=arr[j*4+c]}if(t3>0)for(let c=0;c<4;c++)arr[j*4+c]/=t3;else{arr[j*4]=1;arr[j*4+1]=arr[j*4+2]=arr[j*4+3]=0}}}if(k==='skinIndex'){for(const j of kv){let any=0;for(let c=0;c<4;c++){const b=arr[j*4+c];if(!(b>=5&&b<=8))any=1}if(!any)arr[j*4]=0}}g2.setAttribute(k,new THREE.BufferAttribute(arr,s2,A?A.normalized:false))}
+  for(const k of ['position','normal','uv','skinIndex','skinWeight']){const A=g.attributes[k];if(!A&&k!=='normal')continue;const s2=k==='uv'?2:k==='skinIndex'||k==='skinWeight'?4:3;const C=A?A.array.constructor:Float32Array,arr=new C(M2*s2);if(A)arr.set(A.array.subarray(0,N*s2));arr.set(att[k],N*s2);if(k==='skinWeight'){const IA=g.attributes.skinIndex.array,SI2=g2.attributes.skinIndex&&g2.attributes.skinIndex.array,SB=new Set(sb14),KA=window.WS14k==null?.55:window.WS14k;for(const j of kv){let t3=0;const sh=SB.has(j);if(sh&&SI2){// shoulder cloth kept from the old sleeve: follows the arm part way, the rest goes to the body
+     const A=x=>x>=5&&x<=8;let aw=0,kept=0;for(let c=0;c<4;c++)if(A(IA[j*4+c]))aw+=arr[j*4+c];for(let c=0;c<4;c++){if(A(IA[j*4+c])){if(A(SI2[j*4+c])){arr[j*4+c]*=KA;kept+=arr[j*4+c]}else arr[j*4+c]=0}}let bc=-1;for(let c=0;c<4;c++)if(!A(SI2[j*4+c])&&(bc<0||!A(IA[j*4+c])))bc=c;if(bc<0){let m=9;for(let c=0;c<4;c++)if(arr[j*4+c]<m){m=arr[j*4+c];bc=c}SI2[j*4+bc]=0;arr[j*4+bc]=0}arr[j*4+bc]+=aw-kept;for(let c=0;c<4;c++)t3+=arr[j*4+c]}else for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)arr[j*4+c]=0;else t3+=arr[j*4+c]}if(t3>0)for(let c=0;c<4;c++)arr[j*4+c]/=t3;else{arr[j*4]=1;arr[j*4+1]=arr[j*4+2]=arr[j*4+3]=0}}}if(k==='skinIndex'){for(const j of kv){let any=0;for(let c=0;c<4;c++){const b=arr[j*4+c];if(!(b>=5&&b<=8))any=1}if(!any)arr[j*4]=0}}g2.setAttribute(k,new THREE.BufferAttribute(arr,s2,A?A.normalized:false))}
+  if(window.WS14!==false){// v10.174: the shoulder cloth kept from the old sleeve lay on the same surface as the new sleeve tube and fought with it (a torn, saw-tooth look): sink it a few mm under the tube
+   const P2=g2.attributes.position,NR=g.attributes.normal,IA=g.attributes.skinIndex.array,WA=g.attributes.skinWeight.array;for(const j of kv){let aw=0;for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)aw+=WA[j*4+c]}if(aw<.15)continue;let nx,ny,nz;if(NR){nx=NR.getX(j);ny=NR.getY(j);nz=NR.getZ(j)}else{const x=P2.getX(j),z=P2.getZ(j),l=Math.hypot(x,z)||1;nx=x/l;ny=0;nz=z/l}const d=(window.WS14d||.006)*Math.min(1,aw*1.5);P2.setXYZ(j,P2.getX(j)-nx*d,P2.getY(j)-ny*d,P2.getZ(j)-nz*d)}}
   if(!g.attributes.normal){g2.deleteAttribute('normal')}
   const AI=keep.concat(I);g2.setIndex(M2>65535?new THREE.Uint32BufferAttribute(AI,1):new THREE.Uint16BufferAttribute(AI,1));if(!g.attributes.normal)g2.computeVertexNormals();g2.computeBoundingSphere();g2.userData.ws12={bad};r=g2}catch(e){console.error(e);r=null}
  WS12.c.set(g,r);return r}
@@ -8422,6 +8425,43 @@ function sh13Tick(){const P=player;if(!SH13.on||!P||!P.nc||!/^pm[24]$/.test(P.nc
  if(P.sh13&&!P.sh13.dummy){P.sh13.visible=ok;const sc=!!(P.sc12&&P.sc12.visible!==false);const c=P.sh13.userData.collar;if(c)c.forEach(m=>m.visible=!sc);if(P.sh13Dbl&&P.tm&&!P.sh13Dbl.color.equals(P.tm.color))P.sh13Dbl.color.copy(P.tm.color)}}
 SH13.set=v=>{SH13.on=!!v;try{localStorage.setItem('ndm-sh13',v?'on':'off')}catch(e){}if(!v)for(const [g,old] of SH13.flat){g.attributes.position.array.set(old);g.attributes.position.needsUpdate=true;g.attributes.normal&&g.computeVertexNormals()}if(!v)SH13.flat.clear();if(player&&player.sh13&&!player.sh13.dummy){player.b.remove(player.sh13)}if(player)player.sh13=null};
 window.SH13=SH13;window.sh13Build=sh13Build;setInterval(()=>{try{sh13Tick()}catch(e){}},700);
+
+// NB13 (user 2026-12-20 "목의 의상 수정이 덜 됨, 앞·옆에서도"): the neck openings of the modern tops are cut low-poly, so the edge is a
+// saw-tooth with skin showing in the notches from every side. Each top gets a smooth knitted rib along its neck opening: the open edge
+// loop round the neck is found, smoothed and resampled, and a flat tube (1.1 cm) is added to the same geometry, rigged like the edge it covers.
+const NB13={on:(()=>{try{return localStorage.getItem('ndm-nb13')!=='off'}catch(e){return true}})(),c:new Map(),n:0,r:.011};
+function nb13Loop(g){const p=g.attributes.position;if(!p)return null;const N=p.count,V3=THREE.Vector3;let top=-9;for(let i=0;i<N;i++)if(Math.abs(p.getX(i))<.1&&p.getY(i)>top&&p.getY(i)<1.75)top=p.getY(i);if(top<.8)return null;
+ let cx=0,cz=0,n=0;for(let i=0;i<N;i++){if(p.getY(i)>top-.05&&Math.abs(p.getX(i))<.12){cx+=p.getX(i);cz+=p.getZ(i);n++}}if(n<4)return null;cx/=n;cz/=n;
+ // from the neck axis outwards: the highest height at which a ray meets the garment close to the neck is the top of the neckline there
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),rc=new THREE.Raycaster();rc.far=.13;const B=48,Y=[],R=[];
+ for(let k=0;k<B;k++){const a=k/B*Math.PI*2,d=new V3(Math.sin(a),0,Math.cos(a));let yy=null,rr=null;for(let y=top+.01;y>top-.22;y-=.003){rc.set(new V3(cx,y,cz),d);const h=rc.intersectObject(m,false);if(h.length&&h[0].distance>.035){yy=y;rr=h[0].distance;break}}if(yy===null)return null;Y.push(yy);R.push(rr)}
+ const sm=(A,w)=>A.map((_,k)=>{let s=0;for(let q=-w;q<=w;q++)s+=A[(k+q+B)%B];return s/(2*w+1)});const Ys=sm(Y,3),Rs=sm(R,2);let rm=0;for(const r of Rs)rm=Math.max(rm,r);if(rm>.13)return null;
+ const P=[];for(let k=0;k<B;k++){const a=k/B*Math.PI*2;P.push(new V3(cx+Math.sin(a)*Rs[k],Math.max(Ys[k],Y[k]-.004),cz+Math.cos(a)*Rs[k]))}
+ const C=[];for(let i=0;i<N;i++)if(p.getY(i)>top-.26&&Math.hypot(p.getX(i)-cx,p.getZ(i)-cz)<.16)C.push(i);return{P,C,cx,cz}}
+function nb13Geo(g){if(NB13.c.has(g))return NB13.c.get(g);let r=null;try{const lp=nb13Loop(g);if(lp){const p=g.attributes.position,V3=THREE.Vector3;let P=lp.P;
+  // keep the loop going round the neck in one direction (by angle), then smooth the saw-tooth away
+  for(let it=0;it<1;it++)P=P.map((q,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];return new V3((a.x+2*q.x+b.x)/4,(a.y+2*q.y+b.y)/4,(a.z+2*q.z+b.z)/4)});
+  // resample by length
+  const len=[0];for(let i=1;i<=P.length;i++)len.push(len[i-1]+P[i%P.length].distanceTo(P[i-1]));const T=len[P.length],NS=40,Q=[];for(let s=0;s<NS;s++){const d=T*s/NS;let i=0;while(len[i+1]<d)i++;const f=(d-len[i])/((len[i+1]-len[i])||1);Q.push(P[i].clone().lerp(P[(i+1)%P.length],f))}
+  const cx=lp.cx,cz=lp.cz,R=NB13.r,SEG=8,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,uv=g.attributes.uv,N=p.count;
+  const near=q=>{let b=lp.C[0],bd=1e9;for(const i of lp.C){const d=(p.getX(i)-q.x)**2+(p.getY(i)-q.y)**2+(p.getZ(i)-q.z)**2;if(d<bd){bd=d;b=i}}return b};
+  const att={position:[],normal:[],uv:[],skinIndex:[],skinWeight:[]},I=[];
+  for(let s=0;s<NS;s++){const q=Q[s],tg=Q[(s+1)%NS].clone().sub(Q[(s+NS-1)%NS]).normalize(),out=new V3(q.x-cx,0,q.z-cz).normalize(),up=new V3().crossVectors(tg,out).normalize();if(up.y<0)up.negate();const o2=new V3().crossVectors(up,tg).normalize();if(o2.dot(out)<0)o2.negate();const j=near(q);
+   for(let k=0;k<SEG;k++){const a=k/SEG*Math.PI*2,n=o2.clone().multiplyScalar(Math.cos(a)).add(up.clone().multiplyScalar(Math.sin(a)));const v=q.clone().addScaledVector(o2,R*.35*Math.cos(a)+.002).addScaledVector(up,R*Math.sin(a));
+    att.position.push(v.x,v.y,v.z);att.normal.push(n.x,n.y,n.z);att.uv.push(uv?uv.getX(j):0,uv?uv.getY(j):0);for(let c=0;c<4;c++){att.skinIndex.push(si.getComponent?si.getComponent(j,c):si.array[j*4+c]);att.skinWeight.push(sw.getComponent?sw.getComponent(j,c):sw.array[j*4+c])}}}
+  for(let s=0;s<NS;s++)for(let k=0;k<SEG;k++){const a=N+s*SEG+k,b=N+s*SEG+(k+1)%SEG,c=N+((s+1)%NS)*SEG+k,d=N+((s+1)%NS)*SEG+(k+1)%SEG;I.push(a,c,b,b,c,d)}
+  const M=N+NS*SEG,g2=new THREE.BufferGeometry();for(const k of ['position','normal','uv','skinIndex','skinWeight']){const A=g.attributes[k];if(!A)continue;const s2=A.itemSize,arr=new A.array.constructor(M*s2);arr.set(A.array.subarray(0,N*s2));arr.set(att[k],N*s2);g2.setAttribute(k,new THREE.BufferAttribute(arr,s2,A.normalized))}
+  for(const k in g.attributes)if(!g2.attributes[k]){/* other attributes are not expected on these tops */}
+  const AI=Array.from(g.index.array).concat(I);g2.setIndex(M>65535?new THREE.Uint32BufferAttribute(AI,1):new THREE.Uint16BufferAttribute(AI,1));for(const gr of g.groups||[])g2.addGroup(gr.start,gr.count+(gr===g.groups[g.groups.length-1]?I.length:0),gr.materialIndex);
+  g2.computeBoundingSphere();g2.userData=Object.assign({},g.userData,{nb13:1});r=g2;NB13.n++}}catch(e){console.error(e);r=null}NB13.c.set(g,r);if(r)NB13.c.set(r,null);return r}
+function nb13Topset(){if(NB13.S&&NB13.sz===NC.geo.size)return NB13.S;const S=new Set();for(const id in NC.V){if(/^(hf|hm|hk|r)\d?|^hk/.test(id))continue;for(const c of NC.V[id].ch){if(!/^(top|coat|outer)$/.test(c.m))continue;const a=NC.geo.get(c);if(a)S.add(a)}}NB13.S=S;NB13.sz=NC.geo.size;return S}
+function nb13Sweep(root){if(!NB13.on||typeof NC==='undefined'||!NC.V||!NC.geo)return;const S=nb13Topset();(root||scene).traverse(o=>{if(!o.isSkinnedMesh||o.userData.nb13d)return;const g=o.geometry,g0=o.userData.ws12g0;
+  const t=o.userData.nc8;const isTop=S.has(g)||(g0&&S.has(g0))||t==='top'||t==='coat'||t==='outer';if(!isTop){if(o.userData.nc8||S.size)o.userData.nb13d=1;return}
+  if(typeof ws12Era==='function'){const ER=ws12Era();if(ER&&(ER.has(g)||(g0&&ER.has(g0)))){o.userData.nb13d=1;return}}
+  // wait for the sleeve rebuild to settle first, so the rib goes on the geometry actually drawn
+  if(window.WS12&&WS12.on&&!o.userData.ws12d)return;o.userData.nb13d=1;try{const g2=nb13Geo(g);if(g2){o.userData.nb13g0=g;o.geometry=g2}}catch(e){console.error('nb13',e&&e.message)}})}
+NB13.set=v=>{NB13.on=!!v;try{localStorage.setItem('ndm-nb13',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.nb13g0&&!v){o.geometry=o.userData.nb13g0;delete o.userData.nb13g0;o.userData.nb13d=0}});if(v)nb13Sweep()};
+window.NB13=NB13;window.nb13Sweep=nb13Sweep;setInterval(()=>{try{nb13Sweep()}catch(e){}},1500);
 
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
@@ -9511,7 +9551,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.172 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.174 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -9756,8 +9796,30 @@ function ht9Visit(m){const e=m.f.eras[0];try{closeCard()}catch(x){}try{setEra(e)
 function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;if(!c)return;if(era===c.era){try{setEra('now')}catch(x){}toast(TC(byBtn?'현대로 돌아왔어요':'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요'))}}
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
-Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.172 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// v10.174 (사용자 요청 2026-12-20): 옛 모습 보러 간 뒤 도슨트를 들으면, 해설사를 따라 걷다 노란 선을 넘어 현대로 돌아와 버렸음.
+// 이제 도슨트를 따라가는 동안(해설사 40m 안, 걷는 구간은 55m), 또 친구를 따라가는 동안(친구 25m 안)은 5초마다 노란 고리의 중심을 내 자리로 다시 잡음.
+// 5초: 뛰어도 20m 남짓이라 경고선(58m)까지 한참 남고, 고리가 너무 자주 움직여 어지럽지도 않은 간격.
+// 고리는 나에게만 보임. 친구와 함께면 내가 옛 모습을 열 때 가까이 있거나 서로 따라가는 친구도 같은 고리로 함께 감.
+// 투어가 끝나거나 일행에서 떨어지면 그 자리에서 내 고리를 한 번 새로 잡고(나만), 그 고리를 넘으면 현대로 돌아오며 시간여행으로 언제든 다시 갈 수 있다고 알려 줌.
+HT9V.rc=5;HT9V.keepR=25;HT9V.tourR=40;HT9V.lastK=0;HT9V.rt=0;
+function ht9Keep(){try{if(typeof tour!=='undefined'&&tour&&tour.T&&doc&&doc.g&&doc.g.visible&&Math.hypot(doc.g.position.x-pos.x,doc.g.position.z-pos.z)<(tour.state==='walk'?HT9V.tourR+15:HT9V.tourR))return 'tour'}catch(e){}
+ try{if(typeof FR9!=='undefined'&&FR9.follow){const[,P]=fr9PeerBy(FR9.follow);if(P&&P.e===era&&Math.hypot(P.tx-pos.x,P.tz-pos.z)<HT9V.keepR)return 'friend'}
+  for(const[,P]of peers)if(P.pid&&fr9Is(P.pid)&&P.fo===FR9.pid&&P.e===era&&Math.hypot(P.tx-pos.x,P.tz-pos.z)<HT9V.keepR)return 'friend'}catch(e){}return 0}
+function ht9Center(x,z){const c=HT9V.cur;if(!c)return;c.x=x;c.z=z;c.warned=0}
+setInterval(()=>{try{const c=HT9V.cur;if(!c||window.__in||era!==c.era)return;
+ if(HT9V.ring){const R=HT9V.ring.position;R.x+=(c.x-R.x)*.35;R.z+=(c.z-R.z)*.35}
+ const k=ht9Keep(),now=performance.now()/1000;
+ if(k){if(now-HT9V.rt>=HT9V.rc||Math.hypot(pos.x-c.x,pos.z-c.z)>40){HT9V.rt=now;ht9Center(pos.x,pos.z)}}
+ else if(HT9V.lastK){ht9Center(pos.x,pos.z);toast(TC(HT9V.lastK==='tour'?'투어가 끝나 이 자리에서 옛 모습 구경 범위를 다시 잡았어요':'일행과 떨어져 이 자리에서 내 구경 범위를 다시 잡았어요'))}
+ HT9V.lastK=k}catch(e){}},250);
+// 친구와 함께: 내가 옛 모습을 열면 가까이 있거나 서로 따라가는 친구에게 알림 → 그 친구도 같은 시대·같은 고리로
+{const _v=ht9Visit;ht9Visit=function(m){const r=_v.apply(this,arguments);try{const c=HT9V.cur;if(c&&!m.__fr&&typeof wsOk!=='undefined'&&wsOk&&Object.keys(FR9.fr||{}).length)mpPub('f',{t:'hv',id:myId,pid:FR9.pid,n:MPS.nick.slice(0,16),x:+c.x.toFixed(1),z:+c.z.toFixed(1),e:c.era,fo:FR9.follow||''})}catch(e){}return r}}
+{const _on=mpOn;mpOn=function(m){if(m&&m.t==='hv'&&m.id!==myId){try{if(!fr9Is(m.pid))return;const[,P]=fr9PeerBy(m.pid);const near=P&&Math.hypot(P.tx-pos.x,P.tz-pos.z)<30;
+  if(!(near||FR9.follow===m.pid||m.fo===FR9.pid))return;if(HT9V.cur&&HT9V.cur.era===m.e)return;if(!ERAS.find(x=>x.id===m.e))return;
+  ht9Visit({f:{eras:[m.e]},x:+m.x,z:+m.z,__fr:1});if(HT9V.cur&&Math.hypot(pos.x-HT9V.cur.x,pos.z-HT9V.cur.z)>HT9V.r-HT9V.warn-3){ht9Center(pos.x,pos.z);if(HT9V.ring)HT9V.ring.position.set(pos.x,.06,pos.z)}if(HT9V.cur)toast(TCF('{0}님과 함께 옛 모습을 보러 왔어요',clean(m.n).slice(0,16)))}catch(e){}return}return _on(m)}}
+{const _e=ht9VisitEnd;ht9VisitEnd=function(byBtn){const had=!!HT9V.cur;_e(byBtn);HT9V.lastK=0;if(had&&era==='now')setTimeout(()=>{try{toast(TC('위의 「시간여행」에서 언제든 다시 과거를 찾아갈 수 있어요'))}catch(e){}},1800)}}
+Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'투어가 끝나 이 자리에서 옛 모습 구경 범위를 다시 잡았어요':['The tour is over, so your old-times area now starts here','ツアーが終わったので、ここから昔の姿を見る範囲を取り直しました','导览结束了，旧貌参观范围已从这里重新设定'],'일행과 떨어져 이 자리에서 내 구경 범위를 다시 잡았어요':['You left the group, so your own area now starts here','グループから離れたので、ここから自分の範囲を取り直しました','你离开了同伴，从这里重新设定了自己的范围'],'{0}님과 함께 옛 모습을 보러 왔어요':['You came to see the old times with {0}','{0}さんと一緒に昔の姿を見に来ました','和{0}一起来看旧貌了'],'위의 「시간여행」에서 언제든 다시 과거를 찾아갈 수 있어요':['You can visit the past again any time from 「Time travel」 at the top','上の「タイムトラベル」からいつでもまた過去を訪ねられます','随时可以从上方的「时间旅行」再次回到过去'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
+// ---------- v10.174 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -10701,7 +10763,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.172 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.174 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -10721,7 +10783,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.172 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.174 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -10740,7 +10802,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.172 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.174 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -10752,7 +10814,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.172 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.174 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
@@ -11251,7 +11313,7 @@ try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'
 if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
 try{if(H50on())renderWallet()}catch(e){}
 window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h50Trade,yeot:()=>h50Yeot};
-// ---- TX10 도슨트 구간 연결 (v10.163, 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
+// ---- TX10 도슨트 구간 연결 (v10.163; v10.166 이동 거리 맞춤, 사용자 요청 2026-12-20 "코스 사이 이동 거리가 달라진 것에 맞게 멘트 수정"), 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
 // transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
 // "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
 // easy-talk (kid) tours switching to polite speech for that line; walking stories repeating each other within one tour (3–4 stories
@@ -11260,22 +11322,47 @@ window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h5
 // 2) no "갈게요/따라오세요" for a first stop under 15 m away, when a teaser already leads there, nor in easy-talk mode (its intro says 나를 따라와)
 // 3) each walking story is told once per tour, a story sharing 3+ key words with any stop of the course is left out, and the
 //    stories go to the longest legs (60 m and more; a story about the gate goes on the leg leaving or reaching the gate area); short hops
-//    keep only the teaser. TX10.on=0 gives the old walk talk.
+//    keep only the teaser; on walks of 120 m and more a second unused story follows when there is time for it, and a long
+//    walk from where the course starts gets a story too.
+// 4) v10.166 distance words: under 25 m "바로 옆이에요.", 120 m and more "조금 걸어요. 천천히 따라오세요." before the teaser and
+//    "거의 다 왔어요." just before arriving (easy-talk versions in the kids course and easy-talk mode); walks of 90 m and more that
+//    still have time after the stories get a look-around prompt for their era (two from 200 m). TX10.on=0 gives the old walk talk.
 const TX10={on:1};window.TX10=TX10;
-TX10.SW=new Set('남대문 시장 숭례문 서울 이곳 여기 지금 사람 사람들 가게 상인 상인들 우리 있어요 있었어요 했어요 합니다 입니다 됐어요 되었어요 이야기 시대 시절 오늘 많아 많이 함께 다시 한번 정도'.split(' '));
+TX10.SW=new Set('남대문 남대문시장 시장 숭례문 서울 이곳 여기 지금 사람 사람들 가게 상인 상인들 우리 있어요 있었어요 했어요 합니다 입니다 됐어요 되었어요 이야기 시대 시절 오늘 많아 많이 함께 다시 한번 정도'.split(' '));
+TX10.NEAR=25;TX10.FAR=120;
+// the three distance words, in easy talk too (kids course and easy-talk mode); translations below, recordings in the docent table
+TX10.S={near:['바로 옆이에요.','바로 옆이야.'],near2:['바로 저기예요.','바로 저기야.'],near3:['몇 걸음이면 돼요.','몇 걸음만 가면 돼!'],far:['조금 걸어요. 천천히 따라오세요.','조금 걸어야 해. 천천히 따라와!'],far2:['여기서 조금 걸어가야 해요.','이번엔 좀 멀어. 힘내!'],far3:['천천히 걸어가 볼까요? 조금 멀어요.','천천히 걸어가 보자. 조금 멀어!'],
+ arr:['거의 다 왔어요.','거의 다 왔어!'],arr2:['저 앞이에요.','저 앞이야!'],arr3:['이제 조금만 더 가면 돼요.','조금만 더 가면 돼!']};
+// look-around prompts for the rest of a long walk, by era (no facts to check: they point at what is on screen), once each per tour
+TX10.OBS={"now": [["걸으면서 가게 간판을 한번 둘러보세요. 간판만 봐도 무엇을 파는지 알 수 있어요.", "간판만 보고 무슨 가게인지 맞혀 볼까?"], ["골목마다 모인 물건이 달라요. 지나가며 무엇이 모여 있는지 살펴보세요.", "이 골목엔 어떤 물건이 제일 많은지 찾아봐!"], ["사람이 많은 길에서는 일행과 떨어지지 않게 조심하세요.", "사람이 많으니까 내 옆에 꼭 붙어 있어!"], ["손님을 부르는 소리, 흥정하는 소리에 귀 기울여 보세요. 시장의 배경음이에요.", "손님 부르는 소리가 들려? 귀를 기울여 봐!"]], "1897": [["지나가는 사람들의 옷차림을 살펴보세요. 갓을 쓴 사람, 짐을 진 사람이 보이지요?", "갓을 쓴 사람이 몇 명인지 세어 볼까?"], ["지붕을 견주어 보세요. 초가지붕과 기와지붕이 섞여 있어요.", "초가지붕이랑 기와지붕, 어느 쪽이 더 많아?"], ["지게에 짐을 지고 가는 사람을 찾아보세요. 이 시절엔 짐을 사람이 직접 지고 날랐어요.", "등에 짐을 진 사람을 찾아봐!"], ["길가 좌판에 무엇이 놓였는지 살펴보며 걸어 볼까요?", "길가에서 뭘 팔고 있는지 구경하면서 가자!"]], "1950": [["천막과 판잣집 사이로 걸어요. 발밑을 조심하세요.", "천막 사이로 가니까 발밑을 조심해!"], ["지나가는 사람들의 옷을 살펴보세요. 군복을 고쳐 입은 사람이 보이나요?", "군인 옷 같은 옷을 입은 사람이 보여?"], ["천막 노점에 무엇이 걸려 있는지 살펴보며 걸어 볼까요?", "천막 가게에 뭐가 걸려 있는지 구경하면서 가자!"], ["멀리서 전차 소리가 들리는지 귀 기울여 보세요.", "땡땡 전차 소리가 들리나 들어 봐!"]], "1970": [["상가 간판을 살펴보세요. 옷 도매 가게가 많지요?", "옷 가게 간판을 몇 개 찾을 수 있어?"], ["보따리를 든 상인을 찾아보세요. 지방에서 물건을 떼러 온 사람들이에요.", "커다란 보따리를 든 사람을 찾아봐!"], ["지나가는 차들의 모양을 살펴보세요. 지금과 많이 다르지요?", "옛날 자동차는 지금이랑 어떻게 달라?"], ["좁은 골목에서는 짐 수레를 조심하세요.", "짐 수레가 지나가니까 조심!"]]};
+Object.assign(I18N.CT,{"걸으면서 가게 간판을 한번 둘러보세요. 간판만 봐도 무엇을 파는지 알 수 있어요.": ["Take a look at the shop signs as we walk. The signs alone tell you what each shop sells.", "歩きながらお店の看板を見てみてください。看板だけで何を売っているか分かりますよ。", "边走边看看店铺的招牌吧，光看招牌就知道卖什么。"], "간판만 보고 무슨 가게인지 맞혀 볼까?": ["Can you guess what each shop sells just from its sign?", "看板だけで何のお店か当ててみよう!", "光看招牌，猜猜是什么店？"], "골목마다 모인 물건이 달라요. 지나가며 무엇이 모여 있는지 살펴보세요.": ["Each lane gathers different goods. See what is grouped together as we pass.", "路地ごとに集まっている品物が違います。通りながら何が集まっているか見てみてください。", "每条胡同聚集的商品都不一样，路过时看看这里都卖些什么。"], "이 골목엔 어떤 물건이 제일 많은지 찾아봐!": ["Find out what this lane has the most of!", "この路地で一番多い品物を探してみて!", "找找看这条胡同里什么东西最多！"], "사람이 많은 길에서는 일행과 떨어지지 않게 조심하세요.": ["On crowded streets, take care not to lose your group.", "人が多い道では、連れの方とはぐれないよう気をつけてください。", "人多的路上，注意别和同伴走散。"], "사람이 많으니까 내 옆에 꼭 붙어 있어!": ["It's crowded, so stay right next to me!", "人が多いから、わたしのそばを離れないでね!", "人很多，要紧紧跟在我身边哦！"], "손님을 부르는 소리, 흥정하는 소리에 귀 기울여 보세요. 시장의 배경음이에요.": ["Listen for sellers calling out and people bargaining. That's the market's soundtrack.", "客を呼ぶ声や値段交渉の声に耳を傾けてみてください。市場のBGMです。", "听听招呼客人的声音和讨价还价的声音，那是市场的背景音。"], "손님 부르는 소리가 들려? 귀를 기울여 봐!": ["Can you hear the sellers calling? Listen closely!", "お客さんを呼ぶ声が聞こえる?耳をすませてみて!", "听到招呼客人的声音了吗？仔细听听！"], "지나가는 사람들의 옷차림을 살펴보세요. 갓을 쓴 사람, 짐을 진 사람이 보이지요?": ["Look at what passers-by are wearing. Can you see people in gat hats and people carrying loads?", "通りかかる人々の服装を見てみてください。笠(カッ)をかぶった人、荷物を背負った人が見えますね。", "看看路人的穿着，能看到戴笠帽的人和背着货物的人吧？"], "갓을 쓴 사람이 몇 명인지 세어 볼까?": ["Let's count how many people wear gat hats!", "カッ(笠)をかぶった人が何人いるか数えてみよう!", "数数有几个人戴着笠帽？"], "지붕을 견주어 보세요. 초가지붕과 기와지붕이 섞여 있어요.": ["Compare the roofs. Thatched roofs and tiled roofs stand side by side.", "屋根を見比べてみてください。わらぶき屋根と瓦屋根が混じっています。", "比较一下屋顶，草顶和瓦顶混在一起。"], "초가지붕이랑 기와지붕, 어느 쪽이 더 많아?": ["Thatched roofs or tiled roofs, which are there more of?", "わらぶき屋根と瓦屋根、どっちが多い?", "草顶和瓦顶，哪种更多？"], "지게에 짐을 지고 가는 사람을 찾아보세요. 이 시절엔 짐을 사람이 직접 지고 날랐어요.": ["Look for people carrying loads on an A-frame, the jige. In these days goods were carried on people's backs.", "チゲ(背負子)で荷物を運ぶ人を探してみてください。この頃は人が荷物を背負って運びました。", "找找用背架背着货物的人，那时候货物都是人背着运的。"], "등에 짐을 진 사람을 찾아봐!": ["Find someone carrying a load on their back!", "背中に荷物をしょった人を探してみて!", "找找背上背着东西的人！"], "길가 좌판에 무엇이 놓였는지 살펴보며 걸어 볼까요?": ["Shall we look at what's laid out on the roadside stalls as we walk?", "道ばたの露店に何が並んでいるか見ながら歩きましょうか。", "边走边看看路边摊上摆着什么吧？"], "길가에서 뭘 팔고 있는지 구경하면서 가자!": ["Let's see what they're selling by the road as we go!", "道ばたで何を売っているか見ながら行こう!", "边走边看看路边在卖什么吧！"], "천막과 판잣집 사이로 걸어요. 발밑을 조심하세요.": ["We're walking between tents and shacks. Watch your step.", "テントとバラックの間を歩きます。足元に気をつけてください。", "我们在帐篷和木板房之间走，注意脚下。"], "천막 사이로 가니까 발밑을 조심해!": ["We're going between tents, so watch your step!", "テントの間を通るから、足元に気をつけてね!", "要从帐篷中间穿过，小心脚下！"], "지나가는 사람들의 옷을 살펴보세요. 군복을 고쳐 입은 사람이 보이나요?": ["Look at people's clothes. Can you see anyone in a made-over army uniform?", "通りかかる人々の服を見てみてください。軍服を仕立て直して着ている人が見えますか。", "看看路人的衣服，能看到穿着改过的军装的人吗？"], "군인 옷 같은 옷을 입은 사람이 보여?": ["Can you see anyone wearing clothes like a soldier's?", "兵隊さんみたいな服を着た人が見える?", "能看到穿着像军装一样衣服的人吗？"], "천막 노점에 무엇이 걸려 있는지 살펴보며 걸어 볼까요?": ["Shall we look at what's hanging in the tent stalls as we walk?", "テントの露店に何が掛かっているか見ながら歩きましょうか。", "边走边看看帐篷摊上挂着什么吧？"], "천막 가게에 뭐가 걸려 있는지 구경하면서 가자!": ["Let's see what's hanging in the tent shops as we go!", "テントのお店に何が掛かっているか見ながら行こう!", "边走边看看帐篷店里挂着什么吧！"], "멀리서 전차 소리가 들리는지 귀 기울여 보세요.": ["Listen for the sound of a tram in the distance.", "遠くから路面電車の音が聞こえるか、耳をすませてみてください。", "仔细听听远处有没有电车的声音。"], "땡땡 전차 소리가 들리나 들어 봐!": ["Listen! Can you hear the tram's clang-clang?", "チンチン、電車の音が聞こえるか聞いてみて!", "听听有没有电车叮叮当当的声音！"], "상가 간판을 살펴보세요. 옷 도매 가게가 많지요?": ["Look at the arcade signs. Lots of clothing wholesalers, aren't there?", "商店街の看板を見てみてください。服の卸売店が多いでしょう。", "看看商场的招牌，服装批发店很多吧？"], "옷 가게 간판을 몇 개 찾을 수 있어?": ["How many clothing shop signs can you find?", "服屋さんの看板をいくつ見つけられる?", "你能找到几个服装店的招牌？"], "보따리를 든 상인을 찾아보세요. 지방에서 물건을 떼러 온 사람들이에요.": ["Look for traders carrying big bundles. They came from the provinces to buy stock.", "大きな風呂敷包みを持った商人を探してみてください。地方から仕入れに来た人たちです。", "找找拎着大包袱的商人，他们是从外地来进货的人。"], "커다란 보따리를 든 사람을 찾아봐!": ["Find someone carrying a huge bundle!", "大きな包みを持った人を探してみて!", "找找拎着大包袱的人！"], "지나가는 차들의 모양을 살펴보세요. 지금과 많이 다르지요?": ["Look at the cars going by. Quite different from today, aren't they?", "通り過ぎる車の形を見てみてください。今とずいぶん違いますね。", "看看路过的汽车，和现在很不一样吧？"], "옛날 자동차는 지금이랑 어떻게 달라?": ["How are old cars different from today's?", "昔の車は今とどう違う?", "以前的汽车和现在有什么不一样？"], "좁은 골목에서는 짐 수레를 조심하세요.": ["Watch out for handcarts in the narrow lanes.", "狭い路地では荷車に気をつけてください。", "在窄胡同里要小心运货的推车。"], "짐 수레가 지나가니까 조심!": ["Carts are coming through, careful!", "荷車が通るから気をつけて!", "有推车经过，小心！"]});
+TX10.LINES=[].concat(...Object.values(TX10.S),...Object.values(TX10.OBS).map(a=>[].concat(...a)));
+TX10.t=(T,k)=>{const s=TX10.S[k][(T.lv==='kid'||T.T.id==='kids')?1:0];return LANG==='ko'?s:TC(s)};
+Object.assign(I18N.CT,{'바로 옆이에요.':["It's right next door.",'すぐ隣です。','就在旁边。'],'바로 옆이야.':["It's right here!",'すぐそこだよ。','就在旁边哦。'],
+ '조금 걸어요. 천천히 따라오세요.':["It's a bit of a walk. Take your time and follow me.",'少し歩きます。ゆっくりついてきてください。','要走一小段路，慢慢跟我来。'],
+ '조금 걸어야 해. 천천히 따라와!':["It's a little walk. Follow me!",'ちょっと歩くよ。ゆっくりついてきてね!','要走一会儿，慢慢跟上我！'],
+ '바로 저기예요.':["It's just over there.",'すぐそこです。','就在那儿。'],'바로 저기야.':["It's just over there!",'すぐそこだよ!','就在那儿哦！'],
+ '몇 걸음이면 돼요.':["Just a few steps.",'ほんの数歩です。','走几步就到。'],'몇 걸음만 가면 돼!':['Just a few steps!','あと数歩だよ!','再走几步就到啦！'],
+ '여기서 조금 걸어가야 해요.':["It's a little way from here.",'ここから少し歩きます。','从这里要走一小段。'],'이번엔 좀 멀어. 힘내!':["This one's a bit far. You can do it!",'今度はちょっと遠いよ。がんばって!','这次有点远，加油！'],
+ '천천히 걸어가 볼까요? 조금 멀어요.':["Shall we walk there slowly? It's a little far.",'ゆっくり歩いて行きましょうか。少し遠いです。','我们慢慢走过去吧？有点远。'],'천천히 걸어가 보자. 조금 멀어!':["Let's walk slowly. It's a little far!",'ゆっくり歩いて行こう。ちょっと遠いよ!','我们慢慢走吧，有点远哦！'],
+ '저 앞이에요.':["It's just ahead.",'すぐ先です。','就在前面。'],'저 앞이야!':["It's just ahead!",'すぐ先だよ!','就在前面哦！'],'이제 조금만 더 가면 돼요.':['Just a little further now.','あと少しです。','再走一点就到了。'],'조금만 더 가면 돼!':['Just a little more!','あともう少し!','再走一点点就到啦！'],
+ '거의 다 왔어요.':["We're almost there.",'もうすぐ着きます。','快到了。'],'거의 다 왔어!':['Almost there!','もうすぐだよ!','马上就到啦！']});
 TX10.GATE=new Set(['gate','p_jeong','p_yang','guard','e97_wall','e97_namji','e70_gate','e50_tram']);TX10.GW=/숭례문|성문|성벽|도성|잡상|현판/;
 TX10.tok=s=>{const o=new Set();for(const x of String(s||'').match(/[가-힣]{2,}|\d{3,4}/g)||[]){const y=x.replace(/(에는|에서|으로|이라|라고|이나|에게|까지|부터|처럼|은|는|이|가|을|를|에|의|와|과|도|로|만)$/,'');if(y.length>=2&&!TX10.SW.has(y))o.add(y)}return o};
-TX10.dup=(a,lines)=>{const A=TX10.tok(a);return lines.some(l=>{let c=0;for(const w of TX10.tok(l))if(A.has(w)&&++c>=3)return true;return false})};
+TX10.dup=(a,lines)=>{const A=TX10.tok(a);return lines.some(l=>{let c=0;for(const w of TX10.tok(l))if(A.has(w)&&(c+=w.length>=4?2:1)>=3)return true;return false})};// a long word (도깨비시장) counts double
 // which leg tells which story: longest legs first, no repeats, nothing a stop of this course already covers
 TX10.assign=function(T){const W=(window.WALKT||{})[T.T.id]||{},kid=T.lv==='kid',pool=((kid&&W.themeK)||W.theme||[]).slice();
  const all=[];for(const s of T.T.S)for(const k of['say','sayK'])for(const x of s[k]||[])all.push(x[0]);
  const ok=pool.filter(l=>!TX10.dup(l,all)),n=T.T.stops.length,base=T.T.base8||T.T,len=[];
  let M=null;try{if(window.RT10)M=RT10.mat(base)}catch(e){}
- for(let i=1;i<n;i++){let d=0;if(M){const a=base.stops.indexOf(T.T.stops[i-1]),b=base.stops.indexOf(T.T.stops[i]);if(a>=0&&b>=0)d=M.M[a][b]}else{const p=FP[T.T.stops[i-1]],q=FP[T.T.stops[i]];d=Math.hypot(p.px-q.px,p.pz-q.pz)*1.3}len.push([i,d])}
+ for(let i=0;i<n;i++){let d=0;if(i===0){d=dwLeft(T);len.push([0,d]);continue}if(M){const a=base.stops.indexOf(T.T.stops[i-1]),b=base.stops.indexOf(T.T.stops[i]);if(a>=0&&b>=0)d=M.M[a][b]}else{const p=FP[T.T.stops[i-1]],q=FP[T.T.stops[i]];d=Math.hypot(p.px-q.px,p.pz-q.pz)*1.3}len.push([i,d])}
  // a story about the gate itself goes on the leg that leaves (or reaches) the gate area; the others take the longest legs left
  const G=TX10.GATE,gs=ok.filter(l=>TX10.GW.test(l)),os=ok.filter(l=>!TX10.GW.test(l)),A={};len.sort((a,b)=>b[1]-a[1]);
- for(const l of gs){const e=len.find(([i,d])=>!A[i]&&d>=40&&(G.has(T.T.stops[i-1])!==G.has(T.T.stops[i])));if(e)A[e[0]]=l}
+ for(const l of gs){const e=len.find(([i,d])=>!A[i]&&d>=40&&i>0&&(G.has(T.T.stops[i-1])!==G.has(T.T.stops[i])));if(e)A[e[0]]=l}
  let k=0;for(const[i,d]of len){if(k>=os.length||d<60)break;if(!A[i])A[i]=os[k++]}
+ // stories left over go as a second one on the longest walks (140 m and more), told only if the walk is long enough for both
+ const B={};const used=new Set(Object.values(A)),rest=ok.filter(l=>!used.has(l));for(const[i,d]of len){if(d<120)break;if(!A[i])continue;const gl=i>0&&(G.has(T.T.stops[i-1])!==G.has(T.T.stops[i]))||(i===0&&G.has(T.T.stops[0]));const j=rest.findIndex(l=>TX10.GW.test(l)?gl:true);if(j>=0)B[i]=rest.splice(j,1)[0]}
+ T.thB8=B;
  T.thA8=A;T.thA8lv=T.lv;return A};
 {const _lt=legTo;legTo=function(i){const T=tour,heard=!!(T&&T.wrapL&&T.i===i-1);_lt(i);if(tour)tour.wh8=heard?i:-1}}
 {const _dp=dwPlan;dwPlan=function(T,f){if(!TX10.on||!T||!T.T)return _dp(T,f);
@@ -11286,7 +11373,30 @@ TX10.assign=function(T){const W=(window.WALKT||{})[T.T.id]||{},kid=T.lv==='kid',
  // first leg: the intro already greets and a teaser names the way, so "갈게요, 따라오세요" only when nothing else leads there
  const drop=T.i>0?T.wh8===T.i:(T.lv==='kid'||dwLeft(T)<15||P.L.length>np+1);
  if(ann&&drop){P.L.splice(np,1);P.need=Math.max(0,P.need-dwDur(ann))}
+ const LX8=l=>{const t=LANG==='ko'?l:LX(l);return t&&(LANG==='ko'||!HANG.test(t))?t:null},fit=t=>t&&P.walkT-P.need>=dwDur(t)+2,add=t=>{P.L.push(t);P.need+=dwDur(t)};
+ const d=P.walkT*DW.sp;T.arr8=null;
+ // first leg: a long walk from where the course starts gets its story too (the original keeps leg 0 to the intro and a teaser)
+ if(T.i===0&&T.thA8[0]){const t=LX8(T.thA8[0]);if(fit(t))add(t)}
+ const l2=T.thB8&&T.thB8[T.i];if(l2&&(P.kind==='story'||T.i===0)){const t=LX8(l2);if(fit(t))add(t)}
+ // the rest of a long walk: one look-around prompt (two on 200 m and more) if there is still time
+ if(d>=90){const kid=T.lv==='kid'||T.T.id==='kids',pool=TX10.OBS[T.T.era||'now']||[];T.obsU8=T.obsU8||new Set();
+  for(let m=0;m<(d>=200?2:1);m++){const e=pool.find(p=>!T.obsU8.has(p[0]));if(!e)break;const t=LANG==='ko'?e[kid?1:0]:TC(e[kid?1:0]);if(!fit(t)||P.walkT-P.need<dwDur(t)+6)break;T.obsU8.add(e[0]);add(t)}}
+ // how far it is, said in a word: right next door, or a longer walk (not on the first leg: the intro covers it)
+ if(T.i>0&&T.wh8===T.i){if(d<TX10.NEAR&&P.L.length<=np&&(T.nr8||0)<3){T.nr8=(T.nr8||0)+1;P.L.push(TX10.t(T,['near','near2','near3'][T.nr8-1]));P.need+=dwDur(P.L[P.L.length-1])}
+  else if(d>=TX10.FAR&&(T.fr8||0)<3){T.fr8=(T.fr8||0)+1;const t=TX10.t(T,['far','far2','far3'][T.fr8-1]);P.L.splice(np,0,t);P.need+=dwDur(t)}}
+ // a word just before arriving after a long walk, once the talk is over (walkLine wrapper)
+ if(d>=TX10.FAR)T.arr8=T.i;
  return P}}
+{const _wl=walkLine;walkLine=function(T,dt){const r=_wl(T,dt);try{const W8=T&&T.wk8;
+ if(TX10.on&&W8&&T.arr8===T.i&&!W8.arr8&&(T.ar8||0)<3&&W8.k>=W8.L.length&&dwLeft(T)<22&&!(SND.voice&&talkBusy())){W8.arr8=1;T.ar8=(T.ar8||0)+1;const t=TX10.t(T,['arr','arr2','arr3'][T.ar8-1]);say(t,LANG,1,1,Object.assign({},DOCV,{at:[T.x,T.z,20]}));W8.arrT=t}
+ if(W8&&W8.arrT&&W8.k>=W8.L.length)return W8.arrT}catch(e){}return r}}
+// v10.175 녹음: 거리 멘트·둘러보기 문장(TX10.LINES)은 별도 묶음 vox/tx10_<언어>.mp3에 담고 TX10.VX 표로 찾는다.
+// 도슨트 녹음 표(DOCX11)에 같은 문장이 생기면 그쪽을 쓴다. 파일 앞에 태그가 붙어 길어졌으면 앞을 덜고, 크기가 모자라면 녹음을 쓰지 않는다(기기 음성).
+TX10.VX={"ko":{"바로 옆이에요.":[0,7344],"바로 옆이야.":[7344,7056],"바로 저기예요.":[14400,7056],"바로 저기야.":[21456,6912],"몇 걸음이면 돼요.":[28368,8352],"몇 걸음만 가면 돼!":[36720,10944],"조금 걸어요. 천천히 따라오세요.":[47664,15264],"조금 걸어야 해. 천천히 따라와!":[62928,16560],"여기서 조금 걸어가야 해요.":[79488,12240],"이번엔 좀 멀어. 힘내!":[91728,12240],"천천히 걸어가 볼까요? 조금 멀어요.":[103968,17424],"천천히 걸어가 보자. 조금 멀어!":[121392,17712],"거의 다 왔어요.":[139104,8208],"거의 다 왔어!":[147312,7200],"저 앞이에요.":[154512,6336],"저 앞이야!":[160848,6480],"이제 조금만 더 가면 돼요.":[167328,12672],"조금만 더 가면 돼!":[180000,9648],"지나가는 사람들의 옷차림을 살펴보세요. 갓을 쓴 사람, 짐을 진 사람이 보이지요?":[189648,39168],"갓을 쓴 사람이 몇 명인지 세어 볼까?":[228816,16992],"지붕을 견주어 보세요. 초가지붕과 기와지붕이 섞여 있어요.":[245808,26352],"초가지붕이랑 기와지붕, 어느 쪽이 더 많아?":[272160,21024],"지게에 짐을 지고 가는 사람을 찾아보세요. 이 시절엔 짐을 사람이 직접 지고 날랐어요.":[293184,39600],"등에 짐을 진 사람을 찾아봐!":[332784,13248],"길가 좌판에 무엇이 놓였는지 살펴보며 걸어 볼까요?":[346032,23616],"길가에서 뭘 팔고 있는지 구경하면서 가자!":[369648,22896],"천막과 판잣집 사이로 걸어요. 발밑을 조심하세요.":[392544,24192],"천막 사이로 가니까 발밑을 조심해!":[416736,16560],"지나가는 사람들의 옷을 살펴보세요. 군복을 고쳐 입은 사람이 보이나요?":[433296,32400],"군인 옷 같은 옷을 입은 사람이 보여?":[465696,16416],"천막 노점에 무엇이 걸려 있는지 살펴보며 걸어 볼까요?":[482112,25488],"천막 가게에 뭐가 걸려 있는지 구경하면서 가자!":[507600,23472],"멀리서 전차 소리가 들리는지 귀 기울여 보세요.":[531072,22032],"땡땡 전차 소리가 들리나 들어 봐!":[553104,17856],"상가 간판을 살펴보세요. 옷 도매 가게가 많지요?":[570960,23760],"옷 가게 간판을 몇 개 찾을 수 있어?":[594720,16272],"보따리를 든 상인을 찾아보세요. 지방에서 물건을 떼러 온 사람들이에요.":[610992,32976],"커다란 보따리를 든 사람을 찾아봐!":[643968,17424],"지나가는 차들의 모양을 살펴보세요. 지금과 많이 다르지요?":[661392,26064],"옛날 자동차는 지금이랑 어떻게 달라?":[687456,17712],"좁은 골목에서는 짐 수레를 조심하세요.":[705168,18288],"짐 수레가 지나가니까 조심!":[723456,13536],"걸으면서 가게 간판을 한번 둘러보세요. 간판만 봐도 무엇을 파는지 알 수 있어요.":[736992,38592],"간판만 보고 무슨 가게인지 맞혀 볼까?":[775584,19008],"골목마다 모인 물건이 달라요. 지나가며 무엇이 모여 있는지 살펴보세요.":[794592,33264],"이 골목엔 어떤 물건이 제일 많은지 찾아봐!":[827856,20736],"사람이 많은 길에서는 일행과 떨어지지 않게 조심하세요.":[848592,24768],"사람이 많으니까 내 옆에 꼭 붙어 있어!":[873360,17568],"손님을 부르는 소리, 흥정하는 소리에 귀 기울여 보세요. 시장의 배경음이에요.":[890928,36720],"손님 부르는 소리가 들려? 귀를 기울여 봐!":[927648,21168]},"en":{"It's right next door.":[0,9936],"It's right here!":[9936,9072],"It's just over there.":[19008,10080],"It's just over there!":[29088,10800],"Just a few steps.":[39888,9792],"Just a few steps!":[49680,10512],"It's a bit of a walk. Take your time and follow me.":[60192,22176],"It's a little walk. Follow me!":[82368,16128],"It's a little way from here.":[98496,13248],"This one's a bit far. You can do it!":[111744,17712],"Shall we walk there slowly? It's a little far.":[129456,19872],"Let's walk slowly. It's a little far!":[149328,18288],"We're almost there.":[167616,6768],"Almost there!":[174384,7056],"It's just ahead.":[181440,8784],"It's just ahead!":[190224,7344],"Just a little further now.":[197568,12816],"Just a little more!":[210384,11232],"Look at what passers-by are wearing. Can you see people in gat hats and people carrying loads?":[221616,40032],"Let's count how many people wear gat hats!":[261648,19728],"Compare the roofs. Thatched roofs and tiled roofs stand side by side.":[281376,29952],"Thatched roofs or tiled roofs, which are there more of?":[311328,23184],"Look for people carrying loads on an A-frame, the jige. In these days goods were carried on people's backs.":[334512,45936],"Find someone carrying a load on their back!":[380448,21024],"Shall we look at what's laid out on the roadside stalls as we walk?":[401472,25776],"Let's see what they're selling by the road as we go!":[427248,21024],"We're walking between tents and shacks. Watch your step.":[448272,24336],"We're going between tents, so watch your step!":[472608,20160],"Look at people's clothes. Can you see anyone in a made-over army uniform?":[492768,31392],"Can you see anyone wearing clothes like a soldier's?":[524160,20880],"Shall we look at what's hanging in the tent stalls as we walk?":[545040,23904],"Let's see what's hanging in the tent shops as we go!":[568944,22032],"Listen for the sound of a tram in the distance.":[590976,20448],"Listen! Can you hear the tram's clang-clang?":[611424,21744],"Look at the arcade signs. Lots of clothing wholesalers, aren't there?":[633168,29088],"How many clothing shop signs can you find?":[662256,18864],"Look for traders carrying big bundles. They came from the provinces to buy stock.":[681120,35136],"Find someone carrying a huge bundle!":[716256,18144],"Look at the cars going by. Quite different from today, aren't they?":[734400,27360],"How are old cars different from today's?":[761760,17568],"Watch out for handcarts in the narrow lanes.":[779328,19440],"Carts are coming through, careful!":[798768,17424],"Take a look at the shop signs as we walk. The signs alone tell you what each shop sells.":[816192,37152],"Can you guess what each shop sells just from its sign?":[853344,22752],"Each lane gathers different goods. See what is grouped together as we pass.":[876096,31824],"Find out what this lane has the most of!":[907920,20016],"On crowded streets, take care not to lose your group.":[927936,22464],"It's crowded, so stay right next to me!":[950400,18576],"Listen for sellers calling out and people bargaining. That's the market's soundtrack.":[968976,34848],"Can you hear the sellers calling? Listen closely!":[1003824,24768]},"ja":{"すぐ隣です。":[0,7200],"すぐそこだよ。":[7200,7056],"すぐそこです。":[14256,6912],"すぐそこだよ!":[21168,7344],"ほんの数歩です。":[28512,7488],"あと数歩だよ!":[36000,7200],"少し歩きます。ゆっくりついてきてください。":[43200,19440],"ちょっと歩くよ。ゆっくりついてきてね!":[62640,15120],"ここから少し歩きます。":[77760,10224],"今度はちょっと遠いよ。がんばって!":[87984,13968],"ゆっくり歩いて行きましょうか。少し遠いです。":[101952,17568],"ゆっくり歩いて行こう。ちょっと遠いよ!":[119520,15120],"もうすぐ着きます。":[134640,7776],"もうすぐだよ!":[142416,6912],"すぐ先です。":[149328,7056],"すぐ先だよ!":[156384,7200],"あと少しです。":[163584,6912],"あともう少し!":[170496,7200],"通りかかる人々の服装を見てみてください。笠(カッ)をかぶった人、荷物を背負った人が見えますね。":[177696,43920],"カッ(笠)をかぶった人が何人いるか数えてみよう!":[221616,18288],"屋根を見比べてみてください。わらぶき屋根と瓦屋根が混じっています。":[239904,29808],"わらぶき屋根と瓦屋根、どっちが多い?":[269712,15408],"チゲ(背負子)で荷物を運ぶ人を探してみてください。この頃は人が荷物を背負って運びました。":[285120,39600],"背中に荷物をしょった人を探してみて!":[324720,17136],"道ばたの露店に何が並んでいるか見ながら歩きましょうか。":[341856,23184],"道ばたで何を売っているか見ながら行こう!":[365040,15840],"テントとバラックの間を歩きます。足元に気をつけてください。":[380880,28368],"テントの間を通るから、足元に気をつけてね!":[409248,21888],"通りかかる人々の服を見てみてください。軍服を仕立て直して着ている人が見えますか。":[431136,39312],"兵隊さんみたいな服を着た人が見える?":[470448,16272],"テントの露店に何が掛かっているか見ながら歩きましょうか。":[486720,22032],"テントのお店に何が掛かっているか見ながら行こう!":[508752,19152],"遠くから路面電車の音が聞こえるか、耳をすませてみてください。":[527904,28800],"チンチン、電車の音が聞こえるか聞いてみて!":[556704,17712],"商店街の看板を見てみてください。服の卸売店が多いでしょう。":[574416,32544],"服屋さんの看板をいくつ見つけられる?":[606960,15264],"大きな風呂敷包みを持った商人を探してみてください。地方から仕入れに来た人たちです。":[622224,39168],"大きな包みを持った人を探してみて!":[661392,15408],"通り過ぎる車の形を見てみてください。今とずいぶん違いますね。":[676800,30816],"昔の車は今とどう違う?":[707616,13248],"狭い路地では荷車に気をつけてください。":[720864,17856],"荷車が通るから気をつけて!":[738720,13248],"歩きながらお店の看板を見てみてください。看板だけで何を売っているか分かりますよ。":[751968,37728],"看板だけで何のお店か当ててみよう!":[789696,16128],"路地ごとに集まっている品物が違います。通りながら何が集まっているか見てみてください。":[805824,38592],"この路地で一番多い品物を探してみて!":[844416,18000],"人が多い道では、連れの方とはぐれないよう気をつけてください。":[862416,28080],"人が多いから、わたしのそばを離れないでね!":[890496,20304],"客を呼ぶ声や値段交渉の声に耳を傾けてみてください。市場のBGMです。":[910800,38016],"お客さんを呼ぶ声が聞こえる?耳をすませてみて!":[948816,22752]},"zh":{"就在旁边。":[0,6192],"就在旁边哦。":[6192,7200],"就在那儿。":[13392,5472],"就在那儿哦！":[18864,6048],"走几步就到。":[24912,6768],"再走几步就到啦！":[31680,8208],"要走一小段路，慢慢跟我来。":[39888,12384],"要走一会儿，慢慢跟上我！":[52272,10944],"从这里要走一小段。":[63216,9504],"这次有点远，加油！":[72720,8640],"我们慢慢走过去吧？有点远。":[81360,11952],"我们慢慢走吧，有点远哦！":[93312,10800],"快到了。":[104112,4320],"马上就到啦！":[108432,6048],"就在前面。":[114480,6192],"就在前面哦！":[120672,6624],"再走一点就到了。":[127296,8640],"再走一点点就到啦！":[135936,9216],"看看路人的穿着，能看到戴笠帽的人和背着货物的人吧？":[145152,23904],"数数有几个人戴着笠帽？":[169056,10656],"比较一下屋顶，草顶和瓦顶混在一起。":[179712,17568],"草顶和瓦顶，哪种更多？":[197280,11520],"找找用背架背着货物的人，那时候货物都是人背着运的。":[208800,24192],"找找背上背着东西的人！":[232992,11376],"边走边看看路边摊上摆着什么吧？":[244368,16128],"边走边看看路边在卖什么吧！":[260496,13680],"我们在帐篷和木板房之间走，注意脚下。":[274176,19008],"要从帐篷中间穿过，小心脚下！":[293184,16128],"看看路人的衣服，能看到穿着改过的军装的人吗？":[309312,20880],"能看到穿着像军装一样衣服的人吗？":[330192,16416],"边走边看看帐篷摊上挂着什么吧？":[346608,16704],"边走边看看帐篷店里挂着什么吧！":[363312,15840],"仔细听听远处有没有电车的声音。":[379152,15840],"听听有没有电车叮叮当当的声音！":[394992,15552],"看看商场的招牌，服装批发店很多吧？":[410544,16560],"你能找到几个服装店的招牌？":[427104,13536],"找找拎着大包袱的商人，他们是从外地来进货的人。":[440640,23328],"找找拎着大包袱的人！":[463968,10800],"看看路过的汽车，和现在很不一样吧？":[474768,16128],"以前的汽车和现在有什么不一样？":[490896,15840],"在窄胡同里要小心运货的推车。":[506736,14832],"有推车经过，小心！":[521568,9504],"边走边看看店铺的招牌吧，光看招牌就知道卖什么。":[531072,24192],"光看招牌，猜猜是什么店？":[555264,12384],"每条胡同聚集的商品都不一样，路过时看看这里都卖些什么。":[567648,28656],"找找看这条胡同里什么东西最多！":[596304,16992],"人多的路上，注意别和同伴走散。":[613296,15120],"人很多，要紧紧跟在我身边哦！":[628416,14544],"听听招呼客人的声音和讨价还价的声音，那是市场的背景音。":[642960,29088],"听到招呼客人的声音了吗？仔细听听！":[672048,16704]}};
+try{for(const lg in TX10.VX){const M={};let end=0;for(const t in TX10.VX[lg]){const c=TX10.VX[lg][t];M[t]={dc:c};end=Math.max(end,c[0]+c[1])}VIDX['tx10_'+lg]=M;TX10.VX[lg].__end=end}
+ const _vl=vxLoad;vxLoad=function(lg){if(/^tx10_/.test(lg)&&VIDX[lg]){if(!VXB[lg]){const end=TX10.VX[lg.slice(5)].__end;VXB[lg]=fetch('vox/'+lg+'.mp3?v='+end).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>{const d=ab.byteLength-end;return d>0?ab.slice(d):d<0?null:ab}).catch(e=>{console.warn('vox',lg,e);setTimeout(()=>{VXB[lg]=null},20000);return null})}return VXB[lg]}return _vl.apply(this,arguments)};
+ const _s=say;say=function(text,lang,pitch,rate,prof){if(text!=null&&prof&&prof.doc&&VOX.doc!=='off'){let lg=lang,tx=String(text).trim();if(LANG!=='ko'&&lang==='ko'){const t=LX(tx);if(t!==tx){tx=t;lg=LANG}}
+  const M=VIDX['tx10_'+lg];if(M&&M[tx]&&!docClip(lg,tx)){if(!SND.voice||document.hidden||!window.__gest)return;try{speechSynthesis.cancel()}catch(e){}vxPlay('tx10_'+lg,tx,prof);return}}return _s.apply(this,arguments)}}catch(e){console.warn('TX10 VX',e)}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -11472,6 +11582,158 @@ EV9D.ac12rw={need:()=>false,
   let left=1;for(const x of S.X){if(!x.P.g.visible)continue;if(e9Leave(x,x.P,dt,1.3))x.P.g.visible=false;else left=0}return !left&&u<60},
  end(S){S.L.forEach(n=>n.stop=.01);S.X.forEach(x=>x.P.g.visible=false)}};
 {const _se=setEra;setEra=function(){try{if(EV9.cur&&EV9.cur.k==='ac12rw'){e9EvEnd();endShow()}}catch(e){}const r=_se.apply(this,arguments);try{ac12Render()}catch(e){}return r}}
+
+
+// ========== v10.177 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
+// '다시봄' is a made-up girl group: no real person's name, face, voice or song. It carries a trend of the week
+// (an old song coming back through short videos, a group reuniting after years) in its story, clothes and moves.
+// Four members in matching pastel retro stage wear set up with two speakers in front of the gate, greet, play an
+// original 128 bpm song made here (D major, I-V-vi-IV verse, IV-V-iii-vi chorus), and a crowd gathers, films,
+// copies the moves and claps. After the song they ask the player for a photo. Off: localStorage ndm-ds14="off".
+const DS14={on:localStorage.getItem('ndm-ds14')!=='off',S:null,next:0,wait:0,btn:null,M:[],X:[],props:null,mk:0,n:0};window.DS14=DS14;
+Object.assign(I18N.CT,{
+ "⭐ 오늘의 스타 '다시봄'이 숭례문 광장에서 깜짝 버스킹을 한대요!":["⭐ Today's star DASIBOM is about to busk on Sungnyemun Plaza!","⭐ 今日のスター「タシボム」が崇礼門広場でサプライズ路上ライブ!","⭐ 今日明星「再见春天」将在崇礼门广场快闪路演!"],
+ "다시봄":["DASIBOM","タシボム","再见春天"],"보러 가기":["Go and watch","見に行く","去看看"],"지금 공연 중":["Playing now","ライブ中","正在演出"],"곧 시작":["Starting soon","まもなく開始","即将开始"],
+ "숭례문 광장으로 자동 이동해요 · 조이스틱을 움직이면 멈춰요":["Walking you to Sungnyemun Plaza · move the joystick to take over","崇礼門広場へ自動で向かいます · スティックで止まります","正在自动前往崇礼门广场 · 移动摇杆即可停止"],
+ "도착했어요! '다시봄' 버스킹을 즐겨 보세요":["You are here! Enjoy DASIBOM's busking","到着!タシボムのライブをお楽しみください","到了!请欣赏「再见春天」的路演"],
+ "'다시봄'과 함께 찰칵! 기념 사진을 남겼어요":["Snap with DASIBOM! Your photo is saved","タシボムと一緒にパチリ!記念写真を残しました","和「再见春天」合影!已留下纪念照"],
+ "⭐ 오늘의 스타 기록: '다시봄' 광장 버스킹을 봤어요":["⭐ Star log: you watched DASIBOM busk on the plaza","⭐ スター記録:タシボムの広場ライブを見ました","⭐ 明星记录:看过「再见春天」的广场路演"]});
+const DSM=[{v:'f11',top:'#f2a3b6'},{v:'f3',top:'#9bd6c0'},{v:'f8',top:'#f4d585'},{v:'f10',top:'#bfaee0'}];
+const DSX=[['#d8d2c4','#3d4656',1],['#41506b','#2a2a2e',0],['#b8443e','#2f3540',1],['#e8e2d6','#5a6a7a',1],['#2e3a2f','#c9c0ae',0],['#7f8fa6','#2a2a2e',1],['#f0e9dc','#3b3b40',0],['#5b4a6e','#2b2b30',1],['#c99a5a','#36404c',1],['#26303d','#8a8478',0],['#e6b8a2','#2f2f35',1],['#6f8a7a','#2a2a2e',0]];
+function ds14Geo(){const f=FP.gate;let dx=f.px-GC[0],dz=f.pz-GC[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const R=40,LT=7;return{dx,dz,lx:dz,lz:-dx,x:GC[0]+dx*R+dz*LT,z:GC[1]+dz*R-dx*LT,ry:Math.atan2(dx,dz)}}
+function ds14At(G,f,s){return[G.x+G.dx*f+G.lx*s,G.z+G.dz*f+G.lz*s]}
+// a little spring-flower pin on the side of the hair, placed from the head's own size so it fits every hairstyle
+function ds14Pin(P,col){try{P.g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(P.head),g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
+ for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,6,5),L(col));const a=i/5*6.283;m.position.set(0,Math.cos(a)*.02,Math.sin(a)*.02);g.add(m)}const c=new THREE.Mesh(new THREE.SphereGeometry(.012,6,5),L('#fff4b0'));c.position.x=.006;g.add(c);
+ const w=new THREE.Vector3(B.max.x-.012,B.max.y-(B.max.y-B.min.y)*.3,(B.min.z+B.max.z)/2+.02);P.head.worldToLocal(w);g.position.copy(w);P.head.add(g)}catch(e){}}
+function ds14Build(){if(DS14.mk>=DSM.length+DSX.length+1)return true;const i=DS14.mk++;
+ if(i<DSM.length){const d=DSM[i],P=person(d.top,'#fbf7ee',1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Pin(P,['#ff8fb0','#ffffff','#ff9fc0','#ffd0e0'][i]);P.ds14m=i;DS14.M.push(P);return false}
+ if(i<DSM.length+DSX.length){const d=DSX[i-DSM.length];if(COARSE&&i-DSM.length>=8)return false;const P=person(d[0],d[1],.97+rnd()*.06,!!d[2]);P.age8='young';P.g.visible=false;scene.add(P.g);P.ph=rnd()*6;DS14.X.push(P);return false}
+ // set: two speakers and a stand sign
+ const grp=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
+ for(const s of[-1,1]){const sp=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(.42,.7,.36),L('#25262b'));bx.position.y=.35;sp.add(bx);for(const[y,r]of[[.5,.1],[.24,.13]]){const cn=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.02,14),L('#55575e'));cn.rotation.x=Math.PI/2;cn.position.set(0,y,.185);sp.add(cn)}sp.userData.s=s;grp.add(sp)}
+ const st=new THREE.Group();const pole=new THREE.Mesh(new THREE.BoxGeometry(.05,1.1,.05),L('#d9d2c4'));pole.position.y=.55;st.add(pole);sign('다시봄 · 8년 만의 버스킹','#fff3f6','#d0577a',1.5,.62,st,0,1.35,.03,0);const bk=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.62),L('#f6d6df'));bk.position.set(0,1.35,.02);bk.rotation.y=Math.PI;st.add(bk);st.userData.s=0;grp.add(st);
+ grp.visible=false;scene.add(grp);DS14.props=grp;return true}
+function ds14Ready(){return DS14.mk>=DSM.length+DSX.length+1}
+function ds14OK(){return DS14.on&&era==='now'&&player&&!FEST.on&&!(WX8&&WX8.rain)&&!cerAct&&!tour&&!drive&&!ride&&!window.__in&&!(typeof AT9!=='undefined'&&AT9.on)}
+// --- the song: four bars of drums, bass, chord stabs and lead per scheduling call, all on the performance bus
+const DSB=60/128,DSBAR=DSB*4;
+const DSCH={D:[50,[62,66,69]],A:[45,[61,64,69]],Bm:[47,[62,66,71]],G:[43,[62,67,71]],Fm:[42,[61,66,69]]};
+const DSPROG=['D','A','Bm','G','D','A','Bm','G','G','A','Fm','Bm','G','A','D','D'];
+const DSMEL=[[[74,1],[74,.5],[76,.5],[78,1],[76,1]],[[73,1.5],[71,.5],[69,2]],[[71,1],[73,.5],[74,.5],[76,1],[74,1]],[[73,1],[71,1],[69,2]],
+ [[74,.5],[74,.5],[76,.5],[78,.5],[81,1],[78,1]],[[76,1],[78,.5],[76,.5],[73,2]],[[71,1],[73,1],[74,1],[76,1]],[[78,3],[0,1]],
+ [[81,1.5],[78,.5],[81,1],[83,1]],[[81,1],[78,1],[76,2]],[[78,1.5],[76,.5],[78,1],[81,1]],[[78,1],[74,1],[71,2]],
+ [[81,1.5],[78,.5],[81,1],[83,1]],[[85,1],[83,1],[81,2]],[[78,1],[81,1],[83,1],[81,.5],[78,.5]],[[74,4]]];
+function ds14Tone(G,type,f,t0,d,g,lp,f2){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d*.9);e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.008);e.gain.exponentialRampToValueAtTime(.001,t0+d);let n=o;if(lp){const b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=lp;o.connect(b);n=b}n.connect(e);e.connect(G);o.start(t0);o.stop(t0+d+.05)}
+function ds14Noise(G,t0,d,g,type,f){const s=AC.createBufferSource();s.buffer=AC._hb||(AC._hb=noiseBuf('white'));const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;const e=AC.createGain();e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.003);e.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(b);b.connect(e);e.connect(G);s.start(t0,Math.random()*1.5);s.stop(t0+d+.02)}
+function ds14Bar(x,z,bar,t0){const G=e9Out(x,z,.9,0,1);if(!G)return;const C=DSCH[DSPROG[bar]],ch=bar>=8,last=bar===15;
+ for(let b=0;b<4;b++){const tb=t0+b*DSB;if(!(last&&b>0)){ds14Tone(G,'sine',150,tb,.28,.95,0,45);if(b%2)ds14Noise(G,tb,.16,.55,'bandpass',1500)}
+  if(!last)for(const h of[.5])ds14Noise(G,tb+h*DSB,.05,ch?.22:.15,'highpass',7000);
+  if(!last||b===0){ds14Tone(G,'sawtooth',mtof(C[0]),tb,DSB*.45,.22,520);ds14Tone(G,'sawtooth',mtof(C[0]+12),tb+DSB*.5,DSB*.4,.16,520)}
+  if((b===1||b===3)&&!last)for(const m of C[1])ds14Tone(G,'square',mtof(m),tb+DSB*.5,DSB*.35,.035,2400)}
+ if(last)for(const m of C[1])ds14Tone(G,'triangle',mtof(m),t0,DSBAR*1.2,.12,3000);
+ let tm=t0;for(const[m,d]of DSMEL[bar]){if(m){ds14Tone(G,'square',mtof(m),tm,d*DSB*.92,ch?.12:.1,ch?3200:2600);ds14Tone(G,'triangle',mtof(m+12),tm,d*DSB*.8,.04,0)}tm+=d*DSB}}
+function ds14Claps(x,z,n,dur){const G=e9Out(x,z,.7,0,1);if(!G)return;const t0=AC.currentTime+.05;for(let i=0;i<n;i++){let t=t0+Math.random()*.3;while(t<t0+dur){e9Clap(t,G);t+=.24+Math.random()*.12}}}
+// --- moves: each member's arms by section; A[1] is the right arm as pose() sees it
+function ds14Arms(P){return P.nc?[P.arms[1],P.arms[0]]:P.arms}
+function ds14Dance(P,i,u,G,ry){const A=ds14Arms(P),bt=u/DSB,bar=Math.floor(bt/4),b4=bt%4,b8=bt%8,s=Math.sin(Math.PI*bt),c=Math.cos(Math.PI*bt);
+ A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});P.b.rotation.set(0,0,0);P.b.position.y=0;
+ P.head.rotation.set(0,0,0);let face=ry;
+ if(bar<8){// verse: step-touch, swinging bent arms; at the end of every second bar a point to the sky
+  P.b.rotation.z=.1*s;P.b.position.y=.03*Math.abs(c);P.legs[0].rotation.x=.25*Math.max(0,s);P.legs[1].rotation.x=.25*Math.max(0,-s);
+  if(b8>=6){const k=Math.min(1,(b8-6)*3);A[1].rotation.x=-2.7*k;A[1].rotation.z=.35*k;A[0].rotation.x=-.3;A[0].rotation.z=-.2;if(A[0].el)A[0].el.rotation.x=-1.4;P.head.rotation.x=-.15*k;face=ry+(i%2?.25:-.25)*k}
+  else{A[0].rotation.x=-.5-.45*s;A[1].rotation.x=-.5+.45*s;A.forEach(a=>{if(a.el)a.el.rotation.x=-1.25});A[0].rotation.z=-.15;A[1].rotation.z=.15;P.head.rotation.z=.06*s}}
+ else if(bar<15){// chorus: the 'bloom' — hands under the chin, then opened up and out like a flower, a hop, then rolling arms with a turn
+  if(b4<1.2){const k=Math.min(1,b4*2);A.forEach((a,j)=>{a.rotation.x=-1.35*k;a.rotation.z=(j?-.55:.55)*k;if(a.el)a.el.rotation.x=-1.9*k});P.head.rotation.x=.1*k}
+  else if(b4<2.2){const k=Math.min(1,(b4-1.2)*3);A.forEach((a,j)=>{a.rotation.x=-1.35-1.35*k;a.rotation.z=(j?.55:-.55)*k;if(a.el)a.el.rotation.x=-1.9*(1-k)-.15});P.b.position.y=.09*Math.sin(Math.min(1,(b4-1.2))*Math.PI);P.head.rotation.x=-.18*k}
+  else{const r=(b4-2.2)/1.8*Math.PI*2;A[0].rotation.x=-1.3+.7*Math.sin(r);A[1].rotation.x=-1.3+.7*Math.sin(r+Math.PI);A[0].rotation.z=-.35-.2*Math.cos(r);A[1].rotation.z=.35+.2*Math.cos(r);A.forEach(a=>{if(a.el)a.el.rotation.x=-.8});face=ry+.45*Math.sin((b4-2.2)/1.8*Math.PI)*(i%2?1:-1);P.b.rotation.z=.08*Math.sin(r)}
+  P.legs[0].rotation.x=.2*Math.max(0,s);P.legs[1].rotation.x=.2*Math.max(0,-s)}
+ else{// final pose: lead in front with both hands up, the others framing her
+  const k=Math.min(1,(bt-60)*2);if(i===0){A.forEach((a,j)=>{a.rotation.x=-2.8*k;a.rotation.z=(j?.45:-.45)*k})}else{A[1].rotation.x=-1.6*k;A[1].rotation.z=(i%2?.6:-.2)*k;A[0].rotation.x=-.2;if(A[1].el)A[1].el.rotation.x=-.3}P.head.rotation.x=-.1*k}
+ P.g.rotation.y+=wrapA(face-P.g.rotation.y)*.35}
+function ds14Slot(i,bar,G){// verse: a line; chorus: a diamond with the lead in front
+ const line=[[0,-1.95],[0,-.65],[0,.65],[0,1.95]],dia=[[.9,0],[0,-1.35],[0,1.35],[-.8,0]],o=bar>=8&&bar<16?dia[i]:i===0&&bar>=15?[.9,0]:line[[1,0,2,3][i]];return ds14At(G,o[0],o[1])}
+// --- the invitation chip
+function ds14Btn(txt){if(!DS14.btn){const b=document.createElement('button');b.id='ds14b';b.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:41;padding:8px 14px;border-radius:20px;border:0;background:#d0577a;color:#fff;font:600 13px/1.3 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;max-width:92vw';b.onclick=e=>{e.stopPropagation();ds14Go()};document.body.appendChild(b);DS14.btn=b}
+ const b=DS14.btn;if(txt==null){b.hidden=true;return}b.hidden=false;if(b.textContent!==txt)b.textContent=txt;
+ let top=118;try{const c=document.getElementById('ht9chip');if(c&&!c.hidden&&getComputedStyle(c).display!=='none'){const r=c.getBoundingClientRect();if(r.bottom>0&&r.height>0)top=Math.max(top,r.bottom+8)}}catch(e){}const tp=Math.round(top)+'px';if(b.style.top!==tp)b.style.top=tp}
+function ds14Go(){const G=ds14Geo(),[x,z]=ds14At(G,9,0);if(!window.AD10)return;DS14.nav=1;AD10.go({x,z});if(AD10.on)toast(TC('숭례문 광장으로 자동 이동해요 · 조이스틱을 움직이면 멈춰요'))}
+{const _st=AD10.stop;AD10.stop=function(msg){if(DS14.nav){DS14.nav=0;if(msg&&/^도착/.test(msg))msg="도착했어요! '다시봄' 버스킹을 즐겨 보세요"}return _st(msg)}}
+// --- the show
+function ds14Start(t){const G=ds14Geo();const S={G,t0:t,ph:0,tp:t,bar:-1,R:[],X:[],nx:0};DS14.S=S;DS14.n++;
+ DS14.M.forEach((P,i)=>{const[sx,sz]=e9Spawn(G.x,G.z,16,24);P.g.position.set(sx,0,sz);P.g.visible=true;P.ph=rnd()*6;P.dsIn=t+i*.7});
+ const p=DS14.props;p.visible=true;p.children.forEach(o=>{const s=o.userData.s;const[x,z]=s?ds14At(G,-.7,s*3.1):ds14At(G,.6,-4.2);o.position.set(x,0,z);o.rotation.y=s?G.ry:G.ry-.5});
+ const n=DS14.X.length,rx=pos.x-G.x,rz=pos.z-G.z,pa=Math.atan2(rx*G.lx+rz*G.lz,rx*G.dx+rz*G.dz),gap=Math.abs(pa)<1.2&&Math.hypot(rx,rz)<40;
+ DS14.X.forEach((P,i)=>{let a=(-1+2*i/Math.max(1,n-1))*1.05;if(gap){a=a*.82;if(Math.abs(a-pa)<.26)a=pa+(a<pa?-.26:.26)}const r=5.4+(i%3)*1.15+rnd()*.4;let[x,z]=ds14At(G,r*Math.cos(a)+1,r*Math.sin(a));[x,z]=nearFree(x,z,3);const[sx,sz]=e9Spawn(x,z,16,26);P.g.position.set(sx,0,sz);P.g.visible=true;
+  P.dx={x,z,sx,sz,at:t+3+i*1.6+rnd()*1.5,film:rnd()<.5,copy:0,cp:rnd()};S.X.push(P)});
+ EV9.next=Math.max(EV9.next||0,t+120);return S}
+function ds14Free(S){S.R.forEach(Q=>{if(e9Walk(Q))Q.stop=.01;Q.dsR=0;if(Q.b)Q.b.rotation.z=0});S.R=[]}
+function ds14End(){const S=DS14.S;if(!S)return;ds14Free(S);DS14.M.forEach(P=>{P.g.visible=false;phoneOf(P,false)});DS14.X.forEach(P=>{P.g.visible=false;phoneOf(P,false)});if(DS14.props)DS14.props.visible=false;DS14.S=null;e9Duck(1);DS14.next=(EMO9.t||0)+480}
+function ds14Look(P,x,z){e9Look(P,x,z,.3)}
+function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
+ if(!DS14.next)DS14.next=t+35;const S=DS14.S;
+ if(!S){if(t<DS14.next||!ds14OK()){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}
+  const G=ds14Geo(),d=Math.hypot(G.x-pos.x,G.z-pos.z);
+  if(d<45){DS14.wait=0;ds14Btn(null);ds14Start(t);return}
+  if(!DS14.wait){DS14.wait=t;toast(TC("⭐ 오늘의 스타 '다시봄'이 숭례문 광장에서 깜짝 버스킹을 한대요!"))}
+  if(t-DS14.wait>150){DS14.wait=0;ds14Btn(null);DS14.next=t+300;return}
+  ds14Btn(`⭐ ${TC('다시봄')} · ${TC('곧 시작')} · ${Math.round(d)}m · ${TC('보러 가기')}`);return}
+ const G=S.G,d=Math.hypot(G.x-pos.x,G.z-pos.z),u=t-S.tp;
+ if(era!=='now'||!player){ds14End();return}
+ if(S.ph<4&&!ds14OK()&&S.ph!==5){S.ph=5;S.tp=t;emote(DS14.M[0],'다음에 또 만나요~',1.6,1);ds14Free(S)}
+ ds14Btn(d>45&&S.ph<3?`⭐ ${TC('다시봄')} · ${TC('지금 공연 중')} · ${Math.round(d)}m · ${TC('보러 가기')}`:null);
+ EV9.next=Math.max(EV9.next||0,t+30);
+ const M=DS14.M,lead=M[0];
+ // crowd extras: walk in at their own time, then watch; at the end they drift away
+ for(const P of S.X){const D=P.dx;if(S.ph===5){const ar=e9StepTo(P,D.sx,D.sz,1.3,dt,.6);phoneOf(P,false);if(ar||(!e9InView(P.g.position.x,P.g.position.z)&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)>18))P.g.visible=false;continue}
+  if(t<D.at){animate(P,0,dt);continue}if(!D.in){if(e9StepTo(P,D.x,D.z,1.35,dt,.35))D.in=1;continue}
+  const w=Math.atan2(G.x-P.g.position.x,G.z-P.g.position.z);P.g.rotation.y+=wrapA(w-P.g.rotation.y)*Math.min(1,dt*3);ds14Look(P,G.x,G.z);
+  if(S.ph===2&&D.copy){ds14Copy(P,t-S.tp)}else if(S.ph===3){pose(P,'clap',t*1.4+D.cp*3)}else if(S.ph===2&&D.film){pose(P,'film',t)}else{pose(P,'look',t);if(S.ph===2&&P.b)P.b.rotation.z=.05*Math.sin(Math.PI*(t-S.tp)/DSB+D.cp)}}
+ // real passers-by near the plaza stop and turn to the music while it plays
+ if(S.ph===2&&S.R.length<6&&(S.nx||0)<t){S.nx=t+2;for(const[Q,dq]of e9Near2(G.x,G.z,20)){if(S.R.length>=6)break;if(!Q.dsR&&e9Walk(Q)&&!Q.cv9&&rnd()<.6){Q.dsR=1;Q.stop=40;S.R.push(Q)}}}
+ for(const Q of S.R){if(!Q.g.visible)continue;const w=Math.atan2(G.x-Q.g.position.x,G.z-Q.g.position.z);Q.g.rotation.y+=wrapA(w-Q.g.rotation.y)*Math.min(1,dt*2);e9Look(Q,G.x,G.z);pose(Q,S.ph===3?'clap':'look',t)}
+ if(S.ph===0){// members walk up to their line, one after another
+  let all=1;M.forEach((P,i)=>{if(t<P.dsIn){all=0;return}const[x,z]=ds14Slot(i,0,G);if(!e9StepTo(P,x,z,1.45,dt,.3))all=0;else{P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4);pose(P,'look',t)}});
+  if(all||u>28){S.ph=1;S.tp=t;M.forEach((P,i)=>{const[x,z]=ds14Slot(i,0,G);P.g.position.set(x,0,z);P.g.rotation.y=G.ry})}return}
+ if(S.ph===1){// hello: a bow, two lines, a wave
+  M.forEach((P,i)=>{pose(P,u<1.6?'bow':u>3.2?'wave':'look',t+i*.3);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4)});
+  if(u>.3&&!S.h1){S.h1=1;emote(lead,'안녕하세요, 다시봄입니다!',2,1)}if(u>2.2&&!S.h2){S.h2=1;emote(M[2],'8년 만에 다시 모였어요!',2,1)}
+  if(u>4.6){S.ph=2;S.tp=t+.25;S.bar=-1}return}
+ if(S.ph===2){// the song, 16 bars at 128 bpm (30 s)
+  const bar=Math.floor(u/DSBAR);if(u>=0&&bar!==S.bar&&bar<16){S.bar=bar;if(AC&&AC.state==='running'){try{ds14Bar(G.x,G.z,bar,AC.currentTime+.04)}catch(e){}}
+   if(bar===0)M.forEach(P=>e9Icon(P,'🎵',1));if(bar===8||bar===12)emote(lead,'다시, 봄!',1.4,1);if(bar===4)emote(M[3],'♪',1,1);
+   // the copying spreads: one dancer first, then more each bar (short-video craze), up to about 40%
+   const C=S.X.filter(P=>P.dx.in&&!P.dx.copy);if(bar>=3&&C.length){const want=Math.min(Math.round(S.X.length*.42),bar-2);let n=S.X.filter(P=>P.dx.copy).length;for(const P of C){if(n>=want)break;P.dx.copy=1;phoneOf(P,false);n++}}}
+  {const dd=Math.hypot(G.x-pos.x,G.z-pos.z);e9Duck(u<30?.3+.7*Math.min(1,Math.max(0,(dd-8)/22)):1)}
+  const bb=Math.max(0,Math.floor(Math.max(0,u)/DSBAR));M.forEach((P,i)=>{const[x,z]=ds14Slot(i,bb,G),g=P.g.position;g.x+=(x-g.x)*Math.min(1,dt*3.5);g.z+=(z-g.z)*Math.min(1,dt*3.5);if(u<0){pose(P,'look',t);return}ds14Dance(P,i,u,G,G.ry)});
+  if(u>16*DSBAR+.6){S.ph=3;S.tp=t;e9Duck(1)}return}
+ if(S.ph===3){// thanks and applause
+  M.forEach((P,i)=>{pose(P,u<2?'bow':'wave',t+i*.4);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*3)});
+  if(!S.e1){S.e1=1;emote(lead,'고맙습니다! 다시봄이었어요~',2.2,1);ds14Claps((G.x+pos.x)/2,(G.z+pos.z)/2,8,3.2);try{EMO8.sig.push({x:G.x,z:G.z,r:22,k:'clap',t0:t})}catch(e){}S.R.forEach(Q=>e9Clap1(Q,t,3));
+   if(d<30){const L=JSON.parse(localStorage.getItem('ndm-ds14-log')||'[]');L.push(Date.now());localStorage.setItem('ndm-ds14-log',JSON.stringify(L.slice(-50)));setTimeout(()=>toast(TC("⭐ 오늘의 스타 기록: '다시봄' 광장 버스킹을 봤어요")),2600)}}
+  if(u>4.5){ds14Free(S);if(d<12&&!drive&&!ride){S.ph=4;S.tp=t;emote(lead,'우리 같이 사진 찍어요!',1.8,1);{const a=Math.atan2(pos.x-G.x,pos.z-G.z);S.pa=a;heading=a;yaw=a;pitch=.1;dist=6.5}}else{S.ph=5;S.tp=t}}return}
+ if(S.ph===4){// photo: the members step in beside the player, facing the camera, three-two-one
+  const fx=Math.sin(S.pa),fz=Math.cos(S.pa),rx=fz,rz=-fx,ry=S.pa;const off=[-.75,.75,-1.45,1.45];
+  if(S.px0==null){S.px0=pos.x;S.pz0=pos.z}let arr=0;
+  M.forEach((P,i)=>{const x=pos.x+rx*off[i]-fx*.25*(i>1?1:0),z=pos.z+rz*off[i]-fz*.25*(i>1?1:0);if(e9StepTo(P,x,z,1.8,dt,.2)){arr++;P.g.rotation.y+=wrapA(ry-P.g.rotation.y)*Math.min(1,dt*5);pose(P,S.cd!=null&&i%2?'cheer':'wave',t*.2)}});
+  if(S.cd==null&&(arr===M.length||u>9))S.cd=t;const c=S.cd==null?-1:t-S.cd;
+  if(c>.4&&!S.c3){S.c3=1;toast('3')}if(c>1&&!S.c2){S.c2=1;toast('2')}if(c>1.6&&!S.c1){S.c1=1;toast('1')}
+  if(c>2.2&&!S.sn){S.sn=1;snapReq=1;setTimeout(()=>toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요")),300)}
+  if(c>3.6||u>14||Math.hypot(pos.x-S.px0,pos.z-S.pz0)>3){S.ph=5;S.tp=t}return}
+ // leave: wave, walk off out of sight, then pack away
+ if(!S.ex){S.ex=M.map(P=>e9Spawn(P.g.position.x,P.g.position.z,18,26,1));M.forEach(P=>emote(P,'👋',1,1))}
+ let gone=1;M.forEach((P,i)=>{if(!P.g.visible)return;if(u<1.2){pose(P,'wave',t);return}const ar=e9StepTo(P,S.ex[i][0],S.ex[i][1],1.35,dt,.5),g=P.g.position;if(ar||(!e9InView(g.x,g.z)&&Math.hypot(g.x-pos.x,g.z-pos.z)>16))P.g.visible=false;else gone=0});
+ if(DS14.props.visible&&!e9InView(G.x,G.z))DS14.props.visible=false;
+ if((gone&&S.X.every(P=>!P.g.visible))||u>40)ds14End()}
+// a fan copying the moves: simpler and a little behind the beat
+function ds14Copy(P,u){const A=ds14Arms(P),bt=u/DSB-.25,bar=Math.floor(bt/4),b4=((bt%4)+4)%4,s=Math.sin(Math.PI*bt);A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.b.rotation.set(0,0,0);phoneOf(P,false);
+ if(bar>=8&&b4>1.2&&b4<2.4){A.forEach((a,j)=>{a.rotation.x=-2.4;a.rotation.z=j?.45:-.45})}else if(bar>=8&&b4<1.2){A.forEach((a,j)=>{a.rotation.x=-1.2;a.rotation.z=j?-.45:.45;if(a.el)a.el.rotation.x=-1.6})}
+ else{A[0].rotation.x=-.4-.35*s;A[1].rotation.x=-.4+.35*s;A.forEach(a=>{if(a.el)a.el.rotation.x=-1.1});P.b.rotation.z=.07*s}}
+{const _e9d=emo9Tick;emo9Tick=function(dt,t){_e9d(dt,t);SAFE(()=>ds14Tick(dt,t))}}
+{const _se=typeof setEra==='function'?setEra:null;if(_se){setEra=function(...a){try{if(DS14.S)ds14End();ds14Btn(null);DS14.wait=0}catch(e){}return _se.apply(this,a)}}}
+DS14.go=()=>{DS14.next=1;DS14.wait=0;return 'ok'};
+// test hook: DS14.manual=1, then DS14.step(sec) runs the show on its own clock at 30 steps a second
+DS14.step=function(sec){DS14.mt=DS14.mt||(EMO9.t||0);DS14.mc=1;try{for(let i=0;i<sec*30;i++){DS14.mt+=1/30;ds14Tick(1/30,DS14.mt)}}finally{DS14.mc=0}return DS14.S?DS14.S.ph:'-'};DS14.end=ds14End;
 
 }
 }
