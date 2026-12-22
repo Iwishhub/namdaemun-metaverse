@@ -33,11 +33,21 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 const load=k=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(b64(window.MODELS[k]),'',g=>ok(glb[k]=g.scene),no));
 function faceTex(who,skin){return mat('face'+who,()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=skin;x.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;const im=new Image();im.onload=()=>{x.save();x.translate(0,512);x.scale(1,-1);x.restore();x.drawImage(im,0,0,512,512);t.needsUpdate=true};im.src=window.MODELS.face[who];return t})}
 const COL={hair:{man:'#2b2523',woman:'#231e20'},top:{man:'#e6e2d4',woman:'#e6dfcd'},bottom:{man:'#3a3b41',woman:'#7a2a3a'},shoes:{man:'#2a211d',woman:'#f0eee8'},button:'#cfc8b8',belt:'#2a1f19',collar_white:'#f4f1e8',ribbon:'#b3323c',chima_band:'#f3eee2',under:'#f4f1ea'};
-function fresh(who,lod){const src=glb[who+'_'+lod],root=new THREE.Group(),map=new Map(),B={};
+// everything but the painted face becomes one mesh with its colours on the points: two draws a person, one shared skeleton
+const packs={};
+function packed(who,lod){const k=who+'_'+lod;if(packs[k])return packs[k];const src=glb[k],skin=window.MODELS.skin,A={p:[],n:[],c:[],si:[],sw:[],i:[]};let face,ref,tris=0;
+ src.traverse(o=>{if(!o.isSkinnedMesh)return;ref=ref||o;const g=o.geometry,n=o.material.name,at=g.attributes;tris+=g.index.count/3;if(n==='face'){face=g;return}
+  const c=hex(n==='skin'?skin:(COL[n][who]||COL[n])),V=at.position.count,b=A.p.length/3,ca=at.color,cd=ca.normalized?(ca.array instanceof Uint8Array?255:65535):1,wd=at.skinWeight.normalized?(at.skinWeight.array instanceof Uint8Array?255:65535):1;
+  for(let i=0;i<V;i++){A.p.push(at.position.getX(i),at.position.getY(i),at.position.getZ(i));A.n.push(at.normal.getX(i),at.normal.getY(i),at.normal.getZ(i));const q=ca.getX(i)/cd;A.c.push(c.r*q,c.g*q,c.b*q);for(const f of['getX','getY','getZ','getW']){A.si.push(at.skinIndex[f](i));A.sw.push(at.skinWeight[f](i)/wd)}}
+  for(let i=0;i<g.index.count;i++)A.i.push(g.index.getX(i)+b)});
+ const G=new THREE.BufferGeometry(),F=(n,a,s)=>G.setAttribute(n,new THREE.Float32BufferAttribute(a,s));F('position',A.p,3);F('normal',A.n,3);F('color',A.c,3);F('skinWeight',A.sw,4);G.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(A.si,4));G.setIndex(A.i);
+ return packs[k]={G,face,ref,tris}}
+function fresh(who,lod){const src=glb[who+'_'+lod],root=new THREE.Group(),map=new Map(),B={},K=packed(who,lod),skin=window.MODELS.skin,{tris}=K,calls=2;
  const cp=o=>{const c=o.isBone?new THREE.Bone():new THREE.Group();c.name=o.name;c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);if(o.isBone)B[o.name]=c;o.children.forEach(k=>{if(!k.isMesh&&!(k.children[0]&&k.children[0].isMesh))c.add(cp(k))});return c};
- root.add(cp(src));let tris=0,calls=0,skin=window.MODELS.skin;
- src.traverse(o=>{if(!o.isSkinnedMesh)return;const n=o.material.name,c=n==='face'||n==='skin'?skin:(COL[n][who]||COL[n]),m=mat('b'+who+n,()=>toon(n==='face'?'#ffffff':c,{skinning:true,vertexColors:true,side:/^(top|bottom|ribbon|hair|collar_white|chima_band|under)$/.test(n)?2:0,map:n==='face'?faceTex(who,skin):null}));
-  const x=new THREE.SkinnedMesh(o.geometry,m);x.name=n;x.frustumCulled=false;x.castShadow=x.receiveShadow=true;root.add(x);x.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>map.get(b)),o.skeleton.boneInverses),o.bindMatrix);tris+=o.geometry.index.count/3;calls++});
+ root.add(cp(src));const sk=new THREE.Skeleton(K.ref.skeleton.bones.map(b=>map.get(b)),K.ref.skeleton.boneInverses);
+ for(const [g,m] of[[K.G,mat('body',()=>toon('#ffffff',{skinning:true,vertexColors:true,side:2}))],[K.face,mat('b'+who+'face',()=>toon('#ffffff',{skinning:true,vertexColors:true,map:faceTex(who,skin)}))]]){const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.receiveShadow=true;x.castShadow=lod==='far';root.add(x);x.bind(sk,K.ref.bindMatrix)}
+ // the shadow of a detailed body is cast by its light version
+ if(lod!=='far'){const L=packed(who,'far');for(const g of[L.G,L.face]){const x=new THREE.SkinnedMesh(g,mat('shade',()=>new THREE.MeshBasicMaterial({skinning:true,colorWrite:false,depthWrite:false,side:2})));x.frustumCulled=false;x.castShadow=true;x.renderOrder=3;root.add(x);x.bind(sk,K.ref.bindMatrix)}}
  root.updateMatrixWorld(true);const rest={},pr={},pos0={};for(const k in B){rest[k]=B[k].getWorldQuaternion(new Q());pr[k]=B[k].parent.getWorldQuaternion(new Q());pos0[k]=B[k].position.clone()}
  // turn a bone by a rotation given in the figure's own axes
  const chains=B.sk0a?8:0;const set=(k,q)=>B[k]&&B[k].quaternion.copy(inv(pr[k]).multiply(q).multiply(rest[k]));
@@ -82,12 +92,16 @@ function draw(){const v=VIEWS[st.view],asp=cam.aspect,low=st.pose==='sit'&&st.vi
  const cy=v[1]+low+(st.view==='full'&&/cheer/.test(st.pose)?.12:0),d=hgt/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,cy+Math.sin(st.pitch)*d,Math.cos(st.pitch)*d);cam.lookAt(0,cy,0);
  const p=POSES[st.pose][1](st.t,st.who);[A,Bn].forEach((x,i)=>{x.root.position.x=i?gap:-gap;x.root.rotation.y=st.yaw;x.apply(p);stool[i].visible=st.pose==='sit'&&!crowd;stool[i].position.set((i?gap:-gap)-Math.sin(st.yaw)*.05,.18,-Math.cos(st.yaw)*.05)});R.render(S,cam)}
 window.LAB={st,draw,show,size,R,S,cam,POSES,VIEWS,get pair(){return[A,Bn]}};
-// 40 people each way: six near ones at full detail and the rest in the light version, as a street scene would do
-async function bench(){if(crowd)return;$('bench').disabled=true;const keep=[A,Bn];keep.forEach(x=>x.root.visible=false);const out=[];const fr=()=>new Promise(r=>requestAnimationFrame(r));
- for(const kind of['a','b','a','b']){crowd=[];for(let i=0;i<40;i++){const w=i%2?'woman':'man',x=kind==='a'?current(w):fresh(w,i<6?'near':'far');x.w=w;x.root.position.set((i%8-3.5)*.62,0,-Math.floor(i/8)*1.1);S.add(x.root);crowd.push(x)}
-  $('res').textContent=`${kind==='a'?'지금 방식':'새 방식'} 40명을 재는 중입니다.`;cam.position.set(0,2.1,6.4);cam.lookAt(0,.8,-1.6);const px=new Uint8Array(4),gl=R.getContext();let n=0,t0=0,cpu=0;for(let f=0;f<70;f++){await fr();if(f===10){t0=performance.now();cpu=0;n=0}const c0=performance.now();crowd.forEach((x,i)=>x.apply(POSES.walk[1](f*.03+i,x.w)));R.render(S,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);cpu+=performance.now()-c0;n++;if(n>5&&performance.now()-t0>4000)break}
-  out.push({kind,ms:cpu/n,fps:n*1000/(performance.now()-t0),tri:R.info.render.triangles,calls:R.info.render.calls});crowd.forEach(x=>S.remove(x.root))}
- crowd=null;keep.forEach(x=>x.root.visible=true);$('bench').disabled=false;const av=k=>{const o=out.filter(x=>x.kind===k);return{ms:(o[0].ms+o[1].ms)/2,fps:(o[0].fps+o[1].fps)/2,tri:o[0].tri,calls:o[0].calls}},a=av('a'),b=av('b'),L=(n,x)=>`${n}: 한 장면 ${x.ms.toFixed(1)}ms, 초당 ${Math.round(x.fps)}장, 그리기 ${x.calls}번`;window.BENCH={a,b};$('res').textContent=L('지금 방식',a)+' / '+L('새 방식',b);return{a,b}}
+// 40 people each way: six near ones at full detail and the rest in the light version, as a street scene would do.
+// Frames run back to back and wait for the graphics chip, so a slowed-down or hidden window does not spoil the figure.
+async function bench(){if(crowd)return;$('bench').disabled=true;const keep=[A,Bn];keep.forEach(x=>x.root.visible=false);const T={a:[],b:[]},info={},rest=()=>new Promise(r=>setTimeout(r,0)),px=new Uint8Array(4),gl=R.getContext();crowd=[];
+ const team={};for(const k of['a','b'])team[k]=[...Array(40)].map((_,i)=>{const w=i%2?'woman':'man',x=k==='a'?current(w):fresh(w,i<6?'near':'far');x.w=w;x.root.position.set((i%8-3.5)*.62,0,-Math.floor(i/8)*1.1);x.root.visible=false;S.add(x.root);return x});
+ cam.position.set(0,2.1,6.4);cam.lookAt(0,.8,-1.6);
+ for(let round=0;round<6;round++){const k=round%2?'b':'a',c=team[k];$('res').textContent=`${k==='a'?'지금 방식':'새 방식'} 40명을 재는 중입니다. (${round+1}/6)`;await rest();c.forEach(x=>x.root.visible=true);const t0=performance.now();
+  for(let f=-6;f<40;f++){const s0=performance.now();c.forEach((x,i)=>x.apply(POSES.walk[1](f*.03+i,x.w)));R.render(S,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(f>=0)T[k].push(performance.now()-s0);if(f%8===7)await rest();if(f>3&&performance.now()-t0>5000)break}
+  info[k]={calls:R.info.render.calls,tri:R.info.render.triangles};c.forEach(x=>x.root.visible=false)}
+ for(const k in team)team[k].forEach(x=>S.remove(x.root));crowd=null;keep.forEach(x=>x.root.visible=true);$('bench').disabled=false;
+ const md=a=>a.sort((x,y)=>x-y)[a.length>>1],a={ms:md(T.a),...info.a},b={ms:md(T.b),...info.b},r=b.ms/a.ms;window.BENCH={a,b};$('res').textContent=`40명 한 장면: 지금 방식 ${a.ms.toFixed(1)}ms, 새 방식 ${b.ms.toFixed(1)}ms. ${Math.abs(r-1)<.05?'속도가 비슷합니다.':r<1?`새 방식이 ${(1/r).toFixed(1)}배 빠릅니다.`:`새 방식이 ${r.toFixed(1)}배 느립니다.`}`;return{a,b}}
 $('pose').innerHTML=Object.entries(POSES).map(([k,v])=>`<button id="p-${k}" data-v="${k}">${v[0]}</button>`).join('');$('view').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button id="v-${k}" data-v="${k}">${v[0]}</button>`).join('')+'<button id="turn">뒤로 돌리기</button><button id="play" aria-pressed="false">멈추기</button>';
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){f(b.dataset.v);press()}});pick('who',v=>{st.who=v;show()});pick('pose',v=>{st.pose=v;st.t=0});pick('view',v=>{st.view=v;$('msg').textContent='';st.zoom=1;st.pitch=.06});
 $('turn').addEventListener('click',()=>{st.yaw+=Math.PI});$('play').addEventListener('click',()=>{st.play^=1;$('play').textContent=st.play?'멈추기':'움직이기';$('play').setAttribute('aria-pressed',!st.play)});$('bench').addEventListener('click',bench);

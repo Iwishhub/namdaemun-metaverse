@@ -471,22 +471,34 @@ for o, fn in WT.values():
 missing = [o.name for o in PARTS if o.name not in WT]; assert not missing, missing
 
 # ---------------------------------------------------------------- one mesh per material, near and far versions
-groups = {}
-for o in PARTS: groups.setdefault(o.data.materials[0].name, []).append(o)
 print(WHO, 'bones', len(BONES), {o.name: tris(o) for o in PARTS})
-J1 = []
-for m, L in groups.items():
-    bpy.ops.object.select_all(action='DESELECT')
-    for o in L: o.select_set(True)
-    C.view_layer.objects.active = L[0]
-    if len(L) > 1: bpy.ops.object.join()
-    L[0].name = m; J1.append(L[0])
-bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{WHO}.blend')
-def export(f):
+def thin(o, n):
+    """bring a part down to about n triangles while it is still on its own, so that no part vanishes into its neighbour"""
+    if tris(o) > n: act(o); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = n / tris(o); bpy.ops.object.modifier_move_to_index(modifier='d', index=0); bpy.ops.object.modifier_apply(modifier='d')
+def join(parts):
+    groups, out = {}, []
+    for o in parts: groups.setdefault(o.data.materials[0].name, []).append(o)
+    for m, L in groups.items():
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in L: o.select_set(True)
+        C.view_layer.objects.active = L[0]
+        if len(L) > 1: bpy.ops.object.join()
+        L[0].name = m; out.append(L[0])
+    return out
+def export(f, objs):
     bpy.ops.object.select_all(action='DESELECT'); R.select_set(True)
-    for o in J1: o.select_set(True)
+    for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f, use_selection=True, export_yup=True, export_texcoords=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True, export_animations=False, export_materials='EXPORT')
-export(f'{OUT}/{WHO}_near.glb'); near = sum(tris(o) for o in J1)
-for o in J1:
-    r = {'face': .22, 'hair': .18, 'skin': .20, 'shoes': .35, 'top': .19, 'bottom': .20}.get(o.name, .35); act(o); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = r; bpy.ops.object.modifier_move_to_index(modifier='d', index=0); bpy.ops.object.modifier_apply(modifier='d')
-export(f'{OUT}/{WHO}_far.glb'); print('triangles near', near, 'far', sum(tris(o) for o in J1), 'meshes', len(J1))
+part = lambda o: o.name.split('.')[0]
+NEAR = {'hair': 3000 if MAN else 1700, 'hair_base': 700 if MAN else 1400, 'neck_skin': 320, 'handL': 550, 'handR': 550, 'sokbaji': 580, 'button': 28}      # detail nobody sees at arm's length
+FAR = {'head': 760, 'hair': 640 if MAN else 300, 'hair_base': 260 if MAN else 420, 'neck_skin': 90, 'handL': 110, 'handR': 110, 'shirt': 560, 'pants': 400, 'jeogori': 520, 'chima': 900, 'collar': 90, 'cuff': 60, 'placket': 30, 'pocket': 20, 'button': 0, 'sokbaji': 0, 'git': 60, 'dongjeong': 60, 'goreum': 30, 'goreum_loop': 40, 'goreum_knot': 24}
+light = []
+for o in PARTS:
+    n = FAR.get(part(o), 80)
+    if n: q = o.copy(); q.data = o.data.copy(); S.collection.objects.link(q); thin(q, n); light.append(q)
+    if part(o) in NEAR: thin(o, NEAR[part(o)])
+light = join(light)
+for o in light: o.name = 'far_' + o.name
+full = join(PARTS); export(f'{OUT}/{WHO}_near.glb', full); export(f'{OUT}/{WHO}_far.glb', light); print('triangles near', sum(tris(o) for o in full), 'far', sum(tris(o) for o in light), 'meshes', len(full))
+for o in light: o.hide_set(True); o.hide_render = True
+bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{WHO}.blend')
