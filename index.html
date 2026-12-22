@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.180-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.182-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8095,7 +8095,8 @@ function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.at
   g.userData.ws12bad=bad;if(bad<1){WS12.c.set(g,null);return null}
   // new sleeves: the old ones are welded to the sides; keep the body of the top and give it two clean tubes rigged to the arm bones
   const shX=Math.min(Math.abs(shM[0].x),Math.abs(shM[1].x));const keep=[],lin=[],sb14=[];for(let t=0;t<ix.count;t+=3){const vv=[ix.getX(t),ix.getX(t+1),ix.getX(t+2)];const cx=Math.abs(vv.reduce((s3,j)=>s3+p.getX(j),0)/3);
-   if(window.WS14L!==false&&cx<shX-.02)lin.push(...vv);const cy=vv.reduce((s3,j)=>s3+p.getY(j),0)/3;if(window.WS14===false){if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)continue;if(cx>shX-.035&&cy>shY-.09)continue}else{if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX+.005)continue;if((Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)||(cx>shX-.035&&cy>shY-.09))sb14.push(...vv)}keep.push(...vv)}
+   if(window.WS14L===true&&cx<shX-.02)lin.push(...vv);// v10.182: the inner lining is off; its armpit part hung out as thin spikes whenever an arm was raised forward or sideways
+   const cy=vv.reduce((s3,j)=>s3+p.getY(j),0)/3;if(window.WS14===false){if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)continue;if(cx>shX-.035&&cy>shY-.09)continue}else{if(Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX+.005)continue;if(window.WS15!==false&&Math.max(...vv.map(j=>arm[j]))>(window.WS15a||.5)&&cy<shY-(window.WS15y||.07))continue;if((Math.max(...vv.map(j=>arm[j]))>.5&&cx>shX-.05)||(cx>shX-.035&&cy>shY-.09)){if(window.WS15!==false&&cy<shY-(window.WS15y||.07))continue;sb14.push(...vv)}}keep.push(...vv)}
   const uv=g.attributes.uv,att={position:[],normal:[],uv:[],skinIndex:[],skinWeight:[]},I=[];let base=N;
   for(let side=0;side<2;side++){const S=shM[side],E=elM[side],bS=side?7:5,bE=side?8:6;
    // sleeve extent and size from the old sleeve's own vertices
@@ -8110,7 +8111,8 @@ function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.at
     let near=sv[0],nd=1e9;for(const i of sv){v.fromBufferAttribute(p,i);const d=v.distanceTo(c);if(d<nd){nd=d;near=i}}
     for(let si2=0;si2<=SEG;si2++){const an=si2/SEG*Math.PI*2,n=u1.clone().multiplyScalar(Math.cos(an)).add(u2.clone().multiplyScalar(Math.sin(an)));const q=c.clone().add(n.clone().multiplyScalar(r));
      att.position.push(q.x,q.y,q.z);att.normal.push(n.x,n.y,n.z);att.uv.push(uv?uv.getX(near):0,uv?uv.getY(near):0);
-     att.skinIndex.push(bS,bE,0,0);const ws=(1-wb)*(1-we),wE=(1-wb)*we;att.skinWeight.push(ws,wE,wb,0)}}
+     att.skinIndex.push(bS,bE,0,0);// v10.182: the underside of the cap (the armpit side) follows the arm; half-and-half weights there stretched into spikes when the arm rose
+     const wbn=window.WS15===false?wb:wb*Math.min(1,Math.max(0,(window.WS15u||.5)+n.y*1.5));const ws=(1-wbn)*(1-we),wE=(1-wbn)*we;att.skinWeight.push(ws,wE,wbn,0)}}
    for(let ri=0;ri<NR;ri++)for(let si2=0;si2<SEG;si2++){const a0=base+ri*(SEG+1)+si2,b0=a0+SEG+1;I.push(a0,a0+1,b0,b0,a0+1,b0+1)}
    base+=(NR+1)*(SEG+1)}
   if(base===N){WS12.c.set(g,null);return null}
@@ -8122,10 +8124,14 @@ function ws12Fix(o,skin){const g=o.geometry,sk=o.skeleton;if(!g||!g.index||!g.at
      for(let c=0;c<4;c++){const e=E2[c];att.skinIndex.push(e?e[0]:0)}for(let c=0;c<4;c++){const e=E2[c];att.skinWeight.push(e?e[1]/tot:0)}}I.push(id)}}
   const g2=new THREE.BufferGeometry();const M2=base;
   const kv=new Set(keep);
-  for(const k of ['position','normal','uv','skinIndex','skinWeight']){const A=g.attributes[k];if(!A&&k!=='normal')continue;const s2=k==='uv'?2:k==='skinIndex'||k==='skinWeight'?4:3;const C=A?A.array.constructor:Float32Array,arr=new C(M2*s2);if(A)arr.set(A.array.subarray(0,N*s2));arr.set(att[k],N*s2);if(k==='skinWeight'){const IA=g.attributes.skinIndex.array,SI2=g2.attributes.skinIndex&&g2.attributes.skinIndex.array,SB=new Set(sb14),KA=window.WS14k==null?.55:window.WS14k;for(const j of kv){let t3=0;const sh=SB.has(j);if(sh&&SI2){// shoulder cloth kept from the old sleeve: follows the arm part way, the rest goes to the body
+  for(const k of ['position','normal','uv','skinIndex','skinWeight']){const A=g.attributes[k];if(!A&&k!=='normal')continue;const s2=k==='uv'?2:k==='skinIndex'||k==='skinWeight'?4:3;const C=A?A.array.constructor:Float32Array,arr=new C(M2*s2);if(A)arr.set(A.array.subarray(0,N*s2));arr.set(att[k],N*s2);if(k==='skinWeight'){const IA=g.attributes.skinIndex.array,SI2=g2.attributes.skinIndex&&g2.attributes.skinIndex.array,SB=new Set(sb14),KA=window.WS14k==null?(window.WS15===false?.55:0):window.WS14k;for(const j of kv){let t3=0;const sh=SB.has(j);if(sh&&SI2){// shoulder cloth kept from the old sleeve: follows the arm part way, the rest goes to the body
      const A=x=>x>=5&&x<=8;let aw=0,kept=0;for(let c=0;c<4;c++)if(A(IA[j*4+c]))aw+=arr[j*4+c];for(let c=0;c<4;c++){if(A(IA[j*4+c])){if(A(SI2[j*4+c])){arr[j*4+c]*=KA;kept+=arr[j*4+c]}else arr[j*4+c]=0}}let bc=-1;for(let c=0;c<4;c++)if(!A(SI2[j*4+c])&&(bc<0||!A(IA[j*4+c])))bc=c;if(bc<0){let m=9;for(let c=0;c<4;c++)if(arr[j*4+c]<m){m=arr[j*4+c];bc=c}SI2[j*4+bc]=0;arr[j*4+bc]=0}arr[j*4+bc]+=aw-kept;for(let c=0;c<4;c++)t3+=arr[j*4+c]}else for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)arr[j*4+c]=0;else t3+=arr[j*4+c]}if(t3>0)for(let c=0;c<4;c++)arr[j*4+c]/=t3;else{arr[j*4]=1;arr[j*4+1]=arr[j*4+2]=arr[j*4+3]=0}}}if(k==='skinIndex'){for(const j of kv){let any=0;for(let c=0;c<4;c++){const b=arr[j*4+c];if(!(b>=5&&b<=8))any=1}if(!any)arr[j*4]=0}}g2.setAttribute(k,new THREE.BufferAttribute(arr,s2,A?A.normalized:false))}
   if(window.WS14!==false){// v10.174: the shoulder cloth kept from the old sleeve lay on the same surface as the new sleeve tube and fought with it (a torn, saw-tooth look): sink it a few mm under the tube
-   const P2=g2.attributes.position,NR=g.attributes.normal,IA=g.attributes.skinIndex.array,WA=g.attributes.skinWeight.array;for(const j of kv){let aw=0;for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)aw+=WA[j*4+c]}if(aw<.15)continue;let nx,ny,nz;if(NR){nx=NR.getX(j);ny=NR.getY(j);nz=NR.getZ(j)}else{const x=P2.getX(j),z=P2.getZ(j),l=Math.hypot(x,z)||1;nx=x/l;ny=0;nz=z/l}const d=(window.WS14d||.006)*Math.min(1,aw*1.5);P2.setXYZ(j,P2.getX(j)-nx*d,P2.getY(j)-ny*d,P2.getZ(j)-nz*d)}}
+   const P2=g2.attributes.position,NR=g.attributes.normal,IA=g.attributes.skinIndex.array,WA=g.attributes.skinWeight.array;for(const j of kv){let aw=0;for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)aw+=WA[j*4+c]}if(aw<.15)continue;let nx,ny,nz;if(NR){nx=NR.getX(j);ny=NR.getY(j);nz=NR.getZ(j)}else{const x=P2.getX(j),z=P2.getZ(j),l=Math.hypot(x,z)||1;nx=x/l;ny=0;nz=z/l}const d=(window.WS14d||.006)*Math.min(1,aw*1.5);P2.setXYZ(j,P2.getX(j)-nx*d,P2.getY(j)-ny*d,P2.getZ(j)-nz*d)}
+   if(window.WS15!==false){// v10.182 (user: "the armpit cloth of the hero and the white-shirt man looks wrong"): the side of the old sleeve below the armpit
+    // stayed on the body, flaring out past the ribs, and showed as flat shards whenever an arm was raised. Pull it in to the width of the chest just below.
+    const AW=j=>{let a2=0;for(let c=0;c<4;c++){const b=IA[j*4+c];if(b>=5&&b<=8)a2+=WA[j*4+c]}return a2};let wR=0;for(const j of kv){const y=P2.getY(j);if(y<shY-.3||y>shY-.12||AW(j)>0)continue;wR=Math.max(wR,Math.abs(P2.getX(j)))}
+    if(wR>.05){const lim=wR*(window.WS15w||1.03);for(const j of kv){const y=P2.getY(j);if(y<shY-.34||y>shY-.03||AW(j)<=0)continue;const x=P2.getX(j);if(Math.abs(x)>lim){const t=Math.min(1,(y-(shY-.34))/.06);P2.setX(j,Math.sign(x)*(lim+(Math.abs(x)-lim)*(1-t)))}}}}}
   if(!g.attributes.normal){g2.deleteAttribute('normal')}
   const AI=keep.concat(I);g2.setIndex(M2>65535?new THREE.Uint32BufferAttribute(AI,1):new THREE.Uint16BufferAttribute(AI,1));if(!g.attributes.normal)g2.computeVertexNormals();g2.computeBoundingSphere();g2.userData.ws12={bad};r=g2}catch(e){console.error(e);r=null}
  WS12.c.set(g,r);return r}
@@ -11403,6 +11409,66 @@ try{for(const lg in TX10.VX){const M={};let end=0;for(const t in TX10.VX[lg]){co
  const _vl=vxLoad;vxLoad=function(lg){if(/^tx10_/.test(lg)&&VIDX[lg]){if(!VXB[lg]){const end=TX10.VX[lg.slice(5)].__end;VXB[lg]=fetch('vox/'+lg+'.mp3?v='+end).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>{const d=ab.byteLength-end;return d>0?ab.slice(d):d<0?null:ab}).catch(e=>{console.warn('vox',lg,e);setTimeout(()=>{VXB[lg]=null},20000);return null})}return VXB[lg]}return _vl.apply(this,arguments)};
  const _s=say;say=function(text,lang,pitch,rate,prof){if(text!=null&&prof&&prof.doc&&VOX.doc!=='off'){let lg=lang,tx=String(text).trim();if(LANG!=='ko'&&lang==='ko'){const t=LX(tx);if(t!==tx){tx=t;lg=LANG}}
   const M=VIDX['tx10_'+lg];if(M&&M[tx]&&!docClip(lg,tx)){if(!SND.voice||document.hidden||!window.__gest)return;try{speechSynthesis.cancel()}catch(e){}vxPlay('tx10_'+lg,tx,prof);return}}return _s.apply(this,arguments)}}catch(e){console.warn('TX10 VX',e)}
+// ---- SF9 골목별 가게 앞 진열 (장소성 순환 3회차, 2026-12-22): every shop front in the market used one picture of coloured boxes, so
+// the bowl alley, the camera alley and the kids' wholesale looked the same. Shop fronts near a district now show that district's trade,
+// taken from the place list (대도종합상가 그릇·생활용품, 도깨비시장 수입품, 아동복 상가 의류, 안경점 거리, 카메라 골목).
+// The goods are drawn as a staged display (연출): what a shop of that trade sells, not a record of any one shop. Restaurants,
+// glass-fronted shops and real shops of another trade keep theirs; a real shop named for one of these trades gets its goods. Only a thin picture 7 cm in front of the existing front; no wall, street or shop moves.
+// SF9.on=0 (or localStorage ndm-sf9="off") shows the old fronts.
+const SF9={on:load('ndm-sf9','on')!=='off',Z:[['daedo','bowls',62],['dokkaebi','imports',40],['kids','kids',60],['optic','optic',42],['camera','camera',42]],M:[],n:{}};window.SF9=SF9;
+{const W=512,H=384,rnd9=(()=>{let s=9137;return()=>(s=(s*16807)%2147483647)/2147483647})();
+ const base=(g)=>{// the same frame as the market's shop fronts: half-raised shutter, dark shop, a step
+  g.fillStyle='#2b2620';g.fillRect(0,0,W,H);g.fillStyle='#3d3730';g.fillRect(12,40,488,344);const sh=g.createLinearGradient(0,28,0,110);sh.addColorStop(0,'#b8bcc0');sh.addColorStop(1,'#8e9397');g.fillStyle=sh;g.fillRect(12,28,488,82);
+  for(let y=30;y<110;y+=6){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(12,y,488,1.5)}g.fillStyle='#5a534a';g.fillRect(0,0,W,28);g.fillStyle='#8a8378';g.fillRect(252,28,8,H);g.fillStyle='#6f675c';g.fillRect(0,H-10,W,10)};
+ const shade=(g)=>{const vg=g.createRadialGradient(256,250,40,256,250,300);vg.addColorStop(0,'rgba(255,230,190,.10)');vg.addColorStop(1,'rgba(0,0,0,.32)');g.fillStyle=vg;g.fillRect(12,110,488,264)};
+ const shelf=(g,y)=>{g.fillStyle='#5e554a';g.fillRect(18,y,476,6);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(18,y,476,1.5)};
+ const DRAW={
+  bowls(g){// stacked white and steel bowls, pots and trays on three shelves, a stack of plastic baskets on the floor
+   for(let r=0;r<3;r++){const y=190+r*82;shelf(g,y);for(let x=26;x<480;){const k=rnd9();if(k<.45){const n=3+Math.floor(rnd9()*4),w=26+rnd9()*10;for(let i=0;i<n;i++){g.fillStyle=i%2?'#e9e6df':'#f6f4ee';g.beginPath();g.ellipse(x+w/2,y-4-i*7,w/2,5,0,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.stroke()}x+=w+6}
+     else if(k<.75){const w=30+rnd9()*12,h=22+rnd9()*10,gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#8d949a');gr.addColorStop(.45,'#e3e7ea');gr.addColorStop(1,'#7c8389');g.fillStyle=gr;g.fillRect(x,y-h,w,h);g.fillStyle='#5c6268';g.fillRect(x-3,y-h-3,w+6,4);g.fillRect(x+w/2-5,y-h-8,10,5);x+=w+8}
+     else{const w=40,col=['#d84a3c','#2f6fb3','#3e9a58','#e8b53a'][Math.floor(rnd9()*4)];for(let i=0;i<4;i++){g.fillStyle=col;g.fillRect(x,y-8-i*9,w,7);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x,y-2-i*9,w,1.5)}x+=w+8}}}},
+  imports(g){// cans, coffee jars, chocolate and biscuit boxes packed tight, a price card
+   const C=['#b8322a','#e8c23a','#2f5aa8','#f2ede2','#6b3f22','#2b7a4b','#d86a2a','#7d2f6b'];
+   for(let r=0;r<3;r++){const y=190+r*82;shelf(g,y);for(let x=22;x<488;){const k=rnd9(),c=C[Math.floor(rnd9()*C.length)];
+     if(k<.4){const w=16;for(let i=0;i<3;i++){g.fillStyle=c;g.fillRect(x,y-18-i*19,w,18);g.fillStyle='#d9d9d9';g.fillRect(x,y-18-i*19,w,2);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(x+3,y-12-i*19,w-6,5)}x+=w+3}
+     else if(k<.7){const w=22;g.fillStyle='#4a2c18';g.fillRect(x,y-40,w,40);g.fillStyle=c;g.fillRect(x+2,y-28,w-4,14);g.fillStyle='#d8d2c4';g.fillRect(x-1,y-46,w+2,7);x+=w+4}
+     else{const w=34+rnd9()*16,h=28+rnd9()*22;g.fillStyle=c;g.fillRect(x,y-h,w,h);g.fillStyle='rgba(255,255,255,.75)';g.fillRect(x+4,y-h+6,w-8,6);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+w-3,y-h,3,h);x+=w+4}}}
+   g.fillStyle='#fff7d0';g.fillRect(380,124,96,34);g.fillStyle='#b8322a';g.font='bold 22px sans-serif';g.fillText('수입식품',386,149)},
+  kids(g){// small clothes on two rails, pastel, with hangers; folded stacks below
+   const C=['#f6b8c4','#a8d4f2','#f7e08a','#bfe3b4','#ffffff','#f4a261','#c7b3e6','#ef7f8a'];
+   for(const ry of[128,214]){g.fillStyle='#9a9a9a';g.fillRect(20,ry,472,3);for(let x=28;x<480;){const w=26+rnd9()*12,h=50+rnd9()*22,c=C[Math.floor(rnd9()*C.length)];g.strokeStyle='#777';g.lineWidth=1.5;g.beginPath();g.moveTo(x+w/2,ry+2);g.lineTo(x+w/2,ry+8);g.stroke();
+     g.fillStyle=c;g.beginPath();g.moveTo(x+4,ry+8);g.lineTo(x+w-4,ry+8);g.lineTo(x+w+3,ry+20);g.lineTo(x+w-3,ry+24);g.lineTo(x+w-3,ry+h);g.lineTo(x+3,ry+h);g.lineTo(x+3,ry+24);g.lineTo(x-3,ry+20);g.closePath();g.fill();g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+w-6,ry+10,3,h-10);x+=w+5}}
+   shelf(g,350);for(let x=26;x<480;x+=42){const c=C[Math.floor(rnd9()*C.length)];for(let i=0;i<4;i++){g.fillStyle=i%2?c:'#ffffff';g.fillRect(x,342-i*8,36,7)}}},
+  optic(g){// a lit glass counter with rows of frames, a mirror and an eye chart card
+   g.fillStyle='#eef2f4';g.fillRect(24,120,464,250);g.fillStyle='rgba(160,200,220,.35)';g.fillRect(24,120,464,250);
+   for(let r=0;r<5;r++){const y=148+r*44;g.fillStyle='#c9d2d6';g.fillRect(30,y+22,452,3);for(let x=40;x<470;x+=40){const c=['#222','#5a3a22','#8a6a3a','#2f4f7f','#9a2f2f','#555'][Math.floor(rnd9()*6)];g.strokeStyle=c;g.lineWidth=3;
+     g.beginPath();g.ellipse(x+7,y+10,8,6,0,0,7);g.stroke();g.beginPath();g.ellipse(x+25,y+10,8,6,0,0,7);g.stroke();g.beginPath();g.moveTo(x+15,y+9);g.lineTo(x+17,y+9);g.stroke()}}
+   g.fillStyle='#fff';g.fillRect(410,130,64,84);g.fillStyle='#222';g.textAlign='center';[[30,'E'],[22,'F P'],[15,'T O Z'],[10,'L P E D']].forEach(([s,t],i)=>{g.font=`bold ${s}px sans-serif`;g.fillText(t,442,158+i*17)});g.textAlign='left'},
+  camera(g){// glass cases: black bodies, silver lenses, a few boxes and a tripod
+   g.fillStyle='#e9ecee';g.fillRect(24,120,464,250);g.fillStyle='rgba(150,180,200,.25)';g.fillRect(24,120,464,250);
+   for(let r=0;r<3;r++){const y=184+r*74;g.fillStyle='#bcc3c7';g.fillRect(30,y,452,4);for(let x=36;x<470;){const k=rnd9();
+     if(k<.55){const w=46;g.fillStyle='#1d1d1f';g.fillRect(x,y-30,w,26);g.fillRect(x+6,y-36,14,7);g.fillStyle='#3a3a3c';g.beginPath();g.arc(x+w/2,y-17,11,0,7);g.fill();g.fillStyle='#7d8a96';g.beginPath();g.arc(x+w/2,y-17,6,0,7);g.fill();g.fillStyle='#c8c8c8';g.fillRect(x+w-10,y-34,6,4);x+=w+12}
+     else if(k<.85){const h=24+rnd9()*20;const gr=g.createLinearGradient(x,0,x+18,0);gr.addColorStop(0,'#555');gr.addColorStop(.5,'#cfd3d6');gr.addColorStop(1,'#444');g.fillStyle=gr;g.fillRect(x,y-h,18,h);g.fillStyle='#1d1d1f';g.fillRect(x,y-h,18,4);x+=26}
+     else{g.fillStyle=['#f2c230','#c8322a','#ffffff'][Math.floor(rnd9()*3)];g.fillRect(x,y-26,30,26);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+27,y-26,3,26);x+=38}}}}};
+ const mats={};for(const[,k]of SF9.Z){if(mats[k])continue;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');base(g);DRAW[k](g);shade(g);
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=4;mats[k]=new THREE.MeshLambertMaterial({map:t,emissive:new THREE.Color('#ffd27a'),emissiveMap:t,emissiveIntensity:0})}
+ const B={},off=(p,n,o,y)=>[p[0]+n[0]*o,y,p[1]+n[1]*o];
+ // which goods: the shop's trade first (its kind and its sign: 안경·카메라·아동·그릇·주방·수입), else, for a general-goods front with
+ // no real name, its district's trade (대도상가 → 그릇, 도깨비시장 → 수입품, 삼익패션타운 일대 → 아동복). A real shop of another trade keeps the old front.
+ const real=new Set(shopPois.filter(p=>p.edge).map(p=>p.edge)),near=(id,e,r)=>{const f=FP[id];return f&&Math.hypot(e.m[0]-(f.px??f.x),e.m[1]-(f.pz??f.z))<r};
+ const cls=e=>{const t=e.txt||'',k=e.kind;if(k==='optician'||/안경|렌즈/.test(t))return'optic';if(k==='camera'||/카메라/.test(t))return'camera';if(/아동|키즈|유아|베이비/.test(t))return'kids';
+  if(/그릇|주방|식기|스텐/.test(t))return'bowls';if(/수입/.test(t))return'imports';if(real.has(e))return null;
+  if((k==='supermarket'||k==='other')&&/잡화|건어물|인삼|기념품/.test(t)){if(near('daedo',e,62))return'bowls';if(near('dokkaebi',e,40))return'imports'}
+  if(k==='clothes'&&near('kids',e,60))return'kids';return null};
+ for(const e of edges){if(e.b.glass||e.kind==='restaurant')continue;const best=cls(e);
+  if(!best)continue;const{a,c,len,n}=e,u1=len/4,q=B[best]||(B[best]=new Batch());q.quad(off(a,n,.13,0),off(c,n,.13,0),off(c,n,.13,3),off(a,n,.13,3),[0,0],[u1,0],[u1,1],[0,1]);SF9.n[best]=(SF9.n[best]||0)+1;e.sf9=best}
+ for(const k in B){const m=B[k].mesh(mats[k]);m.visible=false;m.onBeforeRender=()=>{mats[k].emissiveIntensity=frontMat.emissiveIntensity};SF9.M.push(m)}
+ setInterval(()=>{const on=SF9.on&&era==='now'&&!window.__in;for(const m of SF9.M)m.visible=on},600)}
+// AI testers: the first time a district's goods are in view (an edge of that trade within 12 m) the district becomes a known place and
+// there is a small new thing to look at, as with the district plaques. Modelling assumption, stated in the round report.
+{const EF=edges.filter(e=>e.sf9).map(e=>({x:e.m[0],z:e.m[1],n:e.n,len:e.len,k:e.sf9,id:(SF9.Z.find(z=>z[1]===e.sf9)||[])[0]||e.sf9}));SF9.E=EF;if(typeof PL9!=='undefined')for(const e of EF)PL9.cues.push({x:e.x,z:e.z,r:12,id:'sf-'+e.id});
+ const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!SF9.on||era!=='now')return;const K=T.known||(T.known=new Set()),S=T.sfSeen||(T.sfSeen=new Set());
+  for(const e of EF){if(S.has(e.id))continue;if(Math.abs(e.x-T.x)<12&&Math.abs(e.z-T.z)<12&&Math.hypot(e.x-T.x,e.z-T.z)<12){S.add(e.id);K.add(e.id);T.n.bo=at9C(T.n.bo-.02*(.5+T.b5.O));if((T.i+S.size)%3===0)T.thought=at9Jo({bowls:'그릇이 산더미네',imports:'수입 과자가 잔뜩이야',kids:'아이 옷이 정말 많다',optic:'안경테가 줄줄이',camera:'카메라 가게가 모여 있네'}[e.k]||'')}}}}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
