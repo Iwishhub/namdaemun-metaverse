@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.183</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.185</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -11666,7 +11666,7 @@ EV9D.ac12rw={need:()=>false,
 {const _se=setEra;setEra=function(){try{if(EV9.cur&&EV9.cur.k==='ac12rw'){e9EvEnd();endShow()}}catch(e){}const r=_se.apply(this,arguments);try{ac12Render()}catch(e){}return r}}
 
 
-// ========== v10.183 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
+// ========== v10.185 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
 // '다시봄' is a made-up girl group: no real person's name, face, voice or song. It carries a trend of the week
 // (an old song coming back through short videos, a group reuniting after years) in its story, clothes and moves.
 // Four members in matching pastel retro stage wear set up with two speakers in front of the gate, greet, play an
@@ -11701,7 +11701,7 @@ const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#f2709c',acc:'#b02a63',hair:'#d97a9
 const DSPO={bloom:{id:'bloom',face:'happy',a0:[-.78,.2,-2.3,0],a1:[-.78,-.2,-2.3,0],tz:.05,hz:.12},sprout:{id:'sprout',face:'cute',a0:[0,-2.8,0,-1.45],a1:[0,.62,0,-1.6],tz:-.05,hz:-.12},
  sun:{id:'sun',face:'grin',a0:[0,-2.5,0,-.85],a1:[0,2.5,0,.85],tz:0,hz:.05},fly:{id:'fly',face:'happy',a0:[-1.0,.62,-1.55,0],a1:[-1.0,-.62,-1.55,0],tz:.07,hz:-.14},
  hands:{id:'hands',face:'happy',a0:[-.42,.12,-.75,.35],a1:[-.42,-.12,-.75,-.35],tz:0,hz:.04},v2:{id:'v2',face:'happy',a0:[-.6,-.42,-2.15,0],a1:[.05,.1,-.15,0],tz:.04,hz:.08,prop:'v'}};
-const ds14Pose=id=>DSPO[id]||PPOSE.find(q=>q.id===id)||DSPO.v2;
+const ds14Pose=id=>typeof id==='object'?id:DSPO[id]||PPOSE.find(q=>q.id===id)||DSPO.v2;
 // people who come for the show, of every age: body, top, bottom
 const DSX=[['f10','#d8d2c4','#3d4656'],['m1','#41506b','#2a2a2e'],['f6','#b8443e','#2f3540'],['gk','#f3c44d','#5a6a7a'],['m10','#2e3a2f','#c9c0ae'],['f13','#7f8fa6','#2a2a2e'],['m6','#5b4a3e','#3b3b40'],['f7','#7a5f86','#3a3238'],['f9','#c99a5a','#36404c'],['bk','#3f7fb5','#44403a'],['m3','#e6e1d8','#2f2f35'],['m7','#6f8a7a','#2a2a2e']];
 function ds14Geo(){const f=FP.gate;let dx=f.px-GC[0],dz=f.pz-GC[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const R=40,LT=7;return{dx,dz,lx:dz,lz:-dx,x:GC[0]+dx*R+dz*LT,z:GC[1]+dz*R-dx*LT,ry:Math.atan2(dx,dz)}}
@@ -11760,23 +11760,24 @@ function ds14Bar(x,z,bar,t0){const G=e9Out(x,z,.9,0,1);if(!G)return;const C=DSCH
 function ds14Claps(x,z,n,dur){const G=e9Out(x,z,.7,0,1);if(!G)return;const t0=AC.currentTime+.05;for(let i=0;i<n;i++){let t=t0+Math.random()*.3;while(t<t0+dur){e9Clap(t,G);t+=.24+Math.random()*.12}}}
 // --- moves: each member's arms by section; A[1] is the right arm as pose() sees it
 function ds14Arms(P){return P.nc?[P.arms[1],P.arms[0]]:P.arms}
-function ds14Dance(P,i,u,G,ry){const A=ds14Arms(P),bt=u/DSB,bar=Math.floor(bt/4),b4=bt%4,b8=bt%8,s=Math.sin(Math.PI*bt),c=Math.cos(Math.PI*bt),s2=Math.sin(Math.PI*bt/2),ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function ds14Dance(P,i,u,G,ry){const A=ds14Arms(P),bt=u/DSB,bar=Math.floor(bt/4),b4=bt%4,b8=bt%8,s=Math.sin(Math.PI*bt),c=Math.cos(Math.PI*bt),s2=Math.sin(Math.PI*bt/2),PZ=window.PZ15===false?-1:1,// v10.184 (user: arms crossing in an X): for A[0] +z lifts the arm OUT to the side, for A[1] -z does; the old signs swept the raised arms across the chest into an X
+ ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.legs.forEach(l=>{l.rotation.set(0,0,0);if(l.kn)l.kn.rotation.x=0});P.b.rotation.set(0,0,0);P.b.position.y=0;P.b.position.z=0;
  P.head.rotation.set(0,0,0);let face=ry;const step=(k,w)=>{P.legs[0].rotation.x=-.5*k*Math.max(0,s);P.legs[1].rotation.x=-.5*k*Math.max(0,-s);P.legs.forEach((l,j)=>{if(l.kn)l.kn.rotation.x=.85*k*Math.max(0,j?-s:s);l.rotation.z=(j?1:-1)*w});P.b.position.y=.035*k*Math.abs(c)};
  if(bar<8){const ph=bar>>1;
   if(ph===0||ph===2){// big, whole-limb side steps: arms swing wide across the body, the last two beats throw one arm to the sky
    step(1,.05);P.b.rotation.z=.12*s2;if(b8<6){A[0].rotation.x=-.35-.95*Math.max(0,s2);A[1].rotation.x=-.35-.95*Math.max(0,-s2);A[0].rotation.z=-.35-.75*Math.max(0,-s2);A[1].rotation.z=.35+.75*Math.max(0,s2);A.forEach(a=>{if(a.el)a.el.rotation.x=-.55});P.head.rotation.z=.08*s2}
-   else{const k=ease((b8-6)*2.5),R=i%2?1:0;A[R].rotation.z=(R?1:-1)*2.55*k;A[1-R].rotation.z=(R?-1:1)*.55*k;if(A[1-R].el){A[1-R].el.rotation.z=(R?1:-1)*1.5*k;A[1-R].el.rotation.x=0}P.head.rotation.x=-.16*k;P.head.rotation.z=(R?.12:-.12)*k;face=ry+(i%2?.22:-.22)*k}}
+   else{const k=ease((b8-6)*2.5),R=i%2?1:0;A[R].rotation.z=(R?-1:1)*2.55*k*PZ;A[1-R].rotation.z=(R?1:-1)*.55*k*PZ;if(A[1-R].el){A[1-R].el.rotation.z=(R?-1:1)*1.5*k*PZ;A[1-R].el.rotation.x=0}P.head.rotation.x=-.16*k;P.head.rotation.z=(R?.12:-.12)*k;face=ry+(i%2?.22:-.22)*k}}
   else if(ph===1){// story gestures, one after another: count one-two-three on the fingers, then look away and back
    step(.5,.03);if(b8<4){const n=Math.floor(b8),h=Math.abs(Math.sin(Math.PI*b8));A[0].rotation.x=-.85;A[0].rotation.z=.1;if(A[0].el)A[0].el.rotation.x=-1.35;A[1].rotation.x=-.95-.14*h;A[1].rotation.z=.32;if(A[1].el)A[1].el.rotation.x=-1.25-.2*h;P.head.rotation.x=.12;P.head.rotation.z=.1*(n%2?1:-1)}
    else if(b8<6){const k=ease((b8-4)*2.2);A.forEach((a,j)=>{a.rotation.x=-.75*k;a.rotation.z=(j?.5:-.5)*-.9*k;if(a.el)a.el.rotation.x=-1.75*k});P.head.rotation.y=(i%2?.75:-.75)*k;P.head.rotation.x=-.08*k}
    else{const k=ease((b8-6)*2.2);A[1].rotation.x=-1.45*k;A[1].rotation.z=.05;if(A[1].el)A[1].el.rotation.x=-.12;A[0].rotation.z=-.62*k;if(A[0].el){A[0].el.rotation.x=0;A[0].el.rotation.z=1.55*k}P.head.rotation.y=(i%2?.75:-.75)*(1-k);P.b.rotation.z=.06*k}}
   else{// a wave that runs down the line, then two claps over the head that everyone can join
-   step(.8,.04);const b=b8-i*.45;if(b8<5.4){const k=ease(b*1.1)*(1-ease(b-2.6));A.forEach((a,j)=>{a.rotation.z=(j?1:-1)*(.2+2.2*k)});P.b.rotation.z=.06*Math.sin(b)}else{const q=Math.abs(Math.sin(Math.PI*(b8-5.4)*1.2));A.forEach((a,j)=>{a.rotation.z=(j?1:-1)*(2.55+.4*q);if(a.el)a.el.rotation.z=(j?1:-1)*(.35+.3*q)});P.head.rotation.x=-.12}}}
+   step(.8,.04);const b=b8-i*.45;if(b8<5.4){const k=ease(b*1.1)*(1-ease(b-2.6));A.forEach((a,j)=>{a.rotation.z=(j?-1:1)*PZ*(.2+2.2*k)});P.b.rotation.z=.06*Math.sin(b)}else{const q=Math.abs(Math.sin(Math.PI*(b8-5.4)*1.2));A.forEach((a,j)=>{a.rotation.z=(j?-1:1)*PZ*(2.7+.32*q);if(a.el)a.el.rotation.z=(j?-1:1)*PZ*(.35+.3*q)});P.head.rotation.x=-.12}}}
  else if(bar<15){// chorus: the 'bloom', hands under the chin, then opened up and out like a flower with a hop, then rolling arms with a turn
   step(b4<2.2?.3:1,.05);
   if(b4<1.2){const k=ease(b4*2.2);A.forEach((a,j)=>{a.rotation.x=-.78*k;a.rotation.z=(j?.2:-.2)*k;if(a.el)a.el.rotation.x=-2.3*k});P.head.rotation.z=.14*k*(i%2?1:-1);P.head.rotation.x=.06*k;P.b.position.y=-.03*k}
-  else if(b4<2.2){const k=ease((b4-1.2)*3);A.forEach((a,j)=>{a.rotation.x=-.78*(1-k);a.rotation.z=(j?1:-1)*(.2+2.0*k);if(a.el){a.el.rotation.x=-2.3*(1-k);a.el.rotation.z=(j?1:-1)*.25*k}});P.legs.forEach((l,j)=>{l.rotation.z=(j?1:-1)*.16*k});P.b.position.y=.12*Math.sin(Math.min(1,(b4-1.2))*Math.PI);P.head.rotation.x=-.2*k}
+  else if(b4<2.2){const k=ease((b4-1.2)*3);A.forEach((a,j)=>{a.rotation.x=-.78*(1-k);a.rotation.z=(j?-1:1)*PZ*(.2+2.0*k);if(a.el){a.el.rotation.x=-2.3*(1-k);a.el.rotation.z=(j?-1:1)*PZ*.25*k}});P.legs.forEach((l,j)=>{l.rotation.z=(j?1:-1)*.16*k});P.b.position.y=.12*Math.sin(Math.min(1,(b4-1.2))*Math.PI);P.head.rotation.x=-.2*k}
   else{const r=(b4-2.2)/1.8*Math.PI*2;A[0].rotation.x=-1.25+.75*Math.sin(r);A[1].rotation.x=-1.25+.75*Math.sin(r+Math.PI);A[0].rotation.z=-.35-.25*Math.cos(r);A[1].rotation.z=.35+.25*Math.cos(r);A.forEach(a=>{if(a.el)a.el.rotation.x=-.8});face=ry+.55*Math.sin((b4-2.2)/1.8*Math.PI)*(i%2?1:-1);P.b.rotation.z=.1*Math.sin(r)}}
  else{// the end: everyone holds her own signature pose
   const k=ease((bt-60)*1.8);guApply(P,ds14Pose(DSM[i].own[0]),k,u)}
@@ -11872,52 +11873,72 @@ function ds14Form(S,t){const G=S.G,A=[],add=(P,kind)=>{const g=P.g.position;A.pu
  // the live camera glides to the photographer's place
  const pts=ds14Pts(S,.0),el=S.fm.rows>1?.2:.12,dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el)),C=shotCenter(pts);C.y+=.2;const D=fitD(C,dir,pts,camera.fov,camera.aspect,.86,.8,-.8,2.5,18);S.cam={p:C.clone().addScaledVector(dir,D),l:C,w:0,on:1};
  DS14.last={N,rows:S.fm.rows,style,me:+S.F.get(player).o.toFixed(2),mr:S.F.get(player).row}}
+// the second picture is about two people: the player and the member who stood nearest. She steps in beside the player, both lean in and
+// share one pose, and the camera comes to eye level. A child's partner goes down on her knees so the two faces are level.
+function ds14DuoPose(kind,right){// right = the partner is on this person's own right side; the gesture is made with the outer hand, the inner arm rests behind the partner
+ const m=v=>[v[0],-v[1],v[2],-v[3]],B={two:{face:'happy',i:[.22,-.26,-.12,0],o:[-.6,.44,-2.15,0]},cheek:{face:'grin',i:[.22,-.26,-.12,0],o:[-.25,.28,0,2.78]},bloom:{face:'happy',i:[.22,-.26,-.12,0],o:[-.78,-.2,-2.3,0]}}[kind],k=right?1:-1;
+ return{id:'duo-'+kind,face:B.face,a0:right?B.i:m(B.o),a1:right?B.o:m(B.i),tz:.055*k,hz:.13*k,prop:kind==='two'?'v':undefined,flip:kind==='two'&&right,pu:0}}
+// the photo props put the two raised fingers on the right hand; move them over when the left hand makes the sign
+function ds14Flip(P,pp){if(!pp.flip)return;const a=P.arms[0]&&P.arms[0].el,b=P.arms[1]&&P.arms[1].el;if(a&&b)a.children.filter(o=>o.userData.guProp).forEach(o=>b.add(o))}
+function ds14Duo(S,t){const F=S.fm,me=S.F.get(player);let b=null,bd=1e9;for(const[P,q]of S.F)if(q.kind==='star'){const d=Math.hypot(q.o-me.o,q.d-me.d);if(d<bd){bd=d;b=P}}if(!me||!b)return;const q=S.F.get(b),sg=q.o>=me.o?1:-1,kid=me.h<1.42,gap=kid?.42:.46,o=me.o+sg*gap;
+ // whoever stands on that side of the player makes room
+ for(const[P,z]of S.F)if(P!==b&&P!==player&&Math.abs(z.d-me.d)<.5&&(z.o-me.o)*sg>0&&Math.abs(z.o-o)<.55){z.o+=sg*.6;z.x+=F.rx*sg*.6;z.z+=F.rz*sg*.6}
+ const KD=['two','cheek','bloom'].filter(k=>k!==DS14.dk),kind=DS14.dk=DS14.fk||KD[Math.floor(rnd()*KD.length)];guOff(b);q.x=pos.x+F.rx*sg*gap;q.z=pos.z+F.rz*sg*gap;q.o=o;q.d=me.d;q.in=0;q.kn=kid?1:0;me.kn=0;q.ps=[q.ps[0],ds14DuoPose(kind,sg>0)];me.ps=[me.ps[0],ds14DuoPose(kind,sg<0)];q.ra=-sg*.16;me.ra=sg*.16;q.wd=me.wd=0;S.duo={P:b,sg,kind};emote(b,'우리 둘이 한 장 더!',1.6,1);
+ const V=ds14DuoView(S,camera.fov,camera.aspect,1.35);S.cam.p2=V.p;S.cam.l2=V.l;DS14.last.duo={star:DSM[b.ds14m].name,kind,kid,from:+bd.toFixed(2)}}
+// portrait framing: both faces on the upper third, a hand of air above them, cut at the waist, the pair in the middle
+function ds14DuoView(S,fov,asp,loose){const up=GU_P&&/heart|manse/.test(GU_P.pp.id),L=[player,S.duo.P].map(P=>{const q=S.F.get(P),g=q.in&&P!==player?P.g.position:P===player?pos:q,kd=q.kn?.4*P.g.scale.y:0;return{x:g.x,z:g.z,top:q.h+.16-kd+(P===player&&up?.24:0),eye:q.h-.1-kd,low:(q.h-kd)*(q.kn?.42:.56)}}),mx=(L[0].x+L[1].x)/2,mz=(L[0].z+L[1].z)/2,top=Math.max(L[0].top,L[1].top),low=Math.min(L[0].low,L[1].low),eye=(L[0].eye+L[1].eye)/2;
+ const w=Math.hypot(L[0].x-L[1].x,L[0].z-L[1].z)+(up?.98:.78),h=Math.max((top-low)/.9,w/asp/.86)*(loose||1);let y=eye-.15*h;y=Math.max(y,top+.06*h-h/2);const a=Math.atan2(mx-GC[0],mz-GC[1]),D=h/2/Math.tan(fov*Math.PI/360);return{a,D,l:new THREE.Vector3(mx,y,mz),p:new THREE.Vector3(mx+Math.sin(a)*D,Math.max(.5,eye+.04),mz+Math.cos(a)*D)}}
 function ds14Pts(S,cut,only){const F=S.fm,L=[];for(const[P,q]of S.F){if(only&&!only.includes(P))continue;const g=P===player?{x:pos.x,z:pos.z}:P.g.position,sx=q.in?g.x:q.x,sz=q.in?g.z:q.z,top=q.h+.13-(q.kn?.4*P.g.scale.y:0)+(q.pu||0),lo=cut?top*cut:.0;for(const o of[-.3,.3])for(const y of[lo,top]){const k=q.kn&&y===lo&&!cut?.42:0;L.push(new THREE.Vector3(sx+F.rx*o+F.fx*k,y,sz+F.rz*o+F.fz*k))}}return L}
 function ds14Kneel(P,w){// trousers: one knee down, the other foot flat; skirts: both knees down, so no leg comes through the cloth
  const G=NC.V[P.nc]&&NC.V[P.nc].G;if(!G||!w)return;const kh=G.lR[1]+G.kR[1],L=P.legs;if(P.dsK==null){let z=0;P.g.traverse(o=>{if(o.userData.nc8==='bottom'&&o.geometry.attributes.position){const b=new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position);z=Math.max(z,b.min.y)}});P.dsK=z>.3?1:0}if(P.dsK){L.forEach((l,j)=>{l.rotation.set(.05*w,0,(j?1:-1)*.03);if(l.kn)l.kn.rotation.x=1.52*w});P.b.position.y=-(kh-.06)*w;return}L[0].rotation.set(.06*w,0,0);if(L[0].kn)L[0].kn.rotation.x=1.5*w;L[1].rotation.set(-1.42*w,0,0);if(L[1].kn)L[1].kn.rotation.x=1.42*w;P.b.position.y=-(kh-.07)*w}
 function ds14Eye(P,c,w){const g=P.g.position,y=Math.max(-.6,Math.min(.6,wrapA(Math.atan2(c.x-g.x,c.z-g.z)-P.g.rotation.y))),hy=(P.hy||1.6)*P.g.scale.y+(P.b?P.b.position.y:0);P.head.rotation.y=y*(w??1);P.head.rotation.x=Math.max(-.25,Math.min(.2,-Math.atan2(c.y-hy,Math.hypot(c.x-g.x,c.z-g.z))))*(w??1)}
-function ds14Cam(S,dt){const C=S.cam;if(!C)return;C.w=Math.max(0,Math.min(1,C.w+(C.on?dt/1.3:-dt/.9)));if(!C.on&&C.w<=0){S.cam=null;return}const k=C.w*C.w*(3-2*C.w),q0=camera.quaternion.clone(),p0=camera.position.clone();camera.position.copy(C.p);camera.lookAt(C.l);const q1=camera.quaternion.clone();camera.position.lerpVectors(p0,C.p,k);camera.quaternion.copy(q0).slerp(q1,k);camera.updateMatrixWorld();if(player)player.g.visible=true}
+function ds14Cam(S,dt){const C=S.cam;if(!C)return;C.w=Math.max(0,Math.min(1,C.w+(C.on?dt/1.3:-dt/.9)));if(!C.on&&C.w<=0){S.cam=null;return}if(C.p2){const f=Math.min(1,dt*2.2);C.p.lerp(C.p2,f);C.l.lerp(C.l2,f)}const k=C.w*C.w*(3-2*C.w),q0=camera.quaternion.clone(),p0=camera.position.clone();camera.position.copy(C.p);camera.lookAt(C.l);const q1=camera.quaternion.clone();camera.position.lerpVectors(p0,C.p,k);camera.quaternion.copy(q0).slerp(q1,k);camera.updateMatrixWorld();if(player)player.g.visible=true}
 function ds14Shoot(S,dt,t){const u=t-S.tp,F=S.fm,lead=DS14.M[0];let all=1;
  const inp=(joy&&joy.m>.25)||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;S.inp=inp&&u>1?S.inp+dt:0;if(S.inp>.45){toast(TC('사진 자리에서 나왔어요'));return false}
- const c=S.cd==null?-1:t-S.cd,shot=c>2.95?1:0;
+ const c=S.cd==null?-1:t-S.cd,shot=c>2.95?1:0;if(shot&&!S.l2){S.l2=1;ds14Duo(S,t)}
  for(const[P,q]of S.F){const g=P.g;let ar;
-  if(q.kind==='me'){const dx=q.x-pos.x,dz=q.z-pos.z,l=Math.hypot(dx,dz);ar=q.in||l<.08;if(!ar){const st=Math.min(l,(u>6?3.2:1.7)*dt),h=Math.atan2(dx,dz);pos.x+=dx/l*st;pos.z+=dz/l*st;heading+=wrapA(h-heading)*Math.min(1,dt*8);g.position.x=pos.x;g.position.z=pos.z;P.guTurn=0;g.rotation.y=heading;animate(P,1.7,dt)}else{heading+=wrapA(F.a-heading)*Math.min(1,dt*5);g.rotation.y=heading;P.guIdle=1}}
-  else{ar=q.in;if(!ar){ar=e9StepTo(P,q.x,q.z,(P.age8==='senior'?1.25:1.7)*(u>5?1.5:1),dt,.13);if(!ar&&u>7.5){g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4);ar=Math.hypot(q.x-g.position.x,q.z-g.position.z)<.15}}else animate(P,0,dt)}
-  if(ar){if(!q.in){q.in=1;q.t=t}g.rotation.y+=wrapA(F.a-q.o*.035-g.rotation.y)*Math.min(1,dt*5);
-   if(c>.15+q.wd){const id=q.ps[shot];if(q.id!==id){q.id=id;q.pt=t}const w=Math.min(1,(t-q.pt)/.5),e=w*w*(3-2*w);guApply(P,q.kind==='me'&&GU_P?GU_P.pp:ds14Pose(id),e,t);q.pu=/heart|manse|sun|sprout/.test(id)?.3:0}
+  if(q.kind==='me'){const dx=q.x-pos.x,dz=q.z-pos.z,l=Math.hypot(dx,dz);ar=q.in||l<.08;if(!ar){const st=Math.min(l,(u>6?3.2:1.7)*dt),h=Math.atan2(dx,dz);pos.x+=dx/l*st;pos.z+=dz/l*st;heading+=wrapA(h-heading)*Math.min(1,dt*8);g.position.x=pos.x;g.position.z=pos.z;P.guTurn=0;g.rotation.y=heading;animate(P,1.7,dt)}else{heading+=wrapA(F.a+(q.ra||0)-heading)*Math.min(1,dt*5);g.rotation.y=heading;P.guIdle=1}}
+  else{ar=q.in;if(!ar){ar=e9StepTo(P,q.x,q.z,(P.age8==='senior'?1.25:1.7)*(u>5?1.5:1),dt,.13);if(!ar&&u>7.5){g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4);ar=Math.hypot(q.x-g.position.x,q.z-g.position.z)<.15}}else{animate(P,0,dt);g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4)}}
+  if(ar){if(!q.in){q.in=1;q.t=t}g.rotation.y+=wrapA(F.a+(q.ra!=null?q.ra:-q.o*.035)-g.rotation.y)*Math.min(1,dt*5);
+   if(c>.15+q.wd){const id=q.ps[shot];if(q.id!==id){q.id=id;q.pt=t}const w=Math.min(1,(t-q.pt)/.5),e=w*w*(3-2*w);const pp=q.kind==='me'&&GU_P?GU_P.pp:ds14Pose(id);guApply(P,pp,e,t);ds14Flip(P,pp);q.pu=typeof id==='object'?id.pu:/heart|manse|sun|sprout/.test(id)?.3:0}
    else{pose(P,q.kind==='npc'&&(P.ph*7|0)%4===0?'laugh':'look',t);P.head.rotation.y*=.35;q.pu=0}
-   if(q.kn)ds14Kneel(P,Math.min(1,(t-q.t)/.6));if(c>.15+q.wd)ds14Eye(P,S.cam?S.cam.p:camera.position)}
+   q.kw=(q.kw||0)+((q.kn?1:0)-(q.kw||0))*Math.min(1,dt*6);if(q.kw>.02)ds14Kneel(P,q.kw>.97?1:q.kw);if(c>.15+q.wd)ds14Eye(P,S.cam?S.cam.p:camera.position)}
   else all=0;
   if(P.dj)ds14Keep(P)}
  if(u>1.8&&!S.l1){S.l1=1;if(F.rows>1)emote(DS14.M[1+Math.floor(rnd()*3)],'앞줄은 앉아 주세요~',2,1)}
  if(S.cd==null){if(all&&u>1.6||u>11)S.cd=t;return true}
  if(c>.7&&!S.c3){S.c3=1;toast('3')}if(c>1.3&&!S.c2){S.c2=1;toast('2')}if(c>1.9&&!S.c1){S.c1=1;toast('1');emote(lead,'다시, 봄!',.7,1)}
- if(c>2.6&&!S.p1){S.p1=1;ds14Snap(S,0)}if(c>3&&!S.l2){S.l2=1;emote(DS14.M[2],'한 장 더! 자유 포즈~',1.4,1)}
- if(c>4.9&&!S.p2){S.p2=1;ds14Snap(S,1);ds14Print(S)}
- return c<5.9}
+ if(c>2.6&&!S.p1){S.p1=1;ds14Snap(S,0)}
+ // the second shutter waits until she is beside the player and both have settled into the pose
+ if(shot&&!S.p2){const q=S.duo&&S.F.get(S.duo.P);if(!q||(q.in&&t-q.t>1.1&&c>4.6)||c>8){S.p2=t;if(S.duo)ds14Snap(S,1);ds14Print(S)}}
+ return !S.p2||t-S.p2<1}
 function ds14PhotoOff(S){if(S.F)for(const[P]of S.F){guOff(P);P.legs.forEach(l=>{l.rotation.set(0,0,0)});if(P.b){P.b.rotation.set(0,0,0);P.b.position.y=0}}S.F=null;if(S.cam)S.cam.on=0;ds14Free(S)}
 // one frame: a longer lens than the game camera, the group filling the width, the gate above their heads; blockers, bubbles and tags hidden
 function ds14Snap(S,k){const F=S.fm,hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};let only=null;
- if(k){const me=S.F.get(player),L=[...S.F].filter(a=>a[0]!==player).map(([P,q])=>[Math.hypot(q.o-me.o,(q.d-me.d)*1.3)-(q.kind==='star'?.5:0),P]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);only=[player,...L.slice(0,2)];if(!only.some(P=>P.ds14m!=null)){const s=L.find(P=>P.ds14m!=null);if(s)only=[player,L[0],s]}}
- const W=k?780:1200,H=k?520:800,one=F.rows===1,pts=ds14Pts(S,k?.52:one?.42:0,only),C=shotCenter(pts),h=Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y));C.y+=h*(k?.02:.08);const fv=k?26:F.N>12?34:30,el=k?.05:F.rows===3?.23:F.rows===2?.16:.05,a=F.a+(k?(rnd()-.5)*.3:0),dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
- const D=fitD(C,dir,pts,fv,1.5,k?.86:.93,.9,-.95,1.6,26),cam=new THREE.PerspectiveCamera(fv,1.5,.1,700);cam.position.copy(C).addScaledVector(dir,D);cam.lookAt(C);cam.updateMatrixWorld(true);
+ if(k)only=[player,S.duo.P];
+ const W=k?780:1200,H=k?520:800,one=F.rows===1,pts=ds14Pts(S,one?.42:0),C=shotCenter(pts),h=Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y));C.y+=h*.08;const fv=k?24:F.N>12?34:30,V=k?ds14DuoView(S,fv,1.5):null,el=F.rows===3?.23:F.rows===2?.16:.05,a=V?V.a:F.a,dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+ const D=V?V.D:fitD(C,dir,pts,fv,1.5,.93,.9,-.95,1.6,26),cam=new THREE.PerspectiveCamera(fv,1.5,.1,700);if(V){C.copy(V.l);cam.position.copy(V.p)}else cam.position.copy(C).addScaledVector(dir,D);cam.lookAt(C);cam.updateMatrixWorld(true);
  try{const cp=cam.position,fx=Math.sin(a),fz=Math.cos(a),rx=fz,rz=-fx,sprites=[];scene.traverse(o=>{if(o.isSprite&&o.visible)sprites.push(o)});sprites.forEach(hide);markers.forEach(hide);
   const PPL=[npcs,idlers,plazaWalkers,crowd,DS14.X,typeof DG10!=='undefined'?DG10.M:[],typeof DG10!=='undefined'?DG10.L:[]],Gs=new Set();for(const L of PPL)for(const P of L){if(!P||!P.g)continue;Gs.add(P.g);if(S.F.has(P)||!P.g.visible)continue;const dx=P.g.position.x-C.x,dz=P.g.position.z-C.z,df=dx*fx+dz*fz,dr=Math.abs(dx*rx+dz*rz);if(df>-4&&df<D+1&&dr<F.W/2+1.4)hide(P.g)}
-  if(only){const dm=Math.min(...only.map(P=>S.F.get(P).d));for(const[P,q]of S.F)if(!only.includes(P)&&q.d>dm+.25)hide(P.g)}
+  if(only)for(const[P]of S.F)if(!only.includes(P))hide(P.g);// the rest of the group steps out of this one: no half-cut people at the edges
   for(const[P]of S.F)Gs.add(P.g);player.g.traverse(o=>{if(o.userData.shopBag)hide(o)});MASC.forEach(o=>Gs.add(o.g));
   // small things between the lens and a face
   {const rc=new THREE.Raycaster(),obs=scene.children.filter(o=>!Gs.has(o)&&o!==DS14.props&&!o.isLight);rc.camera=cam;let n=0;for(const[P,q]of S.F){if(only&&!only.includes(P))continue;if(++n>12)break;const v=new THREE.Vector3(P.g.position.x-cp.x,q.h*.9-(q.kn?.4:0)-cp.y,P.g.position.z-cp.z),l=v.length();rc.set(cp,v.normalize());rc.far=l-.5;for(let i=0;i<3;i++){let hs=[];try{hs=rc.intersectObjects(obs,true)}catch(e){break}const o=hs.length&&hs.find(h=>h.object.isMesh&&h.object.visible);if(!o)break;const g=o.object.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius>7)break;hide(o.object)}}}
   for(const[P]of S.F)ds14Eye(P,cp);
-  const R=mRender(cam,W,H),zf=cam.position.distanceTo(new THREE.Vector3(F.cx,1.2,F.cz));
+  // bodies in the depth pass stand unposed and would leave a sharp patch of wall around the pair, so they sit that pass out (the mask below brings them back)
+  const pass=when=>{const dm=[],ob=scene.onBeforeRender;scene.onBeforeRender=function(){if((when||scene.overrideMaterial)&&!dm.length)for(const P of only||S.F.keys())if(P.g.visible){P.g.visible=false;dm.push(P.g)}};try{return mRender(cam,W,H)}finally{scene.onBeforeRender=ob;dm.forEach(o=>o.visible=true)}};
+  // close-up: the place alone and the pair are taken separately, so the blurred background carries no coloured glow of their clothes
+  const R=pass(0),B=k?pass(1):null,zf=k?cam.position.distanceTo(C):cam.position.distanceTo(new THREE.Vector3(F.cx,1.2,F.cz));
   // the depth pass does not bend bodies, so the group is marked in a second small pass and kept sharp from front row to back row
-  if(R.dep){const M=DS14.mm||(DS14.mm=[new THREE.MeshBasicMaterial({color:'#fff',fog:false}),new THREE.MeshBasicMaterial({color:'#fff',fog:false,skinning:true})]),sv=[],bg=scene.background,cc=new THREE.Color();for(const[P]of S.F)P.g.traverse(o=>{if(o.isMesh&&o.material){sv.push([o,o.material,o.layers.mask]);o.material=o.isSkinnedMesh?M[1]:M[0];o.layers.set(5)}});
-   try{renderer.getClearColor(cc);const ca=renderer.getClearAlpha(),sm=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;scene.background=DS14.bk||(DS14.bk=new THREE.Color(0));renderer.setClearColor(0,1);cam.layers.set(5);const w=W>>1,hh=H>>1,rt=new THREE.WebGLRenderTarget(w,hh),px=new Uint8Array(w*hh*4);renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,w,hh,px);renderer.setRenderTarget(null);rt.dispose();renderer.setClearColor(cc,ca);renderer.shadowMap.autoUpdate=sm;
-    for(let y=0;y<H;y++){const sy=(hh-1-(y>>1))*w;for(let x=0;x<W;x++)if(px[(sy+(x>>1))*4]>40)R.dep[y*W+x]=zf}}finally{renderer.setRenderTarget(null);scene.background=bg;sv.forEach(([o,m,l])=>{o.material=m;o.layers.mask=l})}}
-  const fmm=12/Math.tan(fv*Math.PI/360),K=k?13:9;(S.raw=S.raw||[]).push({R,W,H,zf,fmm,N:fmm*fmm*(H/24)/(K*(zf*1000-fmm)),k})}
+  let A=null;if(R.dep){const M=DS14.mm||(DS14.mm=[new THREE.MeshBasicMaterial({color:'#fff',fog:false}),new THREE.MeshBasicMaterial({color:'#fff',fog:false,skinning:true})]),sv=[],bg=scene.background,cc=new THREE.Color();for(const P of only||[...S.F.keys()])P.g.traverse(o=>{if(o.isMesh&&o.material){sv.push([o,o.material,o.layers.mask]);o.material=o.isSkinnedMesh?M[1]:M[0];o.layers.set(5)}});
+   try{renderer.getClearColor(cc);const ca=renderer.getClearAlpha(),sm=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;scene.background=DS14.bk||(DS14.bk=new THREE.Color(0));renderer.setClearColor(0,1);cam.layers.set(5);const w=k?W:W>>1,hh=k?H:H>>1,rt=new THREE.WebGLRenderTarget(w,hh),px=new Uint8Array(w*hh*4);renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,w,hh,px);renderer.setRenderTarget(null);rt.dispose();renderer.setClearColor(cc,ca);renderer.shadowMap.autoUpdate=sm;
+    if(k){A=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let n=0,c=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const X=x+u,Y=H-1-y+v;if(X<0||Y<0||X>=W||Y>=H)continue;const g=u||v?1:2;c+=g;if(px[(Y*W+X)*4]>40)n+=g}A[y*W+x]=Math.max(0,Math.min(1,(n/c-.25)/.6))}}
+    else for(let y=0;y<H;y++){const sy=(hh-1-(y>>1))*w;for(let x=0;x<W;x++)if(px[(sy+(x>>1))*4]>40)R.dep[y*W+x]=zf}}finally{renderer.setRenderTarget(null);scene.background=bg;sv.forEach(([o,m,l])=>{o.material=m;o.layers.mask=l})}}
+  const fmm=12/Math.tan(fv*Math.PI/360),K=k?34:9;(S.raw=S.raw||[]).push({R,B,A,W,H,zf,fmm,N:fmm*fmm*(H/24)/(K*(zf*1000-fmm)),k})}
  catch(e){renderer.setRenderTarget(null);console.error('ds14snap',e)}
  hid.forEach(o=>o.visible=true);const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');shutter()}
 // develop both frames after the shutter and lay them out as one print: the group large, the close-up and the signatures below
-function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14.look||'nat',cv=[];const dev=i=>{if(i<Q.length){const q=Q[i];try{const px=mDevelop(q.R.col,q.R.dep,q.W,q.H,{zf:q.zf,fmm:q.fmm,N:q.N,look:lk}),c=document.createElement('canvas');c.width=q.W;c.height=q.H;const x=c.getContext('2d'),id=x.createImageData(q.W,q.H);id.data.set(px);x.putImageData(id,0,0);cv[q.k]=c}catch(e){console.error(e)}q.R=null;setTimeout(()=>dev(i+1),30);return}
+function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14.look||'nat',cv=[];const dev=i=>{if(i<Q.length){const q=Q[i];try{const o={zf:q.zf,fmm:q.fmm,N:q.N,look:lk},cut=q.A&&q.B&&q.B.dep,px=cut?mDevelop(q.B.col,q.B.dep,q.W,q.H,o):mDevelop(q.R.col,q.R.dep,q.W,q.H,o);if(cut){const f=mDevelop(q.R.col,null,q.W,q.H,o);for(let i=0;i<q.A.length;i++){const a=q.A[i];if(a)for(let c=0;c<3;c++)px[i*4+c]+=(f[i*4+c]-px[i*4+c])*a}}const c=document.createElement('canvas');c.width=q.W;c.height=q.H;const x=c.getContext('2d'),id=x.createImageData(q.W,q.H);id.data.set(px);x.putImageData(id,0,0);cv[q.k]=c}catch(e){console.error(e)}q.R=q.B=q.A=null;setTimeout(()=>dev(i+1),30);return}
   if(!cv[0])return;const W=1300,m=50,b=cv[1]?347:200,H=m+800+34+b+m,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fdfcf9';g.fillRect(0,0,W,H);g.drawImage(cv[0],m,m);let x0=m;const y0=m+800+34;if(cv[1]){g.drawImage(cv[1],m,y0,520,347);x0=m+520+44}
   const d=new Date(),z=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate());g.textBaseline='alphabetic';g.fillStyle='#b02a63';g.font='800 50px "Noto Sans KR",sans-serif';g.fillText(TC('다시봄')+' × '+TC('남대문'),x0,y0+56);g.fillStyle='#6b6168';g.font='500 25px "Noto Sans KR",sans-serif';g.fillText(ds+' · '+TC('숭례문 광장 버스킹'),x0,y0+98);
   // the members sign in their own colour
