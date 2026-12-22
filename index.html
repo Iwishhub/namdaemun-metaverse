@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.179-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.180-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -7827,7 +7827,9 @@ function n13Meet(P,Q,R,t){const now=rx10Now();
   emote(P,L[0],1.8,1);setTimeout(()=>SAFE(()=>emote(Q,L[1],1.8,1)),1300);n12Bump(P,Q,.03,'meet');N13.st.meet++;return true}
  if(R.f<-.3){if(!n12PairOK(P,Q,t,60))return false;for(const[a,b]of[[P,Q],[Q,P]]){const ax=a.g.position.x,az=a.g.position.z;a.n13c={x:2*ax-b.g.position.x,z:2*az-b.g.position.z,until:t+2}}if(rnd()<.35)e9Icon(P,'😒',1);N13.st.cold++;return true}return false}
 // giving way: the junior steps to the side, stops and bows; the elder nods and walks on
-function n13Yield(J,S,t){if(!n12PairOK(J,S,t,60))return false;const[dx,dz]=n13Dir(J),sx=S.g.position.x-J.g.position.x,sz=S.g.position.z-J.g.position.z,side=(sx*-dz+sz*dx)>0?-1:1;
+// v10.179 (stage-3 check 2026-12-23: on a phone 24 give-ways in 2 minutes, one every 5 s, read as a ritual): a person gives way at most
+// once in 40 s, a fresh give-way waits 4 s after the last one nearby, and only 6 in 10 meetings end in a bow (the rest just step aside)
+function n13Yield(J,S,t,force){if(!force&&(t<(J.yc13||0)||t<(N13.yt||0)))return false;if(!n12PairOK(J,S,t,60))return false;J.yc13=t+40;N13.yt=t+4;if(!force&&rnd()>.6){J.y13=0;return false}const[dx,dz]=n13Dir(J),sx=S.g.position.x-J.g.position.x,sz=S.g.position.z-J.g.position.z,side=(sx*-dz+sz*dx)>0?-1:1;
  const dur=1.9+rnd()*.6;n13Start(J,{k:'yield',Q:S,until:t+dur},t);J.y13=side*.75;rx10Do(J,'bow',1.3,.35,{deep:n13Rank(S)-n13Rank(J)>=2?.42:.3});rx10Do(S,'nod',1,.7);
  if(rnd()<.6)emote(J,n13Pick(n13Rank(J)===0?N13L.yJk:N13L.yJ),1.6,1);if(rnd()<.4)setTimeout(()=>SAFE(()=>emote(S,n13Pick(N13L.yS),1.5,1)),1100);N13.st.yield++;return true}
 function n13Regular(P,V,t){if(t<(V.rg13||0)||!n12PairOK(P,V,t,60))return false;V.rg13=t+20;emote(V,n13Pick(N13L.reg),1.8,1);V.pk='call';V.pt=1.8;rx10Do(P,'nod',1,.5);
@@ -7881,7 +7883,7 @@ N13.sum=()=>({st:N13.st,act:N13.act.size,ms:+N13.ms.toFixed(3)});
 // test: make the nearest free walker do k (meet, yield, regular, pause, choose, fidget, gat, turn)
 N13.test=k=>{const t=EMO9.t||0,now=rx10Now();const L=EWALK.filter(P=>n13Free(P,now)).sort((a,b)=>a.g.position.distanceTo(pos)-b.g.position.distanceTo(pos));const P=L[0];if(!P)return'none';
  if(k==='meet'||k==='yield'){const Q=L.slice(1).sort((a,b)=>a.g.position.distanceTo(P.g.position)-b.g.position.distanceTo(P.g.position))[0];if(!Q)return'no pair';N12.pairT.clear();
-  if(k==='meet')return n13Meet(P,Q,n12Set(P,Q,{f:.6,fam:.6,k:'friend'}),t)?'meet':'fail';const rp=n13Rank(P),rq=n13Rank(Q);return n13Yield(rp<=rq?P:Q,rp<=rq?Q:P,t)?'yield':'fail'}
+  if(k==='meet')return n13Meet(P,Q,n12Set(P,Q,{f:.6,fam:.6,k:'friend'}),t)?'meet':'fail';const rp=n13Rank(P),rq=n13Rank(Q);return n13Yield(rp<=rq?P:Q,rp<=rq?Q:P,t,1)?'yield':'fail'}
  if(k==='regular'){const V=n13Vend().sort((a,b)=>a.g.position.distanceTo(P.g.position)-b.g.position.distanceTo(P.g.position))[0];if(!V)return'no vendor';V.rg13=0;N12.pairT.clear();return n13Regular(P,V,t)?'regular':'fail'}
  if(k==='vchat'){N13.vt=0;N12.pairT.clear();n13VendorLife(t);return'vchat'}
  return n13Imperfect(P,t,k==='gat'?'fidget':k)?k:'fail'};
