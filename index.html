@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.173-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.174-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -9502,7 +9502,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.172 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.174 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -9747,8 +9747,30 @@ function ht9Visit(m){const e=m.f.eras[0];try{closeCard()}catch(x){}try{setEra(e)
 function ht9VisitEnd(byBtn){const c=HT9V.cur;HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;if(!c)return;if(era===c.era){try{setEra('now')}catch(x){}toast(TC(byBtn?'현대로 돌아왔어요':'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요'))}}
 setInterval(()=>{try{const c=HT9V.cur;if(!c)return;if(window.__in)return;if(era!==c.era){HT9V.cur=null;if(HT9V.ring)HT9V.ring.visible=false;if(HT9V.btn)HT9V.btn.hidden=true;return}
  const d=Math.hypot(pos.x-c.x,pos.z-c.z);if(d>HT9V.r){ht9VisitEnd(0);return}if(d>HT9V.r-HT9V.warn){if(!c.warned){c.warned=1;toast(TC('조금 더 가면 현대로 돌아가요'))}}else if(d<HT9V.r-HT9V.warn-6)c.warned=0}catch(e){}},250);
-Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.172 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// v10.174 (사용자 요청 2026-12-20): 옛 모습 보러 간 뒤 도슨트를 들으면, 해설사를 따라 걷다 노란 선을 넘어 현대로 돌아와 버렸음.
+// 이제 도슨트를 따라가는 동안(해설사 40m 안, 걷는 구간은 55m), 또 친구를 따라가는 동안(친구 25m 안)은 5초마다 노란 고리의 중심을 내 자리로 다시 잡음.
+// 5초: 뛰어도 20m 남짓이라 경고선(58m)까지 한참 남고, 고리가 너무 자주 움직여 어지럽지도 않은 간격.
+// 고리는 나에게만 보임. 친구와 함께면 내가 옛 모습을 열 때 가까이 있거나 서로 따라가는 친구도 같은 고리로 함께 감.
+// 투어가 끝나거나 일행에서 떨어지면 그 자리에서 내 고리를 한 번 새로 잡고(나만), 그 고리를 넘으면 현대로 돌아오며 시간여행으로 언제든 다시 갈 수 있다고 알려 줌.
+HT9V.rc=5;HT9V.keepR=25;HT9V.tourR=40;HT9V.lastK=0;HT9V.rt=0;
+function ht9Keep(){try{if(typeof tour!=='undefined'&&tour&&tour.T&&doc&&doc.g&&doc.g.visible&&Math.hypot(doc.g.position.x-pos.x,doc.g.position.z-pos.z)<(tour.state==='walk'?HT9V.tourR+15:HT9V.tourR))return 'tour'}catch(e){}
+ try{if(typeof FR9!=='undefined'&&FR9.follow){const[,P]=fr9PeerBy(FR9.follow);if(P&&P.e===era&&Math.hypot(P.tx-pos.x,P.tz-pos.z)<HT9V.keepR)return 'friend'}
+  for(const[,P]of peers)if(P.pid&&fr9Is(P.pid)&&P.fo===FR9.pid&&P.e===era&&Math.hypot(P.tx-pos.x,P.tz-pos.z)<HT9V.keepR)return 'friend'}catch(e){}return 0}
+function ht9Center(x,z){const c=HT9V.cur;if(!c)return;c.x=x;c.z=z;c.warned=0}
+setInterval(()=>{try{const c=HT9V.cur;if(!c||window.__in||era!==c.era)return;
+ if(HT9V.ring){const R=HT9V.ring.position;R.x+=(c.x-R.x)*.35;R.z+=(c.z-R.z)*.35}
+ const k=ht9Keep(),now=performance.now()/1000;
+ if(k){if(now-HT9V.rt>=HT9V.rc||Math.hypot(pos.x-c.x,pos.z-c.z)>40){HT9V.rt=now;ht9Center(pos.x,pos.z)}}
+ else if(HT9V.lastK){ht9Center(pos.x,pos.z);toast(TC(HT9V.lastK==='tour'?'투어가 끝나 이 자리에서 옛 모습 구경 범위를 다시 잡았어요':'일행과 떨어져 이 자리에서 내 구경 범위를 다시 잡았어요'))}
+ HT9V.lastK=k}catch(e){}},250);
+// 친구와 함께: 내가 옛 모습을 열면 가까이 있거나 서로 따라가는 친구에게 알림 → 그 친구도 같은 시대·같은 고리로
+{const _v=ht9Visit;ht9Visit=function(m){const r=_v.apply(this,arguments);try{const c=HT9V.cur;if(c&&!m.__fr&&typeof wsOk!=='undefined'&&wsOk&&Object.keys(FR9.fr||{}).length)mpPub('f',{t:'hv',id:myId,pid:FR9.pid,n:MPS.nick.slice(0,16),x:+c.x.toFixed(1),z:+c.z.toFixed(1),e:c.era,fo:FR9.follow||''})}catch(e){}return r}}
+{const _on=mpOn;mpOn=function(m){if(m&&m.t==='hv'&&m.id!==myId){try{if(!fr9Is(m.pid))return;const[,P]=fr9PeerBy(m.pid);const near=P&&Math.hypot(P.tx-pos.x,P.tz-pos.z)<30;
+  if(!(near||FR9.follow===m.pid||m.fo===FR9.pid))return;if(HT9V.cur&&HT9V.cur.era===m.e)return;if(!ERAS.find(x=>x.id===m.e))return;
+  ht9Visit({f:{eras:[m.e]},x:+m.x,z:+m.z,__fr:1});if(HT9V.cur&&Math.hypot(pos.x-HT9V.cur.x,pos.z-HT9V.cur.z)>HT9V.r-HT9V.warn-3){ht9Center(pos.x,pos.z);if(HT9V.ring)HT9V.ring.position.set(pos.x,.06,pos.z)}if(HT9V.cur)toast(TCF('{0}님과 함께 옛 모습을 보러 왔어요',clean(m.n).slice(0,16)))}catch(e){}return}return _on(m)}}
+{const _e=ht9VisitEnd;ht9VisitEnd=function(byBtn){const had=!!HT9V.cur;_e(byBtn);HT9V.lastK=0;if(had&&era==='now')setTimeout(()=>{try{toast(TC('위의 「시간여행」에서 언제든 다시 과거를 찾아갈 수 있어요'))}catch(e){}},1800)}}
+Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'투어가 끝나 이 자리에서 옛 모습 구경 범위를 다시 잡았어요':['The tour is over, so your old-times area now starts here','ツアーが終わったので、ここから昔の姿を見る範囲を取り直しました','导览结束了，旧貌参观范围已从这里重新设定'],'일행과 떨어져 이 자리에서 내 구경 범위를 다시 잡았어요':['You left the group, so your own area now starts here','グループから離れたので、ここから自分の範囲を取り直しました','你离开了同伴，从这里重新设定了自己的范围'],'{0}님과 함께 옛 모습을 보러 왔어요':['You came to see the old times with {0}','{0}さんと一緒に昔の姿を見に来ました','和{0}一起来看旧貌了'],'위의 「시간여행」에서 언제든 다시 과거를 찾아갈 수 있어요':['You can visit the past again any time from 「Time travel」 at the top','上の「タイムトラベル」からいつでもまた過去を訪ねられます','随时可以从上方的「时间旅行」再次回到过去'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
+// ---------- v10.174 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -10691,7 +10713,7 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.172 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---------- v10.174 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -10711,7 +10733,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.172 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.174 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -10730,7 +10752,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.172 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.174 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -10742,7 +10764,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.172 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.174 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
