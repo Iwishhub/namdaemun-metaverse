@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.207-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.207b-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -9346,11 +9346,12 @@ function emo10(){const b=document.getElementById('emoBar');if(!b)return;if(match
 {const kp=load('ndm-keep',[]);Object.defineProperty(CAT,'_keep',{value:Array.isArray(kp)?kp:[],enumerable:false});
  const raw=id=>{const[k,i]=String(id).split('#');return(CAT[k]&&CAT[k][+i])||''},nm=r=>String(r).split('|')[0];
  const own=()=>[...new Set([...Object.keys(inv).filter(k=>inv[k]>0),...Object.values(wear).filter(Boolean)])];
- const tag=()=>{const o={};for(const id of own()){const r=raw(id);if(r)o[id]=r}save('ndm-invn',o)};
+ let ready=0;/* 시대 가게(h50_*) 목록은 이 뒤에서 만들어지므로, 게임 코드가 다 끝난 뒤(RG2.start)에만 이름표를 비교하고 쓴다. 먼저 돌리면 멀쩡한 물건이 '없어진 물건'으로 잡힌다(v10.207 문제) */
+ const tag=()=>{if(!ready)return;const T=load('ndm-invn',{})||{},o={};for(const id of own()){const r=raw(id)||T[id];if(r)o[id]=r}save('ndm-invn',o)};
  const fix=()=>{const T=load('ndm-invn',{})||{},mv={};let ix=null;
-  for(const id of own()){const old=T[id];if(!old||nm(raw(id))===nm(old))continue;
+  for(const id of own()){const kept=id.startsWith('_keep#'),old=kept?raw(id):T[id];if(!old||(!kept&&nm(raw(id))===nm(old)))continue;
    if(!ix){ix={};for(const k of Object.keys(CAT))CAT[k].forEach((r,i)=>{(ix[nm(r)]=ix[nm(r)]||[]).push(k+'#'+i)});CAT._keep.forEach((r,i)=>{(ix[nm(r)]=ix[nm(r)]||[]).push('_keep#'+i)})}
-   const c=ix[nm(old)]||[],sh=id.split('#')[0];let to=c.find(x=>x.split('#')[0]===sh)||c[0];
+   const c=ix[nm(old)]||[],sh=id.split('#')[0];let to=(!kept&&c.find(x=>x.split('#')[0]===sh))||c.find(x=>!x.startsWith('_keep#')&&raw(x)===old)||c[0];if(to===id)continue;/* 남겨 둔 물건이 다시 팔리면 제자리로 */
    if(!to){CAT._keep.push(old);to='_keep#'+(CAT._keep.length-1);ix[nm(old)]=[to];save('ndm-keep',CAT._keep)}
    mv[id]=to}
   if(!Object.keys(mv).length)return 0;
@@ -9361,7 +9362,7 @@ function emo10(){const b=document.getElementById('emoBar');if(!b)return;if(match
  // 돈은 '얼마 늘고 줄었는지'를 저장된 값에 더한다: 다른 창이 그사이 저장한 돈을 덮어쓰지 않게(save가 부름)
  let base=wallet;const cur=()=>{const v=load('ndm-money',null);return v!=null&&isFinite(v)&&v>=0?+v:null};
  const money=v=>{const c=cur();if(c!=null&&c!==base&&!(window.AT9&&AT9.on))v=Math.max(0,c+v-base);base=wallet=v;return v};
- window.RG2={on:1,tag,fix,money};if(fix())draw();tag();if(window.RG1)RG1.sync(raw);
+ window.RG2={on:1,tag,fix,money,start(){if(ready)return;ready=1;if(fix())draw();tag();if(window.RG1)RG1.sync(raw)}};
  addEventListener('storage',e=>{if(!e.key||e.newValue==null||(window.AT9&&AT9.on))return;const v=load(e.key,null);if(v==null)return;/* 늦게 온 옛 알림 대신 지금 저장된 값을 읽는다 */
   const add=(S)=>{if(Array.isArray(v))v.forEach(x=>S.add(x))},put=O=>{if(v&&typeof v==='object'){for(const k in O)delete O[k];Object.assign(O,v)}};
   switch(e.key){case'ndm-money':{const c=cur();if(c!=null){base=wallet=c;renderWallet()}}break;
@@ -12413,6 +12414,8 @@ if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wall
 // test hooks: AG16.fake(gap) writes a past day, AG16.reset() clears this visit's limits
 AG16.fake=(gap,D)=>{const d=agLoad();d.days[agDay(gap||1)]=D||{eras:['1897'],buys:[{n:'호떡',k:'x',c:'food'},{n:'스카프',k:'y',c:'goods'}],tour:1,show:1};d.told={};agSave()};
 AG16.reset=()=>{AG16.said.clear();AG16.n=0;AG16.mt=0;AG16.nt=0;try{MEM14.seen.clear()}catch(e){}};AG16.dump=()=>agLoad();AG16.sum=()=>({st:AG16.st,last:AG16.last,today:agToday(),ms:+AG16.ms.toFixed(3)});
+// RG2 시작: 모든 상품 목록이 만들어진 뒤라야 하므로 항상 게임 코드 맨 끝에 둘 것 (고객관리팀)
+try{window.RG2&&RG2.start()}catch(e){console.error(e)}
 
 }
 }
