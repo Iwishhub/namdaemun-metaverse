@@ -95,5 +95,5 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Light bodies are drawn from outside only: `outward()` turns parts that Blender left inside out and doubles small or flat ones. Never draw these double-sided, the doubled triangles fight.
 - `borrow()` gives the light body the shading directions of the detailed one. Without it cheeks and sleeves are blotchy at 3 m.
 - `game/panel.js`: the speed button counts everybody as moving (`NB3.all`), so the number is not flattering.
-- Server without GPU, show, 5 runs each, smallest value: before +15 % over the old bodies, now about +3 to +6 %. The user's phone showed 31.6 against 36.3 ms before this round.
+- Server without GPU, show, 5 runs each, smallest value: before +15 % over the old bodies, now about +3 to +6 %. The user measured 31.6 against 36.3 ms before this round (device not known).
 - Tests: `game/test/near-far.js`, `one-side.js`, `show-speed.js`.
