@@ -37,8 +37,18 @@ for s, g in (('l', 1), ('r', -1)):
     ax = g2b(arm).normalized(); t = PB['index_01_' + s].head - PB['pinky_01_' + s].head; t -= ax * t.dot(ax); f = g2b([0, 0, 1])       # knuckles in line with the figure's front
     a = t.angle(f) * (1 if ax.dot(t.cross(f)) > 0 else -1); a *= .85; spin('lowerarm_' + s, Quaternion(ax, a * .45)); spin('hand_' + s, Quaternion(ax, a * .55))
     side = (PB['index_01_' + s].head - PB['pinky_01_' + s].head).normalized()
-    for f, k in (('index', .8), ('middle', 1.), ('ring', 1.1), ('pinky', 1.15)):
-        for i, c in ((1, 14), (2, 22), (3, 14)): spin(f'{f}_0{i}_{s}', Quaternion(side, -g * math.radians(c * k)))
+    PALM = 1 if ax.cross((PB['index_01_' + s].head - PB['pinky_01_' + s].head)).dot(g2b([-g, 0, 0])) > 0 else -1      # which way along the palm's normal the palm faces (towards the thigh)
+    # fingers lie side by side like a hand at rest: first closed up next to the middle finger, then bent a little more towards the little finger
+    pn = ax.cross(side).normalized(); fd = lambda b, c: (PB[c].head - PB[b].head)
+    m_ = fd('middle_01_' + s, 'middle_02_' + s); m_ = (m_ - pn * m_.dot(pn)).normalized()
+    for f, sp in (('index', 2.5), ('ring', -2.), ('pinky', -3.5)):
+        q = fd(f'{f}_01_{s}', f'{f}_02_{s}'); q = (q - pn * q.dot(pn)).normalized(); to = Quaternion(m_.cross(side).normalized(), math.radians(sp)) @ m_
+        spin(f'{f}_01_{s}', q.rotation_difference(to))
+    for f, cs in (('index', (9, 17, 9)), ('middle', (14, 23, 13)), ('ring', (19, 27, 16)), ('pinky', (23, 29, 18))):
+        for i, c in enumerate(cs, 1): spin(f'{f}_0{i}_{s}', Quaternion(side, -g * math.radians(c)))
+    # the thumb rests along the edge of the palm instead of sticking out
+    for i, k in ((1, .45), (2, .55)):
+        q = fd(f'thumb_0{i}_{s}', f'thumb_0{i + 1}_{s}').normalized(); to = (m_ + side * .22 + pn * (.25 * PALM)).normalized(); r_ = q.rotation_difference(to); spin(f'thumb_0{i}_{s}', Quaternion().slerp(r_, k))
     hx = J0['anL'][0] / S; k = PB['thigh_' + s].head; aim('thigh_' + s, 'calf_' + s, [g * (hx * 1.02) - k.x, -(k.z - .47), 0]); aim('calf_' + s, 'foot_' + s, [g * hx - PB['calf_' + s].head.x, -1 * (PB['calf_' + s].head.z - .067), -.02])
 bpy.ops.object.mode_set(mode='OBJECT')
 for m in o.modifiers:

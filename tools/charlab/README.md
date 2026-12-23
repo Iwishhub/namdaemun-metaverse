@@ -3,7 +3,7 @@
 1. `node dump-current.js <three.min.js r128> current.json`: the two bodies as the game shows them now
 2. `tools/charbake` high-resolution bake of pm4 and hf1 (face, head, shoes) -> `two.json`
 3. `python body.py two.json man man.npz mpfb.zip` (and `woman`): MPFB body, posed and scaled to the game figure. MPFB: extensions.blender.org, 2.0.18
-   Then `python head.py two.json man man_head.npz` (and `woman`): the cartoon head. MPFB's head gives the structure; the face is rebuilt as one calm surface with a small nose, lips and chin along the middle, so it is smooth in front and still has a clear profile. `node faces.js <out dir>/faces.json [preview dir]` draws eyes, brows and mouth as line art (man: base/happy/beam/playful, woman: three variants, each with a `_talk` and `_ah` mouth that replaces the game's dark mouth disc), laid on as a front projection; the game's expressions pick the matching drawing. Proportions are general, not anyone's likeness.
+   Then `python head.py two.json man man_head.npz` (and `woman`): the cartoon head. MPFB's head gives the structure; the face is rebuilt as one calm surface with a small nose, lips and chin along the middle, so it is smooth in front and still has a clear profile. `game/face.js` draws eyes, brows and mouth as line art inside the game (`node faces.js <out.png>` makes a preview sheet) (man: base/happy/beam/playful, woman: three variants, each with a `_talk` and `_ah` mouth that replaces the game's dark mouth disc), laid on as a front projection; the game's expressions pick the matching drawing. Proportions are general, not anyone's likeness.
 4. `python build.py two.json man <dir>` (and `woman`, `hman`, `robe`): clothes cut from the body surface, hair, skeleton, `*_near.glb`, `*_far.glb`, `*_tiny.glb`
 5. `python pack.py <dir> two.json page`, then `node shoot.js page <three.min.js> out.jpg man stand,cheer full 0,60,120`
 
@@ -37,3 +37,11 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `side()` finds the leg of each trouser point by walking up the mesh from the knee. Going by left/right of the midline stitched the legs together, because the thighs touch.
 - Details that could not be checked against a source (cut of the coat, width of the ties) are kept plain.
 - The street has about 55 of them at once. Three levels now: `near` for the 6 people closest (4 on phones), `far`, and `tiny` beyond 20 m (14 m) or just out of view, where only the shadow can show. Ink lines for the 5 (3) closest. Server without GPU: 238 -> 261 ms (+10 %, 53 people); before these limits it was +39 %.
+
+## 9th round: different people, and a player who stands out
+- `game/face.js` makes the drawn face as SVG text from a few numbers. `gene(kind, seed)` mixes 7 eye types, 6 brow types, nose, mouth, moustache, wrinkles; `mood()` adds talking, smiling, laughing, sad, surprised, blinking. Painted on first use, 512 px close by and 256 px further off, dropped when unused. No face pictures in models.js any more.
+- `SHAPE` (nb3.js) reshapes the resting model in the vertex shader: jaw, cheeks, chin, nose, head size, girth, belly, chest. One model, any number of builds, no extra download. `TYPES` holds the mix (slim + standard 60 %, average 17 %), dealt like cards. Old people have their own three builds.
+- The player keeps the big bright eyes, full colours, hair shine, a warm rim light and a stronger ink line; people of the street are drawn with smaller, darker eyes, duller cloth and varied skin tones.
+- Hands: `body.py` closes the fingers and lays the thumb along the palm. `both()` (nb3.js) lets hands meet: laid one over the other (man left on top, woman right), or palm to palm for clapping.
+- Galmo: worn over the gat (Encyclopedia of Korean Culture, E0000643). Folded ones in museums are about 32 cm long (Hopp Museum 2017.138.1; AGGV 14775), which is the slope from tip to rim, so on a 50 cm gat it stands about 20 cm high instead of the earlier 37 cm.
+- Server without GPU: 227 -> 243 ms (+7 %, 56 people).
