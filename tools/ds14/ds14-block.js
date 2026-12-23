@@ -7,8 +7,9 @@
 // Round 2: the player who stands still watches the stage, can dance along, sway, wave a light stick or sing; the people
 // already on the plaza (strollers, onlookers, passers-by up to 45 m) glance or walk over and react by age and temper;
 // the members are easy to tell apart (hair, stage wear, name tags, own signature pose); the photo is a real group shot.
-// Moves: single everyday gestures only (counting on fingers, looking away, hands under the chin). No choreography,
-// name, face or song of a real group is reproduced.
+// Moves: single gestures and a few group 'cuts' of the kind many stage dances share (hand on the shoulder with the other arm out, a low
+// hip sway, both arms up). Their order, timing and formation are our own. No choreography, name, face, body or song of a real person is
+// reproduced. Round 3 (user, 12-23): office stage wear (shirt, tie, high-waist pencil skirt or slacks), stage proportions, a livelier song.
 const DS14={on:localStorage.getItem('ndm-ds14')!=='off',S:null,next:0,wait:0,btn:null,M:[],X:[],props:null,mk:0,n:0};window.DS14=DS14;
 Object.assign(I18N.CT,{
  "⭐ 오늘의 스타 '다시봄'이 숭례문 광장에서 깜짝 버스킹을 한대요!":["⭐ Today's star DASIBOM is about to busk on Sungnyemun Plaza!","⭐ 今日のスター「タシボム」が崇礼門広場でサプライズ路上ライブ!","⭐ 今日明星「再见春天」将在崇礼门广场快闪路演!"],
@@ -27,8 +28,8 @@ const DSP={id:'dasibom',mood:'comeback',title:"'다시, 봄'",cap:'8년 만에 �
  say:{young:['짧은 영상에서 본 그 노래다!','이 춤 요즘 다들 따라 하잖아','찍어, 찍어!'],adult:['이 노래 우리 때 진짜 많이 들었는데!','8년 만이라니… 반갑다','옛날 생각난다'],middle:['어머, 하나도 안 변했네','우리 애 어릴 때 듣던 노래야','다시 모이니 보기 좋다'],senior:['젊은 사람들이 곱네그려','잘한다, 잘해!'],child:['나도 할래!','우와, 춤춘다!']},
  far:['저기 무슨 공연 하나 봐','노랫소리 들리지? 가 보자']};
 const DSK=['film','copy','beat','stick','nod','slow','hop'];
-const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#f2709c',acc:'#b02a63',hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#38bd94',acc:'#0f7256',hair:'#3f6f62',own:['sprout','wow','cheek']},
- {v:'f4',name:'햇살',mk:'☀️',top:'#f7b531',acc:'#c0600c',hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#9478e4',acc:'#4f33a6',hair:'#a893dc',own:['fly','cool','v']}];
+const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#f3b3ca',acc:'#c23a74',st:0,hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#a2dcc6',acc:'#157a5c',st:1,hair:'#3f6f62',own:['sprout','wow','cheek']},
+ {v:'f4',name:'햇살',mk:'☀️',top:'#f9e2a0',acc:'#c0600c',st:2,hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#c5b6f0',acc:'#5a3cb4',st:3,hair:'#a893dc',own:['fly','cool','v']}];
 // signature poses, in the same form as the photo poses (arms[0] is the right arm: shoulder x, z, elbow x, z)
 const DSPO={bloom:{id:'bloom',face:'happy',a0:[-.78,.2,-2.3,0],a1:[-.78,-.2,-2.3,0],tz:.05,hz:.12},sprout:{id:'sprout',face:'cute',a0:[0,-2.8,0,-1.45],a1:[0,.62,0,-1.6],tz:-.05,hz:-.12},
  sun:{id:'sun',face:'grin',a0:[0,-2.5,0,-.85],a1:[0,2.5,0,.85],tz:0,hz:.05},fly:{id:'fly',face:'happy',a0:[-1.0,.62,-1.55,0],a1:[-1.0,-.62,-1.55,0],tz:.07,hz:-.14},
@@ -43,24 +44,46 @@ function ds14Pin(P,col,d){try{P.g.updateMatrixWorld(true);const B=new THREE.Box3
  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.026,7,6),L(col));const a=i/5*6.283;m.position.set(0,Math.cos(a)*.03,Math.sin(a)*.03);m.scale.x=.55;g.add(m)}const c=new THREE.Mesh(new THREE.SphereGeometry(.017,7,6),L('#fff4b0'));c.position.x=.008;g.add(c);
  const w=new THREE.Vector3(B.max.x-.014,B.max.y-(B.max.y-B.min.y)*.26,(B.min.z+B.max.z)/2+.02);P.head.worldToLocal(w);g.position.copy(w);P.head.add(g);
  const mo=NC.V[P.nc]&&NC.V[P.nc].mouth;if(mo){const a=new THREE.Vector3(-.086,mo[1]+.055,mo[2]-.085),b=new THREE.Vector3(-.03,mo[1]-.012,mo[2]+.022),v=b.clone().sub(a),k=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,v.length(),5),L('#2b2b30'));k.position.copy(a).addScaledVector(v,.5);k.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());P.head.add(k);const t=new THREE.Mesh(new THREE.SphereGeometry(.0105,8,6),L('#1c1c20'));t.position.copy(b);P.head.add(t)}}catch(e){}}
-// stage wear painted in the shader from the body's own rest position: white collar, cuffs and arm stripes, a flower on the chest,
-// a belt, a pleated white skirt with two hem lines (or a side stripe on trousers). No extra meshes or textures.
-const DSPAT={top:`{ float ax=abs(vDs.x), y=vDs.y; vec3 wh=vec3(.98,.96,.93);
-  if(ax>.172){ if(y<.90) diffuseColor.rgb=wh; else if(y<.915) diffuseColor.rgb=dsA; else if((y>1.0&&y<1.022)||(y>1.045&&y<1.067)) diffuseColor.rgb=wh; }
-  else { if(y<1.10) diffuseColor.rgb=dsA; else if(y<1.112) diffuseColor.rgb=wh; }
-  if(y>1.405) diffuseColor.rgb=wh; else if(y>1.39&&ax<.172) diffuseColor.rgb=dsA;
-  if(vDs.z>.0){ vec2 q=vec2(vDs.x,y-1.265); float r=length(q), a=atan(q.x,q.y); if(r<.034*(1.+.38*cos(5.*a))) diffuseColor.rgb=wh; if(r<.013) diffuseColor.rgb=vec3(1.,.82,.25); } }`,
- skirt:`{ float y=vDs.y, a=atan(vDs.x,vDs.z); float k=step(0.,sin(a*18.)); diffuseColor.rgb*=mix(1.,.9,k); if((y>.60&&y<.622)||(y>.645&&y<.70)) diffuseColor.rgb=dsA; else if(y>1.06) diffuseColor.rgb=dsA; }`,
- pants:`{ float y=vDs.y, ax=abs(vDs.x); if(ax>mix(.118,.172,clamp((y-.1)/.9,0.,1.))) diffuseColor.rgb=dsB; if(y>1.06) diffuseColor.rgb=dsA; }`};
-function ds14Cloth(m,kind,col,d){const q=m.material.clone();q.userData={};q.color=new THREE.Color(col);ncToon(q);if(CD1.on)CD1.patch(q);q.userData.cd1=1;q.skinning=!!m.isSkinnedMesh;const b0=q.onBeforeCompile,A={value:new THREE.Color(d.acc)},B={value:new THREE.Color(d.top)};
- q.onBeforeCompile=(sh,r)=>{b0.call(q,sh,r);sh.uniforms.dsA=A;sh.uniforms.dsB=B;sh.vertexShader='varying vec3 vDs;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDs = position;');sh.fragmentShader='varying vec3 vDs; uniform vec3 dsA; uniform vec3 dsB;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+DSPAT[kind])};q.customProgramCacheKey=()=>'ds14_'+kind+(m.isSkinnedMesh?'s':'');m.material=q}
-function ds14Wear(P,d){try{const pants=/^f(2|4|11)$/.test(d.v),hm=ncP(d.hair,NC_OFS(2)),bt=ncP('#fbf7f0');P.hair.forEach(h=>{if(h.isMesh)h.material=hm});
- P.g.traverse(m=>{if(!m.isMesh)return;const k=m.userData.nc8;if(k==='top')ds14Cloth(m,'top',d.top,d);else if(k==='bottom')ds14Cloth(m,pants?'pants':'skirt','#fbf7ee',d);else if(k==='shoes')m.material=m.isSkinnedMesh?ncSk(bt):bt})}catch(e){console.warn('ds14wear',e)}}
+// stage wear painted in the shader from the body's own rest position, no extra meshes or textures: a pastel shirt with collar, buttons and
+// cuffs, a striped tie (ribbon, tie, vest and tie, loosened tie), a dark high-waist pencil skirt or slacks, sheer black stockings
+const DSC='#2c3142',DSPAT={shirt:`{ float ax=abs(vDs.x), y=vDs.y; bool fr=vDs.z>0.; vec3 wh=vec3(.99,.98,.97), sh=diffuseColor.rgb;
+  if(vDa<.5){ if(y<1.055) discard;
+   if(fr&&ax<.0032) diffuseColor.rgb*=.8; if(fr){ float b=abs(fract(y*16.)-.5)/16.; if(length(vec2(vDs.x-.0,b))<.0062) diffuseColor.rgb=wh; }
+   if(dsS>1.5&&dsS<2.5&&ax<.138&&y<1.445&&!(fr&&ax<(y-1.17)*.42)) diffuseColor.rgb=dsC*1.15;
+   if(dsS>.5&&fr){ float lo=dsS>2.5?.03:0., kn=1.392-lo, w=y>kn?.0165:mix(.0115,.0285,clamp((kn-y)/.22,0.,1.)); w=min(w,(y-1.135)*1.1); if(y<1.418-lo&&ax<w){ float t=step(.62,fract((y+vDs.x*.8)*24.)); diffuseColor.rgb=mix(dsA,mix(dsA,vec3(1.),.62),t); if(abs(y-kn)<.0022) diffuseColor.rgb=dsA*.55; } }
+   if(fr&&y>1.34){ float e=y-(1.362+abs(ax-.05)*1.25); if(e>0.&&ax>.012&&ax<.105) diffuseColor.rgb=e<.0045?sh*.72:wh; } else if(y>1.425) diffuseColor.rgb=wh; }
+  else { if(y<.905) diffuseColor.rgb=wh; else if(y<.912) diffuseColor.rgb=sh*.7; } }`,
+ pencil:`{ float y=vDs.y; diffuseColor.rgb=dsC; if(y>1.055) diffuseColor.rgb=dsC*1.35; else if(y>1.047) diffuseColor.rgb=dsC*.6; if(y<.628&&y>.616) diffuseColor.rgb=dsA; if(vDs.x>.062&&vDs.x<.0665&&vDs.z>0.&&y<.76) diffuseColor.rgb=dsC*.5; }`,
+ slacks:`{ float y=vDs.y, ax=abs(vDs.x); diffuseColor.rgb=dsC; if(vDs.z>0.&&abs(ax-.088)<.0035&&y<.98) diffuseColor.rgb=dsC*1.6; if(y>1.055) diffuseColor.rgb=dsC*1.35; }`,
+ hose:`{ if(vDa<.5&&vDs.y<1.2){ if(vDs.y>.66) discard; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.095,.13),.8); } }`};
+// marks which vertices belong to the arms (bones 5-8), and tucks the shirt into the waistband
+function ds14Arm(m,kind){const g=m.geometry.clone(),p=g.attributes.position,N=p.count,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,a=new Float32Array(N);if(SI)for(let i=0;i<N;i++){for(let j=0;j<4;j++){const b=SI.array[i*4+j];if(b>4&&b<9)a[i]+=SW.array[i*4+j]}}
+ if(kind==='shirt')for(let i=0;i<N;i++){const y=p.getY(i);if(a[i]<.5&&y<1.2){const f=Math.min(1,(1.2-y)/.11),q=1-.17*f*f*(3-2*f);p.setXYZ(i,p.getX(i)*q,y,p.getZ(i)*q)}}
+ if(kind==='slacks')for(let i=0;i<N;i++){const y=p.getY(i);if(y>.84){const x=p.getX(i),lim=y>1.03?.138:y>.95?.138+(1.03-y)*.225:.156+(.95-y)*.15,ax=Math.abs(x),k=lim*.8;if(ax>k)p.setX(i,Math.sign(x)*(k+(lim-k)*Math.min(1,(ax-k)/(.215-k))))}}
+ g.setAttribute('dsArm',new THREE.BufferAttribute(a,1));m.geometry=g}
+function ds14Cloth(m,kind,col,d){const q=m.material.clone();q.userData={};q.color=new THREE.Color(col);ncToon(q);if(CD1.on)CD1.patch(q);q.userData.cd1=1;q.skinning=!!m.isSkinnedMesh;if(kind==='shirt')q.side=THREE.DoubleSide;ds14Arm(m,kind);const b0=q.onBeforeCompile,A={value:new THREE.Color(d.acc)},C={value:new THREE.Color(DSC)},T={value:d.st||0};
+ q.onBeforeCompile=(sh,r)=>{b0.call(q,sh,r);sh.uniforms.dsA=A;sh.uniforms.dsC=C;sh.uniforms.dsS=T;sh.vertexShader='varying vec3 vDs; varying float vDa; attribute float dsArm;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDs = position; vDa = dsArm;');sh.fragmentShader='varying vec3 vDs; varying float vDa; uniform vec3 dsA; uniform vec3 dsC; uniform float dsS;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+DSPAT[kind])};q.customProgramCacheKey=()=>'ds14_'+kind+(m.isSkinnedMesh?'s':'');m.material=q}
+// the flared skirt of the body, drawn in to a knee-length pencil line; the cloth follows both thighs so a wide stance stays covered
+function ds14Pencil(m){const g=m.geometry.clone(),p=g.attributes.position,N=p.count,X=new Float32Array(80),Z0=new Float32Array(80),Z1=new Float32Array(80),bin=y=>Math.max(0,Math.min(79,Math.floor(y/.02)));let lo=9;for(let i=0;i<N;i++){const k=bin(p.getY(i));lo=Math.min(lo,p.getY(i));for(let e=-2;e<=2;e++){const q=Math.max(0,Math.min(79,k+e));X[q]=Math.max(X[q],Math.abs(p.getX(i)));Z1[q]=Math.max(Z1[q],p.getZ(i));Z0[q]=Math.max(Z0[q],-p.getZ(i))}}
+ const lerp=(y,L)=>{for(let i=1;i<L.length;i++)if(y>=L[i][0]){const a=L[i-1],b=L[i];return b[1]+(a[1]-b[1])*(y-b[0])/(a[0]-b[0])}return L[L.length-1][1]},RX=[[1.12,.136],[1.03,.142],[.96,.158],[.87,.174],[.74,.170],[.56,.150]],F=[[1.1,.115],[.95,.118],[.8,.118],[.56,.116]],B=[[1.1,.115],[.95,.140],[.85,.146],[.72,.130],[.56,.118]];
+ for(let i=0;i<N;i++){const y=p.getY(i),k=bin(y),x=p.getX(i),z=p.getZ(i);const f=1,sx=Math.min(1,lerp(y,RX)/(X[k]||1)),sz=Math.min(1,(z>0?lerp(y,F)/(Z1[k]||1):lerp(y,B)/(Z0[k]||1)));p.setXYZ(i,x*(1+(sx-1)*f),y<.8?.8-(.8-y)*(.8-.6)/(.8-lo):y,z*(1+(sz-1)*f))}
+ const sk=m.skeleton,bp=i=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()),L=[1,2,3,4].map(i=>({i,p:bp(i)})).sort((a,b)=>b.p.y-a.p.y),H=L.slice(0,2).sort((a,b)=>a.p.x-b.p.x),hy=H[0].p.y,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
+ for(let i=0;i<N;i++){const y=p.getY(i),k=Math.max(0,Math.min(1,(hy+.03-y)/.2))*.9,t=Math.max(0,Math.min(1,(p.getX(i)+.1)/.2)),q=t*t*(3-2*t);SI.setXYZW(i,0,H[0].i,H[1].i,0);SW.setXYZW(i,1-k,k*(1-q),k*q,0)}
+ g.computeVertexNormals();g.computeBoundingSphere();m.geometry=g}
+function ds14Wear(P,d){try{const pants=/^f(2|4|11)$/.test(d.v),hm=ncP(d.hair,NC_OFS(2)),bt=ncP('#1b1b21');let sc=null;
+ // let the page's own sleeve and side repairs run first: they rebuild the shirt's geometry and would otherwise undo ours a moment later
+ if(typeof ws12Sweep==='function')ws12Sweep(P.g);if(typeof nb13Sweep==='function')nb13Sweep(P.g);P.g.traverse(m=>{if(m.userData.nc8==='top'){delete m.userData.ws12g0;delete m.userData.nb13g0;m.userData.ws12d=m.userData.nb13d=1}else if(m.userData.nc8==='skin'&&m.isSkinnedMesh)sc=m.material.color.clone()});
+ P.hair.forEach(h=>{if(h.isMesh)h.material=hm});
+ P.g.traverse(m=>{if(!m.isMesh)return;const k=m.userData.nc8;if(k==='top')ds14Cloth(m,'shirt',d.top,d);else if(k==='bottom'){if(!pants)ds14Pencil(m);ds14Cloth(m,pants?'slacks':'pencil',DSC,d)}else if(k==='skin'&&m.isSkinnedMesh)ds14Cloth(m,'hose',m.material.color,d);else if(k==='shoes')m.material=m.isSkinnedMesh?ncSk(bt):bt});
+ // the bodies were made for long skirts and have no knees: a stocking piece from mid-thigh round the knee
+ if(!pants){const G=DS14.kg||(DS14.kg=new THREE.LatheGeometry([[.001,-.447],[.03,-.44],[.046,-.42],[.0535,-.39],[.056,-.35],[.062,-.28],[.068,-.2]].map(q=>new THREE.Vector2(q[0],q[1])),12)),mt=ncP('#'+(sc||new THREE.Color('#e8c0a8')).lerp(new THREE.Color(.105,.095,.13),.8).getHexString());P.legs.forEach(l=>{const m=new THREE.Mesh(G,mt);if(l.kn)m.position.set(l.kn.position.x,l.kn.position.y+.39,l.kn.position.z);l.add(m)})}
+ // general stage proportions, the same for all four: a little taller, a slightly smaller head
+ P.g.scale.setScalar(1.06);P.head.scale.setScalar(.91)}catch(e){console.warn('ds14wear',e)}}
 function ds14Tag(P,d){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(256,84,g=>{g.clearRect(0,0,256,84);g.fillStyle=d.acc;g.beginPath();const r=36;g.moveTo(r+4,6);g.arcTo(252,6,252,78,r);g.arcTo(252,78,4,78,r);g.arcTo(4,78,4,6,r);g.arcTo(4,6,252,6,r);g.fill();g.fillStyle='#fff';g.font='700 42px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.mk+' '+d.name,128,44)}),transparent:true,depthWrite:false,fog:false,toneMapped:false}));
  s.scale.set(.62,.205,1);s.position.y=(P.hy||1.6)+.36;s.visible=false;s.renderOrder=5;P.g.add(s);P.dsT=s}
 function ds14Stick(P,on){if(!P)return;if(on&&!P.dsS){const g=new THREE.Group(),h=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.14,8),new THREE.MeshLambertMaterial({color:'#f4f1ea'})),b=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:'#ff8fb8'}));b.position.y=-.12;g.add(h,b);g.position.set(0,-.34,.02);ds14Arms(P)[1].el.add(g);P.dsS=g}if(P.dsS)P.dsS.visible=!!on}
 function ds14Build(){if(DS14.mk>=DSM.length+DSX.length+1)return true;const i=DS14.mk++;
- if(i<DSM.length){const d=DSM[i],P=person(d.top,'#fbf7ee',1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Wear(P,d);ds14Pin(P,['#ff6f9f','#ffffff','#ff8a3c','#ffb8e6'][i],d);ds14Tag(P,d);P.ds14m=i;DS14.M.push(P);return false}
+ if(i<DSM.length){const d=DSM[i],P=person(d.top,DSC,1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Wear(P,d);ds14Pin(P,['#ff6f9f','#ffffff','#ff8a3c','#ffb8e6'][i],d);ds14Tag(P,d);P.ds14m=i;DS14.M.push(P);return false}
  if(i<DSM.length+DSX.length){const d=DSX[i-DSM.length];if(COARSE&&i-DSM.length>=8)return false;const V=NC.V[d[0]],P=person(d[1],d[2],(V&&V.age==='child'?.8:.97)+rnd()*.05,/^f|^g/.test(d[0]),false,{v:d[0]});P.ag=V&&V.age||'young';P.age8=P.ag==='middle'?'adult':P.ag;P.g.visible=false;scene.add(P.g);P.ph=rnd()*6;DS14.X.push(P);return false}
  // set: a round pastel floor, two speakers, two tall banners that name the group, and petals for the chorus
  const grp=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -72,9 +95,9 @@ function ds14Build(){if(DS14.mk>=DSM.length+DSX.length+1)return true;const i=DS1
  grp.visible=false;scene.add(grp);DS14.props=grp;return true}
 function ds14Ready(){return DS14.mk>=DSM.length+DSX.length+1}
 function ds14OK(){return DS14.on&&era==='now'&&player&&!FEST.on&&!(WX8&&WX8.rain)&&!cerAct&&!tour&&!drive&&!ride&&!window.__in&&!(typeof AT9!=='undefined'&&AT9.on)}
-// --- the song: four bars of drums, bass, chord stabs and lead per scheduling call, all on the performance bus
-const DSB=60/128,DSBAR=DSB*4;
-const DSCH={D:[50,[62,66,69]],A:[45,[61,64,69]],Bm:[47,[62,66,71]],G:[43,[62,67,71]],Fm:[42,[61,66,69]]};
+// --- the song (round 3: 136 bpm, driving bass, pumping stabs, builds and a key change): drums, bass, chord stabs and lead per scheduling call, all on the performance bus
+const DSB=60/136,DSBAR=DSB*4,DSN=24;// 8 bars verse, 8 bars chorus, 8 bars chorus again a whole tone higher
+const DSCH={D:[50,[62,66,69]],A:[45,[61,64,69]],Bm:[47,[62,66,71]],G:[43,[62,67,71]],Fm:[42,[61,66,69]],B:[47,[63,66,71]]};
 const DSPROG=['D','A','Bm','G','D','A','Bm','G','G','A','Fm','Bm','G','A','D','D'];
 const DSMEL=[[[74,1],[74,.5],[76,.5],[78,1],[76,1]],[[73,1.5],[71,.5],[69,2]],[[71,1],[73,.5],[74,.5],[76,1],[74,1]],[[73,1],[71,1],[69,2]],
  [[74,.5],[74,.5],[76,.5],[78,.5],[81,1],[78,1]],[[76,1],[78,.5],[76,.5],[73,2]],[[71,1],[73,1],[74,1],[76,1]],[[78,3],[0,1]],
@@ -82,21 +105,38 @@ const DSMEL=[[[74,1],[74,.5],[76,.5],[78,1],[76,1]],[[73,1.5],[71,.5],[69,2]],[[
  [[81,1.5],[78,.5],[81,1],[83,1]],[[85,1],[83,1],[81,2]],[[78,1],[81,1],[83,1],[81,.5],[78,.5]],[[74,4]]];
 function ds14Tone(G,type,f,t0,d,g,lp,f2){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d*.9);e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.008);e.gain.exponentialRampToValueAtTime(.001,t0+d);let n=o;if(lp){const b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=lp;o.connect(b);n=b}n.connect(e);e.connect(G);o.start(t0);o.stop(t0+d+.05)}
 function ds14Noise(G,t0,d,g,type,f){const s=AC.createBufferSource();s.buffer=AC._hb||(AC._hb=noiseBuf('white'));const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;const e=AC.createGain();e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.003);e.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(b);b.connect(e);e.connect(G);s.start(t0,Math.random()*1.5);s.stop(t0+d+.02)}
-function ds14Bar(x,z,bar,t0){const G=e9Out(x,z,.9,0,1);if(!G)return;const C=DSCH[DSPROG[bar]],ch=bar>=8,last=bar===15;
- for(let b=0;b<4;b++){const tb=t0+b*DSB;if(!(last&&b>0)){ds14Tone(G,'sine',150,tb,.28,.7,0,45);if(b%2)ds14Noise(G,tb,.16,.55,'bandpass',1500)}
-  if(!last)for(const h of[.5])ds14Noise(G,tb+h*DSB,.05,ch?.22:.15,'highpass',7000);
-  if(!last||b===0){ds14Tone(G,'sawtooth',mtof(C[0]),tb,DSB*.45,.22,520);ds14Tone(G,'sawtooth',mtof(C[0]+12),tb+DSB*.5,DSB*.4,.16,520)}
-  if((b===1||b===3)&&!last)for(const m of C[1])ds14Tone(G,'square',mtof(m),tb+DSB*.5,DSB*.35,.035,2400)}
- if(last)for(const m of C[1])ds14Tone(G,'triangle',mtof(m),t0,DSBAR*1.2,.12,3000);
- let tm=t0;for(const[m,d]of DSMEL[bar]){if(m){ds14Tone(G,'square',mtof(m),tm,d*DSB*.92,ch?.12:.1,ch?3200:2600);ds14Tone(G,'triangle',mtof(m+12),tm,d*DSB*.8,.04,0)}tm+=d*DSB}}
+const DSTURN=[[71,.5],[73,.5],[75,.5],[78,.5],[80,.5],[81,.5],[83,1]];
+function ds14Hey(G,t0,g){for(const f of[262,330,392]){const o=AC.createOscillator(),e=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.06,t0);o.frequency.exponentialRampToValueAtTime(f*.86,t0+.2);e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.02);e.gain.exponentialRampToValueAtTime(.001,t0+.22);o.connect(e);for(const[c,q]of[[620,5],[1900,7]]){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=c;b.Q.value=q;e.connect(b);b.connect(G)}o.start(t0);o.stop(t0+.25)}ds14Noise(G,t0,.07,g*.5,'highpass',3500)}
+function ds14Bar(x,z,bar,t0){const O=e9Out(x,z,.9,0,1);if(!O)return;const G=AC.createDynamicsCompressor(),mk=AC.createGain();G.threshold.value=-15;G.ratio.value=5;G.attack.value=.003;G.release.value=.12;mk.gain.value=1.05;G.connect(mk);mk.connect(O);const k=bar<16?bar:bar-8,turn=bar===15,last=bar===DSN-1,C=DSCH[turn?'B':DSPROG[k]],ch=bar>=8,c2=bar>=16,tr=c2?2:0,up=bar===7||turn,F=n=>mtof(n+tr);
+ // everything but the drums ducks on each beat: the pump that makes it bounce
+ const M=AC.createGain();M.connect(G);M.gain.setValueAtTime(1,t0);if(!last)for(let b=0;b<4;b++){const tb=t0+b*DSB;M.gain.setValueAtTime(ch?.42:.62,tb);M.gain.linearRampToValueAtTime(1,tb+DSB*.55)}
+ for(let b=0;b<4;b++){const tb=t0+b*DSB;if(last&&b>0)break;
+  if(!(up&&b===3)){ds14Tone(G,'sine',165,tb,.26,ch?.58:.5,0,44);ds14Noise(G,tb,.018,.2,'highpass',2500)}
+  if(b%2&&!last){ds14Noise(G,tb,.15,.42,'bandpass',1500);ds14Noise(G,tb+.012,.1,.22,'highpass',2600)}
+  if(!last){ds14Noise(G,tb+DSB*.5,.11,ch?.2:.13,'highpass',8000);if(ch)for(const h of[.25,.75])ds14Noise(G,tb+h*DSB,.035,.09,'highpass',9500)}
+  // bass: octave bounce in the verse, a gallop in the chorus
+  if(last)ds14Tone(M,'sawtooth',F(C[0]),tb,DSBAR*.8,.22,600);else for(const[h,o,d]of ch?[[0,0,.4],[.5,12,.2],[.75,0,.22]]:[[0,0,.4],[.5,12,.36]])ds14Tone(M,'sawtooth',F(C[0]+o),tb+h*DSB,DSB*d,ch?.23:.17,ch?900:560)}
+ // chords: syncopated bright stabs, wider in the chorus
+ if(last)for(const m of C[1]){ds14Tone(G,'triangle',F(m),t0,DSBAR*1.2,.12,3200);ds14Tone(G,'sawtooth',F(m),t0,DSBAR*.7,.035,2600)}
+ else for(const h of ch?[0,.75,1.5,2.5,3.25]:[.5,1.5,2.5,3.5])for(const m of C[1]){ds14Tone(M,'sawtooth',F(m)*1.004,t0+h*DSB,DSB*.42,ch?.055:.03,ch?3800:2200);if(ch&&!COARSE)ds14Tone(M,'sawtooth',F(m)*.996,t0+h*DSB,DSB*.42,.055,3800)}
+ // a sparkling run on top the second time round
+ if(c2&&!last)for(let q=0;q<8;q++)ds14Tone(M,'triangle',F(C[1][[0,1,2,1][q%4]]+12+(q>3?12:0)),t0+q*DSB*.5,DSB*.4,.045,0);
+ // build before each chorus: snare roll and a rising sweep; a crash and a shout when it lands
+ if(up)for(let q=0;q<16;q++)if(q>7||q%2===0)ds14Noise(G,t0+q*DSB*.25,.06,.08+.016*q,'bandpass',1500+60*q);
+ if(up){const n=AC.createBufferSource();n.buffer=AC._hb||(AC._hb=noiseBuf('white'));n.loop=true;const b=AC.createBiquadFilter();b.type='bandpass';b.Q.value=1.2;b.frequency.setValueAtTime(500,t0);b.frequency.exponentialRampToValueAtTime(7500,t0+DSBAR);const e=AC.createGain();e.gain.setValueAtTime(.001,t0);e.gain.exponentialRampToValueAtTime(.16,t0+DSBAR*.96);e.gain.linearRampToValueAtTime(0,t0+DSBAR);n.connect(b);b.connect(e);e.connect(G);n.start(t0);n.stop(t0+DSBAR+.02)}
+ if(bar===0||bar===8||bar===16||last)ds14Noise(G,t0,1.5,.16,'highpass',5200);
+ if(ch&&!last&&bar%2===1&&!turn)for(const h of[3,3.5])ds14Hey(G,t0+h*DSB,.16);if(up)ds14Hey(G,t0+3*DSB,.2);
+ let tm=t0;for(const[m,d]of turn?DSTURN:DSMEL[k]){if(m){ds14Tone(G,'square',F(m),tm,d*DSB*.9,ch?.125:.09,ch?3800:2800);ds14Tone(G,'triangle',F(m+12),tm,d*DSB*.8,c2?.06:.04,0)}tm+=d*DSB}}
 function ds14Claps(x,z,n,dur){const G=e9Out(x,z,.7,0,1);if(!G)return;const t0=AC.currentTime+.05;for(let i=0;i<n;i++){let t=t0+Math.random()*.3;while(t<t0+dur){e9Clap(t,G);t+=.24+Math.random()*.12}}}
 // --- moves: each member's arms by section; A[1] is the right arm as pose() sees it
 function ds14Arms(P){return P.nc?[P.arms[1],P.arms[0]]:P.arms}
 function ds14Dance(P,i,u,G,ry){const A=ds14Arms(P),bt=u/DSB,bar=Math.floor(bt/4),b4=bt%4,b8=bt%8,s=Math.sin(Math.PI*bt),c=Math.cos(Math.PI*bt),s2=Math.sin(Math.PI*bt/2),PZ=window.PZ15===false?-1:1,// v10.184 (user: arms crossing in an X): for A[0] +z lifts the arm OUT to the side, for A[1] -z does; the old signs swept the raised arms across the chest into an X
  ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.legs.forEach(l=>{l.rotation.set(0,0,0);if(l.kn)l.kn.rotation.x=0});P.b.rotation.set(0,0,0);P.b.position.y=0;P.b.position.z=0;
+ A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.legs.forEach(l=>{l.rotation.set(0,0,0);if(l.kn)l.kn.rotation.x=0});P.b.rotation.set(0,0,0);P.b.position.y=0;P.b.position.z=0;if(P.ds14m!=null){P.b.position.x=0;P.g.position.y=0}
  P.head.rotation.set(0,0,0);let face=ry;const step=(k,w)=>{P.legs[0].rotation.x=-.5*k*Math.max(0,s);P.legs[1].rotation.x=-.5*k*Math.max(0,-s);P.legs.forEach((l,j)=>{if(l.kn)l.kn.rotation.x=.85*k*Math.max(0,j?-s:s);l.rotation.z=(j?1:-1)*w});P.b.position.y=.035*k*Math.abs(c)};
- if(bar<8){const ph=bar>>1;
+ const cut=bar===4||bar===5?1:bar===11?1:bar===17||bar===21?3:bar===19?2:0;
+ if(cut){face=ds14Cut(P,A,bar===5?2:cut,b4,ry,ease)}
+ else if(bar<8){const ph=bar>>1;
   if(ph===0||ph===2){// big, whole-limb side steps: arms swing wide across the body, the last two beats throw one arm to the sky
    step(1,.05);P.b.rotation.z=.12*s2;if(b8<6){A[0].rotation.x=-.35-.95*Math.max(0,s2);A[1].rotation.x=-.35-.95*Math.max(0,-s2);A[0].rotation.z=-.35-.75*Math.max(0,-s2);A[1].rotation.z=.35+.75*Math.max(0,s2);A.forEach(a=>{if(a.el)a.el.rotation.x=-.55});P.head.rotation.z=.08*s2}
    else{const k=ease((b8-6)*2.5),R=i%2?1:0;A[R].rotation.z=(R?-1:1)*2.55*k*PZ;A[1-R].rotation.z=(R?1:-1)*.55*k*PZ;if(A[1-R].el){A[1-R].el.rotation.z=(R?-1:1)*1.5*k*PZ;A[1-R].el.rotation.x=0}P.head.rotation.x=-.16*k;P.head.rotation.z=(R?.12:-.12)*k;face=ry+(i%2?.22:-.22)*k}}
@@ -106,16 +146,24 @@ function ds14Dance(P,i,u,G,ry){const A=ds14Arms(P),bt=u/DSB,bar=Math.floor(bt/4)
    else{const k=ease((b8-6)*2.2);A[1].rotation.x=-1.45*k;A[1].rotation.z=.05;if(A[1].el)A[1].el.rotation.x=-.12;A[0].rotation.z=-.62*k;if(A[0].el){A[0].el.rotation.x=0;A[0].el.rotation.z=1.55*k}P.head.rotation.y=(i%2?.75:-.75)*(1-k);P.b.rotation.z=.06*k}}
   else{// a wave that runs down the line, then two claps over the head that everyone can join
    step(.8,.04);const b=b8-i*.45;if(b8<5.4){const k=ease(b*1.1)*(1-ease(b-2.6));A.forEach((a,j)=>{a.rotation.z=(j?-1:1)*PZ*(.2+2.2*k)});P.b.rotation.z=.06*Math.sin(b)}else{const q=Math.abs(Math.sin(Math.PI*(b8-5.4)*1.2));A.forEach((a,j)=>{a.rotation.z=(j?-1:1)*PZ*(2.7+.32*q);if(a.el)a.el.rotation.z=(j?-1:1)*PZ*(.35+.3*q)});P.head.rotation.x=-.12}}}
- else if(bar<15){// chorus: the 'bloom', hands under the chin, then opened up and out like a flower with a hop, then rolling arms with a turn
+ else if(bar<DSN-1){// chorus: the 'bloom', hands under the chin, then opened up and out like a flower with a hop, then rolling arms with a turn
   step(b4<2.2?.3:1,.05);
   if(b4<1.2){const k=ease(b4*2.2);A.forEach((a,j)=>{a.rotation.x=-.78*k;a.rotation.z=(j?.2:-.2)*k;if(a.el)a.el.rotation.x=-2.3*k});P.head.rotation.z=.14*k*(i%2?1:-1);P.head.rotation.x=.06*k;P.b.position.y=-.03*k}
   else if(b4<2.2){const k=ease((b4-1.2)*3);A.forEach((a,j)=>{a.rotation.x=-.78*(1-k);a.rotation.z=(j?-1:1)*PZ*(.2+2.0*k);if(a.el){a.el.rotation.x=-2.3*(1-k);a.el.rotation.z=(j?-1:1)*PZ*.25*k}});P.legs.forEach((l,j)=>{l.rotation.z=(j?1:-1)*.16*k});P.b.position.y=.12*Math.sin(Math.min(1,(b4-1.2))*Math.PI);P.head.rotation.x=-.2*k}
   else{const r=(b4-2.2)/1.8*Math.PI*2;A[0].rotation.x=-1.25+.75*Math.sin(r);A[1].rotation.x=-1.25+.75*Math.sin(r+Math.PI);A[0].rotation.z=-.35-.25*Math.cos(r);A[1].rotation.z=.35+.25*Math.cos(r);A.forEach(a=>{if(a.el)a.el.rotation.x=-.8});face=ry+.55*Math.sin((b4-2.2)/1.8*Math.PI)*(i%2?1:-1);P.b.rotation.z=.1*Math.sin(r)}}
  else{// the end: everyone holds her own signature pose
-  const k=ease((bt-60)*1.8);guApply(P,ds14Pose(DSM[i].own[0]),k,u)}
+  const k=ease((bt-(DSN-1)*4)*1.8);guApply(P,ds14Pose(DSM[i].own[0]),k,u)}
  P.g.rotation.y+=wrapA(face-P.g.rotation.y)*.35}
+// group cuts, all four in unison, held on the beat; each lasts a bar and is mirrored half way
+// 1: one hand on the shoulder, the other arm thrown out low to the side, hips the other way; 2: low and wide, hips on every beat, one hand out in front; 3: both arms up and bent, swinging with the hips
+function ds14Cut(P,A,cut,b4,ry,ease){const me=P.ds14m!=null,sd=b4<2?1:-1,x=b4%2,k=ease(x*3.2),hit=1-Math.min(1,Math.abs(x-.32)*2.2),out=j=>j?-1:1,O=sd>0?0:1,I=1-O,B=x<1?1:-1;let th=0,wide=.12,hip=0,face=ry;const leg=(a,b)=>{P.legs.forEach((l,j)=>{const t=(j?b:a);l.rotation.x=-t;l.rotation.z=(P.legs[j].position.x>0?1:-1)*wide;if(l.kn)l.kn.rotation.x=2*t})};
+ if(cut===1){A[I].rotation.x=-.3*k;A[I].rotation.z=out(I)*.95*k;if(A[I].el){A[I].el.rotation.x=0;A[I].el.rotation.z=out(I)*2.85*k}A[O].rotation.z=out(O)*1.12*k;A[O].rotation.x=-.18*k;if(A[O].el){A[O].el.rotation.x=-.12;A[O].el.rotation.z=0}hip=-.055*k;th=.16*k;wide=.17*k+.03;P.head.rotation.z=0;P.head.rotation.y=.5*k;P.head.rotation.x=.05*k}
+ else if(cut===2){const w=Math.sin(Math.PI*b4);wide=.2;th=.27+.05*Math.abs(w);hip=.06*w;A[I].rotation.x=-.15;A[I].rotation.z=out(I)*.62;if(A[I].el){A[I].el.rotation.x=-.5;A[I].el.rotation.z=-out(I)*1.45}A[O].rotation.x=-.85*k;A[O].rotation.z=out(O)*.18;if(A[O].el)A[O].el.rotation.x=-1.05+.35*Math.abs(w);P.head.rotation.z=.12*w}
+ else{const w=Math.sin(Math.PI*b4);A.forEach((a,j)=>{a.rotation.z=out(j)*(1.75+.3*w*out(j))*k;a.rotation.x=-.1;if(a.el){a.el.rotation.x=0;a.el.rotation.z=out(j)*(1.0-.25*w*out(j))*k}});hip=.06*w;th=.14;wide=.16;P.head.rotation.z=-.12*w;P.head.rotation.y=.3*sd*k}
+ const sx=A[O].parent&&A[O].position.x>0?1:-1;if(cut===1){hip*=sx;P.head.rotation.y*=sx;P.b.rotation.z=.13*k*sx}else P.b.rotation.z=-hip*1.7;
+ leg(th,th);if(me){P.b.position.x=hip;P.g.position.y=-.9*(1-Math.cos(th)*Math.cos(wide))*P.g.scale.y}return face}
 function ds14Slot(i,bar,G){// verse: a line; chorus: a diamond with the lead in front
- const line=[[0,-1.95],[0,-.65],[0,.65],[0,1.95]],dia=[[.9,0],[0,-1.35],[0,1.35],[-.8,0]],o=bar>=8&&bar<16?dia[i]:i===0&&bar>=15?[.9,0]:line[[1,0,2,3][i]];return ds14At(G,o[0],o[1])}
+ const line=[[0,-1.95],[0,-.65],[0,.65],[0,1.95]],dia=[[.9,0],[0,-1.35],[0,1.35],[-.8,0]],trap=[[.6,-.62],[-.35,-1.85],[-.35,1.85],[.6,.62]],o=bar>=8&&bar<16?dia[i]:bar>=16&&bar<DSN-1?trap[i]:i===0&&bar>=DSN-1?[.9,0]:line[[1,0,2,3][i]];return ds14At(G,o[0],o[1])}
 // --- the invitation chip
 function ds14Btn(txt){if(!DS14.btn){const b=document.createElement('button');b.id='ds14b';b.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:41;padding:8px 14px;border-radius:20px;border:0;background:#d0577a;color:#fff;font:600 13px/1.3 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;max-width:92vw';b.onclick=e=>{e.stopPropagation();ds14Go()};document.body.appendChild(b);DS14.btn=b}
  const b=DS14.btn;if(txt==null){b.hidden=true;return}b.hidden=false;if(b.textContent!==txt)b.textContent=txt;
@@ -167,7 +215,7 @@ function ds14Do(k){const S=DS14.S,P=player;if(!S||!P||drive||ride||S.ph!==2)retu
  const N=[...S.X.filter(Q=>Q.dx.in),...S.R.filter(Q=>Q.dj&&Q.dj.st==='on')].filter(Q=>Q.age8!=='senior').map(Q=>[Math.hypot(Q.g.position.x-pos.x,Q.g.position.z-pos.z),Q]).filter(a=>a[0]<6.5).sort((a,b)=>a[0]-b[0]).slice(0,3);const nk=k==='sing'?'beat':k;N.forEach(([d,Q],i)=>{const o=Q.dj||Q.dx;o.k=nk;if(!i)setTimeout(()=>SAFE(()=>emote(Q,k==='copy'?'오, 잘 추신다!':k==='stick'?'응원봉 예쁘다!':'같이 해요!',1.8,1)),900)});
  const m=DS14.M[Math.floor(rnd()*4)];setTimeout(()=>SAFE(()=>{if(DS14.S)emote(m,'💗',1.2,1)}),1600)}
 function ds14Self(dt,t){const S=DS14.S,P=player,a=DS14.pl;if(!a)return;if(!S||S.ph!==2||drive||ride||!P||Math.hypot(pos.x-a.x,pos.z-a.z)>.12||EMO9.pe||GU_P){ds14Off();return}
- const u=Math.max(0,t-S.tp);if(a.k==='copy'){ds14Dance(P,0,Math.max(0,u-.09),S.G,heading);if(u>15*DSBAR)a.end=1}
+ const u=Math.max(0,t-S.tp);if(a.k==='copy'){ds14Dance(P,0,Math.max(0,u-.09),S.G,heading);if(u>(DSN-1)*DSBAR)a.end=1}
  else if(a.k==='sing'){const bt=u/DSB,s=Math.sin(Math.PI*bt/2);pose(P,'look',t);const A=ds14Arms(P);A.forEach((q,j)=>{q.rotation.x=-.85;q.rotation.z=(j?-.18:.18);if(q.el)q.el.rotation.x=-2.0});P.b.rotation.z=.06*s;P.head.rotation.x=-.12;P.head.rotation.z=.06*s;chewMouth(P.head,t*1.3);plFace(P,'beam');const n=Math.floor(bt/8);if(n!==a.n){a.n=n;emote(P,'다시, 봄!',1.3,1)}}
  else ds14React(P,a.k,u,t,0);if(a.k!=='sing')plFace(P,a.k==='copy'?'beam':'happy');P.guIdle=1.5}
 // standing still during the show means watching it: the body turns to the stage and the eyes follow whoever is in front
@@ -322,9 +370,9 @@ function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14
   // the members sign in their own colour
   DSM.forEach((q,i)=>{const sx=x0+(i%2)*270,sy=y0+(cv[1]?182:0)+Math.floor(i/2)*92;if(!cv[1]&&i>1)return;g.save();g.translate(sx,cv[1]?sy:y0+160);g.rotate(-.07+.03*i);g.transform(1,0,-.22,1,0,0);g.fillStyle=q.acc;g.strokeStyle=q.acc;g.font='700 44px "Nanum Pen Script","Noto Sans KR",cursive';g.fillText(q.name,14,0);const w=g.measureText(q.name).width;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(6,14);g.bezierCurveTo(w*.4,26,w*.8,2,w+46,16);g.stroke();g.restore();g.font='30px sans-serif';g.fillText(q.mk,sx+w+34,(cv[1]?sy:y0+160)-2)});
   const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapAgain').hidden=true;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
-function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
+function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position.x=0;if(DS14.S.ph!==4)P.g.position.y=0});if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
  if(!DS14.next)DS14.next=t+35;const S=DS14.S;
- if(!S){const cp=ds14OK()&&czPhase();if(t<DS14.next||!ds14OK()||(cp&&cp.pre<110)){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}
+ if(!S){const cp=ds14OK()&&czPhase();if(t<DS14.next||!ds14OK()||(cp&&cp.pre)){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}
   const G=ds14Geo(),d=Math.hypot(G.x-pos.x,G.z-pos.z);
   // the patrol is just crossing this ground: let it pass first (half a minute at most)
   if(d<45){if(srNow&&srMembers(srNow).some(P=>P.g.visible&&Math.hypot(P.g.position.x-G.x,P.g.position.z-G.z)<8))return;DS14.wait=0;ds14Btn(null);ds14Start(t);return}
@@ -352,11 +400,11 @@ function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Read
   ds14Keep(P)}
  if(S.ph===2&&t>=S.tp&&d<34)ds14Chat(S,t);
  // name tags while they introduce themselves and between verses; the caption once when the song starts
- {const near=d<30,on=near&&(S.ph===1||S.ph===3||(S.ph===0&&u>4)||(S.ph===2&&(u<8*DSBAR||u>15*DSBAR)));M.forEach(P=>{if(P.dsT)P.dsT.visible=on&&P.g.visible})}
+ {const near=d<30,on=near&&(S.ph===1||S.ph===3||(S.ph===0&&u>4)||(S.ph===2&&(u<4*DSBAR||u>(DSN-1)*DSBAR)));M.forEach(P=>{if(P.dsT)P.dsT.visible=on&&P.g.visible})}
  if(S.ph===1&&!S.cap&&d<34){S.cap=t;ds14Cap(1)}if(S.cap>0){if((S.cn=(S.cn||0)+1)%20===0)ds14CapY();if(t-S.cap>8){S.cap=-1;ds14Cap(0)}}
  // the speech cards of the historic figures step aside while the player is watching, so they do not cover the stage
  {const h=d<34&&S.ph>0&&S.ph<5;if(h!==!!S.hb){S.hb=h;document.body.classList.toggle('ds14on',h)}}
- ds14Bar2(S.ph===2&&t>=S.tp-.3&&u<15.6*DSBAR&&d<30&&!drive&&!ride);
+ ds14Bar2(S.ph===2&&t>=S.tp-.3&&u<(DSN-.4)*DSBAR&&d<30&&!drive&&!ride);
  // petals over the stage from the chorus to the end of the applause
  {const on=(S.ph===2&&u>8*DSBAR)||S.ph===3||S.ph===4,A=DS14.pt.geometry.attributes.position;if(on||S.pet){S.pet=on?1:0;DS14.pt.parent.position.set(G.x,0,G.z);DS14.pv.forEach((v,i)=>{if(!on){A.array[i*3+1]=-9;return}v[1]-=v[4]*dt;if(v[1]<.05)v[1]=3.4+rnd();A.setXYZ(i,v[0]+.3*Math.sin(t*1.1+v[3]),v[1],v[2]+.25*Math.cos(t*.9+v[3]))});A.needsUpdate=true}}
  if(S.ph===0){// members walk up to their line, one after another
@@ -366,15 +414,15 @@ function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Read
   M.forEach((P,i)=>{pose(P,u<1.6?'bow':u>3.2?'wave':'look',t+i*.3);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4)});
   if(u>.3&&!S.h1){S.h1=1;emote(lead,'안녕하세요, 다시봄입니다!',2,1)}if(u>2.2&&!S.h2){S.h2=1;emote(M[2],'8년 만에 다시 모였어요!',2,1)}if(u>4.2&&!S.h3){S.h3=1;emote(M[3],"노래할게요, '다시, 봄'!",1.8,1)}
   if(u>6){S.ph=2;S.tp=t+.25;S.bar=-1}return}
- if(S.ph===2){// the song, 16 bars at 128 bpm (30 s)
-  const bar=Math.floor(u/DSBAR);if(u>=0&&bar!==S.bar&&bar<16){S.bar=bar;if(AC&&AC.state==='running'){try{ds14Bar(G.x,G.z,bar,AC.currentTime+.04)}catch(e){}}
+ if(S.ph===2){// the song, 24 bars at 136 bpm (42 s)
+  const bar=Math.floor(u/DSBAR);if(u>=0&&bar!==S.bar&&bar<DSN){S.bar=bar;if(AC&&AC.state==='running'){try{ds14Bar(G.x,G.z,bar,AC.currentTime+.04)}catch(e){}}
    if(bar===0)M.forEach(P=>e9Icon(P,'🎵',1));if(bar===8||bar===12)emote(lead,'다시, 봄!',1.4,1);if(bar===4)emote(M[3],'♪',1,1);
    if(bar===0||bar===8)ds14Emit(G,bar?1:0);
    // the copying spreads: from the third bar on, one more person each bar catches the move (short-video craze), up to about 40%
-   if(bar>=3&&bar<14){const L=[...S.X.filter(P=>P.dx.in).map(P=>[P,P.dx]),...S.R.filter(P=>P.dj&&P.dj.st==='on').map(P=>[P,P.dj])],n=L.filter(a=>a[1].k==='copy').length;if(n<L.length*.42){const c=L.filter(a=>/^(beat|film)$/.test(a[1].k)&&a[0].age8!=='senior');if(c.length)c[Math.floor(rnd()*c.length)][1].k='copy'}}}
+   if(bar>=3&&bar<DSN-2){const L=[...S.X.filter(P=>P.dx.in).map(P=>[P,P.dx]),...S.R.filter(P=>P.dj&&P.dj.st==='on').map(P=>[P,P.dj])],n=L.filter(a=>a[1].k==='copy').length;if(n<L.length*.42){const c=L.filter(a=>/^(beat|film)$/.test(a[1].k)&&a[0].age8!=='senior');if(c.length)c[Math.floor(rnd()*c.length)][1].k='copy'}}}
   {const dd=Math.hypot(G.x-pos.x,G.z-pos.z);e9Duck(u<30?.3+.7*Math.min(1,Math.max(0,(dd-8)/22)):1)}
-  const bb=Math.max(0,Math.floor(Math.max(0,u)/DSBAR));M.forEach((P,i)=>{const[x0,z0]=ds14Slot(i,bb,G),sw=u>0&&bb<15?.3*Math.sin(Math.PI*u/DSB/2)*(bb>=8?.6:1):0,x=x0+G.lx*sw,z=z0+G.lz*sw,g=P.g.position;g.x+=(x-g.x)*Math.min(1,dt*4.5);g.z+=(z-g.z)*Math.min(1,dt*4.5);if(u<0){pose(P,'look',t);return}ds14Dance(P,i,u,G,G.ry)});
-  if(u>16*DSBAR+.6){S.ph=3;S.tp=t;e9Duck(1)}return}
+  const bb=Math.max(0,Math.floor(Math.max(0,u)/DSBAR));M.forEach((P,i)=>{const[x0,z0]=ds14Slot(i,bb,G),sw=u>0&&bb<DSN-1?.3*Math.sin(Math.PI*u/DSB/2)*(bb>=8?.6:1):0,x=x0+G.lx*sw,z=z0+G.lz*sw,g=P.g.position;g.x+=(x-g.x)*Math.min(1,dt*4.5);g.z+=(z-g.z)*Math.min(1,dt*4.5);if(u<0){pose(P,'look',t);return}ds14Dance(P,i,u,G,G.ry)});
+  if(u>DSN*DSBAR+.6){S.ph=3;S.tp=t;e9Duck(1)}return}
  if(S.ph===3){// thanks and applause
   if(!S.go3){S.go3=1;M.forEach(P=>guOff(P))}M.forEach((P,i)=>{pose(P,u<2?'bow':'wave',t+i*.4);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*3)});
   if(!S.e1){S.e1=1;emote(lead,'고맙습니다! 다시봄이었어요~',2.2,1);ds14Claps((G.x+pos.x)/2,(G.z+pos.z)/2,8,3.2);try{EMO8.sig.push({x:G.x,z:G.z,r:22,k:'clap',t0:t})}catch(e){}
