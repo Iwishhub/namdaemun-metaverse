@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보처리방침 · 남대문 메타버스</title>
+<style>
+body{margin:0;background:#fafaf7;color:#111;font:15px/1.7 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px}h3{font-size:16px;margin:18px 0 4px}
+.draft{background:#fff3e6;border:1px solid #e8c9a0;border-radius:10px;padding:10px 14px;margin:14px 0}
+.fill{background:#ffe08a;padding:0 4px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #e3e1dc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f0eee9}
+nav a{margin-right:12px}small{color:#6f6c66}hr{border:0;border-top:1px solid #e3e1dc;margin:40px 0}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#ko">한국어</a><a href="#en">English</a></nav>
+
+<section id="ko">
+<h1>개인정보처리방침</h1>
+<small>남대문 메타버스 · 판 1(초안) · 시행일 <span class="fill">[시행일 입력]</span></small>
+<div class="draft"><b>초안입니다.</b> 노란 칸(운영자, 문의 연락처, 시행일)을 채우고 내용을 확인한 뒤 공개해야 합니다. 법률 자문을 대신하지 않습니다.</div>
+
+<h2>1. 한눈에 보기</h2>
+<ul>
+<li>남대문 메타버스는 <b>회원 가입이나 로그인이 없고</b>, 이름·전화번호·이메일 같은 정보를 받지 않습니다.</li>
+<li>게임 진행(게임 돈, 소지품, 도감, 출석 도장, 설정)은 <b>이용자의 기기 안에만</b> 저장되고 운영자 서버로 보내지 않습니다.</li>
+<li>'함께 걷기'는 처음부터 켜져 있고 '함께' 메뉴에서 끌 수 있습니다. 켜져 있으면 별명, 캐릭터 위치, 채팅 메시지가 <b>공개 시험용 서버</b>를 거쳐 다른 접속자에게 보입니다. 개인정보를 별명이나 채팅에 쓰지 마세요.</li>
+<li>게임 돈은 진짜 돈이 아니며 현금이나 물건으로 바꿀 수 없습니다.</li>
+</ul>
+
+<h2>2. 운영자와 문의</h2>
+<p>운영자: <span class="fill">[운영자 이름 또는 상호]</span><br>개인정보 문의: <span class="fill">[이메일 등 연락처]</span><br>문의에는 영업일 기준 7일 안에 답합니다.</p>
+
+<h2>3. 처리하는 정보</h2>
+<table>
+<tr><th>정보</th><th>어디에</th><th>왜</th><th>얼마나</th></tr>
+<tr><td>게임 진행·설정(언어, 캐릭터, 게임 돈, 소지품, 미션·도감·출석 기록, 소리·그래픽 설정, 광고 시청 횟수)</td><td>이용자 기기의 브라우저 저장소(localStorage)</td><td>다음에 열었을 때 이어서 하기</td><td>이용자가 브라우저 데이터를 지울 때까지</td></tr>
+<tr><td>'함께 걷기'가 켜져 있을 때(기본값): 무작위 접속 번호, 별명(기본 '방문자 0000'), 캐릭터 모양, 위치, 시대, 입력한 채팅 메시지</td><td>공개 시험용 실시간 서버(EMQX·HiveMQ 공개 서버)를 거쳐 같은 시대 접속자에게 전달</td><td>다른 접속자와 서로 보고 대화하기</td><td>운영자는 저장하지 않습니다. 공개 서버라 제3자가 볼 수 있습니다.</td></tr>
+<tr><td>기기 옮기기 코드</td><td>이용자가 직접 복사해 옮김</td><td>다른 기기로 진행 옮기기</td><td>운영자는 받거나 저장하지 않습니다. 코드를 다른 사람에게 주지 마세요.</td></tr>
+</table>
+
+<h2>4. 밖에서 불러오는 것</h2>
+<p>화면을 그리기 위해 다음 곳에서 파일을 받습니다. 이때 그 서비스에 이용자 기기의 IP 주소와 브라우저 정보가 전달될 수 있습니다.</p>
+<ul>
+<li>3D 엔진 three.js: cdnjs(Cloudflare)</li>
+<li>글꼴: Google Fonts</li>
+<li>캐릭터 대사 읽기는 기기에 들어 있는 음성 합성을 쓰며 밖으로 보내지 않습니다.</li>
+</ul>
+
+<h2>5. 광고 (광고를 켠 판에만 해당)</h2>
+<p>광고를 켠 판에서는 Google 광고가 광고를 고르고 보여 주기 위해 쿠키나 광고 식별자를 쓸 수 있습니다. 광고는 이용자가 원할 때만 보는 보상형 광고이며, 어린이 캐릭터를 고르면 광고를 권하지 않습니다. 개인 맞춤 광고는 이용자가 동의한 경우에만 보여 주며, 동의는 언제든 바꿀 수 있습니다. Google의 정보 처리는 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">Google 정책</a>을 따릅니다.</p>
+
+<h2>6. 이용 분석·위치 정보</h2>
+<p>지금은 이용 분석 도구를 쓰지 않으며, 휴대폰의 위치 정보도 쓰지 않습니다. 나중에 익명 이용 분석이나 현장 안내(실제 위치 연동)를 도입하면, 시작 전에 이 방침을 고치고 위치 정보는 따로 동의를 받습니다.</p>
+
+<h2>7. 어린이</h2>
+<p>만 14세 미만 어린이의 개인정보를 받지 않습니다. 어린이 캐릭터에서는 광고를 권하지 않습니다. 어린이는 '함께 걷기' 채팅에 이름, 학교, 연락처를 쓰지 않도록 보호자가 도와주세요.</p>
+
+<h2>8. 이용자가 할 수 있는 것</h2>
+<ul>
+<li>브라우저 설정에서 이 사이트 데이터를 지우면 기기에 저장된 진행이 모두 지워집니다.</li>
+<li>'함께 걷기'에서 불쾌한 메시지를 보면 위 문의 연락처로 알려 주세요.</li>
+</ul>
+
+<h2>9. 바뀌면</h2>
+<p>이 방침이 바뀌면 시행 7일 전에 게임 안에 알립니다. 이용자에게 불리한 변경은 30일 전에 알립니다.</p>
+</section>
+
+<hr>
+
+<section id="en" lang="en">
+<h1>Privacy policy</h1>
+<small>Namdaemun Metaverse · version 1 (draft) · effective <span class="fill">[date]</span></small>
+<div class="draft"><b>Draft.</b> Fill in the highlighted operator, contact and date, and review before publishing. Not legal advice.</div>
+<h2>Summary</h2>
+<ul>
+<li>No sign-up or login. We do not ask for your name, phone number or email.</li>
+<li>Your progress (game money, items, collection, stamps, settings) stays <b>on your device</b> and is not sent to us.</li>
+<li>“Walk together” is on by default and can be turned off in the Together menu. While on, your nickname, character position and chat messages pass through a <b>public test server</b> and are visible to other players. Do not put personal information in your nickname or chat.</li>
+<li>Game money is not real money and cannot be exchanged for cash or goods.</li>
+</ul>
+<h2>Operator and contact</h2>
+<p>Operator: <span class="fill">[name]</span> · Contact: <span class="fill">[email]</span></p>
+<h2>What is processed</h2>
+<ul>
+<li>Progress and settings, in your browser's local storage, until you clear site data.</li>
+<li>For “Walk together” (on by default): a random session id, nickname, avatar look, position, era and chat text, relayed through public EMQX/HiveMQ test servers. We do not store them; third parties may see them.</li>
+<li>Device move code: you copy it yourself; we never receive it. Keep it private.</li>
+</ul>
+<h2>Third-party files</h2>
+<p>three.js from cdnjs (Cloudflare) and Google Fonts are loaded; they may receive your IP address and browser details. Speech uses your device's built-in voice.</p>
+<h2>Ads (only in builds with ads)</h2>
+<p>Google ads may use cookies or advertising identifiers. Ads are opt-in rewarded ads and are not offered for child characters. Personalised ads are shown only with your consent. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google's policy</a>.</p>
+<h2>Analytics and location</h2>
+<p>We currently use no analytics and no device location. If we add anonymous analytics or on-site guidance, we will update this policy first and ask separately for location consent.</p>
+<h2>Children</h2>
+<p>We do not collect personal information from children under 14. Ads are not offered for child characters.</p>
+<h2>Changes</h2>
+<p>We announce changes in the game 7 days ahead, or 30 days ahead for changes that limit your rights.</p>
+</section>
+</main>
+</body>
+</html>

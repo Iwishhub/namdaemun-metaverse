@@ -1,0 +1,26 @@
+# Smoke test of the public build on every push to main and every pull request (free GitHub runners).
+# Checks: opens without errors, buy, time travel, draw-call budget, and the public-build rules
+# (no AI spectator, no perf meter, no monetization, no dev-only NPC). See tests/smoke.js.
+name: smoke
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/smoke.js . --mode auto --out smoke-report.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: smoke-report.json

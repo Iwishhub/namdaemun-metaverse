@@ -155,6 +155,7 @@ Object.assign(T,{
  hintIn:['시대나 실내에서는 힌트를 쓸 수 없어요. 지금 시대 바깥에서 써 주세요.','Hints work outdoors in the present day only.','ヒントは現在の屋外でだけ使えます。','提示只能在现代的室外使用。'],
  cat:['고양이','Cat','猫','猫'],bok:['복주머니','Lucky pouch','福袋','福袋'],
  dirs:[['앞','오른쪽 앞','오른쪽','오른쪽 뒤','뒤','왼쪽 뒤','왼쪽','왼쪽 앞'],['ahead','ahead right','right','behind right','behind','behind left','left','ahead left'],['前','右前','右','右後ろ','後ろ','左後ろ','左','左前'],['前方','右前方','右边','右后方','后方','左后方','左边','左前方']],
+ pv:['개인정보처리방침','Privacy policy','プライバシーポリシー','隐私政策'],
  pick:['어디로 갈까요?','Where to?','どこへ行きますか？','去哪里？'],close2:['닫기','Close','閉じる','关闭']});
 const TQ={cat:{n:['고양이 1마리 찾기','Find 1 cat','猫を1匹見つける','找到1只猫'],need:1,why:['고양이를 찾았어요'],ok:g=>g.cats&&g.cats().length>=1},
  bok:{n:['복주머니 2개 찾기','Find 2 lucky pouches','福袋を2つ見つける','找到2个福袋'],need:2,why:['복주머니'],ok:g=>g.bags&&g.bags().length>=2},
@@ -204,11 +205,11 @@ const TD={
    <h4>${t('stamp')}</h4><small>${t('stampNote')}</small><div class="tdS">${stamps}</div>
    <h4>${t('sched')}</h4><small>${t('schedNote')}</small><ul class="tdC">${TD.sched()}</ul>
    ${ads?`<h4>${t('help')}</h4><div class="tdA"><button id="tdHint" ${hl?'':'disabled'}>${t('hintB')} <small>${t('left',hl)}</small></button><button id="tdGo" ${gl?'':'disabled'}>${t('goB')} <small>${t('left',gl)}</small></button></div>`:''}
-   <div class="tdF"><button id="tdX">${t('close2')}</button></div>`},
+   <div class="tdF"><button id="tdMv">${t('mvB')}</button><a id="tdPv" href="privacy.html" target="_blank" rel="noopener">${t('pv')}</a><button id="tdX">${t('close2')}</button></div>`},
  open(){let o=document.getElementById('tdWrap');if(o){o.remove();return}o=document.createElement('div');o.id='tdWrap';o.innerHTML='<div id="tdBox" class="dumBox"></div>';document.body.appendChild(o);TD.render();
    o.onclick=async e=>{const id=e.target.closest('button')?.id;if(e.target===o||id==='tdX')return o.remove();
      if(id==='tdNight'){try{G().setNight(true)}catch(_){}o.remove()}
-     if(id==='tdHint'){o.remove();TD.hint()}if(id==='tdGo'){o.remove();TD.goPick()}}},
+     if(id==='tdMv'){o.remove();mvOpen()}if(id==='tdHint'){o.remove();TD.hint()}if(id==='tdGo'){o.remove();TD.goPick()}}},
  async hint(){const g=G();if(g.era()!=='now'||window.__in)return toast(t('hintIn'));const targets=[...g.cats().map(p=>[...p,'cat']),...g.bags().map(p=>[...p,'bok'])];if(!targets.length)return toast(t('hintNone'));
    if(!await watch())return;adUse('hint');const el=document.createElement('div');el.className='dumToast tdHintEl';document.body.appendChild(el);const t0=Date.now();
    const iv=setInterval(()=>{const L2=G().cats().map(p=>[...p,'cat']).concat(G().bags().map(p=>[...p,'bok']));const[x,z,h]=G().pos();
@@ -228,8 +229,40 @@ css.textContent+=`#tdWrap{position:fixed;inset:0;z-index:59;display:grid;place-i
 .tdC li span{font-variant-numeric:tabular-nums;color:#6f6c66}.tdNow{color:#c4302b}.tdOver{color:#aaa;margin-left:auto}#tdNight{margin-left:auto;padding:4px 8px;border-radius:8px;background:#2f3a37;color:#fff;font-size:12px}
 .tdA{display:grid;gap:6px;margin-top:6px}.tdA button{flex:none;text-align:left;padding:9px 10px;border-radius:10px;background:#fff7e0}.tdA button[disabled]{opacity:.45}.tdA small{color:#6f6c66}
 .tdP{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.tdP button{padding:9px;border-radius:10px;background:#f0eee9}.tdHintEl{top:auto;bottom:120px;font-size:16px}
+#tdBox .tdF{display:flex;gap:8px;align-items:center;margin-top:12px}#tdBox .tdF button{flex:1}#tdBox a#tdPv{flex:none;background:none;color:#6f6c66;padding:0;font-size:12px;text-decoration:underline}
 #bToday{font-weight:700}#bToday[hidden]{display:none}`;
 let tbtn=null;
 
-window.NDMApp={platform,TD,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
+// 8) 기기 옮기기 코드(MV1, 2026-12-23): 로그인 없이 진행(돈·소지품·도감·도장 등)을 다른 기기로 옮긴다.
+//    ndm-* 저장값을 압축해 'NDM1-…-검사값' 글자로 만든다. 기기 성능 등급·충돌 기록처럼 그 기기에만 맞는 값은 뺀다.
+const MV_SKIP=new Set(['ndm-tier','ndm-v105-gl','ndm-crash']);
+const b64u={enc:u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}};
+async function zip(u,inflate){if(!window.CompressionStream)return null;const st=new Blob([u]).stream().pipeThrough(inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
+const ck=s=>hash('ndm-mv1|'+s).toString(16).padStart(8,'0');
+async function mvExport(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ndm-/.test(k)&&!MV_SKIP.has(k))d[k]=localStorage.getItem(k)}
+  const raw=new TextEncoder().encode(JSON.stringify({v:1,t:Date.now(),d}));const z=await zip(raw);const body=(z?'z':'r')+b64u.enc(z||raw);return 'NDM1-'+body+'-'+ck(body)}
+async function mvImport(code){code=(code||'').replace(/\s+/g,'');const m=/^NDM1-([zr][A-Za-z0-9_-]+)-([0-9a-f]{8})$/.exec(code);if(!m||ck(m[1])!==m[2])throw new Error('bad');
+  let u=b64u.dec(m[1].slice(1));if(m[1][0]==='z'){u=await zip(u,true);if(!u)throw new Error('nozip')}const o=JSON.parse(new TextDecoder().decode(u));if(o.v!==1||!o.d)throw new Error('bad');
+  for(const k of Object.keys(o.d))if(/^ndm-/.test(k)&&!MV_SKIP.has(k))localStorage.setItem(k,o.d[k]);return Object.keys(o.d).length}
+Object.assign(T,{mvB:['📲 기기 옮기기','📲 Move to another device','📲 機種変更','📲 换设备'],
+ mvT:['다른 기기로 옮기기','Move to another device','別の機器へ移す','转移到其他设备'],
+ mvOut:['이 기기의 진행(돈·소지품·도감·도장)을 담은 코드예요. 복사해서 새 기기의 같은 창에 붙여 넣으세요.','This code holds your progress (money, items, collection, stamps). Copy it and paste it into the same box on the new device.','この機器の進行（お金・持ち物・図鑑・スタンプ）のコードです。コピーして新しい機器の同じ欄に貼ってください。','这段代码包含你的进度（钱、物品、图鉴、签到）。复制后粘贴到新设备的同一位置。'],
+ mvCopy:['코드 복사','Copy code','コードをコピー','复制代码'],mvCopied:['복사했어요','Copied','コピーしました','已复制'],
+ mvIn:['다른 기기에서 받은 코드를 붙여 넣으면, 이 기기의 진행이 그 코드의 진행으로 바뀌어요.','Paste a code from another device to replace this device\'s progress with it.','別の機器のコードを貼ると、この機器の進行がそのコードの内容に置き換わります。','粘贴来自其他设备的代码，本设备进度将被替换。'],
+ mvGo:['가져오기','Import','取り込む','导入'],mvBad:['코드가 올바르지 않아요. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.','That code is not valid. Check that you pasted all of it.','コードが正しくありません。全部貼り付けたか確認してください。','代码无效，请确认完整粘贴。'],
+ mvOk:['가져왔어요. 다시 불러올게요.','Imported. Reloading.','取り込みました。再読み込みします。','已导入，正在重新加载。'],
+ mvSure:['이 기기의 지금 진행은 사라지고 코드의 진행으로 바뀌어요. 계속할까요?','This device\'s current progress will be replaced. Continue?','この機器の今の進行は置き換わります。続けますか？','本设备当前进度将被替换。继续吗？']});
+async function mvOpen(){const o=document.createElement('div');o.id='dumAsk';const code=await mvExport().catch(()=>'');
+  o.innerHTML=`<div class="dumBox mvBox"><h3>${t('mvT')}</h3><p>${t('mvOut')}</p><textarea id="mvCode" readonly rows="3">${code}</textarea><div><button class="pri" id="mvCopy">${t('mvCopy')}</button></div>
+  <p style="margin-top:14px">${t('mvIn')}</p><textarea id="mvPaste" rows="3" placeholder="NDM1-…"></textarea><div><button id="mvGo">${t('mvGo')}</button><button id="dumNo">${t('close2')}</button></div></div>`;
+  document.body.appendChild(o);
+  o.onclick=async e=>{const id=e.target.id;if(e.target===o||id==='dumNo')return o.remove();
+   if(id==='mvCopy'){const ta=o.querySelector('#mvCode');ta.select();try{await navigator.clipboard.writeText(ta.value)}catch(_){try{document.execCommand('copy')}catch(__){}}toast(t('mvCopied'))}
+   if(id==='mvGo'){const v=o.querySelector('#mvPaste').value;if(!v.trim())return;if(!confirmBox())return;
+     try{await mvImport(v);toast(t('mvOk'));setTimeout(()=>location.reload(),900)}catch(err){toast(t('mvBad'))}}}
+  function confirmBox(){const b=o.querySelector('#mvGo');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=t('mvSure');b.classList.add('pri');return false}}
+css.textContent+=`.mvBox textarea{width:100%;font:12px/1.35 ui-monospace,monospace;border:1px solid #ddd;border-radius:8px;padding:6px;word-break:break-all;resize:vertical}.mvBox #mvGo.pri{background:#c4302b;color:#fff}`;
+
+window.NDMApp={platform,TD,mvExport,mvImport,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
 })();
