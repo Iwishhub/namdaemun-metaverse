@@ -1,0 +1,15 @@
+// behaviour: counts which effects the game asks for while it is really played (keys, buttons, functions the game uses)
+(async()=>{const L=require('./t_lib');const G=await L.start('index.html',{block:process.argv[2]?new RegExp(process.argv[2]):null});await G.p.mouse.click(5,150);
+if(!process.argv[2])await G.p.waitForFunction(()=>window.SF13&&Object.values(SF13.B).filter(x=>x.b).length>5,null,{timeout:60000});else await G.p.waitForTimeout(6000);
+await G.p.evaluate(()=>{window.__c={};const C=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){let k='other';for(const[n,h]of Object.entries((window.SF13||{B:{}}).B))if(h.b===this.buffer)k=n.replace(/\d$/,'');__c[k]=(__c[k]||0)+1;return C.apply(this,a)}});
+const c=async n=>{const v=await G.p.evaluate(()=>{const x=__c;__c={};return x});console.log(n,JSON.stringify(v))};
+await G.T('ENV9.next=1e9;EV9.next=1e9;renderer.render=()=>{};0');await G.p.keyboard.down('ArrowUp');const a=await G.T('[pos.x,pos.z,player.ph]');await G.p.waitForTimeout(6000);const b=await G.T('[pos.x,pos.z,player.ph]');await G.p.keyboard.up('ArrowUp');console.log('moved',Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(1),'m, half swings',((b[2]-a[2])/Math.PI).toFixed(1));await c('걷기');
+await G.p.waitForTimeout(1500);await c('서 있기');await G.p.keyboard.press('Space');await G.p.waitForTimeout(3500);await c('뛰어오르기');
+await G.T('wallet+=5000;0');await G.p.waitForTimeout(900);await c('돈 받기');
+await G.T('wallet-=2000;confetti();0');await G.p.waitForTimeout(900);await c('사기');await G.p.waitForTimeout(2600);await G.T('confetti();0');await G.p.waitForTimeout(500);await c('축하');
+await G.T('eating={t:0,n:"호떡",m:new THREE.Object3D()};0');await G.p.waitForTimeout(5000);await c('호떡 먹기');await G.p.waitForTimeout(6000);await c('먹고 난 뒤');
+await G.T('setEra("1897");0');await G.p.waitForTimeout(3500);await c('1897 이동');await G.p.keyboard.down('ArrowUp');await G.p.waitForTimeout(3000);await G.p.keyboard.up('ArrowUp');await c('1897 걷기');
+await G.T('sndEl.hidden=false;renderSnd();0');await G.p.waitForTimeout(500);await c('소리 창 열기');console.log('panel',await G.p.evaluate(()=>{const l=document.getElementById('ssfx');return l?[l.checked,l.parentNode.textContent]:null}));await G.p.screenshot({path:'panel.png'});
+if(!process.argv[2]){await G.p.evaluate(()=>document.getElementById('ssfx').click());await G.p.waitForTimeout(600);await c('끄는 순간');await G.p.evaluate(()=>document.getElementById('sndClose').click());await G.p.keyboard.down('ArrowUp');await G.p.waitForTimeout(2500);await G.p.keyboard.up('ArrowUp');await G.T('shutter();honk(3);cerDrum();0');await G.p.waitForTimeout(500);await c('효과음 끔');console.log(await G.T('({sfx:SND.sfx,bus:SF13.bus.gain.value,cur:SF13.cur,err:SF13.err,saved:localStorage.getItem("ndm-snd")})'))}
+else{await G.T('shutter();honk(3);e9Clap(AC.currentTime,AC._comp);cerDrum();0');await G.p.waitForTimeout(500);await c('묶음 실패 때');}
+console.log('errors',G.log.filter(x=>/PAGEERR|sfx/.test(x)));await G.done()})().catch(e=>{console.error(e);process.exit(1)})
