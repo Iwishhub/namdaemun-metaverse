@@ -321,10 +321,10 @@ if WHO == 'man':
         for a in np.linspace(.85, 2.9, 8): X.add(a, 1.728 + j(.004), .026, .015, start=.02, bend=.05, n=11, crown=C0, tip=5)
         sideburns(X, .004); X.done('hair', H)
     with tagged('bald', 'hair'):       # a wreath of hair round the sides and back
-        az = np.arctan2(hP[:, 0], hP[:, 2] - HC[2]); A = np.abs(az); f = np.minimum(hP[:, 1] - np.maximum(line(A), np.interp(A, [1.0, 1.2], [1.80, 1.655])), np.interp(A, [1.1, 1.5, 2.2, np.pi], [1.705, 1.722, 1.728, 1.722]) - hP[:, 1]); P, F, f = clip(hP, hF, f); P = P + norm(P - HC) * (.012 * sm(0, .022, f) + .0008)[:, None]
+        az = np.arctan2(hP[:, 0], hP[:, 2] - HC[2]); A = np.abs(az); f = np.minimum(hP[:, 1] - np.maximum(line(A), np.interp(A, [1.0, 1.2], [1.80, 1.655])), np.interp(A, [1.1, 1.5, 2.2, np.pi], [1.705, 1.722, 1.728, 1.722]) - hP[:, 1]); P, F, f = clip(hP, hF, f); P = P + norm(P - HC) * (.0065 * sm(0, .030, f) + .0008)[:, None]
         o = mk('hair_base', P, F, H); outward(o); mod(o, 'DECIMATE', ratio=min(1, 900 / len(F))); weigh(o, w_one('head'))
         X = Tufts()
-        for a in [q for q in ring(26) if abs(q) > 1.25]: X.add(a, max(line(abs(a)) - .004, 1.60) + j(.004), .019, .008, start=.62, bend=j(.05), lift=.005)
+        for a in [q for q in ring(26) if abs(q) > 1.25]: X.add(a, max(line(abs(a)) - .004, 1.60) + j(.004), .019, .0045, start=.66, bend=j(.04), lift=.003)
         X.done('hair', H)
 if LADY:
     # ------------------------------------------------------------ women: one smooth cap over the skull, a curtain that hangs from it, pointed locks on top for the drawn lines
@@ -339,12 +339,17 @@ if LADY:
             h = bodyb.ray_cast(Vector(c + d * .6), Vector(-d)); b = np.linalg.norm(np.array(h[0]) - c) + .016 if h[0] else 0; r = max(r, min(b, r + .10))
         return c + d * r
     w_long = lambda P: (lambda h: {'head': h, 'chest': 1 - h})(sm(1.40, 1.585, P[:, 1]))
+    def ends(a, y1):
+        """the lower edge of long hair at the back: four locks of unequal width, longest in the middle"""
+        c = np.array([1.75, 2.30, 2.95, 3.62, 4.15, 4.53]); w = min(1, max(0, (1.50 - y1) / .24))
+        if a <= c[0] or a >= c[-1] or w <= 0: return 0.
+        n = int(np.searchsorted(c, a, 'right')) - 1; u = 2 * (a - c[n]) / (c[n + 1] - c[n]) - 1; return w * ((.050, .066, .060, .052, .040)[min(n, 4)] * (1 - abs(u) ** 1.7) - .012 * abs(a - np.pi))
     def curtain(az0, y1, out=.013, curl=0., wave=0., y1s=None):
         """y1 = lower edge at the back, y1s = at the sides"""
         A = np.linspace(az0, 2 * np.pi - az0, 49); y1s = y1 if y1s is None else y1s; R_ = []
         for u in np.linspace(0, 1, 15):
             q = []
-            for a in A: s_ = min(a, 2 * np.pi - a); ye = np.interp(s_, [az0, 1.75, 2.15, np.pi], [y1s, y1s, y1, y1]); y = 1.705 + (ye - 1.705) * u; p = fall(a, y, out, curl * (1 + .0 * u)); d = np.array([math.sin(a), 0, math.cos(a)]); q.append(p + d * wave * math.sin(u * 11 + 2.2 * math.sin(a * 5)) * u)
+            for a in A: s_ = min(a, 2 * np.pi - a); ye = np.interp(s_, [az0, 1.75, 2.15, np.pi], [y1s, y1s, y1, y1]) - ends(a, y1); y = 1.705 + (ye - 1.705) * u; p = fall(a, y, out, curl * (1 + .0 * u)); d = np.array([math.sin(a), 0, math.cos(a)]); q.append(p + d * wave * math.sin(u * 11 + 2.2 * math.sin(a * 5)) * u)
             R_.append(q)
         R_ = np.array(R_); R_[1:-1] = (R_[:-2] + 2 * R_[1:-1] + R_[2:]) / 4; n_ = R_ - [0, 0, HC[2]]; n_[..., 1] = 0; n_ = norm(n_); T = np.concatenate([R_, (R_ - n_ * .010)[::-1]]); p, f = loft(T, cap=False, closed=False); o = mk('curtain', p, f, H); weigh(o, w_long); return o
     def locks(L, w, h, out=.013, curl=0., wave=0.):
@@ -353,26 +358,37 @@ if LADY:
         for a, y1 in L:
             y = np.linspace(1.735, y1, 17); b = j(.05); pts = np.array([fall(a + b * u, q, out - .004, curl) for q, u in zip(y, np.linspace(0, 1, 17))]); d = pts - [0, 0, HC[2]]; d[:, 1] = 0; d = norm(d); pts += d * (wave * np.sin(np.linspace(0, 1, 17) * 11 + 2.2 * math.sin(a * 5)) * np.linspace(0, 1, 17))[:, None]; X.put(tuft(pts, d, w, h, .004, 5))
         return X.done('lock', H, w_long)
+    def fringe(cuts, base, depth, skew=0., open_=0., lift=.017, e_top=.98):
+        """the fringe as one sheet, cut into a few broad locks of unequal width with rounded tips. cuts: directions between the locks; base(a): height of the cuts;
+        skew: how far each strand runs sideways on its way down"""
+        cuts = np.array(cuts, float); A = np.unique(np.round(np.concatenate([np.linspace(a, b, 11) for a, b in zip(cuts[:-1], cuts[1:])]), 5)); R_ = []; T_ = np.linspace(0, 1, 15); sd = np.interp(np.abs(np.linspace(-1, 1, len(A))), [.78, 1], [1, .35])
+        for t in T_:
+            q = []
+            for m, a in enumerate(A):
+                n = min(max(int(np.searchsorted(cuts, a, 'right')) - 1, 0), len(cuts) - 2); u = 2 * (a - cuts[n]) / (cuts[n + 1] - cuts[n]) - 1; v = u + .22 * (1 - u * u) * (1 if a > (open_ or 0) else -1); dp = depth[n] if np.ndim(depth) else depth
+                ye = base(a) - dp * (1 - abs(v) ** 1.75); a_ = a - skew * (1 - t) ** 1.3 * (np.sign(a - open_) if open_ is not None else 1); e = e_top + (to_height(a_, ye) - e_top) * t; s_ = skull(a_, e)
+                l = (.004 + (lift - .004) * sm(.02, .45, t)) * sd[m] + (.0042 * (n % 2) + .002 - .0075 * abs(u) ** 4) * sm(.20, .7, t) - .003 * sm(.75, 1, t); q.append(s_ + norm(s_ - HC) * l)
+            R_.append(q)
+        R_ = np.array(R_); back_ = R_[::-1][:5] - norm(R_[::-1][:5] - HC) * np.array([.004, .0075, .009, .010, .011])[:, None, None]
+        p, f = loft(np.concatenate([R_, back_]), cap=False, closed=False); o = mk('fringe', p, f, H); weigh(o, w_one('head')); return o
     def bangs(X, kind):
-        if kind == 'full':
-            for a in np.linspace(-.98, .98, 11): X.add(a + j(.02), 1.700 + .006 * abs(a) + j(.004), .027, .020, start=.25, bend=-.05 * np.sign(a) * abs(a), n=11, tip=5)
-        elif kind == 'see':      # light fringe, a little open at the middle
-            for a, b in ((-1.0, -.10), (-.80, -.12), (-.58, -.14), (-.36, -.12), (-.15, -.06), (.10, .04), (.32, .10), (.55, .14), (.78, .14), (1.0, .10)): X.add(a - b * .4, 1.703 - .010 * (abs(a) > .7) + j(.004), .024, .019, start=.25, bend=b, n=11, tip=4)
+        if kind == 'full': fringe([-1.10, -.80, -.36, .20, .62, .88, 1.10], lambda a: 1.693 - .016 * abs(a) ** 2, [.016, .022, .027, .023, .018, .012], .12)
+        elif kind == 'see':      # light fringe, open a little beside the middle
+            fringe([-1.12, -.84, -.42, .10, .44, .82, 1.12], lambda a: 1.712 - .022 * abs(a - .10), [.015, .022, .021, .018, .022, .014], .26, .10)
         elif kind == 'side':     # swept from a parting on one side
-            for i, a in enumerate(np.linspace(.40, -1.05, 9)): X.add(a, 1.722 - .020 * i / 8, .027, .020, start=.05, bend=-.14, n=12, crown=(.55, .95), tip=5)
-            for i, a in enumerate(np.linspace(.62, 1.10, 4)): X.add(a, 1.728 - .022 * i / 3, .024, .016, start=.05, bend=.08, n=11, crown=(.55, .95), tip=5)
+            fringe([-1.12, -.80, -.38, .06, .46, .78, 1.12], lambda a: np.interp(a, [-1.12, .46, 1.12], [1.682, 1.734, 1.682]), [.014, .021, .022, .013, .015, .014], .42, .46)
     def topping(X, n=13, y=1.735, h=.020):
         for a in ring(n):
             if abs(a) > .9: X.add(a + j(.06), y + j(.01), .036, h, start=.02, bend=j(.06), n=11, tip=6)
     def frontlock(X, a, y, w=.013): X.add(a, y, w, .012, start=.45, bend=0, n=11, tip=3)
     with tagged('long', 'hair'):
-        cap(line, .013, 'cap', H, 1500); curtain(1.16, 1.215, y1s=1.455); locks([(a, 1.205 + j(.02)) for a in np.linspace(2.15, 2 * np.pi - 2.15, 9)] + [(s * a, y) for s in (-1, 1) for a, y in ((1.24, 1.500), (1.50, 1.475), (1.78, 1.450))], .030, .010); X = Tufts(); topping(X); bangs(X, 'full'); X.done('hair', H)
+        cap(line, .013, 'cap', H, 1500); curtain(1.16, 1.245, curl=-.004, y1s=1.455); locks([(a, 1.245 - ends(a, 1.245) + .012) for a in (2.02, 2.42, 2.80, 3.28, 3.75, 4.20)] + [(s * a, y) for s in (-1, 1) for a, y in ((1.24, 1.500), (1.50, 1.475), (1.78, 1.450))], .036, .0065); X = Tufts(); topping(X); bangs(X, 'full'); X.done('hair', H)
     with tagged('wavy', 'hair'):
-        cap(line, .015, 'cap', H, 1500); curtain(1.16, 1.255, out=.018, curl=.010, wave=.009, y1s=1.440); locks([(a, 1.240 + j(.02)) for a in np.linspace(2.15, 2 * np.pi - 2.15, 9)] + [(s * a, y) for s in (-1, 1) for a, y in ((1.22, 1.480), (1.48, 1.455), (1.78, 1.430))], .031, .013, out=.018, curl=.010, wave=.009); X = Tufts(); topping(X, h=.024); bangs(X, 'side'); X.done('hair', H)
+        cap(line, .015, 'cap', H, 1500); curtain(1.16, 1.280, out=.018, curl=.010, wave=.009, y1s=1.440); locks([(a, 1.280 - ends(a, 1.280) + .012) for a in (2.02, 2.42, 2.80, 3.28, 3.75, 4.20)] + [(s * a, y) for s in (-1, 1) for a, y in ((1.22, 1.480), (1.48, 1.455), (1.78, 1.430))], .036, .009, out=.018, curl=.010, wave=.009); X = Tufts(); topping(X, h=.024); bangs(X, 'side'); X.done('hair', H)
     with tagged('medium', 'hair'):
-        cap(line, .013, 'cap', H, 1500); curtain(1.16, 1.425, curl=-.006, y1s=1.470); locks([(a, 1.415 + j(.01)) for a in np.linspace(2.15, 2 * np.pi - 2.15, 9)] + [(s * a, y) for s in (-1, 1) for a, y in ((1.22, 1.485), (1.50, 1.470), (1.78, 1.455))], .030, .011, curl=-.006); X = Tufts(); topping(X); bangs(X, 'see'); X.done('hair', H)
+        cap(line, .013, 'cap', H, 1500); curtain(1.16, 1.440, curl=-.012, y1s=1.470); locks([(a, 1.440 - ends(a, 1.440) + .008) for a in (2.02, 2.42, 2.80, 3.28, 3.75, 4.20)] + [(s * a, y) for s in (-1, 1) for a, y in ((1.22, 1.485), (1.50, 1.470), (1.78, 1.455))], .036, .0065, curl=-.012); X = Tufts(); topping(X); bangs(X, 'see'); X.done('hair', H)
     with tagged('bob', 'hair'):
-        cap(line, .015, 'cap', H, 1500); curtain(1.10, 1.548, out=.018, curl=-.010, y1s=1.560); locks([(a, 1.546 + j(.004)) for a in np.linspace(1.16, 2 * np.pi - 1.16, 17)], .028, .010, out=.018, curl=-.010); X = Tufts(); topping(X, h=.024); bangs(X, 'full'); X.done('hair', H)
+        cap(line, .015, 'cap', H, 1500); curtain(1.10, 1.548, out=.018, curl=-.010, y1s=1.560); locks([(a, 1.546 + j(.004)) for a in np.linspace(1.16, 2 * np.pi - 1.16, 11)], .038, .006, out=.018, curl=-.010); X = Tufts(); topping(X, h=.024); bangs(X, 'full'); X.done('hair', H)
     def tail(c0, path, r, n=11):
         """a tied tail: a tapering bundle with a few locks along it, and the band that holds it"""
         path = np.array(path, float); t = np.linspace(0, 1, n); q = np.array([np.interp(t, np.linspace(0, 1, len(path)), path[:, i]) for i in range(3)]).T
@@ -393,10 +409,10 @@ if LADY:
         for u in np.linspace(0, np.pi, 11): r = math.sin(u); q.append(np.c_[np.cos(a) * r * .046, -math.cos(u) * .032 * np.ones(22), np.sin(a) * r * .046] * (1 + .05 * np.cos(a * 4 + u * 4))[:, None] + c)
         p, f = loft(q, cap=False); o = mk('tail', p, f, H); outward(o); weigh(o, w_one('head'))
     with tagged('perm', 'hair'):       # short curls
-        lump = lambda P: (lambda a, e: 1 + .30 * np.sin(a * 7 + 2 * np.sin(e * 9)) * np.cos(e * 13 + a * 2))(np.arctan2(P[:, 0], P[:, 2] - HC[2]), P[:, 1] / .10)
+        lump = lambda P: (lambda a, e: 1 + .17 * np.sin(a * 7 + 2 * np.sin(e * 9)) * np.cos(e * 13 + a * 2))(np.arctan2(P[:, 0], P[:, 2] - HC[2]), P[:, 1] / .10)
         cap(lambda a: np.interp(a, key, yl + np.interp(key, [0, 1.3, 1.8, np.pi], [0, .004, .010, .020])), .025, 'cap', H, 2000, lump); X = Tufts()
-        for a in ring(22): X.add(a + j(.05), max(line(abs(a)) - (.010 if abs(a) < 1 else -.012), 1.585) + j(.008), .025, .022, start=.35, bend=j(.30), lift=.010)
-        for a in ring(16): X.add(a + j(.07), 1.728 + j(.012), .030, .026, start=.15, bend=j(.35), lift=.012)
+        for a in ring(22): X.add(a + j(.05), max(line(abs(a)) - (.010 if abs(a) < 1 else -.012), 1.585) + j(.008), .027, .016, start=.35, bend=j(.18), lift=.009)
+        for a in ring(16): X.add(a + j(.07), 1.728 + j(.012), .034, .018, start=.15, bend=j(.20), lift=.010)
         for a, b in ((-.85, -.3), (-.55, -.34), (-.25, -.30), (.05, .25), (.35, .34), (.65, .34), (.92, .25)): X.add(a - b * .4, 1.716 + j(.004), .028, .026, start=.3, bend=b, n=12, lift=.008, tip=5)
         X.done('hair', H)
     with tagged('twin', 'hair'):       # children: two bunches
@@ -691,8 +707,8 @@ if MODERN:
                     o = np.r_[o, o[:1]]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]; t = np.linspace(0, l[-1], n + 1)[:-1]; return np.c_[np.interp(t, l, o[:, 0]), np.full(n, y), np.interp(t, l, o[:, 1])]
                 R_ = [ring(sole, off - .001)] + [ring(y, off) for y in tops]; inn = R_[-1].copy(); c = inn.mean(0); d = norm(inn - c); R_ += [inn - d * .002 + [0, .0025, 0], inn - d * .005 - [0, .004, 0]]
                 p, f = loft(R_, cap=False); o = mk('shoe', p, f, mat('shoes', '#2a211d')); outward(o); weigh(o, w_shoe)
-                p, f = loft([ring(0, off), ring(.003, off + .003), ring(sole, off + .003), ring(sole + .002, off - .003)]); o = mk('sole', p, f, mat('sole', '#efeee9') if tag == 'sneaker' else mat('shoes', '#2a211d')); outward(o); weigh(o, w_shoe)
-    shoes('sneaker', [.034, .044, .054, .064, .072, .080] if MAN else [.034, .045, .056, .068, .080, .092], .0060, .022)
+                p, f = loft([ring(0, off - .001), ring(.003, off + .0018), ring(sole, off + .0018), ring(sole + .002, off - .003)]); o = mk('sole', p, f, mat('sole', '#bdbab3') if tag == 'sneaker' else mat('shoes', '#2a211d')); outward(o); weigh(o, w_shoe)
+    shoes('sneaker', [.034, .044, .054, .064, .072, .080] if MAN else [.032, .042, .052, .062, .072, .082], .0030, .018)
     if LADY: shoes('flat', [.020, .030, .040, .050], .0045, .010); shoes('boots', [.030, .042, .055, .070, .090, .115, .15, .19, .23, .27], .0075, .016)
     else: shoes('loafer', [.028, .038, .049, .060, .070], .0055, .018)
     # ------------------------------------------------------------ bare skin some of these leave open

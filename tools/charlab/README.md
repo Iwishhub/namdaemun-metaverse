@@ -60,3 +60,12 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `calm()` smooths the normals of clothes, so the two-tone shade falls in large clean shapes.
 - Seated skirts: the front chains swing 1.61 rad for `lady`; less and the thighs come through, more and the hem flares up.
 - Checked: 28 modern kinds front and back, six player kinds with all accessories, raincoats and umbrellas on 24 people, 48 special characters, 13 head checks through era changes and rain (none missing). Server without GPU: now 345 -> 362 ms (+5 %, 28 people), 1950 181 -> 187 (+3 %), 1970 204 -> 217 (+6 %).
+
+## 12th round: the beauty review
+- `fringe()` replaces the row of pointed tufts: one sheet cut into a few broad locks of unequal width with rounded tips. `ends()` gives long hair a lower edge of four locks.
+- `tame()` puts a ceiling on how pure and bright street clothes and raincoats may be; the sun of the game brightens every colour. The player's clothes keep theirs.
+- The raincoat's skirt starts at the waist (`WY`), so there is no step at the hem of the shirt. Umbrellas hang lower.
+- Seated: hands rest on the thighs (`both()`, m = 3 man, 4 woman); skirt sides hang close.
+- A warm shade under the chin separates jaw and neck (`vJaw`).
+- Porters' boxes became cloth bundles (`bundleG`), the head ring is flat, straw hats sit lower on a slightly roomier crown.
+- The first frame of a person may still show the old body while the face is being painted; stills taken then are not faults of the new one.
