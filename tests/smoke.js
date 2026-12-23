@@ -2,7 +2,9 @@
 //   node tests/smoke.js [folder] [--mode dev|public|auto] [--out report.json]
 // folder: a game folder with index.html (default: this repository). auto mode: dev if index.html loads app.js, else public.
 // Env: THREE=path/to/three.min.js serves three.js locally instead of the CDN; CHROME=path uses another browser;
-//      PERF_MAX_CALLS (default 3000) is the draw-call budget per frame at the arrival spot (Sungnyemun plaza).
+//      PERF_MAX_CALLS (default 3000) is the draw-call budget per frame at the arrival spot (Sungnyemun plaza): over it fails.
+//      PERF_WARN_CALLS (default 1600, about 1.5x today's ~1,050) only warns. Measured by day, at the arrival spot, default grade,
+//      1100x680; night or grade hi reach 3000 quickly (graphics thread's own budget: tools/hero-gate/hshot.js, 11 scenes).
 // Exit code 1 if any check fails. Checks that a build does not have are reported as skipped.
 // Hook for other threads: put a file in tests/hooks/*.js exporting async (ctx)=>({ok,detail}); it runs as an extra check
 // (e.g. the character thread's clothing break watch: tests/hooks/char-break.js).
@@ -11,7 +13,7 @@ const {chromium}=require('playwright');
 const argv=process.argv.slice(2),opt=k=>{const i=argv.indexOf(k);return i>=0?argv[i+1]:null};
 const pos=argv.filter((a,i)=>!a.startsWith('--')&&!(i>0&&argv[i-1].startsWith('--')));
 const ROOT=path.resolve(pos[0]||path.join(__dirname,'..'));
-const OUT=opt('--out');const PERF_MAX=+(process.env.PERF_MAX_CALLS||3000);
+const OUT=opt('--out');const PERF_MAX=+(process.env.PERF_MAX_CALLS||3000),PERF_WARN=+(process.env.PERF_WARN_CALLS||1600);
 let html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const MODE=(opt('--mode')||'auto')==='auto'?(/<script src="(?:\.\/)?app\.js">/.test(html)?'dev':'public'):opt('--mode');
 // test-only eval hook, the same way tests/avatar_wear_check.js reaches the game's closure
@@ -21,7 +23,7 @@ const types={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jp
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/'||u==='/index.html'){r.writeHead(200,{'content-type':'text/html'});return r.end(html)}
   const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
   r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
-const R=[];const add=(name,ok,detail='')=>{R.push({name,ok,detail});console.log(`${ok===null?'SKIP':ok?'PASS':'FAIL'}  ${name}${detail?'  · '+detail:''}`)};
+const R=[];const add=(name,ok,detail='',warn=false)=>{R.push({name,ok,detail,warn});console.log(`${ok===null?'SKIP':!ok?'FAIL':warn?'WARN':'PASS'}  ${name}${detail?'  · '+detail:''}`)};
 (async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const c=await b.newContext({viewport:{width:1100,height:680}});
@@ -53,7 +55,7 @@ try{
  await E(`setEra('now')`);await W(1200);add('시간여행: 모든 시대 다녀오기',eraOk&&!errs.length,eras.join(' '));
  // 5. performance budget at the arrival spot
  await W(2500);const dc=await p.evaluate(()=>window.__dc.frames.slice(-60));const avg=dc.length?Math.round(dc.reduce((a,b)=>a+b,0)/dc.length):0;
- add(`성능 한도: 한 프레임 그리기 호출 ${PERF_MAX} 이하`,avg>0&&avg<=PERF_MAX,`평균 ${avg} (프레임 ${dc.length}개)`);
+ add(`성능 한도: 한 프레임 그리기 호출 ${PERF_MAX} 이하 (경고 ${PERF_WARN})`,avg>0&&avg<=PERF_MAX,`평균 ${avg} (프레임 ${dc.length}개)${avg>PERF_WARN?' · 경고선 넘음':''}`,avg>PERF_WARN);
  if(MODE==='public'){
   // 6. public build rules (user rules 2026-12-19/22)
   const dom=await p.evaluate(()=>({at9:!!document.getElementById('at9go'),st1:!!document.getElementById('st1go'),dum:!!document.getElementById('bDum'),text:document.body.innerText}));
@@ -88,6 +90,6 @@ try{
 }catch(e){if(e!==0)add('검사 진행',false,e.message||String(e))}
 await b.close();srv.close();
 const fail=R.filter(r=>r.ok===false).length;
-const rep={when:new Date().toISOString(),mode:MODE,root:ROOT,pass:R.filter(r=>r.ok).length,fail,skip:R.filter(r=>r.ok===null).length,checks:R};
+const rep={when:new Date().toISOString(),mode:MODE,root:ROOT,pass:R.filter(r=>r.ok).length,fail,warn:R.filter(r=>r.warn).length,skip:R.filter(r=>r.ok===null).length,checks:R};
 if(OUT)fs.writeFileSync(OUT,JSON.stringify(rep,null,1));
-console.log(`\n${MODE} · 통과 ${rep.pass} · 실패 ${fail} · 건너뜀 ${rep.skip}`);process.exit(fail?1:0)})();
+console.log(`\n${MODE} · 통과 ${rep.pass} · 실패 ${fail} · 경고 ${rep.warn} · 건너뜀 ${rep.skip}`);process.exit(fail?1:0)})();
