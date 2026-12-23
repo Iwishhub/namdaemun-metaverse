@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="남대문">
 <title>남대문 메타버스</title>
+<script>/* ER1 오류 자동 수집: 이 기기에만 저장(ndm-err), 밖으로 보내지 않음. 같은 오류는 횟수만 올림 */(function(){var K='ndm-err',M=40;function put(o){try{if(/ResizeObserver loop/.test(o.m))return;var a=JSON.parse(localStorage.getItem(K)||'[]'),k=o.m+'|'+o.s,now=Date.now();for(var i=0;i<a.length;i++)if(a[i].k===k){a[i].n++;a[i].t=now;localStorage.setItem(K,JSON.stringify(a));return}o.k=k;o.n=1;o.t=now;o.v=(document.getElementById('ver')||{}).textContent||'';a.push(o);while(a.length>M)a.shift();localStorage.setItem(K,JSON.stringify(a))}catch(e){}}window.__ndmErr=put;addEventListener('error',function(e){var g=e.target;if(g&&g!==window&&(g.src||g.href)){put({m:'load '+(g.tagName||''),s:String(g.src||g.href).split('?')[0].slice(-120)});return}put({m:String(e.message||'').slice(0,240),s:String(e.filename||'').split('/').pop().split('?')[0]+':'+e.lineno+':'+e.colno,st:e.error&&e.error.stack?String(e.error.stack).slice(0,600):''})},true);addEventListener('unhandledrejection',function(e){var r=e.reason;put({m:'promise '+String(r&&r.message||r).slice(0,240),s:'',st:r&&r.stack?String(r.stack).slice(0,600):''})})})();</script>
 <meta name="claude:search" content="숭례문과 남대문시장 골목을 실제 지도 형상 그대로 3D로 옮겨 걸어 다니는 브라우저 메타버스. 여성·남성 아바타를 골라 점프하며 구불구불한 시장 골목을 돌아다니고, 실제 가게 이름 간판, 명소 참조 사진, 블로거 꿀팁, 2025~2026년 조사 가격과 추천 메뉴, 스카프 아저씨 가게 같은 화제의 가게를 볼 수 있다. 도시 가이드북 스타일의 차분한 화면, 낮밤 전환, 실제 지도 기반 미니맵, 가게와 노점에서 그 자리에서 사는 가상 관광 데모.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet">
@@ -238,7 +239,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.190</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.202</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3540,7 +3541,9 @@ let night=false;
 function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
 $('#bNight').onclick=()=>env9Cycle();$('#bRain').onclick=()=>{if(ENV9.raining)e9StopRain();else e9StartRain()};
 
-const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.42,dist=(COARSE&&innerHeight>innerWidth)?5.8:6.2,heading=yaw+Math.PI,vy=0;
+const pos=new THREE.Vector3(-172,0,-22);// v10.193 (user 2026-12-23 "적용해줘"): first arrival at the gate is framed lower and a little closer, so the gate fills the upper two thirds instead of lawn filling the lower half.
+// Only the starting values change: once the player drags or zooms, the camera is theirs as before. Portrait phones sit flatter and a bit farther back so the roof stays in frame (.06 is the drag minimum).
+let yaw=-.69,pitch=(COARSE&&innerHeight>innerWidth)?.06:.12,dist=(COARSE&&innerHeight>innerWidth)?6.2:5.4,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(drive||ride||(window.SKW&&SKW.ride))return;if(pos.y<=(window.SKW&&SKW.on?SKW.y:0)+0.001){vy=6.3}};
 function teleport(f){teleport0(f);const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
 function teleport0(f){if(window.__in){window.__in=null;try{IN.grp.visible=false;setNight(night)}catch(e){}}if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
@@ -7991,7 +7994,7 @@ const FH10={drop:{hf1:.34,hf2:.32,hkf:.3},cache:new Map(),
 {const _d=driveHintTick;driveHintTick=function(){_d.apply(this,arguments);if(tour10On()&&!drive&&!ride){rideHint=null;driveHint=null;if(!bDrive.hidden)bDrive.hidden=true}}}
 {const _g=toggleDrive;toggleDrive=function(){if(tour10On()&&!drive&&!ride)return;return _g.apply(this,arguments)}}
 // app layer hook (app.js): rewarded-ad bonus and platform code reach the game only through this
-window.NDMGame={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),ac:()=>AC,lang:()=>LANG,wallet:()=>wallet,pos:()=>[pos.x,pos.z,heading],cats:()=>cats.filter(c=>!catGot.has(c.id)).map(c=>[c.x,c.z]),bags:()=>bags.filter(b=>!bagGot.has(b.id)).map(b=>[b.x,b.z]),era:()=>era,places:()=>FEAT.filter(f=>f.px!=null&&inEra(f)).map(f=>[f.id,fN(f),f.px,f.pz]),go:id=>{const f=FP[id];if(f&&!window.__in){pos.set(f.px,0,f.pz);vy=0}},cer:()=>CER2,setNight:n=>setNight(n),tr:s=>TC(s)};
+window.NDMGame={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),ac:()=>AC,lang:()=>LANG,wallet:()=>wallet,pos:()=>[pos.x,pos.z,heading],cats:()=>cats.filter(c=>!catGot.has(c.id)).map(c=>[c.x,c.z]),bags:()=>bags.filter(b=>!bagGot.has(b.id)).map(b=>[b.x,b.z]),era:()=>era,places:()=>FEAT.filter(f=>f.px!=null&&inEra(f)).map(f=>[f.id,fN(f),f.px,f.pz]),go:id=>{const f=FP[id];if(f&&!window.__in){pos.set(f.px,0,f.pz);vy=0}},cer:()=>CER2,setNight:n=>setNight(n),tr:s=>TC(s),cam:(y,p,d)=>{yaw=y;pitch=p;dist=d},camGet:()=>[yaw,pitch,dist],info:()=>st1Info(),place:(x,z)=>{pos.set(x,0,z);vy=0},night:()=>night,pr:()=>renderer.getPixelRatio(),tier:()=>ST1.tier};
 // v10.119 BB12 (user: "talking to an NPC, the bubbles overlap and the NPC's words can't be seen"):
 // the floating word bubbles above heads (emote sprites) now remember who said them; when someone near you answers,
 // your own bubble fades at once, the answer is drawn a quarter larger, and bubbles that would cover one another on screen stack upward (answers stay at the speaker's head, yours moves)
@@ -8479,6 +8482,33 @@ function nb13Sweep(root){if(!NB13.on||typeof NC==='undefined'||!NC.V||!NC.geo)re
 NB13.set=v=>{NB13.on=!!v;try{localStorage.setItem('ndm-nb13',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.nb13g0&&!v){o.geometry=o.userData.nb13g0;delete o.userData.nb13g0;o.userData.nb13d=0}});if(v)nb13Sweep()};
 window.NB13=NB13;window.nb13Sweep=nb13Sweep;setInterval(()=>{try{nb13Sweep()}catch(e){}},1500);
 
+// ========== v10.185 CL15: NPC clothes in quieter, era-true colours; the hero keeps full colour ==========
+// Costume panel (Claude playing a costume designer and a colourist): NPCs had primary colours with a wide white sheen, so they outshone the
+// hero and read as plastic toys. Each era gets a saturation and brightness ceiling taken from what its cloth could look like
+// (1897 plant dyes and undyed cotton, 1950 faded army dye and cotton, 1970 early synthetics, now). A colour above the ceiling is
+// brought under it and made a little deeper rather than paler (indigo, not periwinkle). Cloth sheen is cut to a cotton/knit level.
+// Whites and near-greys keep their brightness. The player's own character is never touched. Off: localStorage ndm-cl15=off.
+const CL15={on:(()=>{try{return localStorage.getItem('ndm-cl15')!=='off'}catch(e){return true}})(),n:0,
+ // era: [saturation ceiling, brightness ceiling for coloured cloth, how much deeper a too-strong colour becomes]
+ E:{'1897':[.45,.82,.3],'1950':[.38,.78,.3],'1970':[.5,.84,.28],'now':[.55,.85,.25]},sh:8,spec:.08,C:new Map()};
+function cl15Col(c,e){const E=CL15.E[e]||CL15.E.now,hsv=[0,0,0];const r=c.r,g=c.g,b=c.b,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let s=mx?d/mx:0,v=mx;
+ if(s<.22)return false;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;if(h<0)h+=1}
+ let s2=Math.min(s,E[0]),v2=Math.min(v,E[1]);if(s>E[0])v2*=1-E[2]*(s-E[0])/(1-E[0]);if(Math.abs(s2-s)<.01&&Math.abs(v2-v)<.01)return false;
+ const i=Math.floor(h*6),f=h*6-i,p=v2*(1-s2),q=v2*(1-f*s2),t=v2*(1-(1-f)*s2),R=[[v2,t,p],[q,v2,p],[p,v2,t],[p,q,v2],[t,p,v2],[v2,p,q]][i%6];c.setRGB(R[0],R[1],R[2]);return true}
+function cl15Apply(P,e){if(!P||!P.g||P.cl15||(typeof player!=='undefined'&&P===player)||P.ds14m||(window.DS14&&DS14.M&&DS14.M.includes(P)))return;P.cl15=e||era;const skin=P.head&&P.head.material&&P.head.material.color,hair=new Set();
+ (P.hair||[]).forEach(h=>h&&h.traverse&&h.traverse(o=>{if(o.material)hair.add(o.material)}));
+ P.g.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||o===P.head||o.parent===P.head)return;const m=o.material;
+  if(hair.has(m)||m.map||!m.color||(m.transparent&&m.opacity<.95)||(skin&&m.color.equals(skin)))return;
+  const ck=m.uuid+'|'+P.cl15;let m2=CL15.C.get(ck);if(m2===null)return;if(m2){o.userData.cl15m0=m;o.material=m2;CL15.n++;return}m2=m.clone();m2.onBeforeCompile=m.onBeforeCompile;if(m.customProgramCacheKey)m2.customProgramCacheKey=m.customProgramCacheKey;m2.userData=Object.assign({},m.userData);
+  let ch=cl15Col(m2.color,P.cl15);if(m2.isMeshPhongMaterial){if(m2.shininess>CL15.sh){m2.shininess=CL15.sh;ch=true}if(m2.specular&&Math.max(m2.specular.r,m2.specular.g,m2.specular.b)>CL15.spec){m2.specular.multiplyScalar(CL15.spec/Math.max(m2.specular.r,m2.specular.g,m2.specular.b));ch=true}}
+  if(m2.isMeshStandardMaterial){if(m2.roughness<.85){m2.roughness=.85;ch=true}if(m2.metalness>.05){m2.metalness=.05;ch=true}}
+  if(!ch){m2.dispose();CL15.C.set(ck,null);return}CL15.C.set(ck,m2);o.userData.cl15m0=m;o.material=m2;CL15.n++})}
+function cl15Undo(P){if(!P||!P.g)return;P.g.traverse(o=>{if(o.userData.cl15m0){o.material=o.userData.cl15m0;delete o.userData.cl15m0}});delete P.cl15}
+{const _p=person;person=function(...a){const P=_p.apply(this,a);try{if(CL15.on&&P&&P.g){const e=era;setTimeout(()=>{try{if(CL15.on&&P!==player)cl15Apply(P,e)}catch(x){}},0)}}catch(x){}return P}}
+CL15.all=()=>{const S=new Set();for(const k of['npcs','plazaWalkers','idlers','crowd'])try{const A=eval(k);if(Array.isArray(A))A.forEach(p=>p&&p.g&&S.add(p))}catch(e){}if(typeof LINE!=='undefined')LINE.forEach(p=>S.add(p));return[...S]};
+CL15.set=v=>{CL15.on=!!v;try{localStorage.setItem('ndm-cl15',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.cl15m0&&!v){o.material=o.userData.cl15m0;delete o.userData.cl15m0}});if(!v){CL15.C.forEach(m=>m&&m.dispose());CL15.C.clear();CL15.all().forEach(P=>delete P.cl15)}else CL15.all().forEach(P=>cl15Apply(P,era))};
+window.CL15=CL15;window.cl15Apply=cl15Apply;setInterval(()=>{if(!CL15.on||typeof player==='undefined'||!player)return;try{for(const P of CL15.all())if(!P.cl15&&P!==player)cl15Apply(P,era)}catch(e){}},2000);
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -8728,7 +8758,7 @@ function jd10CrowdPose(t){for(const p of JD10.vis){const V=p.jv10;if(!V||V.st!==
  else if(V.act==='clap'&&(u%7)<1.8){const k=Math.sin(u*16);A[0].rotation.x=A[1].rotation.x=-1.2;A[0].rotation.z=-.35-.15*k;A[1].rotation.z=.35+.15*k}
  else if(V.act==='watch'){A[0].rotation.x=A[1].rotation.x=.25;p.head.rotation.x=JD10.st==='point'?-.2:.02}}
  // strollers passing close by glance at him
- const a=JD10.a;if(!a)return;const J=a.P.g.position;for(const p of plazaWalkers){if(p.jv10||!p.g.visible)continue;const dx=J.x-p.g.position.x,dz=J.z-p.g.position.z;if(dx*dx+dz*dz>49)continue;let y=Math.atan2(dx,dz)-p.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));p.head.rotation.y=Math.max(-1,Math.min(1,y))*.8}}
+ const a=JD10.a;if(!a)return;const J=a.P.g.position;for(const p of plazaWalkers){if(p.jv10||!p.g.visible)continue;const dx=J.x-p.g.position.x,dz=J.z-p.g.position.z;if(!(dx*dx+dz*dz<=49))continue;/* v10.194: a NaN distance no longer passes */let y=Math.atan2(dx,dz)-p.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));p.head.rotation.y=Math.max(-1,Math.min(1,y))*.8}}
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){try{jd10CrowdPose(clock.elapsedTime)}catch(e){}return _r(s,c)}}
 // ---------- v10.63 event actors in the rain (스카프 아저씨, 양녕대군, 정도전): they take their props (rack, easel, scroll go with them) to the nearest cover and carry on there ----------
 const AC10={pace:{p_scarf:3.1,p_yang:1.9,p_jeong:1.8},st:new Map()};
@@ -8743,7 +8773,7 @@ function ac10Tick(dt,t){const on=RN10.was;for(const a of actors){const P=a.P,g=P
   if(!S.to)continue;const C=S.cart;if(C){C[0]=1e5;C[1]=1e5}
   let tx,tz,sp;if(S.back){if(t<S.back){a.f.px=g.x;a.f.pz=g.z;if(C){C[0]=g.x;C[1]=g.z}continue}if(!S.rp){try{S.rp=astar(g.x,g.z,S.home[0],S.home[1])}catch(e){}if(!S.rp||!S.rp.length)S.rp=[S.home.slice()];S.ri=0}const q=S.rp[Math.min(S.ri,S.rp.length-1)];tx=q[0];tz=q[1];sp=1.1;if(S.ri<S.rp.length-1&&Math.hypot(tx-g.x,tz-g.z)<.4){S.ri++}if(S.ri>=S.rp.length-1){tx=S.home[0];tz=S.home[1]}}else{const q=S.path[Math.min(S.pi,S.path.length-1)];tx=q[0];tz=q[1];sp=AC10.pace[id]||2;if(S.pi<S.path.length-1&&Math.hypot(tx-g.x,tz-g.z)<.4)S.pi++;if(S.pi>=S.path.length-1){tx=S.to[0];tz=S.to[1]}}
   const dx=tx-g.x,dz=tz-g.z,L=Math.hypot(dx,dz);
-  if(L>.15||(S.back?S.ri<S.rp.length-1:S.pi<S.path.length-1)){const st=Math.min(L,sp*dt),nx=g.x+dx/L*st,nz=g.z+dz/L*st;if(free(nx,nz)||L<1.5){g.x=nx;g.z=nz}else{S.stk=(S.stk||0)+dt;if(S.stk>3){g.x=tx;g.z=tz}}P.g.rotation.y=Math.atan2(dx,dz);S.mv=1;try{animate(P,Math.min(1.9,sp*.55),dt)}catch(e){}}
+  if(L>.15||(S.back?S.ri<S.rp.length-1:S.pi<S.path.length-1)){const st=Math.min(L,sp*dt),nx=g.x+dx/(L||1)*st,nz=g.z+dz/(L||1)*st;/* v10.194: L can be 0 here (first stop of the rain path is where he stands): no 0/0, which made the position NaN and, through the plaza glance below, took strollers' heads */if(free(nx,nz)||L<1.5){g.x=nx;g.z=nz}else{S.stk=(S.stk||0)+dt;if(S.stk>3){g.x=tx;g.z=tz}}P.g.rotation.y=Math.atan2(dx,dz);S.mv=1;try{animate(P,Math.min(1.9,sp*.55),dt)}catch(e){}}
   else{S.mv=0;if(S.back){P.g.rotation.y=S.ry;const i=RN10.res.indexOf(S.res);if(i>=0)RN10.res.splice(i,1);S.to=null;S.back=null;S.rp=null;S.path=null;a.rn10=0;if(id==='p_jeong')JD10.home=S.home.slice()}
    else{if(S.u&&a.P.umb10){rn10Close(a.P);S.u=0}if(id==='p_jeong')JD10.home=[g.x,g.z];else{let w=S.to[2]+Math.PI;const d2=Math.hypot(pos.x-g.x,pos.z-g.z);if(d2<12)w=Math.atan2(pos.x-g.x,pos.z-g.z);let df=w-P.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));P.g.rotation.y+=df*Math.min(1,dt*2.5)}}}
   a.f.px=g.x;a.f.pz=g.z;a.f.x=g.x;a.f.z=g.z;if(C){C[0]=g.x;C[1]=g.z}}}
@@ -9512,19 +9542,24 @@ function an1Tick(dt){AN1.fr++;
 //  옛 돌과 새 돌이 섞인 육축, 대부분 새 돌인 복원 성곽과 위쪽 여장, 계단처럼 내려오는 성곽 끝과 그 위 잔디,
 //  육축 위 여장, 넓은 돌(박석) 바닥, 잔디 가장자리의 낮은 생울타리와 풀 화단, 잔디 위 바닥 조명 기구.
 // 놓은 자리와 개수는 연출이다(사람이 다니는 길을 피해 성벽 발치에 둠). 끄기: #hero=old 또는 localStorage ndm-hr14="off".
+// 2회차(R2): 게임에 실린 실제 사진 img/gate.jpg(Wikimedia Commons)에서 확인한 것 — 문 앞으로 이어지는 밝은 흙길, 길 옆 낮은 관목 띠와 키 큰 풀 무리,
+//  보도와 잔디 사이의 낮은 검은 울타리와 그 안쪽 화단·조경석, 잔디 가장자리 소나무. 자리와 길이는 사진 한 장으로 어림한 연출이다.
+//  옛 돌은 낱개로 흩지 않고 무리로, 박석과 새 돌은 한 단 어둡게. 2회차만 끄기: #hero=r1 또는 localStorage ndm-hr15="off".
 const HR14={on:(()=>{try{return !/[#&]hero=old/.test(location.hash)&&localStorage.getItem('ndm-hr14')!=='off'}catch(e){return true}})(),n:{}};window.HR14=HR14;
 if(HR14.on)try{(()=>{
+ const R2=(()=>{try{return !/[#&]hero=r1/.test(location.hash)&&localStorage.getItem('ndm-hr15')!=='off'}catch(e){return true}})();HR14.r2=R2;
  let sd=1398;const rr=()=>{sd=sd*16807%2147483647;return(sd-1)/2147483646};
  const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const tx=(c,rx,ry)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t};
  const rgb=a=>`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
  // ---- 돌 쌓기 그림: 줄마다 너비가 다른 돌, 위는 밝고 아래는 어두운 붓 자국, 옛 돌은 무리 지어 ----
- const stone=(W,H,rows,pOld,cl,newV)=>{const c=cv(W,H),g=c.getContext('2d');g.fillStyle='#6e675b';g.fillRect(0,0,W,H);const bh=H/rows,seeds=[];
+ const stone=(W,H,rows,pOld,cl,newV,pt)=>{const c=cv(W,H),g=c.getContext('2d');g.fillStyle='#6e675b';g.fillRect(0,0,W,H);const bh=H/rows,seeds=[];
   for(let i=0;i<cl;i++)seeds.push([rr()*W,rr()*H,(.14+rr()*.2)*W]);
   const fld=(x,y)=>{let v=0;for(const s of seeds){let dx=Math.abs(x-s[0]);dx=Math.min(dx,W-dx);let dy=Math.abs(y-s[1]);dy=Math.min(dy,H-dy);v=Math.max(v,1-Math.hypot(dx,dy)/s[2])}return v};
+  let f2=null;if(pt&&pOld<1){const wv=[];while(wv.length<7){const kx=rr()*4|0,ky=(rr()*5|0)-2;if(kx||ky)wv.push([kx,ky,rr()*6.283,1/Math.hypot(kx,ky)])}const f=(x,y)=>{let v=0;for(const w of wv)v+=w[3]*Math.cos(6.283*(w[0]*x/W+w[1]*y/H)+w[2]);return v},sm=[];for(let i=0;i<900;i++)sm.push(f(rr()*W,rr()*H));sm.sort((a,b)=>a-b);const th=sm[Math.min(899,(1-pOld)*900|0)],sp=sm[899]-sm[0];f2=(x,y)=>(f(x,y)-th)/sp}
   for(let r=0;r<rows;r++){const ws=[];let sum=0;while(sum<W){const w=bh*(.95+rr()*1.5);ws.push(w);sum+=w}const k=W/sum;let x=-rr()*ws[0]*k;
-   for(const w0 of ws){const bw=w0*k,y0=r*bh,old=rr()<pOld*(.3+1.7*fld(((x+bw/2)%W+W)%W,y0+bh/2));let col;
-    if(old){const q=rr();col=q<.5?[160+rr()*14,146+rr()*12,118+rr()*12]:q<.85?[138+rr()*14,126+rr()*12,104+rr()*12]:[116+rr()*12,108+rr()*10,94+rr()*10]}
+   for(const w0 of ws){const bw=w0*k,y0=r*bh,cx=((x+bw/2)%W+W)%W,old=f2?f2(cx,y0+bh/2)+(rr()-.5)*.13>0:rr()<pOld*(.3+1.7*fld(cx,y0+bh/2));let col;
+    if(old){const q=rr();col=pt?(q<.55?[166+rr()*12,155+rr()*11,134+rr()*11]:q<.9?[150+rr()*12,141+rr()*11,123+rr()*11]:[134+rr()*10,127+rr()*10,112+rr()*10]):q<.5?[160+rr()*14,146+rr()*12,118+rr()*12]:q<.85?[138+rr()*14,126+rr()*12,104+rr()*12]:[116+rr()*12,108+rr()*10,94+rr()*10]}
     else{const v=newV+rr()*16;col=[v,v-1-rr()*2,v-4-rr()*5]}
     for(const ox of[0,W]){const X=x+ox+2.5,Y=y0+2.5,w=bw-5,h=bh-5;if(X>W||X+w<0)continue;g.fillStyle=rgb(col);g.fillRect(X,Y,w,h);
      const gr=g.createLinearGradient(0,Y,0,Y+h);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.35,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(40,30,20,.16)');g.fillStyle=gr;g.fillRect(X,Y,w,h);
@@ -9533,10 +9568,10 @@ if(HR14.on)try{(()=>{
      g.fillStyle='rgba(255,255,255,.30)';g.fillRect(X,Y,w,2);g.fillStyle='rgba(30,24,16,.22)';g.fillRect(X,Y+h-2,w,2);g.fillRect(X+w-2,Y,2,h)}
     x+=bw}}
   return c};
- const baseTex=tx(stone(1024,1024,8,.6,7,180),1/5,1/5),wallTex=tx(stone(2048,1024,9,.12,9,180),1/12,1/6);
- const baseMat=new THREE.MeshStandardMaterial({color:'#e6eaea',map:baseTex,roughness:.95,metalness:0,emissive:'#ffb866',emissiveMap:baseTex,emissiveIntensity:0});
- const wallMat=new THREE.MeshStandardMaterial({color:'#e6eaea',map:wallTex,roughness:.95,metalness:0,emissive:'#ffb866',emissiveMap:wallTex,emissiveIntensity:0});
- const wallVC=new THREE.MeshStandardMaterial({color:'#e6eaea',map:wallTex,roughness:.95,metalness:0,vertexColors:true,emissive:'#ffb866',emissiveMap:wallTex,emissiveIntensity:0});
+ const baseTex=tx(stone(1024,1024,8,R2?.5:.6,7,R2?174:180,R2),1/5,1/5),wallTex=tx(stone(2048,1024,9,R2?.1:.12,9,R2?176:180,R2),1/12,1/6),TINT=R2?'#dcdfde':'#e6eaea';
+ const baseMat=new THREE.MeshStandardMaterial({color:TINT,map:baseTex,roughness:.95,metalness:0,emissive:'#ffb866',emissiveMap:baseTex,emissiveIntensity:0});
+ const wallMat=new THREE.MeshStandardMaterial({color:TINT,map:wallTex,roughness:.95,metalness:0,emissive:'#ffb866',emissiveMap:wallTex,emissiveIntensity:0});
+ const wallVC=new THREE.MeshStandardMaterial({color:TINT,map:wallTex,roughness:.95,metalness:0,vertexColors:true,emissive:'#ffb866',emissiveMap:wallTex,emissiveIntensity:0});
  baseM.material=baseMat;
  // ---- 상자 여러 개를 한 덩어리로(색과 미터 단위 무늬 좌표 포함) ----
  const merge=parts=>{const P=[],N=[],U=[],C=[];for(const[w,h,d,x,y,z,col,ry,u0]of parts){const b=new THREE.BoxGeometry(w,h,d).toNonIndexed(),p=b.attributes.position,n=b.attributes.normal,cs=Math.cos(ry||0),sn=Math.sin(ry||0),cc=col||[1,1,1];
@@ -9585,16 +9620,20 @@ if(HR14.on)try{(()=>{
  // ---- 박석: 문 둘레의 넓고 고르지 않은 돌 바닥 ----
  {const gF=EO.fills[2],mt=gF&&(gF.userData.m0||gF.material);if(mt&&mt.map){const W=1024,c=cv(W,W),g=c.getContext('2d');g.fillStyle='#8f887a';g.fillRect(0,0,W,W);let y=0;
    while(y<W){let bh=64+rr()*56;if(W-y-bh<50)bh=W-y;const ws=[];let sum=0;while(sum<W){const w=70+rr()*110;ws.push(w);sum+=w}const k=W/sum;let x=-rr()*ws[0]*k;
-    for(const w0 of ws){const bw=w0*k,v=196+rr()*40,t=rr(),col=[v+(t<.3?4:0),v-5-(t>.6?5:0),v-20-rr()*10];for(const ox of[0,W]){const X=x+ox+2,Y=y+2,w=bw-4,h=bh-4;if(X>W||X+w<0)continue;g.fillStyle=rgb(col);g.fillRect(X,Y,w,h);
+    for(const w0 of ws){const bw=w0*k,dk=R2&&rr()<.14,v=R2?(dk?150+rr()*22:178+rr()*50):196+rr()*40,t=rr(),col=[v+(t<.3?4:0),v-5-(t>.6?5:0),v-20-rr()*10];for(const ox of[0,W]){const X=x+ox+2,Y=y+2,w=bw-4,h=bh-4;if(X>W||X+w<0)continue;g.fillStyle=rgb(col);g.fillRect(X,Y,w,h);
       const n=2+(rr()*2|0);for(let i=0;i<n;i++){g.fillStyle=rr()<.5?`rgba(255,252,244,${.06+rr()*.08})`:`rgba(70,58,40,${.04+rr()*.06})`;const sw=w*(.3+rr()*.5),sh2=h*(.2+rr()*.4);g.fillRect(X+rr()*(w-sw),Y+rr()*(h-sh2),sw,sh2)}
       g.fillStyle='rgba(255,255,255,.22)';g.fillRect(X,Y,w,1.5);g.fillRect(X,Y,1.5,h)}x+=bw}y+=bh}
-   mt.map=tx(c,.5,.5);mt.normalMap=null;mt.color.set('#d6cebf');mt.needsUpdate=true}}
+   mt.map=tx(c,.5,.5);mt.normalMap=null;mt.color.set(R2?'#a9a193':'#d6cebf');mt.needsUpdate=true}}
+ // ---- 2회차: 문 앞 박석에서 서쪽 보도로 이어지는 흙길(잔디 재질 안에서 칠해 그리기 호출을 늘리지 않는다) ----
+ let s2=2718;const r2=()=>{s2=s2*16807%2147483647;return(s2-1)/2147483646};
+ const path=[];if(R2){const FU=[-27/42,32/42],ct=[[GC[0]+FU[0]*11.5,GC[1]+FU[1]*11.5],[GC[0]+FU[0]*24,GC[1]+FU[1]*24],[-173,-31.5],[-185,-35],[-197,-37.5]],cr=(a,b,c,d,t)=>[0,1].map(i=>.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t*t*t));
+  for(let i=0;i<4;i++)for(let k=0;k<2;k++)path.push(cr(ct[Math.max(0,i-1)],ct[i],ct[i+1],ct[Math.min(4,i+2)],k/2));path.push(ct[4]);HR14.path=path}
  // ---- 잔디: 넓은 색 얼룩 세 단(그림처럼 경계가 부드러운 띠) ----
- {const pl=EO.fills[1],mt=pl&&(pl.userData.m0||pl.material);if(mt){const prev=mt.onBeforeCompile;mt.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);
+ {const pl=EO.fills[1],mt=pl&&(pl.userData.m0||pl.material);if(mt){const prev=mt.onBeforeCompile;mt.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);if(R2)sh.uniforms.hrP={value:path.map(p=>new THREE.Vector2(p[0],p[1]))};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vHrW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHrW=(modelMatrix*vec4(transformed,1.0)).xz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHrW;\nfloat hrH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat hrN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hrH(i),hrH(i+vec2(1.,0.)),f.x),mix(hrH(i+vec2(0.,1.)),hrH(i+vec2(1.,1.)),f.x),f.y);}')
-     .replace('#include <map_fragment>','#include <map_fragment>\n{float a=(hrN(vHrW*.06)+.5*hrN(vHrW*.17+7.3))/1.5;float t1=smoothstep(.40,.47,a),t2=smoothstep(.58,.66,a);vec3 k=mix(vec3(.80,.90,.78),vec3(1.),t1);k=mix(k,vec3(1.10,1.10,.90),t2);k*=mix(.955,1.04,smoothstep(.36,.64,hrN(vHrW*.75+3.1)));diffuseColor.rgb*=k;}')};
-   mt.customProgramCacheKey=()=>'hr14lawn';mt.needsUpdate=true}}
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHrW;\n'+(R2?'uniform vec2 hrP[9];\n':'')+'float hrH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat hrN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hrH(i),hrH(i+vec2(1.,0.)),f.x),mix(hrH(i+vec2(0.,1.)),hrH(i+vec2(1.,1.)),f.x),f.y);}')
+     .replace('#include <map_fragment>','#include <map_fragment>\n{float a=(hrN(vHrW*.06)+.5*hrN(vHrW*.17+7.3))/1.5;float t1=smoothstep(.40,.47,a),t2=smoothstep(.58,.66,a);vec3 k=mix(vec3(.80,.90,.78),vec3(1.),t1);k=mix(k,vec3(1.10,1.10,.90),t2);k*=mix(.955,1.04,smoothstep(.36,.64,hrN(vHrW*.75+3.1)));diffuseColor.rgb*=k;'+(R2?'float d=1e3;for(int i=0;i<8;i++){vec2 pa=hrP[i],ab=hrP[i+1]-pa;float t=clamp(dot(vHrW-pa,ab)/dot(ab,ab),0.,1.);d=min(d,length(vHrW-pa-ab*t));}d+=(hrN(vHrW*.9)-.5)*.5+(hrN(vHrW*.22+11.)-.5)*.7;float pm=1.-smoothstep(1.45,1.72,d);float rim=(1.-smoothstep(1.7,3.0,d))*(1.-pm);vec3 sand=vec3(.70,.62,.47)*mix(.93,1.05,hrN(vHrW*1.7+5.))*mix(1.,.92,smoothstep(.55,.75,hrN(vHrW*.5+2.)));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,1.02,.74),rim*.65);diffuseColor.rgb=mix(diffuseColor.rgb,sand,pm);':'')+'}')};
+   mt.customProgramCacheKey=()=>R2?'hr14lawn2':'hr14lawn';mt.needsUpdate=true}}
  // ---- 잔디 가장자리: 경계석, 성벽 발치 생울타리, 풀 화단, 바닥 조명 기구 ----
  const edgeParts=[],hedge=[],bed=[],lamp=[];
  for(let i=0;i<paveP.length;i++){const a=paveP[i],b=paveP[(i+1)%paveP.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let nx=dz,nz=-dx;if(nx*(GC[0]-a[0])+nz*(GC[1]-a[1])>0){nx=-nx;nz=-nz}
@@ -9612,12 +9651,61 @@ if(HR14.on)try{(()=>{
   add(inst(g,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),bed,(o,p,c)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2]*6.28;if(rr()<.14){const s=.32+rr()*.12;o.scale.set(s,s,s);o.position.y=.2;c.setHSL(.93,.45,.72)}else{const s=.8+p[2]*.5;o.scale.set(s,s*(.9+rr()*.3),s);c.setHSL(.27+rr()*.04,.4,.3+rr()*.08)}},false));HR14.n.bed=bed.length}
  if(lamp.length){const g=merge([[.34,.2,.3,0,.1,0,[.16,.16,.18]],[.26,.18,.06,0,.2,.14,[.9,.82,.6]]]);
   HR14.lampM=add(inst(g,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true,emissive:'#ffcf8a',emissiveIntensity:0}),lamp,(o,p)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2]},false));HR14.n.lamp=lamp.length}
+ // ========== 2회차(R2): 흙길 옆 관목 띠와 키 큰 풀, 보도 쪽 낮은 울타리와 화단·조경석, 소나무 ==========
+ if(R2){
+  const pathD=(x,z)=>{let d=1e9;for(let i=0;i<path.length-1;i++)d=Math.min(d,segD(x,z,path[i],path[i+1]));return d};
+  const shrub=[],tall=[],rock=[],fence=[];
+  const FUx=-27/42,FUz=32/42,fa=(x,z)=>(x-GC[0])*FUx+(z-GC[1])*FUz,FVx=Math.sin(.827),FVz=Math.cos(.827);
+  // 밤 야장(축제)이 서는 자리 안의 것은 따로 묶어, 야장이 열리면 숨긴다(천막과 겹치지 않게)
+  const inFest=(x,z)=>{const a=fa(x,z),c=(x-GC[0])*FVx+(z-GC[1])*FVz;return a>32&&a<86&&Math.abs(c)<26};
+  const festG=new THREE.Group();nowG.add(festG);HR14.festG=festG;
+  const inst2=(geo,mat,arr,fn,shadow)=>{const A=arr.filter(p=>!inFest(p[0],p[1])),B=arr.filter(p=>inFest(p[0],p[1]));if(A.length)add(inst(geo,mat,A,fn,shadow));if(B.length){const m=inst(geo.clone(),mat,B,fn,shadow);scene.remove(m);festG.add(m)}};
+  // 길 남쪽(넓은 잔디 쪽)을 따라 낮은 관목 띠: 몇 미터마다 끊어 드나들 수 있게
+  {let acc=0,hue=0;for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let nx=dz,nz=-dx;if(nx*(LREF[0]-a[0])+nz*(LREF[1]-a[1])<0){nx=-nx;nz=-nz}
+    for(let s=0;s<L;s+=.7){const q=acc+s,cyc=q%10.5;if(q<4||cyc>7.8)continue;if(cyc<.6)hue=r2()<.3?1:0;
+     for(let j=0;j<2;j++){const o=2.5+j*.7+r2()*.3,x=a[0]+dx*(s+j*.35)+nx*o,z=a[1]+dz*(s+j*.29)+nz*o;if(inLawn(x,z,.4,1.2))shrub.push([x,z,hue,r2()])}}acc+=L}}
+  // 길 북쪽 굽이 안쪽에 키 큰 풀 무리
+  {const c=[-180.5,-41.5],ux=.96,uz=-.28;for(let i=0;i<600&&tall.length<110;i++){const u=(r2()*2-1),v=(r2()*2-1);if(u*u+v*v>1)continue;const x=c[0]+ux*u*6.5-uz*v*3,z=c[1]+uz*u*6.5+ux*v*3;
+    if(!inLawn(x,z,.6,1)||pathD(x,z)<2.6||fa(x,z)>33.5)continue;if(tall.some(t=>Math.hypot(t[0]-x,t[1]-z)<.42))continue;tall.push([x,z,r2()])}}
+  // 보도 쪽 가장자리: 낮은 검은 울타리 + 안쪽 화단, 끝에 조경석. 길이 닿는 곳과 중간중간은 비워 둔다
+  const rim=[[[-195.4,-30],[-196,-24],[-205,13],[-208,26]],[[-202,30],[-157,57]]];
+  rim.forEach((pl,ri)=>{let q=ri?3:0;for(let i=0;i<pl.length-1;i++){const a=pl[i],b=pl[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let nx=dz,nz=-dx;if(nx*(LREF[0]-a[0])+nz*(LREF[1]-a[1])<0){nx=-nx;nz=-nz}
+    let run=null;const RUN=12.5,GAP=5.5;
+    for(let s=0;s<=L+.01;s+=.5,q+=.5){const cyc=q%(RUN+GAP),x=a[0]+dx*s+nx*.8,z=a[1]+dz*s+nz*.8,ok=s<L&&cyc<RUN&&pip(x,z,plaza)&&!bldAt(x,z)&&pathD(x,z)>4.5;
+     if(ok&&run===null)run=s;
+     if(!ok&&run!==null){const s0=run,s1=s-.5;run=null;if(s1-s0<3)continue;fence.push([a[0]+dx*s0+nx*.8,a[1]+dz*s0+nz*.8,dx,dz,s1-s0]);
+      for(let t=s0+.3;t<s1-.2;t+=.72)for(let j=0;j<2;j++){const o=1.45+j*.7+r2()*.1,px=a[0]+dx*(t+j*.3)+nx*o,pz=a[1]+dz*(t+j*.3)+nz*o;if(pip(px,pz,plaza))shrub.push([px,pz,r2()<.16?2:0,r2()])}
+      for(const e of[s0-.9,s1+.9]){const px=a[0]+dx*e+nx*1.5,pz=a[1]+dz*e+nz*1.5;if(pip(px,pz,plaza)){rock.push([px,pz,r2(),.75+r2()*.4]);if(r2()<.6)rock.push([px+nx*.8+dx*(r2()-.5),pz+nz*.8+dz*(r2()-.5),r2(),.4+r2()*.25])}}}}}});
+  if(shrub.length){const g=new THREE.IcosahedronGeometry(.42,1);g.scale(1,.8,1);g.translate(0,.27,0);const p=g.attributes.position,C=[],N=[];for(let i=0;i<p.count;i++){const y=p.getY(i),t=Math.max(0,Math.min(1,y/.6)),l=Math.hypot(p.getX(i),(y-.27)*1.3,p.getZ(i))||1;N.push(p.getX(i)/l,(y-.27)*1.3/l,p.getZ(i)/l);C.push(.62+.42*t,.66+.4*t,.6+.4*t)}
+   g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+   inst2(g,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),shrub,(o,p,c)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[3]*6.28;const s=.9+p[3]*.55;
+     if(p[2]===2){const f=.36+p[3]*.12;o.scale.set(f,f,f);o.position.y=.42;c.setHSL(p[3]<.5?.93:.13,.55,.74)}else{o.scale.set(s*1.2,s*(.7+r2()*.22),s*1.2);if(p[2]===1)c.setHSL(.265+r2()*.03,.42,.29+r2()*.05);else c.setHSL(.29+r2()*.04,.44,.25+r2()*.06)}},true);HR14.n.shrub=shrub.length}
+  if(tall.length){const g=new THREE.IcosahedronGeometry(.5,1);g.scale(1,2.1,1);g.translate(0,.9,0);const p=g.attributes.position,C=[],N=[];for(let i=0;i<p.count;i++){const y=p.getY(i),t=Math.max(0,Math.min(1,y/1.95)),k=1.12-.8*t*t;p.setX(i,p.getX(i)*k+.22*t*t);p.setZ(i,p.getZ(i)*k);const l=Math.hypot(p.getX(i),.25,p.getZ(i))||1;N.push(p.getX(i)/l,.25/l,p.getZ(i)/l);C.push(.62+.55*t,.66+.5*t,.5+.3*t)}
+   g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+   inst2(g,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),tall,(o,p,c)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2]*6.28;const s=.5+p[2]*.3;o.scale.set(s,s*(.75+r2()*.4),s);c.setHSL(.21+r2()*.05,.3+r2()*.08,.3+r2()*.07)},false);HR14.n.tall=tall.length}
+  if(rock.length){const g=new THREE.IcosahedronGeometry(.5,1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const k=1+.16*Math.sin(p.getX(i)*7.1+p.getY(i)*5.3)+.1*Math.sin(p.getZ(i)*9.7);p.setXYZ(i,p.getX(i)*k,Math.max(-.12,p.getY(i)*k*.72)+.12,p.getZ(i)*k)}g.computeVertexNormals();
+   inst2(g,new THREE.MeshLambertMaterial({color:'#ffffff'}),rock,(o,p,c)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2]*6.28;o.scale.set(p[3]*1.25,p[3]*.9,p[3]);c.setHSL(.1,.08,.5+p[2]*.08)},false);HR14.n.rock=rock.length}
+  if(fence.length){const pA=[],pB=[],K=[.2,.21,.24];for(const[x,z,dx,dz,L]of fence){const ry=Math.atan2(dx,dz),cx=x+dx*L/2,cz=z+dz*L/2,parts=inFest(cx,cz)?pB:pA;parts.push([.045,.045,L,cx,.78,cz,K,ry],[.035,.035,L,cx,.16,cz,K,ry]);
+     const n=Math.max(2,Math.round(L/1.56));for(let k=0;k<=n;k++){const s=L*k/n;parts.push([.06,.86,.06,x+dx*s,.43,z+dz*s,K,ry])}for(let s=.26;s<L-.1;s+=.26)parts.push([.022,.62,.022,x+dx*s,.47,z+dz*s,K,ry])}
+   const fm=new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true});if(pA.length)nowG.add(new THREE.Mesh(merge(pA),fm));if(pB.length)festG.add(new THREE.Mesh(merge(pB),fm));HR14.n.fence=fence.length}
+  // 소나무: 잔디 둘레의 둥근 나무를 붉은 줄기가 휘고 잎이 층층이 납작한 소나무로(그리기 호출은 그대로)
+  {const pine=v=>{const H=4.7+v*1.1,bend=.7+v*.8,ax=t=>[bend*t*t*(1.25-.5*t),H*t],P=[],N=[],I=[],seg=7,rings=6;
+    for(let r=0;r<=rings;r++){const t=r/rings,[cx,cy]=ax(t),rad=.24*(1-t*.5)+(r===0?.07:0);for(let s=0;s<seg;s++){const a=s/seg*6.283,nx=Math.cos(a),nz=Math.sin(a);P.push(cx+nx*rad,cy,nz*rad);N.push(nx,0,nz)}}
+    for(let r=0;r<rings;r++)for(let s=0;s<seg;s++){const a=r*seg+s,b=r*seg+(s+1)%seg,c=a+seg,d=b+seg;I.push(a,c,b,b,c,d)}
+    const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));tg.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));tg.setIndex(I);
+    const tx0=ax(1)[0],m=ax(.68),pads=[[tx0,H+.2,0,1.7,.72],[tx0-1.3,H-.55,.6,1.3,.62],[tx0+1.15,H-.4,-.75,1.25,.62],[tx0+.3,H+1.05,.1,1.15,.7],[tx0-.35,H-1.2,-1.0,1.0,.55],[tx0+.9,H-.9,.95,.9,.55],[m[0]+.55,m[1]+.1,.75,.8,.5],[tx0-.9,H+.55,-.6,.95,.62]];
+    const P2=[],N2=[],C2=[];for(const[x,y,z,r,f]of pads){const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position.array;for(let i=0;i<p.length;i+=3){const yy=p[i+1],bot=yy<0?.55:1,l=Math.hypot(p[i],yy*1.8,p[i+2])||1;const w=1+.13*Math.sin(p[i]*5.1+x*3.)+.1*Math.sin(p[i+2]*6.3+z*2.);P2.push(x+p[i]*r*w,y+yy*r*f*bot,z+p[i+2]*r*w);N2.push(p[i]/l,yy*1.8/l,p[i+2]/l);const t=(yy+1)/2,k=.58+.52*t;C2.push(k*.96,k,k*.94)}g.dispose()}
+    const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));cg.setAttribute('normal',new THREE.Float32BufferAttribute(N2,3));cg.setAttribute('color',new THREE.Float32BufferAttribute(C2,3));cg.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P2.length/3*2),2));return[tg,cg]};
+   const G=[pine(0),pine(.5),pine(1)],tM=new THREE.MeshLambertMaterial({color:'#7b5142'}),cM=new THREE.MeshLambertMaterial({color:'#3f7446',vertexColors:true});
+   const tm=EO.trees.filter(o=>o.isMesh&&o.geometry),tr=tm.filter(o=>o.geometry.type==='CylinderGeometry');let n=0;
+   for(const t of tr){const c=tm.find(o=>o!==t&&o.geometry.type!=='CylinderGeometry'&&Math.abs(o.position.x-t.position.x)<.01&&Math.abs(o.position.z-t.position.z)<.01);if(!c)continue;const g=G[n%3],ry=r2()*6.283,s=.95+r2()*.3;
+    t.geometry=g[0];t.material=tM;c.geometry=g[1];c.material=cM;for(const o of[t,c]){o.position.y=0;o.rotation.y=ry;o.scale.setScalar(s);o.castShadow=true}n++}
+   HR14.n.pine=n}
+ }
  // ---- 시대와 밤에 맞춰 보이기 ----
  let oldB=null,oldW=null,eraWas='now';
- const sync=()=>{const e7=era==='1897',nw=era==='now';if(era!==eraWas){eraWas=era;if(!nw&&!oldB){const c=stone(1024,1024,8,9,6,180);oldB=tx(c,1/5,1/5);oldW=tx(c,1/6,1/6)}baseMat.map=baseMat.emissiveMap=nw?baseTex:oldB;wallMat.map=wallMat.emissiveMap=wallVC.map=wallVC.emissiveMap=nw?wallTex:oldW}for(const m of e97)m.visible=e7&&!window.__in;const k=night&&(nw||e7)?1:0;baseMat.emissiveIntensity=k*(nw?.26:0);wallMat.emissiveIntensity=wallVC.emissiveIntensity=k*(nw?.10:0);if(HR14.lampM)HR14.lampM.material.emissiveIntensity=k*.9};
+ const sync=()=>{const e7=era==='1897',nw=era==='now';if(era!==eraWas){eraWas=era;if(!nw&&!oldB){const c=stone(1024,1024,8,9,6,180);oldB=tx(c,1/5,1/5);oldW=tx(c,1/6,1/6)}baseMat.map=baseMat.emissiveMap=nw?baseTex:oldB;wallMat.map=wallMat.emissiveMap=wallVC.map=wallVC.emissiveMap=nw?wallTex:oldW}for(const m of e97)m.visible=e7&&!window.__in;if(HR14.festG)HR14.festG.visible=!(typeof FEST!=='undefined'&&FEST.on);const k=night&&(nw||e7)?1:0;baseMat.emissiveIntensity=k*(nw?.26:0);wallMat.emissiveIntensity=wallVC.emissiveIntensity=k*(nw?.10:0);if(HR14.lampM)HR14.lampM.material.emissiveIntensity=k*.9};
  sync();setInterval(sync,250);HR14.sync=sync;HR14.ok=1})()}catch(e){console.warn('HR14',e);HR14.err=String(e&&e.message||e)}
-
-
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -9821,11 +9909,12 @@ HT9.found=new Set(load('ndm-ht9find',[]));
 {const chip=document.createElement('div');chip.id='ht9chip';chip.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:40;background:rgba(255,248,230,.94);color:#4a3412;border:1px solid #c9a86a;border-radius:16px;padding:5px 12px;font-size:13px;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15)';chip.hidden=true;document.body.appendChild(chip);HT9.chip=chip;
  const ARR=['↑','↗','→','↘','↓','↙','←','↖'];let hold=0,lastT=performance.now();
  const tick=()=>{const now=performance.now(),dt=Math.min(.2,(now-lastT)/1000);lastT=now;let txt='',tg=null;
-  try{if(!player||window.__in||(typeof AT9!=='undefined'&&AT9.on)||tour||!card.hidden){chip.hidden=true;HT9.tgt=null;return}
+  try{/* v10.195 (user 2026-12-23 "조금 걸어가야 완료되게"): count the distance actually walked; jumps over 3m (teleport, era switch) don't count */if(player&&pos){const lp=HT9.lp;if(lp){const d=Math.hypot(pos.x-lp[0],pos.z-lp[1]);if(d<3)HT9.walk=(HT9.walk||0)+d}HT9.lp=[pos.x,pos.z]}
+   if(!player||window.__in||(typeof AT9!=='undefined'&&AT9.on)||tour||!card.hidden){chip.hidden=true;HT9.tgt=null;return}
    const cf=new THREE.Vector3();camera.getWorldDirection(cf);
    // look for it, near the gate
    if((era==='now'||era==='1897')&&Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<55){const q=HTF.find(q=>!HT9.found.has(q.id));if(q){const P=q.p();if(P){const L=P.distanceTo(camera.position),n=P.clone().project(camera),inV=n.z<1&&Math.abs(n.x)<.6&&Math.abs(n.y)<.92;
-     if(inV&&L<q.r){hold+=dt;if(hold>1.2){hold=0;HT9.found.add(q.id);save('ndm-ht9find',[...HT9.found]);toast(TC('찾았어요! 사진 배지를 받았어요')+(q.a?' · '+TC(q.a):''))}}else hold=Math.max(0,hold-dt);
+     if(inV&&L<q.r&&(HT9.walk||0)>=8){hold+=dt;if(hold>1.2){hold=0;HT9.found.add(q.id);save('ndm-ht9find',[...HT9.found]);toast(TC('찾았어요! 사진 배지를 받았어요')+(q.a?' · '+TC(q.a):''))}}else hold=Math.max(0,hold-dt);
      txt=`🔎 ${TC('찾아보기')} ${HT9.found.size+1}/${HTF.length} · ${TC(q.q)}`+(hold>0?' 👀':'')}}}
    // the nearest sign not yet seen, its distance and which way
    if(!txt&&era==='now'){let b=null,bd=70;for(const m of HT9.mk){if(HT9.got.has(m.f.id))continue;const d=Math.hypot(m.x-pos.x,m.z-pos.z);if(d<bd&&d>3.5){bd=d;b=m}}
@@ -11308,9 +11397,10 @@ Object.assign(I18N.CT,{'지금 위치에서 약 {0}m · 첫 장소 「{1}」':["
 // 화폐: 1953.2.15 제2차 통화조치로 100원→1환, 1962.6.10 10환→1원. 이 장면(1954년 대화재 뒤 1950년대 후반)은 환을 쓴다.
 // 지갑은 늘 '지금 돈(원)'으로 저장하고, 1950년대 장면에서만 1환 = 지금 돈 60원으로 바꿔 보여 주고 받는다.
 // 60의 근거(당시 값 → 지금 값): 순대국 150환(1959) → 약 1만 원 (×67), 시내버스 약 20환(1955) → 1,500원 (×75), 담배 진달래 100환(1957) → 4,500원 (×45), 영화 약 350환(1955) → 약 1.5만 원 (×43). 평균 약 57 → 60.
-var H50R=60;
-const H50on=()=>era==='1950';
-const hwan=h=>{const v=Math.round(h).toLocaleString('ko-KR');return LANG==='en'?v+' hwan':LANG==='ja'?v+'ファン':LANG==='zh'?v+'圜':v+'환'};
+var H50R=60;const EMR={'1950':60,'1897':100,'1970':50};const emSync=()=>{H50R=EMR[era]||60};const emDay=()=>new Date().toLocaleDateString('sv');const emTried=id=>tried[id]===emDay();
+const H50on=()=>era==='1950'||era==='1897'||era==='1970';const H50y=()=>era==='1950';
+const hwan=h=>{if(era==='1897'){const n=Math.max(0,Math.round(h)),a=Math.floor(n/100),b=Math.floor(n%100/10),c=n%10,U=LANG==='en'?[' nyang',' jeon',' pun']:LANG==='ja'?['両','銭','分']:LANG==='zh'?['两','钱','文']:['냥','전','푼'],o=[];if(a)o.push(a.toLocaleString('ko-KR')+U[0]);if(b)o.push(b+U[1]);if(c||!o.length)o.push(c+U[2]);return o.join(' ')}
+ const v=Math.round(h).toLocaleString('ko-KR');if(era==='1970')return LANG==='en'?v+' won':LANG==='ja'?v+'ウォン':LANG==='zh'?v+'韩元':v+'원';return LANG==='en'?v+' hwan':LANG==='ja'?v+'ファン':LANG==='zh'?v+'圜':v+'환'};
 const h50Of=w=>Math.floor(w/H50R);
 Object.assign(SRC,{
  h50m:['국가기록원, 「기록으로 보는 화폐」 (1953·1962 화폐개혁)','https://theme.archives.go.kr/next/koreaOfRecord/money.do'],
@@ -11345,18 +11435,18 @@ let h50Junk=+load('ndm-h50-junk',0)||0;
 function h50AddJunk(n,what){h50Junk=Math.max(0,h50Junk+n);save('ndm-h50-junk',h50Junk);if(n>0)toast(TCF('{0}을(를) 주웠어요. 고물 {1}개 · 엿장수에게 엿과 바꿀 수 있어요',TC(what),h50Junk));try{renderBag()}catch(e){}}
 // money chip and bag in hwan while in the 1950s
 let h50Shown=null;
-{const _rw=renderWallet;renderWallet=function(){if(!H50on()){if(h50Shown!==null){h50Shown=null;wShown=null}return _rw.apply(this,arguments)}
+{const _rw=renderWallet;renderWallet=function(){emSync();if(!H50on()){if(h50Shown!==null){h50Shown=null;wShown=null}return _rw.apply(this,arguments)}
   wAnim++;const v=$('#moneyV'),bw=$('#bagWon'),b=$('#bWallet'),h=h50Of(wallet);if(bw)bw.textContent=hwan(h)+' · '+TCF('지금 돈 {0}',won(wallet));if(b)b.setAttribute('aria-label',TC('가진 돈')+' '+hwan(h)+' · '+TC('소지품'));
   if(v){if(h50Shown!==null&&h50Shown!==h&&b){b.classList.remove('up','down');b.classList.add(h>h50Shown?'up':'down');setTimeout(()=>b.classList.remove('up','down'),850)}v.textContent=hwan(h)}h50Shown=h;wShown=wallet}}
-{const _earn=earn;earn=function(n,why){const w0=wallet;const r=_earn.apply(this,arguments);if(H50on()){const d=wallet-w0;coinEl.innerHTML=`+${hwan(d/H50R)}<small>${esc(TC(why))} · ${esc(TC('가진 돈'))} ${hwan(h50Of(wallet))}</small>`}return r}}
+{const _earn=earn;earn=function(n,why){const w0=wallet;const r=_earn.apply(this,arguments);emSync();if(H50on()){const d=wallet-w0;coinEl.innerHTML=`+${hwan(d/H50R)}<small>${esc(TC(why))} · ${esc(TC('가진 돈'))} ${hwan(h50Of(wallet))}</small>`}return r}}
 {const _se=setEra;setEra=function(){const r=_se.apply(this,arguments);try{renderWallet();renderBag()}catch(e){}return r}}
 // buy one thing at a 1950 stall: same as buyNow, with the price told in hwan
-function h50Buy(id){const it=item(id);if(!it||!it.p)return;const p=priceOf(id);if(p>wallet){toast(TCF('돈이 모자라요. {0} 필요한데 {1} 있어요. 미션이나 놀이로 돈을 모아 보세요',hwan(p/H50R),hwan(h50Of(wallet))));return}
+function h50Buy(id){emSync();const it=item(id);if(!it||!it.p)return;const p=priceOf(id);if(p>wallet){toast(TCF('돈이 모자라요. {0} 필요한데 {1} 있어요. 미션이나 놀이로 돈을 모아 보세요',hwan(p/H50R),hwan(h50Of(wallet))));return}
  wallet-=p;save('ndm-money',wallet);inv[id]=(inv[id]||0)+1;const kd=itemKind(rawName(id)),ate=kd[0]==='eat';if(!ate)wear[kd[0]]=id;
  save('ndm-inv',inv);save('ndm-wear',wear);applyWear(player);renderWallet();try{confetti()}catch(e){}toast(TCF('{0} 냈어요. 남은 돈 {1}',hwan(p/H50R),hwan(h50Of(wallet))));
  if(!ate)setTimeout(()=>{try{showcase(kd[0]==='hand'?'hand':'wear',rawName(id))}catch(e){}},700);
  if(ate){setTimeout(()=>eat(id),900);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv)}try{renderBag()}catch(e){}try{renderInv()}catch(e){}try{checkQuests()}catch(e){}
- const v=h50VendorAt();if(v){try{emote(v,TC(ate?'맛있게 드세요':'잘 쓰세요'),2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}catch(e){}}
+ const v=h50VendorAt();if(v){try{emote(v,era==='1897'?EMO_ERA['1897'].count:TC(ate?'맛있게 드세요':era==='1970'?'잘 입으세요':'잘 쓰세요'),2,1);rx10Do(v,'face',2.4,0);rx10Do(v,'bow',1.4,.3,{deep:.25})}catch(e){}}
  if(openKey&&ECAT[openKey])try{eraGoods(openKey)}catch(e){}}
 // 가락엿 in the hand (사용자 지적 2026-12-19: 노란 공 모양이 이상함) — a cream-white floured stick, holes showing at the snapped ends
 {const _eh=eat11Hand;eat11Hand=function(n,fc){if(!/엿/.test(String(n||'')))return _eh.apply(this,arguments);const G=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -11367,10 +11457,10 @@ function h50Buy(id){const it=item(id);if(!it||!it.p)return;const p=priceOf(id);i
 {const _eat=eat;eat=function(id){const r=_eat.apply(this,arguments);try{if(/통조림/.test(rawName(id)))setTimeout(()=>h50AddJunk(1,'빈 깡통'),6500)}catch(e){}return r}}
 function h50VendorAt(){const s=near&&near.s;if(!s)return null;try{return rx9VendorOnly(s)}catch(e){return null}}
 function h50Haggle(ck,v){const ids=H50[ck].map((r,i)=>H50ID[ck+'#'+i]).filter(Boolean);if(!ids.length)return;
- if(ids.every(id=>tried[id])){toast(TC('이 천막에서는 이미 흥정했어요'));return}
+ if(ids.every(emTried)){toast(TC(H50y()?'이 천막에서는 이미 흥정했어요':'오늘은 이 가게와 이미 흥정했어요'));return}
  if(v){window.fc13&&fc13(v,4);rx10Do(v,'face',4,.2);rx10Do(v,'talk',1.6,1.1)}RX9.anim={k:'talk',t0:performance.now()/1000};emote(player,(EMO_ERA[era]&&EMO_ERA[era].haggle)||'좀 싸게 해 줘요',1.8,1);
- const ok=rnd()<.5;ids.forEach(id=>{tried[id]=1;if(ok)deal[id]=.1});save('ndm-tried',tried);save('ndm-deal',deal);
- setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?'흥정 성공! 이 천막 물건을 1할(10%) 깎아 줘요':'흥정 실패. 상인이 값을 그대로 받겠대요'));if(openKey===ck)try{eraGoods(ck)}catch(e){}},1100)}
+ const ok=rnd()<.5;ids.forEach(id=>{tried[id]=emDay();if(ok)deal[id]=.1});save('ndm-tried',tried);save('ndm-deal',deal);
+ setTimeout(()=>{if(v){emote(v,rx9T(ok?'hagY':'hagN',v),2.4,1);rx10Do(v,ok?'nod':'shake',1.4,.2)}toast(TC(ok?(H50y()?'흥정 성공! 이 천막 물건을 1할(10%) 깎아 줘요':'흥정 성공! 이 가게 물건을 1할(10%) 깎아 줘요'):'흥정 실패. 상인이 값을 그대로 받겠대요'));if(openKey===ck)try{eraGoods(ck)}catch(e){}},1100)}
 function h50Trade(){const v=h50VendorAt();if(h50Junk<1){toast(TC('고물이 없어요. 무너진 건물 둘레에서 빈 깡통이나 빈 병을 찾아보세요'));if(v)emote(v,TC('고물 가져오면 엿 줘!'),2,1);return}
  h50AddJunk(-1);const id=H50ID['e50_yeot#0'];inv[id]=(inv[id]||0)+1;save('ndm-inv',inv);if(v){emote(v,TC('옜다, 엿 한 가락!'),2,1);try{rx10Do(v,'face',2.4,0);rx10Do(v,'nod',1.2,.3)}catch(e){}}
  toast(TCF('고물 하나를 엿 한 가락과 바꿨어요. 남은 고물 {0}개',h50Junk));setTimeout(()=>{eat(id);inv[id]--;if(inv[id]<=0)delete inv[id];save('ndm-inv',inv);try{renderBag()}catch(e){}},900);if(openKey==='e50_yeot')try{eraGoods('e50_yeot')}catch(e){}}
@@ -11382,15 +11472,15 @@ const H50NOTE=()=>`<details class="h50d"><summary>${TC('1950년대 돈 이야기
 <li>${TC('쌀은 지금보다 훨씬 비쌌어요. 1958년 쌀 한 가마(80kg)가 26,766환으로, 서울 근로자 가구 한 달 벌이 93,272환의 3할쯤이었어요.')}</li>
 <li>${TC('「기록」은 당시 값 기록에 맞춘 값, 「추정」은 기록이 없어 같은 무렵 기록된 값들과 견주어 매긴 놀이값이에요.')}</li></ul>
 <p class="src">${['h50m','h50s','h50c','h50b','h50r'].map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</p></details>`;
-{const _eg=eraGoods;eraGoods=function(ck){if(!H50[ck])return _eg.apply(this,arguments);const E=ECAT[ck],s=SRC[E.src]||SRC.h50y;
- goods.innerHTML=`<h3>${TC('그 시절 물건과 값')}</h3><p class="src">${TCF('값은 1950년대 후반 무렵 · 단위 환 · 가진 돈 {0}',hwan(h50Of(wallet)))}${s?` · ${TC('품목 출처')} <a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:''}${E.note?' · '+esc(TC(E.note)):''}</p>`+
- H50[ck].map((r,i)=>{const id=H50ID[ck+'#'+i],badge=r[2]==='r'?`<span class="badge">${TC('기록')}</span>`:r[2]==='e'?`<span class="badge ex">${TC('추정')}</span>`:'';
+{const _eg=eraGoods;eraGoods=function(ck){if(!H50[ck])return _eg.apply(this,arguments);emSync();const E=ECAT[ck],s=SRC[E.src]||SRC.h50y;
+ goods.innerHTML=`<h3>${TC('그 시절 물건과 값')}</h3><p class="src">${(typeof EMH!=='undefined'&&EMH[era]?EMH[era]():TCF('값은 1950년대 후반 무렵 · 단위 환 · 가진 돈 {0}',hwan(h50Of(wallet))))}${s?` · ${TC('품목 출처')} <a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:''}${E.note?' · '+esc(TC(E.note)):''}</p>`+
+ H50[ck].map((r,i)=>{const id=H50ID[ck+'#'+i],badge=r[2]==='r'?`<span class="badge">${TC(era==='1897'?'기록 환산':'기록')}</span>`:r[2]==='e'?`<span class="badge ex">${TC('추정')}</span>`:'';
   const src=r[5]&&SRC[r[5]]?` <a href="${SRC[r[5]][1]}" target="_blank" rel="noopener">${TC('출처')}</a>`:'';
   if(r[2]==='t')return(ck==='e50_yeot'?`<li class="item"><div><b>${TC('아이들에게 엿 사 주기')}</b><span class="d">${TC('리어카 앞 아이 둘에게 한 가락씩')}</span></div><em>${hwan(20)}</em><div class="acts"><button class="add" data-h50k="buy">${TC('사 주기')}</button></div></li><li class="item"><div><b>${TC('아이들과 엿 나눠 먹기')}</b><span class="d">${TC('한 가락을 사서 똑똑 끊어 셋이 나눠 먹어요')}</span></div><em>${hwan(10)}</em><div class="acts"><button class="add" data-h50k="share">${TC('나눠 먹기')}</button></div></li>`:'')+`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))} · ${TCF('가진 고물 {0}개',h50Junk)}${src}</span></div><em class="q">${TC('고물 1개')}</em><div class="acts"><button class="add" data-h50t="1">${TC('바꾸기')}</button></div></li>`;
   if(r[2]==='x')return`<li class="item"><div><b>${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))}${src}</span></div><em class="q">${TC('팔지 않음')}</em><span></span></li>`;
   const h=h50Hw(id),dl=deal[id];
   return`<li class="item"><div><b>${badge}${esc(TC(r[0]))}</b><span class="d">${esc(TC(r[4]))}${src} · ${TCF('지금 돈 약 {0}',won(priceOf(id)))}</span></div><em>${dl?`<s>${hwan(r[1])}</s>`:''}${hwan(h)}</em><div class="acts"><button class="add" data-h50="${esc(id)}">${TC(r[3]==='eat'?'사 먹기':'사기')}</button></div></li>`}).join('')+
- (H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!tried[H50ID[ck+'#'+i]])?`<li class="item"><div><span class="d">${TC('흥정은 한 천막에 한 번. 잘되면 1할 깎아 줘요.')}</span></div><span></span><div class="acts"><button class="hg" data-h50h="${esc(ck)}">${TC('흥정')}</button></div></li>`:'')+H50NOTE()}}
+ (H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!emTried(H50ID[ck+'#'+i]))?`<li class="item"><div><span class="d">${TC(ck.startsWith('e50')?'흥정은 한 천막에 하루 한 번. 잘되면 1할 깎아 줘요.':'흥정은 한 가게에 하루 한 번. 잘되면 1할 깎아 줘요.')}</span></div><span></span><div class="acts"><button class="hg" data-h50h="${esc(ck)}">${TC('흥정')}</button></div></li>`:'')+(typeof EMNOTE!=='undefined'?EMNOTE(ck):H50NOTE())}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-h50],[data-h50t],[data-h50h],[data-h50k]');if(!b||!b.closest('#goods'))return;e.stopPropagation();
  if(b.dataset.h50k){h50Treat(b.dataset.h50k);return}if(b.dataset.h50)h50Buy(b.dataset.h50);else if(b.dataset.h50t)h50Trade();else h50Haggle(b.dataset.h50h,h50VendorAt())},true);
 {const st=document.createElement('style');st.textContent='.h50d{margin:10px 0 4px;font-size:13px;line-height:1.5}.h50d summary{cursor:pointer;font-weight:700;padding:6px 0}.h50d ul{margin:4px 0 6px;padding-left:18px}.h50d li{margin:3px 0}';document.head.appendChild(st)}
@@ -11436,10 +11526,10 @@ function h50Place(j,seed){const used=H50J.filter(q=>q!==j&&q.g.visible);let best
  best=best||H50P[0];j.x=best.x;j.z=best.z;j.g.position.set(best.x,0,best.z);j.g.rotation.y=(seed||0)*1.7+Math.random();j.g.visible=true;j.t=0}
 // picked scrap comes back after 3 minutes, somewhere else
 setInterval(()=>{try{const now=performance.now()/1000;for(const j of H50J)if(!j.g.visible&&j.t&&now>=j.t)h50Place(j)}catch(e){}},5000);
-function h50JunkNear(){if(!H50on())return null;const now=performance.now()/1000;let b=null,bd=2.2;for(const j of H50J){if(!j.g.visible)continue;const d=Math.hypot(j.x-pos.x,j.z-pos.z);if(d<bd){bd=d;b=j}}return b}
+function h50JunkNear(){if(!H50y())return null;const now=performance.now()/1000;let b=null,bd=2.2;for(const j of H50J){if(!j.g.visible)continue;const d=Math.hypot(j.x-pos.x,j.z-pos.z);if(d<bd){bd=d;b=j}}return b}
 function h50Pick(j){j.t=performance.now()/1000+180;j.g.visible=false;RX9.anim={k:'bow',t0:performance.now()/1000};try{mClick()}catch(e){}h50AddJunk(1,j.k)}
 // the cart is also a place in the list and on the map; standing at it, the cart's own menu wins over the place card
-{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!H50on()||!h50Yeot||window.__in)return null;const s=shops.find(q=>q.cat==='e50_yeot');if(!s||Math.hypot(s.px-pos.x,s.pz-pos.z)>4.5)return null;return{s,key:s}}}
+{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(!H50y()||!h50Yeot||window.__in)return null;const s=shops.find(q=>q.cat==='e50_yeot');if(!s||Math.hypot(s.px-pos.x,s.pz-pos.z)>4.5)return null;return{s,key:s}}}
 try{I18N.FT.e50_yeotcart=[['Taffy cart','飴売りの屋台','麦芽糖小推车'],['A taffy seller pushing a handcart, clacking big scissors. Buy a stick of taffy for 10 hwan, or swap a piece of scrap (an empty can, bottle or old rubber shoe) for one. Scrap lies round the ruined buildings.','大きなはさみを鳴らして手押し車で飴を売る飴屋。飴一本10ファン、またはくず物1つと交換できます。','推着小车、敲着大剪刀卖麦芽糖的小贩。一根10圜，也可以用一件废品换。']]}catch(e){}
 // ---- H50b (사용자 요청 2026-12-19): treat the children at the taffy cart, their delight and thanks; sweet things bring a smile
 const H50SW=/엿|초콜릿|껌|비스킷|과일 통조림|사탕|호떡|꿀|붕어빵|꽈배기|계란빵|빙수|약과|강정|캔디|달고나|솜사탕|팥|찐빵/;
@@ -11465,7 +11555,7 @@ function h50Treat(mode){if(!h50Yeot||!h50Yeot.kids)return;if(!h50KidsFree()){toa
  try{confetti()}catch(e){}}
 // per frame: the children hop with arms up, bow (rx10), then nibble and chew; everything is put back after the draw
 {const _r=renderer.render.bind(renderer);renderer.render=function(sc,cam){const now=h50Now(),undo=[];
- try{if(H50on()&&h50Yeot&&h50Yeot.kids)for(const K of h50Yeot.kids){const J=K.h50j;if(!J||!K.g.visible)continue;const u=now-J.t0;if(u<0||u>J.dur)continue;
+ try{if(H50y()&&h50Yeot&&h50Yeot.kids)for(const K of h50Yeot.kids){const J=K.h50j;if(!J||!K.g.visible)continue;const u=now-J.t0;if(u<0||u>J.dur)continue;
    const A=K.arms,sv=[K.b?K.b.position.y:0,...A.map(a=>[a.rotation.x,a.rotation.y,a.rotation.z,a.el?a.el.rotation.x:0,a.el?a.el.rotation.z:0])];undo.push([K,sv]);
    if(u<2.2){const k=Math.min(1,u*3)*Math.min(1,(2.2-u)*3);if(K.b)K.b.position.y+=Math.abs(Math.sin(u*9))*.13*k;A.forEach((a,s)=>{a.rotation.x=-2.7*k;a.rotation.z=(s?-1:1)*.35*k;if(a.el)a.el.rotation.x=-.2*k})}
    else if(u>5&&u<J.dur-.6){const k=(Math.sin((u-5)*2.4)*.5+.5);handToMouth(K,k);try{chewMouth(K.head,u,k<.6)}catch(e){}if(K.b&&u%2.6<.35)K.b.position.y+=Math.sin((u%2.6)/.35*Math.PI)*.05}}}catch(e){}
@@ -11485,13 +11575,13 @@ function h50Treat(mode){if(!h50Yeot||!h50Yeot.kids)return;if(!h50KidsFree()){toa
   const add=o=>{R.L.splice(at++,0,o)};
   if(ck==='e50_yeot'){const id=H50ID['e50_yeot#0'];add({l:TCF('엿 사 먹기 · {0}',hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)});add({l:TCF('고물과 엿 바꾸기 · 고물 {0}개',h50Junk),raw:1,f:h50Trade});if(h50KidsFree()){add({l:TCF('아이들에게 엿 사 주기 · {0}',hwan(20)),raw:1,f:()=>h50Treat('buy')});add({l:TCF('아이들과 엿 나눠 먹기 · {0}',hwan(10)),raw:1,f:()=>h50Treat('share')})}return R}
   const fi=H50[ck].findIndex(r=>r[3]==='eat'&&r[2]!=='x');if(fi>=0){const id=H50ID[ck+'#'+fi];add({l:TCF('{0} 사 먹기 · {1}',TC(H50[ck][fi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}
-  else{const wi=H50[ck].findIndex(r=>r[3]&&r[3]!=='eat'&&r[3]!=='hand'&&r[2]!=='x');if(wi>=0){const id=H50ID[ck+'#'+wi];add({l:TCF('{0} 사기 · {1}',TC(H50[ck][wi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}}
-  if(v0&&H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!tried[H50ID[ck+'#'+i]]))add({l:'흥정하기',f:()=>h50Haggle(ck,v0)});return R}}
+  else{const wi=H50[ck].findIndex(r=>r[3]&&r[3]!=='eat'&&(r[3]!=='hand'||!ck.startsWith('e50'))&&r[2]!=='x');if(wi>=0){const id=H50ID[ck+'#'+wi];add({l:TCF('{0} 사기 · {1}',TC(H50[ck][wi][0]),hwan(h50Hw(id))),raw:1,f:()=>h50Buy(id)})}}
+  if(v0&&H50[ck].some((r,i)=>H50ID[ck+'#'+i]&&!emTried(H50ID[ck+'#'+i])))add({l:'흥정하기',f:()=>h50Haggle(ck,v0)});return R}}
 // sound goes through the game's audio once it runs, or its own context started on the first touch or key (휴대폰은 첫 터치 뒤에만 소리가 남)
 function h50AC(){if(typeof AC!=='undefined'&&AC&&AC.state==='running')return AC;return window.__actx||null}
 for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,()=>{try{const C=window.__actx||(window.__actx=new (window.AudioContext||window.webkitAudioContext)());if(C.state==='suspended')C.resume()}catch(e){}},{capture:true,passive:true});
 // the taffy man's scissors: a clack-clack rhythm you hear as you come near, and now and then a call
-setInterval(()=>{try{if(!H50on()||!h50Yeot||!player||document.hidden)return;const d=Math.hypot(h50Yeot.x-pos.x,h50Yeot.z-pos.z);if(d>16)return;
+setInterval(()=>{try{if(!H50y()||!h50Yeot||!player||document.hidden)return;const d=Math.hypot(h50Yeot.x-pos.x,h50Yeot.z-pos.z);if(d>16)return;
  const sc=h50Yeot.sc;if(sc){sc.rotation.z=.25;setTimeout(()=>sc.rotation.z=0,120)}
  const C=h50AC();if(C&&C.state==='running'&&!(typeof SND!=='undefined'&&SND.perf===false)){const now=C.currentTime,vol=(typeof SND!=='undefined'&&SND.vol!=null?SND.vol*1.6:.8)*Math.max(0,1-d/16);
   for(const[dl,v]of[[0,1],[.16,.8],[.42,1]]){const n=C.sampleRate*.035|0,b=C.createBuffer(1,n,C.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);const s=C.createBufferSource();s.buffer=b;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=2.5;const g=C.createGain();g.gain.value=vol*v;s.connect(f).connect(g).connect(C.destination);s.start(now+dl)}}
@@ -11533,6 +11623,53 @@ try{const A={'지금 돈 {0}':['Today {0}','今のお金 {0}','折合现在 {0}'
 if(typeof ERA_G!=='undefined'&&ERA_G['1950']&&!h50Yeot)try{h50Build(ERA_G['1950'])}catch(e){console.error(e)}
 try{if(H50on())renderWallet()}catch(e){}
 window.H50DBG={R:H50R,T:H50,ID:H50ID,J:H50J,junk:()=>h50Junk,buy:h50Buy,trade:h50Trade,yeot:()=>h50Yeot};
+// ---- EM9 era money: 1897 (냥·전·푼) and 1970 (원) shopping on the same H50 machinery
+// 사용자 결정(2026-12-23, 검토안 https://claude.ai/artifact/HwppHLudTsZChrNRifNDAg "이 안대로 만들기"): 지갑은 지금 원 하나, 시대 화면에서만 그 시대 돈으로 보여 줌.
+// 1897: 1냥 = 10전 = 100푼, 1푼 = 지금 100원(1냥 = 1만 원). 근거 1898 독립신문 서울 물가(쌀 상등 1석 8원 등)와 은화 1원 = 5냥(이 비율은 사료 확인 전이라 화면에 '추정'으로 밝힘).
+// 1970: 그 시절 1원 = 지금 50원. 근거 종합물가총람 1970년 값(짜장면 약 100원, 시내버스 10원). 옷값은 시장 품목 기록을 못 찾아 모두 추정.
+Object.assign(SRC,{
+ em97p:['한국일보, 「통계청 발표로 본 근대 1백년」 (1996, 1898년 독립신문 서울 물가: 쌀 상등 1석 8원·달걀 100개 0.8원·쇠고기 1근 0.12원)','https://www.hankookilbo.com/news/article/199609020028819343'],
+ em97y:['Wikipedia, 「Korean yang」 (1냥 = 10전 = 100푼, 1892~1902 양 화폐와 백동화)','https://en.wikipedia.org/wiki/Korean_yang'],
+ em97h:['한국민족문화대백과사전, 「화폐정리사업」 (엽전과 백동화가 함께 쓰인 사정)','https://encykorea.aks.ac.kr/Article/E0064926'],
+ em70p:['SBS, 「50년간 교통비 보니…시내버스 120배」 (2020, 종합물가총람의 1970년 값)','https://news.sbs.co.kr/news/endPage.do?news_id=N1006075187']});
+// rows as in H50: [이름, 값(그 시대 단위: 1897은 푼, 1970은 원), r/e/x, 종류, 설명, 출처]
+const EM9={
+ e97_fish:[['굴비 한 두름',150,'e','hand','말린 조기 20마리를 짚으로 엮은 묶음'],['북어 한 쾌',100,'e','hand','북어 20마리 묶음'],['미역 한 단',20,'e','hand','말린 바다풀'],['새우젓 한 종지',10,'e','hand','항아리에서 떠 주는 젓갈']],
+ e97_fresh:[['조기 한 마리',50,'e','hand','한강 나루로 들어온 생선'],['숭어 한 마리',40,'e','hand','소금에 절이지 않은 날생선'],['민어 한 마리',100,'e','hand','여름 보양 생선이라 비쌈']],
+ e97_tob:[['잎담배',0,'x','','어른 기호품이라 놀이에서는 팔지 않아요'],['장죽',0,'x','','긴 담뱃대. 담배와 함께 팔지 않아요'],['쌈지',8,'e','hand','담배 대신 동전·부싯돌을 넣어 다니는 주머니']],
+ e97_rice:[['쌀 한 되',40,'r','hand','1898년 서울 상등미 1석 8원 기록을 한 되로 나누고 1원 = 5냥으로 바꾼 값','em97p'],['보리 한 되',20,'e','hand','쌀보다 싼 곡식'],['콩 한 되',30,'e','hand','잡곡'],['됫박',30,'e','hand','곡식을 다는 나무 되']],
+ e97_fruit:[['배 한 개',10,'e','eat','바구니에서 골라 바로 깎아 먹는 배'],['곶감 한 꼬치',30,'e','eat','꼬치에 꿴 곶감 열 개'],['대추·밤 한 줌',10,'e','eat','제사상에도 오르는 과일']],
+ e97_misc:[['짚신 한 켤레',20,'e','hand','짚으로 삼은 신'],['미투리',60,'e','hand','삼 껍질로 삼은 신'],['참빗',30,'e','hand','머리를 빗는 대나무 빗'],['망건',100,'e','hand','상투 둘레에 두르는 말총 띠'],['갓',500,'e','hand','말총과 대오리로 만든 고급품']],
+ e70_kids:[['아동 티셔츠',100,'e','hand','도매로 한 묶음씩 떼 가는 옷'],['멜빵바지',300,'e','hand','남자아이 옷'],['여아 원피스',400,'e','hand','여자아이 나들이옷'],['아동 내복',200,'e','hand','겨울 필수품']],
+ e70_lady:[['블라우스',500,'e','hand','「남문패션」 유행 옷'],['롱스커트',500,'e','hand','긴 치마'],['나팔바지',600,'e','hand','1970년대 유행'],['투피스',1500,'e','hand','나들이 정장']],
+ e70_mer:[['러닝셔츠',100,'e','hand','면 속옷'],['메리야스 내복',300,'e','hand','겨울 속옷'],['나일론 양말',50,'e','hand','질긴 새 양말']],
+ e70_mom:[['앞치마',100,'e','hand','상인 필수품'],['몸빼 바지',200,'e','hand','일할 때 입는 헐렁한 바지'],['작업복',500,'e','hand','공장·시장 일복']],
+ e70_sock:[['나일론 양말 묶음',50,'e','hand','묶음으로 팜'],['면 손수건',50,'e','hand','선물용'],['스타킹',100,'e','hand','숙녀용']],
+ e70_tee:[['면 티셔츠',150,'e','hand','도매 묶음'],['남방',400,'e','hand','남자 셔츠'],['추리닝',600,'e','hand','운동복']]};
+const emEra=k=>k.startsWith('e97')?'1897':k.startsWith('e70')?'1970':'1950';
+for(const k in EM9){H50[k]=EM9[k];const L=[],ck='h50_'+k.slice(1);EM9[k].forEach((r,i)=>{if(r[2]==='x'||r[2]==='t')return;H50ID[k+'#'+i]=`${ck}#${L.length}`;L.push(`${r[0]}|${r[1]*EMR[emEra(k)]}|${r[4]}`);
+  H50K[r[0]]=r[3]==='eat'?['eat']:['hand','shop']});CAT[ck]=L}
+// header line and money story for each era
+const EMH={'1950':()=>TCF('값은 1950년대 후반 무렵 · 단위 환 · 가진 돈 {0}',hwan(h50Of(wallet))),'1897':()=>TCF('값은 1890년대 후반 무렵 · 단위 냥·전·푼 · 가진 돈 {0}',hwan(h50Of(wallet))),'1970':()=>TCF('값은 1970년 무렵 · 단위 원 · 가진 돈 {0}',hwan(h50Of(wallet)))};
+const EMNOTE=k=>{const e=emEra(k);if(e==='1950')return H50NOTE();const L=e==='1897'?[
+ '이 무렵 서울 장에서는 엽전(상평통보) 꾸러미와 1892년부터 나온 양 화폐, 1897년 무렵 많이 돈 백동화(2전 5푼)가 함께 쓰였어요.','셈은 1냥 = 10전 = 100푼이에요. 엽전 한 닢이 한 푼이라, 값을 낼 때 「한 푼, 두 푼…」 세었어요.',
+ '1푼은 지금 돈 약 100원(1냥 = 약 1만 원)으로 계산했어요. 1898년 독립신문에 실린 서울 물가(쌀 상등 1석 8원, 달걀 100개 0.8원, 쇠고기 1근 0.12원)를 지금 값과 견주고, 은화 1원 = 5냥으로 본 값이에요.',
+ '은화 1원과 냥의 비율은 사료로 더 확인해야 해서, 「기록」 표시가 붙은 쌀값도 기록을 바탕으로 바꾼 값이에요. 나머지는 「추정」 놀이값이에요.','술과 담배는 놀이에서 팔지 않아요.']:[
+ '1962년 화폐개혁(10환 → 1원) 뒤라 이 장면은 지금과 같은 원을 써요. 다만 물가가 달라 그 시절 1원은 지금 돈 약 50원으로 계산했어요.','종합물가총람에 따르면 1970년 짜장면은 약 100원, 시내버스는 10원이었어요.',
+ '1970년대 남대문시장 옷값은 품목별 기록을 찾지 못해, 같은 무렵 물가와 지금 비슷한 옷값을 견주어 매긴 「추정」 값이에요.','도매 리어카에서는 「떼면 얼마요?」 하고 묶음 값을 묻곤 했어요.'];
+ const S=e==='1897'?['em97p','em97y','em97h']:['em70p'];
+ return`<details class="h50d"><summary>${TC(e==='1897'?'1890년대 돈 이야기 · 냥·전·푼':'1970년대 돈 이야기 · 원')}</summary><ul>${L.map(t=>`<li>${TC(t)}</li>`).join('')}</ul><p class="src">${S.map(q=>`<a href="${SRC[q][1]}" target="_blank" rel="noopener">${esc(SRC[q][0])}</a>`).join(' · ')}</p></details>`};
+try{const A={'값은 1890년대 후반 무렵 · 단위 냥·전·푼 · 가진 돈 {0}':['Prices of the late 1890s · in nyang, jeon and pun · you have {0}','1890年代後半ごろの値段 · 単位 両・銭・分 · 所持金 {0}','1890年代后期的价格 · 单位 两·钱·文 · 现有 {0}'],
+ '값은 1970년 무렵 · 단위 원 · 가진 돈 {0}':['Prices around 1970 · in won · you have {0}','1970年ごろの値段 · 単位ウォン · 所持金 {0}','1970年前后的价格 · 单位韩元 · 现有 {0}'],
+ '1890년대 돈 이야기 · 냥·전·푼':['Money in the 1890s · nyang, jeon, pun','1890年代のお金 · 両・銭・分','1890年代的钱 · 两·钱·文'],'1970년대 돈 이야기 · 원':['Money in the 1970s · won','1970年代のお金 · ウォン','1970年代的钱 · 韩元'],
+ '오늘은 이 가게와 이미 흥정했어요':['You already haggled with this stall today','今日はこの店ともう値切りました','今天已经和这家讲过价了'],'흥정은 한 가게에 하루 한 번. 잘되면 1할 깎아 줘요.':['Haggle once a day per stall. If it works, 10% off.','値切りは一店一日一回。うまくいけば一割引き。','每家每天只能讲价一次，成功打九折。'],
+ '흥정 성공! 이 가게 물건을 1할(10%) 깎아 줘요':['Deal! 10% off everything at this stall','値切り成功！この店の品が一割引き','讲价成功！这家东西打九折'],'흥정 실패. 상인이 값을 그대로 받겠대요':['No deal. The seller keeps the price','値切り失敗。値段はそのままだそうです','讲价失败，老板不肯降价'],
+ '흥정은 한 천막에 하루 한 번. 잘되면 1할 깎아 줘요.':['Haggle once a day per tent. If it works, 10% off.','値切りは一テント一日一回。うまくいけば一割引き。','每个帐篷每天只能讲价一次，成功打九折。'],'기록 환산':['From records','記録から換算','据记录换算'],'옷 보따리':['Bundle of clothes','服の包み','衣服包袱'],'잘 입으세요':['Wear it well','どうぞお召しください','穿得好看哦']};
+ const N={'굴비 한 두름':'A string of dried croaker','북어 한 쾌':'A bundle of dried pollack','미역 한 단':'A bunch of seaweed','새우젓 한 종지':'A dish of salted shrimp','조기 한 마리':'One yellow croaker','숭어 한 마리':'One mullet','민어 한 마리':'One croaker (minuh)','쌈지':'Pouch','쌀 한 되':'A doe of rice','보리 한 되':'A doe of barley','콩 한 되':'A doe of beans','됫박':'Wooden measure',
+  '배 한 개':'One pear','곶감 한 꼬치':'A skewer of dried persimmons','대추·밤 한 줌':'A handful of jujubes and chestnuts','짚신 한 켤레':'Straw sandals','미투리':'Hemp sandals','참빗':'Fine bamboo comb','망건':'Manggeon headband','갓':'Gat (horsehair hat)',
+  '아동 티셔츠':'Kids\' T-shirt','멜빵바지':'Overalls','여아 원피스':'Girl\'s dress','아동 내복':'Kids\' long johns','롱스커트':'Long skirt','나팔바지':'Bell-bottoms','투피스':'Two-piece suit','러닝셔츠':'Undershirt','메리야스 내복':'Knit long johns','나일론 양말':'Nylon socks','몸빼 바지':'Momppe trousers','작업복':'Work clothes','나일론 양말 묶음':'Bundle of nylon socks','면 손수건':'Cotton handkerchief','스타킹':'Stockings','남방':'Button-up shirt','추리닝':'Tracksuit'};
+ for(const k in N)A[k]=[N[k],N[k],N[k]];for(const k in A)if(!I18N.CT[k])I18N.CT[k]=A[k]}catch(e){console.error(e)}
+window.EM9DBG={T:EM9,R:EMR,sync:emSync};
 // ---- TX10 도슨트 구간 연결 (v10.163; v10.166 이동 거리 맞춤, 사용자 요청 2026-12-20 "코스 사이 이동 거리가 달라진 것에 맞게 멘트 수정"), 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
 // transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
 // "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
@@ -11864,7 +12001,7 @@ EV9D.ac12rw={need:()=>false,
 {const _se=setEra;setEra=function(){try{if(EV9.cur&&EV9.cur.k==='ac12rw'){e9EvEnd();endShow()}}catch(e){}const r=_se.apply(this,arguments);try{ac12Render()}catch(e){}return r}}
 
 
-// ========== v10.186 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
+// ========== v10.200 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
 // '다시봄' is a made-up girl group: no real person's name, face, voice or song. It carries a trend of the week
 // (an old song coming back through short videos, a group reuniting after years) in its story, clothes and moves.
 // Four members in matching pastel retro stage wear set up with two speakers in front of the gate, greet, play an
@@ -11873,14 +12010,15 @@ EV9D.ac12rw={need:()=>false,
 // Round 2: the player who stands still watches the stage, can dance along, sway, wave a light stick or sing; the people
 // already on the plaza (strollers, onlookers, passers-by up to 45 m) glance or walk over and react by age and temper;
 // the members are easy to tell apart (hair, stage wear, name tags, own signature pose); the photo is a real group shot.
-// Moves: single everyday gestures only (counting on fingers, looking away, hands under the chin). No choreography,
-// name, face or song of a real group is reproduced.
+// Moves: single gestures and a few group 'cuts' of the kind many stage dances share (hand on the shoulder with the other arm out, a low
+// hip sway, both arms up). Their order, timing and formation are our own. No choreography, name, face, body or song of a real person is
+// reproduced. Round 3 (user, 12-23): office stage wear (shirt, tie, high-waist pencil skirt or slacks), stage proportions, a livelier song.
 const DS14={on:localStorage.getItem('ndm-ds14')!=='off',S:null,next:0,wait:0,btn:null,M:[],X:[],props:null,mk:0,n:0};window.DS14=DS14;
 Object.assign(I18N.CT,{
  "⭐ 오늘의 스타 '다시봄'이 숭례문 광장에서 깜짝 버스킹을 한대요!":["⭐ Today's star DASIBOM is about to busk on Sungnyemun Plaza!","⭐ 今日のスター「タシボム」が崇礼門広場でサプライズ路上ライブ!","⭐ 今日明星「再见春天」将在崇礼门广场快闪路演!"],
  "다시봄":["DASIBOM","タシボム","再见春天"],"보러 가기":["Go and watch","見に行く","去看看"],"지금 공연 중":["Playing now","ライブ中","正在演出"],"곧 시작":["Starting soon","まもなく開始","即将开始"],
  "8년 만에 다시 모인 4인조 · 예전 노래가 짧은 영상으로 다시 떴어요":["Four members back together after 8 years · their old song is trending again in short videos","8年ぶりに再結成した4人組 · 昔の曲がショート動画で再ブレイク","时隔8年重聚的四人组 · 老歌在短视频里再度走红"],
- "공연 즐기기":["Join the show","ライブを楽しむ","一起嗨"],"따라 추기":["Dance along","一緒に踊る","跟着跳"],"리듬 타기":["Clap along","リズムに乗る","打节拍"],"응원봉":["Light stick","ペンライト","应援棒"],"떼창":["Sing along","一緒に歌う","大合唱"],
+ "공연 즐기기":["Join the show","ライブを楽しむ","一起嗨"],"따라 추기":["Dance along","一緒に踊る","跟着跳"],"리듬 타기":["Clap along","リズムに乗る","打节拍"],"응원봉":["Light stick","ペンライト","应援棒"],"떼창":["Sing along","一緒に歌う","大合唱"],"노래판":["With vocals","歌あり","人声版"],"악기판":["Band only","演奏のみ","伴奏版"],"노래판과 악기판 바꿔 듣기":["Switch between vocals and band only","歌ありと演奏のみを切り替え","切换人声版和伴奏版"],
  "사진 자리에서 나왔어요":["You stepped out of the photo","写真から抜けました","已离开合影"],"숭례문 광장 버스킹":["Sungnyemun Plaza busking","崇礼門広場ライブ","崇礼门广场路演"],
  "숭례문 광장으로 자동 이동해요 · 조이스틱을 움직이면 멈춰요":["Walking you to Sungnyemun Plaza · move the joystick to take over","崇礼門広場へ自動で向かいます · スティックで止まります","正在自动前往崇礼门广场 · 移动摇杆即可停止"],
  "도착했어요! '다시봄' 버스킹을 즐겨 보세요":["You are here! Enjoy DASIBOM's busking","到着!タシボムのライブをお楽しみください","到了!请欣赏「再见春天」的路演"],
@@ -11893,8 +12031,8 @@ const DSP={id:'dasibom',mood:'comeback',title:"'다시, 봄'",cap:'8년 만에 �
  say:{young:['짧은 영상에서 본 그 노래다!','이 춤 요즘 다들 따라 하잖아','찍어, 찍어!'],adult:['이 노래 우리 때 진짜 많이 들었는데!','8년 만이라니… 반갑다','옛날 생각난다'],middle:['어머, 하나도 안 변했네','우리 애 어릴 때 듣던 노래야','다시 모이니 보기 좋다'],senior:['젊은 사람들이 곱네그려','잘한다, 잘해!'],child:['나도 할래!','우와, 춤춘다!']},
  far:['저기 무슨 공연 하나 봐','노랫소리 들리지? 가 보자']};
 const DSK=['film','copy','beat','stick','nod','slow','hop'];
-const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#f2709c',acc:'#b02a63',hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#38bd94',acc:'#0f7256',hair:'#3f6f62',own:['sprout','wow','cheek']},
- {v:'f4',name:'햇살',mk:'☀️',top:'#f7b531',acc:'#c0600c',hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#9478e4',acc:'#4f33a6',hair:'#a893dc',own:['fly','cool','v']}];
+const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#efa0bf',acc:'#c23a74',st:0,hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#8ad5ba',acc:'#157a5c',st:1,hair:'#3f6f62',own:['sprout','wow','cheek']},
+ {v:'f4',name:'햇살',mk:'☀️',top:'#f6d888',acc:'#c0600c',st:2,hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#b1a1ee',acc:'#5a3cb4',st:3,hair:'#a893dc',own:['fly','cool','v']}];
 // signature poses, in the same form as the photo poses (arms[0] is the right arm: shoulder x, z, elbow x, z)
 const DSPO={bloom:{id:'bloom',face:'happy',a0:[-.78,.2,-2.3,0],a1:[-.78,-.2,-2.3,0],tz:.05,hz:.12},sprout:{id:'sprout',face:'cute',a0:[0,-2.8,0,-1.45],a1:[0,.62,0,-1.6],tz:-.05,hz:-.12},
  sun:{id:'sun',face:'grin',a0:[0,-2.5,0,-.85],a1:[0,2.5,0,.85],tz:0,hz:.05},fly:{id:'fly',face:'happy',a0:[-1.0,.62,-1.55,0],a1:[-1.0,-.62,-1.55,0],tz:.07,hz:-.14},
@@ -11909,24 +12047,53 @@ function ds14Pin(P,col,d){try{P.g.updateMatrixWorld(true);const B=new THREE.Box3
  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.026,7,6),L(col));const a=i/5*6.283;m.position.set(0,Math.cos(a)*.03,Math.sin(a)*.03);m.scale.x=.55;g.add(m)}const c=new THREE.Mesh(new THREE.SphereGeometry(.017,7,6),L('#fff4b0'));c.position.x=.008;g.add(c);
  const w=new THREE.Vector3(B.max.x-.014,B.max.y-(B.max.y-B.min.y)*.26,(B.min.z+B.max.z)/2+.02);P.head.worldToLocal(w);g.position.copy(w);P.head.add(g);
  const mo=NC.V[P.nc]&&NC.V[P.nc].mouth;if(mo){const a=new THREE.Vector3(-.086,mo[1]+.055,mo[2]-.085),b=new THREE.Vector3(-.03,mo[1]-.012,mo[2]+.022),v=b.clone().sub(a),k=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,v.length(),5),L('#2b2b30'));k.position.copy(a).addScaledVector(v,.5);k.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());P.head.add(k);const t=new THREE.Mesh(new THREE.SphereGeometry(.0105,8,6),L('#1c1c20'));t.position.copy(b);P.head.add(t)}}catch(e){}}
-// stage wear painted in the shader from the body's own rest position: white collar, cuffs and arm stripes, a flower on the chest,
-// a belt, a pleated white skirt with two hem lines (or a side stripe on trousers). No extra meshes or textures.
-const DSPAT={top:`{ float ax=abs(vDs.x), y=vDs.y; vec3 wh=vec3(.98,.96,.93);
-  if(ax>.172){ if(y<.90) diffuseColor.rgb=wh; else if(y<.915) diffuseColor.rgb=dsA; else if((y>1.0&&y<1.022)||(y>1.045&&y<1.067)) diffuseColor.rgb=wh; }
-  else { if(y<1.10) diffuseColor.rgb=dsA; else if(y<1.112) diffuseColor.rgb=wh; }
-  if(y>1.405) diffuseColor.rgb=wh; else if(y>1.39&&ax<.172) diffuseColor.rgb=dsA;
-  if(vDs.z>.0){ vec2 q=vec2(vDs.x,y-1.265); float r=length(q), a=atan(q.x,q.y); if(r<.034*(1.+.38*cos(5.*a))) diffuseColor.rgb=wh; if(r<.013) diffuseColor.rgb=vec3(1.,.82,.25); } }`,
- skirt:`{ float y=vDs.y, a=atan(vDs.x,vDs.z); float k=step(0.,sin(a*18.)); diffuseColor.rgb*=mix(1.,.9,k); if((y>.60&&y<.622)||(y>.645&&y<.70)) diffuseColor.rgb=dsA; else if(y>1.06) diffuseColor.rgb=dsA; }`,
- pants:`{ float y=vDs.y, ax=abs(vDs.x); if(ax>mix(.118,.172,clamp((y-.1)/.9,0.,1.))) diffuseColor.rgb=dsB; if(y>1.06) diffuseColor.rgb=dsA; }`};
-function ds14Cloth(m,kind,col,d){const q=m.material.clone();q.userData={};q.color=new THREE.Color(col);ncToon(q);if(CD1.on)CD1.patch(q);q.userData.cd1=1;q.skinning=!!m.isSkinnedMesh;const b0=q.onBeforeCompile,A={value:new THREE.Color(d.acc)},B={value:new THREE.Color(d.top)};
- q.onBeforeCompile=(sh,r)=>{b0.call(q,sh,r);sh.uniforms.dsA=A;sh.uniforms.dsB=B;sh.vertexShader='varying vec3 vDs;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDs = position;');sh.fragmentShader='varying vec3 vDs; uniform vec3 dsA; uniform vec3 dsB;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+DSPAT[kind])};q.customProgramCacheKey=()=>'ds14_'+kind+(m.isSkinnedMesh?'s':'');m.material=q}
-function ds14Wear(P,d){try{const pants=/^f(2|4|11)$/.test(d.v),hm=ncP(d.hair,NC_OFS(2)),bt=ncP('#fbf7f0');P.hair.forEach(h=>{if(h.isMesh)h.material=hm});
- P.g.traverse(m=>{if(!m.isMesh)return;const k=m.userData.nc8;if(k==='top')ds14Cloth(m,'top',d.top,d);else if(k==='bottom')ds14Cloth(m,pants?'pants':'skirt','#fbf7ee',d);else if(k==='shoes')m.material=m.isSkinnedMesh?ncSk(bt):bt})}catch(e){console.warn('ds14wear',e)}}
+// stage wear painted in the shader from the body's own rest position, no extra meshes or textures: a pastel shirt with collar, buttons and
+// cuffs, a striped tie (ribbon, tie, vest and tie, loosened tie), a dark high-waist pencil skirt or slacks, sheer black stockings
+const DSC='#2c3142',DSPAT={shirt:`{ float ax=abs(vDs.x), y=vDs.y; bool fr=vDs.z>0.; vec3 wh=vec3(.99,.98,.97), sh=diffuseColor.rgb;
+  if(vDa<.5){ if(y<1.055) discard;
+   if(fr&&ax<.0032) diffuseColor.rgb*=.8; if(fr){ float b=abs(fract(y*16.)-.5)/16.; if(length(vec2(vDs.x-.0,b))<.0062) diffuseColor.rgb=wh; }
+   if(dsS>1.5&&dsS<2.5&&ax<.138&&y<1.445&&!(fr&&ax<(y-1.17)*.42)) diffuseColor.rgb=dsC*1.15;
+   if(dsS>.5&&fr){ float lo=dsS>2.5?.03:0., kn=1.392-lo, w=y>kn?.0165:mix(.0115,.0285,clamp((kn-y)/.22,0.,1.)); w=min(w,(y-1.135)*1.1); if(y<1.418-lo&&ax<w){ float t=step(.62,fract((y+vDs.x*.8)*24.)); diffuseColor.rgb=mix(dsA,mix(dsA,vec3(1.),.62),t); if(abs(y-kn)<.0022) diffuseColor.rgb=dsA*.55; } }
+   if(fr&&y>1.34){ float e=y-(1.362+abs(ax-.05)*1.25); if(e>0.&&ax>.012&&ax<.105) diffuseColor.rgb=e<.0045?sh*.72:wh; } else if(y>1.425) diffuseColor.rgb=wh; }
+  else { if(y<.905) diffuseColor.rgb=wh; else if(y<.912) diffuseColor.rgb=sh*.7; } }`,
+ pencil:`{ float y=vDs.y; diffuseColor.rgb=dsC; if(y>1.055) diffuseColor.rgb=dsC*1.35; else if(y>1.047) diffuseColor.rgb=dsC*.6; if(y<.628&&y>.616) diffuseColor.rgb=dsA; if(vDs.x>.062&&vDs.x<.0665&&vDs.z>0.&&y<.76) diffuseColor.rgb=dsC*.5; }`,
+ slacks:`{ float y=vDs.y, ax=abs(vDs.x); diffuseColor.rgb=dsC; if(vDs.z>0.&&abs(ax-.088)<.0035&&y<.98) diffuseColor.rgb=dsC*1.6; if(y>1.055) diffuseColor.rgb=dsC*1.35; }`,
+ hose:`{ if(vDa<.5&&vDs.y<1.2){ if(vDs.y>.66) discard; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.095,.13),.8); } }`};
+// marks which vertices belong to the arms (bones 5-8), and tucks the shirt into the waistband
+function ds14Arm(m,kind){const g=m.geometry.clone(),p=g.attributes.position,N=p.count,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,a=new Float32Array(N);if(SI)for(let i=0;i<N;i++){for(let j=0;j<4;j++){const b=SI.array[i*4+j];if(b>4&&b<9)a[i]+=SW.array[i*4+j]}}
+ if(kind==='shirt')for(let i=0;i<N;i++){const y=p.getY(i);if(a[i]<.5&&y<1.2){const f=Math.min(1,(1.2-y)/.11),q=1-.17*f*f*(3-2*f);p.setXYZ(i,p.getX(i)*q,y,p.getZ(i)*q)}}
+ if(kind==='slacks')for(let i=0;i<N;i++){const y=p.getY(i);if(y>.84){const x=p.getX(i),lim=y>1.03?.138:y>.95?.138+(1.03-y)*.225:.156+(.95-y)*.15,ax=Math.abs(x),k=lim*.8;if(ax>k)p.setX(i,Math.sign(x)*(k+(lim-k)*Math.min(1,(ax-k)/(.215-k))))}}
+ g.setAttribute('dsArm',new THREE.BufferAttribute(a,1));m.geometry=g}
+function ds14Cloth(m,kind,col,d){const q=m.material.clone();q.userData={};q.color=new THREE.Color(col);ncToon(q);if(CD1.on)CD1.patch(q);q.userData.cd1=1;q.skinning=!!m.isSkinnedMesh;if(kind==='shirt')q.side=THREE.DoubleSide;ds14Arm(m,kind);const b0=q.onBeforeCompile,A={value:new THREE.Color(d.acc)},C={value:new THREE.Color(DSC)},T={value:d.st||0};
+ q.onBeforeCompile=(sh,r)=>{b0.call(q,sh,r);sh.uniforms.dsA=A;sh.uniforms.dsC=C;sh.uniforms.dsS=T;sh.vertexShader='varying vec3 vDs; varying float vDa; attribute float dsArm;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDs = position; vDa = dsArm;');sh.fragmentShader='varying vec3 vDs; varying float vDa; uniform vec3 dsA; uniform vec3 dsC; uniform float dsS;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+DSPAT[kind])};q.customProgramCacheKey=()=>'ds14_'+kind+(m.isSkinnedMesh?'s':'');m.material=q}
+// the flared skirt of the body, drawn in to a knee-length pencil line; the cloth follows both thighs so a wide stance stays covered
+function ds14Pencil(m){const g=m.geometry.clone(),p=g.attributes.position,N=p.count,X=new Float32Array(80),Z0=new Float32Array(80),Z1=new Float32Array(80),bin=y=>Math.max(0,Math.min(79,Math.floor(y/.02)));let lo=9;for(let i=0;i<N;i++){const k=bin(p.getY(i));lo=Math.min(lo,p.getY(i));for(let e=-2;e<=2;e++){const q=Math.max(0,Math.min(79,k+e));X[q]=Math.max(X[q],Math.abs(p.getX(i)));Z1[q]=Math.max(Z1[q],p.getZ(i));Z0[q]=Math.max(Z0[q],-p.getZ(i))}}
+ const lerp=(y,L)=>{for(let i=1;i<L.length;i++)if(y>=L[i][0]){const a=L[i-1],b=L[i];return b[1]+(a[1]-b[1])*(y-b[0])/(a[0]-b[0])}return L[L.length-1][1]},RX=[[1.12,.136],[1.03,.142],[.96,.158],[.87,.174],[.74,.170],[.56,.150]],F=[[1.1,.115],[.95,.118],[.8,.118],[.56,.116]],B=[[1.1,.115],[.95,.140],[.85,.146],[.72,.130],[.56,.118]];
+ for(let i=0;i<N;i++){const y=p.getY(i),k=bin(y),x=p.getX(i),z=p.getZ(i);const f=1,sx=Math.min(1,lerp(y,RX)/(X[k]||1)),sz=Math.min(1,(z>0?lerp(y,F)/(Z1[k]||1):lerp(y,B)/(Z0[k]||1)));p.setXYZ(i,x*(1+(sx-1)*f),y<.8?.8-(.8-y)*(.8-.6)/(.8-lo):y,z*(1+(sz-1)*f))}
+ const sk=m.skeleton,bp=i=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()),L=[1,2,3,4].map(i=>({i,p:bp(i)})).sort((a,b)=>b.p.y-a.p.y),H=L.slice(0,2).sort((a,b)=>a.p.x-b.p.x),hy=H[0].p.y,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
+ for(let i=0;i<N;i++){const y=p.getY(i),k=Math.max(0,Math.min(1,(hy+.03-y)/.2))*.9,t=Math.max(0,Math.min(1,(p.getX(i)+.1)/.2)),q=t*t*(3-2*t);SI.setXYZW(i,0,H[0].i,H[1].i,0);SW.setXYZW(i,1-k,k*(1-q),k*q,0)}
+ g.computeVertexNormals();g.computeBoundingSphere();m.geometry=g}
+// hair that falls past the shoulders goes down the back, clear of the arms
+function ds14Hair(h){const g=h.geometry.clone(),p=g.attributes.position;h.updateMatrix();g.computeBoundingBox();if(g.boundingBox.min.y>-.4)return;for(let i=0;i<p.count;i++){const y=p.getY(i),f=Math.max(0,Math.min(1,(.0-y)/.14));if(!f)continue;const x=p.getX(i),z=p.getZ(i),q=f*f*(3-2*f),lx=.105,ax=Math.abs(x),zz=z>-.09?-.09+(z+.09)*.12:z;p.setXYZ(i,x+(Math.sign(x)*Math.min(ax,lx+(ax-lx)*.15)-x)*(ax>lx?q:0),y,z+(zz-z)*q)}g.computeVertexNormals();h.geometry=g}
+// the shirts have an opening under each arm that shows as soon as the arms go up: a lining in the shirt's own colour, just inside the cloth
+const DSLN=[[1.09,.054,-.066,.079],[1.16,.062,-.068,.087],[1.24,.084,-.062,.095],[1.3,.094,-.066,.099],[1.36,.08,-.078,.104],[1.41,.05,-.08,.108],[1.44,.026,-.07,.098]];// height, front, back, half width
+function ds14Lining(P,col){const n=20,V=[],I=[];DSLN.forEach(([h,f,b,x],k)=>{const c=(f+b)/2,e=(f-b)/2;for(let j=0;j<n;j++){const t=j/n*Math.PI*2,C=Math.cos(t),S=Math.sin(t),w=v=>Math.sign(v)*Math.pow(Math.abs(v),.8);V.push(w(C)*x,h,c+w(S)*e);if(k){const o=(k-1)*n,u=(j+1)%n;I.push(o+j,o+n+j,o+u,o+u,o+n+j,o+n+u)}}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();P.b.add(new THREE.Mesh(g,ncP(col)))}
+function ds14Wear(P,d){try{const pants=/^f(2|4|11)$/.test(d.v),hm=ncP(d.hair,NC_OFS(2)),bt=ncP('#1b1b21');let sc=null;
+ // let the page's own sleeve and side repairs run first: they rebuild the shirt's geometry and would otherwise undo ours a moment later
+ if(typeof ws12Sweep==='function')ws12Sweep(P.g);if(typeof nb13Sweep==='function')nb13Sweep(P.g);P.g.traverse(m=>{if(m.userData.nc8==='top'){delete m.userData.ws12g0;delete m.userData.nb13g0;m.userData.ws12d=m.userData.nb13d=1}else if(m.userData.nc8==='skin'&&m.isSkinnedMesh)sc=m.material.color.clone()});
+ P.hair.forEach(h=>{if(h.isMesh){h.material=hm;ds14Hair(h)}});
+ P.g.traverse(m=>{if(!m.isMesh)return;const k=m.userData.nc8;if(k==='top')ds14Cloth(m,'shirt',d.top,d);else if(k==='bottom'){if(!pants)ds14Pencil(m);ds14Cloth(m,pants?'slacks':'pencil',DSC,d)}else if(k==='skin'&&m.isSkinnedMesh)ds14Cloth(m,'hose',m.material.color,d);else if(k==='shoes')m.material=m.isSkinnedMesh?ncSk(bt):bt});
+ // the bodies were made for long skirts and have no knees: a stocking piece from mid-thigh round the knee
+ if(!pants){const G=DS14.kg||(DS14.kg=new THREE.LatheGeometry([[.001,-.447],[.03,-.44],[.046,-.42],[.0535,-.39],[.056,-.35],[.062,-.28],[.068,-.2]].map(q=>new THREE.Vector2(q[0],q[1])),12)),mt=ncP('#'+(sc||new THREE.Color('#e8c0a8')).lerp(new THREE.Color(.105,.095,.13),.8).getHexString());P.legs.forEach(l=>{const m=new THREE.Mesh(G,mt);if(l.kn)m.position.set(l.kn.position.x,l.kn.position.y+.39,l.kn.position.z);l.add(m)})}
+ ds14Lining(P,d.st===2?'#'+new THREE.Color(DSC).multiplyScalar(1.15).getHexString():d.top);
+ // general stage proportions, the same for all four: a little taller, a slightly smaller head
+ P.g.scale.setScalar(1.06);P.head.scale.setScalar(.91)}catch(e){console.warn('ds14wear',e)}}
 function ds14Tag(P,d){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(256,84,g=>{g.clearRect(0,0,256,84);g.fillStyle=d.acc;g.beginPath();const r=36;g.moveTo(r+4,6);g.arcTo(252,6,252,78,r);g.arcTo(252,78,4,78,r);g.arcTo(4,78,4,6,r);g.arcTo(4,6,252,6,r);g.fill();g.fillStyle='#fff';g.font='700 42px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.mk+' '+d.name,128,44)}),transparent:true,depthWrite:false,fog:false,toneMapped:false}));
  s.scale.set(.62,.205,1);s.position.y=(P.hy||1.6)+.36;s.visible=false;s.renderOrder=5;P.g.add(s);P.dsT=s}
 function ds14Stick(P,on){if(!P)return;if(on&&!P.dsS){const g=new THREE.Group(),h=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.14,8),new THREE.MeshLambertMaterial({color:'#f4f1ea'})),b=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:'#ff8fb8'}));b.position.y=-.12;g.add(h,b);g.position.set(0,-.34,.02);ds14Arms(P)[1].el.add(g);P.dsS=g}if(P.dsS)P.dsS.visible=!!on}
 function ds14Build(){if(DS14.mk>=DSM.length+DSX.length+1)return true;const i=DS14.mk++;
- if(i<DSM.length){const d=DSM[i],P=person(d.top,'#fbf7ee',1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Wear(P,d);ds14Pin(P,['#ff6f9f','#ffffff','#ff8a3c','#ffb8e6'][i],d);ds14Tag(P,d);P.ds14m=i;DS14.M.push(P);return false}
+ if(i<DSM.length){const d=DSM[i],P=person(d.top,DSC,1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Wear(P,d);ds14Pin(P,['#ff6f9f','#ffffff','#ff8a3c','#ffb8e6'][i],d);ds14Tag(P,d);P.ds14m=i;DS14.M.push(P);return false}
  if(i<DSM.length+DSX.length){const d=DSX[i-DSM.length];if(COARSE&&i-DSM.length>=8)return false;const V=NC.V[d[0]],P=person(d[1],d[2],(V&&V.age==='child'?.8:.97)+rnd()*.05,/^f|^g/.test(d[0]),false,{v:d[0]});P.ag=V&&V.age||'young';P.age8=P.ag==='middle'?'adult':P.ag;P.g.visible=false;scene.add(P.g);P.ph=rnd()*6;DS14.X.push(P);return false}
  // set: a round pastel floor, two speakers, two tall banners that name the group, and petals for the chorus
  const grp=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -11938,9 +12105,9 @@ function ds14Build(){if(DS14.mk>=DSM.length+DSX.length+1)return true;const i=DS1
  grp.visible=false;scene.add(grp);DS14.props=grp;return true}
 function ds14Ready(){return DS14.mk>=DSM.length+DSX.length+1}
 function ds14OK(){return DS14.on&&era==='now'&&player&&!FEST.on&&!(WX8&&WX8.rain)&&!cerAct&&!tour&&!drive&&!ride&&!window.__in&&!(typeof AT9!=='undefined'&&AT9.on)}
-// --- the song: four bars of drums, bass, chord stabs and lead per scheduling call, all on the performance bus
-const DSB=60/128,DSBAR=DSB*4;
-const DSCH={D:[50,[62,66,69]],A:[45,[61,64,69]],Bm:[47,[62,66,71]],G:[43,[62,67,71]],Fm:[42,[61,66,69]]};
+// --- the song (round 3: 136 bpm, driving bass, pumping stabs, builds and a key change): drums, bass, chord stabs and lead per scheduling call, all on the performance bus
+const DSB=60/136,DSBAR=DSB*4,DSN=24;// 8 bars verse, 8 bars chorus, 8 bars chorus again a whole tone higher
+const DSCH={D:[50,[62,66,69]],A:[45,[61,64,69]],Bm:[47,[62,66,71]],G:[43,[62,67,71]],Fm:[42,[61,66,69]],B:[47,[63,66,71]]};
 const DSPROG=['D','A','Bm','G','D','A','Bm','G','G','A','Fm','Bm','G','A','D','D'];
 const DSMEL=[[[74,1],[74,.5],[76,.5],[78,1],[76,1]],[[73,1.5],[71,.5],[69,2]],[[71,1],[73,.5],[74,.5],[76,1],[74,1]],[[73,1],[71,1],[69,2]],
  [[74,.5],[74,.5],[76,.5],[78,.5],[81,1],[78,1]],[[76,1],[78,.5],[76,.5],[73,2]],[[71,1],[73,1],[74,1],[76,1]],[[78,3],[0,1]],
@@ -11948,40 +12115,153 @@ const DSMEL=[[[74,1],[74,.5],[76,.5],[78,1],[76,1]],[[73,1.5],[71,.5],[69,2]],[[
  [[81,1.5],[78,.5],[81,1],[83,1]],[[85,1],[83,1],[81,2]],[[78,1],[81,1],[83,1],[81,.5],[78,.5]],[[74,4]]];
 function ds14Tone(G,type,f,t0,d,g,lp,f2){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d*.9);e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.008);e.gain.exponentialRampToValueAtTime(.001,t0+d);let n=o;if(lp){const b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=lp;o.connect(b);n=b}n.connect(e);e.connect(G);o.start(t0);o.stop(t0+d+.05)}
 function ds14Noise(G,t0,d,g,type,f){const s=AC.createBufferSource();s.buffer=AC._hb||(AC._hb=noiseBuf('white'));const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;const e=AC.createGain();e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+.003);e.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(b);b.connect(e);e.connect(G);s.start(t0,Math.random()*1.5);s.stop(t0+d+.02)}
-function ds14Bar(x,z,bar,t0){const G=e9Out(x,z,.9,0,1);if(!G)return;const C=DSCH[DSPROG[bar]],ch=bar>=8,last=bar===15;
- for(let b=0;b<4;b++){const tb=t0+b*DSB;if(!(last&&b>0)){ds14Tone(G,'sine',150,tb,.28,.7,0,45);if(b%2)ds14Noise(G,tb,.16,.55,'bandpass',1500)}
-  if(!last)for(const h of[.5])ds14Noise(G,tb+h*DSB,.05,ch?.22:.15,'highpass',7000);
-  if(!last||b===0){ds14Tone(G,'sawtooth',mtof(C[0]),tb,DSB*.45,.22,520);ds14Tone(G,'sawtooth',mtof(C[0]+12),tb+DSB*.5,DSB*.4,.16,520)}
-  if((b===1||b===3)&&!last)for(const m of C[1])ds14Tone(G,'square',mtof(m),tb+DSB*.5,DSB*.35,.035,2400)}
- if(last)for(const m of C[1])ds14Tone(G,'triangle',mtof(m),t0,DSBAR*1.2,.12,3000);
- let tm=t0;for(const[m,d]of DSMEL[bar]){if(m){ds14Tone(G,'square',mtof(m),tm,d*DSB*.92,ch?.12:.1,ch?3200:2600);ds14Tone(G,'triangle',mtof(m+12),tm,d*DSB*.8,.04,0)}tm+=d*DSB}}
+const DSTURN=[[71,.5],[73,.5],[75,.5],[78,.5],[80,.5],[81,.5],[83,1]];
+function ds14Bar(x,z,bar,t0){const O=e9Out(x,z,.9,0,1);if(!O)return;const G=AC.createDynamicsCompressor(),mk=AC.createGain();G.threshold.value=-15;G.ratio.value=5;G.attack.value=.003;G.release.value=.12;mk.gain.value=1.05;G.connect(mk);mk.connect(O);const k=bar<16?bar:bar-8,turn=bar===15,last=bar===DSN-1,C=DSCH[turn?'B':DSPROG[k]],ch=bar>=8,c2=bar>=16,tr=c2?2:0,up=bar===7||turn,F=n=>mtof(n+tr);
+ // everything but the drums ducks on each beat: the pump that makes it bounce
+ const M=AC.createGain();M.connect(G);M.gain.setValueAtTime(1,t0);if(!last)for(let b=0;b<4;b++){const tb=t0+b*DSB;M.gain.setValueAtTime(ch?.42:.62,tb);M.gain.linearRampToValueAtTime(1,tb+DSB*.55)}
+ for(let b=0;b<4;b++){const tb=t0+b*DSB;if(last&&b>0)break;
+  if(!(up&&b===3)){ds14Tone(G,'sine',165,tb,.26,ch?.58:.5,0,44);ds14Noise(G,tb,.018,.2,'highpass',2500)}
+  if(b%2&&!last){ds14Noise(G,tb,.15,.42,'bandpass',1500);ds14Noise(G,tb+.012,.1,.22,'highpass',2600)}
+  if(!last){ds14Noise(G,tb+DSB*.5,.11,ch?.2:.13,'highpass',8000);if(ch)for(const h of[.25,.75])ds14Noise(G,tb+h*DSB,.035,.09,'highpass',9500)}
+  // bass: octave bounce in the verse, a gallop in the chorus
+  if(last)ds14Tone(M,'sawtooth',F(C[0]),tb,DSBAR*.8,.22,600);else for(const[h,o,d]of ch?[[0,0,.4],[.5,12,.2],[.75,0,.22]]:[[0,0,.4],[.5,12,.36]])ds14Tone(M,'sawtooth',F(C[0]+o),tb+h*DSB,DSB*d,ch?.23:.17,ch?900:560)}
+ // chords: syncopated bright stabs, wider in the chorus
+ if(last)for(const m of C[1]){ds14Tone(G,'triangle',F(m),t0,DSBAR*1.2,.12,3200);ds14Tone(G,'sawtooth',F(m),t0,DSBAR*.7,.035,2600)}
+ else for(const h of ch?[0,.75,1.5,2.5,3.25]:[.5,1.5,2.5,3.5])for(const m of C[1]){ds14Tone(M,'sawtooth',F(m)*1.004,t0+h*DSB,DSB*.42,ch?.055:.03,ch?3800:2200);if(ch&&!COARSE)ds14Tone(M,'sawtooth',F(m)*.996,t0+h*DSB,DSB*.42,.055,3800)}
+ // a sparkling run on top the second time round
+ if(c2&&!last)for(let q=0;q<8;q++)ds14Tone(M,'triangle',F(C[1][[0,1,2,1][q%4]]+12+(q>3?12:0)),t0+q*DSB*.5,DSB*.4,.045,0);
+ // build before each chorus: snare roll and a rising sweep; a crash and a shout when it lands
+ if(up)for(let q=0;q<16;q++)if(q>7||q%2===0)ds14Noise(G,t0+q*DSB*.25,.06,.08+.016*q,'bandpass',1500+60*q);
+ if(up){const n=AC.createBufferSource();n.buffer=AC._hb||(AC._hb=noiseBuf('white'));n.loop=true;const b=AC.createBiquadFilter();b.type='bandpass';b.Q.value=1.2;b.frequency.setValueAtTime(500,t0);b.frequency.exponentialRampToValueAtTime(7500,t0+DSBAR);const e=AC.createGain();e.gain.setValueAtTime(.001,t0);e.gain.exponentialRampToValueAtTime(.16,t0+DSBAR*.96);e.gain.linearRampToValueAtTime(0,t0+DSBAR);n.connect(b);b.connect(e);e.connect(G);n.start(t0);n.stop(t0+DSBAR+.02)}
+ if(bar===0||bar===8||bar===16||last)ds14Noise(G,t0,1.5,.16,'highpass',5200);
+ 
+ let tm=t0;for(const[m,d]of turn?DSTURN:DSMEL[k]){if(m){ds14Tone(G,'square',F(m),tm,d*DSB*.9,ch?.125:.09,ch?3800:2800);ds14Tone(G,'triangle',F(m+12),tm,d*DSB*.8,c2?.06:.04,0)}tm+=d*DSB}}
+// --- the recorded song (the music team's third version): one file with voices, one with the band only. The show clock follows the recording,
+// so steps, words and beat stay together; the sound made on the spot above is only a stand-in until the file has loaded
+const DSF={sing:'vox/dasibom3_sing.mp3',inst:'vox/dasibom3_inst.mp3'},
+ // sung lines: from, to (seconds), who sings (null = all four), text, then where each word starts and how many syllables it has
+ DSL=[[0,3.72,0,'긴 겨울을 지나서',[0,1,.9,3,1.86,3]],[3.72,6.9,1,'이 문 앞에 섰어',[3.72,1,4.08,1,4.44,2,5.22,2]],[6.9,10.74,2,'한 걸음 또 한 걸음',[6.9,1,7.32,2,7.98,1,8.64,1,9.1,2]],[10.74,13.9,3,'발끝이 가벼워',[10.74,3,12,3]],
+  [14.02,17.5,null,'다시 봄, 다시 봄',[14.02,2,14.48,1,15.18,2,15.5,1]],[17.56,21,null,'너를 다시 봄',[17.56,2,18.06,2,18.7,1]],[21.1,24.9,null,'다시 봄, 다시 봄',[21.1,2,21.54,1,22.26,2,23.06,1]],[25.06,28.3,null,'꽃이 피는 봄',[25.06,2,25.98,2,26.7,1]],
+  [28.42,31.7,null,'손을 잡고 달려가',[28.42,2,29.66,2,30.5,3]],[31.82,35.1,null,'이 거리를 깨워',[31.82,1,32.32,3,33.44,2]],[35.18,38.6,null,'다시 봄, 다시 봄',[35.18,2,35.84,1,36.58,2,37.26,1]],[39.1,42.2,null,'우리 다시 봄',[39.1,1,39.26,2,40.78,1]]];
+DS14.sb={};try{DS14.ver=localStorage.getItem('ndm-ds14song')==='inst'?'inst':'sing'}catch(e){DS14.ver='sing'}
+function ds14Load(k){if(!AC||DS14.sb[k])return;const o=DS14.sb[k]={};fetch(DSF[k]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(b=>{o.buf=b}).catch(e=>{console.warn('ds14 song',k,e);setTimeout(()=>{if(DS14.sb[k]===o)delete DS14.sb[k]},15000)})}
+function ds14Hush(f){const N=DS14.sn;if(!N)return;DS14.sn=null;try{N.g.gain.cancelScheduledValues(AC.currentTime);N.g.gain.setTargetAtTime(0,AC.currentTime,f/4);N.s.stop(AC.currentTime+f*1.5)}catch(e){}}
+function ds14Play(k,u,G){const s=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null,at=AC.currentTime+.04+Math.max(0,-u),off=Math.max(0,u+.04);s.buffer=DS14.sb[k].buf;if(off>=s.buffer.duration)return;g.gain.value=0;s.connect(g);if(p){g.connect(p);p.connect(e9PerfBus())}else g.connect(e9PerfBus());s.start(at,off);DS14.sn={k,s,g,p,t0:at-off,lat:Math.max(0,Math.min(.35,AC.outputLatency||0)),new:1};ds14Near(G)}
+// loudness and side follow the player, as for the other performances
+function ds14Near(G){const N=DS14.sn,x=G.x-pos.x,z=G.z-pos.z,d=Math.hypot(x,z),f=d<10?1:Math.pow(Math.max(0,1-(d-10)/30),1.6),n=AC.currentTime;if(N.new){N.new=0;N.g.gain.setValueAtTime(0,n);N.g.gain.linearRampToValueAtTime(.62*f,n+.03);N.w=n+.05}else if(n>N.w)N.g.gain.setTargetAtTime(.62*f,n,.1);if(N.p){const w=new THREE.Vector3();camera.getWorldDirection(w);const a=G.x-camera.position.x,b=G.z-camera.position.z,l=Math.hypot(a,b)||1;N.p.pan.setTargetAtTime(Math.max(-.6,Math.min(.6,(a*-w.z+b*w.x)/l))*Math.min(1,d/6)*.6,n,.1)}}
+// every frame: load early, start on the first beat, keep the show clock on the recording, stop when the show stops
+function ds14Song(S,t,dt){if(!S||S.ph===5||S.ph<2){ds14Hush(.6);if(S&&S.ph<2){ds14Load(DS14.ver);if(S.ph===1&&t-S.tp>4.8&&Math.hypot(S.G.x-pos.x,S.G.z-pos.z)<20)ds14Duck(0)}else if(S&&!S.un){S.un=1;e9Duck(1)}return}if(!AC||DS14.manual&&!DS14.aud)return;if(S.ph!==2){if(DS14.sn)ds14Near(S.G);return}
+ const u=t-S.tp,b=(DS14.sb[DS14.ver]||{}).buf;if(!b)ds14Load(DS14.ver);if(AC.state!=='running'||u<-.3)return;let N=DS14.sn;
+ if(b&&u<DSN*DSBAR-.5&&(N?N.k!==DS14.ver:!S.synth||u%DSBAR<.12)){ds14Hush(.12);ds14Play(DS14.ver,u,S.G);return}
+ if(!N)return;const e=u-(AC.currentTime-N.t0-N.lat);if(Math.abs(e)>.3){if(u<DSN*DSBAR-.5){const k=N.k;ds14Hush(.08);ds14Play(k,u,S.G)}}else S.tp+=e*Math.min(1,dt*4);if(DS14.sn)ds14Near(S.G)}
+function ds14Duck(k){k=Math.max(0,Math.min(1,k));if(Math.abs(k-E9P.duck)<.02)return;E9P.duck=k;if(AC&&bgmG)bgmG.gain.setTargetAtTime(SND.bgm?.09*SND.vol*k:0,AC.currentTime,.4)}
+function ds14Line(u){return DSL.find(l=>u>=l[0]&&u<l[1])}
+// how far the mouth is open at song time u: once per syllable, held a little on the last one of a line
+function ds14Open(l,u){const w=l[4];let i=0;while(i+2<w.length&&u>=w[i+2])i+=2;const a=w[i],e=i+2<w.length?w[i+2]:l[1],n=w[i+1],d=Math.min((e-a)/n,.42),q=(u-a)/d,k=Math.floor(q);if(q>=n)return i+2<w.length?0:Math.max(0,.75*(1-(q-n)*d/1.1));return .35+.65*Math.sin(Math.PI*(q-k))}
+function ds14Mouth(P,k){const m=P.head.userData.mouth;if(!m)return;m.visible=k>.06;if(m.visible)m.scale.set(.75+.25*k,.18+.8*k,1)}
 function ds14Claps(x,z,n,dur){const G=e9Out(x,z,.7,0,1);if(!G)return;const t0=AC.currentTime+.05;for(let i=0;i<n;i++){let t=t0+Math.random()*.3;while(t<t0+dur){e9Clap(t,G);t+=.24+Math.random()*.12}}}
-// --- moves: each member's arms by section; A[1] is the right arm as pose() sees it
+// --- moves. The steps are our own (light pop steps: bounces, hops, heel flicks, turns); the direction bar by bar is the music team's (music/dasibom-choreo-v1), with the hook '봄 톡톡' in bars 8 9 12 13 20 21.
+// A move writes one pose q for the beat b (0..4) of its bar; sides are 0 = left, 1 = right, and every 'out' value points away from the body on either side:
+// arm s at s*4: forward, out, elbow bend, elbow out; leg s at 8+s*3: thigh forward, out, knee; 14 lean forward, 15 lean to the right, 16 turn, 17-19 head down / left / right tilt, 20 hips to the left (m), 21 height of the hop (m)
 function ds14Arms(P){return P.nc?[P.arms[1],P.arms[0]]:P.arms}
-function ds14Dance(P,i,u,G,ry){const A=ds14Arms(P),bt=u/DSB,bar=Math.floor(bt/4),b4=bt%4,b8=bt%8,s=Math.sin(Math.PI*bt),c=Math.cos(Math.PI*bt),s2=Math.sin(Math.PI*bt/2),PZ=window.PZ15===false?-1:1,// v10.184 (user: arms crossing in an X): for A[0] +z lifts the arm OUT to the side, for A[1] -z does; the old signs swept the raised arms across the chest into an X
- ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.legs.forEach(l=>{l.rotation.set(0,0,0);if(l.kn)l.kn.rotation.x=0});P.b.rotation.set(0,0,0);P.b.position.y=0;P.b.position.z=0;
- P.head.rotation.set(0,0,0);let face=ry;const step=(k,w)=>{P.legs[0].rotation.x=-.5*k*Math.max(0,s);P.legs[1].rotation.x=-.5*k*Math.max(0,-s);P.legs.forEach((l,j)=>{if(l.kn)l.kn.rotation.x=.85*k*Math.max(0,j?-s:s);l.rotation.z=(j?1:-1)*w});P.b.position.y=.035*k*Math.abs(c)};
- if(bar<8){const ph=bar>>1;
-  if(ph===0||ph===2){// big, whole-limb side steps: arms swing wide across the body, the last two beats throw one arm to the sky
-   step(1,.05);P.b.rotation.z=.12*s2;if(b8<6){A[0].rotation.x=-.35-.95*Math.max(0,s2);A[1].rotation.x=-.35-.95*Math.max(0,-s2);A[0].rotation.z=-.35-.75*Math.max(0,-s2);A[1].rotation.z=.35+.75*Math.max(0,s2);A.forEach(a=>{if(a.el)a.el.rotation.x=-.55});P.head.rotation.z=.08*s2}
-   else{const k=ease((b8-6)*2.5),R=i%2?1:0;A[R].rotation.z=(R?-1:1)*2.55*k*PZ;A[1-R].rotation.z=(R?1:-1)*.55*k*PZ;if(A[1-R].el){A[1-R].el.rotation.z=(R?-1:1)*1.5*k*PZ;A[1-R].el.rotation.x=0}P.head.rotation.x=-.16*k;P.head.rotation.z=(R?.12:-.12)*k;face=ry+(i%2?.22:-.22)*k}}
-  else if(ph===1){// story gestures, one after another: count one-two-three on the fingers, then look away and back
-   step(.5,.03);if(b8<4){const n=Math.floor(b8),h=Math.abs(Math.sin(Math.PI*b8));A[0].rotation.x=-.85;A[0].rotation.z=.1;if(A[0].el)A[0].el.rotation.x=-1.35;A[1].rotation.x=-.95-.14*h;A[1].rotation.z=.32;if(A[1].el)A[1].el.rotation.x=-1.25-.2*h;P.head.rotation.x=.12;P.head.rotation.z=.1*(n%2?1:-1)}
-   else if(b8<6){const k=ease((b8-4)*2.2);A.forEach((a,j)=>{a.rotation.x=-.75*k;a.rotation.z=(j?.5:-.5)*-.9*k;if(a.el)a.el.rotation.x=-1.75*k});P.head.rotation.y=(i%2?.75:-.75)*k;P.head.rotation.x=-.08*k}
-   else{const k=ease((b8-6)*2.2);A[1].rotation.x=-1.45*k;A[1].rotation.z=.05;if(A[1].el)A[1].el.rotation.x=-.12;A[0].rotation.z=-.62*k;if(A[0].el){A[0].el.rotation.x=0;A[0].el.rotation.z=1.55*k}P.head.rotation.y=(i%2?.75:-.75)*(1-k);P.b.rotation.z=.06*k}}
-  else{// a wave that runs down the line, then two claps over the head that everyone can join
-   step(.8,.04);const b=b8-i*.45;if(b8<5.4){const k=ease(b*1.1)*(1-ease(b-2.6));A.forEach((a,j)=>{a.rotation.z=(j?-1:1)*PZ*(.2+2.2*k)});P.b.rotation.z=.06*Math.sin(b)}else{const q=Math.abs(Math.sin(Math.PI*(b8-5.4)*1.2));A.forEach((a,j)=>{a.rotation.z=(j?-1:1)*PZ*(2.7+.32*q);if(a.el)a.el.rotation.z=(j?-1:1)*PZ*(.35+.3*q)});P.head.rotation.x=-.12}}}
- else if(bar<15){// chorus: the 'bloom', hands under the chin, then opened up and out like a flower with a hop, then rolling arms with a turn
-  step(b4<2.2?.3:1,.05);
-  if(b4<1.2){const k=ease(b4*2.2);A.forEach((a,j)=>{a.rotation.x=-.78*k;a.rotation.z=(j?.2:-.2)*k;if(a.el)a.el.rotation.x=-2.3*k});P.head.rotation.z=.14*k*(i%2?1:-1);P.head.rotation.x=.06*k;P.b.position.y=-.03*k}
-  else if(b4<2.2){const k=ease((b4-1.2)*3);A.forEach((a,j)=>{a.rotation.x=-.78*(1-k);a.rotation.z=(j?-1:1)*PZ*(.2+2.0*k);if(a.el){a.el.rotation.x=-2.3*(1-k);a.el.rotation.z=(j?-1:1)*PZ*.25*k}});P.legs.forEach((l,j)=>{l.rotation.z=(j?1:-1)*.16*k});P.b.position.y=.12*Math.sin(Math.min(1,(b4-1.2))*Math.PI);P.head.rotation.x=-.2*k}
-  else{const r=(b4-2.2)/1.8*Math.PI*2;A[0].rotation.x=-1.25+.75*Math.sin(r);A[1].rotation.x=-1.25+.75*Math.sin(r+Math.PI);A[0].rotation.z=-.35-.25*Math.cos(r);A[1].rotation.z=.35+.25*Math.cos(r);A.forEach(a=>{if(a.el)a.el.rotation.x=-.8});face=ry+.55*Math.sin((b4-2.2)/1.8*Math.PI)*(i%2?1:-1);P.b.rotation.z=.1*Math.sin(r)}}
- else{// the end: everyone holds her own signature pose
-  const k=ease((bt-60)*1.8);guApply(P,ds14Pose(DSM[i].own[0]),k,u)}
- P.g.rotation.y+=wrapA(face-P.g.rotation.y)*.35}
-function ds14Slot(i,bar,G){// verse: a line; chorus: a diamond with the lead in front
- const line=[[0,-1.95],[0,-.65],[0,.65],[0,1.95]],dia=[[.9,0],[0,-1.35],[0,1.35],[-.8,0]],o=bar>=8&&bar<16?dia[i]:i===0&&bar>=15?[.9,0]:line[[1,0,2,3][i]];return ds14At(G,o[0],o[1])}
+const DSU={
+ sm:x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},
+ pop:x=>x<=0?0:1-Math.exp(-6.5*x)*Math.cos(8*x),// snaps past the mark a little and settles
+ arc:x=>x<=0||x>=1?0:Math.sin(Math.PI*x),
+ up:b=>Math.abs(Math.sin(Math.PI*b)),// down on the beat, up between beats
+ new:()=>{const q=new Float32Array(22);q[2]=q[6]=.2;return q},
+ arm(q,s,f,o,e,z){const i=s*4;q[i]=f;q[i+1]=o;q[i+2]=e||0;q[i+3]=z||0},
+ arms(q,f,o,e,z){DSU.arm(q,0,f,o,e,z);DSU.arm(q,1,f,o,e,z)},
+ leg(q,s,f,o,k){const i=8+s*3;q[i]=f;q[i+1]=o;q[i+2]=k},
+ sit(q,d,w){DSU.leg(q,0,d,w||.05,2*d);DSU.leg(q,1,d,w||.05,2*d)},// both knees bent, feet flat
+ mix(a,b,k){for(let i=0;i<22;i++)a[i]+=(b[i]-a[i])*k;return a},
+ flip(q){const r=q.slice();for(let i=0;i<4;i++){r[i]=q[4+i];r[4+i]=q[i]}for(let i=0;i<3;i++){r[8+i]=q[11+i];r[11+i]=q[8+i]}for(const i of[15,16,18,19,20])r[i]=-q[i];return r},
+ bob(q,b,h,w){const u=DSU.up(b);DSU.sit(q,.3*(1-u),w);q[21]=(h||0)*u},
+ heel(q,b,h){// light run on the spot: one heel flicks up behind on every beat
+  const s=Math.floor(b)%2,x=b%1,k=DSU.arc(x);DSU.leg(q,s,-.12*k,.05,1.75*k);DSU.leg(q,1-s,.16*(1-k),.04,.32*(1-k));q[21]=(h||.07)*k;q[19]=(s?1:-1)*.1*k},
+ roll(q,b){const r=b*Math.PI*2;DSU.arm(q,0,1.05+.32*Math.sin(r),-.12,1.35+.25*Math.cos(r));DSU.arm(q,1,1.05-.32*Math.sin(r),-.12,1.35-.25*Math.cos(r))},
+ chin(q,k){DSU.arms(q,.78*k,-.2*k,2.3*k)}};
+const DSV={
+ cold(b,i){// '긴 겨울': huddled up, rubbing arms, small quick shivers from knee to knee
+  const q=DSU.new(),w=Math.sin(Math.PI*2*b),v=Math.sin(Math.PI*b);DSU.arms(q,.55,-.26,1.62+.12*w);DSU.sit(q,.4+.05*w,.02);q[14]=.1;q[17]=.18-.1*DSU.sm(b-3);q[19]=.12*v;q[15]=.035*v;q[20]=.03*v;return q},
+ wake(b,i){// '지나서': one after another they jump out of the cold with open arms, then keep bouncing and clapping
+  const x=b-i*.5;if(x<0)return DSV.cold(b+4,i);const q=DSU.new();if(x<1.1){const k=DSU.pop(x);DSU.arms(q,.1,2.25*k,0,.3*k);DSU.leg(q,0,.05,.3*DSU.arc(x),.1);DSU.leg(q,1,.05,.3*DSU.arc(x),.1);q[21]=.24*DSU.arc(x/.95);q[17]=-.2*k;return q}
+  DSU.bob(q,b,.06,.1);const c=DSU.up(b+.5);DSU.arms(q,1.05,-.34+.5*c,1.25);q[19]=.13*Math.sin(Math.PI*b);q[15]=.05*Math.sin(Math.PI*b);return q},
+ skip(b){// '이 문 앞에': gallop two beats to one side, two beats back, the leading arm swinging up
+  const q=DSU.new(),x=b%2,t=x*2,u=DSU.up(t),R=DSU.sm(x*4);DSU.leg(q,1,.1,.06+.26*u,.2);DSU.leg(q,0,.1,.04+.1*(1-u),.2+.5*u);q[21]=.09*u;DSU.arm(q,1,.15,.5+1.75*R,0,.35);DSU.arm(q,0,.1,.62,.2,-1.5);q[15]=.1*R;q[19]=.14*R;q[18]=-.25*R;return b<2?q:DSU.flip(q)},
+ peek(b,i){// '이 문 앞에': one after another they lean out sideways to look, a hand over the eyes, and spring back up
+  const x=b-i*.5,q=DSU.new(),k=DSU.pop(x*1.1)*(1-DSU.sm((x-1.35)*3)),h=x>1.5?DSU.arc((x-1.5)/.8):0;DSU.bob(q,b,.05,.05);DSU.arm(q,1,1.0*k,.35*k+.2,2.15*k+.2);DSU.arm(q,0,-.05,.62,0,-1.55);q[15]=.2*k;q[20]=-.05*k;q[19]=.28*k;q[18]=-.2*k;q[14]=.06*k;q[21]+=.13*h;if(k>.2)DSU.leg(q,0,.02,.02+.16*k,.75*k);return q},
+ knock(b){// '섰어': two quick knocks, the gate is pushed open with both hands, then a hop with the hands to the cheeks
+  const q=DSU.new();if(b<2){const n=b<1.5?Math.abs(Math.sin(Math.PI*2*b)):0;DSU.arm(q,1,1.25,.08,1.0+.75*(1-n));DSU.arm(q,0,-.1,.62,.2,-1.5);DSU.sit(q,.16+.06*n,.08);q[14]=.13;q[16]=.35;q[18]=-.2;q[19]=b>1.4?.22:.04;return q}
+  const x=b-2;if(x<1){const k=DSU.pop(x*1.2);DSU.arms(q,1.35,.05+.75*k,1.7*(1-Math.min(1,k)));DSU.sit(q,.2,.08);q[14]=.1;q[21]=.05*DSU.arc(x);return q}
+  const y=x-1,k=DSU.pop(y*1.2);DSU.arms(q,.25*k,.28*k,0,2.78*k);DSU.leg(q,0,0,.05,.8*DSU.arc(y));DSU.leg(q,1,0,.05,.8*DSU.arc(y));q[21]=.2*DSU.arc(y);q[19]=.16*k;q[17]=-.05;return q},
+ cut1(b){// group cut: a hand on the shoulder, the other arm thrown out, hips the other way; a hop into it and a pulse on the second beat
+  const q=DSU.new(),x=b%2,k=DSU.pop(x),p=x>1?DSU.arc((x-1)*1.6):0;DSU.arm(q,0,.3*k,.95*k,0,2.85*Math.min(1,k));DSU.arm(q,1,.18*k,(1.12+.22*p)*k,.12);const d=.2-.12*p;DSU.leg(q,0,d,.17,2*d);DSU.leg(q,1,d,.17,2*d);q[15]=-.12*k;q[20]=.055*k;q[18]=-.5*k;q[19]=.08*p;q[21]=.13*DSU.arc(x/.55)+.04*p;return b<2?q:DSU.flip(q)},
+ steps(b){// '한 걸음 또 한 걸음': four proud steps, a quarter turn on each, all the way round
+  const n=Math.floor(b),x=b-n,s=n%2,k=DSU.arc(x),q=DSU.new();DSU.leg(q,s,.62*k,.04,1.25*k);DSU.leg(q,1-s,.1*(1-k),.04,.2*(1-k));q[21]=.07*k;const w=(s?1:-1)*k;DSU.arm(q,0,.25+.75*w,.22,.95);DSU.arm(q,1,.25-.75*w,.22,.95);q[16]=(n+DSU.sm(x*1.7))*Math.PI/2;q[17]=-.06;q[19]=.08*w;return q},
+ toes(b){// '발끝이 가벼워': heel flicks, hands held out low like a little bird
+  const q=DSU.new(),w=Math.sin(Math.PI*b),u=DSU.up(b);DSU.heel(q,b,.09);DSU.arm(q,0,-.05,.5+.22*u,.1,.55);DSU.arm(q,1,-.05,.5+.22*u,.1,.55);q[15]=.05*w;q[17]=-.05;return q},
+ build(b){// into a chorus: arms rolling through one whole turn, a dip that is held for a moment, then a jump that lands on the first beat
+  const q=DSU.new();if(b<2.3){DSU.roll(q,b);DSU.sit(q,.1+.22*DSU.up(b+.5),.08);q[21]=.07*DSU.up(b);q[16]=Math.PI*2*DSU.sm(b/2.2);q[19]=.1*Math.sin(Math.PI*b);return q}
+  if(b<3.35){DSU.arms(q,-.7,.3,.1);DSU.sit(q,.6,.08);q[14]=.22;q[17]=-.12;return q}
+  const x=(b-3.35)/.65,k=DSU.pop(x*.8);DSU.arms(q,.05,2.45*k,0,.1);for(let s=0;s<2;s++)DSU.leg(q,s,-.1,.08+.08*DSU.arc(x),.7*DSU.arc(x));q[21]=.27*DSU.arc(x);q[17]=-.2;return q},
+ tok(b,i,big,sw){// the hook '봄 톡톡', one bar: hop left with the fists under the chin ('다시'), hop right and the hands open beside the face ('봄'), gather low ('다시'), jump up into a V ('봄')
+  const q=DSU.new(),n=Math.floor(b),x=b-n,k=DSU.pop(x*1.15),m=Math.min(1,k),h=DSU.arc(x/.62),g=big?1.25:1;
+  if(n===0){DSU.chin(q,m);DSU.leg(q,0,.12,.05,.24);DSU.leg(q,1,0,.06,.24+.95*h);q[21]=.11*g*h;q[15]=-.08*k;q[19]=-.2*k;q[17]=.04}
+  else if(n===1){DSU.arms(q,.62,.62*m,1.95-.25*k,.25);DSU.leg(q,1,.12,.05,.24);DSU.leg(q,0,0,.06,.24+.95*h);q[21]=.11*g*h;q[15]=.08*k;q[19]=.2*k;q[17]=-.08*k}
+  else if(n===2){DSU.arms(q,.85,-.3,1.75);DSU.sit(q,.44*m,.04);q[14]=.1*m;q[17]=.1;q[21]=0}
+  else{const y=DSU.arc(x/.9);DSU.arms(q,.08,2.45*k,0,.12*k);for(let s=0;s<2;s++)DSU.leg(q,s,-.06,.06+.14*y,.55*y);q[21]=.23*g*y;q[17]=-.18*k;q[19]=.06;if(big&&sw)q[16]=Math.PI*2*DSU.sm(x/.95)}
+  return sw?DSU.flip(q):q},
+ tok2(b,i,big){return DSV.tok(b,i,big,1)},
+ you(b){// '너를': point at the people in front with a hop, one hand on the hip; the other side on the next two beats
+  const q=DSU.new(),x=b%2,k=DSU.pop(x),p=x>1?DSU.arc((x-1)*1.5):0;DSU.arm(q,1,(1.62-.3*p)*k,.3,.9*(1-Math.min(1,k))+.8*p);DSU.arm(q,0,-.05,.62*k,0,-1.55*k);const d=.17-.1*p;DSU.leg(q,0,d,.06,2*d);DSU.leg(q,1,d+.12*k,.1,2*d);q[21]=.15*DSU.arc(x/.6)+.05*p;q[15]=.07*k;q[16]=.22*k;q[19]=.16*k;q[18]=-.2*k;return b<2?q:DSU.flip(q)},
+ twirl(b){// two beats of the cut, a dip, and one whole turn in the air
+  if(b<1.9)return DSV.cut1(b);const q=DSU.new();if(b<2.5){DSU.arm(q,0,.2,.9,.3);DSU.arm(q,1,.9,-.1,.9);DSU.sit(q,.45,.08);q[16]=-.3;return q}
+  const x=(b-2.5)/1.15,h=DSU.arc(x);DSU.arms(q,.1,2.62,0,.45);DSU.leg(q,0,0,.03,.75*h);DSU.leg(q,1,0,.03,.2*h);q[21]=.25*h;q[16]=-.3+(Math.PI*2+.3)*DSU.sm(x);if(x>1){DSU.arms(q,.1,2.0,0,.4);DSU.sit(q,.24,.08);q[21]=0}return q},
+ flower(b,i){// '꽃이 피는': one bud after another opens, and the open ones sway
+  const x=b-.15-i*.62,q=DSU.new();if(x<0){DSU.chin(q,1);DSU.sit(q,.55-.04*DSU.up(b),.03);q[17]=.16;q[14]=.06;return q}
+  const k=DSU.pop(x),w=Math.sin(Math.PI*b);DSU.arm(q,0,.1,2.12*k+.16*w,0,.4*k);DSU.arm(q,1,.1,2.12*k-.16*w,0,.4*k);DSU.bob(q,b,.05,.1);q[21]+=.2*DSU.arc(x/.8);q[15]=-.05*w;q[17]=-.12;q[19]=-.1*w;return q},
+ jacks(b){// the open flower spreads outwards in three springs, clapping over the head; a held dip, and a jump into the last chorus
+  const q=DSU.new();if(b<2){const x=b%1,k=DSU.arc(x);DSU.arms(q,.08,.3+2.35*k,0,.35*k);DSU.leg(q,0,.12*(1-k),.04+.3*k,.24*(1-k));DSU.leg(q,1,.12*(1-k),.04+.3*k,.24*(1-k));q[21]=.16*k;q[17]=-.1*k;return q}
+  if(b<3){const x=b-2,k=DSU.arc(x);DSU.arms(q,.1,1.45+.5*k,.1,.1);DSU.sit(q,.18*(1-k),.1);q[21]=.12*k;return q}return DSV.build(Math.max(2.4,b))},
+ hands(b){// '손을 잡고 달려가': hand in hand along the line, running on the spot, the joined hands swinging together
+  const q=DSU.new(),w=Math.sin(Math.PI*b);DSU.heel(q,b,.1);DSU.arms(q,.08+.5*w,.92,.05,.05);q[14]=.05*w;q[17]=-.05;return q},
+ lift(b){// and the whole chain jumps with the hands up, twice
+  const q=DSU.new(),x=b%2,k=DSU.pop(x-.35),h=DSU.arc((x-.35)/.95);if(x<.35){DSU.arms(q,-.35,.85,.05);DSU.sit(q,.46,.06);q[14]=.16;return q}DSU.arms(q,.06,.92+1.2*k,.05,.05);DSU.leg(q,0,.05,.07,.12+.85*h);DSU.leg(q,1,.05,.07,.12+.85*h);q[21]=.23*h;q[17]=-.16*k;if(x>1.3)DSU.sit(q,.22*DSU.arc((x-1.3)/.7),.07);return q},
+ cut2(b){// group cut, short: low and wide, hips on every beat; it breaks into a jump with a fist in the air
+  const q=DSU.new();if(b<2.7){const w=Math.sin(Math.PI*b),u=DSU.up(b);DSU.sit(q,.3-.07*u,.2);DSU.arm(q,0,-.18,.8,.3,-1.4);DSU.arm(q,1,.85,.18,1.05-.4*u);q[15]=-.1*w;q[20]=.065*w;q[19]=-.13*w;q[21]=.03*u;return q}
+  const x=(b-2.7)/1.1,h=DSU.arc(x);DSU.arm(q,1,.1,2.75*DSU.pop(x*1.3),0,-.1);DSU.arm(q,0,-.05,.62,0,-1.55);DSU.leg(q,0,.05,.1,1.35*h);DSU.leg(q,1,.05,.08,.35*h);q[21]=.25*h;q[17]=-.15;q[15]=-.06;if(x>1)DSU.sit(q,.18,.08);return q},
+ cut3(b){// group cut: both arms up and bent, swinging with the hips, now with a spring on every beat
+  const q=DSU.new(),w=Math.sin(Math.PI*b),u=DSU.up(b);DSU.arm(q,0,.1,1.8+.34*w,0,1.0-.25*w);DSU.arm(q,1,.1,1.8-.34*w,0,1.0+.25*w);DSU.sit(q,.2*(1-u)+.05,.15);q[21]=.085*u;q[15]=-.1*w;q[20]=.06*w;q[19]=-.14*w;q[18]=(b<2?.28:-.28);return q},
+ claps(b){// '깨워': the swinging group cut for two beats, then claps over the head that everyone can join, jumping on each
+  if(b<2)return DSV.cut3(b);const q=DSU.new(),x=b%1,k=DSU.arc(x);DSU.arms(q,.12,2.9-.65*k,0,.42-.2*k);DSU.sit(q,.22*(1-k),.06);q[21]=.17*k;q[17]=-.12;q[19]=.1*Math.sin(Math.PI*b+1.2);return q},
+ heart(b){// '우리': a big heart over the head, rocking from foot to foot, then a jump into the last picture
+  const q=DSU.new();if(b<2.8){const w=Math.sin(Math.PI*b),k=DSU.pop(b);DSU.arms(q,0,2.7*k,0,1.3*k);DSU.bob(q,b,.07,.08);DSU.leg(q,w>0?0:1,.05,.08+.2*Math.abs(w),.1+.5*Math.abs(w));q[15]=-.12*w;q[19]=-.12*w;return q}
+  return DSV.build(b)}};
+const DSCO=['cold','wake','peek','knock','skip','steps','toes','build','tok','tok2','you','twirl','tok','tok2','flower','jacks','hands','lift','cut2','claps','tok','tok2','heart'];// lyrics: bars 0-7 verse, 8-15 '다시 봄 / 너를 다시 봄 / 다시 봄 / 꽃이 피는 봄', 16-23 '손을 잡고 달려가 / 이 거리를 깨워 / 다시 봄 / 우리 다시 봄'
+const DSFL=[{ez:.8,hop:1,hd:1,arm:1},{ez:1,hop:1.22,hd:1.35,arm:1},{ez:1,hop:1.05,hd:1,arm:1.05},{ez:1.15,hop:1,hd:1,arm:1}];// each member's own taste: 벚 rounder, 새싹 highest and noddy, 햇살 the biggest arms, 나비 the sharpest
+// puts a pose on a body: eased a little so one move runs into the next, then the lower foot is set on the ground whatever the knees do
+const DSW=[new THREE.Vector3(),new THREE.Vector3()];
+function ds14Put(P,q,dt,ry,amp){const A=ds14Arms(P),L=P.legs.slice().sort((a,b)=>b.position.x-a.position.x),me=P.ds14m!=null;let c=P.dsq;
+ if(!c){c=P.dsq=DSU.new();c[16]=ry==null?0:wrapA(P.g.rotation.y-ry)}const F=DSFL[P.ds14m]||DSFL[3],k=dt>0?1-Math.exp(-dt*27*F.ez):.35,am=amp||1;
+ for(let i=0;i<22;i++){const g=i===16?wrapA(q[16]-c[16]):q[i]*(i<8||i===16?1:am)*(i===21?F.hop:i>16&&i<20?F.hd:i===1||i===5?F.arm:1)-c[i];c[i]+=g*k}
+ for(let s=0;s<2;s++){const o=s?-1:1,a=A[s],l=L[s];a.rotation.set(-c[s*4],0,o*c[s*4+1]);if(a.el)a.el.rotation.set(-c[s*4+2],0,o*c[s*4+3]);l.rotation.set(-c[8+s*3],0,o*c[9+s*3]);if(l.kn)l.kn.rotation.x=Math.max(0,c[10+s*3])}
+ P.b.rotation.set(c[14],0,c[15]);P.head.rotation.set(c[17]-c[14]*.6,c[18],c[19]);
+ let lo=9;for(const l of L){const kn=l.kn;for(const z of[-.04,.13]){const v=DSW[0];if(kn)v.set(0,-(l.position.y+kn.position.y),z).applyEuler(kn.rotation).add(kn.position);else v.set(0,-l.position.y,z);v.applyEuler(l.rotation).add(l.position).applyEuler(P.b.rotation);if(v.y<lo)lo=v.y}}
+ P.b.position.set(me?c[20]:0,Math.max(-.45,-lo)+Math.max(0,c[21]),0);if(me)P.g.position.y=0;if(ry!=null)P.g.rotation.y=ry+c[16]}
+function ds14Dance(P,i,u,G,ry){const bt=u/DSB,bar=Math.floor(bt/4),dt=Math.abs(u-(P.dsu==null?-9:P.dsu));P.dsu=u;if(dt>.6)P.dsq=null;
+ if(bar<DSN-1){const n=DSCO[bar];ds14Put(P,DSV[n](bt%4,i,bar>=16),dt>.6?0:dt,ry);return}
+ // the end: everyone lands in her own signature pose and keeps a small bounce in it
+ const x=bt-(DSN-1)*4,q=DSU.new(),pp=ds14Pose(DSM[i].own[0]);[pp.a1,pp.a0].forEach((a,s)=>{const o=s?-1:1;DSU.arm(q,s,-a[0],o*a[1],-a[2],o*a[3])});const g=Math.max(0,1-x/3.4);DSU.sit(q,.3*Math.max(0,1-x*2)+.1*g*(1-DSU.up(x)),.07);q[21]=.05*g*DSU.up(x);q[15]=pp.tz;q[19]=pp.hz;q[17]=-.05;ds14Put(P,q,dt,ry);guApply(P,pp,0,u);ds14Put(P,q,0,ry)}
+// how far the whole group drifts to the side, along the front of the stage
+function ds14Side(u){const bt=u/DSB,bar=Math.floor(bt/4),b=bt%4;const n=DSCO[bar];if(n==='skip')return .5*(b<2?-DSU.sm(b/1.9):-1+DSU.sm((b-2)/1.9));if(n==='tok'||n==='tok2'){const x=b<1?DSU.sm(b*2):b<2?1-2*DSU.sm((b-1)*2):-1+DSU.sm((b-2)*1.5);return (n==='tok'?.2:-.2)*x}return 0}
+// where each member (벚 새싹 햇살 나비) stands from a given bar on: metres to the front, metres along the stage. Nobody is hidden behind anyone,
+// and neighbours only change places while one is a metre in front of the other (bars 15 and 20), so nobody walks through anybody
+const DSFM=[[0,[0,-.65],[0,-1.95],[0,.65],[0,1.95]],[4,[.35,-.65],[-.35,-1.95],[.35,.65],[-.35,1.95]],[6,[0,-.65],[0,-1.95],[0,.65],[0,1.95]],[8,[.85,-.55],[-.45,-1.7],[-.45,.6],[.35,1.75]],
+ [10,[.45,-.65],[-.1,-1.8],[.45,.65],[-.1,1.8]],[11,[.35,-.75],[-.45,-2.05],[.35,.75],[-.45,2.05]],[12,[-.5,-.6],[.45,-1.75],[.85,.55],[-.45,1.7]],[15,[-.55,-1.85],[.6,-.6],[.8,1.8],[-.35,.6]],
+ [16,[.1,-1.77],[.1,-.59],[.1,1.77],[.1,.59]],[18,[-.35,-2.15],[.6,-.75],[-.35,2.15],[.6,.75]],[20,[-.35,-.75],[.6,-2.05],[-.35,.75],[.6,2.05]],[21,[.6,-.7],[-.3,-2],[.6,.7],[-.3,2]],
+ [22,[.45,-.55],[.1,-1.6],[.45,.55],[.1,1.6]],[23,[.75,-.55],[0,-1.75],[.1,.65],[0,1.8]]];
+function ds14Slot(i,bar,G){let f=DSFM[0];for(const q of DSFM)if(bar>=q[0])f=q;const o=f[i+1];return ds14At(G,o[0],o[1])}
 // --- the invitation chip
 function ds14Btn(txt){if(!DS14.btn){const b=document.createElement('button');b.id='ds14b';b.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:41;padding:8px 14px;border-radius:20px;border:0;background:#d0577a;color:#fff;font:600 13px/1.3 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;max-width:92vw';b.onclick=e=>{e.stopPropagation();ds14Go()};document.body.appendChild(b);DS14.btn=b}
  const b=DS14.btn;if(txt==null){b.hidden=true;return}b.hidden=false;if(b.textContent!==txt)b.textContent=txt;
@@ -12021,9 +12301,9 @@ function ds14Chat(S,t){// now and then somebody near the player says what this s
  const L=[...S.X.filter(P=>P.dx.in),...S.R.filter(P=>P.dj&&P.dj.st==='on')].filter(P=>!P.dsQ&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<16);if(!L.length)return;const P=L[Math.floor(rnd()*L.length)],ag=P.ag||(NC.V[P.nc]&&NC.V[P.nc].age)||'young',W=(P.foreign?['Who are they? So good!','This is so fun!']:DSP.say[ag]||DSP.say.adult).filter(w=>!S.said.has(w));if(!W.length)return;const w=W[Math.floor(rnd()*W.length)];S.said.add(w);P.dsQ=1;emote(P,w,2.4,1)}
 // --- what the player does: watch, dance along, sway, wave a light stick, sing
 const DSA={copy:['💃','따라 추기'],beat:['🎵','리듬 타기'],stick:['🪄','응원봉'],sing:['🎤','떼창']};
-{const st=document.createElement('style');st.textContent=`#ds14act{position:fixed;left:50%;bottom:148px;transform:translateX(-50%);display:flex;gap:8px;z-index:5}#ds14act[hidden]{display:none}#ds14act button{border:0;border-radius:22px;background:#fff0f5f2;color:#8c2c50;font:600 13px "Noto Sans KR",sans-serif;padding:9px 13px;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}#ds14act button[aria-pressed=true]{background:#d0577a;color:#fff}body.showing #ds14act,body.sheet #ds14act{visibility:hidden}@media (pointer:coarse){#ds14act{bottom:max(262px,31vh);gap:6px}#ds14act button{padding:9px 10px;font-size:12px}}@media (pointer:coarse) and (max-height:500px){#ds14act{bottom:14px}}body.ds14on .bubble:not(.docb){display:none!important}
+{const st=document.createElement('style');st.textContent=`#ds14act{position:fixed;left:50%;bottom:148px;transform:translateX(-50%);display:flex;gap:8px;z-index:5}#ds14act[hidden]{display:none}#ds14act button{border:0;border-radius:22px;background:#fff0f5f2;color:#8c2c50;font:600 13px "Noto Sans KR",sans-serif;padding:9px 13px;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}#ds14act button[aria-pressed=true]{background:#d0577a;color:#fff}#ds14act #ds14ver{position:absolute;right:0;bottom:calc(100% + 8px);background:rgba(44,49,66,.82);color:#fff;font-size:12px;padding:7px 12px}body.showing #ds14act,body.sheet #ds14act{visibility:hidden}@media (pointer:coarse){#ds14act{bottom:max(262px,31vh);gap:6px}#ds14act button{padding:9px 10px;font-size:12px}}@media (pointer:coarse) and (max-height:500px){#ds14act{bottom:14px}}body.ds14on .bubble:not(.docb){display:none!important}
 #ds14cap{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:5;background:rgba(255,255,255,.93);border-left:5px solid #d0577a;border-radius:10px;padding:8px 14px;box-shadow:0 3px 12px rgba(0,0,0,.18);font:500 12.5px/1.45 "Noto Sans KR",sans-serif;color:#4a3a40;max-width:88vw;pointer-events:none;transition:opacity .5s}#ds14cap b{display:block;font-size:16px;color:#b02a63}#ds14cap[hidden]{display:none}`;document.head.appendChild(st)}
-function ds14Bar2(on){let b=DS14.act;if(!on){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='ds14act';b.setAttribute('role','toolbar');b.setAttribute('aria-label',TC('공연 즐기기'));for(const k in DSA){const q=document.createElement('button');q.dataset.k=k;q.textContent=DSA[k][0]+' '+TC(DSA[k][1]);q.setAttribute('aria-pressed','false');q.onclick=e=>{e.stopPropagation();ds14Do(k);q.blur()};b.appendChild(q)}document.body.appendChild(b);DS14.act=b}b.hidden=false}
+function ds14Bar2(on){let b=DS14.act;if(!on){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='ds14act';b.setAttribute('role','toolbar');b.setAttribute('aria-label',TC('공연 즐기기'));for(const k in DSA){const q=document.createElement('button');q.dataset.k=k;q.textContent=DSA[k][0]+' '+TC(DSA[k][1]);q.setAttribute('aria-pressed','false');q.onclick=e=>{e.stopPropagation();ds14Do(k);q.blur()};b.appendChild(q)}const v=document.createElement('button');v.id='ds14ver';const nm=()=>{v.textContent=(DS14.ver==='sing'?'🎤 '+TC('노래판'):'🎹 '+TC('악기판'))+' ⇄'};nm();v.title=TC('노래판과 악기판 바꿔 듣기');v.onclick=e=>{e.stopPropagation();DS14.ver=DS14.ver==='sing'?'inst':'sing';try{localStorage.setItem('ndm-ds14song',DS14.ver)}catch(x){}ds14Load(DS14.ver);nm();v.blur()};b.appendChild(v);document.body.appendChild(b);DS14.act=b}b.hidden=false}
 function ds14Cap(on){let b=DS14.capE;if(!on){if(b)b.hidden=true;return}if(!b){b=document.createElement('div');b.id='ds14cap';document.body.appendChild(b);DS14.capE=b}b.innerHTML=`<b>${esc(TC('다시봄'))} DASIBOM</b>${esc(TC(DSP.cap))}`;ds14CapY();b.hidden=false}
 function ds14CapY(){const b=DS14.capE;if(!b)return;let top=118;try{const c=document.getElementById('ht9chip');if(c&&!c.hidden&&getComputedStyle(c).display!=='none'){const r=c.getBoundingClientRect();if(r.height>0&&r.bottom>0)top=Math.max(top,r.bottom+8)}}catch(e){}const y=Math.round(top)+'px';if(b.style.top!==y)b.style.top=y}
 function ds14Off(){const P=player;if(!DS14.pl)return;DS14.pl=null;if(P){ds14Stick(P,0);guOff(P);if(P.b)P.b.rotation.set(0,0,0);if(P.head.userData.mouth)P.head.userData.mouth.visible=false}if(DS14.act)DS14.act.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))}
@@ -12033,8 +12313,8 @@ function ds14Do(k){const S=DS14.S,P=player;if(!S||!P||drive||ride||S.ph!==2)retu
  const N=[...S.X.filter(Q=>Q.dx.in),...S.R.filter(Q=>Q.dj&&Q.dj.st==='on')].filter(Q=>Q.age8!=='senior').map(Q=>[Math.hypot(Q.g.position.x-pos.x,Q.g.position.z-pos.z),Q]).filter(a=>a[0]<6.5).sort((a,b)=>a[0]-b[0]).slice(0,3);const nk=k==='sing'?'beat':k;N.forEach(([d,Q],i)=>{const o=Q.dj||Q.dx;o.k=nk;if(!i)setTimeout(()=>SAFE(()=>emote(Q,k==='copy'?'오, 잘 추신다!':k==='stick'?'응원봉 예쁘다!':'같이 해요!',1.8,1)),900)});
  const m=DS14.M[Math.floor(rnd()*4)];setTimeout(()=>SAFE(()=>{if(DS14.S)emote(m,'💗',1.2,1)}),1600)}
 function ds14Self(dt,t){const S=DS14.S,P=player,a=DS14.pl;if(!a)return;if(!S||S.ph!==2||drive||ride||!P||Math.hypot(pos.x-a.x,pos.z-a.z)>.12||EMO9.pe||GU_P){ds14Off();return}
- const u=Math.max(0,t-S.tp);if(a.k==='copy'){ds14Dance(P,0,Math.max(0,u-.09),S.G,heading);if(u>15*DSBAR)a.end=1}
- else if(a.k==='sing'){const bt=u/DSB,s=Math.sin(Math.PI*bt/2);pose(P,'look',t);const A=ds14Arms(P);A.forEach((q,j)=>{q.rotation.x=-.85;q.rotation.z=(j?-.18:.18);if(q.el)q.el.rotation.x=-2.0});P.b.rotation.z=.06*s;P.head.rotation.x=-.12;P.head.rotation.z=.06*s;chewMouth(P.head,t*1.3);plFace(P,'beam');const n=Math.floor(bt/8);if(n!==a.n){a.n=n;emote(P,'다시, 봄!',1.3,1)}}
+ const u=Math.max(0,t-S.tp);if(a.k==='copy'){ds14Dance(P,0,Math.max(0,u-.09),S.G,heading);if(u>(DSN-1)*DSBAR)a.end=1}
+ else if(a.k==='sing'){const bt=u/DSB,s=Math.sin(Math.PI*bt/2);pose(P,'look',t);const A=ds14Arms(P);A.forEach((q,j)=>{q.rotation.x=-.85;q.rotation.z=(j?-.18:.18);if(q.el)q.el.rotation.x=-2.0});P.b.rotation.z=.06*s;P.head.rotation.x=-.12;P.head.rotation.z=.06*s;plFace(P,'beam');const l=ds14Line(u);ds14Mouth(P,l?ds14Open(l,u):0);if(l!==a.n){a.n=l;if(l&&l[2]==null)emote(P,l[3],2,1)}}
  else ds14React(P,a.k,u,t,0);if(a.k!=='sing')plFace(P,a.k==='copy'?'beam':'happy');P.guIdle=1.5}
 // standing still during the show means watching it: the body turns to the stage and the eyes follow whoever is in front
 function ds14Gaze(dt,t){const S=DS14.S,P=player;if(!S||!P||S.ph>3||drive||ride||MPH||GU_P||SHOW||tour||era!=='now'||(typeof eating!=='undefined'&&eating)||AD10.on)return;const G=S.G,d=Math.hypot(G.x-pos.x,G.z-pos.z);if(d>34||d<.6)return;if((P.guIdle||0)<.7&&!DS14.pl)return;
@@ -12095,7 +12375,7 @@ function ds14Patrol(dt,st){const p=srNow,on=!!(DS14.S&&DS14.S.ph<5);if(!p||(st&&
  DS14.dw=any||on}
 {const _sr=sunraTick;sunraTick=function(dt,t,st){_sr(dt,t,st);SAFE(()=>ds14Patrol(dt,st))}}
 function ds14Free(S,now){S.R=S.R.filter(P=>{if(!P.dj)return false;if(now){ds14Drop(P);return false}P.dj.st='out';guOff(P);ds14Stick(P,0);return true})}
-function ds14End(){const S=DS14.S;if(!S)return;document.body.classList.remove('ds14on');ds14Off();ds14Bar2(0);ds14Cap(0);ds14Free(S,1);[...DS14.M,...DS14.X].forEach(P=>{guOff(P);ds14Stick(P,0);P.g.visible=false;phoneOf(P,false);if(P.dsT)P.dsT.visible=false;P.dx=null});if(player&&S.posed){guOff(player);if(player.b)player.b.position.y=0}if(DS14.props)DS14.props.visible=false;DS14.S=null;e9Duck(1);DS14.next=(EMO9.t||0)+480}
+function ds14End(){const S=DS14.S;if(!S)return;document.body.classList.remove('ds14on');ds14Off();ds14Bar2(0);ds14Cap(0);ds14Free(S,1);[...DS14.M,...DS14.X].forEach(P=>{guOff(P);ds14Stick(P,0);P.g.visible=false;phoneOf(P,false);if(P.dsT)P.dsT.visible=false;P.dx=null});if(player&&S.posed){guOff(player);if(player.b)player.b.position.y=0}if(DS14.props)DS14.props.visible=false;DS14.S=null;ds14Hush(.5);DS14.sb={};DS14.M.forEach(P=>ds14Mouth(P,0));e9Duck(1);DS14.next=(EMO9.t||0)+480}
 function ds14Look(P,x,z){e9Look(P,x,z,.3)}
 // --- the group photo: everyone within reach lines up where they already stood, left to right, and faces the camera with the gate behind
 function ds14Form(S,t){const G=S.G,A=[],add=(P,kind)=>{const g=P.g.position;A.push({P,kind,s:(g.x-G.x)*G.lx+(g.z-G.z)*G.lz+(rnd()-.5)*1.3,f:(g.x-G.x)*G.dx+(g.z-G.z)*G.dz,age:P===player?(who&&who[1]==='k'?'child':'young'):P.age8||'young',h:(P.hy||1.6)*P.g.scale.y})};
@@ -12154,11 +12434,13 @@ function ds14Shoot(S,dt,t){const u=t-S.tp,F=S.fm,lead=DS14.M[0];let all=1;
  // the second shutter waits until she is beside the player and both have settled into the pose
  if(shot&&!S.p2){const q=S.duo&&S.F.get(S.duo.P);if(!q||(q.in&&t-q.t>1.1&&c>4.6)||c>8){S.p2=t;if(S.duo)ds14Snap(S,1);ds14Print(S)}}
  return !S.p2||t-S.p2<1}
+// the star print has no '한 장 더': the group poses once and leaves (user, 12-23). The ordinary camera keeps the button
+{const _sn=snapNow;snapNow=function(){$('#snapAgain').hidden=false;return _sn()}}
 function ds14PhotoOff(S){if(S.F)for(const[P]of S.F){guOff(P);P.legs.forEach(l=>{l.rotation.set(0,0,0)});if(P.b){P.b.rotation.set(0,0,0);P.b.position.y=0}}S.F=null;if(S.cam)S.cam.on=0;ds14Free(S)}
 // one frame: a longer lens than the game camera, the group filling the width, the gate above their heads; blockers, bubbles and tags hidden
 function ds14Snap(S,k){const F=S.fm,hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};let only=null;
  if(k)only=[player,S.duo.P];
- const W=k?780:1200,H=k?520:800,one=F.rows===1,pts=ds14Pts(S,one?.42:0),C=shotCenter(pts),h=Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y));C.y+=h*.08;const fv=k?24:F.N>12?34:30,V=k?ds14DuoView(S,fv,1.5):null,el=F.rows===3?.23:F.rows===2?.16:.05,a=V?V.a:F.a,dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+ const W=k?780:1200,H=k?520:800,one=F.rows===1,pts=ds14Pts(S,0),C=shotCenter(pts),h=Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y));C.y+=h*.08;const fv=k?24:F.N>12?34:30,V=k?ds14DuoView(S,fv,1.5):null,el=F.rows===3?.23:F.rows===2?.16:.05,a=V?V.a:F.a,dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
  const D=V?V.D:fitD(C,dir,pts,fv,1.5,.93,.9,-.95,1.6,26),cam=new THREE.PerspectiveCamera(fv,1.5,.1,700);if(V){C.copy(V.l);cam.position.copy(V.p)}else cam.position.copy(C).addScaledVector(dir,D);cam.lookAt(C);cam.updateMatrixWorld(true);
  try{const cp=cam.position,fx=Math.sin(a),fz=Math.cos(a),rx=fz,rz=-fx,sprites=[];scene.traverse(o=>{if(o.isSprite&&o.visible)sprites.push(o)});sprites.forEach(hide);markers.forEach(hide);
   const PPL=[npcs,idlers,plazaWalkers,crowd,DS14.X,typeof DG10!=='undefined'?DG10.M:[],typeof DG10!=='undefined'?DG10.L:[],CAST,actors.map(a=>a.P)],Gs=new Set();for(const L of PPL)for(const P of L){if(!P||!P.g)continue;Gs.add(P.g);if(S.F.has(P)||!P.g.visible)continue;const dx=P.g.position.x-C.x,dz=P.g.position.z-C.z,df=dx*fx+dz*fz,dr=Math.abs(dx*rx+dz*rz);if(df>-4&&df<D+1&&dr<F.W/2+1.4)hide(P.g)}
@@ -12185,10 +12467,10 @@ function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14
   const d=new Date(),z=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate());g.textBaseline='alphabetic';g.fillStyle='#b02a63';g.font='800 50px "Noto Sans KR",sans-serif';g.fillText(TC('다시봄')+' × '+TC('남대문'),x0,y0+56);g.fillStyle='#6b6168';g.font='500 25px "Noto Sans KR",sans-serif';g.fillText(ds+' · '+TC('숭례문 광장 버스킹'),x0,y0+98);
   // the members sign in their own colour
   DSM.forEach((q,i)=>{const sx=x0+(i%2)*270,sy=y0+(cv[1]?182:0)+Math.floor(i/2)*92;if(!cv[1]&&i>1)return;g.save();g.translate(sx,cv[1]?sy:y0+160);g.rotate(-.07+.03*i);g.transform(1,0,-.22,1,0,0);g.fillStyle=q.acc;g.strokeStyle=q.acc;g.font='700 44px "Nanum Pen Script","Noto Sans KR",cursive';g.fillText(q.name,14,0);const w=g.measureText(q.name).width;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(6,14);g.bezierCurveTo(w*.4,26,w*.8,2,w+46,16);g.stroke();g.restore();g.font='30px sans-serif';g.fillText(q.mk,sx+w+34,(cv[1]?sy:y0+160)-2)});
-  const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
-function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
+  const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapAgain').hidden=true;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
+function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position.x=0;if(DS14.S.ph!==4)P.g.position.y=0});if(!DS14.on)ds14Hush(.3);if(!DS14.on||(DS14.manual&&!DS14.mc))return;ds14Song(DS14.S,t,dt);if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
  if(!DS14.next)DS14.next=t+35;const S=DS14.S;
- if(!S){const cp=ds14OK()&&czPhase();if(t<DS14.next||!ds14OK()||(cp&&cp.pre<110)){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}
+ if(!S){const cp=ds14OK()&&czPhase();if(t<DS14.next||!ds14OK()||(cp&&cp.pre)){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}
   const G=ds14Geo(),d=Math.hypot(G.x-pos.x,G.z-pos.z);
   // the patrol is just crossing this ground: let it pass first (half a minute at most)
   if(d<45){if(srNow&&srMembers(srNow).some(P=>P.g.visible&&Math.hypot(P.g.position.x-G.x,P.g.position.z-G.z)<8))return;DS14.wait=0;ds14Btn(null);ds14Start(t);return}
@@ -12216,11 +12498,11 @@ function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Read
   ds14Keep(P)}
  if(S.ph===2&&t>=S.tp&&d<34)ds14Chat(S,t);
  // name tags while they introduce themselves and between verses; the caption once when the song starts
- {const near=d<30,on=near&&(S.ph===1||S.ph===3||(S.ph===0&&u>4)||(S.ph===2&&(u<8*DSBAR||u>15*DSBAR)));M.forEach(P=>{if(P.dsT)P.dsT.visible=on&&P.g.visible})}
+ {const near=d<30,on=near&&(S.ph===1||S.ph===3||(S.ph===0&&u>4)||(S.ph===2&&(u<4*DSBAR||u>(DSN-1)*DSBAR)));M.forEach(P=>{if(P.dsT)P.dsT.visible=on&&P.g.visible})}
  if(S.ph===1&&!S.cap&&d<34){S.cap=t;ds14Cap(1)}if(S.cap>0){if((S.cn=(S.cn||0)+1)%20===0)ds14CapY();if(t-S.cap>8){S.cap=-1;ds14Cap(0)}}
  // the speech cards of the historic figures step aside while the player is watching, so they do not cover the stage
  {const h=d<34&&S.ph>0&&S.ph<5;if(h!==!!S.hb){S.hb=h;document.body.classList.toggle('ds14on',h)}}
- ds14Bar2(S.ph===2&&t>=S.tp-.3&&u<15.6*DSBAR&&d<30&&!drive&&!ride);
+ ds14Bar2(S.ph===2&&t>=S.tp-.3&&u<(DSN-.4)*DSBAR&&d<30&&!drive&&!ride);
  // petals over the stage from the chorus to the end of the applause
  {const on=(S.ph===2&&u>8*DSBAR)||S.ph===3||S.ph===4,A=DS14.pt.geometry.attributes.position;if(on||S.pet){S.pet=on?1:0;DS14.pt.parent.position.set(G.x,0,G.z);DS14.pv.forEach((v,i)=>{if(!on){A.array[i*3+1]=-9;return}v[1]-=v[4]*dt;if(v[1]<.05)v[1]=3.4+rnd();A.setXYZ(i,v[0]+.3*Math.sin(t*1.1+v[3]),v[1],v[2]+.25*Math.cos(t*.9+v[3]))});A.needsUpdate=true}}
  if(S.ph===0){// members walk up to their line, one after another
@@ -12229,17 +12511,20 @@ function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Read
  if(S.ph===1){// hello: a bow, two lines, a wave
   M.forEach((P,i)=>{pose(P,u<1.6?'bow':u>3.2?'wave':'look',t+i*.3);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4)});
   if(u>.3&&!S.h1){S.h1=1;emote(lead,'안녕하세요, 다시봄입니다!',2,1)}if(u>2.2&&!S.h2){S.h2=1;emote(M[2],'8년 만에 다시 모였어요!',2,1)}if(u>4.2&&!S.h3){S.h3=1;emote(M[3],"노래할게요, '다시, 봄'!",1.8,1)}
-  if(u>6){S.ph=2;S.tp=t+.25;S.bar=-1}return}
- if(S.ph===2){// the song, 16 bars at 128 bpm (30 s)
-  const bar=Math.floor(u/DSBAR);if(u>=0&&bar!==S.bar&&bar<16){S.bar=bar;if(AC&&AC.state==='running'){try{ds14Bar(G.x,G.z,bar,AC.currentTime+.04)}catch(e){}}
-   if(bar===0)M.forEach(P=>e9Icon(P,'🎵',1));if(bar===8||bar===12)emote(lead,'다시, 봄!',1.4,1);if(bar===4)emote(M[3],'♪',1,1);
+  if(u>6&&(u>10||!AC||AC.state!=='running'||DS14.manual||(DS14.sb[DS14.ver]||{}).buf)){S.ph=2;S.tp=t+.25;S.bar=-1}return}
+ if(S.ph===2){// the song, 24 bars at 136 bpm (42 s)
+  const bar=Math.floor(u/DSBAR);if(u>=0&&bar!==S.bar&&bar<DSN){S.bar=bar;if(AC&&AC.state==='running'&&!DS14.sn){S.synth=1;try{ds14Bar(G.x,G.z,bar,AC.currentTime+.04)}catch(e){}}
+   if(bar===0)M.forEach(P=>e9Icon(P,'🎵',1));if(bar===8||bar===12)emote(lead,'다시, 봄!',1.4,1);
    if(bar===0||bar===8)ds14Emit(G,bar?1:0);
    // the copying spreads: from the third bar on, one more person each bar catches the move (short-video craze), up to about 40%
-   if(bar>=3&&bar<14){const L=[...S.X.filter(P=>P.dx.in).map(P=>[P,P.dx]),...S.R.filter(P=>P.dj&&P.dj.st==='on').map(P=>[P,P.dj])],n=L.filter(a=>a[1].k==='copy').length;if(n<L.length*.42){const c=L.filter(a=>/^(beat|film)$/.test(a[1].k)&&a[0].age8!=='senior');if(c.length)c[Math.floor(rnd()*c.length)][1].k='copy'}}}
-  {const dd=Math.hypot(G.x-pos.x,G.z-pos.z);e9Duck(u<30?.3+.7*Math.min(1,Math.max(0,(dd-8)/22)):1)}
-  const bb=Math.max(0,Math.floor(Math.max(0,u)/DSBAR));M.forEach((P,i)=>{const[x0,z0]=ds14Slot(i,bb,G),sw=u>0&&bb<15?.3*Math.sin(Math.PI*u/DSB/2)*(bb>=8?.6:1):0,x=x0+G.lx*sw,z=z0+G.lz*sw,g=P.g.position;g.x+=(x-g.x)*Math.min(1,dt*4.5);g.z+=(z-g.z)*Math.min(1,dt*4.5);if(u<0){pose(P,'look',t);return}ds14Dance(P,i,u,G,G.ry)});
-  if(u>16*DSBAR+.6){S.ph=3;S.tp=t;e9Duck(1)}return}
- if(S.ph===3){// thanks and applause
+   if(bar>=3&&bar<DSN-2){const L=[...S.X.filter(P=>P.dx.in).map(P=>[P,P.dx]),...S.R.filter(P=>P.dj&&P.dj.st==='on').map(P=>[P,P.dj])],n=L.filter(a=>a[1].k==='copy').length;if(n<L.length*.42){const c=L.filter(a=>/^(beat|film)$/.test(a[1].k)&&a[0].age8!=='senior');if(c.length)c[Math.floor(rnd()*c.length)][1].k='copy'}}}
+  {const dd=Math.hypot(G.x-pos.x,G.z-pos.z);ds14Duck(Math.min(1,Math.max(0,(dd-12)/24)))}
+  const bb=Math.max(0,Math.floor(Math.max(0,u)/DSBAR));M.forEach((P,i)=>{const[x0,z0]=ds14Slot(i,bb,G),sw=u>0?ds14Side(u):0,x=x0+G.lx*sw,z=z0+G.lz*sw,g=P.g.position;g.x+=(x-g.x)*Math.min(1,dt*4.5);g.z+=(z-g.z)*Math.min(1,dt*4.5);if(u<0){pose(P,'look',t);return}ds14Dance(P,i,u,G,G.ry)});
+  // who is singing: one voice a line in the verse, all four in the chorus
+  {const l=(DS14.sn?DS14.sn.k==='sing':DS14.manual)?ds14Line(u):null;M.forEach((P,i)=>ds14Mouth(P,l&&(l[2]==null||l[2]===i)?ds14Open(l,u):0));if(l&&l!==S.line){S.line=l;if(l[2]!=null)emote(M[l[2]],'♪',1.2,1)}}
+  if(u>DSN*DSBAR+.6){S.ph=3;S.tp=t;M.forEach(P=>ds14Mouth(P,0))}return}
+ if(S.ph===3){// thanks and applause; the street music comes back once the last note has faded
+  if(u>1.6&&!S.un){S.un=1;e9Duck(1)}
   if(!S.go3){S.go3=1;M.forEach(P=>guOff(P))}M.forEach((P,i)=>{pose(P,u<2?'bow':'wave',t+i*.4);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*3)});
   if(!S.e1){S.e1=1;emote(lead,'고맙습니다! 다시봄이었어요~',2.2,1);ds14Claps((G.x+pos.x)/2,(G.z+pos.z)/2,8,3.2);try{EMO8.sig.push({x:G.x,z:G.z,r:22,k:'clap',t0:t})}catch(e){}
    if(d<30){const L=JSON.parse(localStorage.getItem('ndm-ds14-log')||'[]');L.push(Date.now());localStorage.setItem('ndm-ds14-log',JSON.stringify(L.slice(-50)));setTimeout(()=>toast(TC("⭐ 오늘의 스타 기록: '다시봄' 광장 버스킹을 봤어요")),2600)}}
@@ -12250,10 +12535,8 @@ function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Read
  let gone=1;M.forEach((P,i)=>{if(!P.g.visible)return;if(u<1.2){pose(P,'wave',t);return}const ar=e9StepTo(P,S.ex[i][0],S.ex[i][1],1.35,dt,.5),g=P.g.position;if(ar||(!e9InView(g.x,g.z)&&Math.hypot(g.x-pos.x,g.z-pos.z)>16))P.g.visible=false;else gone=0});
  if(DS14.props.visible&&!e9InView(G.x,G.z))DS14.props.visible=false;
  if((gone&&S.X.every(P=>!P.g.visible)&&!S.R.length)||u>40)ds14End()}
-// a fan copying the moves: simpler and a little behind the beat
-function ds14Copy(P,u){const A=ds14Arms(P),bt=u/DSB-.25,bar=Math.floor(bt/4),b4=((bt%4)+4)%4,s=Math.sin(Math.PI*bt);A.forEach(a=>{a.rotation.set(0,0,0);if(a.el)a.el.rotation.set(-.2,0,0)});P.b.rotation.set(0,0,0);phoneOf(P,false);
- if(bar>=8&&b4>1.2&&b4<2.4){A.forEach((a,j)=>{a.rotation.x=-2.4;a.rotation.z=j?.45:-.45})}else if(bar>=8&&b4<1.2){A.forEach((a,j)=>{a.rotation.x=-1.2;a.rotation.z=j?-.45:.45;if(a.el)a.el.rotation.x=-1.6})}
- else{A[0].rotation.x=-.4-.35*s;A[1].rotation.x=-.4+.35*s;A.forEach(a=>{if(a.el)a.el.rotation.x=-1.1});P.b.rotation.z=.07*s}}
+// a fan copying the moves: the hook and the easy steps only, softer and a little behind the beat
+function ds14Copy(P,u){const bt=Math.max(0,u/DSB-.25),bar=Math.floor(bt/4),b=bt%4,n=DSCO[bar]||'cut3',e=/^(tok2?|toes|claps|jacks|flower)$/.test(n)?n:bar<8?'toes':'cut3',dt=Math.abs(u-(P.dsu==null?-9:P.dsu));P.dsu=u;if(dt>.6)P.dsq=null;phoneOf(P,false);ds14Put(P,DSV[e](b,0,0),dt>.6?0:dt,null,.55)}
 {const _e9d=emo9Tick;emo9Tick=function(dt,t){_e9d(dt,t);SAFE(()=>ds14Tick(dt,t));SAFE(()=>ds14Zone(dt,DS14.manual?DS14.mt||t:t));SAFE(()=>ds14Self(dt,DS14.manual?DS14.mt||t:t));if(DS14.S&&DS14.S.cam)SAFE(()=>ds14Cam(DS14.S,dt))}}
 {const _se=typeof setEra==='function'?setEra:null;if(_se){setEra=function(...a){try{if(DS14.S)ds14End();ds14Btn(null);DS14.wait=0}catch(e){}return _se.apply(this,a)}}}
 DS14.go=()=>{DS14.next=1;DS14.wait=0;return 'ok'};
@@ -12381,6 +12664,67 @@ if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wall
 // test hooks
 DR15.set=h=>{DR15.h=h;DR15.ph='';DR15.nt=0};DR15.force=()=>{DR15.nt=0;DR15.cd.clear()};DR15.near=()=>{DR15.told.clear();DR15.first.clear()};DR15.buy=()=>{const V=idlers.filter(drVend).filter(v=>v.g.visible).sort((a,b)=>a.g.position.distanceTo(pos)-b.g.position.distanceTo(pos))[0];drBought(V);return!!V};
 DR15.sky=k=>{if(k==='night'){ENV9.duskT=0;setNight(true)}else{setNight(false);ENV9.duskT=k==='dusk'?1:0;ENV9.lab=''}};DR15.sum=()=>({h:+DR15.h.toFixed(2),ph:drPhase(),st:DR15.st,ms:+DR15.ms.toFixed(3)});
+
+// ---------- v10.202 AG16: the market remembers your yesterday (NPC stage 4 prep, strategy team step 2026-12-24) ----------
+// A small day journal kept in this browser only (localStorage 'ndm-ag16', last 7 days, nothing leaves the device):
+// what you bought (item and kind of stall), which old eras you visited, a docent tour, the plaza busking.
+// Stage-4 skeleton, three steps: know(V) = only what this listener could have heard (a modern keeper hears market talk:
+// what you bought at other stalls, that you went "back in time", a tour, the busking; never what you did in their own stall,
+// which MEM14 already says), plan(V) = the facts scored by salience (recent, fits their trade, not yet told today, a little chance),
+// say = one line, once per keeper per visit, at most 2 a visit and one every 40 s. A later LLM step would replace only plan/say.
+const AG16={on:1,k:'ndm-ag16',d:null,said:new Set(),n:0,mt:0,nt:0,seenShow:0,st:{rec:0,said:0,skip:0},last:null,ms:0};window.AG16=AG16;
+function agDay(off){const d=new Date(Date.now()-(off||0)*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function agLoad(){if(AG16.d)return AG16.d;let d=null;try{d=JSON.parse(localStorage.getItem(AG16.k)||'null')}catch(e){}if(!d||typeof d!=='object')d={};d.days=d.days||{};d.told=d.told||{};return AG16.d=d}
+function agSave(){const d=agLoad();const K=Object.keys(d.days).sort();while(K.length>7)delete d.days[K.shift()];for(const k of Object.keys(d.told))if(k!==agDay())delete d.told[k];try{localStorage.setItem(AG16.k,JSON.stringify(d))}catch(e){}}
+function agToday(){const d=agLoad(),k=agDay();return d.days[k]||(d.days[k]={eras:[],buys:[],tour:0,show:0})}
+function agRec(kind,v){if(!AG16.on)return;const T=agToday();
+ if(kind==='era'){if(v!=='now'&&!T.eras.includes(v))T.eras.push(v);else return}
+ else if(kind==='buy'){if(!v||!v.n)return;if(T.buys.length>=12)T.buys.shift();T.buys.push(v)}
+ else if(kind==='tour'){if(T.tour)return;T.tour=1}else if(kind==='show'){if(T.show)return;T.show=1}
+ AG16.st.rec++;agSave()}
+// the most recent earlier day (within the 7 kept)
+function agPrev(){const d=agLoad(),today=agDay();const K=Object.keys(d.days).filter(k=>k<today).sort();if(!K.length)return null;const k=K[K.length-1];return{k,gap:Math.round((Date.parse(today)-Date.parse(k))/864e5),D:d.days[k]}}
+const AGL={ko:{y:'어제',p:'지난번에',food:'{t} {0} 드셨다면서요? 오늘은 우리 집 것도 맛보세요~',goods:'{t} {0} 사셨다면서요? 시장에 소문났어요~',
+  era:'{t} 옛날 남대문 다녀오셨다면서요? 그땐 어땠어요?',e97:'{t} 1897년 남대문까지 다녀오셨다고요? 그땐 성벽도 있었다던데!',tour:'{t} 해설 들으며 한 바퀴 도셨죠? 오늘은 천천히 구경하세요.',show:'{t} 광장 공연 보셨어요? 사람 엄청 많았죠!'},
+ en:{y:'yesterday',p:'last time',food:'I hear you had {0} {t}? Try ours today~',goods:'I hear you bought {0} {t}? Word gets around the market~',
+  era:'I hear you went back to old Namdaemun {t}? What was it like?',e97:'You went all the way back to 1897 {t}? They say the city wall still stood then!',tour:'You did the guided walk {t}, right? Take it slow today.',show:'Did you catch the show on the plaza {t}? What a crowd!'},
+ ja:{y:'昨日',p:'この前',food:'{t}{0}を食べたんだって?今日はうちのも味見してね〜',goods:'{t}{0}を買ったんだって?市場で評判だよ〜',
+  era:'{t}昔の南大門に行ってきたんだって?どうだった?',e97:'{t}1897年の南大門まで行ったって?その頃は城壁もあったらしいね!',tour:'{t}ガイドと一回りしたよね?今日はゆっくり見てってね。',show:'{t}広場のライブ見た?すごい人だったね!'},
+ zh:{y:'昨天',p:'上次',food:'听说你{t}吃了{0}?今天也尝尝我们家的吧~',goods:'听说你{t}买了{0}?市场里都传开了~',
+  era:'听说你{t}去了从前的南大门?那时候怎么样?',e97:'你{t}一直回到1897年的南大门了?听说那时还有城墙呢!',tour:'你{t}跟着讲解转了一圈吧?今天慢慢逛。',show:'你{t}看了广场的演出吗?人可多了!'}};
+function agL(){return AGL[LANG]||AGL.ko}
+function agVend(V){return V&&(V.act==='vend'||V.act==='cook'||V.act==='staff')}
+// step 1, know: what this keeper could have heard about you
+function agKnow(V,P){const F=[];const D=P.D,k=V.k14||null;
+ for(const b of D.buys){if(k&&b.k===k)continue;F.push({id:'buy:'+b.n,kind:b.c==='food'?'food':'goods',arg:b.n,rel:(b.c==='food')===(V.act==='cook')?.5:.2})}
+ for(const e of D.eras)F.push({id:'era:'+e,kind:e==='1897'?'e97':'era',rel:.35});
+ if(D.tour)F.push({id:'tour',kind:'tour',rel:.25});if(D.show)F.push({id:'show',kind:'show',rel:.45});return F}
+// step 2, plan: score by salience
+function agPlan(V,P){const told=agLoad().told[agDay()]||[];let best=null,bs=-1;const rec=P.gap<=1?.5:P.gap<4?.3:.15;
+ for(const f of agKnow(V,P)){if(told.includes(f.id))continue;const s=rec+f.rel+rnd()*.2;if(s>bs){bs=s;best=f}}return best}
+// step 3, say
+function agSay(V,f,P){const L=agL(),t=P.gap<=1?L.y:L.p;let s=L[f.kind].replace('{t}',t);if(f.arg)s=s.replace('{0}',typeof TC==='function'?TC(f.arg):f.arg);
+ try{rx10Do(V,'face',3,0);rx10Do(V,'nod',1.1,.3)}catch(e){}V.pk='offer';V.pt=2.5;emote(V,s,2.6,1);
+ const d=agLoad(),k=agDay();(d.told[k]=d.told[k]||[]).push(f.id);agSave();AG16.st.said++;AG16.n++;AG16.last=s;try{if(window.DR15)DR15.told.add(V)}catch(e){}}
+function ag16Tick(){if(!AG16.on||!player)return;const now=Date.now();if(now<AG16.nt)return;AG16.nt=now+500;const t0=performance.now();
+ try{if(window.DS14&&DS14.S&&DS14.M&&DS14.M[0]&&DS14.M[0].g.visible&&!agToday().show){const q=DS14.M[0].g.position;if(Math.hypot(q.x-pos.x,q.z-pos.z)<28)agRec('show')}}catch(e){}
+ if(era!=='now'||drive||ride||window.__in||(typeof tour!=='undefined'&&tour)||AG16.n>=2||now<AG16.mt)return;
+ const P=agPrev();if(!P)return;let best=null,bd=4.2;
+ for(const V of idlers){if(!agVend(V)||!V.g.visible||AG16.said.has(V))continue;const p=V.g.position,d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<bd){bd=d;best=V}}
+ if(!best)return;AG16.said.add(best);
+ if(best.k14&&window.MEM14&&MEM14.seen.has(best.k14)){AG16.st.skip++;return}
+ const f=agPlan(best,P);if(!f){AG16.st.skip++;return}AG16.mt=now+40000;setTimeout(()=>SAFE(()=>{if(best.g.visible)agSay(best,f,P)}),700);AG16.ms=performance.now()-t0}
+{const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>ag16Tick())}}
+{const _s=setEra;setEra=function(id){const r=_s.apply(this,arguments);try{agRec('era',id)}catch(e){}return r}}
+{const _t=startTour;startTour=function(){const r=_t.apply(this,arguments);try{agRec('tour')}catch(e){}return r}}
+function agShop(){try{if(typeof openPos!=='undefined'&&openPos){let best=null,bd=6;for(const n of idlers){if(!agVend(n)||!n.g.visible)continue;const dd=Math.hypot(n.g.position.x-openPos[0],n.g.position.z-openPos[1]);if(dd<bd){bd=dd;best=n}}return best}}catch(e){}return null}
+function agBuy(id){const V=agShop();const n=rawName(id);if(!n)return;agRec('buy',{n,k:V?(V.k14||((V.era8||era)+':'+Math.round(V.g.position.x)+','+Math.round(V.g.position.z))):'',c:V&&V.act==='cook'?'food':'goods'})}
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b.apply(this,arguments);try{if(wallet<w0)agBuy(id)}catch(e){}return r}}
+{const _c=buyCart;buyCart=function(){const ids=typeof selIds==='function'?selIds():[],w0=wallet;const r=_c.apply(this,arguments);try{if(wallet<w0)ids.forEach(agBuy)}catch(e){}return r}}
+if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wallet;const r=_h.apply(this,arguments);try{if(wallet<w0)agBuy(id)}catch(e){}return r}}
+// test hooks: AG16.fake(gap) writes a past day, AG16.reset() clears this visit's limits
+AG16.fake=(gap,D)=>{const d=agLoad();d.days[agDay(gap||1)]=D||{eras:['1897'],buys:[{n:'호떡',k:'x',c:'food'},{n:'스카프',k:'y',c:'goods'}],tour:1,show:1};d.told={};agSave()};
+AG16.reset=()=>{AG16.said.clear();AG16.n=0;AG16.mt=0;AG16.nt=0;try{MEM14.seen.clear()}catch(e){}};AG16.dump=()=>agLoad();AG16.sum=()=>({st:AG16.st,last:AG16.last,today:agToday(),ms:+AG16.ms.toFixed(3)});
 
 }
 }
