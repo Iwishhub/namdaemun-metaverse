@@ -65,4 +65,10 @@ function mood(o,m){const e=o.eye,b=o.brow;switch(m){
  case'sad':return{...o,curve:-1,mw:o.mw*.86,brow:{...b,y0:b.y0+5,y2:b.y2-3},eye:{...e,lid:Math.max(e.lid||0,.3)}};
  case'wow':return{...o,mouth:'talk',mw:o.mw*.72,lift:5,eye:{...e,b:e.b*1.12,lid:0,iris:e.iris*.94}};
  case'blink':return{...o,eye:{...e,shut:.35}};default:return o}}
-return{HERO,gene,mood,svg:(o,m)=>face(mood(o,m)),W}})();
+// the four of '다시봄' (a made-up group; no real person's face): the player's bright drawing with eyes, brows and iris colours of their own
+const wy=HERO.womanY,star=(e,b,o)=>({...wy,...o,eye:{...wy.eye,iris:wy.eye.iris*1.10,...e},brow:{...wy.brow,...b}});
+const STAR=[star({b:wy.eye.b*1.02,tilt:-1.4},{y0:1682,y1:1691,y2:1677,w:3.4},{browC:'#8a4660',i0:'#3a1626',i1:'#a04468',i2:'#eb9ab4',lip:'#e2607c',blush:1.1,mw:14}),
+ star({b:wy.eye.b*1.08,a:wy.eye.a*.97,iris:wy.eye.iris*1.13},{y0:1684,y1:1692,y2:1682,w:3.8},{browC:'#28483f',i0:'#12281f',i1:'#2e6b56',i2:'#7fc9a4',lip:'#dd6f66',blush:.9,mw:13}),
+ star({b:wy.eye.b*.98,tilt:1.2},{y0:1680,y1:1692,y2:1683,w:3.9},{browC:'#8a5f22',i0:'#3a2008',i1:'#96601c',i2:'#eebb58',lip:'#e0705a',blush:.95,mw:15.5}),
+ star({b:wy.eye.b*.94,a:wy.eye.a*1.05,tilt:2.4,lash:wy.eye.lash*1.08},{y0:1679,y1:1690,y2:1684,w:3.4},{browC:'#64508c',i0:'#221838',i1:'#5a4496',i2:'#b7a2ec',lip:'#d25a78',blush:.75,mw:14,mole:[30,1630]})];
+return{HERO,STAR,gene,mood,svg:(o,m)=>face(mood(o,m)),W}})();

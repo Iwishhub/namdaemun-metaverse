@@ -78,3 +78,12 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `game/nb3.js`: the shade under the jaw has a clean edge and a lighter tone.
 - Rebuild all five models after a change to `head.py`.
 - `game/nb3.js` `wide()`: a hand with a shopping bag stays outside a wide skirt or coat, and a bag set down stands clear of the hem.
+
+## 14th round: the star group '다시봄'
+
+- `build.py` (lady): `stage` (shirt tucked in, white collar and cuffs), `pencil` (bound to the two thighs with `w_pencil`, not to the skirt bones), `slacks`, `tie`, `tieshort`, `tieloose`, `stagebow`, `hoseleg`. Ties and bow use the material `accent`, which takes the member's own colour.
+- `game/nb3.js`: `STAR` says what each member (`P.ds14m`, 0-3) wears. `nbStage` draws the waistcoat, tie stripes, waistband and hem line. The fringe of the four falls a little lower. Head at .965. Stars come before the crowd for the detailed body. While they dance, `both()` does not join the hands; `X.gap` keeps low hands from crossing. `scan()` hides the knee pieces and shirt lining made for the old body.
+- `game/face.js` `STAR`: four drawn faces of their own (invented; nobody's likeness). `game/worn.js`: flower pin and headset microphone for the new head.
+- Ink line: thickness follows the field of view, and a polygon offset keeps it behind buttons and hair in photos, whose depth is only 16 bit.
+- Base game is now dev build v10.200 (choreography `ds14Put` works on the new body as it is).
+- Tests: `game/test/star-st.js` (poses, J), `star-ph.js` (whole show and group photo), `star-fm.js` (film strip by bar, B), `star-sp.js` (speed), run with the page runner. Server without GPU, stage with 42 people: old 383, new 453 ms (+18 %).

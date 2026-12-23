@@ -589,11 +589,11 @@ if MODERN:
                 h = b.find_nearest(Vector(q[i, k])); n_ = np.array(h[1]); n_ = n_ * np.sign(n_ @ (np.array(h[0]) - [0, 1.2, NC])); g = (q[i, k] - np.array(h[0])) @ n_
                 if g < over: q[i, k] += n_ * (over - g)
         p, f = loft(q, cap=False, closed=False); o = mk('collar', p, f, m_ or TOP); weigh(o, lambda P: {'chest': .6 + 0 * P[:, 0], 'neck': .4 + 0 * P[:, 0]})
-    def cuffs(G_, wide=1., name='cuff', at=.97, len_=1., back=0.):
+    def cuffs(G_, wide=1., name='cuff', at=.97, len_=1., m_=None):
         P, W = G_['P'], G_['W']
         for s in 'LR':
             d = norm(J['wr' + s] - J['sh' + s]); t, _, q = limb(P, s); k = (np.abs(t / ALEN - at) < .05) & (armw(W, s) > .5); c = J['sh' + s] + d * (at + .03) * ALEN + q[k].mean(0); r = np.linalg.norm(q[k] - q[k].mean(0), axis=1); r = (.35 * r.max() + .65 * r.mean()) * wide
-            o = mk(name, *loft(tube([c - d * .056 * len_, c - d * .054 * len_, c - d * .02, c + d * .010, c + d * .011, c - d * .012], [r, r + .0022, r + .0020, r + .0018, r - .001, r - .003], 20), cap=False), TOP); outward(o); weigh(o, G_['w'])
+            o = mk(name, *loft(tube([c - d * .056 * len_, c - d * .054 * len_, c - d * .02, c + d * .010, c + d * .011, c - d * .012], [r, r + .0022, r + .0020, r + .0018, r - .001, r - .003], 20), cap=False), m_ or TOP); outward(o); weigh(o, G_['w'])
     def neckband(G_, h=.016, thick=.0045, m_=None):
         """knitted band round the neck opening"""
         P, F = G_['P'], G_['F']; c = {}
@@ -634,11 +634,12 @@ if MODERN:
         G_ = top('shirt', HEM, SB, SS); placket(G_, 1.432 + DN, HEM - .012); shirtcollar(G_['b']); cuffs(G_); sb = G_['b']
         if MAN: g = np.array([[surf(sb, x, y) + [0, 0, .0022] for x in np.linspace(.050, .112, 6)] for y in np.linspace(1.300, 1.216, 6)]); g[-1, 0, 1] += .008; g[-1, -1, 1] += .008; e = g.copy(); e[0, :, 2] += .002; e[1:-1, 1:-1, 2] += .0018; p, f = loft(e, cap=False, closed=False); o = mk('pocket', p, [q[::-1] for q in f], TOP); weigh(o, G_['w'])
     if LADY:
-        with tagged('bow', 'extra'):      # ribbon tied under the shirt collar
-            RIB = mat('ribbon', '#b3323c'); c = np.array([0, 1.408, surf(sb, 0, 1.408)[2] + .012]); t = np.linspace(0, 2 * np.pi, 15)
+        def ribbon(RIB, G_, sb, big=1.):      # tied under the shirt collar
+            c = np.array([0, 1.408, surf(sb, 0, 1.408)[2] + .012]); t = np.linspace(0, 2 * np.pi, 15)
             for s in (-1, 1):
-                q = np.c_[s * (.024 - .024 * np.cos(t)), .013 * np.sin(t) + .004 * (1 - np.cos(t)), .004 * (1 - np.cos(t))] + c; o = strip(q, .0085 * np.ones(15), np.tile([0, .3, 1.], (15, 1)), .001, 'bow', RIB); weigh(o, G_['w']); t2 = np.linspace(0, 1, 8); q = np.array([[s * (.006 + .020 * u), c[1] - .085 * u, (surf(sb, s * (.006 + .020 * u), c[1] - .085 * u)[2]) + .008] for u in t2]); o = strip(q, .0085 * (.6 + .4 * t2), np.tile([1., 0, 0], (8, 1)), .0014, 'bow', RIB); weigh(o, G_['w'])
+                q = np.c_[s * (.024 - .024 * np.cos(t)) * big, .013 * big * np.sin(t) + .004 * (1 - np.cos(t)), .004 * (1 - np.cos(t))] + c; o = strip(q, .0085 * np.ones(15), np.tile([0, .3, 1.], (15, 1)), .001, 'bow', RIB); weigh(o, G_['w']); t2 = np.linspace(0, 1, 8); q = np.array([[s * (.006 + .020 * u), c[1] - .085 * u, (surf(sb, s * (.006 + .020 * u), c[1] - .085 * u)[2]) + .008] for u in t2]); o = strip(q, .0085 * (.6 + .4 * t2), np.tile([1., 0, 0], (8, 1)), .0014, 'bow', RIB); weigh(o, G_['w'])
             p, f = loft([ell(c[1] + y, r, r * .8, r * .5, 12, 0, c[2]) for y, r in ((-.009, .006), (-.005, .009), (.004, .0095), (.009, .006))]); o = mk('bow', p, f, RIB); outward(o); weigh(o, G_['w'])
+        with tagged('bow', 'extra'): ribbon(mat('ribbon', '#b3323c'), G_, sb)
     with tagged('knit', 'top'): G_ = top('knit', HEM + .010, KB, KS, gather=.05, dip=0, neck=(1.466, .42)); neckband(G_); hemband(G_); cuffs(G_, 1.02, 'rib')
     with tagged('hoodie', 'top'):
         G_ = top('knit', HEM + .004, (KB[0], [x + .004 for x in KB[1]]), KS, gather=.05, dip=0, neck=(1.462 if MAN else 1.482, .46)); hemband(G_); cuffs(G_, 1.02, 'rib'); b = G_['b']; rs = 1. if MAN else .94; a = np.linspace(.42, 2 * np.pi - .42, 33); B1 = np.clip(-np.cos(a) * .5 + .5, 0, 1); s_, c_ = np.sin(a), np.cos(a)      # the hood lies folded on the back, its edges meet at the throat
@@ -673,15 +674,16 @@ if MODERN:
                 if -.08 < d < .036: P[i] += n_ * ((.022 + .014 * max(0, d + .02) / .056) - d) * sm(1.46, 1.43, P[i, 1])
             setv(o, P)
     # ------------------------------------------------------------ trousers
-    def trousers(tag, low, wide=1.):
-        P0, F, W = take((tP[:, 1] < 1.10) & (tP[:, 1] > .03) & (arms_(tW) < .3) & (col(tW, 'toeL', 'toeR') < .5)); off = np.interp(P0[:, 1], [.05, .8, .95, 1.05], [.007, .009, .011, .010]); P = drape(P0, F, off, 14, np.where(P0[:, 1] < .88, off + .003, np.inf))
+    def trousers(tag, low, wide=1., up=None):
+        up = up or HEM + .060
+        P0, F, W = take((tP[:, 1] < max(1.10, up + .060)) & (tP[:, 1] > .03) & (arms_(tW) < .3) & (col(tW, 'toeL', 'toeR') < .5)); off = np.interp(P0[:, 1], [.05, .8, .95, 1.05], [.007, .009, .011, .010]); P = drape(P0, F, off, 14, np.where(P0[:, 1] < .88, off + .003, np.inf))
         x, y = P[:, 0], P[:, 1]; sg = side(P0, F); ax = np.interp(y, [.084, J['knL'][1], .80], [J['anL'][0], J['knL'][0] + .003, .088 if MAN else .084]); az = np.interp(y, [.084, J['knL'][1], .80], [J['anL'][2] + .012, J['knL'][2] - .004, J['hips'][2] + .004]); f0 = 1. if MAN else .90
         q = np.c_[x - sg * ax, P[:, 2] - az]; l = np.linalg.norm(q, axis=1); u = q / (l[:, None] + 1e-9); R0 = np.interp(y, [.06, .30, .50, .66, .80], [.0665, .0655, .0690, .0770, .084]) * f0 * np.interp(y, [.45, .75], [wide, 1]) * (1 + .05 * u[:, 1] ** 2)
         g = (l + 1e-9); r = np.maximum(l, R0); k = (1 - sm(.68, .82, y)) * sm(.006, .03, np.abs(x)); r = l * (1 - k) + r * k; q = u * r[:, None]; x = q[:, 0] + sg * ax; P = np.c_[np.where((y < .87) & (P[:, 2] < .09), sg * np.maximum(x * sg, np.interp(y, [.74, .80], [.005, .0015])), x), y, q[:, 1] + az]; P = np.where((y < .74)[:, None], lap(P, edges(F), 2, .4), P)
         W = W.copy(); own = 1 - sm(.775, .85, y)
         for b in ('thigh', 'shin', 'foot', 'toe'): l_, r_ = BN.index(b + 'L'), BN.index(b + 'R'); a = np.where(sg > 0, W[:, r_], 0) * own; c = np.where(sg < 0, W[:, l_], 0) * own; W[:, l_] += a - c; W[:, r_] += c - a
         P[:, 2] += np.where(P[:, 2] > az, .020 * u[:, 1].clip(0, 1) * (1 - sm(.06, .17, P[:, 1])), -.007 * (1 - sm(.06, .17, P[:, 1]))) if low < .2 else 0      # the hem breaks over the shoe
-        P, F, W = tailor(P, F, W, np.minimum(HEM + .060 - P[:, 1], P[:, 1] - low))
+        P, F, W = tailor(P, F, W, np.minimum(up - P[:, 1], P[:, 1] - low))
         if low < .2: f = 1 - sm(.50, .80, P[:, 1]); lx = np.abs(P[:, 0]) - np.interp(P[:, 1], [.084, .49, .8], [J['anL'][0], J['knL'][0] + .003, .09]); P[:, 2] += np.sign(P[:, 2] - np.interp(P[:, 1], [.084, .49, .8], [J['anL'][2] + .012, J['knL'][2], 0])) * .006 * f * np.exp(-(lx / .012) ** 2)
         garment(tag, P, F, W, BOT)
     with tagged('pants', 'bottom'): trousers('pants', .064 if MAN else .052)
@@ -689,17 +691,43 @@ if MODERN:
         with tagged('shorts', 'bottom'): trousers('shorts', .475, 1.30)
     if LADY:
         # -------------------------------------------------------- skirts, from the waist under the top; one to the knee, one to the calf
-        def skirt(tab, pl, n=20):
-            na = 96; R_ = []; an = np.linspace(0, 2 * np.pi, na, endpoint=False); gw = {y: girth(y) for y in (.965, .93, .88, .83)}; bb = bvh(tP, [t for q in tF for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3]))])
-            T_ = [(y, gw[y][0] + .009, gw[y][1] + .011, -gw[y][2] + .009, 0.) for y in gw] + tab
+        def skirt(tab, pl, n=20, ys=(.965, .93, .88, .83), wf=None, lift=.0085):
+            na = 96; R_ = []; an = np.linspace(0, 2 * np.pi, na, endpoint=False); gw = {y: girth(y) for y in ys}; bb = bvh(tP, [t for q in tF for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3]))])
+            T_ = [(y, gw[y][0] + .009, gw[y][1] + .011, max(-gw[y][2], (-gw[.93][2] - (.93 - y) * .10) if wf and y < .93 else 0) + .009, 0.) for y in gw] + tab
             for y, a, b, c, w in rows(T_, n):
                 q = ell(y, a, b, c, na, p=2.1); fd = norm(q - [0, y, 0])
                 if y > .80:      # over the hips the cloth follows the body
-                    h = [bb.ray_cast(Vector((0, y, -.01)) + Vector(d_) * .30, -Vector(d_)) for d_ in fd]; r_ = np.array([np.linalg.norm(np.array(x[0]) - [0, y, -.01]) if x[0] is not None else 9 for x in h]); r_ = np.where(r_ < .22, r_ + .0085, 0); q0 = np.array([0, y, -.01]) + fd * r_[:, None]; k = sm(.80, .90, y); q = np.where((r_ > 0)[:, None], q0 * k + q * (1 - k), q)
+                    h = [bb.ray_cast(Vector((0, y, -.01)) + Vector(d_) * .30, -Vector(d_)) for d_ in fd]; r_ = np.array([np.linalg.norm(np.array(x[0]) - [0, y, -.01]) if x[0] is not None else 9 for x in h]); r_ = np.where(r_ < .22, r_ + lift + (.013 * (fd[:, 2] < 0) * -fd[:, 2] * sm(.96, 1.02, y) if wf else 0), 0); q0 = np.array([0, y, -.01]) + fd * r_[:, None]; k = sm(.88, .96, y) if wf else sm(.80, .90, y); q = np.where((r_ > 0)[:, None], q0 * k + q * (1 - k), q)
                 R_.append(q + fd * (w * (np.cos(an * pl) + .4 * np.cos(an * 7 + 1)))[:, None])
-            p, f = loft(R_, cap=False); o = mk('skirt', p, f, BOT); outward(o); rim(o, inn=.005); weigh(o, w_skirt)
+            p, f = loft(R_, cap=False); o = mk('skirt', p, f, BOT); outward(o); rim(o, inn=.005); weigh(o, wf or w_skirt)
         with tagged('kneeskirt', 'bottom'): skirt([(.72, .222, .182, .188, .005), (.60, .252, .212, .216, .009), (.500, .272, .232, .236, .011)], 18)
         with tagged('longskirt', 'bottom'): skirt([(.70, .212, .176, .184, .004), (.45, .252, .216, .222, .008), (.215, .288, .254, .258, .011)], 16, 26)
+    if LADY:
+        # -------------------------------------------------------- stage wear of the group '다시봄': a shirt tucked into a high waist, white collar and cuffs, ribbon or tie, a pencil skirt or slacks
+        WB, ACC = 1.062, mat('accent', '#c23a74')
+        with tagged('stage', 'top'):
+            S_ = top('shirt', 1.000, ([1.0, 1.055, 1.075, 1.13, 1.25, 1.38, 1.44], [.0005, .001, .006, .014, .010, .008, .007]), SS, straight=False, dip=0, relax=24); placket(S_, 1.432 + DN, 1.050); shirtcollar(S_['b'], WHITE); cuffs(S_, 1.13, m_=WHITE)
+        def tie(y0, y1, lean=0., w=1.):
+            b = S_['b']; y = np.linspace(y0, y1, 15); x = lean * np.linspace(0, 1, 15) ** 1.3; q = np.array([(lambda p: p if p is not None else np.array([u, a, .1]))(surf(b, u, a)) for u, a in zip(x, y)]); z = q[:, 2].copy()
+            for _ in range(6): z[1:-1] = np.maximum(z[1:-1], (z[:-2] + z[2:]) / 2)      # it hangs over the hollows
+            q[:, 2] = z + .006; d = y0 - y; hw = np.interp(d, [0, .030, .24, .262, .300], np.array([.0135, .0095, .0245, .0245, .002]) * w) if y0 - y1 > .25 else np.interp(d, [0, .030, .24], np.array([.0135, .0095, .0245]) * w); o = strip(q, hw, np.tile([1., 0, 0], (15, 1)), .004, 'bow', ACC); weigh(o, S_['w'])
+            p, f = loft([ell(y0 + v, a * w, c * w, c * w * .4, 12, 0, z[0] + .007) for v, a, c in ((-.032, .0095, .006), (-.022, .0125, .009), (-.004, .0170, .010), (.004, .0165, .008), (.008, .012, .004))]); o = mk('bow', p, f, ACC); outward(o); weigh(o, S_['w'])
+        with tagged('tie', 'extra'): tie(1.412, 1.112)
+        with tagged('tieshort', 'extra'): tie(1.412, 1.196)
+        with tagged('tieloose', 'extra'): tie(1.376, 1.076, .012, 1.04)
+        with tagged('stagebow', 'extra'):      # a full satin bow: two pillowy loops, a knot, two tails
+            c = np.array([0, 1.404, surf(S_['b'], 0, 1.404)[2] + .008]); t = np.linspace(0, 1, 9)
+            for s in (-1, 1):
+                x = .004 + .046 * t; q = np.array([[s * a, c[1] + .010 * u, max(c[2], surf(S_['b'], s * a, c[1])[2] + .006)] for a, u in zip(x, t)]); o = strip(q, np.interp(t, [0, .25, .7, .92, 1], [.005, .011, .0185, .0165, .010]), np.tile(norm(np.array([-s * .22, 1., 0])), (9, 1)), .009, 'bow', ACC); weigh(o, S_['w'])
+                q = np.array([[s * (.005 + .020 * u), c[1] - .004 - .080 * u, surf(S_['b'], s * (.005 + .020 * u), c[1] - .080 * u)[2] + .007] for u in t]); o = strip(q, .0105 * (.55 + .45 * t), np.tile(norm(np.array([1., .22 * s, 0])), (9, 1)), .0022, 'bow', ACC); weigh(o, S_['w'])
+            p, f = loft([ell(c[1] + v, a, a * .9, a * .4, 12, 0, c[2]) for v, a in ((-.012, .006), (-.007, .0095), (.006, .0100), (.012, .0065))]); o = mk('bow', p, f, ACC); outward(o); weigh(o, S_['w'])
+        YW = (WB, 1.03, 1.0, .965, .93, .88, .83)
+        def w_pencil(P):      # a narrow skirt goes where the thighs go, one half each, stretched between them
+            up = w_body(P); k = 1 - sm(.80, .98, P[:, 1]); L = sm(-.085, .085, P[:, 0]); W = {b: v * (1 - k) for b, v in up.items()}
+            for b, v in (('thighL', L), ('thighR', 1 - L)): W[b] = W.get(b, 0) + k * v
+            return W
+        with tagged('pencil', 'bottom'): skirt([(.74, .176, .134, .146, 0), (.64, .169, .130, .134, 0), (.555, .162, .124, .124, 0)], 1, 26, YW, w_pencil, .0125)
+        with tagged('slacks', 'bottom'): trousers('slacks', .046, 1.02, WB)
     # ------------------------------------------------------------ shoes drawn over the foot, on a flat sole
     def shoes(tag, tops, off, sole, n=32):
         """rings round the foot, each the taut outline of the foot at that height"""
@@ -719,6 +747,8 @@ if MODERN:
     y = bP[:, 1]
     with tagged('barearm', 'skin1'):
         for s in 'LR': skin('barearm', np.where(armw(bW, s) > .5, np.minimum(limb(bP, s)[0] - ALEN * .16, ALEN - .035 - limb(bP, s)[0]), -.02), 420)
+    if LADY:
+        with tagged('hoseleg', 'skin2'): skin('bareleg', np.where((col(bW, 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR') < .2), np.minimum(.76 - y, y - .040), -.02), 1700)
     with tagged('bareleg', 'skin2'): skin('bareleg', np.where((col(bW, 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR') < .2), np.minimum((.72 if MAN else .60) - y, y - .040), -.02), 1400)
 if not MODERN:
     TOP, BOT = mat('top', '#f3eee2'), mat('bottom', '#7f2b3c'); WHITE, RIB = mat('collar_white', '#ffffff'), mat('ribbon', '#b3323c')
