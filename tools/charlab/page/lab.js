@@ -31,7 +31,7 @@ function current(who){const D=window.CURRENT[who],root=new THREE.Group(),B=D.bon
 const RAISE=38*Math.PI/180,glb={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 const load=k=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(b64(window.MODELS[k]),'',g=>ok(glb[k]=g.scene),no));
-function faceTex(who,skin){return mat('face'+who,()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=skin;x.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;const im=new Image();im.onload=()=>{x.save();x.translate(0,512);x.scale(1,-1);x.restore();x.drawImage(im,0,0,512,512);t.needsUpdate=true};im.src=window.MODELS.face[who];return t})}
+function faceTex(who,skin){return mat('face'+who,()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=skin;x.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=8;const im=new Image();im.onload=()=>{const f=document.createElement('canvas');f.width=f.height=512;const y=f.getContext('2d');y.drawImage(im,0,0,512,512);y.clearRect(240,256,38,80);x.drawImage(f,0,0);t.needsUpdate=true};im.src=window.MODELS.face[who];return t})}
 const COL={hair:{man:'#2b2523',woman:'#231e20'},top:{man:'#e6e2d4',woman:'#e6dfcd'},bottom:{man:'#3a3b41',woman:'#7a2a3a'},shoes:{man:'#2a211d',woman:'#f0eee8'},button:'#cfc8b8',belt:'#2a1f19',collar_white:'#f4f1e8',ribbon:'#b3323c',chima_band:'#f3eee2',under:'#f4f1ea'};
 // everything but the painted face becomes one mesh with its colours on the points: two draws a person, one shared skeleton
 const packs={};
