@@ -4,7 +4,7 @@
 2. `tools/charbake` high-resolution bake of pm4 and hf1 (face, head, shoes) -> `two.json`
 3. `python body.py two.json man man.npz mpfb.zip` (and `woman`): MPFB body, posed and scaled to the game figure. MPFB: extensions.blender.org, 2.0.18
    Then `python head.py two.json man man_head.npz` (and `woman`): the cartoon head. MPFB's head gives the structure; the face is rebuilt as one calm surface with a small nose, lips and chin along the middle, so it is smooth in front and still has a clear profile. `node faces.js <out dir>/faces.json [preview dir]` draws eyes, brows and mouth as line art (man: base/happy/beam/playful, woman: three variants, each with a `_talk` and `_ah` mouth that replaces the game's dark mouth disc), laid on as a front projection; the game's expressions pick the matching drawing. Proportions are general, not anyone's likeness.
-4. `python build.py two.json man <dir>` (and `woman`): clothes cut from the body surface, hair, skeleton, `*_near.glb`, `*_far.glb`
+4. `python build.py two.json man <dir>` (and `woman`, `hman`, `robe`): clothes cut from the body surface, hair, skeleton, `*_near.glb`, `*_far.glb`, `*_tiny.glb`
 5. `python pack.py <dir> two.json page`, then `node shoot.js page <three.min.js> out.jpg man stand,cheer full 0,60,120`
 
 Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a tool; its base body is CC0.
@@ -31,3 +31,9 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - The game turns heads about their middle; `PIV` (nb3.js) turns the new head about the top of the neck instead.
 - `neck_skin` lies under the head's own neck and must share its weights (`w_head`), or it pokes through when the head turns. The head's neck is cut into rings after thinning, so it bends without creases.
 - Neck and hands use the face's shading; no baked shadow round the collar.
+
+## 8th round: the grown-ups of 1897
+- Two more models on the man's body: `hman` (jeogori, baji tied at the ankle) and `robe` (long coat over baji). `woman` now also has a bun. Hair materials ending `_a` (braid) / `_b` (bun, topknot) are picked per person in `KIND` (nb3.js), so six kinds of people come from three models.
+- `side()` finds the leg of each trouser point by walking up the mesh from the knee. Going by left/right of the midline stitched the legs together, because the thighs touch.
+- Details that could not be checked against a source (cut of the coat, width of the ties) are kept plain.
+- The street has about 55 of them at once. Three levels now: `near` for the 6 people closest (4 on phones), `far`, and `tiny` beyond 20 m (14 m) or just out of view, where only the shadow can show. Ink lines for the 5 (3) closest. Server without GPU: 238 -> 261 ms (+10 %, 53 people); before these limits it was +39 %.
