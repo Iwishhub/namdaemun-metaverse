@@ -7,3 +7,12 @@
 5. `python pack.py <dir> two.json page`, then `node shoot.js page <three.min.js> out.jpg man stand,cheer full 0,60,120`
 
 Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a tool; its base body is CC0.
+
+## 게임 복사본 (3D 테스트 버전)
+
+`node game/build-game.js <게임 index.html> page <출력 폴더> [시험용 three.min.js]`: 게임 원본은 바꾸지 않고 새 몸을 넣은 복사본을 만든다. chars.js, data.js, dc11.js, img/, vox/는 따로 복사한다.
+
+- `game/nb3.js`: 화면을 그리기 직전에 게임의 자세(P.b, P.legs, P.arms, P.head)를 새 뼈대로 옮기고 옛 메시를 숨겼다가 그린 뒤 되돌린다. 게임 코드는 차이를 모른다. 주인공 pm4와 1897년 hf1에만 적용. 끄기 `NB3.set(false)`.
+- `game/panel.js`: 새 몸/지금 몸 바꾸기, 1897년 한복 여성 앞으로 가기, 지금 화면 속도 재기.
+- `game/test/`: `node run.js <시험용 index.html> s2.js`(동작 시트, JOB은 jobs.py가 만듦), `s3.js`(거리 화면과 속도).
+- 주의: 블록 안 함수 선언은 게임의 같은 이름 함수(pose 등)를 덮어쓰므로 nb3.js는 함수로 감쌌다. CD1이 툰 재질의 onBeforeCompile을 덮어쓰므로 먼저 적용한 뒤 덧붙인다.
