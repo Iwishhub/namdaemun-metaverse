@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>다시봄 공연 노래 듣기</title>
+<meta name="claude:search" content="남대문 메타버스의 가상 그룹 다시봄 공연 노래를 눌러서 듣는 음악 재생 페이지입니다. 꽃 모양 재생 버튼 하나와 소리 막대가 있고, 막대를 눌러 원하는 부분으로 옮길 수 있습니다. 다시봄 노래, 음악 플레이어, 미리 듣기.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffc6e2;--ink:#2c3142;--petal:#fff0f7;--rest:#e88fbc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#3b1a33;--ink:#ffe9f4;--petal:#7d3a68;--rest:#8d4a78}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#3b1a33;--ink:#ffe9f4;--petal:#7d3a68;--rest:#8d4a78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(--ink);font:17px/1.5 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:28px 18px 36px;text-align:center}
+h1{font-size:44px;line-height:1.05;margin:0 0 6px;font-weight:400}p{margin:0}
+#play{display:block;width:min(74vw,340px);aspect-ratio:1;margin:14px auto;padding:0;border:0;background:none;cursor:pointer;color:#2c3142;-webkit-tap-highlight-color:transparent}
+#play svg{width:100%;height:100%;overflow:visible}#play:focus-visible,button:focus-visible,#bar:focus-visible{outline:4px solid var(--ink);outline-offset:4px;border-radius:20px}
+#petals{transform-origin:0 0}
+#bar{display:flex;align-items:center;gap:2px;height:84px;cursor:pointer;touch-action:none}
+#bar i{flex:1;border-radius:3px;background:var(--rest);min-height:5px}#bar i.on{background:var(--ink)}
+.t{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.p button{min-height:52px;border:0;border-radius:16px;background:var(--petal);color:var(--ink);font:inherit;font-size:16px;line-height:1.2;cursor:pointer;padding:8px 4px}
+</style></head><body><main>
+<h1>다시봄</h1><p id="msg">꽃을 누르면 노래가 나와요</p>
+<button id="play" aria-label="재생"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="petals"></g><circle r="42" fill="#ffd83d"/><path id="ic" d="M-13-21 23 0-13 21Z" fill="currentColor"/></svg></button>
+<div id="bar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="44" aria-valuenow="0"></div>
+<div class="t"><span id="now">0:00</span><span id="all">0:44</span></div>
+<div class="p"><button data-t="0">처음</button><button data-t="14.1">첫 후렴</button><button data-t="28.2">음 높인 후렴</button></div>
+<audio id="a" preload="auto"></audio></main>
+<script>{
+const W=/*WAVE*/,B64="/*B64*/";
+const $=i=>document.getElementById(i),a=$('a'),bar=$('bar'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const raw=atob(B64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+a.src=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));
+$('petals').innerHTML=[0,72,144,216,288].map((r,i)=>`<ellipse cy="-60" rx="38" ry="46" fill="${['#ff7fb4','#35d6c0','#ffb43d','#ff7fb4','#a58bf0'][i]}" transform="rotate(${r})"/>`).join('');
+bar.innerHTML=W.map(h=>`<i style="height:${h}%"></i>`).join('');const bars=[...bar.children];
+const len=()=>isFinite(a.duration)&&a.duration?a.duration:44.25,fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function draw(){const k=a.currentTime/len();bars.forEach((b,i)=>b.classList.toggle('on',(i+.5)/bars.length<k));$('now').textContent=fmt(a.currentTime);bar.setAttribute('aria-valuenow',Math.round(a.currentTime));
+ const on=!a.paused;$('petals').setAttribute('transform',still||!on?'':`rotate(${a.currentTime*18}) scale(${1.1-.12*(a.currentTime*136/60%1)})`)}
+function loop(){draw();if(!a.paused)requestAnimationFrame(loop)}
+const go=()=>a.play().catch(()=>{$('msg').textContent='재생이 막혔어요. 꽃을 한 번 더 눌러 주세요'});
+function state(){const on=!a.paused;$('ic').setAttribute('d',on?'M-17-19h11v38h-11zM6-19h11v38H6z':'M-13-21 23 0-13 21Z');$('play').setAttribute('aria-label',on?'멈춤':'재생');$('msg').textContent=on?'지금 나오고 있어요. 누르면 멈춰요':'꽃을 누르면 노래가 나와요';loop()}
+a.onplay=a.onpause=a.onended=state;a.onseeked=draw;a.onloadedmetadata=()=>{$('all').textContent=fmt(len())};
+a.onerror=()=>{$('msg').textContent='이 기기에서 음악을 열지 못했어요'};
+$('play').onclick=()=>a.paused?go():a.pause();
+const seek=e=>{const r=bar.getBoundingClientRect();a.currentTime=Math.max(0,Math.min(.995,(e.clientX-r.left)/r.width))*len();draw()};
+bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);seek(e)};bar.onpointermove=e=>{if(e.buttons)seek(e)};
+bar.onkeydown=e=>{const d={ArrowRight:5,ArrowLeft:-5}[e.key];if(d){a.currentTime=Math.max(0,Math.min(len()-.1,a.currentTime+d));e.preventDefault()}};
+document.querySelectorAll('.p button').forEach(b=>b.onclick=()=>{a.currentTime=+b.dataset.t;go()});
+}</script></body></html>
