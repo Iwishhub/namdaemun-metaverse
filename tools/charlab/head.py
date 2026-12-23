@@ -22,6 +22,7 @@ else:
     T = {'nose/nose-scale-depth-decr': .45, 'nose/nose-width1-decr': .3, 'nose/nose-point-up': .5, 'nose/nose-curve-concave': .25, 'chin/chin-prominent-incr': .25, 'chin/chin-width-decr': .4, 'mouth/mouth-trans-backward': .30, 'forehead/forehead-nubian-incr': .6, 'ears/ear-wing-decr': .6}
     Y = dict(top=1.803, brow=1.690, eye=1.645, nose=1.605, mouth=1.584, chin=1.546); WIDE, FZ, BZ = .23, .112, -.142; SK = [.112, .126, .128]
     EYE = (.0452, .0297, .0208); NOSE, LIPS, CHIN = (.0055, .0110, .95), .70, 1.0
+JAW = ([-.02, 0, .014, .028, .042, .056, .075, .100, .130], [0, .08, .17, .19, .12, .04, -.02, -.02, 0] if MAN else [0, .08, .19, .22, .15, .05, -.03, -.03, 0]); NK = (.030, .004)      # lower face: extra width by height above the chin; neck: starts and is a plain column this far under the jaw line
 
 # ---------------------------------------------------------------- the head from MPFB
 bpy.ops.wm.read_factory_settings(use_empty=True); addon_utils.enable('bl_ext.user_default.mpfb', default_set=True)
@@ -103,14 +104,18 @@ relax((W['ears'] < .01) * sm(.045, .075, np.abs(A[:, 0])) * sm(-.03, .01, A[:, 2
 q = (A - [0, 1.677, -.017]) / SK; q = q / np.linalg.norm(q, axis=1, keepdims=True) * SK + [0, 1.677, -.017]; w = np.maximum(sm(Y['brow'] + .012, Y['brow'] + .060, A[:, 1]), sm(.02, .09, -A[:, 2]) * sm(1.60, 1.67, A[:, 1]))[:, None] * (W['ears'] < .01)[:, None]; A += w * (q - A)
 # neck: melts into the plain column the body and collars expect
 relax((W['ears'] < .01) * (1 - sm(1.57, 1.61, A[:, 1])) * (1 - sm(.0, .04, A[:, 2])), 80)
-n = 1 - sm(Y['chin'] - .040, Y['chin'] + .004, A[:, 1] - .022 * (1 - sm(-.01, .05, A[:, 2])) - .35 * np.clip(-A[:, 2], 0, .2) + .6 * np.clip(A[:, 2] - .035, 0, .1)); nc, nr = -.022, .0535 if MAN else .0508; d = np.c_[A[:, 0], A[:, 2] - nc]; q = d / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None] * nr; d += n[:, None] * (q - d); A[:, 0], A[:, 2] = d[:, 0], d[:, 1] + nc
+# a fuller, rounder lower face: cheeks run down into a soft jaw corner instead of a straight wedge from the ear to the neck
+h = A[:, 1] - Y['chin']; A[:, 0] *= 1 + np.interp(h, *JAW) * sm(-.050, .005, A[:, 2]) * (W['ears'] < .01)
+jl = Y['chin'] + .42 * np.clip(.095 - A[:, 2], 0, .105) + .35 * np.clip(-A[:, 2] - .010, 0, .2)      # the jaw line, chin to ear, then up the nape; right below it the neck starts
+n = 1 - sm(jl - NK[0], jl - NK[1], A[:, 1] + .6 * np.clip(A[:, 2] - .035, 0, .1)); nc, nr = -.022, .0535 if MAN else .0508; d = np.c_[A[:, 0], A[:, 2] - nc]; q = d / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None] * nr; d += n[:, None] * (q - d); A[:, 0], A[:, 2] = d[:, 0], d[:, 1] + nc
+relax((W['ears'] < .01) * sm(1.50, 1.52, A[:, 1]) * (1 - sm(1.585, 1.61, A[:, 1])) * sm(.030, .045, np.abs(A[:, 0])) * (1 - sm(.045, .070, A[:, 2])), 12)
 
 # ---------------------------------------------------------------- the clean face patch, front projection for the drawing: u = x / .26 + .5, v = (y - 1.52) / .26
 from mathutils.geometry import delaunay_2d_cdt
 skin = skin[(A[skin, 1] > 1.44).all(1)]; u, F = np.unique(skin, return_inverse=True); F = F.reshape(-1, 4); B_ = A[u]; ear = W['ears'][u]; e = {}
 for q in F:
     for a, b in zip(q, np.roll(q, -1)): e[(a, b)] = 1
-rim = [(a, b) for a, b in e if (b, a) not in e and B_[a, 2] > .02 and 1.47 < B_[a, 1] < 1.75 and .85 < oval(*B_[a, :2]) < 2.5]; ri = sorted({v for q in rim for v in q}); ix = {v: i for i, v in enumerate(ri)}
+rim = [(a, b) for a, b in e if (b, a) not in e and B_[a, 2] > .02 and 1.47 < B_[a, 1] < 1.75 and .6 < oval(*B_[a, :2]) < 5]; ri = sorted({v for q in rim for v in q}); ix = {v: i for i, v in enumerate(ri)}
 x, y = [v.ravel() for v in np.meshgrid(np.arange(-.070, .0701, .0020), np.arange(Y['chin'], ety + .05, .0020))]; k = oval(x, y) < .93; x, y = x[k], y[k]; nr = len(ri)
 co, _, tr, ov, _, _ = delaunay_2d_cdt([Vector(B_[v, :2]) for v in ri] + [Vector(p) for p in np.c_[x, y]], [(ix[a], ix[b]) for a, b in rim], [], 1, 1e-6); xy = np.array([c[:] for c in co]); org = [min(o) if o else -1 for o in ov]; new = np.empty(len(co), int); extra = []
 for i, o in enumerate(org):

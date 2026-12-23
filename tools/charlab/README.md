@@ -69,3 +69,11 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - A warm shade under the chin separates jaw and neck (`vJaw`).
 - Porters' boxes became cloth bundles (`bundleG`), the head ring is flat, straw hats sit lower on a slightly roomier crown.
 - The first frame of a person may still show the old body while the face is being painted; stills taken then are not faults of the new one.
+
+## 13th round: knitted hat, face outline, soft men's fringe
+
+- `head.py`: `JAW` widens the lower face by height above the chin, so the cheeks run into a soft jaw corner instead of a straight wedge from ear to neck; `NK` sets how far under the jaw line the neck starts and is a plain column. The rim filter of the face patch had to be widened with it (an open rim gives no triangles: "arrays used as indices must be of integer type").
+- `build.py`: `fringe()` is shared by men and women; the men's `layer` and `twoblock`, and the women's `perm`, use it instead of pointed tufts. `fall()` keeps hanging hair clear of the wider cheeks. Loose locks in front of the ears moved forward, off the ear.
+- `game/worn.js`: `beanG` is the knitted hat (thin crown, turned-up edge, ribs as faint colour lines, no pompom). `shell()` closes the crown and joins the seam normals.
+- `game/nb3.js`: the shade under the jaw has a clean edge and a lighter tone.
+- Rebuild all five models after a change to `head.py`.
