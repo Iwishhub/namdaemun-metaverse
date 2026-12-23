@@ -97,3 +97,15 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `game/panel.js`: the speed button counts everybody as moving (`NB3.all`), so the number is not flattering.
 - Server without GPU, show, 5 runs each, smallest value: before +15 % over the old bodies, now about +3 to +6 %. The user measured 31.6 against 36.3 ms before this round (device not known).
 - Tests: `game/test/near-far.js`, `one-side.js`, `show-speed.js`.
+
+## 16th round: into the dev build, everybody at once
+
+- `game/build-game.js` with `DEV=1 VER=vX` writes the dev build: the block between `NB3 begin` and `NB3 end` in index.html, models in `nb3/` loaded after the first frame. `game/switch.js` puts the old/new button inside the speed box only. Always build on the live page, never on an older copy.
+- New bodies are made a few per frame, nearest first (`spent`, `warm`); the old body stands in until then.
+- `GRIP`: fingers close round a held thing; `holds()` tells rods, round things and others apart. A guard's spear stands upright beside the robe.
+- Raincoats: with a hat the hood is let down (`rainG(who,cap)`). Clothes bought for the player come through `bought()`.
+- Steps match the speed: animate phase 2.2 to 3.2, player 2.8 steps/s walking and 4 running.
+- Looking aside: the head turns about the neck axis (`AXIS`), turn before nod (Euler order YXZ), at most `TURN` = .8 rad. Before, the head slid off the collar towards the front.
+- Knee skirt: while moving the knee bend above .45 rad is cut to a third and the back of the hem lifts with the calf, so the calf stays under the skirt.
+- Speed on the server without GPU, 1950 and 1970, against the old bodies: -0.2 % each.
+- Tests: `game/test/look.js` (WHO, SET, VW, COLS, OUT; needs gr.js in the working folder), `skirtrun.js` (AV = avatar label, OUT), `gr.js`, `pl.js`, `wk.js`, `pb.js`, `soak.js`, `spike.js`.
