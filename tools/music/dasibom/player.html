@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>다시봄 공연 노래 듣기</title>
-<meta name="claude:search" content="남대문 메타버스의 가상 그룹 다시봄 공연 노래를 눌러서 듣는 음악 재생 페이지입니다. 꽃 모양 재생 버튼 하나와 소리 막대가 있고, 막대를 눌러 원하는 부분으로 옮길 수 있습니다. 다시봄 노래, 음악 플레이어, 미리 듣기.">
+<meta name="claude:search" content="남대문 메타버스의 가상 그룹 다시봄 공연 노래를 눌러서 듣는 음악 재생 페이지입니다. 꽃 모양 재생 버튼 하나와 소리 막대가 있고, 노래가 있는 판과 악기만 있는 판을 바꿔 들으며 가사를 볼 수 있습니다. 다시봄 노래, 음악 플레이어, 미리 듣기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
@@ -19,18 +19,22 @@ h1{font-size:44px;line-height:1.05;margin:0 0 6px;font-weight:400}p{margin:0}
 .t{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
 .p button{min-height:52px;border:0;border-radius:16px;background:var(--petal);color:var(--ink);font:inherit;font-size:16px;line-height:1.2;cursor:pointer;padding:8px 4px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}.p button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{margin-top:30px}h2{font-size:26px;font-weight:400;margin:0 0 6px}#lyr p{margin:0 0 14px;white-space:pre-line;font-size:18px;line-height:1.6}
 </style></head><body><main>
 <h1>다시봄</h1><p id="msg">꽃을 누르면 노래가 나와요</p>
 <button id="play" aria-label="재생"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="petals"></g><circle r="42" fill="#ffd83d"/><path id="ic" d="M-13-21 23 0-13 21Z" fill="currentColor"/></svg></button>
 <div id="bar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="44" aria-valuenow="0"></div>
 <div class="t"><span id="now">0:00</span><span id="all">0:44</span></div>
-<div class="p"><button data-t="0">처음</button><button data-t="14.1">첫 후렴</button><button data-t="28.2">음 높인 후렴</button></div>
-<audio id="a" preload="auto"></audio></main>
+<div class="p"><button data-t="0">처음</button><button data-t="14.1">첫 후렴</button><button data-t="28.2">마지막 후렴</button></div>
+<div class="p two" role="group" aria-label="판 고르기"><button id="v0" aria-pressed="true">노래가 있는 판</button><button id="v1" aria-pressed="false">악기만 있는 판</button></div>
+<audio id="a" preload="auto"></audio>
+<section><h2>가사</h2><div id="lyr"></div></section></main>
 <script>{
-const W=/*WAVE*/,B64="/*B64*/";
+const V=/*SONGS*/,LY=/*LYRICS*/;let W=V[0].w;
 const $=i=>document.getElementById(i),a=$('a'),bar=$('bar'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const raw=atob(B64),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
-a.src=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));
+const src=k=>{const raw=atob(V[k].b),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))},S=V.map((_,k)=>src(k));a.src=S[0];
+LY.forEach(t=>{const p=document.createElement('p');p.textContent=t;$('lyr').append(p)});
 $('petals').innerHTML=[0,72,144,216,288].map((r,i)=>`<ellipse cy="-60" rx="38" ry="46" fill="${['#ff7fb4','#35d6c0','#ffb43d','#ff7fb4','#a58bf0'][i]}" transform="rotate(${r})"/>`).join('');
 bar.innerHTML=W.map(h=>`<i style="height:${h}%"></i>`).join('');const bars=[...bar.children];
 const len=()=>isFinite(a.duration)&&a.duration?a.duration:44.25,fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -45,5 +49,6 @@ $('play').onclick=()=>a.paused?go():a.pause();
 const seek=e=>{const r=bar.getBoundingClientRect();a.currentTime=Math.max(0,Math.min(.995,(e.clientX-r.left)/r.width))*len();draw()};
 bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);seek(e)};bar.onpointermove=e=>{if(e.buttons)seek(e)};
 bar.onkeydown=e=>{const d={ArrowRight:5,ArrowLeft:-5}[e.key];if(d){a.currentTime=Math.max(0,Math.min(len()-.1,a.currentTime+d));e.preventDefault()}};
-document.querySelectorAll('.p button').forEach(b=>b.onclick=()=>{a.currentTime=+b.dataset.t;go()});
+[0,1].forEach(k=>$('v'+k).onclick=()=>{const t=a.currentTime,on=!a.paused;if(a.src!==S[k]){a.src=S[k];a.onloadeddata=()=>{a.onloadeddata=null;a.currentTime=t;if(on)go()};a.load()}bars.forEach((e,i)=>e.style.height=V[k].w[i]+'%');[0,1].forEach(j=>$('v'+j).setAttribute('aria-pressed',j===k))});
+document.querySelectorAll('.p button[data-t]').forEach(b=>b.onclick=()=>{a.currentTime=+b.dataset.t;go()});
 }</script></body></html>

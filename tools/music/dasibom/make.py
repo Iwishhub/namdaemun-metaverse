@@ -29,29 +29,22 @@ H = lambda a, b: [(0, 8, a), (8, 8, b)]
 CH = [F16(D9), F16(A_C), F16(Bm7), F16(Gmaj), F16(D9), F16(A_C), F16(Em7), H(Asus, A7),
       F16(Gmaj), F16(A), F16(Fsm), H(Bm7, Fsm_B), F16(Em7), F16(A7), F16(D), H(Bsus, B7),
       F16(Gmaj), F16(A), F16(Fsm), H(Bm7, Fsm_B), F16(Em7), F16(A7), H(Bb, C), F16(D)]
-# melody: (step, midi note, length in steps)
-HOOK = [[(0, 86, 3), (3, 83, 3), (6, 81, 2), (8, 83, 3), (11, 81, 3), (14, 78, 2)],
-        [(0, 81, 3), (3, 76, 3), (6, 81, 5), (12, 78, 2), (14, 81, 2)],
-        [(0, 85, 3), (3, 81, 3), (6, 78, 2), (8, 81, 3), (11, 78, 3), (14, 76, 2)],
-        [(0, 78, 3), (3, 74, 3), (6, 78, 5), (12, 74, 2), (14, 76, 2)]]
-MEL = [[(0, 69, 2), (2, 74, 2), (4, 74, 1), (6, 76, 2), (8, 78, 3), (11, 76, 3), (14, 74, 2)],
-       [(0, 76, 3), (3, 73, 3), (6, 69, 5), (12, 69, 2), (14, 71, 2)],
-       [(0, 74, 2), (2, 74, 1), (4, 73, 2), (6, 74, 2), (8, 78, 3), (11, 74, 3), (14, 71, 2)],
-       [(0, 71, 3), (3, 74, 3), (6, 74, 5), (12, 74, 1), (13, 76, 1), (14, 78, 2)],
-       [(0, 81, 3), (3, 78, 3), (6, 74, 2), (8, 76, 2), (10, 78, 3), (14, 78, 2)],
-       [(0, 76, 3), (3, 73, 3), (6, 76, 5), (12, 74, 2), (14, 76, 2)],
-       [(0, 79, 3), (3, 78, 3), (6, 76, 2), (8, 74, 2), (10, 76, 3), (14, 78, 1), (15, 79, 1)],
-       [(0, 81, 4), (4, 79, 2), (6, 81, 2), (8, 85, 4)],
-       *HOOK,
-       [(0, 79, 2), (2, 79, 2), (4, 78, 2), (6, 79, 2), (8, 83, 3), (11, 81, 3), (14, 79, 2)],
-       [(0, 81, 2), (2, 81, 2), (4, 79, 2), (6, 81, 2), (8, 85, 3), (11, 83, 3), (14, 81, 2)],
-       [(0, 86, 6), (6, 85, 2), (8, 81, 3), (11, 83, 3), (14, 81, 2)],
-       [(0, 83, 4), (4, 81, 2), (6, 83, 2), (8, 87, 4)],
-       *HOOK,
-       [(0, 79, 2), (2, 79, 1), (3, 81, 1), (4, 83, 2), (6, 81, 2), (8, 83, 3), (11, 86, 3), (14, 83, 2)],
-       [(0, 85, 2), (2, 85, 1), (3, 83, 1), (4, 81, 2), (6, 83, 2), (8, 85, 3), (11, 86, 3), (14, 88, 2)],
-       [(0, 86, 4), (4, 82, 4), (8, 84, 3), (11, 86, 3), (14, 88, 2)],
-       [(0, 86, 14)]]
+# melody: written in the range a singer can reach; the band-only version plays it, and the sung version uses it as a guide
+def ln(steps, notes, end): return [(s, n, e - s) for s, n, e in zip(steps, notes, [*steps[1:], end])]
+P7, P6, P5, HOOK = (2, 4, 6, 7, 8, 10, 12), (2, 4, 6, 8, 10, 12), (0, 2, 4, 6, 8), (0, 2, 3, 8, 10, 11)
+MEL = [[], [], [], [],                  # bars 0-3: the band alone, a riff on the hook's rhythm (RIFF)
+       ln(P7, (69, 74, 74, 73, 71, 73, 74), 16), ln(P6, (73, 74, 76, 74, 73, 69), 16),
+       ln(P6, (71, 71, 74, 76, 74, 76), 16), ln((0, 2, 4, 8), (74, 76, 76, 81), 12),
+       ln(HOOK, (69, 71, 74, 71, 74, 76), 15), ln(P5, (76, 74, 73, 71, 73), 14),
+       ln(HOOK, (69, 71, 73, 71, 73, 76), 15), ln(P5, (78, 76, 74, 73, 74), 14),
+       ln((0, 2, 4, 6, 8, 10, 12), (71, 71, 74, 74, 76, 74, 71), 15), ln((0, 2, 4, 6, 8, 10), (73, 76, 76, 74, 73, 76), 15),
+       ln(HOOK, (74, 76, 78, 76, 74, 78), 15), ln(P5, (76, 76, 75, 76, 78), 12),
+       ln(HOOK, (69, 71, 74, 71, 74, 76), 15), ln(P5, (76, 74, 73, 71, 73), 14),
+       ln(HOOK, (69, 71, 73, 71, 73, 76), 15), ln(P5, (78, 76, 74, 73, 74), 14),
+       ln((0, 2, 4, 6, 8, 10, 12), (71, 71, 74, 74, 76, 74, 71), 15), ln((0, 2, 4, 6, 8, 10, 12), (73, 73, 76, 76, 74, 76, 78), 16),
+       ln((0, 2, 3, 8, 12), (74, 76, 77, 76, 79), 16), [(0, 78, 14)]]
+RIFF = [[(0, 81, 2), (2, 83, 1), (3, 86, 4), (8, 83, 2), (10, 86, 1), (11, 88, 4)], [(0, 88, 2), (2, 86, 2), (4, 85, 2), (6, 83, 2), (8, 85, 5)],
+        [(0, 81, 2), (2, 83, 1), (3, 86, 4), (8, 83, 2), (10, 86, 1), (11, 90, 4)], [(0, 88, 2), (2, 86, 2), (4, 83, 2), (6, 81, 2), (8, 83, 4)]]
 # answering line for strings (verse 2nd half, choruses): fills the gaps the melody leaves
 CTR_V = [[(0, 66, 8), (8, 69, 8)], [(0, 69, 6), (6, 73, 2), (8, 76, 8)], [(0, 71, 8), (8, 74, 8)], [(0, 74, 8), (8, 73, 4)]]
 CTR_C = [[(0, 74, 6), (6, 76, 2), (8, 78, 8)], [(0, 76, 8), (8, 73, 2), (10, 74, 2), (12, 76, 4)],
@@ -106,7 +99,7 @@ def piano():
 
 def guitar(side):                      # two takes, left and right, with different ghost strokes
     o = []
-    for b in range(2 if side else 0, BARS):
+    for b in range(8 if side else 0, BARS):
         if b == LAST: hits = [(0, 14, 100)]
         else:
             pat = '1.01.01.1.01.010' if not side else '.01.01.01.1.01.1'
@@ -148,7 +141,7 @@ def strings(low=False):
         for s, m, l in line:
             v = 84 if b < 8 else 104
             o.append((T(b, s), l * S16 * 1.02, m + tr(b), v))
-            if b >= 8: o.append((T(b, s), l * S16 * 1.02, m + 12 + tr(b), v - 8))
+            if b >= 16: o.append((T(b, s), l * S16 * 1.02, m + 12 + tr(b), v - 8))
         if b in (11, 19, 21):          # run up into the next phrase
             sc = [66, 67, 69, 71, 73, 74, 76, 78]
             o += [(T(b, 8 + i), S16 * 1.1, m + 12 + tr(b), 88 + i * 3) for i, m in enumerate(sc)]
@@ -160,8 +153,8 @@ def brass():
         if b == LAST: hits = [(0, 12, 120)]
         elif b in BREAK: hits = [(4, 1, 92), (6, 1, 98), (8, 3.5, 116)]
         elif b == 22: hits = [(0, 3, 112), (4, 1, 100), (6, 1.5, 106), (8, 3, 114), (12, 1, 106), (14, 1.6, 116)]
-        elif b < 16: hits = [(0, 1.5, 106), (6, 1.2, 98)] if b % 2 == 0 else [(10, 1, 98), (12, 1, 102), (14, 1.6, 108)]
-        else: hits = [(0, 1.5, 114), (3, 1, 100), (6, 1.5, 108)] if b % 2 == 0 else [(4, 1, 100), (10, 1, 104), (12, 1, 108), (14, 1.6, 114)]
+        elif b < 16: hits = [] if b % 2 == 0 else [(12, 1, 104), (14, 1.6, 110)]          # answers the voice, never over it
+        else: hits = [(0, 1.5, 112)] if b % 2 == 0 else [(11, .8, 100), (12, 1, 108), (14, 1.6, 114)]
         for s, l, v in hits:
             _, vo = chord_at(b, s)
             for m in vo[1:] + [vo[0]]: o.append((T(b, s) + late(.003), l * S16, m, hum(v, 4)))
@@ -179,7 +172,7 @@ def bells():
     o = []
     for b in range(BARS):
         if b == LAST: o += [(T(b, i), BEAT * 2, m, 96) for i, m in enumerate([76, 80, 83, 88, 92, 95])]; continue
-        if b in BREAK or b < 2 and b % 2 == 0: continue
+        if b in BREAK or b < 16: continue
         seq = range(0, 16, 2) if b < 16 else range(16)
         for i, s in enumerate(seq):
             _, vo = chord_at(b, s); p = vo + [vo[1] + 12]
@@ -195,6 +188,7 @@ def percussion():                      # live kit and hand percussion on top of 
         for s in range(16):
             if b in BREAK and s >= 12: break
             if s in (4, 12): h(b, s, 38, 112)
+            if b in (4, 5) and s % 4 != 2 and s not in (4, 12): continue      # the band steps back when the voice comes in
             if b >= 2 and s in (7, 9, 15): h(b, s, 38, 34)                     # ghost notes
             h(b, s, 42, 84 if s % 4 == 0 else 60 if s % 2 == 0 else 44) if s % 4 != 2 else h(b, s, 46, 92 if chorus(b) else 74)
             if chorus(b): h(b, s, 54, 80 if s % 4 == 2 else 46)                 # tambourine
@@ -246,7 +240,7 @@ def drums_e():
         for q in range(4):
             if (b == LAST and q) or (b in BREAK and q == 3): continue
             put(K, b * BAR + q * BEAT, kick_hit()); kt.append(b * BAR + q * BEAT)
-            if q % 2 and (b >= 4 or q == 3): put(Cx, b * BAR + q * BEAT, clap_hit())
+            if q % 2: put(Cx, b * BAR + q * BEAT, clap_hit())
         if chorus(b) and b % 4 == 3 and b not in BREAK and b != LAST: put(K, T(b, 14), kick_hit() * .7)
     put(Cx, LAST * BAR, clap_hit() * 1.2)
     return K, Cx, kt
@@ -275,7 +269,7 @@ def lead():
     for b, s, m, l in lead_notes():
         d = l * S16 * .93; t = T(b, s)
         if chorus(b):
-            put(A_, t, filt(super_(m, d, 17), 'low', 7000) + .85 * filt(super_(m - 12, d, 13), 'low', 5000))
+            put(A_, t, filt(super_(m, d, 9, 3), 'low', 6000) + .4 * filt(super_(m + 12, d, 13), 'low', 7000))
             put(H_, t, filt(super_(harmony(b, s, m), d, 15), 'low', 5200))
         else:                          # verse: a round, singing lead with vibrato on held notes
             n = int((d + .3) * SR); a = np.arange(n) / SR; vib = 1 + .006 * np.sin(2 * np.pi * 5.6 * a) * np.clip((a - .16) / .15, 0, 1)
@@ -283,6 +277,11 @@ def lead():
             put(A_, t, filt(x, 'low', 3600) * env(n, .006, .06, d) * .8)
             if b >= 4: h = harmony(b, s, m); ph = hz(h) * a; put(H_, t, filt(np.tanh(2 * np.sin(2 * np.pi * ph)), 'low', 2400) * env(n, .01, .06, d) * .7)
     return A_, H_
+def riff():
+    y = np.zeros((N, 2))
+    for b in range(4):
+        for s, m, l in RIFF[b]: put(y, T(b, s), filt(super_(m, l * S16 * .85, 14, rel=.05), 'low', 6500) + .7 * super_(m - 12, l * S16 * .85, 10, 5, .05))
+    return y
 def pads():
     y = np.zeros((N, 2))
     for b in range(BARS):
@@ -334,7 +333,7 @@ def build():
      'brass': (sampled('brass', 61, brass()), -18.5, 220, .2, .14),
      'choir': (width(sampled('choir', 52, choir()), 1.4), -23, 280, .5, .3),
      'bells': (width(sampled('bells', 11, bells()), 1.3), -23, 500, .3, .28),
-     'pads': (pads(), -22.5, 220, .8, .15),
+     'riff': (riff(), -15, 260, .3, .2), 'pads': (pads(), -22.5, 220, .8, .15),
      'lead': (L, -14, 260, .2, .15), 'harmony': (width(Hm, 1.4), -20, 300, .3, .2),
      'crowd': (crowd(), -19, 500, 0, .2), 'fx': (fx(), -20, 28, .2, .15)}
     duck = np.zeros(N)
@@ -342,7 +341,7 @@ def build():
         i = int(t * SR); m = min(N - i, int(BEAT * .8 * SR)); x = np.arange(m) / m; duck[i:i + m] = np.minimum(1, x * 60) * (1 - x) ** 1.6
     ir = room(1.5, .018, 5); mix = np.zeros((N, 2)); send = np.zeros((N, 2)); stems = {}
     # verse levels per part (dB): the tune steps back into the band, the band stays light, so the choruses open up
-    V = {'lead': -5.5, 'harmony': -7, 'kick': -2, 'sub': -1.5, 'piano': 3, 'strings': 4, 'bells': 5, 'guitar_L': 2, 'guitar_R': 2, 'pads': 1, 'percussion': 2, 'clap': 2}
+    V = {'lead': -5.5, 'harmony': -7, 'kick': -2, 'sub': -1.5, 'piano': 3, 'strings': 4, 'bells': 5, 'guitar_L': 2, 'guitar_R': 2, 'pads': 1, 'percussion': 1, 'clap': 2}
     vs = 1 / (1 + np.exp(np.clip((np.arange(N) / SR - 8 * BAR + .03) / .008, -60, 60))); lift = 10 ** (-2.2 * vs / 20)
     for k, (x, db, hp, dk, rv) in P.items():
         x = x * 10 ** (V.get(k, 0) * vs / 20)[:, None]

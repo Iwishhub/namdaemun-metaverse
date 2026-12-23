@@ -1,0 +1,14 @@
+[
+ {
+  "task": "cover",
+  "src": "guide.wav",
+  "prompt": "Energetic and bright K-pop girl group dance-pop song, 136 bpm, four-on-the-floor kick, punchy claps, bouncy synth bass, funky clean electric guitar, bright piano chords, brass stabs, lush strings, catchy repetitive hook, clear young female lead vocal with stacked harmonies in the chorus, light sparse verse, explosive chorus, polished modern studio production",
+  "lyrics": "see ../lyrics.txt",
+  "dur": 44.25,
+  "out": "take",
+  "strength": 0.75,
+  "seeds": [
+   31
+  ]
+ }
+]
