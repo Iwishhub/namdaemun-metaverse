@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.192-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.193-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -3534,7 +3534,9 @@ let night=false;
 function setNight(n){night=n;const S=n?NIGHT:DAY;scene.background.set(S.bg);scene.fog.color.set(S.bg);hemi.intensity=S.hemi;sun.intensity=S.sun;sun.color.set(n?'#8fa6ff':'#fff6ea');winMats.forEach(m=>m.emissiveIntensity=S.win);frontMat.emissiveIntensity=n?.55:0;lampLights.forEach(l=>l.intensity=S.lamp);gateLights.forEach(l=>l.intensity=n?2.2:0);$('#bNight').textContent=tr(n?'낮 보기':'밤 보기')}
 $('#bNight').onclick=()=>env9Cycle();$('#bRain').onclick=()=>{if(ENV9.raining)e9StopRain();else e9StartRain()};
 
-const pos=new THREE.Vector3(-172,0,-22);let yaw=-.69,pitch=.42,dist=(COARSE&&innerHeight>innerWidth)?5.8:6.2,heading=yaw+Math.PI,vy=0;
+const pos=new THREE.Vector3(-172,0,-22);// v10.193 (user 2026-12-23 "적용해줘"): first arrival at the gate is framed lower and a little closer, so the gate fills the upper two thirds instead of lawn filling the lower half.
+// Only the starting values change: once the player drags or zooms, the camera is theirs as before. Portrait phones sit flatter and a bit farther back so the roof stays in frame (.06 is the drag minimum).
+let yaw=-.69,pitch=(COARSE&&innerHeight>innerWidth)?.06:.12,dist=(COARSE&&innerHeight>innerWidth)?6.2:5.4,heading=yaw+Math.PI,vy=0;
 const jump=()=>{if(drive||ride||(window.SKW&&SKW.ride))return;if(pos.y<=(window.SKW&&SKW.on?SKW.y:0)+0.001){vy=6.3}};
 function teleport(f){teleport0(f);const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}
 function teleport0(f){if(window.__in){window.__in=null;try{IN.grp.visible=false;setNight(night)}catch(e){}}if(f.person){const fx=Math.sin(f.ry),fz=Math.cos(f.ry);let bp=[f.px+fx*2.5,f.pz+fz*2.5],bsc=-1;for(const sg of[1,-1])for(const k of[3.6,3,2.4])for(const o of[1.5,.9,0]){const x=f.px+fx*k+fz*o*sg,z=f.pz+fz*k-fx*o*sg;if(!free(x,z))continue;let sc=0;for(let a=0;a<8;a++)if(free(x+Math.cos(a*.785)*2.2,z+Math.sin(a*.785)*2.2))sc++;sc+=k*.1+o*.2;if(sc>bsc){bsc=sc;bp=[x,z]}}pos.set(bp[0],0,bp[1]);vy=0;const dx=f.px-pos.x,dz=f.pz-pos.z;heading=Math.atan2(dx,dz);yaw=Math.atan2(-dx,-dz)-.35;openFeat(f);return}pos.set(f.px,0,f.pz);vy=0;let bx=f.x-f.px,bz=f.z-f.pz;if(Math.hypot(bx,bz)<1){bx=0;bz=-1}yaw=Math.atan2(-bx,-bz);if(bldAt(f.x,f.z)){const L=Math.hypot(bx,bz),ux=bx/L,uz=bz/L;let best=yaw,bs=-1;for(const sg of[1,-1]){const dx=-uz*sg,dz=ux*sg;let k=0;while(k<40&&free(f.px+dx*(k+1),f.pz+dz*(k+1)))k++;if(k>bs){bs=k;best=Math.atan2(-(dx*.6+ux*.4),-(dz*.6+uz*.4))}}yaw=best}if(f.id==='gate')yaw=-.69;heading=yaw+Math.PI;openFeat(f)}
