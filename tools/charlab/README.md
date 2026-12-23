@@ -51,3 +51,12 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Missing heads were a bug of the base game, not of the new body: when an event actor runs for cover and the first point of the route is where they already stand, `ac10Tick` divides by zero, and `jd10CrowdPose` then writes NaN into the head rotation of every plaza walker. `build-game.js` patches both lines (only when the old text is there), and `before()` in `nb3.js` resets any NaN head rotation as a safety net.
 - The modern raincoat is cut from the old body, so the new shirt and hair came through it. `rainG()` makes one from the new body: shirt pushed out 8.5 mm, a skirt panel, a hood fitted round the hair and face, and a cowl. `rain()` swaps it in for the render.
 - `AGE` in `nb3.js` separates young and adult: height, waist, belly, shoulders, head and jaw. `MIX` gives each age its own share of builds.
+
+## 11th round: every era, clothes and things carried
+- Two modern wardrobes, `man` and `lady` (`build.py`, `tagged(tag, kind)`): 7 tops, 4 bottoms, 13 hair styles, 4 shoes in one model each; `KIND[..].W` (nb3.js) picks the pieces per person, so all the people of 1950, 1970 and now, and the children, come from two files. The children's bodies are the grown-up ones scaled bone by bone (`kidP`). Models are gzipped.
+- Shoes are rings lofted round the outline of the foot; the trouser hem breaks over them.
+- `game/worn.js` measures the new body and refits what the game hangs on it: caps, bucket hats, glasses, backpack, cross bag, camera, scarf, felt hat, work and school caps, baskets, porter's frame. It is pulled into `nb3.js` at the `/*WORN*/` mark by `build-game.js`.
+- The palace guards' sleeveless coat, sash and cuffs were loose shells that sank into the new robe. They are now drawn on the robe by the body shader (`OVER`, `nbOver`), in rest-pose coordinates, with an ink edge.
+- `calm()` smooths the normals of clothes, so the two-tone shade falls in large clean shapes.
+- Seated skirts: the front chains swing 1.61 rad for `lady`; less and the thighs come through, more and the hem flares up.
+- Checked: 28 modern kinds front and back, six player kinds with all accessories, raincoats and umbrellas on 24 people, 48 special characters, 13 head checks through era changes and rain (none missing). Server without GPU: now 345 -> 362 ms (+5 %, 28 people), 1950 181 -> 187 (+3 %), 1970 204 -> 217 (+6 %).

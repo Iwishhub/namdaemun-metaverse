@@ -41,17 +41,20 @@ const hm={...man,eye:{...man.eye,b:15.4},brow:{...man.brow,w:7.8},blush:.4},om={
 // ---- who looks like what. The player keeps the big bright eyes (HERO); people of the street are drawn plainer, each a little differently
 // (a young player has rounder, brighter eyes and lighter brows; a grown-up a calmer look)
 const HERO={man:{...man,eye:{...man.eye,b:man.eye.b*.93},brow:{...man.brow,w:8.2}},manY:{...man,eye:{...man.eye,b:man.eye.b*1.07,iris:man.eye.iris*1.05},brow:{...man.brow,w:6.4},blush:.5},woman:{...wo,eye:{...wo.eye,b:wo.eye.b*.93,a:wo.eye.a*1.02},lip:'#cf5f5a',blush:.55},womanY:{...wo,eye:{...wo.eye,b:wo.eye.b*1.03,iris:wo.eye.iris*1.03},blush:.95}};
+// children: big round eyes set a little lower, thin brows, small nose and mouth
+const kid=(o,k)=>({...o,age:0,stache:0,beard:0,stub:0,eye:{...o.eye,cy:o.eye.cy-3,a:o.eye.a*(k?1.0:1.04),b:o.eye.b*(k?1.14:1.16),iris:o.eye.iris*(k?1.08:1.10),lid:0,mono:0},brow:{...o.brow,w:o.brow.w*.62},ny:o.ny+2,nw:Math.min(o.nw||1,1),mw:o.mw*.86,blush:o.blush+.25});HERO.manK=kid(HERO.manY);HERO.womanK=kid(HERO.womanY);
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // eyes, brows, nose and mouth move together as a type, so a face reads as a person and not as noise
 const EYES={round:{a:.90,b:1.0,tilt:0},long:{a:1.0,b:.72,tilt:1.2},small:{a:.80,b:.76,tilt:.3},droop:{a:.92,b:.84,tilt:-2.6},cat:{a:.95,b:.80,tilt:3},sleepy:{a:.95,b:.92,tilt:-.8,lid:.55},mono:{a:.92,b:.66,tilt:1.6,mono:1}},EK=Object.keys(EYES);
 const BROWS=[[0,0,0,1],[-4,-1,1,1.15],[2,1,-4,.9],[1,-4,1,1.2],[-1,3,-2,.8],[2,0,-3,1.05]];
-function gene(kind,seed,single,young){const r=rng(seed*7919+kind.length*131+kind.charCodeAt(0)),B={woman:wo,hman:hm,oman:om,owoman:ow}[kind],old=kind[0]==='o',f=kind.endsWith('woman'),u=(a,b)=>a+(b-a)*r(),e=EYES[EK[seed%EK.length]],bw=BROWS[(seed*5+(seed/7|0))%BROWS.length],by=u(-2.5,2.5);
+function gene(kind,seed,single,young,child,now){const r=rng(seed*7919+kind.length*131+kind.charCodeAt(0)),B={woman:wo,hman:hm,oman:om,owoman:ow}[kind],old=kind[0]==='o',f=kind.endsWith('woman'),u=(a,b)=>a+(b-a)*r(),e=EYES[EK[seed%EK.length]],bw=BROWS[(seed*5+(seed/7|0))%BROWS.length],by=u(-2.5,2.5);
  const o={...B,W:1,eye:{...B.eye,cx:B.eye.cx+u(-2.4,2.4),cy:B.eye.cy+u(-2.5,1.5),a:B.eye.a*e.a*u(.86,.95),b:B.eye.b*e.b*u(.82,.95),iris:B.eye.iris*(f?.84:.88)*Math.min(1,.62+.38*e.b)*u(.95,1.03),lash:B.eye.lash*(f?.72:.85),tilt:e.tilt,lid:e.lid||0,mono:e.mono||(!f&&r()<.35?1:0),rim:'#2a1a15'},
   brow:{...B.brow,y0:B.brow.y0+by+bw[0],y1:B.brow.y1+by+bw[1],y2:B.brow.y2+by+bw[2],x1:B.brow.x1-u(0,7),w:B.brow.w*bw[3]*u(.85,1.1)},
   i0:'#2a1a16',i1:['#4a3024','#54382a','#3d2a22'][r()*3|0],i2:['#7a5038','#86603f','#6a4a38'][r()*3|0],blush:B.blush*u(.15,.8),ny:B.ny+u(-2.5,2),nw:f?u(.8,1.7):u(1,2.2),my:B.my+u(-2.5,2),mw:B.mw*u(.84,1.24),lf:u(.45,1.15),lip:f?['#d08a7e','#cf7f74','#c9938a'][r()*3|0]:'#cf9583',curve:[1,.8,.4,-.1,1.15][r()*5|0]};
  if(r()<.12)o.mole=[(r()<.5?-1:1)*u(18,52),o.my+u(-6,26)];if(f&&!old&&r()<.18)o.freck=1;
  if(!f&&!old){const h=r();if(h<.22){o.stache=u(2,3.4);o.hairC='#2a211e'}else if(h<.38){o.stache=2.6;o.beard='#221b18';o.hairC='#2f2622';o.beardA=.62;o.beardW=u(19,25)}else if(h<.6)o.stub=1;if(h<.45||r()<.2)o.age=.5}
- if(young){o.age=0;o.beard=0;o.eye.b*=1.07;o.brow.w*=.9;o.blush+=.12}else if(!old){o.eye.b*=.95;if(r()<.35)o.age=.5}if(single)o.stache=o.beard=o.stub=0
+ if(young){o.age=0;o.beard=0;o.eye.b*=1.07;o.brow.w*=.9;o.blush+=.12}else if(!old){o.eye.b*=.95;if(r()<.35)o.age=.5}if(single)o.stache=o.beard=o.stub=0;
+ if(now&&!old&&!f){o.beard=0;if(seed%7)o.stache=0}if(child)return kid(o,1);
  if(old&&!f){if(r()<.35)o.beard=0;if(r()<.2)o.stache=0;else o.stache=u(3,5)}if(!old&&f&&r()<.25)o.age=.5;return o}
 // one person, one mood
 function mood(o,m){const e=o.eye,b=o.brow;switch(m){
