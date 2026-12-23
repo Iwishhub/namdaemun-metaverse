@@ -77,3 +77,4 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `game/worn.js`: `beanG` is the knitted hat (thin crown, turned-up edge, ribs as faint colour lines, no pompom). `shell()` closes the crown and joins the seam normals.
 - `game/nb3.js`: the shade under the jaw has a clean edge and a lighter tone.
 - Rebuild all five models after a change to `head.py`.
+- `game/nb3.js` `wide()`: a hand with a shopping bag stays outside a wide skirt or coat, and a bag set down stands clear of the hem.

@@ -132,6 +132,7 @@ let gatG=null;function gatGeo(){if(gatG)return gatG;const P=[],N=[],I=[],add=g=>
  for(const s of[-1,1])add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.108,1.757,.012],[.112,1.68,.018],[.098,1.60,.026],[.060,1.540,.046],[.004,1.508,.050]].map(a=>new V3(a[0]*s,a[1],a[2]))),14,.0016,4));
  gatG=new THREE.BufferGeometry();gatG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gatG.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));gatG.setIndex(I);return gatG}// held things shifted for the current render
 const RIGHAND=new V3(0,-.27,0),t0=new V3(),t1=new V3(),t2=new V3();
+const wide=X=>({woman:.425,robe:.37}[X.g]||(X.kd.sk==='longskirt'?.335:0))*X.ks;
 function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=A.quaternion.clone();const d0=t0.copy(DOWN).applyQuaternion(D),low=Math.max(0,1-Math.abs(Math.asin(clamp(d0.x,-1,1)))/.6)*Math.max(0,1-Math.abs(Math.asin(clamp(d0.z,-1,1)))/1.2)*(d0.y<0?1:0);
  const items=X.s.held[i],held=items.some(c=>c.visible&&c.parent===el);if(!held)D=E(0,0,sg*low*(X.kd.sk==='longskirt'?.15:X.kd.sk?.13:X.g==='lady'?.09:{woman:.25,robe:.24,hman:.17}[X.g]||.07)+low*sg*Math.max(0,X.sh.g.uG[0])*3).multiply(D);
  const d=t1.copy(DOWN).applyQuaternion(D),lift=Math.max(0,Math.acos(clamp(-d.y,-1,1))-.45),side=Math.atan2(d.x*sg,Math.abs(d.z)+1e-3)/(Math.PI/2),C=E(0,-lift*.10*sg*(1-Math.max(0,side))*(d.z>0?1:-1),lift*.24*sg*Math.max(.35,side));X.set('clav'+s,C);
@@ -139,6 +140,8 @@ function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=
  const e0=new V3(0,-X.L1,0).applyQuaternion(D).add(S),h0=new V3(0,-X.L2,0).applyQuaternion(F).add(e0);
  // raised or carrying: the hand goes where the game's own hand is, so clapping, holding and photo poses still meet
  let rp=null,rr=1;const w=held?1:1-low,off=(o,u)=>o.addScaledVector(u,-o.dot(u));if(w>.01){const er=el.position.clone().applyQuaternion(A.quaternion).add(A.position),hr=t2.copy(RIGHAND).applyQuaternion(el.quaternion).applyQuaternion(A.quaternion).add(er);rr=Math.min(1,hr.distanceTo(A.position)/(el.position.length()+.27));rp=off(er.clone().sub(A.position),hr.clone().sub(A.position).normalize());h0.lerp(hr,w)}
+ // a shopping bag hangs beside a wide skirt or coat, not inside it: the arm holds it further out
+ if(held){const wd=wide(X);if(wd&&!(P.legs[0].rotation.x<-1)&&items.some(c=>c.visible&&c.parent===el&&c.userData.shopBag)){const k=clamp((S.y-h0.y-.25*X.ks)/(.15*X.ks),0,1);h0.x=sg*Math.max(h0.x*sg,h0.x*sg+(wd-h0.x*sg)*k)}}
  // keep the elbow as bent as in the game's pose (the new arm is shorter): bring the hand nearer, but not sideways
  // hands that meet are placed by the wrist, with a turn of their own
  const tw=X.tw||0,L2=X.L2-.075*tw,Tg=TG[i];if(tw){h0.lerp(Tg.w,tw);rr=1}
@@ -169,7 +172,7 @@ const HM=new M4(),HI=new M4(),HS=new V3();
 function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotation.x<-1&&L[1].rotation.x<-1,sk=X.g==='lady'?X.kd.sk:B.sk0a?X.g:0,skirt=!!sk,free_=sk==='kneeskirt',
   // a long skirt shortens the stride: past a small swing the legs under it give only part of the rest
   soft=(v,c)=>sit||L[0].rotation.x<-.8&&L[1].rotation.x<-.8||Math.abs(v)<c?v:Math.sign(v)*(c+(Math.abs(v)-c)*.4);
- both(X,P);
+ both(X,P);{const wd=wide(X);if(wd)for(const c of P.g.children)if(c.userData.shopBag&&c.visible&&Math.abs(c.position.x)<wd+.05){moved.push(c,c.position.clone());c.position.x=Math.sign(c.position.x||1)*(wd+.05);c.updateMatrixWorld(true)}}
  for(let i=0;i<2;i++){const s=i?'L':'R',l=L[i],k=l.kn;let a=l.rotation.x,n=k.rotation.x;if(skirt){if(!free_){a=soft(a,.3);n=soft(n,.35)}TH[i]=a;KN[i]=n;X.set('thigh'+s,E(a,l.rotation.y,l.rotation.z));X.set('shin'+s,E(n))}else{X.set('thigh'+s,l.quaternion);X.set('shin'+s,k.quaternion)}const fa=a+n+lean;X.set('foot'+s,E(-clamp(fa,-1,1)*(sit?1:.5)));X.set('toe'+s,new Q());arm(X,P,i)}
  // head: exactly where the game's head is (hats, glasses and the chewing mouth ride on that one); the neck shares half the turn
  const hq=P.head.quaternion;X.set('neck',new Q().slerp(hq,.5));const G=NC.V[P.eb8?P.eb8.id:P.nc].G.h,hb=B.head_1||B.head;B.neck.updateMatrix();
