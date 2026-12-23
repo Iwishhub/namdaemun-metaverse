@@ -35,6 +35,13 @@ def lean(p):
     p = np.array(p, float); q = np.atleast_2d(p); q[:, 2] += np.interp(q[:, 1], [0, .084, .9, 1.44], [J['anL'][2] - M['anL'][2]] * 2 + [.026 if MAN else -.004, 0]); return q.reshape(p.shape)
 tP, tF, tW, bP, bF, bW = lean(Z['tP']), Z['tF'], Z['tW'], lean(Z['bP']), Z['bF'], Z['bW']
 J = {k: lean(v) for k, v in M.items()}; J['head'][2] = 0
+if MAN:
+    def narrow(p):
+        """slimmer shoulders: everything outside the neck moves in, arms and their joints together, so the arm itself keeps its length"""
+        p = np.array(p, float); q = np.atleast_2d(p); q[:, 0] -= np.sign(q[:, 0]) * .020 * sm(.055, .165, np.abs(q[:, 0])) * sm(1.12, 1.30, q[:, 1] + .9 * np.clip(np.abs(q[:, 0]) - .19, 0, 1)); q[:, 1] -= .016 * sm(.075, .17, np.abs(q[:, 0])) * sm(1.12, 1.30, q[:, 1] + .9 * np.clip(np.abs(q[:, 0]) - .17, 0, 1)); return q.reshape(p.shape)
+    tP, bP = narrow(tP), narrow(bP)
+    for k in J:
+        if k[:-1] in ('clav', 'sh', 'el', 'wr'): J[k] = narrow(J[k])
 
 # ---------------------------------------------------------------- mesh helpers
 MATS = {}
@@ -262,10 +269,12 @@ if MAN:
     for s in (-1, 1): pass
 else:
     # ------------------------------------------------------------ woman: centre parting, hair drawn back into a long braid (daenggi meori)
-    H = mat('hair', HAIR); key = np.array([0, .35, .8, 1.15, 1.4, 1.75, 2.3, np.pi]); yl = np.array([1.758, 1.752, 1.726, 1.69, 1.655, 1.622, 1.565, 1.548]); line = lambda a: np.interp(a, key, yl)
+    H = mat('hair', HAIR); key = np.array([0, .35, .8, 1.15, 1.4, 1.75, 2.3, np.pi]); yl = np.array([1.742, 1.733, 1.708, 1.672, 1.640, 1.612, 1.565, 1.548]); line = lambda a: np.interp(a, key, yl)
     def groove(P):
         part = 1 - .45 * np.exp(-(P[:, 0] / .0045) ** 2) * sm(-.06, .0, P[:, 2]); a = np.arctan2(np.abs(P[:, 0]), (P[:, 1] - 1.60)); comb = 1 + .10 * np.sin(a * 46 + P[:, 2] * 40); return part * comb
     cap(line, .013, 'hair_base', H, 2600, groove)
+    t = np.linspace(.0, 1, 16); e0 = to_height(0, 1.737); pt = np.array([skull(0, e0 + (1.55 - e0) * u) for u in t]); pn = norm(pt - HC)      # the parting: a thin line of scalp from the hairline to the crown
+    o = strip(pt + pn * .0125, .0021 * np.clip(6 * (1 - t), 0, 1) + .0003, np.tile([1., 0, 0], (16, 1)), .0012, 'parting', mat('skin', SKIN)); weigh(o, w_one('head'))
     n = 15; PP, FF, k = [], [], 0; sp = lambda t: np.array([0, 1.575 - .50 * t, -.118 - .012 * math.sin(np.pi * t) + .012 * t])
     for i in range(n):
         for s in (-1, 1):
@@ -362,7 +371,7 @@ if MAN:
     off = off * (1 - arm) + arm * np.interp(al, [0, .2, .5, .85, 1.02], [.007, .010, .014, .013, .009]); P = drape(P0, F, off, 70); h = (arm < .3) * (1 - sm(1.02, 1.14, P[:, 1])) * (P[:, 2] < -.02)      # the back falls straight from its fullest point, as one rounded panel
     yy = np.linspace(.80, 1.16, 19); bk = np.array([(lambda m: (P[m, 2].min(), np.abs(P[m, 0]).max()))((np.abs(P[:, 1] - q) < .022) & (arm < .3)) for q in yy]); i = bk[:, 0].argmin(); bk[:i, 0] = bk[i, 0] + .010 * (1 - np.arange(i) / max(i, 1)); zb, xa = np.interp(P[:, 1], yy, bk[:, 0]), np.interp(P[:, 1], yy, bk[:, 1])
     ze = NC - (NC - zb) * (1 - np.clip(np.abs(P[:, 0]) / xa, 0, 1) ** 2.3) ** (1 / 2.3); P[:, 2] += h * np.minimum(0, ze - P[:, 2]); P = lap(P, edges(F), 6, .4, h * (P[:, 1] > .80))
-    for s in 'LR': t, d, q = limb(P, s); P -= q * (armw(W, s) * (.20 * sm(.72, .93, t / ALEN) + .10 * sm(.02, .15, t / ALEN) * (1 - sm(.3, .5, t / ALEN))))[:, None]
+    for s in 'LR': t, d, q = limb(P, s); P -= q * (armw(W, s) * (.20 * sm(.72, .93, t / ALEN) + .29 * sm(-.10, .10, t / ALEN) * (1 - sm(.40, .70, t / ALEN))))[:, None]
     fh = P[:, 1] - (.862 + .020 * np.cos(np.clip(np.abs(P[:, 0]) / .17, 0, 1) * np.pi) * -1); fn = (np.array([0, 1.474, NC]) - P) @ norm(np.array([0, 1., .42])); fw = 1.005 - al
     f = np.where(arm > .5, fw * ALEN, np.where(P[:, 1] > 1.3, fn, fh)); P, F, W = tailor(P, F, W, f)
     shirt, sb, w_top = garment('shirt', P, F, W, TOP); N = nrm(P, F)
@@ -491,7 +500,7 @@ def export(f, objs):
     bpy.ops.export_scene.gltf(filepath=f, use_selection=True, export_yup=True, export_texcoords=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True, export_animations=False, export_materials='EXPORT')
 part = lambda o: o.name.split('.')[0]
 NEAR = {'hair': 3000 if MAN else 1700, 'hair_base': 700 if MAN else 1400, 'neck_skin': 320, 'handL': 550, 'handR': 550, 'sokbaji': 580, 'button': 28}      # detail nobody sees at arm's length
-FAR = {'head': 760, 'hair': 640 if MAN else 300, 'hair_base': 260 if MAN else 420, 'neck_skin': 90, 'handL': 110, 'handR': 110, 'shirt': 560, 'pants': 400, 'jeogori': 520, 'chima': 900, 'collar': 90, 'cuff': 60, 'placket': 30, 'pocket': 20, 'button': 0, 'sokbaji': 0, 'git': 60, 'dongjeong': 60, 'goreum': 30, 'goreum_loop': 40, 'goreum_knot': 24}
+FAR = {'head': 760, 'hair': 640 if MAN else 300, 'hair_base': 260 if MAN else 420, 'neck_skin': 90, 'handL': 110, 'handR': 110, 'shirt': 560, 'pants': 400, 'jeogori': 520, 'chima': 900, 'collar': 90, 'cuff': 60, 'placket': 30, 'pocket': 20, 'button': 0, 'sokbaji': 0, 'git': 60, 'dongjeong': 60, 'goreum': 30, 'goreum_loop': 40, 'goreum_knot': 24, 'parting': 24}
 light = []
 for o in PARTS:
     n = FAR.get(part(o), 80)

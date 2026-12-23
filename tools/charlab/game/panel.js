@@ -11,6 +11,6 @@ d.addEventListener('pointerdown',e=>e.stopPropagation());d.addEventListener('cli
  if(a==='sw'){NB3.set(!NB3.on);say('')}
  if(a==='who'){const to=era==='1897'?'now':'1897';setEra(to);say('');if(to==='1897')setTimeout(()=>meet(12),1500)}
  if(a==='ms'){const keep=NB3.on,gl=renderer.getContext(),px=new Uint8Array(4),T=[[],[]],md=v=>v.sort((x,y)=>x-y)[v.length>>1];let n=0;b.disabled=true;say('재는 중입니다.');
-  for(let r=0;r<6;r++){NB3.on=!!(r%2);await new Promise(k=>setTimeout(k,30));for(let i=-3;i<12;i++){renderer.shadowMap.needsUpdate=true;const t=performance.now();renderer.render(scene,camera);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>=0)T[r%2].push(performance.now()-t);if(NB3.on)n=NB3.n}}
+  for(let r=0;r<12;r++){NB3.on=!!(r%2);await new Promise(k=>setTimeout(k,30));for(let i=-2;i<8;i++){renderer.shadowMap.needsUpdate=true;const t=performance.now();renderer.render(scene,camera);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(i>=0)T[r%2].push(performance.now()-t);if(NB3.on)n=NB3.n}}
   NB3.on=keep;b.disabled=false;const o=md(T[0]),w=md(T[1]);NB3.bench=[o,w,n];say(`지금 화면 한 장: 지금 몸 ${o.toFixed(1)}ms, 새 몸 ${w.toFixed(1)}ms (새 몸 ${n}명)`)}
  label()});label();setInterval(label,1000)}

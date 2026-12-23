@@ -2,7 +2,7 @@
 // The game keeps driving its own figure (P.b, P.legs, P.arms, P.head). Just before each render the new body copies that pose
 // and the old meshes are hidden; right after the render they are put back, so no game code ever sees a difference.
 // man = the white-shirt adult (pm4, when not in an era body), woman = the 1897 hanbok body hf1. window.NB3.set(false) shows the old bodies.
-const NB3={on:load('ndm-nb3',1)!==0,glb:{},ready:false,packs:{},near:9,n:0,RAISE:38*Math.PI/180};
+const NB3={on:load('ndm-nb3',1)!==0,glb:{},ready:false,packs:{},near:COARSE?6:9,n:0,RAISE:38*Math.PI/180};
 (()=>{// a function of its own: names in here must not replace the game's (pose, make...)
 const V3=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,inv=q=>q.clone().invert(),E=(x=0,y=0,z=0)=>new Q().setFromEuler(new THREE.Euler(x,y,z)),DOWN=new V3(0,-1,0),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const FIX={shoes:{man:'#2a211d',woman:'#f0eee8'},button:'#cfc8b8',belt:'#2a1f19',collar_white:'#f4f1e8',ribbon:'#b3323c',chima_band:'#f3eee2'},REG={top:1,bottom:2,under:2,hair:3,skin:4};
@@ -30,7 +30,7 @@ function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{valu
  const X={who,root,B,U,body,fm,lod:{},cur:'',t:0};
  for(const lod of['near','far']){const L=pack(who,lod),ms=[new THREE.SkinnedMesh(L.G,body),new THREE.SkinnedMesh(L.face,fm)];for(const x of ms){x.frustumCulled=false;x.receiveShadow=false;x.castShadow=lod==='far';x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix)}X.lod[lod]=ms}
  // a detailed body throws the shadow of its light version
- X.shade=[pack(who,'far').G,pack(who,'far').face].map(g=>{const x=new THREE.SkinnedMesh(g,NB3.sm||(NB3.sm=new THREE.MeshBasicMaterial({skinning:true,colorWrite:false,depthWrite:false,side:THREE.DoubleSide})));x.frustumCulled=false;x.castShadow=true;x.renderOrder=3;x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix);return x});
+ X.shade=[pack(who,'far').G,pack(who,'far').face].map(g=>{const x=new THREE.SkinnedMesh(g,NB3.sm||(NB3.sm=new THREE.MeshBasicMaterial({skinning:true,colorWrite:false,depthWrite:false,side:THREE.DoubleSide})));x.frustumCulled=false;x.castShadow=true;x.renderOrder=3;x.onBeforeRender=()=>{g.setDrawRange(0,0)};x.onAfterRender=()=>{g.setDrawRange(0,Infinity)};x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix);return x});
  const R={rest:{},pr:{},pos:{},at:{}};for(const k in B){R.rest[k]=B[k].getWorldQuaternion(new Q());R.pr[k]=inv(B[k].parent.getWorldQuaternion(new Q()));R.pos[k]=B[k].position.clone();R.at[k]=new V3().setFromMatrixPosition(B[k].matrixWorld)}R.head=B[B.head_1?'head_1':'head'].matrixWorld.clone();X.R=R;
  X.set=(k,q)=>{const b=B[k];if(b)b.quaternion.copy(R.pr[k]).multiply(q).multiply(R.rest[k])};X.L1=R.at.uarmL.distanceTo(R.at.farmL);X.L2=R.at.farmL.distanceTo(R.at.handL)+.075;
  P.g.add(root);return X}
@@ -62,11 +62,12 @@ function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotat
  // neck world (in figure space) = its rest parent chain, since hips, spine and chest stay in their rest pose
  HM.copy(X.nk||(X.nk=(()=>{const m=new M4();let o=B.neck.parent;while(o&&o!==X.root){m.premultiply(new M4().compose(o.position,o.quaternion,o.scale));o=o.parent}return m})())).multiply(B.neck.matrix).invert().multiply(HI);HM.decompose(hb.position,hb.quaternion,hb.scale);
  if(B.sk0a){const A=[],Z=[];for(let i=0;i<2;i++){A[i]=-(TH[i]+lean);Z[i]=A[i]-KN[i]}const L1=.487,L2=.471,r1=.334,r2=.302,y0=sit?.55:.98+b.position.y,k=9,mx=(a,b)=>Math.log(Math.exp(k*a)+Math.exp(k*b))/k,back=E(-lean);
-  for(let i=0;i<8;i++){const f=i/8*2*Math.PI,c=Math.cos(f),sn=Math.sin(f),wl=.5+.5*clamp(sn*2,-1,1),near=o=>Math.max(o[1]*c*(.8+.2*wl),o[0]*c*(1-.2*wl));let a=mx(r1-.10,near(A)+.10),z=mx(r2-.10,near(Z)+.13);if(sit&&c>.3){a=Math.max(a,1.42*Math.min(1,(c-.3)/.35));z=.12+.1*(1-c)}
+  for(let i=0;i<8;i++){const f=i/8*2*Math.PI,c=Math.cos(f),sn=Math.sin(f),wl=.5+.5*clamp(sn*2,-1,1),near=o=>Math.max(o[1]*c*(.8+.2*wl),o[0]*c*(1-.2*wl));let a=mx(r1-.10,near(A)+.10),z=mx(r2-.10,near(Z)+.13);if(sit&&c>.3){a=Math.max(a,1.3*Math.min(1,(c-.3)/.35));z=-.02}
    // on a seat only the front falls to the feet; the back and sides are gathered short on the seat
    const g=sit?.52+.31*clamp((c-.1)/.6,0,1):1;B['sk'+i+'a'].scale.setScalar(1);B['sk'+i+'a'].scale.y=g;if(g<.8){a=Math.min(a,.5);z=Math.min(z,.35)}
    for(let j=0;g===1&&j<40&&y0-L1*Math.cos(a)-L2*Math.cos(z)<.035;j++){if(a<1.5)a+=.03;z+=sit&&c>.6?.004:.03}
-   const ax=new V3(c,0,-sn);X.set('sk'+i+'a',back.clone().multiply(new Q().setFromAxisAngle(ax,-(a-r1))));X.set('sk'+i+'b',new Q().setFromAxisAngle(ax,-((z-r2)-(a-r1))))}}}
+   // seated: the front chains swing straight ahead more than outward, so the lap stays round
+   const fw=Math.atan2(sn,c)*(sit&&c>.3?.3:1),ax=new V3(Math.cos(fw),0,-Math.sin(fw));X.set('sk'+i+'a',back.clone().multiply(new Q().setFromAxisAngle(ax,-(a-r1))));X.set('sk'+i+'b',new Q().setFromAxisAngle(ax,-((z-r2)-(a-r1))))}}}
 // which of the game's meshes the new body replaces (hats, bags, scarves and anything carried stay)
 const TH=[0,0],KN=[0,0];
 function scan(P){const own=new Set(P.eb8?P.eb8.m:[]),out=[];let face=null;const under=(o,q)=>{for(;o&&o!==P.g;o=o.parent)if(o===q)return true;return false};
@@ -76,13 +77,14 @@ const drop=P=>{const X=P.nb3;if(!X)return;P.g.remove(X.root);for(const m of[X.bo
 function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFromProjectionMatrix(fm4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));cw.setFromMatrixPosition(cam.matrixWorld);const now=performance.now();
  for(const P of NB3R){const X0=P.nb3,who=want(P);if(X0&&X0.who!==who)drop(P);if(!who||!P.g.visible||!P.g.parent)continue;let vis=true;for(let q=P.g.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)continue;
   sp.center.setFromMatrixPosition(P.g.matrixWorld);sp.center.y+=.9;const D=sp.center.distanceTo(cw);if(!fr.intersectsSphere(sp)&&D>14){if(P.nb3)P.nb3.root.visible=false;continue}
-  const X=P.nb3||(P.nb3=make(P,who));if(!X.s||now-X.t>700){X.s=scan(P);X.t=now+Math.random()*200;const c=X.U,h=P.hair&&P.hair[0]&&P.hair[0].material;c.uTop.value=P.tm.color;c.uBot.value=P.bm.color;c.uSkin.value=P.head.material.color;const eh=P.eb8&&P.eb8.m.find(m=>m.userData.sc8);c.uHair.value=(eh&&eh.material||h||hairM).color}
+  const X=P.nb3||(P.nb3=make(P,who));if(!X.s||now-X.t>1200){X.s=scan(P);X.t=now+Math.random()*200;const c=X.U,h=P.hair&&P.hair[0]&&P.hair[0].material;c.uTop.value=P.tm.color;c.uBot.value=P.bm.color;c.uSkin.value=P.head.material.color;const eh=P.eb8&&P.eb8.m.find(m=>m.userData.sc8);c.uHair.value=(eh&&eh.material||h||hairM).color}
   const f=X.s.face,mp=f&&f.material.map;if(mp&&X.fm.map!==mp){const had=!!X.fm.map;X.fm.map=mp;if(!had)X.fm.needsUpdate=true}
-  const lod=D<NB3.near*(X.cur==='near'?1.15:1)?'near':'far';X.root.visible=true;if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod==='near');X.cur=lod}
-  try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}X.root.matrix.copy(P.b.matrix);X.root.updateMatrixWorld(true);NB3.n++;
+  const lod=P===player&&D<12||D<NB3.near*(X.cur==='near'?1.15:1)?'near':'far';X.root.visible=true;if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod==='near');X.cur=lod}
+  // people further off take a new pose every other frame
+  X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}X.root.matrix.copy(P.b.matrix);X.root.updateMatrixWorld(true);NB3.n++;
   for(const o of X.s.out)if(o.visible){o.visible=false;hid.push(o,null)}hid.push(P.head,P.head.material);P.head.material=GONE}}
 function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
-{const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;before(c);scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
+{const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;const t0=performance.now();before(c);NB3.ms=performance.now()-t0;scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
 setInterval(()=>{for(let i=NB3R.length-1;i>=0;i--){const P=NB3R[i];if(P.g.parent){P.nb3x=0;continue}drop(P);if((P.nb3x=(P.nb3x||0)+1)>20)NB3R.splice(i,1)}},3000);
 NB3.set=v=>{NB3.on=!!v;save('ndm-nb3',v?1:0)};window.NB3=NB3;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
