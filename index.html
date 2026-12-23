@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.200-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.203-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8474,6 +8474,33 @@ function nb13Sweep(root){if(!NB13.on||typeof NC==='undefined'||!NC.V||!NC.geo)re
 NB13.set=v=>{NB13.on=!!v;try{localStorage.setItem('ndm-nb13',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.nb13g0&&!v){o.geometry=o.userData.nb13g0;delete o.userData.nb13g0;o.userData.nb13d=0}});if(v)nb13Sweep()};
 window.NB13=NB13;window.nb13Sweep=nb13Sweep;setInterval(()=>{try{nb13Sweep()}catch(e){}},1500);
 
+// ========== v10.185 CL15: NPC clothes in quieter, era-true colours; the hero keeps full colour ==========
+// Costume panel (Claude playing a costume designer and a colourist): NPCs had primary colours with a wide white sheen, so they outshone the
+// hero and read as plastic toys. Each era gets a saturation and brightness ceiling taken from what its cloth could look like
+// (1897 plant dyes and undyed cotton, 1950 faded army dye and cotton, 1970 early synthetics, now). A colour above the ceiling is
+// brought under it and made a little deeper rather than paler (indigo, not periwinkle). Cloth sheen is cut to a cotton/knit level.
+// Whites and near-greys keep their brightness. The player's own character is never touched. Off: localStorage ndm-cl15=off.
+const CL15={on:(()=>{try{return localStorage.getItem('ndm-cl15')!=='off'}catch(e){return true}})(),n:0,
+ // era: [saturation ceiling, brightness ceiling for coloured cloth, how much deeper a too-strong colour becomes]
+ E:{'1897':[.45,.82,.3],'1950':[.38,.78,.3],'1970':[.5,.84,.28],'now':[.55,.85,.25]},sh:8,spec:.08,C:new Map()};
+function cl15Col(c,e){const E=CL15.E[e]||CL15.E.now,hsv=[0,0,0];const r=c.r,g=c.g,b=c.b,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let s=mx?d/mx:0,v=mx;
+ if(s<.22)return false;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;if(h<0)h+=1}
+ let s2=Math.min(s,E[0]),v2=Math.min(v,E[1]);if(s>E[0])v2*=1-E[2]*(s-E[0])/(1-E[0]);if(Math.abs(s2-s)<.01&&Math.abs(v2-v)<.01)return false;
+ const i=Math.floor(h*6),f=h*6-i,p=v2*(1-s2),q=v2*(1-f*s2),t=v2*(1-(1-f)*s2),R=[[v2,t,p],[q,v2,p],[p,v2,t],[p,q,v2],[t,p,v2],[v2,p,q]][i%6];c.setRGB(R[0],R[1],R[2]);return true}
+function cl15Apply(P,e){if(!P||!P.g||P.cl15||(typeof player!=='undefined'&&P===player)||P.ds14m||(window.DS14&&DS14.M&&DS14.M.includes(P)))return;P.cl15=e||era;const skin=P.head&&P.head.material&&P.head.material.color,hair=new Set();
+ (P.hair||[]).forEach(h=>h&&h.traverse&&h.traverse(o=>{if(o.material)hair.add(o.material)}));
+ P.g.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||o===P.head||o.parent===P.head)return;const m=o.material;
+  if(hair.has(m)||m.map||!m.color||(m.transparent&&m.opacity<.95)||(skin&&m.color.equals(skin)))return;
+  const ck=m.uuid+'|'+P.cl15;let m2=CL15.C.get(ck);if(m2===null)return;if(m2){o.userData.cl15m0=m;o.material=m2;CL15.n++;return}m2=m.clone();m2.onBeforeCompile=m.onBeforeCompile;if(m.customProgramCacheKey)m2.customProgramCacheKey=m.customProgramCacheKey;m2.userData=Object.assign({},m.userData);
+  let ch=cl15Col(m2.color,P.cl15);if(m2.isMeshPhongMaterial){if(m2.shininess>CL15.sh){m2.shininess=CL15.sh;ch=true}if(m2.specular&&Math.max(m2.specular.r,m2.specular.g,m2.specular.b)>CL15.spec){m2.specular.multiplyScalar(CL15.spec/Math.max(m2.specular.r,m2.specular.g,m2.specular.b));ch=true}}
+  if(m2.isMeshStandardMaterial){if(m2.roughness<.85){m2.roughness=.85;ch=true}if(m2.metalness>.05){m2.metalness=.05;ch=true}}
+  if(!ch){m2.dispose();CL15.C.set(ck,null);return}CL15.C.set(ck,m2);o.userData.cl15m0=m;o.material=m2;CL15.n++})}
+function cl15Undo(P){if(!P||!P.g)return;P.g.traverse(o=>{if(o.userData.cl15m0){o.material=o.userData.cl15m0;delete o.userData.cl15m0}});delete P.cl15}
+{const _p=person;person=function(...a){const P=_p.apply(this,a);try{if(CL15.on&&P&&P.g){const e=era;setTimeout(()=>{try{if(CL15.on&&P!==player)cl15Apply(P,e)}catch(x){}},0)}}catch(x){}return P}}
+CL15.all=()=>{const S=new Set();for(const k of['npcs','plazaWalkers','idlers','crowd'])try{const A=eval(k);if(Array.isArray(A))A.forEach(p=>p&&p.g&&S.add(p))}catch(e){}if(typeof LINE!=='undefined')LINE.forEach(p=>S.add(p));return[...S]};
+CL15.set=v=>{CL15.on=!!v;try{localStorage.setItem('ndm-cl15',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.cl15m0&&!v){o.material=o.userData.cl15m0;delete o.userData.cl15m0}});if(!v){CL15.C.forEach(m=>m&&m.dispose());CL15.C.clear();CL15.all().forEach(P=>delete P.cl15)}else CL15.all().forEach(P=>cl15Apply(P,era))};
+window.CL15=CL15;window.cl15Apply=cl15Apply;setInterval(()=>{if(!CL15.on||typeof player==='undefined'||!player)return;try{for(const P of CL15.all())if(!P.cl15&&P!==player)cl15Apply(P,era)}catch(e){}},2000);
+
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -9704,8 +9731,8 @@ function tickBody(){
     else{const k=(Math.sin(t*.8)+1)/2;P.arms[1].rotation.x=-1.4*Math.max(0,k*1.6-.6);P.arms[0].rotation.x=-.5}
     const show=d<26&&!tour;if(show){a.t+=dt;const ln=a.f.lines[a.i][0],hold=a.sp&&(talkBusy()||performance.now()-(a.vEnd||0)<600)&&a.t<25;if(a.t>Math.max(4.5,readT(ln)+1.5)&&!hold){a.t=0;a.i=(a.i+1)%a.f.lines.length;a.sp=0}if(d<8&&a.said!==a.i){a.said=a.i;a.sp=1;const v=VOICE[a.f.id]||[1,1,{g:'m',a:'adult'}];say(a.f.lines[a.i][0],'ko',v[0],v[1],Object.assign({},v[2],{at:[a.f.px,a.f.pz,12],who:a}));/* v10.116 NPC stage 3: people standing where the voice is loud enough turn, listen or come closer */if(typeof n11Emit==='function')SAFE(()=>n11Emit('figure',a.f.px,a.f.pz,{src:[P]}))}
       tmpV.set(a.f.px,P.g.position.y+(P.hy+.55)*P.g.scale.y,a.f.pz).project(camera);
-      if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(TC(l))}<small>${tr('출처')}: ${esc(SRC[s0][0])}</small>`}
-        a.el.style.transform=`translate(-50%,-100%) translate(${(tmpV.x+1)/2*innerWidth}px,${(1-tmpV.y)/2*innerHeight}px)`;a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false}else a.el.hidden=true}
+      if(tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1){const[l,s0]=a.f.lines[a.i];if(a.el._i!==a.i){a.el._i=a.i;a.el._w=0;a.el.innerHTML=`<b>${esc(fN(a.f).replace(/ \(.*\)|\(.*\)/,''))}</b>${esc(TC(l))}<small>${tr('출처')}: ${esc(SRC[s0][0])}</small>`}
+        /* v10.203: a figure's speech bubble stays inside the screen instead of running off the edge */{const w=a.el._w||0,cx=(tmpV.x+1)/2*innerWidth,x=w?Math.min(innerWidth-w/2-6,Math.max(w/2+6,cx)):cx;a.el.style.transform=`translate(-50%,-100%) translate(${x}px,${(1-tmpV.y)/2*innerHeight}px)`}a.el.style.opacity=Math.min(1,(26-d)/6);a.el.hidden=false;if(!a.el._w)a.el._w=a.el.offsetWidth}else a.el.hidden=true}
     else a.el.hidden=true}
   for(const b of bags){if(!b.g.visible)continue;b.g.rotation.y=t*1.5;b.g.position.y=.9+Math.sin(t*2+b.x)*.12;if(Math.hypot(b.x-pos.x,b.z-pos.z)<1.7&&pos.y<1.2){b.g.visible=false;bagGot.add(b.id);save('ndm-bok',[...bagGot]);toast(TCF('복주머니 {0}/12 · {1}이 들어왔어요',bagGot.size,TC(['재물 복','건강 복','웃음 복','장사 복','인연 복','합격 복'][bagGot.size%6])));earn(rndWon(2000,8000),'복주머니');checkQuests()}}
   if(race){race.t+=dt;if(race.t<0)raceEl.innerHTML=`${Math.ceil(-race.t)}<br><small>${TC('숭례문까지 달리세요')}</small>`;else{raceEl.innerHTML=`${TCF('{0}초',race.t.toFixed(1))}<br><small>${TCF('목표 45초 · 최고 {0}',best?TCF('{0}초',best.toFixed(1)):TC('없음'))}</small>`;
@@ -9874,6 +9901,7 @@ HT9.found=new Set(load('ndm-ht9find',[]));
  const ARR=['↑','↗','→','↘','↓','↙','←','↖'];let hold=0,lastT=performance.now();
  const tick=()=>{const now=performance.now(),dt=Math.min(.2,(now-lastT)/1000);lastT=now;let txt='',tg=null;
   try{/* v10.195 (user 2026-12-23 "조금 걸어가야 완료되게"): count the distance actually walked; jumps over 3m (teleport, era switch) don't count */if(player&&pos){const lp=HT9.lp;if(lp){const d=Math.hypot(pos.x-lp[0],pos.z-lp[1]);if(d<3)HT9.walk=(HT9.walk||0)+d}HT9.lp=[pos.x,pos.z]}
+   /* v10.203 (evaluation: the hint band covered the gate on the first screen): the chip waits until the player has walked 8m, when the first step can count */if((HT9.walk||0)<8){chip.hidden=true;HT9.tgt=null;return}
    if(!player||window.__in||(typeof AT9!=='undefined'&&AT9.on)||tour||!card.hidden){chip.hidden=true;HT9.tgt=null;return}
    const cf=new THREE.Vector3();camera.getWorldDirection(cf);
    // look for it, near the gate
@@ -12088,10 +12116,98 @@ if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wall
 DR15.set=h=>{DR15.h=h;DR15.ph='';DR15.nt=0};DR15.force=()=>{DR15.nt=0;DR15.cd.clear()};DR15.near=()=>{DR15.told.clear();DR15.first.clear()};DR15.buy=()=>{const V=idlers.filter(drVend).filter(v=>v.g.visible).sort((a,b)=>a.g.position.distanceTo(pos)-b.g.position.distanceTo(pos))[0];drBought(V);return!!V};
 DR15.sky=k=>{if(k==='night'){ENV9.duskT=0;setNight(true)}else{setNight(false);ENV9.duskT=k==='dusk'?1:0;ENV9.lab=''}};DR15.sum=()=>({h:+DR15.h.toFixed(2),ph:drPhase(),st:DR15.st,ms:+DR15.ms.toFixed(3)});
 
+// ---------- v10.202 AG16: the market remembers your yesterday (NPC stage 4 prep, strategy team step 2026-12-24) ----------
+// A small day journal kept in this browser only (localStorage 'ndm-ag16', last 7 days, nothing leaves the device):
+// what you bought (item and kind of stall), which old eras you visited, a docent tour, the plaza busking.
+// Stage-4 skeleton, three steps: know(V) = only what this listener could have heard (a modern keeper hears market talk:
+// what you bought at other stalls, that you went "back in time", a tour, the busking; never what you did in their own stall,
+// which MEM14 already says), plan(V) = the facts scored by salience (recent, fits their trade, not yet told today, a little chance),
+// say = one line, once per keeper per visit, at most 2 a visit and one every 40 s. A later LLM step would replace only plan/say.
+const AG16={on:1,k:'ndm-ag16',d:null,said:new Set(),n:0,mt:0,nt:0,seenShow:0,st:{rec:0,said:0,skip:0},last:null,ms:0};window.AG16=AG16;
+function agDay(off){const d=new Date(Date.now()-(off||0)*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function agLoad(){if(AG16.d)return AG16.d;let d=null;try{d=JSON.parse(localStorage.getItem(AG16.k)||'null')}catch(e){}if(!d||typeof d!=='object')d={};d.days=d.days||{};d.told=d.told||{};return AG16.d=d}
+function agSave(){const d=agLoad();const K=Object.keys(d.days).sort();while(K.length>7)delete d.days[K.shift()];for(const k of Object.keys(d.told))if(k!==agDay())delete d.told[k];try{localStorage.setItem(AG16.k,JSON.stringify(d))}catch(e){}}
+function agToday(){const d=agLoad(),k=agDay();return d.days[k]||(d.days[k]={eras:[],buys:[],tour:0,show:0})}
+function agRec(kind,v){if(!AG16.on)return;const T=agToday();
+ if(kind==='era'){if(v!=='now'&&!T.eras.includes(v))T.eras.push(v);else return}
+ else if(kind==='buy'){if(!v||!v.n)return;if(T.buys.length>=12)T.buys.shift();T.buys.push(v)}
+ else if(kind==='tour'){if(T.tour)return;T.tour=1}else if(kind==='show'){if(T.show)return;T.show=1}
+ AG16.st.rec++;agSave()}
+// the most recent earlier day (within the 7 kept)
+function agPrev(){const d=agLoad(),today=agDay();const K=Object.keys(d.days).filter(k=>k<today).sort();if(!K.length)return null;const k=K[K.length-1];return{k,gap:Math.round((Date.parse(today)-Date.parse(k))/864e5),D:d.days[k]}}
+const AGL={ko:{y:'어제',p:'지난번에',food:'{t} {0} 드셨다면서요? 오늘은 우리 집 것도 맛보세요~',goods:'{t} {0} 사셨다면서요? 시장에 소문났어요~',
+  era:'{t} 옛날 남대문 다녀오셨다면서요? 그땐 어땠어요?',e97:'{t} 1897년 남대문까지 다녀오셨다고요? 그땐 성벽도 있었다던데!',tour:'{t} 해설 들으며 한 바퀴 도셨죠? 오늘은 천천히 구경하세요.',show:'{t} 광장 공연 보셨어요? 사람 엄청 많았죠!'},
+ en:{y:'yesterday',p:'last time',food:'I hear you had {0} {t}? Try ours today~',goods:'I hear you bought {0} {t}? Word gets around the market~',
+  era:'I hear you went back to old Namdaemun {t}? What was it like?',e97:'You went all the way back to 1897 {t}? They say the city wall still stood then!',tour:'You did the guided walk {t}, right? Take it slow today.',show:'Did you catch the show on the plaza {t}? What a crowd!'},
+ ja:{y:'昨日',p:'この前',food:'{t}{0}を食べたんだって?今日はうちのも味見してね〜',goods:'{t}{0}を買ったんだって?市場で評判だよ〜',
+  era:'{t}昔の南大門に行ってきたんだって?どうだった?',e97:'{t}1897年の南大門まで行ったって?その頃は城壁もあったらしいね!',tour:'{t}ガイドと一回りしたよね?今日はゆっくり見てってね。',show:'{t}広場のライブ見た?すごい人だったね!'},
+ zh:{y:'昨天',p:'上次',food:'听说你{t}吃了{0}?今天也尝尝我们家的吧~',goods:'听说你{t}买了{0}?市场里都传开了~',
+  era:'听说你{t}去了从前的南大门?那时候怎么样?',e97:'你{t}一直回到1897年的南大门了?听说那时还有城墙呢!',tour:'你{t}跟着讲解转了一圈吧?今天慢慢逛。',show:'你{t}看了广场的演出吗?人可多了!'}};
+function agL(){return AGL[LANG]||AGL.ko}
+function agVend(V){return V&&(V.act==='vend'||V.act==='cook'||V.act==='staff')}
+// step 1, know: what this keeper could have heard about you
+function agKnow(V,P){const F=[];const D=P.D,k=V.k14||null;
+ for(const b of D.buys){if(k&&b.k===k)continue;F.push({id:'buy:'+b.n,kind:b.c==='food'?'food':'goods',arg:b.n,rel:(b.c==='food')===(V.act==='cook')?.5:.2})}
+ for(const e of D.eras)F.push({id:'era:'+e,kind:e==='1897'?'e97':'era',rel:.35});
+ if(D.tour)F.push({id:'tour',kind:'tour',rel:.25});if(D.show)F.push({id:'show',kind:'show',rel:.45});return F}
+// step 2, plan: score by salience
+function agPlan(V,P){const told=agLoad().told[agDay()]||[];let best=null,bs=-1;const rec=P.gap<=1?.5:P.gap<4?.3:.15;
+ for(const f of agKnow(V,P)){if(told.includes(f.id))continue;const s=rec+f.rel+rnd()*.2;if(s>bs){bs=s;best=f}}return best}
+// step 3, say
+function agSay(V,f,P){const L=agL(),t=P.gap<=1?L.y:L.p;let s=L[f.kind].replace('{t}',t);if(f.arg)s=s.replace('{0}',typeof TC==='function'?TC(f.arg):f.arg);
+ try{rx10Do(V,'face',3,0);rx10Do(V,'nod',1.1,.3)}catch(e){}V.pk='offer';V.pt=2.5;emote(V,s,2.6,1);
+ const d=agLoad(),k=agDay();(d.told[k]=d.told[k]||[]).push(f.id);agSave();AG16.st.said++;AG16.n++;AG16.last=s;try{if(window.DR15)DR15.told.add(V)}catch(e){}}
+function ag16Tick(){if(!AG16.on||!player)return;const now=Date.now();if(now<AG16.nt)return;AG16.nt=now+500;const t0=performance.now();
+ try{if(window.DS14&&DS14.S&&DS14.M&&DS14.M[0]&&DS14.M[0].g.visible&&!agToday().show){const q=DS14.M[0].g.position;if(Math.hypot(q.x-pos.x,q.z-pos.z)<28)agRec('show')}}catch(e){}
+ if(era!=='now'||drive||ride||window.__in||(typeof tour!=='undefined'&&tour)||AG16.n>=2||now<AG16.mt)return;
+ const P=agPrev();if(!P)return;let best=null,bd=4.2;
+ for(const V of idlers){if(!agVend(V)||!V.g.visible||AG16.said.has(V))continue;const p=V.g.position,d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<bd){bd=d;best=V}}
+ if(!best)return;AG16.said.add(best);
+ if(best.k14&&window.MEM14&&MEM14.seen.has(best.k14)){AG16.st.skip++;return}
+ const f=agPlan(best,P);if(!f){AG16.st.skip++;return}AG16.mt=now+40000;setTimeout(()=>SAFE(()=>{if(best.g.visible)agSay(best,f,P)}),700);AG16.ms=performance.now()-t0}
+{const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>ag16Tick())}}
+{const _s=setEra;setEra=function(id){const r=_s.apply(this,arguments);try{agRec('era',id)}catch(e){}return r}}
+{const _t=startTour;startTour=function(){const r=_t.apply(this,arguments);try{agRec('tour')}catch(e){}return r}}
+function agShop(){try{if(typeof openPos!=='undefined'&&openPos){let best=null,bd=6;for(const n of idlers){if(!agVend(n)||!n.g.visible)continue;const dd=Math.hypot(n.g.position.x-openPos[0],n.g.position.z-openPos[1]);if(dd<bd){bd=dd;best=n}}return best}}catch(e){}return null}
+function agBuy(id){const V=agShop();const n=rawName(id);if(!n)return;agRec('buy',{n,k:V?(V.k14||((V.era8||era)+':'+Math.round(V.g.position.x)+','+Math.round(V.g.position.z))):'',c:V&&V.act==='cook'?'food':'goods'})}
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b.apply(this,arguments);try{if(wallet<w0)agBuy(id)}catch(e){}return r}}
+{const _c=buyCart;buyCart=function(){const ids=typeof selIds==='function'?selIds():[],w0=wallet;const r=_c.apply(this,arguments);try{if(wallet<w0)ids.forEach(agBuy)}catch(e){}return r}}
+if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wallet;const r=_h.apply(this,arguments);try{if(wallet<w0)agBuy(id)}catch(e){}return r}}
+// test hooks: AG16.fake(gap) writes a past day, AG16.reset() clears this visit's limits
+AG16.fake=(gap,D)=>{const d=agLoad();d.days[agDay(gap||1)]=D||{eras:['1897'],buys:[{n:'호떡',k:'x',c:'food'},{n:'스카프',k:'y',c:'goods'}],tour:1,show:1};d.told={};agSave()};
+AG16.reset=()=>{AG16.said.clear();AG16.n=0;AG16.mt=0;AG16.nt=0;try{MEM14.seen.clear()}catch(e){}};AG16.dump=()=>agLoad();AG16.sum=()=>({st:AG16.st,last:AG16.last,today:agToday(),ms:+AG16.ms.toFixed(3)});
+
 }
 }
 </script>
 <div id="hitFx" hidden></div>
-<script src="dc11.js"></script>
+<script>/* VC1 접속자 수(2026-12-24 사용자 요청: 누적 접속·누적 접속자·오늘 접속자). 계정 없는 무료 집계 서비스 Abacus에 숫자만 올린다(기기 번호·이름·위치는 보내지 않음).
+   누적 접속 = 열 때마다(같은 탭에서 다시 열면 세지 않음), 누적 접속자 = 이 기기에서 처음 열 때 한 번, 오늘 접속자 = 이 기기에서 오늘(한국 시간) 처음 열 때 한 번.
+   공개판도 켬(2026-12-24 사용자 카드 'Abacus (계정 없음, 무료)'). 개발판은 따로 센다(ndm-dev). 끄기: window.NDM_COUNTER=false */(function(){
+var PUB_ON=false/* public build: off until the privacy page is filled in */,isPub=/github\.io$/.test(location.hostname);if(window.NDM_COUNTER===false||(isPub&&!PUB_ON))return;
+var API='https://abacus.jasoncameron.dev',NS=isPub?'namdaemun-metaverse-pub':'namdaemun-metaverse-dev';
+function L(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function S(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+var day=new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,''),V={};
+try{V=JSON.parse(L('ndm-vc-last')||'{}')}catch(e){}
+var T={ko:['오늘 {t}명','누적 {u}명','누적 접속 {v}회'],en:['Today {t}','Visitors {u}','Visits {v}'],ja:['今日 {t}人','累計 {u}人','累計アクセス {v}回'],zh:['今日 {t}人','累计 {u}人','累计访问 {v}次']};
+function lang(){var l=(document.documentElement.lang||'').slice(0,2);if(!T[l]){try{l=JSON.parse(L('ndm-lang')||'"ko"')}catch(e){}}return T[l]?l:'ko'}
+function fmt(n){return n==null?'…':Number(n).toLocaleString()}
+function text(){var t=T[lang()];return [t[0].replace('{t}',fmt(V.t)),t[1].replace('{u}',fmt(V.u)),t[2].replace('{v}',fmt(V.v))].join(' · ')}
+function draw(){if(V.t==null&&V.u==null&&V.v==null)return;var tx=text();
+ var a=document.getElementById('vc1');if(!a){var ld=document.getElementById('loading');if(ld){a=document.createElement('p');a.id='vc1';a.setAttribute('data-noi18n','');a.style.cssText='margin:10px auto 0;font-size:12px;color:var(--mute,#888);letter-spacing:.02em';ld.appendChild(a)}}if(a)a.textContent=tx;
+ var b=document.getElementById('vc1b');if(!b){b=document.createElement('div');b.id='vc1b';b.setAttribute('data-noi18n','');b.style.cssText='position:fixed;right:52px;top:58px;font-size:10px;line-height:14px;padding:0 6px;border-radius:7px;background:rgba(20,26,36,.38);color:#fff;opacity:.85;pointer-events:none;z-index:3';document.body.appendChild(b)}b.textContent=tx}
+function call(op,key){var c=window.AbortController?new AbortController():null;var to=setTimeout(function(){c&&c.abort()},6000);
+ return fetch(API+'/'+op+'/'+NS+'/'+key,{signal:c&&c.signal,cache:'no-store'}).then(function(r){clearTimeout(to);if(op==='get'&&r.status===404)return{value:0};if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){return +j.value||0})}
+function go(){
+ var hv=!S('ndm-vc-s'),hu=!L('ndm-vc-first'),ht=L('ndm-vc-day')!==day;
+ Promise.all([call(hv?'hit':'get','visits').then(function(n){V.v=n;if(hv)S('ndm-vc-s','1')}),
+  call(hu?'hit':'get','users').then(function(n){V.u=n;if(hu)L('ndm-vc-first',String(Date.now()))}),
+  call(ht?'hit':'get','d'+day).then(function(n){V.t=n;if(ht)L('ndm-vc-day',day)})].map(function(p){return p.catch(function(){})}))
+ .then(function(){V.day=day;L('ndm-vc-last',JSON.stringify(V));draw()})}
+if(V.day!==day)V.t=null;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){draw();go()});else{draw();go()}
+try{new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(e){}window.NDMVisits={get:function(){return V},refresh:go};
+})();</script><script src="dc11.js"></script>
 </body>
 </html>
