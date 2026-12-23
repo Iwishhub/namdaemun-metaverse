@@ -18,7 +18,7 @@ header p{margin:0 0 12px;max-width:44em}
 svg{display:block;width:100%;height:auto}
 main{padding:0 max(4vw,16px) 40px}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cols{position:sticky;top:0;background:var(--near);color:var(--on);margin:0 calc(-1*max(4vw,16px));padding:10px max(4vw,16px);z-index:1;font-weight:600;text-align:center;font-size:15px}
+.cols{position:sticky;top:0;background:var(--near);color:var(--on);margin:0 calc(50% - 50vw);padding:10px calc(50vw - 50%);z-index:1;font-weight:600;text-align:center;font-size:15px}
 h2{font:700 22px/1.2 "Gowun Batang",serif;margin:22px 0 8px}
 h2 small{font:400 14px "IBM Plex Sans KR",sans-serif;color:var(--soft);margin-left:6px}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:6px}
@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .t b{font-size:16px;line-height:1.25;word-break:keep-all}.t span{font-size:13px;opacity:.92;word-break:keep-all}
 .t i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#fff}
 .t[aria-pressed=true]{outline:4px solid var(--red);outline-offset:-1px}
-.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);margin:26px calc(-1*max(4vw,16px)) 0;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);margin:26px calc(50% - 50vw) 0;padding:10px calc(50vw - 50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar button{padding:0 14px;background:light-dark(#eadfc8,#2b3a4c)}
 .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #stop{background:var(--red);color:#fff;font-weight:600}
