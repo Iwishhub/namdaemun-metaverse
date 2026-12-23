@@ -117,3 +117,4 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Download: `lean()` in build-game.js rounds the models, 7.0 to 4.9 MB as files, about 3.7 MB gzipped.
 - `samoG` in worn.js: the official's hat of the two historical figures.
 - Tests: `jit.js`, `wj.js` (trembling), `gov.js` (levels), `mem.js` (memory over two rounds of all times).
+- v10.222: `handful()` makes a body look through its hands again as soon as something is picked up or put down (before, up to 1.2 s later). A hanbok keeps its full walking step (`soft(a,.46,.12)`), so the feet slide no more than those of the old body; the back of a robe lifts for the heel in a run. Tests: `pick.js`, `slip.js`, `robe-run.js`.
