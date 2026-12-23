@@ -232,15 +232,13 @@ def clap_hit():
     n = int(.3 * SR); t = np.arange(n) / SR; e = np.exp(-t / .075) * .6
     for d in (0, .010, .021): e += (t >= d) * np.exp(-np.maximum(0, t - d) / .005)
     x = np.c_[rng.normal(size=n), rng.normal(size=n)]; return filt(filt(x, 'high', 900), 'low', 7500) * e[:, None] * .3
-def hey():                             # a small crowd: formant-filtered detuned voices
-    n = int(.34 * SR); t = np.arange(n) / SR; y = np.zeros((n, 2))
-    for f0 in (196, 247, 294, 330, 392, 440):
-        for _ in range(2):
-            f = f0 * rng.uniform(.98, 1.02) * (1 + .10 * np.exp(-t / .03) - .22 * t / .34)
-            x = 2 * ((np.cumsum(f) / SR + rng.random()) % 1) - 1; x += rng.normal(size=n) * .15; d = int(rng.uniform(0, .018) * SR)
-            v = sum(g * filt(x, 'bandpass', (c * .88, c * 1.12)) for c, g in ((560, 1), (1850, .8), (2600, .5))); v = np.r_[np.zeros(d), v[:n - d]]
-            p = rng.uniform(.1, .9); y += np.c_[v * np.cos(p * np.pi / 2), v * np.sin(p * np.pi / 2)]
-    return y * (np.minimum(1, t / .015) * np.exp(-np.maximum(0, t - .13) / .06))[:, None] * .5
+def crowd_clap():                      # fourteen people clapping, each a little early or late, spread left to right
+    n = int(.22 * SR); t = np.arange(n) / SR; y = np.zeros((n, 2))
+    for _ in range(14):
+        c = rng.uniform(900, 2300); d = int(abs(rng.normal(0, .009)) * SR); p = rng.uniform(.05, .95)
+        v = filt(rng.normal(size=n), 'bandpass', (c * .7, c * 1.5)) * np.exp(-t / rng.uniform(.012, .03)); v = np.r_[np.zeros(d), v[:n - d]]
+        y += np.c_[v * np.cos(p * np.pi / 2), v * np.sin(p * np.pi / 2)] * rng.uniform(.5, 1)
+    return y
 
 def drums_e():
     K = np.zeros((N, 2)); Cx = np.zeros((N, 2)); kt = []
@@ -304,12 +302,12 @@ def fx():
         m = int(1.1 * SR); t = np.arange(m) / SR; put(y, b * BAR, np.sin(2 * np.pi * (38 * t + 60 * .06 * (1 - np.exp(-t / .06)))) * np.exp(-t / .3) * .55)
         put(y, b * BAR, filt(np.c_[rng.normal(size=m), rng.normal(size=m)], 'high', 3500) * np.exp(-t / .35)[:, None] * .16)
     return y
-def shouts():
+def crowd():                           # the audience claps along where the chorus answers itself (no voices: synthetic shouts sounded like quacking)
     y = np.zeros((N, 2))
-    for b in BREAK: put(y, T(b, 12), hey() * 1.2)
+    for b in BREAK: [put(y, T(b, s), crowd_clap()) for s in (12, 14)]
     for b in range(8, LAST):
-        if b % 2 and b not in BREAK: [put(y, T(b, s), hey()) for s in ((4, 12) if b >= 16 else (12,))]
-    put(y, LAST * BAR, hey() * 1.2); return y
+        if b % 2 and b not in BREAK: [put(y, T(b, s), crowd_clap()) for s in ((4, 6, 12, 14) if b >= 16 else (12, 14))]
+    put(y, LAST * BAR, crowd_clap() * 1.2); return y
 
 # ---------- mix ----------
 def room(sec, pre, seed):
@@ -338,7 +336,7 @@ def build():
      'bells': (width(sampled('bells', 11, bells()), 1.3), -23, 500, .3, .28),
      'pads': (pads(), -22.5, 220, .8, .15),
      'lead': (L, -14, 260, .2, .15), 'harmony': (width(Hm, 1.4), -20, 300, .3, .2),
-     'shouts': (shouts(), -14, 300, 0, .22), 'fx': (fx(), -20, 28, .2, .15)}
+     'crowd': (crowd(), -19, 500, 0, .2), 'fx': (fx(), -20, 28, .2, .15)}
     duck = np.zeros(N)
     for t in kt:
         i = int(t * SR); m = min(N - i, int(BEAT * .8 * SR)); x = np.arange(m) / m; duck[i:i + m] = np.minimum(1, x * 60) * (1 - x) ** 1.6
