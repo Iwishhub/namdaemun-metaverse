@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>남대문 배경음악 열두 곡</title>
+<meta name="claude:search" content="남대문 메타버스의 새 배경음악 열두 곡을 눌러서 듣는 페이지. 네 시대(1897, 1950년대, 1970년대, 지금)와 세 장소(숭례문 앞, 골목, 시장 한복판)를 고르면 곡이 이어지며 바뀐다. 밤, 소나기, 도슨트가 말할 때의 소리도 들어 볼 수 있다. 게임 배경음악 플레이어, 장소별 음악 지도.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf6ea,#17202b);--ink:light-dark(#22201c,#f4ead8);--soft:light-dark(#6a6152,#b9b09d);--sky:light-dark(#f3b562,#22344b);--far:light-dark(#d98a4b,#2d4560);--near:light-dark(#2f5d62,#0f1822);--red:#c2412d;--on:#fff7e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sky);color:light-dark(#2a1608,#f4ead8);padding:28px max(4vw,16px) 0}
+.in{max-width:1080px;margin:0 auto}
+h1{font:700 clamp(32px,6vw,52px)/1.08 "Gowun Batang",serif;margin:0 0 8px}
+header p{margin:0 0 12px;max-width:44em}
+svg{display:block;width:100%;height:auto}
+main{padding:0 max(4vw,16px) 40px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cols{position:sticky;top:0;background:var(--near);color:var(--on);margin:0 calc(-1*max(4vw,16px));padding:10px max(4vw,16px);z-index:1;font-weight:600;text-align:center;font-size:15px}
+h2{font:700 22px/1.2 "Gowun Batang",serif;margin:22px 0 8px}
+h2 small{font:400 14px "IBM Plex Sans KR",sans-serif;color:var(--soft);margin-left:6px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:6px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.t{text-align:left;padding:12px;min-height:104px;color:var(--on);display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--c);position:relative;overflow:hidden}
+.t b{font-size:16px;line-height:1.25;word-break:keep-all}.t span{font-size:13px;opacity:.92;word-break:keep-all}
+.t i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#fff}
+.t[aria-pressed=true]{outline:4px solid var(--red);outline-offset:-1px}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);margin:26px calc(-1*max(4vw,16px)) 0;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{padding:0 14px;background:light-dark(#eadfc8,#2b3a4c)}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#stop{background:var(--red);color:#fff;font-weight:600}
+#vol{flex:1 1 120px;height:44px;accent-color:var(--red)}
+#now{flex:1 1 100%;margin:0;font-size:15px}
+.note{max-width:44em}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>남대문 배경음악 열두 곡</h1>
+<p>칸을 눌러 들어 보세요. 다른 칸을 누르면 게임에서 걸어갈 때처럼 마디 끝에서 다음 곡으로 이어집니다. 모두 악기로만 연주했어요.</p>
+<svg viewBox="0 0 1080 230" role="img" aria-label="왼쪽부터 숭례문, 골목, 시장 한복판을 그린 그림">
+<path fill="var(--far)" d="M0 150q140-70 300-30t330-20 450 20v110H0z"/>
+<g fill="var(--near)">
+<path d="M40 230v-70h270v70h-95v-32a40 40 0 0 0-80 0v32z"/>
+<path d="M70 128h210v32H70zM92 66h166v30H92z"/>
+<path d="M22 134q50-8 62-38h182q12 30 62 38v-8q-34-14-44-42H66q-10 28-44 42z"/>
+<path d="M58 72q38-8 50-34h134q12 26 50 34v-8q-28-12-36-34l-81-8-81 8q-8 22-36 34z"/>
+<path d="M392 230V92l70-24v162zM640 230V60l58 26v144z"/>
+<path d="M740 230v-78h320v78z"/></g>
+<g fill="var(--on)" opacity=".85"><path d="M408 116h16v22h-16zM434 108h16v22h-16zM656 100h14v22h-14zM678 108h12v20h-12z"/></g>
+<g stroke="var(--near)" stroke-width="3" fill="none"><path d="M462 84q90 40 178-6"/></g>
+<g fill="var(--red)"><circle cx="500" cy="106" r="11"/><circle cx="550" cy="112" r="11"/><circle cx="600" cy="104" r="11"/>
+<path d="M732 152l18-44h92l8 44zM850 152l6-44h92l14 44zM962 152l-12-44h92l24 44z"/></g>
+<g fill="var(--on)"><path d="M762 152l9-44h22l-4 44zM808 152l2-44h18l4 44zM878 152l3-44h20l3 44zM926 152l-4-44h20l12 44zM986 152l-14-44h22l16 44z"/></g>
+<g fill="#e9a13b"><circle cx="780" cy="190" r="12"/><circle cx="806" cy="190" r="12"/><circle cx="793" cy="174" r="12"/><path d="M880 176h60v26h-60zM980 170h18v32h-18zM1006 176h18v26h-18z"/></g>
+</svg></div></header>
+<main><div class="in">
+<div class="cols row"><span>숭례문 앞·쉼자리</span><span>골목·먹자골목</span><span>시장 한복판</span></div>
+<div id="list"></div>
+<div class="bar"><p id="now" aria-live="polite">아직 재생하지 않았어요.</p>
+<button id="stop" type="button">멈춤</button><button id="night" type="button" aria-pressed="false">밤</button><button id="rain" type="button" aria-pressed="false">소나기</button><button id="talk" type="button" aria-pressed="false">도슨트가 말할 때</button>
+<input id="vol" type="range" min="0" max="1" step=".01" value=".7" aria-label="크기"></div>
+<h2>이렇게 만들었어요</h2>
+<p class="note">네 시대가 같은 다섯 음의 짧은 가락을 나눠 가집니다. 숭례문 앞에서는 느리고 길게, 골목에서는 가볍게, 시장 한복판에서는 모든 악기가 함께 연주해요. 선율과 화음, 장단은 새로 썼고, 연주는 공개 음악 AI가 했습니다. 1897년 음악은 옛 악기의 느낌을 살린 창작곡이며 실제 그 시절 곡이 아니에요.</p>
+</div></main>
+<script>
+{
+const $=s=>document.querySelector(s),T=/*T*/{};
+const E=[['1897','1897년','가야금·대금 느낌, 장구 장단','#8a4b2a'],['1950','1950년대','아코디언·하모니카·통기타 왈츠','#5c5a3c'],['1970','1970년대','전자 오르간·전기 기타·베이스','#a3512a'],['now','지금','마림바·전자 피아노·기타','#1f6f78']];
+const M=['calm','lane','busy'],N={'1897_calm':['숭례문의 아침','느리고 경건하게'],'1897_lane':['장터 가는 길','가볍게 걷는 장단'],'1897_busy':['창내장 큰 장날','흥겨운 장구와 북'],
+'1950_calm':['저녁 골목의 하모니카','쓸쓸하고 다정하게'],'1950_lane':['천막 사이로','소박한 아코디언'],'1950_busy':['다시 여는 시장','씩씩한 왈츠'],
+'1970_calm':['늦은 오후의 상가','나른하고 부드럽게'],'1970_lane':['도깨비시장 골목','느긋한 그루브'],'1970_busy':['북적이는 중앙상가','신나는 고고 리듬'],
+now_calm:['광장에 부는 바람','넓고 고요하게'],now_lane:['먹자골목 산책','손가락 튕기며 산책'],now_busy:['오늘의 남대문','밝고 신나게']};
+$('#list').innerHTML=E.map(([e,n,d,c])=>`<h2>${n}<small>${d}</small></h2><div class="row">${M.map(m=>{const k=e+'_'+m;return`<button type="button" class="t" style="--c:${c}" id="p_${k}" data-k="${k}" aria-pressed="false"><b>${N[k][0]}</b><span>${N[k][1]}</span><i></i></button>`}).join('')}</div>`).join('');
+let A,out,lp,cur=null,ask=0;const buf={};
+const set=()=>{if(!A)return;const n=$('#night').ariaPressed==='true',r=$('#rain').ariaPressed==='true',t=$('#talk').ariaPressed==='true';lp.frequency.setTargetAtTime(r?2200:n?5200:18000,A.currentTime,.5);out.gain.setTargetAtTime($('#vol').value*(n?.85:1)*(r?.75:1)*(t?.3:1),A.currentTime,.2)};
+const mark=k=>document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+const drop=(c,s)=>{const t=A.currentTime;c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+s);c.s.stop(t+s)};
+async function play(k){const my=++ask;if(!A){A=new(window.AudioContext||window.webkitAudioContext)();out=A.createGain();out.gain.value=0;lp=A.createBiquadFilter();lp.type='lowpass';lp.connect(out);out.connect(A.destination)}
+ A.resume();set();mark(k);$('#now').textContent=N[k][0]+' 불러오는 중…';
+ try{buf[k]??=await fetch('bgm/'+k+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>A.decodeAudioData(b))}catch(e){if(my===ask)$('#now').textContent='곡을 불러오지 못했어요. 다시 눌러 주세요.';return}
+ if(my!==ask)return;let w=.05;if(cur){const b=T[cur.k].bar;w=b-(A.currentTime-cur.t)%b}
+ $('#now').textContent=cur&&w>.4?N[k][0]+' · 이번 마디가 끝나면 이어져요':N[k][0];
+ setTimeout(()=>{if(my!==ask)return;const t=A.currentTime,s=A.createBufferSource(),g=A.createGain();s.buffer=buf[k];s.loop=true;s.loopStart=.1;s.loopEnd=.1+T[k].len;s.connect(g);g.connect(lp);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(cur?2:.3));s.start(t,.1);if(cur)drop(cur,3);cur={k,s,g,t};$('#now').textContent=N[k][0]+' 듣는 중'},w*1000)}
+$('#list').onclick=e=>{const b=e.target.closest('.t');if(b)play(b.dataset.k)};
+$('#stop').onclick=()=>{ask++;if(cur){drop(cur,.4);cur=null}mark('');$('#now').textContent='멈췄어요.'};
+for(const q of['night','rain','talk'])$('#'+q).onclick=e=>{e.target.ariaPressed=String(e.target.ariaPressed!=='true');set()};
+$('#vol').oninput=set;
+setInterval(()=>{document.querySelectorAll('.t i').forEach(i=>i.style.width=0);if(cur){const L=T[cur.k].len;$('#p_'+cur.k+' i').style.width=((A.currentTime-cur.t)%L)/L*100+'%'}},250);
+window.__p={get cur(){return cur},get A(){return A},get out(){return out}};
+}
+</script>
+</body>
+</html>
