@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.194-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.195-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -9872,11 +9872,12 @@ HT9.found=new Set(load('ndm-ht9find',[]));
 {const chip=document.createElement('div');chip.id='ht9chip';chip.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:40;background:rgba(255,248,230,.94);color:#4a3412;border:1px solid #c9a86a;border-radius:16px;padding:5px 12px;font-size:13px;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15)';chip.hidden=true;document.body.appendChild(chip);HT9.chip=chip;
  const ARR=['↑','↗','→','↘','↓','↙','←','↖'];let hold=0,lastT=performance.now();
  const tick=()=>{const now=performance.now(),dt=Math.min(.2,(now-lastT)/1000);lastT=now;let txt='',tg=null;
-  try{if(!player||window.__in||(typeof AT9!=='undefined'&&AT9.on)||tour||!card.hidden){chip.hidden=true;HT9.tgt=null;return}
+  try{/* v10.195 (user 2026-12-23 "조금 걸어가야 완료되게"): count the distance actually walked; jumps over 3m (teleport, era switch) don't count */if(player&&pos){const lp=HT9.lp;if(lp){const d=Math.hypot(pos.x-lp[0],pos.z-lp[1]);if(d<3)HT9.walk=(HT9.walk||0)+d}HT9.lp=[pos.x,pos.z]}
+   if(!player||window.__in||(typeof AT9!=='undefined'&&AT9.on)||tour||!card.hidden){chip.hidden=true;HT9.tgt=null;return}
    const cf=new THREE.Vector3();camera.getWorldDirection(cf);
    // look for it, near the gate
    if((era==='now'||era==='1897')&&Math.hypot(GC[0]-pos.x,GC[1]-pos.z)<55){const q=HTF.find(q=>!HT9.found.has(q.id));if(q){const P=q.p();if(P){const L=P.distanceTo(camera.position),n=P.clone().project(camera),inV=n.z<1&&Math.abs(n.x)<.6&&Math.abs(n.y)<.92;
-     if(inV&&L<q.r){hold+=dt;if(hold>1.2){hold=0;HT9.found.add(q.id);save('ndm-ht9find',[...HT9.found]);toast(TC('찾았어요! 사진 배지를 받았어요')+(q.a?' · '+TC(q.a):''))}}else hold=Math.max(0,hold-dt);
+     if(inV&&L<q.r&&(HT9.walk||0)>=8){hold+=dt;if(hold>1.2){hold=0;HT9.found.add(q.id);save('ndm-ht9find',[...HT9.found]);toast(TC('찾았어요! 사진 배지를 받았어요')+(q.a?' · '+TC(q.a):''))}}else hold=Math.max(0,hold-dt);
      txt=`🔎 ${TC('찾아보기')} ${HT9.found.size+1}/${HTF.length} · ${TC(q.q)}`+(hold>0?' 👀':'')}}}
    // the nearest sign not yet seen, its distance and which way
    if(!txt&&era==='now'){let b=null,bd=70;for(const m of HT9.mk){if(HT9.got.has(m.f.id))continue;const d=Math.hypot(m.x-pos.x,m.z-pos.z);if(d<bd&&d>3.5){bd=d;b=m}}
