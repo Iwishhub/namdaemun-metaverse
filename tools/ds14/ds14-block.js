@@ -288,6 +288,8 @@ function ds14Shoot(S,dt,t){const u=t-S.tp,F=S.fm,lead=DS14.M[0];let all=1;
  // the second shutter waits until she is beside the player and both have settled into the pose
  if(shot&&!S.p2){const q=S.duo&&S.F.get(S.duo.P);if(!q||(q.in&&t-q.t>1.1&&c>4.6)||c>8){S.p2=t;if(S.duo)ds14Snap(S,1);ds14Print(S)}}
  return !S.p2||t-S.p2<1}
+// the star print has no '한 장 더': the group poses once and leaves (user, 12-23). The ordinary camera keeps the button
+{const _sn=snapNow;snapNow=function(){$('#snapAgain').hidden=false;return _sn()}}
 function ds14PhotoOff(S){if(S.F)for(const[P]of S.F){guOff(P);P.legs.forEach(l=>{l.rotation.set(0,0,0)});if(P.b){P.b.rotation.set(0,0,0);P.b.position.y=0}}S.F=null;if(S.cam)S.cam.on=0;ds14Free(S)}
 // one frame: a longer lens than the game camera, the group filling the width, the gate above their heads; blockers, bubbles and tags hidden
 function ds14Snap(S,k){const F=S.fm,hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};let only=null;
@@ -319,7 +321,7 @@ function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14
   const d=new Date(),z=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate());g.textBaseline='alphabetic';g.fillStyle='#b02a63';g.font='800 50px "Noto Sans KR",sans-serif';g.fillText(TC('다시봄')+' × '+TC('남대문'),x0,y0+56);g.fillStyle='#6b6168';g.font='500 25px "Noto Sans KR",sans-serif';g.fillText(ds+' · '+TC('숭례문 광장 버스킹'),x0,y0+98);
   // the members sign in their own colour
   DSM.forEach((q,i)=>{const sx=x0+(i%2)*270,sy=y0+(cv[1]?182:0)+Math.floor(i/2)*92;if(!cv[1]&&i>1)return;g.save();g.translate(sx,cv[1]?sy:y0+160);g.rotate(-.07+.03*i);g.transform(1,0,-.22,1,0,0);g.fillStyle=q.acc;g.strokeStyle=q.acc;g.font='700 44px "Nanum Pen Script","Noto Sans KR",cursive';g.fillText(q.name,14,0);const w=g.measureText(q.name).width;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(6,14);g.bezierCurveTo(w*.4,26,w*.8,2,w+46,16);g.stroke();g.restore();g.font='30px sans-serif';g.fillText(q.mk,sx+w+34,(cv[1]?sy:y0+160)-2)});
-  const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
+  const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapAgain').hidden=true;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
 function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
  if(!DS14.next)DS14.next=t+35;const S=DS14.S;
  if(!S){const cp=ds14OK()&&czPhase();if(t<DS14.next||!ds14OK()||(cp&&cp.pre<110)){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}

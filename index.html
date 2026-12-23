@@ -238,7 +238,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.186</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.191</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -355,7 +355,7 @@ function blocked(x,z){
   if(bldAt(x,z)&&!inPass(x,z))return true;
   if(pip(x,z,gateFoot)){const[lx,lz]=toGate(x,z);if(Math.abs(lz)>2.5)return true;if(window.__doorShut&&Math.abs(lx+3)<.5)return true}
   const E8=window.__era||'now';if(WALLE(E8))for(const w of walls)for(let i=0;i<w.length-1;i++)if(segDist(x,z,w[i],w[i+1])[0]<2.4)return true;
-  if(window.__era==='1897'){const gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],dx=x-GC[0],dz=z-GC[1],al=dx*gv[0]+dz*gv[1],ac=dx*gu[0]+dz*gu[1];if(Math.abs(al)>14*GS-.5&&Math.abs(al)<14*GS+131&&Math.abs(ac)<2.6)return true;const px=dx-gu[0]*34-gv[0]*24,pz=dz-gu[1]*34-gv[1]*24;if(Math.abs(px*gv[0]+pz*gv[1])<12&&Math.abs(px*gu[0]+pz*gu[1])<7)return true}
+  if(window.__era==='1897'){const gv=[Math.sin(GPHI),Math.cos(GPHI)],gu=[-27/42,32/42],dx=x-GC[0],dz=z-GC[1],al=dx*gv[0]+dz*gv[1],ac=dx*gu[0]+dz*gu[1],aw=-dx*gv[1]+dz*gv[0];if(Math.abs(al)>14*GS-.5&&Math.abs(al)<14*GS+131&&Math.abs(aw)<2.6)return true;const px=dx-gu[0]*34-gv[0]*24,pz=dz-gu[1]*34-gv[1]*24;if(Math.abs(px*gv[0]+pz*gv[1])<12&&Math.abs(px*gu[0]+pz*gu[1])<7)return true}
   for(const c of carts){if(c.on&&!c.on(E8))continue;if(c.st){const dx=x-c[0],dz=z-c[1];if(Math.abs(dx)>3||Math.abs(dz)>3)continue;const a=dx*c.st.ux+dz*c.st.uz,l=dx*c.st.uz-dz*c.st.ux;if(a>c.st.a0&&a<c.st.a1&&l>c.st.l0&&l<c.st.l1)return true}else if(Math.hypot(x-c[0],z-c[1])<1.5)return true}
   return false}
 const R=.4;
@@ -4692,8 +4692,16 @@ function ob97Push(){if(era!=='1897'||!OB97.length)return;const L=[EWALK,plazaWal
  const one=(g,P)=>{for(const o of OB97){const dx=g.x-o[0],dz=g.z-o[1];if(Math.abs(dx)>o[2]+.3||Math.abs(dz)>o[2]+.3)continue;const R=o[2]+(P?.25:.3),d=Math.hypot(dx,dz);if(d<R){const k=d>1e-3?1/d:0,ux=d>1e-3?dx*k:1,uz=d>1e-3?dz*k:0;g.x=o[0]+ux*R;g.z=o[1]+uz*R}}};
  for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.w8)continue;one(P.g.position,P)}
  if(typeof player!=='undefined'&&player&&!drive&&!ride){one(pos,null)}}
+// v10.188 (user 12/23 "people half inside the city wall", 1897): the road walkers follow today's streets, and one street runs through the wall
+// north-east of the gate. Anyone inside the wall band is set back on the face they came from, and a road walker turns round there.
+function wall97(x,z){const gv=[Math.sin(GPHI),Math.cos(GPHI)],dx=x-GC[0],dz=z-GC[1],al=dx*gv[0]+dz*gv[1],aw=-dx*gv[1]+dz*gv[0];if(Math.abs(al)>14*GS-.3&&Math.abs(al)<14*GS+130.5&&Math.abs(aw)<2.55)return[al,aw,gv];return null}
 function pondHide(){try{ob97Push()}catch(e){}const e=era==='1897';if(!e){for(const p of plazaWalkers)if(p.pd97){p.pd97=0;p.g.visible=true}return}
- for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;if(pond97(g.x,g.z,.85)){const q=pondPush(g.x,g.z,.9);g.x=q[0];g.z=q[1];p.pd97=1;
+ for(const a of[plazaWalkers,npcs,idlers])for(const p of a){if(!p.g||p.sit8)continue;const g=p.g.position;const W=wall97(g.x,g.z);
+  if(W){const[al,aw,gv]=W,sd=p.wl97||(aw>=0?1:-1),k=2.6*sd-aw;g.x+=-gv[1]*k;g.z+=gv[0]*k;p.wl97=sd;
+   if(p.w8){const w=p.w8,cur=[g.x,g.z];if(w.dir>0)w.b=cur;else w.a=cur;w.L=Math.max(.5,Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]));w.u=w.dir>0?1:0;w.dir=-w.dir;w.wait=.5+rnd()*1.5}
+   else if(p.dir!=null&&!(p.wt97>performance.now())){p.dir=-p.dir;p.g.rotation.y+=Math.PI;p.wt97=performance.now()+3000}
+   else if(p.tx!=null){p.tx=g.x;p.tz=g.z}continue}else if(p.wl97&&!(p.wt97>performance.now()))p.wl97=0;
+  if(pond97(g.x,g.z,.85)){const q=pondPush(g.x,g.z,.9);g.x=q[0];g.z=q[1];p.pd97=1;
   // v10.104 someone whose way runs through the pond kept walking into the rim and bouncing back; after a few bumps they change their way
   const now=performance.now()/1000;if(!p.pb97||now-p.pb97.t>2.5)p.pb97={t:now,n:0};p.pb97.n++;p.pb97.t=now;
   if(p.w8){const w=p.w8,cur=[g.x,g.z];if(w.dir>0)w.b=cur;else w.a=cur;w.L=Math.max(.5,Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]));w.u=w.dir>0?1:0;w.dir=-w.dir;w.wait=.5+rnd()*1.5;p.pb97.n=0}
@@ -9499,6 +9507,117 @@ function an1Tick(dt){AN1.fr++;
    if(far){if(o.layers.mask===1){o.layers.mask=32;PF1.hid++}}else if(o.layers.mask===32){o.layers.mask=1;PF1.hid--}}i+=2}
  PF1.i=i}
 
+// ========== HR14: 숭례문 광장 대표 장면 (1회차) ==========
+// 2013년 10월 정면 사진(Wikimedia Commons, "Sungnyemun Gate, front, 2013", CC BY-SA 3.0)에서 확인한 것만 넣는다:
+//  옛 돌과 새 돌이 섞인 육축, 대부분 새 돌인 복원 성곽과 위쪽 여장, 계단처럼 내려오는 성곽 끝과 그 위 잔디,
+//  육축 위 여장, 넓은 돌(박석) 바닥, 잔디 가장자리의 낮은 생울타리와 풀 화단, 잔디 위 바닥 조명 기구.
+// 놓은 자리와 개수는 연출이다(사람이 다니는 길을 피해 성벽 발치에 둠). 끄기: #hero=old 또는 localStorage ndm-hr14="off".
+const HR14={on:(()=>{try{return !/[#&]hero=old/.test(location.hash)&&localStorage.getItem('ndm-hr14')!=='off'}catch(e){return true}})(),n:{}};window.HR14=HR14;
+if(HR14.on)try{(()=>{
+ let sd=1398;const rr=()=>{sd=sd*16807%2147483647;return(sd-1)/2147483646};
+ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const tx=(c,rx,ry)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=maxAniso;return t};
+ const rgb=a=>`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
+ // ---- 돌 쌓기 그림: 줄마다 너비가 다른 돌, 위는 밝고 아래는 어두운 붓 자국, 옛 돌은 무리 지어 ----
+ const stone=(W,H,rows,pOld,cl,newV)=>{const c=cv(W,H),g=c.getContext('2d');g.fillStyle='#6e675b';g.fillRect(0,0,W,H);const bh=H/rows,seeds=[];
+  for(let i=0;i<cl;i++)seeds.push([rr()*W,rr()*H,(.14+rr()*.2)*W]);
+  const fld=(x,y)=>{let v=0;for(const s of seeds){let dx=Math.abs(x-s[0]);dx=Math.min(dx,W-dx);let dy=Math.abs(y-s[1]);dy=Math.min(dy,H-dy);v=Math.max(v,1-Math.hypot(dx,dy)/s[2])}return v};
+  for(let r=0;r<rows;r++){const ws=[];let sum=0;while(sum<W){const w=bh*(.95+rr()*1.5);ws.push(w);sum+=w}const k=W/sum;let x=-rr()*ws[0]*k;
+   for(const w0 of ws){const bw=w0*k,y0=r*bh,old=rr()<pOld*(.3+1.7*fld(((x+bw/2)%W+W)%W,y0+bh/2));let col;
+    if(old){const q=rr();col=q<.5?[160+rr()*14,146+rr()*12,118+rr()*12]:q<.85?[138+rr()*14,126+rr()*12,104+rr()*12]:[116+rr()*12,108+rr()*10,94+rr()*10]}
+    else{const v=newV+rr()*16;col=[v,v-1-rr()*2,v-4-rr()*5]}
+    for(const ox of[0,W]){const X=x+ox+2.5,Y=y0+2.5,w=bw-5,h=bh-5;if(X>W||X+w<0)continue;g.fillStyle=rgb(col);g.fillRect(X,Y,w,h);
+     const gr=g.createLinearGradient(0,Y,0,Y+h);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.35,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(40,30,20,.16)');g.fillStyle=gr;g.fillRect(X,Y,w,h);
+     // 넓은 붓 자국 두세 번
+     const n=2+(rr()*2|0);for(let i=0;i<n;i++){g.fillStyle=rr()<.5?`rgba(255,250,240,${.05+rr()*.07})`:`rgba(60,48,34,${.04+rr()*(old?.1:.05)})`;const sw=w*(.3+rr()*.5),sh2=h*(.18+rr()*.3);g.fillRect(X+rr()*(w-sw),Y+rr()*(h-sh2),sw,sh2)}
+     g.fillStyle='rgba(255,255,255,.30)';g.fillRect(X,Y,w,2);g.fillStyle='rgba(30,24,16,.22)';g.fillRect(X,Y+h-2,w,2);g.fillRect(X+w-2,Y,2,h)}
+    x+=bw}}
+  return c};
+ const baseTex=tx(stone(1024,1024,8,.6,7,180),1/5,1/5),wallTex=tx(stone(2048,1024,9,.12,9,180),1/12,1/6);
+ const baseMat=new THREE.MeshStandardMaterial({color:'#e6eaea',map:baseTex,roughness:.95,metalness:0,emissive:'#ffb866',emissiveMap:baseTex,emissiveIntensity:0});
+ const wallMat=new THREE.MeshStandardMaterial({color:'#e6eaea',map:wallTex,roughness:.95,metalness:0,emissive:'#ffb866',emissiveMap:wallTex,emissiveIntensity:0});
+ const wallVC=new THREE.MeshStandardMaterial({color:'#e6eaea',map:wallTex,roughness:.95,metalness:0,vertexColors:true,emissive:'#ffb866',emissiveMap:wallTex,emissiveIntensity:0});
+ baseM.material=baseMat;
+ // ---- 상자 여러 개를 한 덩어리로(색과 미터 단위 무늬 좌표 포함) ----
+ const merge=parts=>{const P=[],N=[],U=[],C=[];for(const[w,h,d,x,y,z,col,ry,u0]of parts){const b=new THREE.BoxGeometry(w,h,d).toNonIndexed(),p=b.attributes.position,n=b.attributes.normal,cs=Math.cos(ry||0),sn=Math.sin(ry||0),cc=col||[1,1,1];
+   for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),nx=n.getX(i),ny=n.getY(i),nz=n.getZ(i);P.push(px*cs+pz*sn+x,py+y,-px*sn+pz*cs+z);N.push(nx*cs+nz*sn,ny,-nx*sn+nz*cs);
+    let u,v;if(Math.abs(ny)>.5){u=pz;v=px}else if(Math.abs(nx)>.5){u=pz;v=py+y}else{u=px;v=py+y}U.push(u+(u0||0),v);C.push(cc[0],cc[1],cc[2])}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g};
+ const sphere=(g,list)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of list){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}g.boundingSphere=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,2,(z0+z1)/2),Math.hypot(x1-x0,z1-z0)/2+8)};
+ const inst=(geo,mat,arr,fn,shadow)=>{const m=new THREE.InstancedMesh(geo,mat,arr.length),o=new THREE.Object3D(),tc=new THREE.Color();arr.forEach((p,k)=>{o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);tc.set('#ffffff');fn(o,p,tc);o.updateMatrix();m.setMatrixAt(k,o.matrix);m.setColorAt(k,tc)});
+   m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.castShadow=!!shadow;m.receiveShadow=true;sphere(geo,arr.map(p=>[p[0],p[1]]));scene.add(m);return m};
+ const paveP=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]);
+ const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
+ const wallD=(x,z)=>{let d=1e9;for(const w of walls)for(let i=0;i<w.length-1;i++)d=Math.min(d,segD(x,z,w[i],w[i+1]));return d};
+ const paveD=(x,z)=>{let d=1e9;for(let i=0;i<paveP.length;i++)d=Math.min(d,segD(x,z,paveP[i],paveP[(i+1)%paveP.length]));return d};
+ const inLawn=(x,z,mw,mp)=>pip(x,z,plaza)&&!pip(x,z,paveP)&&wallD(x,z)>2.2+mw&&paveD(x,z)>mp&&!bldAt(x,z);
+ const LREF=[-170,-5]; // 잔디 쪽(성 밖)
+ // ---- 성곽: 미터 단위 무늬, 여장(성가퀴), 계단처럼 끝나는 성곽 끝 ----
+ const segs=EO.walls.filter(m=>m.isMesh&&m.geometry.parameters&&m.geometry.parameters.height===5),teeth=EO.walls.filter(m=>m.isMesh&&m.geometry.parameters&&m.geometry.parameters.height===.9);
+ teeth.forEach(m=>{m.visible=false});EO.walls=EO.walls.filter(m=>!teeth.includes(m));
+ const boxUV=(m,u0)=>{const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i));let u,v;if(ay>.5){u=p.getZ(i);v=p.getX(i)}else if(ax>.5){u=p.getZ(i);v=p.getY(i)+2.5}else{u=p.getX(i);v=p.getY(i)+2.5}uv.setXY(i,u+u0,v)}uv.needsUpdate=true};
+ const PU=2.4,PG=.28,parN=[],par97=[],nowParts=[],capParts=[],e97=[];let si=0,run=0;
+ walls.forEach((w,wi)=>{for(let i=0;i<w.length-1;i++){const m=segs[si++];if(!m)return;const a=w[i],b=w[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,ry=m.rotation.y;
+   let nx=dz,nz=-dx;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(nx*(LREF[0]-mx)+nz*(LREF[1]-mz)<0){nx=-nx;nz=-nz}
+   m.material=wallMat;boxUV(m,run);
+   // 끝이 열린 쪽(문에 붙지 않은 쪽)은 계단처럼 내려온다
+   const freeA=wi===0&&i===0,freeB=wi===1&&i===w.length-2;let cutA=0,cutB=0;const nS=L>8?3:2,sl=L>8?2:1.5;
+   if(freeA)cutA=nS*sl;if(freeB)cutB=nS*sl;
+   if(cutA||cutB){ // 지금 시대: 짧아진 몸통과 계단. 1897년에는 성곽이 이어지므로 원래 몸통을 쓴다
+    const s0=-.3+cutA,s1=L+.3-cutB,cl=(s0+s1)/2;nowParts.push([4.4,5,s1-s0,a[0]+dx*cl,2.5,a[1]+dz*cl,null,ry,run+cl]);
+    for(let k=0;k<nS;k++){const h=5*(1-(k+1)/(nS+1)),sc=cutA?(s0-(k+.5)*sl):(s1+(k+.5)*sl);nowParts.push([4.4,h,sl,a[0]+dx*sc,h/2,a[1]+dz*sc,null,ry,run+sc]);capParts.push([4.1,.14,sl-.25,a[0]+dx*sc,h+.07,a[1]+dz*sc,null,ry,0])}
+    e97.push(m);EO.walls=EO.walls.filter(q=>q!==m);
+    for(let s=s0+.2+PU/2;s<s1-PU/2;s+=PU+PG)parN.push([a[0]+dx*s+nx*1.8,a[1]+dz*s+nz*1.8,ry]);
+    for(let s=(cutA?-.3:s1)+PU/2+.1;s<(cutA?s0:L+.3)-PU/2;s+=PU+PG)par97.push([a[0]+dx*s+nx*1.8,a[1]+dz*s+nz*1.8,ry])}
+   else for(let s=-.1+PU/2;s<L+.1-PU/2+.4;s+=PU+PG)parN.push([a[0]+dx*s+nx*1.8,a[1]+dz*s+nz*1.8,ry]);
+   run+=L}});
+ // 여장 한 칸: 몸통 + 지붕돌 + 바깥 면의 총안 셋(어두운 색)
+ const unit=merge([[.8,1,PU,0,.5,0],[1.04,.16,PU+.06,0,1.08,0,[1.06,1.06,1.06]],[.06,.26,.2,0,.5,-.75,[.22,.2,.18]],[.06,.26,.2,0,.5,0,[.22,.2,.18]],[.06,.26,.2,0,.5,.75,[.22,.2,.18]]].map((p,k)=>k<2?p:[p[0],p[1],p[2],-.4,p[4],p[5],p[6]]).concat([[.06,.26,.2,.4,.5,-.75,[.22,.2,.18]],[.06,.26,.2,.4,.5,0,[.22,.2,.18]],[.06,.26,.2,.4,.5,.75,[.22,.2,.18]]]));
+ const parFn=(o,p)=>{o.position.set(p[0],5,p[1]);o.rotation.y=p[2]};
+ const parM=inst(unit,wallVC,parN,parFn,true);EO.walls.push(parM);
+ const par97M=par97.length?inst(unit.clone(),wallVC,par97,parFn,true):null;if(par97M)e97.push(par97M);
+ const nowG=new THREE.Group();scene.add(nowG);EO.mgates.push(nowG);
+ if(nowParts.length){const m=new THREE.Mesh(merge(nowParts),wallMat);m.castShadow=m.receiveShadow=true;nowG.add(m);
+  const cm=new THREE.Mesh(merge(capParts),new THREE.MeshLambertMaterial({color:'#6f9a4c'}));cm.receiveShadow=true;nowG.add(cm)}
+ // ---- 육축 위 여장(문루 둘레의 낮은 담) ----
+ {const g=merge([[.5,.9,26.6,-5.75,7.95,0],[.5,.9,26.6,5.75,7.95,0],[11,.9,.5,0,7.95,-13.05],[11,.9,.5,0,7.95,13.05],[.62,.12,26.7,-5.75,8.46,0,[1.06,1.06,1.06]],[.62,.12,26.7,5.75,8.46,0,[1.06,1.06,1.06]],[11.1,.12,.62,0,8.46,-13.05,[1.06,1.06,1.06]],[11.1,.12,.62,0,8.46,13.05,[1.06,1.06,1.06]]]);
+  const m=new THREE.Mesh(g,wallVC);m.castShadow=m.receiveShadow=true;gate.add(m)}
+ // ---- 박석: 문 둘레의 넓고 고르지 않은 돌 바닥 ----
+ {const gF=EO.fills[2],mt=gF&&(gF.userData.m0||gF.material);if(mt&&mt.map){const W=1024,c=cv(W,W),g=c.getContext('2d');g.fillStyle='#8f887a';g.fillRect(0,0,W,W);let y=0;
+   while(y<W){let bh=64+rr()*56;if(W-y-bh<50)bh=W-y;const ws=[];let sum=0;while(sum<W){const w=70+rr()*110;ws.push(w);sum+=w}const k=W/sum;let x=-rr()*ws[0]*k;
+    for(const w0 of ws){const bw=w0*k,v=196+rr()*40,t=rr(),col=[v+(t<.3?4:0),v-5-(t>.6?5:0),v-20-rr()*10];for(const ox of[0,W]){const X=x+ox+2,Y=y+2,w=bw-4,h=bh-4;if(X>W||X+w<0)continue;g.fillStyle=rgb(col);g.fillRect(X,Y,w,h);
+      const n=2+(rr()*2|0);for(let i=0;i<n;i++){g.fillStyle=rr()<.5?`rgba(255,252,244,${.06+rr()*.08})`:`rgba(70,58,40,${.04+rr()*.06})`;const sw=w*(.3+rr()*.5),sh2=h*(.2+rr()*.4);g.fillRect(X+rr()*(w-sw),Y+rr()*(h-sh2),sw,sh2)}
+      g.fillStyle='rgba(255,255,255,.22)';g.fillRect(X,Y,w,1.5);g.fillRect(X,Y,1.5,h)}x+=bw}y+=bh}
+   mt.map=tx(c,.5,.5);mt.normalMap=null;mt.color.set('#d6cebf');mt.needsUpdate=true}}
+ // ---- 잔디: 넓은 색 얼룩 세 단(그림처럼 경계가 부드러운 띠) ----
+ {const pl=EO.fills[1],mt=pl&&(pl.userData.m0||pl.material);if(mt){const prev=mt.onBeforeCompile;mt.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vHrW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHrW=(modelMatrix*vec4(transformed,1.0)).xz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHrW;\nfloat hrH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat hrN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hrH(i),hrH(i+vec2(1.,0.)),f.x),mix(hrH(i+vec2(0.,1.)),hrH(i+vec2(1.,1.)),f.x),f.y);}')
+     .replace('#include <map_fragment>','#include <map_fragment>\n{float a=(hrN(vHrW*.06)+.5*hrN(vHrW*.17+7.3))/1.5;float t1=smoothstep(.40,.47,a),t2=smoothstep(.58,.66,a);vec3 k=mix(vec3(.80,.90,.78),vec3(1.),t1);k=mix(k,vec3(1.10,1.10,.90),t2);k*=mix(.955,1.04,smoothstep(.36,.64,hrN(vHrW*.75+3.1)));diffuseColor.rgb*=k;}')};
+   mt.customProgramCacheKey=()=>'hr14lawn';mt.needsUpdate=true}}
+ // ---- 잔디 가장자리: 경계석, 성벽 발치 생울타리, 풀 화단, 바닥 조명 기구 ----
+ const edgeParts=[],hedge=[],bed=[],lamp=[];
+ for(let i=0;i<paveP.length;i++){const a=paveP[i],b=paveP[(i+1)%paveP.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let nx=dz,nz=-dx;if(nx*(GC[0]-a[0])+nz*(GC[1]-a[1])>0){nx=-nx;nz=-nz}
+  let s0=null;for(let s=0;s<=L+.01;s+=.5){const x=a[0]+dx*s+nx*.5,z=a[1]+dz*s+nz*.5,ok=s<=L&&pip(x,z,plaza)&&wallD(x,z)>2.4&&!bldAt(x,z);
+   if(ok&&s0===null)s0=s;if((!ok||s+.5>L)&&s0!==null){const s1=ok?s:s-.5;if(s1-s0>1){const c=(s0+s1)/2;edgeParts.push([.3,.07,s1-s0,a[0]+dx*c+nx*.12,.045,a[1]+dz*c+nz*.12,[1,1,1],Math.atan2(dx,dz),c]);
+      for(let q=s0+3;q<s1-2;q+=7+rr()*3){const lx=a[0]+dx*q+nx*1.6,lz=a[1]+dz*q+nz*1.6;if(inLawn(lx,lz,.5,.8))lamp.push([lx,lz,Math.atan2(GC[0]-lx,GC[1]-lz)])}}s0=null}}}
+ walls.forEach(w=>{for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let nx=dz,nz=-dx;if(nx*(LREF[0]-(a[0]+b[0])/2)+nz*(LREF[1]-(a[1]+b[1])/2)<0){nx=-nx;nz=-nz}
+   let k=0;for(let s=1;s<L-1;s+=1.75){k++;if(k%6===0)continue;const x=a[0]+dx*s+nx*3.0,z=a[1]+dz*s+nz*3.0;if(inLawn(x,z,.3,1.2))hedge.push([x,z,Math.atan2(dx,dz)])}
+   for(let s=.5;s<L-.5;s+=.42){for(let j=0;j<2;j++){const o=3.9+j*.5+rr()*.25,x=a[0]+dx*(s+rr()*.3)+nx*o,z=a[1]+dz*(s+rr()*.3)+nz*o;if(inLawn(x,z,1.2,1.6)&&rr()<.45)bed.push([x,z,rr()])}}}});
+ if(edgeParts.length){const m=new THREE.Mesh(merge(edgeParts),new THREE.MeshLambertMaterial({color:'#d9d4c8'}));m.receiveShadow=true;nowG.add(m)}
+ const add=m=>{scene.remove(m);nowG.add(m);return m};
+ if(hedge.length){const g=new THREE.BoxGeometry(1,1,1,3,2,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)),s=v.clone().normalize().multiplyScalar(.62);v.lerp(s,.45);p.setXYZ(i,v.x,v.y+.5,v.z)}g.computeVertexNormals();
+  add(inst(g,new THREE.MeshLambertMaterial({color:'#ffffff'}),hedge,(o,p,c)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2];o.scale.set(.85+rr()*.12,.5+rr()*.12,1.72);c.setHSL(.30+rr()*.03,.42,.24+rr()*.05)},true));HR14.n.hedge=hedge.length}
+ if(bed.length){const g=new THREE.SphereGeometry(.24,6,4).toNonIndexed();g.scale(1,.75,1);g.translate(0,.13,0);g.computeVertexNormals();const p=g.attributes.position,C=[];for(let i=0;i<p.count;i++){const t=Math.max(0,Math.min(1,p.getY(i)/.3));C.push(.7+.3*t,.78+.22*t,.66+.34*t)}g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  add(inst(g,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),bed,(o,p,c)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2]*6.28;if(rr()<.14){const s=.32+rr()*.12;o.scale.set(s,s,s);o.position.y=.2;c.setHSL(.93,.45,.72)}else{const s=.8+p[2]*.5;o.scale.set(s,s*(.9+rr()*.3),s);c.setHSL(.27+rr()*.04,.4,.3+rr()*.08)}},false));HR14.n.bed=bed.length}
+ if(lamp.length){const g=merge([[.34,.2,.3,0,.1,0,[.16,.16,.18]],[.26,.18,.06,0,.2,.14,[.9,.82,.6]]]);
+  HR14.lampM=add(inst(g,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true,emissive:'#ffcf8a',emissiveIntensity:0}),lamp,(o,p)=>{o.position.set(p[0],0,p[1]);o.rotation.y=p[2]},false));HR14.n.lamp=lamp.length}
+ // ---- 시대와 밤에 맞춰 보이기 ----
+ let oldB=null,oldW=null,eraWas='now';
+ const sync=()=>{const e7=era==='1897',nw=era==='now';if(era!==eraWas){eraWas=era;if(!nw&&!oldB){const c=stone(1024,1024,8,9,6,180);oldB=tx(c,1/5,1/5);oldW=tx(c,1/6,1/6)}baseMat.map=baseMat.emissiveMap=nw?baseTex:oldB;wallMat.map=wallMat.emissiveMap=wallVC.map=wallVC.emissiveMap=nw?wallTex:oldW}for(const m of e97)m.visible=e7&&!window.__in;const k=night&&(nw||e7)?1:0;baseMat.emissiveIntensity=k*(nw?.26:0);wallMat.emissiveIntensity=wallVC.emissiveIntensity=k*(nw?.10:0);if(HR14.lampM)HR14.lampM.material.emissiveIntensity=k*.9};
+ sync();setInterval(sync,250);HR14.sync=sync;HR14.ok=1})()}catch(e){console.warn('HR14',e);HR14.err=String(e&&e.message||e)}
+
+
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -9573,7 +9692,7 @@ function setWho(k){const was=who&&kidMode();who=k;save('ndm-avatar',k);makePlaye
 $('#pick').onclick=e=>{const b=e.target.closest('.who6 button');if(b){setWho(b.dataset.w);toast(`${tr(WHO[b.dataset.w][0])} · ${tr(WHO[b.dataset.w][1])}`)}};
 $('#bWho').onclick=()=>{const P=$('#pick');P.hidden=!P.hidden;if(!P.hidden){questEl.hidden=true;cartEl.hidden=true;closeCard()}$('#bWho').setAttribute('aria-expanded',!P.hidden)};$('#pickClose').onclick=()=>{$('#pick').hidden=true;$('#bWho').setAttribute('aria-expanded','false')};
 setWho(who);
-// ---------- v10.174 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
+// ---------- v10.187 남쪽 본길 이벤트 (SR9): 걷기만 하던 남쪽 본길(x 15~135, z -112~-68)에 시장다운 작은 일을 더 자주 연다 ----------
 // 골라 골라 호객(상인 둘이 박자 맞춰 손님을 부름, 멈추면 덤), 짐 수레(기존 손수레), 고양이 길잡이(좁은 골목 속 숨은 가게로 이끔).
 // 길·건물은 바꾸지 않는다: 사람·소리·고양이만 잠깐 나왔다 사라진다. 이벤트 감독(EV9) 규칙(한 번에 하나)을 따르고, 이 구간에서만 쉬는 시간을 35~60초로 줄인다.
 const SR9={zone:[15,135,-112,-68],found:new Set(load('ndm-sr9-found',[])),n:{hogaek:0,cart:0,catguide:0},log:[]};window.SR9=SR9;
@@ -9841,7 +9960,7 @@ setInterval(()=>{try{const c=HT9V.cur;if(!c||window.__in||era!==c.era)return;
   ht9Visit({f:{eras:[m.e]},x:+m.x,z:+m.z,__fr:1});if(HT9V.cur&&Math.hypot(pos.x-HT9V.cur.x,pos.z-HT9V.cur.z)>HT9V.r-HT9V.warn-3){ht9Center(pos.x,pos.z);if(HT9V.ring)HT9V.ring.position.set(pos.x,.06,pos.z)}if(HT9V.cur)toast(TCF('{0}님과 함께 옛 모습을 보러 왔어요',clean(m.n).slice(0,16)))}catch(e){}return}return _on(m)}}
 {const _e=ht9VisitEnd;ht9VisitEnd=function(byBtn){const had=!!HT9V.cur;_e(byBtn);HT9V.lastK=0;if(had&&era==='now')setTimeout(()=>{try{toast(TC('위의 「시간여행」에서 언제든 다시 과거를 찾아갈 수 있어요'))}catch(e){}},1800)}}
 Object.assign(I18N.CT,{'현대로 돌아가기':['Back to today','現代に戻る','回到现代'],'현대로 돌아왔어요':['Back to today','現代に戻りました','回到了现代'],'옛 모습 구경 범위를 벗어나 현대로 돌아왔어요':['You left the old-times area, so you are back in today','昔の姿を見られる範囲を出たので、現代に戻りました','走出了旧貌范围，回到了现代'],'투어가 끝나 이 자리에서 옛 모습 구경 범위를 다시 잡았어요':['The tour is over, so your old-times area now starts here','ツアーが終わったので、ここから昔の姿を見る範囲を取り直しました','导览结束了，旧貌参观范围已从这里重新设定'],'일행과 떨어져 이 자리에서 내 구경 범위를 다시 잡았어요':['You left the group, so your own area now starts here','グループから離れたので、ここから自分の範囲を取り直しました','你离开了同伴，从这里重新设定了自己的范围'],'{0}님과 함께 옛 모습을 보러 왔어요':['You came to see the old times with {0}','{0}さんと一緒に昔の姿を見に来ました','和{0}一起来看旧貌了'],'위의 「시간여행」에서 언제든 다시 과거를 찾아갈 수 있어요':['You can visit the past again any time from 「Time travel」 at the top','上の「タイムトラベル」からいつでもまた過去を訪ねられます','随时可以从上方的「时间旅行」再次回到过去'],'조금 더 가면 현대로 돌아가요':['A little further and you return to today','もう少し進むと現代に戻ります','再往前走就会回到现代'],'{0}m 안에서 옛 모습을 둘러볼 수 있어요. 노란 선을 넘으면 현대로 돌아와요.':['You can look around the old scene within {0} m. Cross the yellow line to return to today.','{0}m以内で昔の姿を見て回れます。黄色い線を越えると現代に戻ります。','可以在{0}米范围内参观旧貌。越过黄线就会回到现代。']});
-// ---------- v10.174 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
+// ---------- v10.187 AI 테스터 관전 모드 (개발자용, 주소 끝 #tester 또는 F8): 성격이 다른 테스터 세 명이 시장을 스스로 돌아다니며 즐기고, 만나고, 다투고, 헤어지고, 다시 만난다. 화면 4분할(테스터 3 + 전체) ----------
 // 설계 요약 (전문가 패널 의견 반영):
 //  * 심리학: 성격 = Big Five(O 개방성, C 성실성, E 외향성, A 친화성, N 신경성). 욕구 다섯 가지(배고픔·피로·지루함·외로움·스트레스)가 시간에 따라 차고,
 //    기분(정서가)은 욕구와 최근 즐거움에서 나온다. 배고프거나 지치면 짜증이 쉽게 난다(hangry).
@@ -10259,7 +10378,7 @@ function at9Tester(T,dt){T.moving=0;T.sayT=Math.max(0,T.sayT-dt);
   if(L.goal&&T.lastG!==L.goal){T.lastG=L.goal;if(at9R()<.5&&!AT9.fast&&!L.goal.meal9)setTimeout(()=>{if(AT9.on&&T.party===L)at9Say(T,at9Line(T,'follow'))},900)}
   // follower drifting away from the group: very far, they part
   if(d>60){at9Leave(T,'ok')}}
- else if(T.state==='walk'){const g=T.goal;const done=at9Step(T,dt,(g&&g.kind==='seek'?2.6:g&&(g.kind==='event'||g.kind==='stage'||g.kind==='mascot')?2.4:1.9)*AT9.speed*(1-.25*T.n.fa));T.moving=1;
+ else if(T.state==='walk'){const g=T.goal;const done=at9Step(T,dt,(g&&(g.kind==='rain'||g.kind==='umb')?2.8:g&&g.kind==='seek'?2.6:g&&(g.kind==='event'||g.kind==='stage'||g.kind==='mascot')?2.4:1.9)*AT9.speed*(1-.25*T.n.fa));T.moving=1;
   if(g&&g.M){const mx=g.M.g.position.x,mz=g.M.g.position.z;if(Math.hypot(mx-g.x,mz-g.z)>4){g.x=mx;g.z=mz;at9Path(T,...at9Near(mx,mz))}}
   if(g&&g.kind==='seek'&&g.Q&&Math.hypot(g.Q.x-g.x,g.Q.z-g.z)>8){g.x=g.Q.x;g.z=g.Q.z;at9Path(T,...at9Near(g.x,g.z))}
   if(done||(g&&Math.hypot(g.x-T.x,g.z-T.z)<(g.kind==='stage'||g.kind==='cer'?10:g.kind==='mascot'?2.4:3))){T.path=null;at9Start(T)}}
@@ -10785,7 +10904,86 @@ function shop9Swap(f){const sw=[];for(const T of AT9.T)if(T.in9){sw.push([T,T.x,
 {const _o=at9CamO;at9CamO=function(dt){return shop9Swap(()=>_o(dt))}}
 {const _l=at9Lines;at9Lines=function(){return shop9Swap(()=>_l())}}
 {const _b=at9Bubs;at9Bubs=function(){return shop9Swap(()=>_b())}}
-// ---------- v10.174 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
+// ---- RAIN9: AI 테스터도 비에 반응 (사용자 제보 2026-12-22: 테스터들이 비를 그냥 맞고 있음) ----
+// 비가 오면 하늘을 한번 보고, 우산(또는 어린이 우의)을 챙겨 온 사람은 펴고, 없는 사람은 가까운 가게에서 우산을 사거나 처마 밑에서 기다림.
+// 일행이 있으면 리더가 모두를 보고 정함(한 명이라도 우산이 없으면 함께 사러 감). 비를 맞으며 걸을 땐 손으로 머리를 가림. 비가 그치면 확인하고 접음.
+// 우산·우의는 비 블록(RN10)의 것을 그대로 씀. 비는 테스터 위치와 상관없이 하늘 기준(RN10.was).
+AT9KIND.rain='비 피하기';AT9KIND.umb='우산 사기';AT9POSE.rain=['look','phone','look','chin'];AT9POSE.umb=['haggle','hold'];
+const RAIN9={on:1,n:{start:0,open:0,coat:0,buy:0,shelter:0,wet:0},
+ L:{has:['앗, 비다! 우산 챙겨 오길 잘했다','비 오네. 우산 있어.','비가 오네요. 우산을 챙겨 와서 다행이에요.'],
+  no:['어? 비 온다! 우산 없는데…','아, 비. 우산 안 가져왔는데.','어머, 비가 오네요. 우산을 안 가져왔어요.'],
+  coat:['우비 챙겨 오길 잘했다!','우비 입으면 되지.','우비를 챙겨 와서 다행이에요.'],coatK:['우비 입었다! 비 와도 괜찮아!','우비 입었다!','우비 입었어요!'],
+  buy:['저기서 우산 하나 사자!','우산 사야겠다.','저 가게에서 우산을 하나 사야겠어요.'],
+  buyG:['우리 저기서 우산 사자!','우산 사러 가자.','다 같이 저기서 우산을 사요.'],
+  pay:['우산 하나 주세요!','우산 얼마예요?','우산 하나 주시겠어요?'],
+  got:['이제 좀 낫다!','됐다.','이제 걱정 없겠어요.'],
+  run:['일단 저 처마 밑으로!','저기서 좀 피하자.','저 처마 밑에서 잠깐 비를 피해요.'],
+  wait:['언제 그치려나…','안 그치네.','금방 그치겠지요.'],
+  stop:['비 그쳤다! 다시 가 보자','그쳤네. 가자.','비가 그쳤어요. 다시 둘러볼까요.']}};AT9.rain=RAIN9;
+const rain9V=T=>({mina:0,junho:1,sora:2}[T.D.vo]??0);
+const rain9Say=(T,k)=>{if(AT9.fast)return;const W=T.rw9;if(W&&k!=='wait'){W.sd=W.sd||{};if(W.sd[k])return;W.sd[k]=1}at9Say(T,RAIN9.L[k][rain9V(T)])};
+const rain9On=()=>RAIN9.on&&!AT9.fast&&typeof RN10!=='undefined'&&!!RN10.was&&!window.__in;
+// what they brought today: rolled once a run (kids are packed a raincoat or umbrella by their parents, careful people carry a folding umbrella)
+const rain9Prof=T=>{if(T.rp9)return T.rp9;const D=T.D,age=D.age??30,kid=D.type==='어린이'||age<13,C=T.b5.C??.5,old=era==='1897';let has,coat=false;
+ if(kid){coat=!old&&at9R()<.6;has=coat||at9R()<.6}else{has=at9R()<.3+.4*C+(age>=50?.1:0)-(D.type==='외국인 관광객'?.2:0);coat=has&&!old&&at9R()<.05}
+ return T.rp9={has,coat,kid}};
+const rain9Dry=T=>{const P=T.P;if(P.umb10||P.coat10w||T.in9)return true;const L=T.party&&T.party!==T?T.party:T;
+ return L.state==='do'&&L.goal&&['rain','umb','food','shop'].includes(L.goal.kind)};
+// nearest shop that could sell an umbrella (today's market only)
+// only shops that plausibly keep umbrellas by the door on a rainy day (convenience store, sundries, clothes, bags, hats, stationery, kids' and outdoor wear), never food or shoe shops
+RAIN9.far=40;  // nobody walks far in the rain for an umbrella; farther than this they wait under the eaves
+RAIN9.sell=/편의점|잡화|양말|모자|가방|의류|홈패션|등산복|캐주얼|문구|import|kids/;
+const rain9Shop=T=>{if(era!=='now')return null;let best=null,bd=1e9;for(const s of shops){if((s.era8||'now')!=='now'||s.px==null||!RAIN9.sell.test(s.cat||''))continue;const d0=Math.hypot(s.px-T.x,s.pz-T.z);if(d0>RAIN9.far)continue;const d=d0*(/편의점|잡화/.test(s.cat)?.7:1);if(d<bd&&!(T.bad&&T.bad.get('umb:'+s.n)>AT9.t)){bd=d;best=s}}return best};
+const rain9Plan=T=>{const W=T.rw9,mates=AT9.T.filter(Q=>Q!==T&&Q.party===T),grp=[T,...mates],need=grp.filter(Q=>!rain9Prof(Q).has);if(!need.length)return;
+ const s=rain9Shop(T),money=T.money<60000,pBuy=(W.tries?.75:.45+.25*(T.b5.E??.5)+.15*(1-(T.b5.N??.5)))-(rain9Prof(T).kid&&!mates.length?.6:0);
+ if(s&&money&&at9R()<pBuy){W.plan='buy';RAIN9.n.buy++;at9Go(T,{kind:'umb',label:s.n+'에서 우산 사기',x:s.px,z:s.pz,key:'umb:'+s.n,fx:s.px,fz:s.pz,for:need},'비');rain9Say(T,mates.length?'buyG':'buy');return}
+ const c=rn10Cover(T.x,T.z,false,22,false,(x,z)=>free(x,z)&&!AT9.T.some(Q=>Q!==T&&Q.rw9&&Q.rw9.cx!=null&&Math.hypot(Q.rw9.cx-x,Q.rw9.cz-z)<1.2));
+ if(c){W.plan='shelter';W.cx=c[0];W.cz=c[1];RAIN9.n.shelter++;at9Go(T,{kind:'rain',label:'처마 밑에서 비 피하기',x:c[0],z:c[1],key:'rain',f:c[2]},'비');rain9Say(T,'run');return}
+ if(s){W.plan='buy';RAIN9.n.buy++;at9Go(T,{kind:'umb',label:s.n+'에서 우산 사기',x:s.px,z:s.pz,key:'umb:'+s.n,fx:s.px,fz:s.pz,for:need},'비');rain9Say(T,'buy');return}
+ W.plan='none'};
+const rain9Tick=(T,dt)=>{const P=T.P;if(!P||!P.g||AT9.fast)return;const on=rain9On(),t=EMO9.t||0;
+ if(on){const R=rain9Prof(T);let W=T.rw9;
+  if(!W){W=T.rw9={t:AT9.t,open:AT9.t+.8+at9R()*1.6,plan:null,tries:0,wet:0};RAIN9.n.start++;if(P.g.visible)RN10.gl.add(P);
+   if(!T.scene){if(R.has)rain9Say(T,R.coat?(R.kid?'coatK':'coat'):'has');else rain9Say(T,'no')}at9Log(`${T.D.name}: 비가 온다 (${R.has?R.coat?'우의 있음':'우산 있음':'우산 없음'})`,'ev',T.i)}
+  if(AT9.t>W.open)RN10.gl.delete(P);
+  // indoors at a shop window table: the umbrella is folded, opened again on the way out
+  // folded at a stall while eating (both hands busy, under the awning) and indoors; opened again on the way out, the same umbrella colour as before
+  const L0=T.party&&T.party!==T?T.party:T,fold=T.in9||(!T.moving&&L0.state==='do'&&L0.goal&&L0.goal.kind==='food');
+  if(fold){if(P.umb10)rn10Close(P)}
+  else if(R.has&&!P.umb10&&!P.coat10w&&AT9.t>W.open){if(R.coat){rn10CoatOn(P);if(P.coat10w)RAIN9.n.coat++;else R.coat=false}
+   if(!R.coat&&!P.umb10){rn10Open(P,t);RAIN9.n.open++;try{const m=P.umb10.u.userData.can.material;if(T.ucol9)m.color.set(T.ucol9);else T.ucol9='#'+m.color.getHexString()}catch(e){}}}
+  // the leader (or someone alone) without an umbrella for everyone: buy one nearby or wait under the eaves
+  const lead=!(T.party&&T.party!==T);
+  if(lead&&!T.scene&&!(T.orders&&T.orders.length)&&AT9.t>W.open){const g=T.goal,busy=g&&(g.kind==='rain'||g.kind==='umb'),dryDo=T.state==='do'&&g&&(g.kind==='food'||g.kind==='shop');
+   const need=[T,...AT9.T.filter(Q=>Q!==T&&Q.party===T)].some(Q=>!rain9Prof(Q).has);
+   if(need&&!busy&&!dryDo&&T.state!=='think'&&AT9.t-(W.planT??-99)>6){W.planT=AT9.t;if(T.state==='do'&&T.act){T.act=null;T.pk=null}rain9Plan(T)}}
+  // getting wet: a little stress and less fun; walking in it, a hand goes over the head
+  const dry=rain9Dry(T);P.hd9=!dry&&T.moving?1:0;
+  if(!dry){const sd=dt*AT9.speed;W.wet+=sd;T.n.st=at9C(T.n.st+sd*.005*(1.3-(T.b5.E??.5)));T.joy=at9C(T.joy-sd*.003,-1,1);if(W.wet>30&&!W.flag){W.flag=1;RAIN9.n.wet++;at9Issue('info','rain',`${T.D.name}이(가) 비를 30초 넘게 맞음`,T.x,T.z,T.i)}}
+  else if(R.kid&&P.coat10w&&T.moving&&at9R()<dt*.02&&T.sayT<=0)at9Say(T,'웅덩이 첨벙!')}
+ else if(T.rw9){const W=T.rw9;P.hd9=0;RN10.gl.delete(P);
+  if(!W.end){W.end=AT9.t+1+at9R()*3;const g=T.goal;if(T.state==='do'&&g&&g.kind==='rain'&&T.act){T.act.dur=Math.min(T.act.dur,T.act.t+1.2+at9R()*1.5)}else if(T.state==='walk'&&g&&(g.kind==='rain'||g.kind==='umb')){T.goal=null;T.path=null;T.state='idle';T.lastDec=-9}
+   if(W.plan==='shelter'||W.wet>8)rain9Say(T,'stop')}
+  // umbrellas are folded by the rain code (it checks with a hand out first); raincoats come off here
+  if(AT9.t>W.end){if(P.coat10w)rn10CoatOff(P);if(P.umb10&&!RN10.hold.has(P))rn10Close(P);if(!P.umb10&&!P.coat10w)T.rw9=null}}};
+// shelter and the umbrella stall are acts of their own (the usual act table has no time for them)
+{const _st=at9Start;at9Start=function(T){const o=T.goal;if(!o||(o.kind!=='rain'&&o.kind!=='umb'))return _st.apply(this,arguments);
+  T.state='do';if(o.kind==='rain'){T.act={k:'rain',t:0,dur:35+at9R()*40,face:[T.x+Math.sin(o.f||0)*4,T.z+Math.cos(o.f||0)*4]};if(T.rw9)T.rw9.tries++;setTimeout(()=>{if(AT9.on&&T.goal===o&&T.state==='do')rain9Say(T,'wait')},9000)}
+  else{T.act={k:'umb',t:0,dur:5+at9R()*3,face:[o.fx,o.fz]};rain9Say(T,'pay')}
+  at9Log(`${T.D.name}: ${AT9KIND[o.kind]} 시작 (${o.label})`,'do',T.i)}}
+{const _do=at9Do;at9Do=function(T,dt){const o=T.goal,A=T.act;
+  if(o&&o.kind==='umb'&&A&&A.t+dt>A.dur&&!A.paid){A.paid=1;const who=o.for||[T];for(const Q of who){if(Q.party!==T&&Q!==T&&Q.party!==T.party)continue;const R=rain9Prof(Q);R.has=true;R.coat=false;T.money+=era==='now'?5000:0;T.spent.push('우산')}
+   if(T.rw9)T.rw9.plan='got';rain9Say(T,'got');at9Log(`${T.D.name}: 우산 ${who.length}개 삼 (${o.label})`,'do',T.i)}
+  if(o&&o.kind==='rain'&&A&&!rain9On())A.dur=Math.min(A.dur,A.t+.5);
+  return _do.apply(this,arguments)}}
+{const _te=at9Tester;at9Tester=function(T,dt){try{rain9Tick(T,dt)}catch(e){}return _te.apply(this,arguments)}}
+// a hand over the head while walking in the rain without cover; drawn last so the walk cycle does not undo it
+// (the spectator moves and poses the testers inside its own render call, so the arm is set inside each of its view renders)
+// a tester's gesture (wave, point, selfie) twists the umbrella arm sideways; the twist is cleared so the rain code's raised arm keeps the umbrella over the head
+{const hd=()=>{for(const T of AT9.T){const U=T.P&&T.P.umb10;if(!U||U.gm||!U.A)continue;U.A.rotation.y=0;if(U.A.el){U.A.el.rotation.y=0;U.A.el.rotation.z=0}}
+  if(!RN10.was)return;for(const T of AT9.T){const P=T.P;if(!P||!P.hd9||!P.g||!P.g.visible||P.umb10||!P.arms)continue;const A=rn10Arm(P),sd=Math.sign(A.position.x)||1;A.rotation.x=-2.75;A.rotation.z=-sd*.35;if(A.el)A.el.rotation.x=-1.5}};
+ const _ar=at9Render;at9Render=function(r0,s){return _ar(function(s2,c){try{hd()}catch(e){}return r0(s2,c)},s)}}
+// ---------- v10.187 도슨트·마스코트 세밀 길찾기 (FP10): the shared astar keeps its signature and [[x,z],...] output, but now
 // (1) short trips into or out of what the 2 m grid cannot see (a 1 m lane between stalls, a shop mouth) use the 0.5 m planner,
 // (2) a 2 m path is checked against the live map and any leg that runs into a stall, a cart or a figure gets a fine detour,
 // (3) a trip the 2 m grid says is impossible is tried again at 0.5 m (near) or via the nearest network point (far).
@@ -10805,7 +11003,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const m0=AT9.mended||0;const Q=at9Mend(P,sx,sz);if((AT9.mended||0)>m0)FP10.n.mend++;else FP10.n.raw++;return Q.length?Q:P}
  catch(e){return raw(sx,sz,tx,tz)}finally{FP10.ms+=performance.now()-t0}};
 
-// v10.174 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
+// v10.187 해설사 깃발: 위팔에 붙어 손과 따로 놀던 깃대를 손(아래팔 끝)에 쥐어 주고, 팔 동작과 상관없이 깃대는 늘 곧게 서게 해요.
 // 손이 편할 때(설명 몸짓이 아닐 때)는 팔꿈치를 살짝 굽혀 허리 높이에서 깃대를 든 모습으로 맞춰요. 화면을 그리기 직전에만 맞추므로 다른 동작 코드는 그대로예요.
 {try{const A1=doc.arms[1],el=A1&&A1.el;if(el){
   for(const c of A1.children.slice()){const P=c.geometry&&c.geometry.parameters;if(P&&((P.height===.9&&P.radiusTop===.012)||(P.width===.02&&P.height===.22&&P.depth===.32)))c.visible=false}
@@ -10824,7 +11022,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
   const _r=renderer.render;renderer.render=function(s,c){try{if(s===scene)fix()}catch(e){}return _r.apply(this,arguments)};
   window.DFLAG={hold,pole,flag,fix}}}catch(e){console.warn('doc flag',e)}}
 
-// v10.174 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
+// v10.187 해설사 비옷: 비가 오면 해설사는 우산 대신 우의를 입어요(사용자 원칙). 서서 설명할 때도, 다음 장소로 걸어갈 때도 입고 있고,
 // 비가 그치거나 투어가 끝나 사라지면 벗어요. 1897년에는 이용자와 같은 유삼(기름 먹인 비옷)을, 다른 시대엔 우의를 입혀요(rw10Coat가 시대에 맞게 골라요).
 // 깃발 든 손은 그대로라 깃발도 계속 들고 있어요.
 {const DC={C:null,k:'',hid:[]};window.DC10=DC;
@@ -10836,7 +11034,7 @@ astar=function(sx,sz,tx,tz){const raw=AT9.a0;if(!FP10.on||AT9.fast)return raw(sx
  // 시대가 바뀌면 옷도 다시(다음 틱에 그 시대 비옷으로)
  const _se=setEra;setEra=function(){if(DC.on)off();return _se.apply(this,arguments)}}
 
-// ---- v10.174 도슨트 카메라 가림 막기 (CG10) ----
+// ---- v10.187 도슨트 카메라 가림 막기 (CG10) ----
 // 영상 연출 원칙: ① 주인공과 해설사 얼굴은 늘 보여야 하고(앞을 가리는 담장·차양·간판이 있으면 그 컷은 버림) ② 카메라가 벽에 코를 박지 않게(0.5m 안에 면이 있으면 버림)
 // ③ 컷 도중(회전·밀기)에도 가리면 바로 평소 시점으로 부드럽게 돌아감 ④ 투어 중 평소 따라가는 시점도 성벽·옛 건물·차양 뒤로 숨지 않게 앞으로 당김.
 // (유리창처럼 반투명해도 진하면 가림으로 봐요) 기존 검사는 현대 건물 덩어리(occluders)와 건물 발자국만 보아서, 성벽·담장·노점 차양·옛 시대 건물(옛 시대엔 occluders가 비어 있음)을 몰랐어요.
@@ -11666,7 +11864,7 @@ EV9D.ac12rw={need:()=>false,
 {const _se=setEra;setEra=function(){try{if(EV9.cur&&EV9.cur.k==='ac12rw'){e9EvEnd();endShow()}}catch(e){}const r=_se.apply(this,arguments);try{ac12Render()}catch(e){}return r}}
 
 
-// ========== v10.186 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
+// ========== v10.191 DS14: today's star '다시봄' busks on the Sungnyemun plaza (dev build only) ==========
 // '다시봄' is a made-up girl group: no real person's name, face, voice or song. It carries a trend of the week
 // (an old song coming back through short videos, a group reuniting after years) in its story, clothes and moves.
 // Four members in matching pastel retro stage wear set up with two speakers in front of the gate, greet, play an
@@ -11956,6 +12154,8 @@ function ds14Shoot(S,dt,t){const u=t-S.tp,F=S.fm,lead=DS14.M[0];let all=1;
  // the second shutter waits until she is beside the player and both have settled into the pose
  if(shot&&!S.p2){const q=S.duo&&S.F.get(S.duo.P);if(!q||(q.in&&t-q.t>1.1&&c>4.6)||c>8){S.p2=t;if(S.duo)ds14Snap(S,1);ds14Print(S)}}
  return !S.p2||t-S.p2<1}
+// the star print has no '한 장 더': the group poses once and leaves (user, 12-23). The ordinary camera keeps the button
+{const _sn=snapNow;snapNow=function(){$('#snapAgain').hidden=false;return _sn()}}
 function ds14PhotoOff(S){if(S.F)for(const[P]of S.F){guOff(P);P.legs.forEach(l=>{l.rotation.set(0,0,0)});if(P.b){P.b.rotation.set(0,0,0);P.b.position.y=0}}S.F=null;if(S.cam)S.cam.on=0;ds14Free(S)}
 // one frame: a longer lens than the game camera, the group filling the width, the gate above their heads; blockers, bubbles and tags hidden
 function ds14Snap(S,k){const F=S.fm,hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};let only=null;
@@ -11987,7 +12187,7 @@ function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14
   const d=new Date(),z=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate());g.textBaseline='alphabetic';g.fillStyle='#b02a63';g.font='800 50px "Noto Sans KR",sans-serif';g.fillText(TC('다시봄')+' × '+TC('남대문'),x0,y0+56);g.fillStyle='#6b6168';g.font='500 25px "Noto Sans KR",sans-serif';g.fillText(ds+' · '+TC('숭례문 광장 버스킹'),x0,y0+98);
   // the members sign in their own colour
   DSM.forEach((q,i)=>{const sx=x0+(i%2)*270,sy=y0+(cv[1]?182:0)+Math.floor(i/2)*92;if(!cv[1]&&i>1)return;g.save();g.translate(sx,cv[1]?sy:y0+160);g.rotate(-.07+.03*i);g.transform(1,0,-.22,1,0,0);g.fillStyle=q.acc;g.strokeStyle=q.acc;g.font='700 44px "Nanum Pen Script","Noto Sans KR",cursive';g.fillText(q.name,14,0);const w=g.measureText(q.name).width;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(6,14);g.bezierCurveTo(w*.4,26,w*.8,2,w+46,16);g.stroke();g.restore();g.font='30px sans-serif';g.fillText(q.mk,sx+w+34,(cv[1]?sy:y0+160)-2)});
-  const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
+  const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapAgain').hidden=true;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
 function ds14Tick(dt,t){if(!DS14.on||(DS14.manual&&!DS14.mc))return;if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
  if(!DS14.next)DS14.next=t+35;const S=DS14.S;
  if(!S){const cp=ds14OK()&&czPhase();if(t<DS14.next||!ds14OK()||(cp&&cp.pre<110)){if(DS14.wait&&!ds14OK())DS14.wait=0;if(!DS14.wait)ds14Btn(null);return}
@@ -12111,6 +12311,78 @@ MEM14.greetNear=()=>{let best=null,bd=9;for(const V of idlers){if(!m14Vendor(V)|
 // test: pretend the nearest keeper met you `days` days ago (and sold you `what`), and allow a greeting again
 MEM14.test=(days,what)=>{let best=null,bd=9;for(const V of idlers){if(!m14Vendor(V)||!V.g.visible)continue;const dd=Math.hypot(V.g.position.x-pos.x,V.g.position.z-pos.z);if(dd<bd){bd=dd;best=V}}if(!best)return null;
  const d=m14Load(),k=m14Key(best);d.v[k]={n:1,d:m14Day(days),t:Date.now()-Math.max(days,1)*864e5,b:what||undefined};MEM14.seen.delete(k);MEM14.nt=0;m14Save();return{k,d:bd}};
+
+// ---------- v10.190 DR15: the market's day (NPC 3-3, user pick 2026-12-23 "시장의 하루 일과") ----------
+// The game had no clock, only the day / dusk / night button. A market clock now runs while it is day: it starts at the player's own
+// hour (8–17; outside that, 10 o'clock) and moves one hour every 150 s, stopping at 17. Dusk is closing time (18 h), night is after hours,
+// and coming back to day from night is the next morning (8 h). Stall keepers do the work of the hour, one small thing at a time near you:
+// open (set out goods, greet the neighbour, the day's first sale "마수걸이"), lunch (ask if you have eaten, take turns to eat),
+// the afternoon lull (stretch, yawn), dusk (clear-out calls "떨이요"), night (count the takings, "내일 또 오세요").
+// Busy hours change nothing (the normal market). Stage 4: this is the time-of-day goal a slower mind would plan around.
+const DR15={on:1,log:[],h:8,ph:'',nt:0,cd:new Map(),told:new Set(),first:new Set(),last:'',st:{open:0,lunch:0,lull:0,close:0,night:0,me:0,masu:0,toast:0},ms:0};window.DR15=DR15;
+{const d=new Date(),hr=d.getHours()+d.getMinutes()/60;DR15.h=hr>=8&&hr<17?hr:10}
+const DRL={
+ ko:{now:{open:['자, 오늘 장사 시작합니다!','물건 좀 내놓고요…','오늘도 잘 부탁해요~'],nb:'일찍 나오셨네요!',me:'어서 오세요, 오늘 첫 손님이세요?',masu:'마수걸이 고마워요! 오늘 장사 잘 되겠네.',
+   lunch:['교대로 밥 먹고 올게요~','점심 뭐 시켜 먹지?','밥 먹고 합시다!'],lme:'점심은 드셨어요?',lkid:'밥은 먹었니?',lull:['아함~ 한가하네.','손님이 좀 뜸하네요.','잠깐 허리 좀 펴고…'],
+   close:['떨이요, 떨이!','마지막이에요, 싸게 드려요!','이제 정리합니다~'],cme:'떨이니까 싸게 드릴게요!',night:['오늘 장사 끝!','하나, 둘… 오늘 얼마 벌었나.','이제 들어가야지.'],nme:'오늘은 끝났어요, 내일 또 오세요!'},
+  e1897:{open:['자, 장 섰소!','물건 펼쳐 놓고…','오늘도 잘 팔려야 할 텐데.'],nb:'일찍 나왔구려!',me:'어서 오시오, 첫 손님이시구려.',masu:'마수걸이 고맙소! 오늘 장사 잘되겠소.',
+   lunch:['요기 좀 하고 하세.','국밥이나 한 그릇 할까.','밥 먹고 합시다.'],lme:'요기는 하셨소?',lkid:'밥은 먹었느냐?',lull:['아함, 한가하구먼.','손님이 뜸하오.','허리 좀 펴고…'],
+   close:['떨이요, 떨이!','파장이오, 싸게 드리리다!','이제 거둬야겠소.'],cme:'파장이니 싸게 드리리다.',night:['오늘 장 끝났소.','하나, 둘… 엽전을 세어 보세.','이제 들어가야지.'],nme:'장 파했소, 내일 또 오시오.'},
+  old:{open:['자, 장사 시작합니다!','물건 좀 내놓고요…','오늘도 잘 부탁해요~'],nb:'일찍 나왔네요!',me:'어서 와요, 오늘 첫 손님이네.',masu:'마수걸이 고마워요! 오늘 잘 되겠네.',
+   lunch:['교대로 밥 먹고 올게요.','국수나 한 그릇 할까.','밥 먹고 합시다!'],lme:'점심은 먹었어요?',lkid:'밥은 먹었니?',lull:['아함~ 한가하네.','손님이 뜸하네요.','허리 좀 펴고…'],
+   close:['떨이요, 떨이!','마지막이에요, 싸게 줄게요!','이제 정리합니다~'],cme:'떨이니까 싸게 줄게요!',night:['오늘 장사 끝!','하나, 둘… 오늘 얼마 벌었나.','이제 들어가야지.'],nme:'오늘은 끝났어요, 내일 또 와요!'}},
+ en:{open:['Right, open for business!','Setting out the goods…','Here\'s to a good day!'],nb:'You\'re early today!',me:'Welcome, my first customer today?',masu:'My first sale of the day, thank you! It\'ll be a good day.',
+  lunch:['Taking turns for lunch~','What shall we order for lunch?','Let\'s eat first!'],lme:'Have you had lunch?',lkid:'Have you eaten, kiddo?',lull:['Yawn~ quiet today.','Not many customers now.','Just stretching my back…'],
+  close:['Clearance! Everything must go!','Last ones, cheap!','Packing up now~'],cme:'Closing time, I\'ll give you a good price!',night:['That\'s it for today!','One, two… how did we do today?','Time to head home.'],nme:'We\'re closed, come back tomorrow!'},
+ ja:{open:['さあ、今日も開店!','品物を並べて…','今日もよろしく〜'],nb:'早いですね!',me:'いらっしゃい、今日の最初のお客さん?',masu:'今日の初売り、ありがとう!いい日になりそう。',
+  lunch:['交代でお昼に行ってきます〜','お昼、何にしよう?','まずは腹ごしらえ!'],lme:'お昼は食べました?',lkid:'ごはん食べた?',lull:['ふあ〜、ひまだね。','お客さんが少ないね。','ちょっと腰を伸ばして…'],
+  close:['売り尽くし、売り尽くし!','最後だよ、安くするよ!','そろそろ片付けます〜'],cme:'閉店前だから安くするよ!',night:['今日の商売はおしまい!','ひとつ、ふたつ…今日の売り上げは。','そろそろ帰ろう。'],nme:'今日はおしまい、また明日ね!'},
+ zh:{open:['来,今天开张啦!','先把货摆出来…','今天也多多关照~'],nb:'今天来得真早!',me:'欢迎,是今天第一位客人吗?',masu:'今天的头一笔生意,谢谢!今天准顺。',
+  lunch:['轮流去吃午饭~','午饭吃什么呢?','先吃饭再说!'],lme:'吃过午饭了吗?',lkid:'小朋友吃饭了吗?',lull:['哈~今天真清闲。','客人少了点。','伸伸腰…'],
+  close:['清仓啦,清仓!','最后几个,便宜卖!','准备收摊啦~'],cme:'快收摊了,给你便宜点!',night:['今天的生意结束啦!','一、二…今天赚了多少。','该回家了。'],nme:'今天收摊了,明天再来!'}};
+const DRT={ko:{open:'🕗 아침, 가게들이 문을 여는 시간이에요',lunch:'🍚 점심때, 상인들이 교대로 밥을 먹어요',lull:'☕ 오후, 시장이 잠깐 한가해요',close:'🌇 파장 무렵, 떨이를 외쳐요',night:'🌙 장이 파했어요. 상인들이 하루를 정리해요'},
+ en:{open:'🕗 Morning: the stalls are opening',lunch:'🍚 Lunchtime: keepers take turns to eat',lull:'☕ Afternoon: a quiet spell in the market',close:'🌇 Closing time: clearance calls',night:'🌙 The market is closed; keepers wrap up the day'},
+ ja:{open:'🕗 朝、お店が開く時間です',lunch:'🍚 お昼、商人たちが交代で食事します',lull:'☕ 午後、市場が少しひまになります',close:'🌇 閉店前、売り尽くしの声',night:'🌙 市場が閉まり、商人たちが一日を締めくくります'},
+ zh:{open:'🕗 早上,店铺开门了',lunch:'🍚 午饭时间,商贩轮流吃饭',lull:'☕ 下午,市场有点清闲',close:'🌇 快收摊了,大声清仓',night:'🌙 市场关门了,商贩们在收拾一天'}};
+function drSay(V,s,d,g){emote(V,s,d,g);DR15.log.push(s);if(DR15.log.length>30)DR15.log.shift()}
+function drLines(){const L=LANG!=='ko'&&DRL[LANG];if(L)return L;const K=DRL.ko;return era==='1897'?K.e1897:era==='now'?K.now:K.old}
+function drPhase(){if(night||ENV9.nightK>.5)return'night';if(ENV9.duskT)return'close';const h=DR15.h;return h<10.5?'open':h<12?'busy':h<13.5?'lunch':h<15?'lull':'busy'}
+function drVend(V){return V&&(V.act==='vend'||V.act==='cook'||V.act==='staff')}
+function drPose(V,ks){const M=MODES[V.act];const k=ks[Math.floor(rnd()*ks.length)];if(M&&M.includes(k)){V.pk=k;V.pt=3+rnd()*2}}
+const drPick=a=>a[Math.floor(rnd()*a.length)];
+function drKid(){try{return rx11Me().k==='kid'}catch(e){return false}}
+// clock and phase; one small piece of the hour's work near the player every 7–12 s (phone 10–15 s)
+function dr15Tick(dt){if(!DR15.on||!player)return;const t0=performance.now();
+ if(!night&&!ENV9.duskT)DR15.h=Math.min(17,DR15.h+dt/150);
+ if(night&&!DR15.wasN)DR15.wasN=1;if(!night&&DR15.wasN&&ENV9.nightK<.5){DR15.wasN=0;DR15.h=8;DR15.first.clear()}
+ const ph=drPhase();if(ph!==DR15.ph){const old=DR15.ph;DR15.ph=ph;DR15.told.clear();
+  if(old&&ph!=='busy'&&!(typeof tour!=='undefined'&&tour)&&!window.__in){const T=DRT[LANG]||DRT.ko;try{toast(T[ph]);DR15.st.toast++}catch(e){}}}
+ if(drive||ride||window.__in||(typeof tour!=='undefined'&&tour))return;
+ const now=Date.now();
+ // the player walks up to a keeper: a word for the hour, once per keeper per phase and at most one every 12 s (1897 stalls stand close) (not when MEM14 just greeted them)
+ if(ph!=='busy'&&ph!=='lull'){let best=null,bd=4.2;for(const V of idlers){if(!drVend(V)||!V.g.visible)continue;const p=V.g.position,d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<bd&&!DR15.told.has(V)){bd=d;best=V}}
+  if(best&&now>(DR15.mt||0)){DR15.mt=now+12000;DR15.told.add(best);const k14=best.k14;if(!(k14&&window.MEM14&&MEM14.seen.has(k14))){const L=drLines(),s=ph==='open'?(DR15.first.has(best)?null:L.me):ph==='lunch'?(drKid()?L.lkid:L.lme):ph==='close'?L.cme:L.nme;
+   if(s){try{rx10Do(best,'face',2.6,0);rx10Do(best,'nod',1.1,.3)}catch(e){}drSay(best,s,2.3,1);DR15.st.me++}}}}
+ if(now<DR15.nt)return;DR15.nt=now+(COARSE?10000:7000)+rnd()*5000;if(ph==='busy')return;
+ const C=[];for(const V of idlers){if(!drVend(V)||!V.g.visible||V.n13||V.ev9)continue;const p=V.g.position,d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<26&&d>2&&now>(DR15.cd.get(V)||0))C.push(V)}
+ if(!C.length){DR15.ms=performance.now()-t0;return}const V=drPick(C);DR15.cd.set(V,now+55000+rnd()*30000);const L=drLines();
+ if(ph==='open'){drPose(V,['fold','count','offer']);if(rnd()<.35){let nb=null,nd=12;for(const W of C){if(W===V)continue;const d=W.g.position.distanceTo(V.g.position);if(d<nd){nd=d;nb=W}}
+   if(nb){drSay(V,L.nb,2,0);setTimeout(()=>SAFE(()=>{try{rx10Do(nb,'nod',1.1,0)}catch(e){}}),900)}else drSay(V,drPick(L.open),2,0)}else drSay(V,drPick(L.open),2,0)}
+ else if(ph==='lunch'){drPose(V,['chin','look']);drSay(V,drPick(L.lunch),2,0)}
+ else if(ph==='lull'){drPose(V,['chin','fold','look']);drSay(V,drPick(L.lull),2,0)}
+ else if(ph==='close'){drPose(V,['call','fold','offer']);drSay(V,drPick(L.close),2.1,0)}
+ else{drPose(V,['count','fold']);drSay(V,drPick(L.night),2,0)}
+ DR15.st[ph]++;DR15.last=ph;DR15.ms=performance.now()-t0}
+{const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>dr15Tick(Math.min(dt,.1)))}}
+// the day's first sale at a stall in the morning: "마수걸이"
+function drShop(){try{if(typeof openPos!=='undefined'&&openPos){let best=null,bd=6;for(const n of idlers){if(!drVend(n)||!n.g.visible)continue;const dd=Math.hypot(n.g.position.x-openPos[0],n.g.position.z-openPos[1]);if(dd<bd){bd=dd;best=n}}return best}}catch(e){}return null}
+function drBought(V){if(!V||!DR15.on)return;if(drPhase()==='open'&&!DR15.first.has(V)){DR15.first.add(V);DR15.told.add(V);setTimeout(()=>SAFE(()=>{if(V.g.visible){try{rx10Do(V,'bow',1.3,0,{deep:.3})}catch(e){}drSay(V,drLines().masu,2.6,1);DR15.st.masu++}}),2700)}else DR15.first.add(V)}
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b.apply(this,arguments);try{if(wallet<w0)drBought(drShop())}catch(e){}return r}}
+{const _c=buyCart;buyCart=function(){const w0=wallet;const r=_c.apply(this,arguments);try{if(wallet<w0)drBought(drShop())}catch(e){}return r}}
+if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wallet;const r=_h.apply(this,arguments);try{if(wallet<w0)drBought(drShop()||(typeof h50VendorAt==='function'&&h50VendorAt()))}catch(e){}return r}}
+// test hooks
+DR15.set=h=>{DR15.h=h;DR15.ph='';DR15.nt=0};DR15.force=()=>{DR15.nt=0;DR15.cd.clear()};DR15.near=()=>{DR15.told.clear();DR15.first.clear()};DR15.buy=()=>{const V=idlers.filter(drVend).filter(v=>v.g.visible).sort((a,b)=>a.g.position.distanceTo(pos)-b.g.position.distanceTo(pos))[0];drBought(V);return!!V};
+DR15.sky=k=>{if(k==='night'){ENV9.duskT=0;setNight(true)}else{setNight(false);ENV9.duskT=k==='dusk'?1:0;ENV9.lab=''}};DR15.sum=()=>({h:+DR15.h.toFixed(2),ph:drPhase(),st:DR15.st,ms:+DR15.ms.toFixed(3)});
 
 }
 }
