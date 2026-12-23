@@ -11811,8 +11811,8 @@ MEM14.test=(days,what)=>{let best=null,bd=9;for(const V of idlers){if(!m14Vendor
 <script src="app.js"></script>
 <script>/* VC1 접속자 수(2026-12-24 사용자 요청: 누적 접속·누적 접속자·오늘 접속자). 계정 없는 무료 집계 서비스 Abacus에 숫자만 올린다(기기 번호·이름·위치는 보내지 않음).
    누적 접속 = 열 때마다(같은 탭에서 다시 열면 세지 않음), 누적 접속자 = 이 기기에서 처음 열 때 한 번, 오늘 접속자 = 이 기기에서 오늘(한국 시간) 처음 열 때 한 번.
-   공개판은 사용자 승인 전까지 꺼 둔다(PUB_ON). 개발판은 따로 센다(ndm-dev). 끄기: window.NDM_COUNTER=false */(function(){
-var PUB_ON=false,isPub=/github\.io$/.test(location.hostname);if(window.NDM_COUNTER===false||(isPub&&!PUB_ON))return;
+   공개판도 켬(2026-12-24 사용자 카드 'Abacus (계정 없음, 무료)'). 개발판은 따로 센다(ndm-dev). 끄기: window.NDM_COUNTER=false */(function(){
+var PUB_ON=true,isPub=/github\.io$/.test(location.hostname);if(window.NDM_COUNTER===false||(isPub&&!PUB_ON))return;
 var API='https://abacus.jasoncameron.dev',NS=isPub?'namdaemun-metaverse-pub':'namdaemun-metaverse-dev';
 function L(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function S(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
