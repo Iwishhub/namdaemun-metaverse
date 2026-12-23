@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f3a37">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="남대문">
 <title>남대문 메타버스</title>
 <script>/* ER1 오류 자동 수집: 이 기기에만 저장(ndm-err), 밖으로 보내지 않음. 같은 오류는 횟수만 올림 */(function(){var K='ndm-err',M=40;function put(o){try{if(/ResizeObserver loop/.test(o.m))return;var a=JSON.parse(localStorage.getItem(K)||'[]'),k=o.m+'|'+o.s,now=Date.now();for(var i=0;i<a.length;i++)if(a[i].k===k){a[i].n++;a[i].t=now;localStorage.setItem(K,JSON.stringify(a));return}o.k=k;o.n=1;o.t=now;o.v=(document.getElementById('ver')||{}).textContent||'';a.push(o);while(a.length>M)a.shift();localStorage.setItem(K,JSON.stringify(a))}catch(e){}}window.__ndmErr=put;addEventListener('error',function(e){var g=e.target;if(g&&g!==window&&(g.src||g.href)){put({m:'load '+(g.tagName||''),s:String(g.src||g.href).split('?')[0].slice(-120)});return}put({m:String(e.message||'').slice(0,240),s:String(e.filename||'').split('/').pop().split('?')[0]+':'+e.lineno+':'+e.colno,st:e.error&&e.error.stack?String(e.error.stack).slice(0,600):''})},true);addEventListener('unhandledrejection',function(e){var r=e.reason;put({m:'promise '+String(r&&r.message||r).slice(0,240),s:'',st:r&&r.stack?String(r.stack).slice(0,600):''})})})();</script>
 <meta name="claude:search" content="숭례문과 남대문시장 골목을 실제 지도 형상 그대로 3D로 옮겨 걸어 다니는 브라우저 메타버스. 여성·남성 아바타를 골라 점프하며 구불구불한 시장 골목을 돌아다니고, 실제 가게 이름 간판, 명소 참조 사진, 블로거 꿀팁, 2025~2026년 조사 가격과 추천 메뉴, 스카프 아저씨 가게 같은 화제의 가게를 볼 수 있다. 도시 가이드북 스타일의 차분한 화면, 낮밤 전환, 실제 지도 기반 미니맵, 가게와 노점에서 그 자리에서 사는 가상 관광 데모.">
@@ -8474,6 +8480,8 @@ function nb13Sweep(root){if(!NB13.on||typeof NC==='undefined'||!NC.V||!NC.geo)re
 NB13.set=v=>{NB13.on=!!v;try{localStorage.setItem('ndm-nb13',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.nb13g0&&!v){o.geometry=o.userData.nb13g0;delete o.userData.nb13g0;o.userData.nb13d=0}});if(v)nb13Sweep()};
 window.NB13=NB13;window.nb13Sweep=nb13Sweep;setInterval(()=>{try{nb13Sweep()}catch(e){}},1500);
 
+// app layer hook (app.js): rewarded-ad bonus and platform code reach the game only through this
+window.NDMGame={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),ac:()=>AC,lang:()=>LANG,wallet:()=>wallet,pos:()=>[pos.x,pos.z,heading],cats:()=>cats.filter(c=>!catGot.has(c.id)).map(c=>[c.x,c.z]),bags:()=>bags.filter(b=>!bagGot.has(b.id)).map(b=>[b.x,b.z]),era:()=>era,places:()=>FEAT.filter(f=>f.px!=null&&inEra(f)).map(f=>[f.id,fN(f),f.px,f.pz]),go:id=>{const f=FP[id];if(f&&!window.__in){pos.set(f.px,0,f.pz);vy=0}},cer:()=>CER2,setNight:n=>setNight(n),tr:s=>TC(s),cam:(y,p,d)=>{yaw=y;pitch=p;dist=d},camGet:()=>[yaw,pitch,dist],info:()=>st1Info(),place:(x,z)=>{pos.set(x,0,z);vy=0},night:()=>night,pr:()=>renderer.getPixelRatio(),tier:()=>ST1.tier};
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -12092,6 +12100,35 @@ DR15.sky=k=>{if(k==='night'){ENV9.duskT=0;setNight(true)}else{setNight(false);EN
 }
 </script>
 <div id="hitFx" hidden></div>
+<script src="app.js"></script>
+<script>/* VC1 접속자 수(2026-12-24 사용자 요청: 누적 접속·누적 접속자·오늘 접속자). 계정 없는 무료 집계 서비스 Abacus에 숫자만 올린다(기기 번호·이름·위치는 보내지 않음).
+   누적 접속 = 열 때마다(같은 탭에서 다시 열면 세지 않음), 누적 접속자 = 이 기기에서 처음 열 때 한 번, 오늘 접속자 = 이 기기에서 오늘(한국 시간) 처음 열 때 한 번.
+   공개판도 켬(2026-12-24 사용자 카드 'Abacus (계정 없음, 무료)'). 개발판은 따로 센다(ndm-dev). 끄기: window.NDM_COUNTER=false */(function(){
+var PUB_ON=true,isPub=/github\.io$/.test(location.hostname);if(window.NDM_COUNTER===false||(isPub&&!PUB_ON))return;
+var API='https://abacus.jasoncameron.dev',NS=isPub?'namdaemun-metaverse-pub':'namdaemun-metaverse-dev';
+function L(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function S(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+var day=new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,''),V={};
+try{V=JSON.parse(L('ndm-vc-last')||'{}')}catch(e){}
+var T={ko:['오늘 {t}명','누적 {u}명','누적 접속 {v}회'],en:['Today {t}','Visitors {u}','Visits {v}'],ja:['今日 {t}人','累計 {u}人','累計アクセス {v}回'],zh:['今日 {t}人','累计 {u}人','累计访问 {v}次']};
+function lang(){var l=(document.documentElement.lang||'').slice(0,2);if(!T[l]){try{l=JSON.parse(L('ndm-lang')||'"ko"')}catch(e){}}return T[l]?l:'ko'}
+function fmt(n){return n==null?'…':Number(n).toLocaleString()}
+function text(){var t=T[lang()];return [t[0].replace('{t}',fmt(V.t)),t[1].replace('{u}',fmt(V.u)),t[2].replace('{v}',fmt(V.v))].join(' · ')}
+function draw(){if(V.t==null&&V.u==null&&V.v==null)return;var tx=text();
+ var a=document.getElementById('vc1');if(!a){var ld=document.getElementById('loading');if(ld){a=document.createElement('p');a.id='vc1';a.setAttribute('data-noi18n','');a.style.cssText='margin:10px auto 0;font-size:12px;color:var(--mute,#888);letter-spacing:.02em';ld.appendChild(a)}}if(a)a.textContent=tx;
+ var b=document.getElementById('vc1b');if(!b){b=document.createElement('div');b.id='vc1b';b.setAttribute('data-noi18n','');b.style.cssText='position:fixed;right:52px;top:58px;font-size:10px;line-height:14px;padding:0 6px;border-radius:7px;background:rgba(20,26,36,.38);color:#fff;opacity:.85;pointer-events:none;z-index:3';document.body.appendChild(b)}b.textContent=tx}
+function call(op,key){var c=window.AbortController?new AbortController():null;var to=setTimeout(function(){c&&c.abort()},6000);
+ return fetch(API+'/'+op+'/'+NS+'/'+key,{signal:c&&c.signal,cache:'no-store'}).then(function(r){clearTimeout(to);if(op==='get'&&r.status===404)return{value:0};if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){return +j.value||0})}
+function go(){
+ var hv=!S('ndm-vc-s'),hu=!L('ndm-vc-first'),ht=L('ndm-vc-day')!==day;
+ Promise.all([call(hv?'hit':'get','visits').then(function(n){V.v=n;if(hv)S('ndm-vc-s','1')}),
+  call(hu?'hit':'get','users').then(function(n){V.u=n;if(hu)L('ndm-vc-first',String(Date.now()))}),
+  call(ht?'hit':'get','d'+day).then(function(n){V.t=n;if(ht)L('ndm-vc-day',day)})].map(function(p){return p.catch(function(){})}))
+ .then(function(){V.day=day;L('ndm-vc-last',JSON.stringify(V));draw()})}
+if(V.day!==day)V.t=null;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){draw();go()});else{draw();go()}
+try{new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(e){}window.NDMVisits={get:function(){return V},refresh:go};
+})();</script>
 <script src="dc11.js"></script>
 </body>
 </html>
