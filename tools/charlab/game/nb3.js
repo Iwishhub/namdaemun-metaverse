@@ -34,8 +34,7 @@ function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{valu
  const R={rest:{},pr:{},pos:{},at:{}};for(const k in B){R.rest[k]=B[k].getWorldQuaternion(new Q());R.pr[k]=inv(B[k].parent.getWorldQuaternion(new Q()));R.pos[k]=B[k].position.clone();R.at[k]=new V3().setFromMatrixPosition(B[k].matrixWorld)}R.head=B[B.head_1?'head_1':'head'].matrixWorld.clone();X.R=R;
  X.set=(k,q)=>{const b=B[k];if(b)b.quaternion.copy(R.pr[k]).multiply(q).multiply(R.rest[k])};X.L1=R.at.uarmL.distanceTo(R.at.farmL);X.L2=R.at.farmL.distanceTo(R.at.handL)+.075;
  P.g.add(root);return X}
-const MOUTH={man:[1.583,.1095],woman:[1.579,.1130]};// where the game's chewing mouth goes on the new faces
-const moved=[],scaled=[];// held things shifted for the current render
+const moved=[];// held things shifted for the current render
 const RIGHAND=new V3(0,-.27,0),t0=new V3(),t1=new V3(),t2=new V3();
 function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=A.quaternion.clone();const d0=t0.copy(DOWN).applyQuaternion(D),low=Math.max(0,1-Math.abs(Math.asin(clamp(d0.x,-1,1)))/.6)*Math.max(0,1-Math.abs(Math.asin(clamp(d0.z,-1,1)))/1.2)*(d0.y<0?1:0);
  const items=X.s.held[i],held=items.some(c=>c.visible&&c.parent===el);if(!held)D=E(0,0,sg*low*(X.who==='woman'?.25:.07)).multiply(D);
@@ -76,7 +75,10 @@ function scan(P){const own=new Set(P.eb8?P.eb8.m:[]),out=[];let face=null;const 
 const hid=[],fr=new THREE.Frustum(),fm4=new M4(),sp=new THREE.Sphere(new V3(),1.3),cw=new V3(),GONE=new THREE.MeshBasicMaterial({visible:false});
 const drop=P=>{const X=P.nb3;if(!X)return;P.g.remove(X.root);for(const m of[X.body,X.fm]){CD1.W.delete(m.color);m.dispose()};P.nb3=null};
 // the drawn cartoon face that goes with the game's current expression; bystanders get one of a few variants
-function drawn(P,who,f){const S=NB3.faces[who],m=f&&f.material.map,t=P.fm8&&P.fm8.tex;if(t&&m)for(const e in t)if(t[e]===m&&S[e])return S[e];if(who==='man')return S.base;const k=Object.keys(S);if(P.nb3v==null)P.nb3v=Math.random()*k.length|0;return S[k[P.nb3v]]}
+function drawn(P,who,f){const S=NB3.faces[who],m=f&&f.material.map,t=P.fm8&&P.fm8.tex;if(t&&m)for(const e in t)if(t[e]===m&&S[e])return S[e];
+ const V=['base','v1','v2'].filter(e=>S[e]);if(P.nb3v==null)P.nb3v=Math.random()*V.length|0;
+ // the game opens a mouth by showing a dark disc: here the drawing itself opens
+ const e=V[P.nb3v%V.length],mo=P.head.userData.mouth,o=mo&&mo.visible?mo.scale.y:0;return S[o>.65?e+'_ah':o>.28?e+'_talk':e]}
 function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFromProjectionMatrix(fm4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));cw.setFromMatrixPosition(cam.matrixWorld);const now=performance.now();
  for(const P of NB3R){const X0=P.nb3,who=want(P);if(X0&&X0.who!==who)drop(P);if(!who||!P.g.visible||!P.g.parent)continue;let vis=true;for(let q=P.g.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)continue;
   sp.center.setFromMatrixPosition(P.g.matrixWorld);sp.center.y+=.9;const D=sp.center.distanceTo(cw);if(!fr.intersectsSphere(sp)&&D>14){if(P.nb3)P.nb3.root.visible=false;continue}
@@ -84,10 +86,10 @@ function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFr
   const mp=drawn(P,who,X.s.face);if(mp&&X.fm.map!==mp&&(!X.fm.map||!mp.image||mp.image.complete!==false)){const had=!!X.fm.map;X.fm.map=mp;if(!had)X.fm.needsUpdate=true}
   const lod=P===player&&D<12||D<NB3.near*(X.cur==='near'?1.15:1)?'near':'far';X.root.visible=true;if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod==='near');X.cur=lod}
   // people further off take a new pose every other frame
-  X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}const mo=P.head.userData.mouth;if(mo&&mo.visible){moved.push(mo,mo.position.clone());mo.position.set(0,MOUTH[who][0]-P.head.position.y,MOUTH[who][1]-P.head.position.z);scaled.push(mo,mo.scale.clone());mo.scale.multiplyScalar(.5);mo.updateMatrixWorld(true)}
+  X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}const mo=P.head.userData.mouth;if(mo&&mo.visible){mo.visible=false;hid.push(mo,null)}
   X.root.matrix.copy(P.b.matrix);X.root.updateMatrixWorld(true);NB3.n++;
   for(const o of X.s.out)if(o.visible){o.visible=false;hid.push(o,null)}hid.push(P.head,P.head.material);P.head.material=GONE}}
-function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<scaled.length;i+=2)scaled[i].scale.copy(scaled[i+1]);scaled.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
+function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
 {const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;const t0=performance.now();before(c);NB3.ms=performance.now()-t0;scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
 setInterval(()=>{for(let i=NB3R.length-1;i>=0;i--){const P=NB3R[i];if(P.g.parent){P.nb3x=0;continue}drop(P);if((P.nb3x=(P.nb3x||0)+1)>20)NB3R.splice(i,1)}},3000);
 NB3.set=v=>{NB3.on=!!v;save('ndm-nb3',v?1:0)};window.NB3=NB3;NB3.faces={};for(const w in window.MODELS.drawn){NB3.faces[w]={};for(const e in window.MODELS.drawn[w]){const t=NB3.faces[w][e]=new THREE.TextureLoader().load(window.MODELS.drawn[w][e]);t.anisotropy=4}}

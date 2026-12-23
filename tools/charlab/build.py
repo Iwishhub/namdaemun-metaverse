@@ -281,7 +281,7 @@ else:
         for a0, y0, y1, w in ((1.03, 1.688, 1.604, .0046),):
             t = np.linspace(0, 1, 8); q = np.array([skull(s * (a0 + .13 * u * u), to_height(s * a0, y0 + (y1 - y0) * u)) for u in t]); q += norm(q - HC) * (.0035 - .0015 * t)[:, None]; o = strip(q, w * (1 - .85 * t ** 2), np.tile([0, 0, 1.], (8, 1)), .001, 'hair', H); weigh(o, w_one('head'))
     t = np.linspace(.0, 1, 16); e0 = to_height(0, 1.737); pt = np.array([skull(0, e0 + (1.55 - e0) * u) for u in t]); pn = norm(pt - HC)      # the parting: a thin line of scalp from the hairline to the crown
-    o = strip(pt + pn * (.0012 + .0113 * sm(0, .035, pt[:, 1] - 1.742))[:, None], .0021 * np.clip(6 * (1 - t), 0, 1) + .0003, np.tile([1., 0, 0], (16, 1)), .0012, 'parting', mat('skin', SKIN)); weigh(o, w_one('head'))
+    o = strip(pt + pn * (.0012 + .0113 * sm(0, .035, pt[:, 1] - 1.742))[:, None], .0013 * np.clip(2.2 * (1 - t), 0, 1) + .0002, np.tile([1., 0, 0], (16, 1)), .0012, 'parting', mat('skin', SKIN)); weigh(o, w_one('head'))
     n = 15; PP, FF, k = [], [], 0; sp = lambda t: np.array([0, 1.592 - .517 * t, -.110 - .012 * math.sin(np.pi * t) + .012 * t])
     for i in range(n):
         for s in (-1, 1):
@@ -464,6 +464,7 @@ for o in PARTS:
     for _ in range(3):
         s_, d_ = v.copy(), np.ones(n); np.add.at(s_, E[:, 0], v[E[:, 1]]); np.add.at(s_, E[:, 1], v[E[:, 0]]); np.add.at(d_, E[:, 0], 1); np.add.at(d_, E[:, 1], 1); v = s_ / d_
     lo = .93 if o.name.startswith(('head', 'placket', 'pocket', 'collar', 'button', 'git', 'dongjeong', 'goreum', 'cuff')) else .80 if o.name.startswith(('neck', 'hand')) else .66; v = lo + (1 - lo) * np.clip(v / .85, 0, 1); c = np.c_[v, v, v, np.ones(n)]
+    if o.name.startswith('parting'): P = verts(o); c[:, :3] = np.interp(P[:, 2], [.0, .05, .095], [.04, .11, .30])[:, None]      # the parting is a soft line that fades into the hair
     if o == FACE: P = verts(o); k = (sm(.0, .05, P[:, 2]) * sm(hd[1] - .035, hd[1] - .005, P[:, 1]))[:, None]; c[:, :3] += k * (1 - c[:, :3])      # no grey in the face, only under the jaw
     a.data.foreach_set('color', c.ravel())
 
