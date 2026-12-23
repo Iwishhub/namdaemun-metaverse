@@ -15,7 +15,7 @@ if(MG16.on)try{(()=>{
  // ---- 간판: 사진의 짜임대로 다시 그림 ----
  if(board){const W=1024,H=Math.round(W*2.4/(span+1)),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   g.fillStyle='#1d2f7a';g.fillRect(0,0,W,H);const m=H*.045,th=H*.3;g.fillStyle='#16255f';g.fillRect(m,m,W-2*m,th);
-  g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='left';g.font=`800 ${th*.5}px ${F}`;g.fillText('NAM  DAE  MUN  MARKET',m*2.4,m+th*.54);
+  g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='left';g.font=`800 ${th*.62}px ${F}`;g.fillText('NAM DAE MUN MARKET',m*2.4,m+th*.54);
   {const bw=W*.2,bh=th*.6,bx=W-m*2.4-bw,by=m+th*.2;g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(bx,by,bw,bh);g.textAlign='center';g.font=`700 ${bh*.62}px "Noto Serif KR",serif`;g.fillText('南大門市場',bx+bw/2,by+bh*.54)}
   g.fillStyle='#f4f4f0';g.fillRect(m,m+th+m*.6,W-2*m,H-th-m*2.6);
   g.fillStyle='#15171c';g.textAlign='center';const fs=(H-th-m*2.6)*.66;g.font=`900 ${fs}px ${F}`;const txt='남 대 문 시 장';let tw=g.measureText(txt).width;if(tw>W*.86){g.font=`900 ${fs*W*.86/tw}px ${F}`}g.fillText(txt,W/2,m+th+m*.6+(H-th-m*2.6)*.53);
@@ -34,7 +34,7 @@ if(MG16.on)try{(()=>{
    const zB=[24,23,26,21].find(z=>free(x,z));pole(-1.2);if(zB)pole(zB);
    for(const o of[-.34,.34]){put(cyl(.3,.3,.9,12),TR,x+o*1.05,7.55,-1.2+.42);put(cyl(.06,.06,.2,6),[.85,.83,.78],x+o*1.05,8.1,-1.2+.42)}put(box(1.6,.08,.5),[.3,.3,.3],x,7.06,-1.2+.4);
    if(zB){const cab=(dx,y,sag,th,col)=>{const n=10,z0=-1.2,z1=zB;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,ya=y-sag*4*a*(1-a),yb=y-sag*4*b*(1-b),za=z0+(z1-z0)*a,zb=z0+(z1-z0)*b,L=Math.hypot(zb-za,yb-ya);put(box(th,th,L+.02),col,x+dx,(ya+yb)/2,(za+zb)/2,-Math.atan2(yb-ya,zb-za))}};
-    for(const o of[-.95,0,.95])cab(o,9.4,.55,.03,DK);cab(-.5,8.3,.7,.035,DK);cab(.5,8.3,.8,.035,DK);cab(0,6.9,.9,.06,[.1,.1,.11]);cab(.12,6.6,1.05,.045,[.16,.16,.17])}
+    const CB=[.2,.2,.22];for(const o of[-.95,0,.95])cab(o,9.4,.55,.018,CB);cab(-.5,8.3,.7,.02,CB);cab(.5,8.3,.8,.02,CB);cab(0,6.9,.9,.034,[.16,.16,.17]);cab(.12,6.6,1.05,.026,CB)}
    MG16.n.pole=zB?2:1}}
  // 파라솔 좌판: 문 안쪽 길가(건물 없는 자리만). 파라솔은 색 조각이 번갈아 나오게
  {const PAL=[[[.86,.16,.14],[.96,.94,.9]],[[.14,.36,.74],[.96,.94,.9]],[[.95,.74,.16],[.95,.74,.16]],[[.86,.16,.14],[.86,.16,.14]]],GD=[[.9,.3,.25],[.95,.8,.3],[.3,.6,.4],[.3,.45,.8],[.92,.92,.88],[.85,.5,.6]];let k=0;
@@ -47,5 +47,5 @@ if(MG16.on)try{(()=>{
  const grp=new THREE.Group();grp.position.copy(G0.position);grp.rotation.y=G0.rotation.y;scene.add(grp);EO.mgates.push(grp);MG16.grp=grp;
  const mm=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true,side:THREE.DoubleSide}));mm.castShadow=mm.receiveShadow=true;grp.add(mm);MG16.n.tris=P.length/9|0;
  // 소나무 두 그루: 숭례문 광장과 같은 모양을 빌려 쓴다(HR14가 켜져 있을 때만)
- if(window.HR14&&HR14.pineG){let n=0;for(const[x,z,gi,s,ry]of[[hs+2.6,3.2,1,1.25,1.1],[hs+1.4,6.4,2,1.4,3.6]]){if(!free(x,z))continue;const[tg,cg]=HR14.pineG[gi];const t=new THREE.Mesh(tg,HR14.pineM[0]),c=new THREE.Mesh(cg,HR14.pineM[1]);for(const o of[t,c]){o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(s);o.castShadow=true;grp.add(o)}n++}MG16.n.pine=n}
+ if(window.HR14&&HR14.pineG){let n=0;for(const[x,z,gi,s,ry]of[[hs+3.4,3.6,1,1.2,1.1],[hs+2.2,8.2,2,1.35,3.6]]){if(!free(x,z))continue;const[tg,cg]=HR14.pineG[gi];const t=new THREE.Mesh(tg,HR14.pineM[0]),c=new THREE.Mesh(cg,HR14.pineM[1]);for(const o of[t,c]){o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(s);o.castShadow=true;grp.add(o)}n++}MG16.n.pine=n}
  MG16.ok=1})()}catch(e){console.warn('MG16',e);MG16.err=String(e&&e.message||e)}
