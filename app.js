@@ -235,7 +235,7 @@ let tbtn=null;
 
 // 8) 기기 옮기기 코드(MV1, 2026-12-23): 로그인 없이 진행(돈·소지품·도감·도장 등)을 다른 기기로 옮긴다.
 //    ndm-* 저장값을 압축해 'NDM1-…-검사값' 글자로 만든다. 기기 성능 등급·충돌 기록처럼 그 기기에만 맞는 값은 뺀다.
-const MV_SKIP=new Set(['ndm-tier','ndm-v105-gl','ndm-crash']);
+const MV_SKIP=new Set(['ndm-tier','ndm-v105-gl','ndm-crash','ndm-err','ndm-bench','ndm-vc-first','ndm-vc-day','ndm-vc-last']);
 const b64u={enc:u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
  dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}};
 async function zip(u,inflate){if(!window.CompressionStream)return null;const st=new Blob([u]).stream().pipeThrough(inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
@@ -264,5 +264,62 @@ async function mvOpen(){const o=document.createElement('div');o.id='dumAsk';cons
   function confirmBox(){const b=o.querySelector('#mvGo');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=t('mvSure');b.classList.add('pri');return false}}
 css.textContent+=`.mvBox textarea{width:100%;font:12px/1.35 ui-monospace,monospace;border:1px solid #ddd;border-radius:8px;padding:6px;word-break:break-all;resize:vertical}.mvBox #mvGo.pri{background:#c4302b;color:#fff}`;
 
-window.NDMApp={platform,TD,mvExport,mvImport,support,provider:()=>provider,showRewarded,rule:RULE,state:st};
+
+// 9) 실기기 기준선(BL1, 2026-12-23 전략팀 '같은 휴대폰·같은 12장면'): 개발판 '⏱ 성능 측정' 창에 '12장면 기준선' 버튼을 붙인다.
+//    장면 = 도착 지점(smoke.js와 같은 자리) + 그래픽 스레드 hshot.js의 숭례문 광장 11장면(views.json과 같은 자리·방향·낮/노을/밤).
+//    한 장면에 자리 잡기 1.5초 + 측정 3초, 모두 1분쯤. 그동안 등급 자동 조절과 소나기는 멈추고, 끝나면 원래대로 돌린다.
+//    결과는 이 기기에 최근 5번 저장(ndm-bench), 클립보드 복사, 파일 저장. 표로 옮기는 도구: namdaemun/ops-prep/bench2md.py
+const BL_SC=[{n:'h0_도착지점_낮',p:null,mode:'day'},
+ {n:'h1_정면_낮',p:[-166,-22],t:[-146,-52],pitch:.08,dist:13,mode:'day'},{n:'h2_잔디멀리_낮',p:[-186,8],t:[-146,-52],pitch:.1,dist:10,mode:'day'},
+ {n:'h3_성곽옆_낮',p:[-150,6],t:[-141,-34],pitch:.06,dist:9,mode:'day'},{n:'h4_성벽가까이_낮',p:[-146,-18],t:[-139,-22],pitch:.05,dist:6,mode:'day'},
+ {n:'h5_위에서_낮',p:[-160,-20],t:[-146,-52],pitch:.95,dist:70,mode:'day'},{n:'h6_도로쪽_낮',p:[-188,-62],t:[-150,-50],pitch:.16,dist:10,mode:'day'},
+ {n:'h7_정면_노을',p:[-166,-22],t:[-146,-52],pitch:.08,dist:13,mode:'dusk'},{n:'h8_정면_밤',p:[-166,-22],t:[-146,-52],pitch:.08,dist:13,mode:'night'},
+ {n:'h9_사진각도_낮',p:[-174,-26],t:[-144,-50],pitch:.06,dist:15,mode:'day'},{n:'ha_박석가까이_낮',p:[-158,-44],t:[-147,-52],pitch:.35,dist:7,mode:'day'},
+ {n:'hc_사진각도_밤',p:[-174,-26],t:[-144,-50],pitch:.06,dist:15,mode:'night'}];
+const BL_P0=G().pos?G().pos():null,BL_C0=G().camGet?G().camGet():null;
+function gpuName(){try{const c=document.querySelector('#stage canvas')||document.querySelector('canvas');const gl=c&&(c.getContext('webgl2')||c.getContext('webgl'));const x=gl&&gl.getExtension('WEBGL_debug_renderer_info');return x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)).slice(0,80):''}catch(e){return''}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function bench(o={}){const g=G();if(!g.cam||!g.info||!g.place)throw new Error('no hook');if(bench.busy)return null;bench.busy=1;
+ const settle=o.settle??1500,dur=o.ms??3000,on=o.onStep||(()=>{}),S=window.ST1||{},E=window.ENV9||{},nt0=!!(g.night&&g.night()),du0=E.duskT||0,nx0=E.next,acc0=S.acc;
+ const P=g.pos(),C=g.camGet?g.camGet():null,R=[];
+ try{E.next=1e9;S.acc=-1e9;
+  for(let i=0;i<BL_SC.length;i++){const v=BL_SC[i];on(i,v);
+   g.setNight(v.mode==='night');E.duskT=v.mode==='dusk'?1:0;
+   if(v.p){g.place(v.p[0],v.p[1]);g.cam(Math.atan2(v.p[0]-v.t[0],v.p[1]-v.t[1]),v.pitch,v.dist)}
+   else{const p0=BL_P0||P;g.place(p0[0],p0[1]);if(BL_C0)g.cam(...BL_C0)}
+   await sleep(settle);
+   const ms=[];let cs=0,cm=0,tm=0,f=0,last=performance.now();const t0=last;
+   await new Promise(res=>{(function st(){const n=performance.now();if(f++)ms.push(n-last);last=n;const I=g.info();cs+=I.calls;cm=Math.max(cm,I.calls);tm=Math.max(tm,I.triangles);if(n-t0<dur)requestAnimationFrame(st);else res()})()});
+   ms.sort((a,b)=>a-b);const avg=ms.reduce((a,b)=>a+b,0)/Math.max(1,ms.length);
+   R.push({n:v.n,fps:+(1000/avg).toFixed(1),p95:+(ms[Math.floor(ms.length*.95)]||0).toFixed(1),calls:Math.round(cs/f),callsMax:cm,tris:tm,raining:!!E.raining})}
+ }finally{g.setNight(nt0);E.duskT=du0;E.next=nx0;S.acc=acc0||0;g.place(P[0],P[1]);if(C)g.cam(...C);bench.busy=0}
+ const sum={kind:'ndm-bench-12',ver:(document.getElementById('ver')||{}).textContent||'',when:new Date().toISOString(),
+  dev:{ua:navigator.userAgent.slice(0,140),gpu:gpuName(),cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,pr:g.pr?g.pr():0,tier:g.tier?g.tier():''},
+  total:R.reduce((a,r)=>a+r.calls,0),R};
+ try{const H=JSON.parse(localStorage.getItem('ndm-bench')||'[]');H.push(sum);while(H.length>5)H.shift();localStorage.setItem('ndm-bench',JSON.stringify(H))}catch(e){}
+ return sum}
+function benchText(s){return `남대문 12장면 기준선 ${s.ver} ${s.when.slice(0,16)}\n${s.dev.gpu||'?'} · ${s.dev.w}x${s.dev.h} 비율 ${s.dev.pr} · 등급 ${s.dev.tier} · 코어 ${s.dev.cores}\n`+
+ s.R.map(r=>`${r.n} ${r.fps}fps p95 ${r.p95}ms 호출 ${r.calls}`).join('\n')+`\n합계 호출 ${s.total}\n`+JSON.stringify(s)}
+function saveFile(name,text){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}catch(e){}}
+async function copyText(x){try{await navigator.clipboard.writeText(x);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=x;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(_){return false}}}
+
+// 10) 오류 자동 수집(ER1, 계정·서버 없음): index.html 머리의 작은 수집기가 처음부터 오류를 이 기기에만 모은다(ndm-err, 같은 오류는 횟수만 올림, 최대 40종).
+//     여기서는 WebGL 끊김을 더하고, '⏱ 성능 측정' 창에 '오류 기록 N' 버튼으로 보여 주고 복사·파일 저장한다. 밖으로는 아무것도 보내지 않는다.
+const errPut=window.__ndmErr||(()=>{});
+try{const c=document.querySelector('#stage canvas')||document.querySelector('canvas');if(c){c.addEventListener('webglcontextlost',()=>errPut({m:'webgl context lost',s:''}));c.addEventListener('webglcontextrestored',()=>errPut({m:'webgl context restored',s:''}))}}catch(e){}
+function errList(){try{return JSON.parse(localStorage.getItem('ndm-err')||'[]')}catch(e){return[]}}
+function errText(){const a=errList(),v=(document.getElementById('ver')||{}).textContent||'';return `남대문 오류 기록 ${v} · ${navigator.userAgent.slice(0,120)}\n`+(a.length?a.map(e=>`[${e.n}회] ${e.m} @${e.s} (${e.v||'?'}, ${new Date(e.t).toISOString().slice(0,16)})${e.st?'\n   '+e.st.split('\n').slice(0,3).join('\n   '):''}`).join('\n'):'기록된 오류 없음')}
+
+// '⏱ 성능 측정' 창(#perf1, index.html의 ST1)이 열리면 버튼 둘을 붙인다. 공개판에는 이 창도 이 파일도 없다.
+function perfAddons(d){if(d.dataset.bl)return;d.dataset.bl=1;const span=d.firstChild;
+ const mk=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.style.cssText='font:12px monospace;margin:4px 0 0 4px';b.textContent=txt;b.onclick=e=>{e.stopPropagation();fn(b)};d.appendChild(b);return b};
+ mk('12장면 기준선',async b=>{if(bench.busy)return;b.disabled=true;
+  try{const s=await bench({onStep:(i,v)=>{span.textContent=`기준선 측정 중 ${i+1}/12 · ${v.n}\n화면을 그대로 두세요(모두 1분쯤)`}});const tx=benchText(s),cp=await copyText(tx);
+   span.textContent=(cp?'끝 · 결과를 복사했어요. 채팅에 붙여 넣어 주세요':'끝 · 이 화면을 캡처해 보내 주세요')+`\n${s.dev.gpu||''}\n`+s.R.map(r=>`${r.n.slice(0,12)} ${r.fps}fps ${r.calls}호출`).join('\n')+`\n합계 ${s.total}`;
+   mk('파일로 저장',()=>saveFile(`ndm-bench-${s.when.slice(0,10)}.txt`,tx))}catch(e){span.textContent='측정 실패: '+e.message}finally{b.disabled=false}});
+ const eb=mk(`오류 기록 ${errList().length}`,async()=>{const tx=errText(),cp=await copyText(tx);span.textContent=(cp?'오류 기록을 복사했어요\n':'')+tx.split('\n').slice(0,14).join('\n');mk('오류 파일 저장',()=>saveFile('ndm-errors.txt',tx));mk('기록 비우기',x=>{localStorage.removeItem('ndm-err');x.textContent='비웠어요';eb.textContent='오류 기록 0'})})}
+if(!isPublic)new MutationObserver(()=>{const d=document.getElementById('perf1');if(d)perfAddons(d)}).observe(document.body,{childList:true});
+{const d=document.getElementById('perf1');if(d)perfAddons(d)}
+
+window.NDMApp={platform,TD,mvExport,mvImport,support,provider:()=>provider,showRewarded,rule:RULE,state:st,bench,benchText,errList,errText};
 })();

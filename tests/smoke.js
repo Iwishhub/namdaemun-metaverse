@@ -29,7 +29,8 @@ const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args
 const c=await b.newContext({viewport:{width:1100,height:680}});
 if(process.env.THREE)await c.route('https://cdnjs.cloudflare.com/**',rt=>rt.fulfill({path:process.env.THREE,contentType:'text/javascript'}));
 await c.route(/fonts\.googleapis|fonts\.gstatic/,rt=>rt.abort());
-await c.routeWebSocket(/.*/,ws=>ws.close());// no public chat server during tests
+await c.routeWebSocket(/.*/,ws=>ws.close());
+const VC={};await c.route(/abacus\.jasoncameron\.dev/,r=>{const u=r.request().url(),k=u.split('/').pop(),hit=/\/hit\//.test(u);VC[k]=(VC[k]||100)+(hit?1:0);r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({value:VC[k]})})});// visitor counter, never the real service// no public chat server during tests
 await c.addInitScript(()=>{localStorage.setItem('ndm-lang',JSON.stringify('ko'));localStorage.setItem('ndm-era',JSON.stringify('now'));
   // draw-call counter for the performance budget
   window.__dc={n:0,frames:[]};for(const P of[WebGLRenderingContext.prototype,window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype].filter(Boolean))
@@ -64,7 +65,7 @@ try{
   const raw=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
   add('공개판: 수익화(덤·후원·설치형) 흔적 없음',!dom.dum&&!/NDMGame|src="app\.js"|manifest\.webmanifest/.test(raw));
   add('공개판: 개발판 전용 스타 NPC(DS14) 없음',!/ds14/i.test(raw));
-  for(const n of['덤 받기','오늘 창','기기 옮기기 코드'])add(n,null,'공개판에는 없음');
+  for(const n of['덤 받기','오늘 창','기기 옮기기 코드','12장면 기준선'])add(n,null,'공개판에는 없음');
  }else{
   // 6. dev build: rewarded bonus with the test ad
   const has=await p.evaluate(()=>!!window.NDMGame&&!!document.getElementById('bDum'));
@@ -81,12 +82,24 @@ try{
     let bad=false;try{await NDMApp.mvImport(code.slice(0,-1)+(code.endsWith('0')?'1':'0'))}catch(e){bad=true}
     await NDMApp.mvImport(code);return{ok:localStorage.getItem('ndm-money')===w,bad,len:code.length}});
   add('기기 옮기기 코드: 내보내기→가져오기 그대로, 고친 코드는 거절',mv.ok&&mv.bad,`${mv.len}자`);
+  // 8b. 12-scene device baseline (short timings here; on a phone 1.5 s + 3 s per scene)
+  const bl=await p.evaluate(async()=>{const P=NDMGame.pos();const s=await NDMApp.bench({settle:150,ms:250});const Q=NDMGame.pos();
+    return{n:s.R.length,ok:s.R.every(r=>r.calls>0&&r.fps>0),total:s.total,back:Math.hypot(P[0]-Q[0],P[1]-Q[1])<.5,night:NDMGame.night(),saved:JSON.parse(localStorage.getItem('ndm-bench')||'[]').length}}).catch(e=>({err:e.message}));
+  add('12장면 기준선: 12곳 측정·저장 후 제자리·낮으로 복귀',bl.n===12&&bl.ok&&bl.back&&!bl.night&&bl.saved>0,JSON.stringify(bl));
  }
+ // 8d. visitor counts (VC1): dev counts separately; public stays off until the user approves
+ {const vc=await p.evaluate(()=>({b:(document.getElementById('vc1b')||{}).textContent||'',on:!!window.NDMVisits}));
+  if(MODE==='public'&&!vc.on)add('접속자 수',null,'공개판에서는 승인 전까지 꺼짐');else add('접속자 수: 오늘·누적 접속자·누적 접속 표시',/101/.test(vc.b)&&!/…/.test(vc.b),vc.b);}
+ // 8c. error log (head collector, runs in every build that has it)
+ {const er=await p.evaluate(async()=>{if(!window.__ndmErr)return{none:true};setTimeout(()=>{throw new Error('smoke-err-probe')},0);await new Promise(r=>setTimeout(r,150));
+   const a=JSON.parse(localStorage.getItem('ndm-err')||'[]');const hit=a.find(e=>/smoke-err-probe/.test(e.m));const other=a.filter(e=>!/smoke-err-probe/.test(e.m)).map(e=>e.m+' @'+e.s);
+   localStorage.setItem('ndm-err',JSON.stringify(a.filter(e=>!/smoke-err-probe/.test(e.m))));return{hit:!!hit,other}});
+  if(er.none)add('오류 자동 수집',null,'이 판에는 수집기 없음');else add('오류 자동 수집: 기기 안에 기록됨',er.hit,er.other.length?'그 밖의 기록: '+er.other.slice(0,4).join(' | '):'다른 오류 없음');}
  // 9. hooks from other threads
  const hd=path.join(__dirname,'hooks');const hooks=fs.existsSync(hd)?fs.readdirSync(hd).filter(f=>f.endsWith('.js')):[];
  if(!hooks.length)add('캐릭터 깨짐 감시',null,'tests/hooks/char-break.js 자리(캐릭터 스레드가 붙일 곳)');
  for(const f of hooks){try{const r=await require(path.join(hd,f))(ctx);add(`추가 검사: ${f}`,!!r.ok,r.detail||'')}catch(e){add(`추가 검사: ${f}`,false,e.message)}}
- add('마지막까지 페이지 오류 없음',!errs.length,errs.slice(0,3).join(' | '));
+ {const E2=errs.filter(e=>!/smoke-err-probe/.test(e));add('마지막까지 페이지 오류 없음',!E2.length,E2.slice(0,3).join(' | '));}
 }catch(e){if(e!==0)add('검사 진행',false,e.message||String(e))}
 await b.close();srv.close();
 const fail=R.filter(r=>r.ok===false).length;
