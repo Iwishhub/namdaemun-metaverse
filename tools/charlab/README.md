@@ -87,3 +87,13 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Ink line: thickness follows the field of view, and a polygon offset keeps it behind buttons and hair in photos, whose depth is only 16 bit.
 - Base game is now dev build v10.200 (choreography `ds14Put` works on the new body as it is).
 - Tests: `game/test/star-st.js` (poses, J), `star-ph.js` (whole show and group photo), `star-fm.js` (film strip by bar, B), `star-sp.js` (speed), run with the page runner. Server without GPU, stage with 42 people: old 383, new 453 ms (+18 %).
+
+## 15th round: a lighter show
+
+- `game/nb3.js`: joints live outside the scene (`X.rig`) and are refreshed only when the pose changed (`stirred`, `X.dirty`). The build of a person is worked out once on the CPU (`shapeOf`, attribute `aSh`), no longer for each point of each frame in the shader. Only the simplest body casts the shadow.
+- Detailed body for bystanders only within 2.5 m (2 m on phones), times the zoom of the lens, so photos still get it. Stars never drop below the light body, whose ties and bows remain.
+- Light bodies are drawn from outside only: `outward()` turns parts that Blender left inside out and doubles small or flat ones. Never draw these double-sided, the doubled triangles fight.
+- `borrow()` gives the light body the shading directions of the detailed one. Without it cheeks and sleeves are blotchy at 3 m.
+- `game/panel.js`: the speed button counts everybody as moving (`NB3.all`), so the number is not flattering.
+- Server without GPU, show, 5 runs each, smallest value: before +15 % over the old bodies, now about +3 to +6 %. The user's phone showed 31.6 against 36.3 ms before this round.
+- Tests: `game/test/near-far.js`, `one-side.js`, `show-speed.js`.
