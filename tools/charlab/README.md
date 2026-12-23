@@ -105,7 +105,15 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `GRIP`: fingers close round a held thing; `holds()` tells rods, round things and others apart. A guard's spear stands upright beside the robe.
 - Raincoats: with a hat the hood is let down (`rainG(who,cap)`). Clothes bought for the player come through `bought()`.
 - Steps match the speed: animate phase 2.2 to 3.2, player 2.8 steps/s walking and 4 running.
-- Looking aside: the head turns about the neck axis (`AXIS`), turn before nod (Euler order YXZ), at most `TURN` = .8 rad. Before, the head slid off the collar towards the front.
+- Looking aside: the head stays over the collar (`SIDE` .8 cm, `BACK` 13 cm times 1-cos), turn before nod (Euler order YXZ), at most `TURN` = .65 rad; the further round, the less it nods or tilts. An earlier try with an axis 6.5 cm behind the head pushed it 5 cm to the side: do not bring that back.
 - Knee skirt: while moving the knee bend above .45 rad is cut to a third and the back of the hem lifts with the calf, so the calf stays under the skirt.
 - Speed on the server without GPU, 1950 and 1970, against the old bodies: -0.2 % each.
 - Tests: `game/test/look.js` (WHO, SET, VW, COLS, OUT; needs gr.js in the working folder), `skirtrun.js` (AV = avatar label, OUT), `gr.js`, `pl.js`, `wk.js`, `pb.js`, `soak.js`, `spike.js`.
+- Held things: the game puts them back into its own hand after every picture, so `keep()` stores where they lay in the new hand and `again()` lays them there whenever `pose()` is skipped. `still()` holds the bob of the trunk and the turn of the head for those pictures too.
+- `after()` restores in reverse order, since a thing can be moved twice.
+- Walkers: build-game.js lets the drawn place glide (0.12 s) after the worked-out one (`walkers glide`, `gl8`); making room had changed sides in every picture.
+- Slow devices: `LV`, `GV`, `pace()`. Over 33 ms on average for 4 s: one level lighter (0 to 4, 4 = old bodies); under 21 ms for 20 s: one back. Level 4 is taken back if it does not help. Kept in `ndm-nb3lv`. Tests must set `NB3.auto=0;NB3.gv.lv=0`.
+- Memory: `forget()` drops clothes nobody of this time wears (15 s on phones, 40 s else).
+- Download: `lean()` in build-game.js rounds the models, 7.0 to 4.9 MB as files, about 3.7 MB gzipped.
+- `samoG` in worn.js: the official's hat of the two historical figures.
+- Tests: `jit.js`, `wj.js` (trembling), `gov.js` (levels), `mem.js` (memory over two rounds of all times).
