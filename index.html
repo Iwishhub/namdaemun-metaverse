@@ -232,7 +232,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.193-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.194-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script src="data.js"></script><script src="chars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -8722,7 +8722,7 @@ function jd10CrowdPose(t){for(const p of JD10.vis){const V=p.jv10;if(!V||V.st!==
  else if(V.act==='clap'&&(u%7)<1.8){const k=Math.sin(u*16);A[0].rotation.x=A[1].rotation.x=-1.2;A[0].rotation.z=-.35-.15*k;A[1].rotation.z=.35+.15*k}
  else if(V.act==='watch'){A[0].rotation.x=A[1].rotation.x=.25;p.head.rotation.x=JD10.st==='point'?-.2:.02}}
  // strollers passing close by glance at him
- const a=JD10.a;if(!a)return;const J=a.P.g.position;for(const p of plazaWalkers){if(p.jv10||!p.g.visible)continue;const dx=J.x-p.g.position.x,dz=J.z-p.g.position.z;if(dx*dx+dz*dz>49)continue;let y=Math.atan2(dx,dz)-p.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));p.head.rotation.y=Math.max(-1,Math.min(1,y))*.8}}
+ const a=JD10.a;if(!a)return;const J=a.P.g.position;for(const p of plazaWalkers){if(p.jv10||!p.g.visible)continue;const dx=J.x-p.g.position.x,dz=J.z-p.g.position.z;if(!(dx*dx+dz*dz<=49))continue;/* v10.194: a NaN distance no longer passes */let y=Math.atan2(dx,dz)-p.g.rotation.y;y=Math.atan2(Math.sin(y),Math.cos(y));p.head.rotation.y=Math.max(-1,Math.min(1,y))*.8}}
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){try{jd10CrowdPose(clock.elapsedTime)}catch(e){}return _r(s,c)}}
 // ---------- v10.63 event actors in the rain (스카프 아저씨, 양녕대군, 정도전): they take their props (rack, easel, scroll go with them) to the nearest cover and carry on there ----------
 const AC10={pace:{p_scarf:3.1,p_yang:1.9,p_jeong:1.8},st:new Map()};
@@ -8737,7 +8737,7 @@ function ac10Tick(dt,t){const on=RN10.was;for(const a of actors){const P=a.P,g=P
   if(!S.to)continue;const C=S.cart;if(C){C[0]=1e5;C[1]=1e5}
   let tx,tz,sp;if(S.back){if(t<S.back){a.f.px=g.x;a.f.pz=g.z;if(C){C[0]=g.x;C[1]=g.z}continue}if(!S.rp){try{S.rp=astar(g.x,g.z,S.home[0],S.home[1])}catch(e){}if(!S.rp||!S.rp.length)S.rp=[S.home.slice()];S.ri=0}const q=S.rp[Math.min(S.ri,S.rp.length-1)];tx=q[0];tz=q[1];sp=1.1;if(S.ri<S.rp.length-1&&Math.hypot(tx-g.x,tz-g.z)<.4){S.ri++}if(S.ri>=S.rp.length-1){tx=S.home[0];tz=S.home[1]}}else{const q=S.path[Math.min(S.pi,S.path.length-1)];tx=q[0];tz=q[1];sp=AC10.pace[id]||2;if(S.pi<S.path.length-1&&Math.hypot(tx-g.x,tz-g.z)<.4)S.pi++;if(S.pi>=S.path.length-1){tx=S.to[0];tz=S.to[1]}}
   const dx=tx-g.x,dz=tz-g.z,L=Math.hypot(dx,dz);
-  if(L>.15||(S.back?S.ri<S.rp.length-1:S.pi<S.path.length-1)){const st=Math.min(L,sp*dt),nx=g.x+dx/L*st,nz=g.z+dz/L*st;if(free(nx,nz)||L<1.5){g.x=nx;g.z=nz}else{S.stk=(S.stk||0)+dt;if(S.stk>3){g.x=tx;g.z=tz}}P.g.rotation.y=Math.atan2(dx,dz);S.mv=1;try{animate(P,Math.min(1.9,sp*.55),dt)}catch(e){}}
+  if(L>.15||(S.back?S.ri<S.rp.length-1:S.pi<S.path.length-1)){const st=Math.min(L,sp*dt),nx=g.x+dx/(L||1)*st,nz=g.z+dz/(L||1)*st;/* v10.194: L can be 0 here (first stop of the rain path is where he stands): no 0/0, which made the position NaN and, through the plaza glance below, took strollers' heads */if(free(nx,nz)||L<1.5){g.x=nx;g.z=nz}else{S.stk=(S.stk||0)+dt;if(S.stk>3){g.x=tx;g.z=tz}}P.g.rotation.y=Math.atan2(dx,dz);S.mv=1;try{animate(P,Math.min(1.9,sp*.55),dt)}catch(e){}}
   else{S.mv=0;if(S.back){P.g.rotation.y=S.ry;const i=RN10.res.indexOf(S.res);if(i>=0)RN10.res.splice(i,1);S.to=null;S.back=null;S.rp=null;S.path=null;a.rn10=0;if(id==='p_jeong')JD10.home=S.home.slice()}
    else{if(S.u&&a.P.umb10){rn10Close(a.P);S.u=0}if(id==='p_jeong')JD10.home=[g.x,g.z];else{let w=S.to[2]+Math.PI;const d2=Math.hypot(pos.x-g.x,pos.z-g.z);if(d2<12)w=Math.atan2(pos.x-g.x,pos.z-g.z);let df=w-P.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));P.g.rotation.y+=df*Math.min(1,dt*2.5)}}}
   a.f.px=g.x;a.f.pz=g.z;a.f.x=g.x;a.f.z=g.z;if(C){C[0]=g.x;C[1]=g.z}}}
