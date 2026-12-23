@@ -1,0 +1,6 @@
+// walks through the eras with weather and seats; prints errors, people, memory
+module.exports=async(p,E)=>{const N=+process.env.N||2;await p.waitForFunction(()=>__E('NB3.all5'),null,{timeout:60000});await p.getByText(process.env.WHO||'남자 어른').first().click();await p.waitForTimeout(2500);
+await E(`window.__rv=0;Object.defineProperty(WX8,'rain',{get:()=>window.__rv,set:()=>{},configurable:true});1`);
+const st=()=>E(`JSON.stringify([era,'shown',NB3.n,'all',NB3R.length,'made',NB3R.filter(P=>P.nb3).length,'geo',renderer.info.memory.geometries,'tex',renderer.info.memory.textures,'heap',Math.round(performance.memory.usedJSHeapSize/1e6),'before',+NB3.ms.toFixed(1),NB3.err&&NB3.err.stack.slice(0,200)])`);
+for(let r=0;r<N;r++)for(const e of['1897','1950','1970','now']){await E(`setEra('${e}');1`);await p.waitForTimeout(3500);await E(`window.__rv=1;1`);await p.waitForTimeout(2500);await E(`playerSit(true);1`);await p.waitForTimeout(900);await E(`playerSit(false);window.__rv=0;1`);
+ await E(`(()=>{const L=NB3R.filter(P=>P!==player&&P.g.parent);const P=L[Math.random()*L.length|0];pos.x=P.g.position.x+1.5;pos.z=P.g.position.z+1.5;return 1})()`);await p.waitForTimeout(1500);console.log(await st())}}
