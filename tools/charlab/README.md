@@ -17,3 +17,9 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `game/panel.js`: 새 몸/지금 몸 바꾸기, 1897년 한복 여성 앞으로 가기, 지금 화면 속도 재기.
 - `game/test/`: `node run.js <시험용 index.html> s2.js`(동작 시트, JOB은 jobs.py가 만듦), `s3.js`(거리 화면과 속도).
 - 주의: 블록 안 함수 선언은 게임의 같은 이름 함수(pose 등)를 덮어쓰므로 nb3.js는 함수로 감쌌다. CD1이 툰 재질의 onBeforeCompile을 덮어쓰므로 먼저 적용한 뒤 덧붙인다.
+
+## 6th round: cuter ratio, clearer expression, 2.5D cartoon rendering
+- `build.py` `grow()`: head, hair and lashes +6.5 % (man) / +7.5 % (woman) about the top of the neck, fading out down the neck so collars still fit; rounder cheeks.
+- `faces.js`: larger eyes, heavier lash, brow and mouth lines. Keep `EYE` in `head.py` in step with the woman's eye size (lash strip).
+- `game/nb3.js`: `cel()` two-tone shading (the face keeps about 3/4 of its light in the shade), hair shine band, `INKM`/`inkGeo()` inverted-hull ink line for near people only (7 m, phones 3.5 m; `NB3.ink=0` turns it off).
+- three r128 flips `transformedNormal` for BackSide materials, so the hull is pushed out with `-=`.

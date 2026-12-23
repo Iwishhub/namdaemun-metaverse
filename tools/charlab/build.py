@@ -450,6 +450,14 @@ else:
     # white under-trousers seen when the skirt lifts
     P0, F, W = take((tP[:, 1] < 1.0) & (tP[:, 1] > .03) & (armw(tW, 'L') + armw(tW, 'R') < .3) & (col(tW, 'toeL', 'toeR') < .5)); P = drape(P0, F, np.full(len(P0), .008), 6); P[:, 0] = np.where(P[:, 1] < .8, np.sign(P[:, 0]) * np.maximum(np.abs(P[:, 0]), .003), P[:, 0]); garment('sokbaji', *tailor(P, F, W, np.minimum(.58 - P[:, 1], P[:, 1] - .05)), mat('under', '#f4f1ea'))
 
+# ---------------------------------------------------------------- a slightly bigger head with rounder cheeks: cuter, and the face reads from further away
+def grow(p):
+    p = np.array(p, float); c = np.array([0, 1.535, -.02]); w = sm(1.495, 1.545, p[:, 1])[:, None]; puff = (.030 if MAN else .055) * np.exp(-((p[:, 1] - 1.598) / .024) ** 2) * sm(.02, .07, np.abs(p[:, 0])) * sm(-.02, .03, p[:, 2]); p[:, 0] *= 1 + puff
+    return p + (p - c) * w * (.065 if MAN else .075)
+for o in PARTS:
+    if o.name.startswith(('head', 'hair', 'lash', 'parting')): setv(o, grow(verts(o)))
+fk = kdt(grow(fP))
+
 # ---------------------------------------------------------------- shading in the folds, stored on the vertices
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = 24
 S.world = bpy.data.worlds.new('w'); S.world.light_settings.distance = .12
@@ -464,7 +472,7 @@ for o in PARTS:
     for _ in range(3):
         s_, d_ = v.copy(), np.ones(n); np.add.at(s_, E[:, 0], v[E[:, 1]]); np.add.at(s_, E[:, 1], v[E[:, 0]]); np.add.at(d_, E[:, 0], 1); np.add.at(d_, E[:, 1], 1); v = s_ / d_
     lo = .93 if o.name.startswith(('head', 'placket', 'pocket', 'collar', 'button', 'git', 'dongjeong', 'goreum', 'cuff')) else .80 if o.name.startswith(('neck', 'hand')) else .66; v = lo + (1 - lo) * np.clip(v / .85, 0, 1); c = np.c_[v, v, v, np.ones(n)]
-    if o.name.startswith('parting'): P = verts(o); c[:, :3] = np.interp(P[:, 2], [.0, .05, .095], [.04, .11, .30])[:, None]      # the parting is a soft line that fades into the hair
+    if o.name.startswith('parting'): P = verts(o); c[:, :3] = np.interp(P[:, 2], [.0, .054, .102], [.04, .11, .30])[:, None]      # the parting is a soft line that fades into the hair
     if o == FACE: P = verts(o); k = (sm(.0, .05, P[:, 2]) * sm(hd[1] - .035, hd[1] - .005, P[:, 1]))[:, None]; c[:, :3] += k * (1 - c[:, :3])      # no grey in the face, only under the jaw
     a.data.foreach_set('color', c.ravel())
 

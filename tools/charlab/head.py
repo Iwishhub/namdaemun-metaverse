@@ -21,7 +21,7 @@ else:
     AGE, CAU, MUS = .30, .30, .35
     T = {'nose/nose-scale-depth-decr': .45, 'nose/nose-width1-decr': .3, 'nose/nose-point-up': .5, 'nose/nose-curve-concave': .25, 'chin/chin-prominent-incr': .25, 'chin/chin-width-decr': .4, 'mouth/mouth-trans-backward': .30, 'forehead/forehead-nubian-incr': .6, 'ears/ear-wing-decr': .6}
     Y = dict(top=1.803, brow=1.690, eye=1.645, nose=1.605, mouth=1.584, chin=1.546); WIDE, FZ, BZ = .23, .112, -.142; SK = [.112, .126, .128]
-    EYE = (.0450, .0285, .0195); NOSE, LIPS, CHIN = (.0055, .0110, .95), .70, 1.0
+    EYE = (.0452, .0297, .0208); NOSE, LIPS, CHIN = (.0055, .0110, .95), .70, 1.0
 
 # ---------------------------------------------------------------- the head from MPFB
 bpy.ops.wm.read_factory_settings(use_empty=True); addon_utils.enable('bl_ext.user_default.mpfb', default_set=True)
