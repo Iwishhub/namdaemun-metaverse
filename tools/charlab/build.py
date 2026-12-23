@@ -160,7 +160,8 @@ def strip(path, half, side, thick, name, m, edge=.0012):
 # ---------------------------------------------------------------- skeleton
 BONES = {}
 def bone(n, a, b, p): BONES[n] = (np.array(a, float), np.array(b, float), p)
-hip, nk, hd, sp0, ch0 = (J[k] for k in ('hips', 'neck', 'head', 'spine', 'chest'))
+NECK = .022 if MAN else .042      # how much shorter the neck gets: the head comes down by this much (nb3.js: DROP, for hats and glasses)
+hip, nk, hd, sp0, ch0 = (J[k] for k in ('hips', 'neck', 'head', 'spine', 'chest')); hd = hd - [0, NECK, 0]
 bone('hips', hip, sp0, None); bone('spine', sp0, ch0, 'hips'); bone('chest', ch0, nk - [0, .02, 0], 'spine'); bone('neck', nk, hd, 'chest'); bone('head', hd, hd + [0, .22, 0], 'neck')
 for s, sg in (('L', 1), ('R', -1)):
     sh, el, wr, h, k, a = (J[b + s] for b in ('sh', 'el', 'wr', 'hip', 'kn', 'an'))
@@ -187,7 +188,8 @@ named = lambda W: {b: W[:, i] for i, b in enumerate(BN) if W[:, i].max() > 0}
 col = lambda W, *n: sum(W[:, BN.index(x)] for x in n)
 def w_body(P): return named(near(P, kd, tW))
 def w_head(P):
-    n = sm(hd[1] - .035, hd[1] + .03, P[:, 1] + .25 * np.clip(P[:, 2], 0, 1)); c = 1 - sm(nk[1] - .03, nk[1] + .025, P[:, 1])
+    # one long even bend from the collar to the jaw
+    t = np.clip((P[:, 1] + .25 * np.clip(P[:, 2], 0, 1) - nk[1] + .022) / (hd[1] - nk[1] + .044), 0, 1); n = sm(.42, 1, t); c = 1 - sm(0, .58, t)
     return {'head': n * (1 - c), 'neck': (1 - n) * (1 - c), 'chest': c}
 def w_one(b): return lambda P: {b: np.ones(len(P))}
 def w_shoe(P):
@@ -217,6 +219,13 @@ mod(o, 'DECIMATE', ratio=5000 / tris(o))
 T = fF; t0 = bvh(fP, T); P = verts(o); UVN = np.empty((len(P), 2))      # each point left takes the paint that was under it
 for i, p in enumerate(P): q, _, f, _ = t0.find_nearest(Vector(p)); a, b, c = fP[T[f]]; UVN[i] = np.linalg.lstsq(np.c_[[*a, 1], [*b, 1], [*c, 1]], np.array([*q, 1]), rcond=None)[0] @ fU[T[f]]
 vi = np.array([l.vertex_index for l in o.data.loops]); o.data.uv_layers[0].data.foreach_set('uv', UVN[vi].ravel()); weigh(o, w_head); FACE = o
+# thinning leaves long slivers down the neck, which crease when the head turns: cut them into even rings
+import bmesh
+b_ = bmesh.new(); b_.from_mesh(FACE.data)
+for yc in np.arange(1.452, 1.540, .017):
+    e_ = [x for x in b_.edges if min(q.co.z for q in x.verts) < yc < max(q.co.z for q in x.verts) and all(q.co.y > -.055 for q in x.verts)]; f_ = {f for x in e_ for f in x.link_faces}
+    bmesh.ops.bisect_plane(b_, geom=list({v for f in f_ for v in f.verts}) + list({x for f in f_ for x in f.edges}) + list(f_), plane_co=(0, 0, yc), plane_no=(0, 0, 1), dist=.0008)
+bmesh.ops.triangulate(b_, faces=b_.faces[:]); b_.to_mesh(FACE.data); b_.free(); FACE.data.update()
 if not MAN: o = mk('lash', HD['lashP'], HD['lashF'], mat('hair', HAIR)); weigh(o, w_one('head'))
 for n, t in (('_upper', 420), ('_sole', 300)):
     nm = ('loafers' if MAN else 'gomusin') + n; p, f = arr(CH[nm]); o = mk(nm, p, f, mat('shoes' if MAN or n == '_upper' else 'shoes', '#2a211d' if MAN else '#f0eee8')); outward(o); mod(o, 'DECIMATE', ratio=t / len(f)); weigh(o, w_shoe)
@@ -366,8 +375,15 @@ def skin(name, f, n, relax=0):
     A, T, _ = clip(np.c_[bP[u], bW[u]], i, f[u]); o = mk(name, A[:, :3], T, SK); act(o)
     o2 = mod(o, 'DECIMATE', ratio=min(1, n / len(T))); t = KDTree(len(bP))
     for k, p in enumerate(bP): t.insert(Vector(p), k)
-    t.balance(); weigh(o, lambda P: named(near(P, t, bW, 4, .001))); return o
-y = bP[:, 1]; aw = armw(bW, 'L') + armw(bW, 'R'); skin('neck_skin', np.where((np.abs(bP[:, 0]) < .125) & (aw < .05), np.minimum(y - (1.37 if MAN else 1.33), NT - y), -.02), 700)
+    t.balance(); 
+    def w(P):
+        W = named(near(P, t, bW, 4, .001))
+        if name != 'neck_skin': return W
+        # the neck under the head's own neck must bend exactly like it, or it pokes through when the head turns
+        k = sm(nk[1] - .055, nk[1] - .025, P[:, 1]); H = w_head(P); return {b: W.get(b, 0) * (1 - k) + H.get(b, 0) * k for b in {**W, **H}}
+    weigh(o, w); return o
+y = bP[:, 1]; aw = armw(bW, 'L') + armw(bW, 'R'); CUT = 1.484 if MAN else 1.456; full_ = bP.copy(); q = bP[:, [0, 2]] - [0, NC]; bP[:, [0, 2]] -= q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9) * (.007 * sm(1.440, 1.454, y) * (np.abs(q[:, 0]) < .12))[:, None]      # tucked in under the head's own neck
+skin('neck_skin', np.where((np.abs(bP[:, 0]) < .125) & (aw < .05), np.minimum(y - (1.37 if MAN else 1.33), CUT - y), -.02), 700); bP = full_
 for s in 'LR': skin('hand' + s, np.where(armw(bW, s) > .5, limb(bP, s)[0] - ALEN + .045, -.02), 760)
 
 if MAN:
@@ -453,10 +469,10 @@ else:
 # ---------------------------------------------------------------- a slightly bigger head with rounder cheeks: cuter, and the face reads from further away
 def grow(p):
     p = np.array(p, float); c = np.array([0, 1.535, -.02]); w = sm(1.495, 1.545, p[:, 1])[:, None]; puff = (.030 if MAN else .055) * np.exp(-((p[:, 1] - 1.598) / .024) ** 2) * sm(.02, .07, np.abs(p[:, 0])) * sm(-.02, .03, p[:, 2]); p[:, 0] *= 1 + puff
-    return p + (p - c) * w * (.065 if MAN else .075)
+    p = p + (p - c) * w * (.065 if MAN else .075); p[:, 1] -= NECK * np.clip((p[:, 1] - 1.44) / (1.54 - 1.44), 0, 1); return p
 for o in PARTS:
     if o.name.startswith(('head', 'hair', 'lash', 'parting')): setv(o, grow(verts(o)))
-fk = kdt(grow(fP))
+fk = kdt(grow(fP)); HC[1] -= NECK
 
 # ---------------------------------------------------------------- shading in the folds, stored on the vertices
 S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = 24
@@ -471,13 +487,13 @@ for o in PARTS:
     a = o.data.color_attributes['Col']; n = len(o.data.vertices); c = np.empty(n * 4); a.data.foreach_get('color', c); c = c.reshape(-1, 4); E = np.empty(len(o.data.edges) * 2, int); o.data.edges.foreach_get('vertices', E); E = E.reshape(-1, 2); v = c[:, 0]
     for _ in range(3):
         s_, d_ = v.copy(), np.ones(n); np.add.at(s_, E[:, 0], v[E[:, 1]]); np.add.at(s_, E[:, 1], v[E[:, 0]]); np.add.at(d_, E[:, 0], 1); np.add.at(d_, E[:, 1], 1); v = s_ / d_
-    lo = .93 if o.name.startswith(('head', 'placket', 'pocket', 'collar', 'button', 'git', 'dongjeong', 'goreum', 'cuff')) else .80 if o.name.startswith(('neck', 'hand')) else .66; v = lo + (1 - lo) * np.clip(v / .85, 0, 1); c = np.c_[v, v, v, np.ones(n)]
+    lo = .93 if o.name.startswith(('head', 'placket', 'pocket', 'collar', 'button', 'git', 'dongjeong', 'goreum', 'cuff', 'neck')) else .80 if o.name.startswith('hand') else .66; lo = lo + (np.maximum(lo, .95) - lo) * sm(1.33, 1.40, verts(o)[:, 1]) * (np.abs(verts(o)[:, 0]) < .13); v = lo + (1 - lo) * np.clip(v / .85, 0, 1); c = np.c_[v, v, v, np.ones(n)]      # no baked shadow round the collar: it showed as a ragged brown patch beside the neck
     if o.name.startswith('parting'): P = verts(o); c[:, :3] = np.interp(P[:, 2], [.0, .054, .102], [.04, .11, .30])[:, None]      # the parting is a soft line that fades into the hair
     if o == FACE: P = verts(o); k = (sm(.0, .05, P[:, 2]) * sm(hd[1] - .035, hd[1] - .005, P[:, 1]))[:, None]; c[:, :3] += k * (1 - c[:, :3])      # no grey in the face, only under the jaw
     a.data.foreach_set('color', c.ravel())
 
 # the face is painted, so its light should be calm: normals lean towards a plain egg shape
-P = verts(FACE); N0 = np.empty(len(P) * 3); FACE.data.vertices.foreach_get('normal', N0); N0 = G(N0.reshape(-1, 3)); egg = norm((P - [0, HC[1] - .03, HC[2] - .02]) / [.9, 1.25, 1.]); ix = [fk.find(Vector(p))[1] for p in P]; k = np.maximum((np.where((np.abs(P[:, 0]) < .013) & (P[:, 1] < 1.64), .72, .90) * sm(HC[2] - .02, HC[2] + .05, P[:, 2]) * sm(hd[1] + .01, hd[1] + .05, P[:, 1])), .8 * (HD['ears'][ix] > .01))[:, None]
+P = verts(FACE); N0 = np.empty(len(P) * 3); FACE.data.vertices.foreach_get('normal', N0); N0 = G(N0.reshape(-1, 3)); egg = norm((P - [0, HC[1] - .03, HC[2] - .02]) / [.9, 1.25, 1.]); ix = [fk.find(Vector(p))[1] for p in P]; k = np.maximum((np.where((np.abs(P[:, 0]) < .013) & (P[:, 1] < 1.64 - NECK), .72, .90) * sm(HC[2] - .02, HC[2] + .05, P[:, 2]) * sm(hd[1] + .01, hd[1] + .05, P[:, 1])), .8 * (HD['ears'][ix] > .01))[:, None]
 FACE.data.normals_split_custom_set_from_vertices(B(norm(N0 * (1 - k) + egg * k)).tolist())
 
 # ---------------------------------------------------------------- rig

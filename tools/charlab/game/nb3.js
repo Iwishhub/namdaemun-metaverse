@@ -22,8 +22,8 @@ function pack(who,lod){const k=who+'_'+lod;if(NB3.packs[k])return NB3.packs[k];c
  return NB3.packs[k]={G,face,ref,tris}}
 // the game's own character shading, plus this person's colours
 // drawn look: two clear tones instead of a soft ramp; the face keeps most of its light in the shade so the expression stays readable
-function cel(sh,face){const a='smoothstep( -0.12, 0.5, wNL ) * 0.78 + 0.22 * saturate( wNL * 0.5 + 0.5 )';if(!sh.fragmentShader.includes(a)){console.warn('nb3: ramp not found');return}
- sh.fragmentShader=sh.fragmentShader.replace(a,face?'smoothstep( -0.02, 0.10, wNL ) * 0.17 + 0.49':'smoothstep( 0.0, 0.12, wNL ) * 0.62 + 0.10 + 0.26 * saturate( wNL * 0.5 + 0.5 )')}
+function cel(sh,face){const fr='smoothstep( -0.08, 0.20, wNL ) * 0.17 + 0.49',a='smoothstep( -0.12, 0.5, wNL ) * 0.78 + 0.22 * saturate( wNL * 0.5 + 0.5 )';if(!sh.fragmentShader.includes(a)){console.warn('nb3: ramp not found');return}
+ sh.fragmentShader=sh.fragmentShader.replace(a,face?fr:'mix( smoothstep( 0.0, 0.12, wNL ) * 0.62 + 0.10 + 0.26 * saturate( wNL * 0.5 + 0.5 ), '+fr+', max( vSkinK, gl_FrontFacing ? 0.0 : vInK ) )')}
 // ink line: the same mesh turned inside out and pushed out a little, so chin, fringe, sleeves and collar get a contour too. Close by only.
 const INKM=new THREE.MeshBasicMaterial({color:'#33211f',side:THREE.BackSide,skinning:true});INKM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#ifdef USE_ENVMAP','').replace('#endif','').replace('#include <project_vertex>','#include <project_vertex>\n mvPosition.xyz -= normalize( transformedNormal ) * clamp( -mvPosition.z * 0.0009, 0.0012, 0.0034 ); gl_Position = projectionMatrix * mvPosition;')};
 // some garment parts are wound the other way round; the ink copy needs every triangle to agree with its normals
@@ -34,9 +34,9 @@ function toon(o,key,patch){const m=ncToon(new THREE.MeshPhongMaterial(Object.ass
 function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{value:W},uHair:{value:W},uSkin:{value:W}},root=new THREE.Group(),src=NB3.glb[who+'_near'],map=new Map(),B={};root.userData.nb3=1;root.matrixAutoUpdate=false;
  const cp=o=>{const c=o.isBone?new THREE.Bone():new THREE.Group();c.name=o.name;c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);if(o.isBone)B[o.name]=c;o.children.forEach(k=>{if(!k.isMesh&&!(k.children[0]&&k.children[0].isMesh))c.add(cp(k))});return c};
  root.add(cp(src));root.updateMatrixWorld(true);const K=pack(who,'near'),sk=new THREE.Skeleton(K.ref.skeleton.bones.map(b=>map.get(b)),K.ref.skeleton.boneInverses);
- const body=toon({side:THREE.DoubleSide},'nb3b',sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute float aReg; varying float vHairK; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uHair; uniform vec3 uSkin;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vHairK = aReg > 2.5 && aReg < 3.5 ? 1.0 : 0.0; vColor.rgb *= aReg < 0.5 ? vec3( 1.0 ) : aReg < 1.5 ? uTop : aReg < 2.5 ? uBot : aReg < 3.5 ? uHair : uSkin;');
+ const body=toon({side:THREE.DoubleSide},'nb3b',sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute float aReg; varying float vHairK; varying float vSkinK; varying float vInK; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uHair; uniform vec3 uSkin;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vSkinK = aReg > 3.5 ? 1.0 : 0.0; vInK = position.y > 1.34 ? 1.0 : 0.0; vHairK = aReg > 2.5 && aReg < 3.5 ? 1.0 : 0.0; vColor.rgb *= aReg < 0.5 ? vec3( 1.0 ) : aReg < 1.5 ? uTop : aReg < 2.5 ? uBot : aReg < 3.5 ? uHair : uSkin;');
   // a soft band of shine across the hair
-  sh.fragmentShader='varying float vHairK;\n'+sh.fragmentShader.replace('#include <envmap_fragment>','#include <envmap_fragment>\n { vec3 hn = normalize( normal ); float b = smoothstep( 0.46, 0.52, hn.y ) * ( 1.0 - smoothstep( 0.62, 0.70, hn.y ) ) * smoothstep( 0.30, 0.55, hn.z ) * vHairK; outgoingLight += outgoingLight * b * 1.5; }')});
+  sh.fragmentShader='varying float vHairK; varying float vSkinK; varying float vInK; // vInK: the inside of a collar stays light\n'+sh.fragmentShader.replace('#include <envmap_fragment>','#include <envmap_fragment>\n { vec3 hn = normalize( normal ); float b = smoothstep( 0.46, 0.52, hn.y ) * ( 1.0 - smoothstep( 0.62, 0.70, hn.y ) ) * smoothstep( 0.30, 0.55, hn.z ) * vHairK; outgoingLight += outgoingLight * b * 1.5; }')});
  const fm=toon({map:P.nb3map||null},'nb3f',sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 uSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>','{ vec4 ft = texture2D( map, vUv ); diffuseColor.rgb = mix( uSkin, ft.rgb, ft.a ); }')});
  const X={who,root,B,U,body,fm,lod:{},cur:'',t:0};
  for(const lod of['near','far']){const L=pack(who,lod),ms=[new THREE.SkinnedMesh(L.G,body),new THREE.SkinnedMesh(L.face,fm)];for(const x of ms){x.frustumCulled=false;x.receiveShadow=false;x.castShadow=lod==='far';x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix)}X.lod[lod]=ms;if(lod==='near')X.ink=[L.G,L.face].map(g=>{const x=new THREE.SkinnedMesh(inkGeo(g),INKM);x.frustumCulled=false;x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix);return x})}
@@ -45,7 +45,7 @@ function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{valu
  const R={rest:{},pr:{},pos:{},at:{}};for(const k in B){R.rest[k]=B[k].getWorldQuaternion(new Q());R.pr[k]=inv(B[k].parent.getWorldQuaternion(new Q()));R.pos[k]=B[k].position.clone();R.at[k]=new V3().setFromMatrixPosition(B[k].matrixWorld)}R.head=B[B.head_1?'head_1':'head'].matrixWorld.clone();X.R=R;
  X.set=(k,q)=>{const b=B[k];if(b)b.quaternion.copy(R.pr[k]).multiply(q).multiply(R.rest[k])};X.L1=R.at.uarmL.distanceTo(R.at.farmL);X.L2=R.at.farmL.distanceTo(R.at.handL)+.075;
  P.g.add(root);return X}
-const moved=[];// held things shifted for the current render
+const sized=[],moved=[];// held things shifted for the current render
 const RIGHAND=new V3(0,-.27,0),t0=new V3(),t1=new V3(),t2=new V3();
 function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=A.quaternion.clone();const d0=t0.copy(DOWN).applyQuaternion(D),low=Math.max(0,1-Math.abs(Math.asin(clamp(d0.x,-1,1)))/.6)*Math.max(0,1-Math.abs(Math.asin(clamp(d0.z,-1,1)))/1.2)*(d0.y<0?1:0);
  const items=X.s.held[i],held=items.some(c=>c.visible&&c.parent===el);if(!held)D=E(0,0,sg*low*(X.who==='woman'?.25:.07)).multiply(D);
@@ -62,6 +62,9 @@ function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=
  if(held){const e=el.position.clone().applyQuaternion(A.quaternion).add(A.position),dl=S.clone().addScaledVector(u,L).sub(t2.copy(RIGHAND).applyQuaternion(el.quaternion).applyQuaternion(A.quaternion).add(e)).applyQuaternion(inv(A.quaternion.clone().multiply(el.quaternion)));if(dl.length()>.008)for(const c of items)if(c.visible&&c.parent===el){moved.push(c,c.position.clone());c.position.add(dl);c.updateMatrixWorld(true)}}
  const D1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(D),v1).multiply(D),F1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(F),v2).multiply(F),dn=E(0,0,-NB3.RAISE*sg),Uq=D1.multiply(dn);
  X.set('uarm'+s,inv(C).multiply(Uq));X.set('farm'+s,inv(Uq).multiply(F1.multiply(dn)));X.set('hand'+s,new Q())}
+const DROP={man:.022,woman:.042},GROW={man:1.065,woman:1.075};// the new neck is this much shorter (build.py: NECK)
+// the game turns a head about its own middle, which pushes the chin off the neck; here it turns about the top of the neck
+const PIV={man:new V3(0,-.150,-.012),woman:new V3(0,-.140,-.012)},HP=new V3(),HV=new V3();
 const HM=new M4(),HI=new M4(),HS=new V3();
 function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotation.x<-1&&L[1].rotation.x<-1,skirt=!!B.sk0a,
   // a long skirt shortens the stride: past a small swing the legs under it give only part of the rest
@@ -69,7 +72,7 @@ function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotat
  for(let i=0;i<2;i++){const s=i?'L':'R',l=L[i],k=l.kn;let a=l.rotation.x,n=k.rotation.x;if(skirt){a=soft(a,.3);n=soft(n,.35);TH[i]=a;KN[i]=n;X.set('thigh'+s,E(a,l.rotation.y,l.rotation.z));X.set('shin'+s,E(n))}else{X.set('thigh'+s,l.quaternion);X.set('shin'+s,k.quaternion)}const fa=a+n+lean;X.set('foot'+s,E(-clamp(fa,-1,1)*(sit?1:.5)));X.set('toe'+s,new Q());arm(X,P,i)}
  // head: exactly where the game's head is (hats, glasses and the chewing mouth ride on that one); the neck shares half the turn
  const hq=P.head.quaternion;X.set('neck',new Q().slerp(hq,.5));const G=NC.V[P.eb8?P.eb8.id:P.nc].G.h,hb=B.head_1||B.head;B.neck.updateMatrix();
- HM.makeTranslation(-G[0],-G[1],-G[2]).multiply(R.head);HI.compose(P.head.position,hq,HS.set(1,1,1)).multiply(HM);
+ HM.makeTranslation(-G[0],-G[1],-G[2]).multiply(R.head);HP.copy(P.head.position).add(PIV[X.who]).sub(HV.copy(PIV[X.who]).applyQuaternion(hq));(X.hp||(X.hp=new V3())).copy(HP);HI.compose(HP,hq,HS.set(1,1,1)).multiply(HM);
  // neck world (in figure space) = its rest parent chain, since hips, spine and chest stay in their rest pose
  HM.copy(X.nk||(X.nk=(()=>{const m=new M4();let o=B.neck.parent;while(o&&o!==X.root){m.premultiply(new M4().compose(o.position,o.quaternion,o.scale));o=o.parent}return m})())).multiply(B.neck.matrix).invert().multiply(HI);HM.decompose(hb.position,hb.quaternion,hb.scale);
  if(B.sk0a){const A=[],Z=[];for(let i=0;i<2;i++){A[i]=-(TH[i]+lean);Z[i]=A[i]-KN[i]}const L1=.487,L2=.471,r1=.334,r2=.302,y0=sit?.55:.98+b.position.y,k=9,mx=(a,b)=>Math.log(Math.exp(k*a)+Math.exp(k*b))/k,back=E(-lean);
@@ -83,7 +86,7 @@ function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotat
 const TH=[0,0],KN=[0,0];
 function scan(P){const own=new Set(P.eb8?P.eb8.m:[]),out=[];let face=null;const under=(o,q)=>{for(;o&&o!==P.g;o=o.parent)if(o===q)return true;return false};
  P.g.traverse(o=>{if(!o.isMesh||o.userData.nb3)return;if(o.userData.nc8==='face'&&!o.isSkinnedMesh)face=o;if(o===P.head)return;if(o.userData.nc8||own.has(o)||o.geometry===NC_NECKG||(P.sh13&&under(o,P.sh13))||(P.hairX&&under(o,P.hairX)))out.push(o)});const OUT=new Set(out),held=P.arms.map(a=>a.el?a.el.children.filter(c=>!OUT.has(c)):[]);return{out,face,held}}
-const hid=[],fr=new THREE.Frustum(),fm4=new M4(),sp=new THREE.Sphere(new V3(),1.3),cw=new V3(),GONE=new THREE.MeshBasicMaterial({visible:false});
+const hid=[],fr=new THREE.Frustum(),fm4=new M4(),sp=new THREE.Sphere(new V3(),1.3),cw=new V3(),cw2=new V3(),GONE=new THREE.MeshBasicMaterial({visible:false});
 const drop=P=>{const X=P.nb3;if(!X)return;P.g.remove(X.root);for(const m of[X.body,X.fm]){CD1.W.delete(m.color);m.dispose()};P.nb3=null};
 // the drawn cartoon face that goes with the game's current expression; bystanders get one of a few variants
 function drawn(P,who,f){const S=NB3.faces[who],m=f&&f.material.map,t=P.fm8&&P.fm8.tex;if(t&&m)for(const e in t)if(t[e]===m&&S[e])return S[e];
@@ -98,9 +101,11 @@ function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFr
   const lod=P===player&&D<12||D<NB3.near*(X.cur==='near'?1.15:1)?'near':'far';X.root.visible=true;{const k=NB3.ink!==0&&lod==='near'&&D<(COARSE?3.5:7);X.ink[0].visible=X.ink[1].visible=k}if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod==='near');X.cur=lod}
   // people further off take a new pose every other frame
   X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}const mo=P.head.userData.mouth;if(mo&&mo.visible){mo.visible=false;hid.push(mo,null)}
+  // hats, glasses and anything else on the game's head come down with the shorter neck, for this render
+  if(X.hp)for(const h of[P.head.children.length?P.head:null,P.wear&&P.wear.children[0]])if(h){moved.push(h,h.position.clone());h.position.copy(X.hp).add(cw2.set(0,.150*(GROW[who]-1)-DROP[who],0).applyQuaternion(P.head.quaternion));if(h!==P.head){sized.push(h,h.scale.clone());h.scale.multiplyScalar(GROW[who])}h.updateMatrixWorld(true)}
   X.root.matrix.copy(P.b.matrix);X.root.updateMatrixWorld(true);NB3.n++;
   for(const o of X.s.out)if(o.visible){o.visible=false;hid.push(o,null)}hid.push(P.head,P.head.material);P.head.material=GONE}}
-function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
+function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<sized.length;i+=2)sized[i].scale.copy(sized[i+1]);sized.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
 {const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;const t0=performance.now();before(c);NB3.ms=performance.now()-t0;scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
 setInterval(()=>{for(let i=NB3R.length-1;i>=0;i--){const P=NB3R[i];if(P.g.parent){P.nb3x=0;continue}drop(P);if((P.nb3x=(P.nb3x||0)+1)>20)NB3R.splice(i,1)}},3000);
 NB3.set=v=>{NB3.on=!!v;save('ndm-nb3',v?1:0)};window.NB3=NB3;NB3.faces={};for(const w in window.MODELS.drawn){NB3.faces[w]={};for(const e in window.MODELS.drawn[w]){const t=NB3.faces[w][e]=new THREE.TextureLoader().load(window.MODELS.drawn[w][e]);t.anisotropy=4}}

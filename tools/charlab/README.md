@@ -25,3 +25,9 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - three r128 flips `transformedNormal` for BackSide materials, so the hull is pushed out with `-=`.
 
 - Before uploading: build without the 4th argument (that one is for tests on this machine) and run `game/check-release.sh <folder>`.
+
+## 7th round: the neck
+- `NECK` (build.py) = how far the head comes down; `DROP`/`GROW` (nb3.js) must match it and `grow()`, so hats and glasses follow.
+- The game turns heads about their middle; `PIV` (nb3.js) turns the new head about the top of the neck instead.
+- `neck_skin` lies under the head's own neck and must share its weights (`w_head`), or it pokes through when the head turns. The head's neck is cut into rings after thinning, so it bends without creases.
+- Neck and hands use the face's shading; no baked shadow round the collar.
