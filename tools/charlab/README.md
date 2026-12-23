@@ -23,3 +23,5 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `faces.js`: larger eyes, heavier lash, brow and mouth lines. Keep `EYE` in `head.py` in step with the woman's eye size (lash strip).
 - `game/nb3.js`: `cel()` two-tone shading (the face keeps about 3/4 of its light in the shade), hair shine band, `INKM`/`inkGeo()` inverted-hull ink line for near people only (7 m, phones 3.5 m; `NB3.ink=0` turns it off).
 - three r128 flips `transformedNormal` for BackSide materials, so the hull is pushed out with `-=`.
+
+- Before uploading: build without the 4th argument (that one is for tests on this machine) and run `game/check-release.sh <folder>`.
