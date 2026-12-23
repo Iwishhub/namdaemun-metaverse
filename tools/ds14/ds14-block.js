@@ -28,8 +28,8 @@ const DSP={id:'dasibom',mood:'comeback',title:"'다시, 봄'",cap:'8년 만에 �
  say:{young:['짧은 영상에서 본 그 노래다!','이 춤 요즘 다들 따라 하잖아','찍어, 찍어!'],adult:['이 노래 우리 때 진짜 많이 들었는데!','8년 만이라니… 반갑다','옛날 생각난다'],middle:['어머, 하나도 안 변했네','우리 애 어릴 때 듣던 노래야','다시 모이니 보기 좋다'],senior:['젊은 사람들이 곱네그려','잘한다, 잘해!'],child:['나도 할래!','우와, 춤춘다!']},
  far:['저기 무슨 공연 하나 봐','노랫소리 들리지? 가 보자']};
 const DSK=['film','copy','beat','stick','nod','slow','hop'];
-const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#f3b3ca',acc:'#c23a74',st:0,hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#a2dcc6',acc:'#157a5c',st:1,hair:'#3f6f62',own:['sprout','wow','cheek']},
- {v:'f4',name:'햇살',mk:'☀️',top:'#f9e2a0',acc:'#c0600c',st:2,hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#c5b6f0',acc:'#5a3cb4',st:3,hair:'#a893dc',own:['fly','cool','v']}];
+const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#efa0bf',acc:'#c23a74',st:0,hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#8ad5ba',acc:'#157a5c',st:1,hair:'#3f6f62',own:['sprout','wow','cheek']},
+ {v:'f4',name:'햇살',mk:'☀️',top:'#f6d888',acc:'#c0600c',st:2,hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#b1a1ee',acc:'#5a3cb4',st:3,hair:'#a893dc',own:['fly','cool','v']}];
 // signature poses, in the same form as the photo poses (arms[0] is the right arm: shoulder x, z, elbow x, z)
 const DSPO={bloom:{id:'bloom',face:'happy',a0:[-.78,.2,-2.3,0],a1:[-.78,-.2,-2.3,0],tz:.05,hz:.12},sprout:{id:'sprout',face:'cute',a0:[0,-2.8,0,-1.45],a1:[0,.62,0,-1.6],tz:-.05,hz:-.12},
  sun:{id:'sun',face:'grin',a0:[0,-2.5,0,-.85],a1:[0,2.5,0,.85],tz:0,hz:.05},fly:{id:'fly',face:'happy',a0:[-1.0,.62,-1.55,0],a1:[-1.0,-.62,-1.55,0],tz:.07,hz:-.14},
@@ -342,7 +342,7 @@ function ds14PhotoOff(S){if(S.F)for(const[P]of S.F){guOff(P);P.legs.forEach(l=>{
 // one frame: a longer lens than the game camera, the group filling the width, the gate above their heads; blockers, bubbles and tags hidden
 function ds14Snap(S,k){const F=S.fm,hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};let only=null;
  if(k)only=[player,S.duo.P];
- const W=k?780:1200,H=k?520:800,one=F.rows===1,pts=ds14Pts(S,one?.42:0),C=shotCenter(pts),h=Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y));C.y+=h*.08;const fv=k?24:F.N>12?34:30,V=k?ds14DuoView(S,fv,1.5):null,el=F.rows===3?.23:F.rows===2?.16:.05,a=V?V.a:F.a,dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+ const W=k?780:1200,H=k?520:800,one=F.rows===1,pts=ds14Pts(S,0),C=shotCenter(pts),h=Math.max(...pts.map(p=>p.y))-Math.min(...pts.map(p=>p.y));C.y+=h*.08;const fv=k?24:F.N>12?34:30,V=k?ds14DuoView(S,fv,1.5):null,el=F.rows===3?.23:F.rows===2?.16:.05,a=V?V.a:F.a,dir=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
  const D=V?V.D:fitD(C,dir,pts,fv,1.5,.93,.9,-.95,1.6,26),cam=new THREE.PerspectiveCamera(fv,1.5,.1,700);if(V){C.copy(V.l);cam.position.copy(V.p)}else cam.position.copy(C).addScaledVector(dir,D);cam.lookAt(C);cam.updateMatrixWorld(true);
  try{const cp=cam.position,fx=Math.sin(a),fz=Math.cos(a),rx=fz,rz=-fx,sprites=[];scene.traverse(o=>{if(o.isSprite&&o.visible)sprites.push(o)});sprites.forEach(hide);markers.forEach(hide);
   const PPL=[npcs,idlers,plazaWalkers,crowd,DS14.X,typeof DG10!=='undefined'?DG10.M:[],typeof DG10!=='undefined'?DG10.L:[],CAST,actors.map(a=>a.P)],Gs=new Set();for(const L of PPL)for(const P of L){if(!P||!P.g)continue;Gs.add(P.g);if(S.F.has(P)||!P.g.visible)continue;const dx=P.g.position.x-C.x,dz=P.g.position.z-C.z,df=dx*fx+dz*fz,dr=Math.abs(dx*rx+dz*rz);if(df>-4&&df<D+1&&dr<F.W/2+1.4)hide(P.g)}
