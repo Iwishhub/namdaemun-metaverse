@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.207c-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.220-pub</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -1756,7 +1756,7 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
  g.userData.pg=1;g.scale.setScalar(scale);scene.add(g);return{g,b,legs,arms,head,hair,hy,ph:rnd()*6,tm,bm,fem,c0:[top,bottom],n0:b.children.length,nc:V.id,age8:V.age==='middle'?'adult':V.age,ncSkel:skel,ncBindM:sk0&&sk0.bindMatrix,ncDrv:drv,ncB:{b,lR:legs[0],kR:legs[0].kn,lL:legs[1],kL:legs[1].kn,aR:arms[0],eR:arms[0].el,aL:arms[1],eL:arms[1].el}}}
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
-function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
+function animate(p,speed,dt){/* steps match speed */p.ph+=dt*speed*3.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
  p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=(.55*k+.75*run)*(p.sk12l&&window.SK12&&SK12.on?SK12.stride:1);if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
  const rb8=p.nc&&/^r/.test(p.nc),sw8=rb8?.32:.7;p.arms[0].rotation.x=-a*sw8;p.arms[1].rotation.x=a*sw8;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
  // v10.9: while walking the arms open slightly so the swinging hands pass beside the thighs, not through them (more for wider female hips)
@@ -6321,7 +6321,7 @@ const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
 {const d=document.createElement('div');d.id='guEmo';d.innerHTML=`<button class="main" aria-label="${TC('포즈')}" title="${TC('포즈')}">😊</button>`+GU_EMO.map(id=>{const p=PPOSE.find(q=>q.id===id);return`<button class="l" data-p="${id}">${p.emo} ${TC(p.name)}</button>`}).join('');document.body.appendChild(d);
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('main')){d.classList.toggle('open');return}d.classList.remove('open');guPose(b.dataset.p)}}
 function guPose(id){const pp=PPOSE.find(q=>q.id===id);if(!pp||!player)return;GU_P={pp,t:0,x:pos.x,z:pos.z};emote(player,pp.emo,1.6)}
-function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#guEmo');if(ui){const mp=$('#mpv'),hide=!!(drive||MPH||document.body.classList.contains('sheet')||(mp&&!mp.hidden&&mp.style.display!=='none'));ui.style.display=hide?'none':'';if(hide)ui.classList.remove('open');const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
+function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#guEmo');if(ui){const mp=$('#mpv'),hide=!!(drive||MPH||document.body.classList.contains('sheet')||(mp&&!mp.hidden&&mp.style.display!=='none'));ui.style.display=hide?'none':'';if(hide)ui.classList.remove('open');const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?(window.GE16?'max(200px,28vh,'+GE16+')':'max(200px,28vh)'):(window.GE16||'')}
  // the curved face follows whatever face is showing (blinks, photo faces)
  if(P.faceD){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm&&P.faceD.material!==fm.material)P.faceD.material=fm.material}
  const A=P.guA&&P.guA.A,moving=!drive&&Math.abs(P.legs[0].rotation.x)>.03;
@@ -8116,6 +8116,9 @@ window.SC12=SC12;SC12.set=v=>{SC12.on=!!v;try{localStorage.setItem('ndm-sc12',v?
 try{if(!I18N.CT['할 일 고르기'])I18N.CT['할 일 고르기']=['Choose what to do','やることを選ぶ','选择要做的事']}catch(e){}
 // DC11: one-time hook so dc11.js (loaded after this script) can run inside this scope; dc11.js removes it
 window.__DC11=__s=>eval(__s);
+// SF13: recorded sound effects, fetched only after the first touch or key (sfx13.js, then vox/sfx13_*.mp3)
+window.__SF13=__s=>eval(__s);
+{let on=0;const go=()=>{if(on)return;on=1;setTimeout(()=>{const s=document.createElement('script');s.src='sfx13.js?v=1';s.async=true;document.body.appendChild(s)},900)};for(const e of['pointerdown','keydown'])addEventListener(e,go,{once:true,passive:true})}
 // v10.148 WS12: raised arms no longer tear the clothes open or pull a "wing" of cloth from the hip to the arm.
 // Cause: on the loose tops the sleeve's underside is stitched to the side of the body down to the waist, and those vertices carry
 // mixed arm/body weights. Lift the arm and those triangles stretch from the hip to the elbow (a wing) or split and show the skin (a tear).
@@ -8537,6 +8540,18 @@ CL15.all=()=>{const S=new Set();for(const k of['npcs','plazaWalkers','idlers','c
 CL15.set=v=>{CL15.on=!!v;try{localStorage.setItem('ndm-cl15',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.cl15m0&&!v){o.material=o.userData.cl15m0;delete o.userData.cl15m0}});if(!v){CL15.C.forEach(m=>m&&m.dispose());CL15.C.clear();CL15.all().forEach(P=>delete P.cl15)}else CL15.all().forEach(P=>cl15Apply(P,era))};
 window.CL15=CL15;window.cl15Apply=cl15Apply;setInterval(()=>{if(!CL15.on||typeof player==='undefined'||!player)return;try{for(const P of CL15.all())if(!P.cl15&&P!==player)cl15Apply(P,era)}catch(e){}},2000);
 
+// ========== v10.217 GE16: the 😊 pose button never sits on the chat box ==========
+// On phones held upright the chat box (#cbar, bottom 156px) and the pose button (#guEmo, bottom max(150px,22vh)) shared the
+// lower-left corner, so the button covered the start of 「메시지 보내기」. Every .4 s: where the button would sit by its CSS, and if
+// that overlaps a visible chat box, lift it to 8px above the box. guTick reads window.GE16. Off: window.GE16off=true.
+window.GE16='';function ge16(){try{const ui=document.getElementById('guEmo'),cb=document.getElementById('cbar');if(!ui||window.GE16off){window.GE16='';return}
+ const keep=ui.style.bottom;ui.style.bottom='';const nb=parseFloat(getComputedStyle(ui).bottom)||0,ur=ui.getBoundingClientRect();ui.style.bottom=keep;
+ const mb=ui.querySelector('.main'),bh=mb?mb.offsetHeight||46:46,bw=mb?mb.offsetWidth||46:46;let need='';
+ if(cb&&ui.style.display!=='none'){const cs=getComputedStyle(cb),r=cb.getBoundingClientRect();
+  if(cs.display!=='none'&&cs.visibility!=='hidden'&&r.width>0&&r.height>0){const top=innerHeight-r.top,bot=innerHeight-r.bottom;
+   if(r.left<ur.left+bw&&r.right>ur.left&&nb<top+8&&nb+bh>bot-8)need=Math.ceil(top+8)+'px'}}
+ window.GE16=need}catch(e){window.GE16=''}}
+setInterval(ge16,400);addEventListener('resize',()=>setTimeout(ge16,60));setTimeout(ge16,1500);
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
 const tmpV=new THREE.Vector3();let crossWarn=0;const clock=new THREE.Clock(),tgt=new THREE.Vector3(),camDir=new THREE.Vector3(),camRay=new THREE.Raycaster();
@@ -9773,6 +9788,58 @@ if(HR14.on)try{(()=>{
  let oldB=null,oldW=null,eraWas='now';
  const sync=()=>{const e7=era==='1897',nw=era==='now';if(era!==eraWas){eraWas=era;if(!nw&&!oldB){const c=stone(1024,1024,8,9,6,180);oldB=tx(c,1/5,1/5);oldW=tx(c,1/6,1/6)}baseMat.map=baseMat.emissiveMap=nw?baseTex:oldB;wallMat.map=wallMat.emissiveMap=wallVC.map=wallVC.emissiveMap=nw?wallTex:oldW}for(const m of e97)m.visible=e7&&!window.__in;if(HR14.festG)HR14.festG.visible=!(typeof FEST!=='undefined'&&FEST.on);const k=night&&(nw||e7)?1:0,warm=k&&nw,dl=R3&&!night?.21:0;if(R3&&HR14.warm!==warm){HR14.warm=warm;for(const m of[baseMat,wallMat,wallVC])m.emissive.set(warm?'#ffb866':'#b6c0d6')}baseMat.emissiveIntensity=warm?.26:dl;wallMat.emissiveIntensity=wallVC.emissiveIntensity=warm?.10:dl;if(HR14.lampM)HR14.lampM.material.emissiveIntensity=k*.9};
  sync();setInterval(sync,250);HR14.sync=sync;HR14.ok=1})()}catch(e){console.warn('HR14',e);HR14.err=String(e&&e.message||e)}
+// ========== MG16: 남대문시장 입구 대표 장면 (시안) ==========
+// 근거: 게임에 실린 실제 사진 img/gate6.jpg(Wikimedia Commons "남대문시장, gate 6", 2009, CC BY-SA 2.0)에서 확인한 것만 넣는다:
+//  둥근 파란 기둥과 파란 테두리 간판(위는 남색 띠에 영문과 한자, 아래는 흰 바탕에 검은 한글), 기둥 옆 진입금지 표지,
+//  문 옆 전봇대와 변압기·늘어진 전선, 문 뒤의 소나무, 길가의 파라솔 좌판. 놓은 자리와 개수는 연출이다.
+//  사진 꼭대기의 '6 GATE' 표지는 이 입구가 몇 번 게이트인지 확인하지 못해 넣지 않았다. 끄기: #mgate=old 또는 localStorage ndm-mg16="off".
+const MG16={on:(()=>{try{return !/[#&]mgate=old/.test(location.hash)&&localStorage.getItem('ndm-mg16')!=='off'}catch(e){return true}})(),n:{}};window.MG16=MG16;
+if(MG16.on)try{(()=>{
+ const gg=EO.mgates.filter(o=>o.isGroup&&o.children.some(c=>c.isMesh&&c.geometry.parameters&&c.geometry.parameters.height===2.4));if(!gg.length)return;
+ let G0=gg[0];for(const g of gg)if(Math.hypot(g.position.x+86,g.position.z+44)<Math.hypot(G0.position.x+86,G0.position.z+44))G0=g;
+ let sd=616;const rr=()=>{sd=sd*16807%2147483647;return(sd-1)/2147483646};
+ const posts=G0.children.filter(c=>c.isMesh&&c.geometry.parameters&&c.geometry.parameters.height===6.6),board=G0.children.find(c=>c.isMesh&&c.geometry.parameters&&c.geometry.parameters.height===2.4);
+ const span=posts.length===2?Math.abs(posts[0].position.x-posts[1].position.x):8,hs=span/2;MG16.span=span;
+ // ---- 기둥: 네모에서 둥근 기둥으로(같은 메시, 모양만 바꿈) ----
+ {const cg=new THREE.CylinderGeometry(.27,.27,6.6,14);for(const p of posts)p.geometry=cg}
+ // ---- 간판: 사진의 짜임대로 다시 그림 ----
+ if(board){const W=1024,H=Math.round(W*2.4/(span+1)),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  g.fillStyle='#1d2f7a';g.fillRect(0,0,W,H);const m=H*.045,th=H*.3;g.fillStyle='#16255f';g.fillRect(m,m,W-2*m,th);
+  g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='left';g.font=`800 ${th*.62}px ${F}`;g.fillText('NAM DAE MUN MARKET',m*2.4,m+th*.54);
+  {const bw=W*.2,bh=th*.6,bx=W-m*2.4-bw,by=m+th*.2;g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(bx,by,bw,bh);g.textAlign='center';g.font=`700 ${bh*.62}px "Noto Serif KR",serif`;g.fillText('南大門市場',bx+bw/2,by+bh*.54)}
+  g.fillStyle='#f4f4f0';g.fillRect(m,m+th+m*.6,W-2*m,H-th-m*2.6);
+  g.fillStyle='#15171c';g.textAlign='center';const fs=(H-th-m*2.6)*.66;g.font=`900 ${fs}px ${F}`;const txt='남 대 문 시 장';let tw=g.measureText(txt).width;if(tw>W*.86){g.font=`900 ${fs*W*.86/tw}px ${F}`}g.fillText(txt,W/2,m+th+m*.6+(H-th-m*2.6)*.53);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=maxAniso;const bm=new THREE.MeshBasicMaterial({map:t}),side=new THREE.MeshLambertMaterial({color:'#1d2f7a'});
+  board.material=Array.isArray(board.material)?board.material.map(x=>x&&x.map?bm:side):bm;MG16.board=board}
+ // ---- 한 덩어리로 합칠 조각 모으기 ----
+ const P=[],N=[],C=[],v=new THREE.Vector3(),nm=new THREE.Vector3(),m4=new THREE.Matrix4(),n3=new THREE.Matrix3(),e=new THREE.Euler(),q=new THREE.Quaternion(),sv=new THREE.Vector3();
+ const put=(geo,col,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1,colFn)=>{const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,n=g.attributes.normal;m4.compose(v.set(x,y,z).clone(),q.setFromEuler(e.set(rx,ry,rz)),sv.set(sx,sy,sz));n3.getNormalMatrix(m4);
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const ly=v.y;v.applyMatrix4(m4);nm.fromBufferAttribute(n,i).applyMatrix3(n3).normalize();P.push(v.x,v.y,v.z);N.push(nm.x,nm.y,nm.z);const cc=colFn?colFn(i,ly):col;C.push(cc[0],cc[1],cc[2])}};
+ const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(r0,r1,h,s=10)=>new THREE.CylinderGeometry(r0,r1,h,s);
+ const toW=(lx,lz)=>{const cs=Math.cos(G0.rotation.y),sn=Math.sin(G0.rotation.y);return[G0.position.x+lx*cs+lz*sn,G0.position.z-lx*sn+lz*cs]},free=(lx,lz)=>{const[wx,wz]=toW(lx,lz);return!bldAt(wx,wz)};
+ // 진입금지 표지: 빨간 원판에 흰 가로 막대(글자 없이)
+ for(const s of[-1,1]){const x=s*(hs+.95),z=-.35;if(!free(x,z))continue;put(cyl(.04,.04,2.7,8),[.62,.64,.66],x,1.35,z);put(cyl(.36,.36,.04,20),[.86,.13,.12],x,2.55,z-.05,Math.PI/2);put(cyl(.39,.39,.03,20),[.96,.96,.94],x,2.55,z-.03,Math.PI/2);put(box(.5,.11,.02),[.98,.98,.96],x,2.55,z-.08)}
+ // 전봇대: 콘크리트 기둥, 가로대, 변압기 둘, 다음 전봇대까지 늘어진 전선
+ {const side=free(-(hs+2.3),-1.2)?-1:free(hs+2.3,-1.2)?1:0;if(side){const x=side*(hs+2.3),CON=[.6,.6,.58],DK=[.12,.12,.13],TR=[.5,.53,.55];const pole=(z)=>{put(cyl(.13,.19,10,10),CON,x,5,z);put(box(2.3,.1,.1),[.34,.33,.32],x,9.2,z);put(box(1.5,.09,.09),[.34,.33,.32],x,8.3,z);for(const o of[-1,0,1])put(cyl(.05,.05,.16,6),[.82,.8,.74],x+o*.95,9.33,z)};
+   const zB=[24,23,26,21].find(z=>free(x,z));pole(-1.2);if(zB)pole(zB);
+   for(const o of[-.34,.34]){put(cyl(.3,.3,.9,12),TR,x+o*1.05,7.55,-1.2+.42);put(cyl(.06,.06,.2,6),[.85,.83,.78],x+o*1.05,8.1,-1.2+.42)}put(box(1.6,.08,.5),[.3,.3,.3],x,7.06,-1.2+.4);
+   if(zB){const cab=(dx,y,sag,th,col)=>{const n=10,z0=-1.2,z1=zB;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,ya=y-sag*4*a*(1-a),yb=y-sag*4*b*(1-b),za=z0+(z1-z0)*a,zb=z0+(z1-z0)*b,L=Math.hypot(zb-za,yb-ya);put(box(th,th,L+.02),col,x+dx,(ya+yb)/2,(za+zb)/2,-Math.atan2(yb-ya,zb-za))}};
+    const CB=[.2,.2,.22];for(const o of[-.95,0,.95])cab(o,9.4,.55,.018,CB);cab(-.5,8.3,.7,.02,CB);cab(.5,8.3,.8,.02,CB);cab(0,6.9,.9,.034,[.16,.16,.17]);cab(.12,6.6,1.05,.026,CB)}
+   MG16.n.pole=zB?2:1}}
+ // 파라솔 좌판: 문 안쪽 길가(건물 없는 자리만). 파라솔은 색 조각이 번갈아 나오게
+ {const PAL=[[[.86,.16,.14],[.96,.94,.9]],[[.14,.36,.74],[.96,.94,.9]],[[.95,.74,.16],[.95,.74,.16]],[[.86,.16,.14],[.86,.16,.14]]],GD=[[.9,.3,.25],[.95,.8,.3],[.3,.6,.4],[.3,.45,.8],[.92,.92,.88],[.85,.5,.6]];let k=0;
+  for(const[sx,z]of[[-1,5.5],[1,7.5],[-1,10.5],[1,13],[-1,16]]){const x=sx*(hs+.6+rr()*.5);if(!free(x,z)||!free(x+sx*.9,z))continue;const pl=PAL[k%PAL.length],ry=(rr()-.5)*.5;
+   put(cyl(.035,.035,2.5,6),[.8,.8,.8],x,1.25,z);const cg=new THREE.ConeGeometry(1.55,.55,8,1,true).toNonIndexed();put(cg,null,x,2.6,z,0,ry,0,1,1,1,(i)=>pl[(i/6|0)%2]);put(cyl(.05,.05,.12,6),[.9,.9,.9],x,2.9,z);
+   put(box(1.5,.72,.85),k%2?[.2,.4,.72]:[.78,.2,.18],x+sx*.15,.36,z+.1,0,ry);put(box(1.56,.04,.9),[.93,.92,.88],x+sx*.15,.74,z+.1,0,ry);
+   for(let i=0;i<7;i++){const c=GD[(rr()*GD.length)|0],w=.16+rr()*.16;put(box(w,.1+rr()*.14,w),c,x+sx*.15+(rr()-.5)*1.2,.83,z+.1+(rr()-.5)*.6,0,rr())}
+   put(box(.34,.4,.34),[.3,.5,.75],x-sx*.95,.2,z+.55);k++}MG16.n.stall=k}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));
+ const grp=new THREE.Group();grp.position.copy(G0.position);grp.rotation.y=G0.rotation.y;scene.add(grp);EO.mgates.push(grp);MG16.grp=grp;
+ const mm=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true,side:THREE.DoubleSide}));mm.castShadow=mm.receiveShadow=true;grp.add(mm);MG16.n.tris=P.length/9|0;
+ // 소나무 두 그루: 숭례문 광장과 같은 모양을 빌려 쓴다(HR14가 켜져 있을 때만)
+ if(window.HR14&&HR14.pineG){let n=0;for(const[x,z,gi,s,ry]of[[hs+3.4,3.6,1,1.2,1.1],[hs+2.2,8.2,2,1.35,3.6]]){if(!free(x,z))continue;const[tg,cg]=HR14.pineG[gi];const t=new THREE.Mesh(tg,HR14.pineM[0]),c=new THREE.Mesh(cg,HR14.pineM[1]);for(const o of[t,c]){o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(s);o.castShadow=true;grp.add(o)}n++}MG16.n.pine=n}
+ MG16.ok=1})()}catch(e){console.warn('MG16',e);MG16.err=String(e&&e.message||e)}
+
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -9792,7 +9859,7 @@ function tickBody(){
   if(!followAnim&&m<=.05&&typeof fr9Walk==='function'){try{followAnim=fr9Walk(dt)}catch(e){}}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}if(window.SKW)SKW.pl=0;
   const FL13=(window.SKW&&SKW.on?SKW.y:0);vy-=19*dt;pos.y=Math.max(FL13,pos.y+vy*dt);if(pos.y===FL13&&vy<0)vy=0;
-  animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}try{window.fc13Tick&&fc13Tick(dt,m>.05||!!followAnim)}catch(e){}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
+  player.ph+=dt*(m>.05?Math.min(m,1)*(run?7:3.6):followAnim?2.2:0);animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.65):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}try{window.fc13Tick&&fc13Tick(dt,m>.05||!!followAnim)}catch(e){}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
   try{sepTick(dt);sp12(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)&&!halt){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
   for(const p of plazaWalkers){if(p.sh10)continue;if(p.rx12h&&p.rx12h>performance.now()/1000){animate(p,0,dt);continue}if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
@@ -11075,6 +11142,7 @@ const RAIN9={on:1,n:{start:0,open:0,coat:0,buy:0,shelter:0,wet:0},
   got:['이제 좀 낫다!','됐다.','이제 걱정 없겠어요.'],
   run:['일단 저 처마 밑으로!','저기서 좀 피하자.','저 처마 밑에서 잠깐 비를 피해요.'],
   wait:['언제 그치려나…','안 그치네.','금방 그치겠지요.'],
+  cut:['비 온다, 일단 피하자!','비 오네, 나중에 봐.','비가 오니 일단 피할게요.'],
   stop:['비 그쳤다! 다시 가 보자','그쳤네. 가자.','비가 그쳤어요. 다시 둘러볼까요.']}};AT9.rain=RAIN9;
 const rain9V=T=>({mina:0,junho:1,sora:2}[T.D.vo]??0);
 const rain9Say=(T,k)=>{if(AT9.fast)return;const W=T.rw9;if(W&&k!=='wait'){W.sd=W.sd||{};if(W.sd[k])return;W.sd[k]=1}at9Say(T,RAIN9.L[k][rain9V(T)])};
@@ -11083,7 +11151,7 @@ const rain9On=()=>RAIN9.on&&!AT9.fast&&typeof RN10!=='undefined'&&!!RN10.was&&!w
 const rain9Prof=T=>{if(T.rp9)return T.rp9;const D=T.D,age=D.age??30,kid=D.type==='어린이'||age<13,C=T.b5.C??.5,old=era==='1897';let has,coat=false;
  if(kid){coat=!old&&at9R()<.6;has=coat||at9R()<.6}else{has=at9R()<.3+.4*C+(age>=50?.1:0)-(D.type==='외국인 관광객'?.2:0);coat=has&&!old&&at9R()<.05}
  return T.rp9={has,coat,kid}};
-const rain9Dry=T=>{const P=T.P;if(P.umb10||P.coat10w||T.in9)return true;const L=T.party&&T.party!==T?T.party:T;
+const rain9Dry=T=>{const P=T.P;if(P.umb10||P.coat10w||T.in9)return true;const W=T.rw9;if(W&&W.cx!=null&&W.plan==='shelter'&&Math.hypot(T.x-W.cx,T.z-W.cz)<2.5)return true;const L=T.party&&T.party!==T?T.party:T;
  return L.state==='do'&&L.goal&&['rain','umb','food','shop'].includes(L.goal.kind)};
 // nearest shop that could sell an umbrella (today's market only)
 // only shops that plausibly keep umbrellas by the door on a rainy day (convenience store, sundries, clothes, bags, hats, stationery, kids' and outdoor wear), never food or shoe shops
@@ -11110,6 +11178,8 @@ const rain9Tick=(T,dt)=>{const P=T.P;if(!P||!P.g||AT9.fast)return;const on=rain9
    if(!R.coat&&!P.umb10){rn10Open(P,t);RAIN9.n.open++;try{const m=P.umb10.u.userData.can.material;if(T.ucol9)m.color.set(T.ucol9);else T.ucol9='#'+m.color.getHexString()}catch(e){}}}
   // the leader (or someone alone) without an umbrella for everyone: buy one nearby or wait under the eaves
   const lead=!(T.party&&T.party!==T);
+  // caught in the rain mid-chat with nothing to cover them: they cut it short and go for cover (they may meet again later)
+  if(T.scene&&!R.has&&!P.umb10&&!P.coat10w&&AT9.t>W.open+2&&!W.cut&&AT9.scenes.includes(T.scene)){const S=T.scene,Q=S.A===T?S.B:S.A;W.cut=1;if(Q.rw9)Q.rw9.cut=1;at9EndScene(S);rain9Say(T,'cut');at9Log(`${T.D.name}·${Q.D.name}: 비 때문에 이야기를 줄이고 비 피하러 감`,'rel',T.i)}
   if(lead&&!T.scene&&!(T.orders&&T.orders.length)&&AT9.t>W.open){const g=T.goal,busy=g&&(g.kind==='rain'||g.kind==='umb'),dryDo=T.state==='do'&&g&&(g.kind==='food'||g.kind==='shop');
    const need=[T,...AT9.T.filter(Q=>Q!==T&&Q.party===T)].some(Q=>!rain9Prof(Q).has);
    if(need&&!busy&&!dryDo&&T.state!=='think'&&AT9.t-(W.planT??-99)>6){W.planT=AT9.t;if(T.state==='do'&&T.act){T.act=null;T.pk=null}rain9Plan(T)}}
@@ -11122,6 +11192,8 @@ const rain9Tick=(T,dt)=>{const P=T.P;if(!P||!P.g||AT9.fast)return;const on=rain9
    if(W.plan==='shelter'||W.wet>8)rain9Say(T,'stop')}
   // umbrellas are folded by the rain code (it checks with a hand out first); raincoats come off here
   if(AT9.t>W.end){if(P.coat10w)rn10CoatOff(P);if(P.umb10&&!RN10.hold.has(P))rn10Close(P);if(!P.umb10&&!P.coat10w)T.rw9=null}}};
+// no new chats or races in the rain while one of them has nothing over their head (a quarrel still happens)
+{const _sc=at9Scene;at9Scene=function(type,A,B,o){try{if(type!=='quarrel'&&rain9On()&&(!rain9Dry(A)||!rain9Dry(B)))return null}catch(e){}return _sc.apply(this,arguments)}}
 // shelter and the umbrella stall are acts of their own (the usual act table has no time for them)
 {const _st=at9Start;at9Start=function(T){const o=T.goal;if(!o||(o.kind!=='rain'&&o.kind!=='umb'))return _st.apply(this,arguments);
   T.state='do';if(o.kind==='rain'){T.act={k:'rain',t:0,dur:35+at9R()*40,face:[T.x+Math.sin(o.f||0)*4,T.z+Math.cos(o.f||0)*4]};if(T.rw9)T.rw9.tries++;setTimeout(()=>{if(AT9.on&&T.goal===o&&T.state==='do')rain9Say(T,'wait')},9000)}
@@ -12043,6 +12115,48 @@ const SF9={on:load('ndm-sf9','on')!=='off',Z:[['daedo','bowls',62],['dokkaebi','
 {const EF=edges.filter(e=>e.sf9).map(e=>({x:e.m[0],z:e.m[1],n:e.n,len:e.len,k:e.sf9,id:(SF9.Z.find(z=>z[1]===e.sf9)||[])[0]||e.sf9}));SF9.E=EF;if(typeof PL9!=='undefined')for(const e of EF)PL9.cues.push({x:e.x,z:e.z,r:12,id:'sf-'+e.id});
  const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!SF9.on||era!=='now')return;const K=T.known||(T.known=new Set()),S=T.sfSeen||(T.sfSeen=new Set());
   for(const e of EF){if(S.has(e.id))continue;if(Math.abs(e.x-T.x)<12&&Math.abs(e.z-T.z)<12&&Math.hypot(e.x-T.x,e.z-T.z)<12){S.add(e.id);K.add(e.id);T.n.bo=at9C(T.n.bo-.02*(.5+T.b5.O));if((T.i+S.size)%3===0)T.thought=at9Jo({bowls:'그릇이 산더미네',imports:'수입 과자가 잔뜩이야',kids:'아이 옷이 정말 많다',optic:'안경테가 줄줄이',camera:'카메라 가게가 모여 있네'}[e.k]||'')}}}}
+// ---- VC9 가상 방문 시계 (장소성 순환 4회차, 2026-12-23): virtual visits used the real clock for the gate rite, so whether testers could
+// meet a rite depended on when the test was run. Each virtual visit now starts at its own Korean time between 09:40 and 15:20
+// (from its seed, so it replays the same) and the rite schedule (CER2) follows that clock. Also counts who stood within 40 m of the
+// rite square while a rite was on (summary.place.cerSaw). Only while AT9.fast (virtual batch); the game itself is unchanged.
+{const _cs=cerSchedule;cerSchedule=function(){if(typeof AT9!=='undefined'&&AT9.fast&&AT9.vc0!=null){const sec=AT9.vc0+AT9.t;
+   for(const[m,,kind,p]of CER2){const t=sec-m*60;if(t>=0&&t<CDUR[kind])return{key:'r'+m,kind,t,p}}return null}return _cs()};
+ window.VC9={sec:()=>(typeof AT9!=='undefined'&&AT9.fast&&AT9.vc0!=null)?AT9.vc0+AT9.t:kstSec(),day:()=>(typeof AT9!=='undefined'&&AT9.fast&&AT9.vc0!=null)?3:kst().day};
+ const _br=at9BatchRun;at9BatchRun=function(seed,sec,o){const a=580*60,b=920*60;AT9.vc0=a+(((seed%100003)+100003)*7919%(b-a));return _br.apply(this,arguments)};
+ const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!AT9.fast||T.cerSaw)return;const c=cerSchedule();if(c&&c.kind!=='out'&&Math.hypot(T.x-GC[0],T.z-GC[1])<40)T.cerSaw=1};
+ const _po=pl9Of;pl9Of=function(t){const r=_po(t);if(r)r.cerSaw=t.cerSaw?1:0;return r};
+ const _ag=at9Agg;at9Agg=function(L,ms){const A=_ag(L,ms);try{const P=[];for(const r of L)for(const t of r.testers)if(t.place)P.push(t.place.cerSaw||0);if(P.length&&A.place)A.place.cerSaw=+(P.reduce((x,y)=>x+y,0)/P.length).toFixed(3)}catch(e){}return A}}
+// ---- CN9 숭례문 의식 알림 (장소성 순환 4회차, 2026-12-23): after the shop-front displays (3회차) testers stayed in the market longer
+// and only 12~16% reached the gate. The gate rites (CER2, real Korean time, not Mondays) were the strongest reason to go, but they
+// could only be noticed within 90 m of the gate. Now, anywhere in the market, a chip tells you a rite is coming (for 20 s at 10 min before; from 3 min
+// before until it ends it stays, until tapped), with the distance; tapping it walks you to the rite square with the auto-walk (AD10).
+// Notice only: no street, wall or plaza change. CN9.on=0 (or localStorage ndm-cn9="off") turns it off.
+const CN9={on:load('ndm-cn9','on')!=='off',key:'',stage:0,hold:0,el:null,spot:null};window.CN9=CN9;
+Object.assign(I18N.CT,{
+ '🥁 {0}분 뒤 숭례문 {1} · {2}m · 누르면 자동 이동':['🥁 Sungnyemun {1} in {0} min · {2} m · tap to auto-walk','🥁 {0}分後に崇礼門で{1} · {2}m · タップで自動移動','🥁 {0}分钟后崇礼门{1} · {2}米 · 点击自动前往'],
+ '🥁 지금 숭례문 {0} 중 · {1}m · 누르면 자동 이동':['🥁 {0} at Sungnyemun now · {1} m · tap to auto-walk','🥁 いま崇礼門で{0}中 · {1}m · タップで自動移動','🥁 崇礼门正在{0} · {1}米 · 点击自动前往'],
+ '숭례문 앞 의식 자리로 자동 이동해요 · 조이스틱을 움직이면 멈춰요':['Walking you to the rite in front of Sungnyemun · move the joystick to take over','崇礼門前の儀式の場所へ自動で向かいます · スティックで止まります','正在自动前往崇礼门前的仪式场地 · 移动摇杆即可停止'],
+ '도착했어요! 숭례문 앞 의식을 지켜보세요':['You are here! Watch the rite in front of Sungnyemun','到着!崇礼門前の儀式をご覧ください','到了!请观看崇礼门前的仪式']});
+CN9.spot=()=>{const x=GC[0]-Math.cos(GPHI)*14,z=GC[1]+Math.sin(GPHI)*14;return{x,z}};
+// the next rite (the lunch break 'out' is not a rite to come and watch): {key,label,lead (s, <=0 while on), on}
+CN9.next=sec=>{for(const[m,label,kind]of CER2){if(kind==='out')continue;const a=m*60,b=a+CDUR[kind];if(sec<b)return{key:'r'+m,label,lead:a-sec,on:sec>=a}}return null};
+{const el=document.createElement('div');el.id='cn9chip';el.style.cssText='position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:40;background:rgba(122,36,24,.93);color:#fff3dc;border:1px solid #e8c98a;border-radius:16px;padding:5px 12px;font-size:13px;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer';el.hidden=true;document.body.appendChild(el);CN9.el=el;
+ el.addEventListener('click',()=>{const s=CN9.spot();el.hidden=true;CN9.hold=0;CN9.dis=1;if(typeof AD10==='undefined')return;if(AD10.on){AD10.stop('자동 이동을 멈췄어요');return}AD10.go({x:s.x,z:s.z,cn9:1});if(AD10.on)toast(TC('숭례문 앞 의식 자리로 자동 이동해요 · 조이스틱을 움직이면 멈춰요'))});
+ if(typeof AD10!=='undefined'){const _stop=AD10.stop;AD10.stop=function(msg){if(AD10.m&&AD10.m.cn9&&msg&&/^도착/.test(msg)){msg='도착했어요! 숭례문 앞 의식을 지켜보세요';setTimeout(()=>{yaw=Math.atan2(pos.x-GC[0],pos.z-GC[1]);heading=yaw+Math.PI},60)}return _stop.call(this,msg)}}
+ setInterval(()=>{try{const off=!CN9.on||era!=='now'||window.__in||tour||(typeof AT9!=='undefined'&&AT9.on)||kst().day===1;
+  const n=off?null:CN9.next(kstSec()),d=Math.hypot(GC[0]-pos.x,GC[1]-pos.z);
+  if(!n||d<90||n.lead>600){el.hidden=true;return}
+  const st=n.on?3:n.lead<=180?2:1;if(n.key!==CN9.key){CN9.key=n.key;CN9.stage=0;CN9.dis=0}
+  if(st>CN9.stage&&!(st===3&&d>350)){CN9.stage=st;CN9.hold=20}
+  if(CN9.hold>0||(st>=2&&CN9.stage>=2&&!CN9.dis)){CN9.hold-=2;el.hidden=false;const L=TC(n.label),dm=Math.round(d/10)*10;el.textContent=n.on?TCF('🥁 지금 숭례문 {0} 중 · {1}m · 누르면 자동 이동',L,dm):TCF('🥁 {0}분 뒤 숭례문 {1} · {2}m · 누르면 자동 이동',Math.max(1,Math.ceil(n.lead/60)),L,dm)}else el.hidden=true}catch(e){}},2000)}
+// AI testers: a tester more than 90 m from the gate takes in the notice once a rite is 10 min away (or on). From then until the rite
+// ends, watching it is an option from anywhere in the market, and half of the distance penalty is given back (they go on purpose,
+// with a time to meet). Modelling assumption, stated in the round report; the virtual clock is VC9.
+{const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!CN9.on||era!=='now'||typeof VC9==='undefined'||VC9.day()===1)return;const n=CN9.next(VC9.sec());
+  if(n&&n.lead<=600&&T.cn9!==n.key&&Math.hypot(T.x-GC[0],T.z-GC[1])>90){T.cn9=n.key;(T.known||(T.known=new Set())).add('gate')}};
+ const _op=at9Options;at9Options=function(T){const O=_op(T);try{if(!CN9.on||!T.cn9||era!=='now')return O;const n=CN9.next(VC9.sec());if(!n||n.key!==T.cn9||n.lead>600)return O;
+  const k='cer'+n.key;if(T.bad&&T.bad.get(k)>AT9.t)return O;if(O.some(o=>o.kind==='cer'))return O;const s=CN9.spot();O.push({kind:'cer',label:'수문장 의식',x:s.x,z:s.z,d:Math.hypot(s.x-T.x,s.z-T.z),key:k,cn9:1})}catch(e){}return O};
+ const _u=at9U;at9U=function(T,o){let u=_u(T,o);if(o&&o.cn9){const b=T.b5,n=T.n;u+=.5*o.d/(55+70*b.O)*(1-.4*n.bo)*(1+n.fa)}return u}}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -12414,9 +12528,236 @@ if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wall
 // test hooks: AG16.fake(gap) writes a past day, AG16.reset() clears this visit's limits
 AG16.fake=(gap,D)=>{const d=agLoad();d.days[agDay(gap||1)]=D||{eras:['1897'],buys:[{n:'호떡',k:'x',c:'food'},{n:'스카프',k:'y',c:'goods'}],tour:1,show:1};d.told={};agSave()};
 AG16.reset=()=>{AG16.said.clear();AG16.n=0;AG16.mt=0;AG16.nt=0;try{MEM14.seen.clear()}catch(e){}};AG16.dump=()=>agLoad();AG16.sum=()=>({st:AG16.st,last:AG16.last,today:agToday(),ms:+AG16.ms.toFixed(3)});
+
+// ---------- v10.211 RP17: how each keeper feels about you builds up (NPC emotion next step, proposal 2026-12-24) ----------
+// A warmth value per stall keeper, kept in this browser only (localStorage 'ndm-rp17', keyed like MEM14: era:x,z), from -1 to 1.
+// Greeting +.12, buying +.22, a modest haggle (5–10 %) +.03, a hard one (20 %) -.12 if it worked / -.05 if not. Each new day it
+// drifts a tenth back toward 0. What changes: a warm keeper (≥ .45) looks up and waves when you come within 12 m (once a visit);
+// up close, a regular (≥ .6) calls you "단골" and offers a little extra (words only, prices unchanged); a hurt keeper (≤ -.2) is a
+// little sulky ("아까는 너무 깎으셨어요~") and softens (+.1) each time you come back. One line a keeper a visit, never on top of
+// MEM14, DR15 or AG16 lines (waits 6 s after any of them), at most one every 15 s.
+const RP17={on:1,k:'ndm-rp17',d:null,wav:new Set(),said:new Set(),nt:0,mt:0,st:{up:0,down:0,wave:0,reg:0,sulk:0},ms:0};window.RP17=RP17;
+function rpDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function rpLoad(){if(RP17.d)return RP17.d;let d=null;try{d=JSON.parse(localStorage.getItem(RP17.k)||'null')}catch(e){}if(!d||typeof d!=='object')d={};d.w=d.w||{};
+ // each day away, a tenth of the feeling fades
+ const today=rpDay();if(d.day&&d.day!==today){const gap=Math.max(1,Math.round((Date.parse(today)-Date.parse(d.day))/864e5)),f=Math.pow(.9,gap);for(const k in d.w){d.w[k]*=f;if(Math.abs(d.w[k])<.03)delete d.w[k]}}d.day=today;return RP17.d=d}
+function rpSave(){const d=rpLoad();const K=Object.keys(d.w);if(K.length>120){K.sort((a,b)=>Math.abs(d.w[a])-Math.abs(d.w[b]));for(const k of K.slice(0,K.length-120))delete d.w[k]}try{localStorage.setItem(RP17.k,JSON.stringify(d))}catch(e){}}
+function rpVend(V){return V&&(V.act==='vend'||V.act==='cook'||V.act==='staff')}
+function rpKey(V){if(!V||!V.g)return null;if(V.k14)return V.k14;const p=V.g.position;return V.k14=(V.era8||era)+':'+Math.round(p.x)+','+Math.round(p.z)}
+function rpW(V){const k=rpKey(V);return k?(rpLoad().w[k]||0):0}
+function rpAdd(V,dv){if(!RP17.on||!rpVend(V))return;const d=rpLoad(),k=rpKey(V);d.w[k]=Math.max(-1,Math.min(1,(d.w[k]||0)+dv));RP17.st[dv>0?'up':'down']++;rpSave()}
+const RPL={ko:{now:{reg:['우리 단골 왔네! 하나 더 얹어 드릴게요~','단골손님 오셨어요? 오늘도 잘해 드릴게요!'],sulk:['아까는 너무 깎으셨어요~ 그래도 또 와 줬네요.','에이, 그렇게 깎으시면 남는 게 없어요~'],wave:'어, 왔어요?'},
+  e1897:{reg:['단골 손님 오셨구려! 덤 하나 얹어 드리리다.','또 왔구려, 반갑소!'],sulk:['아까는 너무 깎았소, 그래도 또 왔구려.','그리 깎으면 남는 게 없소.'],wave:'어, 왔소?'},
+  old:{reg:['단골 왔네! 하나 더 얹어 줄게요.','단골손님 오셨네, 반가워요!'],sulk:['아까는 너무 깎았어요~ 그래도 또 왔네.','그렇게 깎으면 남는 게 없어요~'],wave:'어, 왔어요?'}},
+ en:{reg:['My regular is here! I\'ll throw in a little extra~','Welcome back, my favourite customer!'],sulk:['You drove a hard bargain earlier~ but you came back.','Haggle like that and I make nothing~'],wave:'Oh, hello again!'},
+ ja:{reg:['常連さんだ!ちょっとおまけしとくね〜','いつもありがとう、常連さん!'],sulk:['さっきは値切りすぎだよ〜 でもまた来てくれたね。','あんなに値切られたら儲けがないよ〜'],wave:'あ、いらっしゃい!'},
+ zh:{reg:['老主顾来啦!给你多加一点~','老顾客来了,今天也给你实惠!'],sulk:['刚才砍得太狠啦~ 不过你又来了。','这么砍价我可没赚头啦~'],wave:'哎,来啦?'}};
+function rpLines(){const L=LANG!=='ko'&&RPL[LANG];if(L)return L;const K=RPL.ko;return era==='1897'?K.e1897:era==='now'?K.now:K.old}
+function rp17Tick(){if(!RP17.on||!player)return;const now=Date.now();if(now<RP17.nt)return;RP17.nt=now+500;
+ // other keeper lines (MEM14 greeting, DR15 word, AG16 remark) just said: wait 6 s so two lines never stack
+ {let c=0;try{c=(window.MEM14?MEM14.st.greet:0)+(window.DR15?DR15.st.me+DR15.st.masu:0)+(window.AG16?AG16.st.said:0)}catch(e){}if(c!==RP17.oc){RP17.oc=c;RP17.oT=now}}
+ if(drive||ride||window.__in||(typeof tour!=='undefined'&&tour))return;const t0=performance.now();const d=rpLoad();
+ let wv=null,wd=12,cl=null,cd=4;
+ for(const V of idlers){if(!rpVend(V)||!V.g.visible)continue;const k=rpKey(V),w=d.w[k];if(w===undefined)continue;const p=V.g.position,dd=Math.hypot(p.x-pos.x,p.z-pos.z);
+  if(w>=.45&&dd<wd&&dd>4.5&&!RP17.wav.has(V)){wd=dd;wv=V}
+  if(dd<cd&&!RP17.said.has(V)&&(w>=.6||w<=-.2)){cd=dd;cl=V}}
+ if(wv){RP17.wav.add(wv);try{rx10Do(wv,'face',2.4,0);rx10Do(wv,'nod',1,.3)}catch(e){}if(MODES[wv.act]&&MODES[wv.act].includes('wave')){wv.pk='wave';wv.pt=2}emote(wv,'👋',1.6,0);RP17.st.wave++}
+ if(cl&&now>RP17.mt){RP17.said.add(cl);const k=rpKey(cl);
+    const taken=now-(RP17.oT||0)<6000;
+  if(!taken){const w=d.w[k],L=rpLines();RP17.mt=now+15000;
+   if(w>=.6){try{rx10Do(cl,'face',3,0);rx10Do(cl,'nod',1.1,.3)}catch(e){}cl.pk='offer';cl.pt=2.5;emote(cl,L.reg[Math.floor(rnd()*L.reg.length)],2.4,1);RP17.st.reg++}
+   else{try{rx10Do(cl,'face',2.6,0);rx10Do(cl,'shake',1,.3)}catch(e){}emote(cl,L.sulk[Math.floor(rnd()*L.sulk.length)],2.4,1);RP17.st.sulk++;d.w[k]=Math.min(1,w+.1);rpSave()}
+   try{if(window.DR15)DR15.told.add(cl)}catch(e){}}}
+ RP17.ms=performance.now()-t0}
+{const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>rp17Tick())}}
+// what moves the feeling
+function rpShop(){try{if(typeof openPos!=='undefined'&&openPos){let best=null,bd=6;for(const n of idlers){if(!rpVend(n)||!n.g.visible)continue;const dd=Math.hypot(n.g.position.x-openPos[0],n.g.position.z-openPos[1]);if(dd<bd){bd=dd;best=n}}return best}}catch(e){}return null}
+{const _g=rx9Greet;rx9Greet=function(n){const r=_g.apply(this,arguments);try{if(rpVend(n))rpAdd(n,.12)}catch(e){}return r}}
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b.apply(this,arguments);try{if(wallet<w0)rpAdd(rpShop(),.22)}catch(e){}return r}}
+{const _c=buyCart;buyCart=function(){const w0=wallet;const r=_c.apply(this,arguments);try{if(wallet<w0)rpAdd(rpShop(),.22)}catch(e){}return r}}
+if(typeof h50Buy==='function'){const _h=h50Buy;h50Buy=function(id){const w0=wallet;const r=_h.apply(this,arguments);try{if(wallet<w0)rpAdd(rpShop()||(typeof h50VendorAt==='function'&&h50VendorAt()),.22)}catch(e){}return r}}
+// a haggle button in a shop card: read the outcome right after the shop's own handler has run
+document.addEventListener('click',e=>{const o=e.target&&e.target.closest&&e.target.closest('[data-off]');if(!o)return;const off=+o.dataset.off,V=rpShop();if(!V)return;
+ setTimeout(()=>SAFE(()=>{const msg=(document.querySelector('#toast')||{}).textContent||'';const ok=/%|off|引き|便宜/.test(msg);rpAdd(V,off>=20?(ok?-.12:-.05):.03)}),60)},true);
+// test hooks
+RP17.set=w=>{const V=idlers.filter(rpVend).filter(v=>v.g.visible).sort((a,b)=>a.g.position.distanceTo(pos)-b.g.position.distanceTo(pos))[0];if(!V)return null;const d=rpLoad();d.w[rpKey(V)]=w;rpSave();return rpKey(V)};
+RP17.reset=()=>{RP17.wav.clear();RP17.said.clear();RP17.mt=0;RP17.nt=0;try{MEM14.seen.clear();DR15.told.clear();AG16.said.clear();AG16.n=0}catch(e){}};RP17.dump=()=>rpLoad();RP17.sum=()=>({st:RP17.st,ms:+RP17.ms.toFixed(3)});
+
+// ---------- v10.211 MD18: the market's mood (NPC emotion next step, user pick 2026-12-24 with RP17) ----------
+// One market mood, valence v (-1 gloomy … 1 cheerful) and energy e (0 drowsy … 1 bustling), read each second from what is going on:
+// the rain (WX8/RAIN), the hour (DR15: opening, lunch rush, afternoon lull, clearance, night), the
+// small market events (N11: a sale cheers, a lost child worries) and your own buying. The market follows it slowly (about 20 s).
+// Each person near you catches it in turn, a few every second, and more strongly near where it started (the busking stage, the
+// sale), so a change spreads outward like a ripple. What it changes: walking pace (±12 %), how often people near you chat, and
+// what shows: laughter and smiles when cheerful, sighs and "비 오니 손님이 없네" when gloomy. Nothing is drawn; no saved records.
+const MD18={on:1,v:0,e:.5,tv:0,te:.5,src:null,nt:0,i:0,lt:0,buy:0,st:{talk:0,laugh:0,sigh:0,pace:0},ms:0,why:''};window.MD18=MD18;
+const MDL={ko:{now:{up:['오늘 시장 북적북적하네!','와, 사람 많다!','기분 좋은 날이네~'],down:['비 오니까 손님이 없네…','에휴, 오늘은 좀 조용하네.','날이 꾸물꾸물하네.'],busk:['저기 공연한대!','노래 좋다~'],rush:['점심때라 정신없네!'],calm:['한가하니 좋네~'],sale:['저기 떨이 한대요!']},
+  e1897:{up:['오늘 장이 흥청거리는구먼!','사람이 많구려.'],down:['비가 오니 장이 썰렁하구먼.','에헴, 오늘은 한산하오.'],busk:['저기 놀이판이 벌어졌구려!'],rush:['한창 붐비는구먼!'],calm:['한가하니 좋구먼.'],sale:['저기 떨이를 한다오!']},
+  old:{up:['오늘 시장 북적거리네!','사람 많다~'],down:['비 오니 손님이 없네…','오늘은 좀 조용하네.'],busk:['저기 공연하나 봐!'],rush:['점심때라 바쁘네!'],calm:['한가하니 좋네.'],sale:['저기 떨이 한대!']}},
+ en:{up:['The market\'s buzzing today!','Wow, what a crowd!','Nice day, isn\'t it~'],down:['No customers in this rain…','Quiet today, huh.','Gloomy weather.'],busk:['There\'s a show over there!','Great song~'],rush:['Lunch rush, so busy!'],calm:['Nice and quiet~'],sale:['They\'re clearing stock over there!']},
+ ja:{up:['今日は市場がにぎやかだね!','わあ、人が多い!','いい日だね〜'],down:['雨でお客さんがいないね…','今日は静かだね。','どんよりした天気だね。'],busk:['あっちでライブだって!','いい歌〜'],rush:['お昼どきで大忙し!'],calm:['のんびりでいいね〜'],sale:['あっちで売り尽くしだって!']},
+ zh:{up:['今天市场好热闹!','哇,人真多!','今天心情真好~'],down:['下雨了没什么客人…','今天有点冷清。','天阴沉沉的。'],busk:['那边有演出!','歌真好听~'],rush:['午饭时间忙死了!'],calm:['清闲点也好~'],sale:['那边在清仓呢!']}};
+function mdLines(){const L=LANG!=='ko'&&MDL[LANG];if(L)return L;const K=MDL.ko;return era==='1897'?K.e1897:era==='now'?K.now:K.old}
+// what the market feels right now (targets), with the strongest reason kept for the lines
+function mdRead(t){let v=.1,e=.5,why='',src=null;const R=Math.max(window.RAIN||0,(window.WX8&&WX8.rain)||0);
+ if(R>.1){v-=.55*R;e-=.3*R;why='down'}
+ const ph=window.DR15&&DR15.on?(typeof drPhase==='function'?drPhase():''):'';
+ if(ph==='open'){e+=.1;v+=.1}else if(ph==='lunch'){e+=.3;why=why||'rush'}else if(ph==='lull'){e-=.25;why=why||'calm'}else if(ph==='close'){e+=.2;v+=.05}else if(ph==='night'){e-=.4}
+ 
+ try{if(window.N11&&N11.ev)for(const E of N11.ev){if(t-E.t0>40)continue;if(E.k==='sale'||E.k==='busk'||E.k==='star'){v+=.2;e+=.15;why=why||'sale';src=src||{x:E.x,z:E.z,r:30}}else if(E.k==='lost'){v-=.15}}}catch(x){}
+ if(MD18.buy>0){v+=Math.min(.2,MD18.buy*.07);MD18.buy=Math.max(0,MD18.buy-.02)}
+ if(!why)why=v>.35?'up':v<-.15?'down':'';MD18.why=why;MD18.src=src;MD18.tv=Math.max(-1,Math.min(1,v));MD18.te=Math.max(0,Math.min(1,e))}
+function mdPeople(){const L=[];for(const A of[npcs,idlers,typeof plazaWalkers!=='undefined'?plazaWalkers:[],typeof crowd!=='undefined'?crowd:[],typeof EWALK!=='undefined'?EWALK:[]])for(const P of A)if(P&&P.g&&P.g.visible)L.push(P);return L}
+// pace follows the person's own mood; another system changing speed is respected (the base is taken again)
+function mdPace(P,m){const k=1+.12*m;if(P.w8){const w=P.w8;if(w.md!==undefined&&w.sp!==w.md)w.sp0=w.sp;if(w.sp0===undefined)w.sp0=w.sp;w.sp=w.md=w.sp0*k;return}
+ if(typeof P.sp!=='number')return;if(P.md!==undefined&&P.sp!==P.md)P.sp0=P.sp;if(P.sp0===undefined)P.sp0=P.sp;P.sp=P.md=P.sp0*k}
+function md18Tick(dt){if(!MD18.on||!player)return;const t=EMO9.t||0,now=Date.now();
+ if(now>=MD18.nt){MD18.nt=now+1000;mdRead(t)}
+ // the market itself follows slowly
+ const a=Math.min(1,dt/20);MD18.v+=(MD18.tv-MD18.v)*a;MD18.e+=(MD18.te-MD18.e)*a;
+ if(now<MD18.lt)return;MD18.lt=now+(COARSE?400:250);const t0=performance.now();
+ // a few people near the player catch the mood each step (round robin), more strongly near its source
+ // the people within 40 m are listed again once a second
+ if(!MD18.L||now>(MD18.lT||0)){MD18.lT=now+1000;MD18.L=mdPeople().filter(P=>Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<40)}
+ const L=MD18.L,n=L.length;if(!n)return;const S=MD18.src,step=Math.min(n,COARSE?6:10);
+ for(let j=0;j<step;j++){const P=L[(MD18.i++)%n];if(!P.g.visible||P.ev9||P.dg10)continue;const p=P.g.position;
+  let tv=MD18.v,te=MD18.e;if(S){const ds=Math.hypot(p.x-S.x,p.z-S.z);if(ds<S.r){const k=1-ds/S.r;tv+=.35*k;te+=.25*k}}
+  P.md18=(P.md18===undefined?0:P.md18)+(tv-(P.md18||0))*.35;P.me18=(P.me18===undefined?.5:P.me18)+(te-(P.me18===undefined?.5:P.me18))*.35;
+  mdPace(P,Math.max(-1,Math.min(1,(P.me18-.5)*1.6+P.md18*.3)));MD18.st.pace++;
+  // standing people show it now and then: a laugh or a sigh (pose only when their activity has it)
+  if(!P.w8&&P.act&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'&&rnd()<.06){const M=MODES[P.act];
+   if(P.md18>.35&&M&&M.includes('laugh')){P.pk='laugh';P.pt=2;MD18.st.laugh++}else if(P.md18<-.25&&M&&(M.includes('look')||M.includes('chin'))){P.pk=M.includes('chin')?'chin':'look';P.pt=2.5;MD18.st.sigh++}}}
+ // chatter near you: more when the market is busy, a line that fits why it feels so
+ if(now>(MD18.ct||0)&&MD18.why){const gap=(COARSE?22:15)*(1.6-MD18.e);MD18.ct=now+gap*1000*(.7+rnd()*.6);
+  const C=L.filter(P=>P.g.visible&&!P.w8&&P.act&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'&&!P.ev9&&!P.n12&&P.g.position.distanceTo(pos)<18&&P.g.position.distanceTo(pos)>2.5);
+  if(C.length){const P=C[Math.floor(rnd()*C.length)],Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MD18.st.talk++}}}
+ MD18.ms=performance.now()-t0}
+{const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>md18Tick(Math.min(dt,.1)))}}
+// your own shopping lifts the stalls around a little
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b.apply(this,arguments);try{if(wallet<w0)MD18.buy=Math.min(3,MD18.buy+1)}catch(e){}return r}}
+// test hooks: MD18.force(v,e,why) sets the market at once
+MD18.force=(v,e,why)=>{MD18.v=MD18.tv=v;MD18.e=MD18.te=e;MD18.why=why||'';MD18.nt=Date.now()+60000;MD18.ct=0};MD18.free=()=>{MD18.nt=0};
+MD18.sum=()=>{const L=mdPeople().filter(P=>P.md18!==undefined&&P.g.position.distanceTo(pos)<40);let a=0;for(const P of L)a+=P.md18;return{v:+MD18.v.toFixed(2),e:+MD18.e.toFixed(2),why:MD18.why,people:L.length,avg:L.length?+(a/L.length).toFixed(2):0,st:MD18.st,ms:+MD18.ms.toFixed(3)}};
+// ===== EV1 행동별 이용자 숫자 begin (고객관리팀, 2026-12-24 사용자 카드 '오늘부터 세기') =====
+// 오늘 이 행동을 한 기기가 몇 대인지만 센다: 행동마다 하루 한 번, 무료 집계 서비스 Abacus에 '+1' 요청만 보낸다.
+// 번호·별명·채팅·위치·물건 이름은 보내지 않는다. 이미 셌는지는 기기 안 'ev1-day'에만 남는다('ndm-'으로 시작하지 않아 기기 옮기기·기록 백업과 섞이지 않음).
+// 새 행동을 더하려면 privacy.html 6번의 항목도 함께 고칠 것. 이용자 끄기: '함께' 창 스위치(ev1-off). 전체 끄기: window.NDM_EVENTS=false
+// 공개판은 START(2027-01-01, 한국 시간)부터 센다: 방침 1판이 2026-12-24에 공개됐고 '바뀌면 시행 7일 전에 게임 안에 알린다'고 약속했기 때문. 그 전에는 첫 화면에 미리 알리기만 한다. 날짜를 앞당기지 말 것.
+// 숫자 이름: e-<행동>-<한국 날짜 YYYYMMDD>. 보기: count.html
+{const EV1=window.EV1={q:[],tried:{},busy:0,play:0,plaza:0,GAP:1500};
+ const isPub=/github\.io$/.test(location.hostname),START='20270101',API='https://abacus.jasoncameron.dev/hit/'+(isPub?'namdaemun-metaverse-pub':'namdaemun-metaverse-dev')+'/';
+ const day=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,'');
+ const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const off=()=>{const v=LSG('ev1-off');if(v!=null)return v==='1';return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'};// 브라우저에서 추적 거부를 켠 사람은 처음부터 꺼짐
+ const tester=()=>!!(window.AT9&&AT9.on);
+ const marks=()=>{let m=null;try{m=JSON.parse(LSG('ev1-day'))}catch(e){}return m&&m.d===day()&&Array.isArray(m.k)?m:{d:day(),k:[]}};
+ const pump=()=>{if(EV1.busy||!EV1.q.length)return;if(off()){EV1.q.length=0;return}EV1.busy=1;const [k,d]=EV1.q.shift();
+  const c=window.AbortController?new AbortController():null,to=setTimeout(()=>c&&c.abort(),6000);
+  Promise.resolve().then(()=>fetch(API+'e-'+k+'-'+d,{signal:c?c.signal:undefined,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})).then(r=>{if(r.ok&&d===day()){const m=marks();if(!m.k.includes(k)){m.k.push(k);LSS('ev1-day',JSON.stringify(m))}}}).catch(()=>{}).then(()=>{clearTimeout(to);setTimeout(()=>{EV1.busy=0;pump()},EV1.GAP)})};
+ const ev=EV1.hit=k=>{try{const d=day(),id=k+d;if(window.NDM_EVENTS===false||(isPub&&d<START)||tester()||off())return;if(EV1.tried[id]||marks().k.includes(k))return;EV1.tried[id]=1;EV1.q.push([k,d]);pump()}catch(e){}};
+ // 산 것·먹은 것
+ const paid=f=>function(){const w0=wallet,r=f.apply(this,arguments);if(wallet<w0)ev('buy');return r};
+ buyNow=paid(buyNow);buyCart=paid(buyCart);if(typeof h50Buy==='function')h50Buy=paid(h50Buy);
+ {const _e=eat;eat=function(){const r=_e.apply(this,arguments);ev('eat');return r}}
+ if(typeof rx9EatName==='function'){const _e=rx9EatName;rx9EatName=function(){const r=_e.apply(this,arguments);ev('eat');return r}}
+ // 미션 완료, 미니게임, 도슨트 시작·끝까지
+ {const _c=checkQuests;checkQuests=function(){const n=qdone.size,r=_c.apply(this,arguments);if(qdone.size>n)ev('mission');return r}}
+ {const _g=openGame;openGame=function(){const r=_g.apply(this,arguments);ev('game');return r}}
+ {const _s=startTour;startTour=function(){const r=_s.apply(this,arguments);if(tour)ev('docent');return r}}
+ {const _a=toursDone.add.bind(toursDone);toursDone.add=v=>{if(tour)ev('docent-end');return _a(v)}}// 마지막 정류장까지 마쳤을 때만
+ // 시간여행(시대마다)
+ {const _s=setEra;setEra=function(id){const was=era,r=_s.apply(this,arguments);if(EV1.play>0&&era!==was&&era!=='now')ev('era'+era);return r}}
+ // 5초마다: 시작, 머문 시간(화면을 보고 있을 때만), 광장, 시장 도착, 파수의식·다시봄 공연 보기
+ let last=performance.now();const G=FP.gate;
+ EV1.tick=dt=>{const ld=document.getElementById('loading');if(document.hidden||tester()||!who||!player||(ld&&!ld.hidden&&getComputedStyle(ld).display!=='none'&&+getComputedStyle(ld).opacity>.05))return;
+  if(!EV1.play)ev('start');EV1.play+=dt;for(const m of[3,10,30])if(EV1.play>=m*60)ev('stay'+m);
+  if(!G)return;const d=Math.hypot(pos.x-G.px,pos.z-G.pz);
+  if(era==='now'&&d<70){EV1.plaza+=dt;if(EV1.plaza>=180)ev('plaza3')}
+  if(FP.main&&Math.hypot(pos.x-FP.main.px,pos.z-FP.main.pz)<60)ev('market');
+  if(cerAct&&d<45)ev('ceremony');
+  };
+ setInterval(()=>{const n=performance.now(),dt=Math.min(10,(n-last)/1000);last=n;try{EV1.tick(dt)}catch(e){}},5000);
+ // '함께' 창 아래 끄기 스위치
+ const T={ko:['이용 숫자 보태기','오늘 쇼핑·도슨트 같은 활동을 몇 명이 했는지만 세요. 누구인지는 알 수 없어요. 끄면 보내지 않아요.','개인정보처리방침'],en:['Help count activity','Counts only how many people did things like shopping or a docent tour today, never who. Turn it off and nothing is sent.','Privacy policy'],ja:['利用数の集計に協力','今日、買い物やガイドツアーなどをした人数だけを数えます。誰かは分かりません。オフにすると送信しません。','プライバシーポリシー'],zh:['协助统计使用人数','只统计今天有多少人购物、参加讲解等,不会知道是谁。关闭后不再发送。','隐私政策']};
+ // 첫 화면 미리 알림(2027-01-07까지)
+ const N={ko:'알림: 2027년 1월 1일부터 게임 활동별 이용자 숫자를 이름 없이 세요. 자세히 보기·끄는 법',en:'Notice: from 1 January 2027 we count how many people use each activity, without names. Details and how to opt out',ja:'お知らせ: 2027年1月1日から、活動ごとの利用者数を名前なしで数えます。詳細・オフにする方法',zh:'通知:自2027年1月1日起,我们将匿名统计各项活动的使用人数。详情及关闭方法'};
+ const ld0=document.getElementById('loading');let nt=null;if(ld0&&window.NDM_EVENTS!==false&&day()<='20270107'){const p=document.createElement('p');p.id='ev1n';p.setAttribute('data-noi18n','');p.style.cssText='margin:6px auto 0;font-size:11px;max-width:340px';nt=document.createElement('a');nt.href='privacy.html#count';nt.target='_blank';nt.rel='noopener';nt.style.color='inherit';p.appendChild(nt);ld0.appendChild(p)}
+ const drawN=()=>{if(nt){nt.textContent=N[LANG]||N.ko;nt.href='privacy.html#count'+(LANG==='ko'?'':'-en')}};drawN();{const _a=applyLang;applyLang=function(){const r=_a.apply(this,arguments);try{drawN()}catch(e){}return r}}
+ const chat=document.getElementById('chat');if(chat&&window.NDM_EVENTS!==false){const b=document.createElement('div');b.id='ev1';b.setAttribute('data-noi18n','');b.style.marginTop='10px';
+  b.innerHTML='<label class="sw"><input type="checkbox" id="ev1on"> <span></span></label><br><small></small> <a href="privacy.html" target="_blank" rel="noopener" style="font-size:11px;color:inherit"></a>';chat.appendChild(b);
+  const draw=()=>{const t=T[LANG]||T.ko;b.querySelector('span').textContent=t[0];b.querySelector('small').textContent=t[1];b.querySelector('a').textContent=t[2];b.querySelector('input').checked=!off()};draw();
+  b.querySelector('input').onchange=e=>{LSS('ev1-off',e.target.checked?'0':'1');if(!e.target.checked)EV1.q.length=0;else EV1.tried={}};
+  const _a=applyLang;applyLang=function(){const r=_a.apply(this,arguments);try{draw()}catch(e){}return r}}
+}
+// ===== EV1 end =====
 // RG2 시작: 모든 상품 목록이 만들어진 뒤라야 하므로 항상 게임 코드 맨 끝에 둘 것 (고객관리팀)
 try{window.RG2&&RG2.start()}catch(e){console.error(e)}
 
+// ========== BG15: place music. One recorded piece per era and mood (calm / lane / busy), swapped as you walk ==========
+// Files bgm/<era>_<mood>.mp3 load only when needed, after the first touch; the old generated music plays until then, and stays if a file fails.
+// Off switch: localStorage ndm-bg15 = "off".
+const BG15={on:1,cur:null,want:null,since:0,buf:{},busy:{},bad:{},out:null,lp:null,talk:0,lv:0,rest:0,t0:0,
+ // bar = seconds a bar, len = loop length; every file carries .1 s of its own loop before and after, so the seam is never heard
+ T:{"1897_calm":{"len":55.3846,"bar":4.6154},"1897_lane":{"len":43.6364,"bar":3.6364},"1897_busy":{"len":68.5714,"bar":2.8571},"1950_calm":{"len":73.8461,"bar":2.3077},"1950_lane":{"len":60.0,"bar":1.875},"1950_busy":{"len":50.5263,"bar":1.5789},"1970_calm":{"len":49.2308,"bar":3.0769},"1970_lane":{"len":73.8461,"bar":2.3077},"1970_busy":{"len":65.0847,"bar":2.0339},"now_calm":{"len":53.3333,"bar":3.3333},"now_lane":{"len":40.0,"bar":2.5},"now_busy":{"len":68.5714,"bar":2.1429}},PAD:.1};window.BG15=BG15;
+try{if(localStorage.getItem('ndm-bg15')==='off')BG15.on=0;const c=navigator.connection;if(c&&c.saveData)BG15.on=0}catch(e){}
+const BG15N={'1897_calm':'숭례문의 아침','1897_lane':'장터 가는 길','1897_busy':'창내장 큰 장날','1950_calm':'저녁 골목의 하모니카','1950_lane':'천막 사이로','1950_busy':'다시 여는 시장',
+ '1970_calm':'늦은 오후의 상가','1970_lane':'도깨비시장 골목','1970_busy':'북적이는 중앙상가',now_calm:'광장에 부는 바람',now_lane:'먹자골목 산책',now_busy:'오늘의 남대문'};
+Object.assign(I18N.CT,{'숭례문의 아침':['Morning at Sungnyemun','崇礼門の朝','崇礼门的早晨'],'장터 가는 길':['On the way to market','市へ行く道','赶集的路上'],'창내장 큰 장날':['Big market day at Changnaejang','倉内場の大市','仓内场大集'],
+ '저녁 골목의 하모니카':['Harmonica in the evening alley','夕暮れ路地のハーモニカ','傍晚小巷的口琴'],'천막 사이로':['Between the tents','テントの間を','帐篷之间'],'다시 여는 시장':['The market reopens','ふたたび開く市場','重新开张的市场'],
+ '늦은 오후의 상가':['Late afternoon at the arcade','昼下がりの商街','午后的商街'],'도깨비시장 골목':['Dokkaebi Market alley','トッケビ市場の路地','鬼怪市场小巷'],'북적이는 중앙상가':['Busy Central Arcade','にぎわう中央商街','热闹的中央商街'],
+ '광장에 부는 바람':['Breeze over the plaza','広場に吹く風','广场上的风'],'먹자골목 산책':['A stroll down food alley','食べ歩き横丁の散歩','美食小巷漫步'],'오늘의 남대문':['Namdaemun today','今日の南大門','今日南大门']});
+const BG15F=[['galchi',24],['kal',26],['optic',22],['mandu',18],['bwon',16],['hotteok',12],['kids',26],['camera',20],['dokkaebi',18],['e97_chil',45],['e50_abai',26],['e50_dye',24],['e50_dok',20],['e70_dok',22],['e70_kids',30]];
+// what this spot should sound like: mood, level, low-pass (Hz)
+function bg15Spot(){const x=pos.x,z=pos.z,d=(a,b)=>Math.hypot(x-a,z-b);let m,g=1,lp=18000;
+ if(window.__in)return['lane',.75,2600];
+ if(typeof QT9!=='undefined'&&QT9.on)m='calm',g=.7;
+ else if(d(GC[0],GC[1])<52||(era==='1897'&&(d(-118,-29)<22||d(-149,-12)<26)))m='calm';
+ else if(era==='now'&&FEST.on&&d(FP.fest.px,FP.fest.pz)<34)m='busy';
+ else if(BG15F.some(([k,r])=>FP[k]&&inEra(FP[k])&&d(FP[k].x,FP[k].z)<r))m='lane';
+ else if(pip(x,z,market))m='busy';
+ else m='lane',g=.8;
+ const fest=era==='now'&&FEST.on&&d(FP.fest.px,FP.fest.pz)<34,rain=(window.WX8&&WX8.rain)||0,dusk=window.ENV9?ENV9.duskT||0:0;
+ if(night&&!fest){if(m==='busy')m='lane';else if(m==='lane'&&era==='1897')m='calm';g*=.85;lp=5200}
+ else if(dusk>.5)lp=8000;
+ if(rain>.2){lp=Math.min(lp,2200);g*=.75}
+ return[m,g,lp]}
+// how far the music steps back: a voice is speaking, a rite, the 2008 fire scene, a performance (E9P.duck)
+function bg15Duck(now){let k=window.E9P?E9P.duck:1;
+ try{if(cerAct&&Math.hypot(pos.x-GC[0],pos.z-GC[1])<60)k=Math.min(k,.12)}catch(e){}
+ try{if(EMO8.src.some(S=>S.tag==='fire'&&Math.hypot(pos.x-S.x,pos.z-S.z)<S.r+4))k=0}catch(e){}
+ let sp=false;try{sp=SND.voice&&(VXCUR||(window.speechSynthesis&&speechSynthesis.speaking))}catch(e){}
+ if(sp)BG15.talk=now+900;if(now<BG15.talk)k=Math.min(k,.3);
+ return k}
+function bg15Load(k){const B=BG15;if(B.buf[k]||B.busy[k]||(B.bad[k]||0)>2)return;B.busy[k]=1;
+ fetch('bgm/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n)))
+ .then(b=>{B.buf[k]=b;B.busy[k]=0}).catch(e=>{console.warn('bgm',k,e);B.bad[k]=(B.bad[k]||0)+1;setTimeout(()=>B.busy[k]=0,8000)})}
+function bg15Stop(c,s){const t=AC.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+s);c.s.onended=()=>{try{c.g.disconnect()}catch(e){}};c.s.stop(t+s+.05)}
+function bg15Start(k,wait){const B=BG15,I=B.T[k],s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime+wait,fade=B.cur?3:1.2;
+ s.buffer=B.buf[k];s.loop=true;s.loopStart=B.PAD;s.loopEnd=B.PAD+I.len;s.connect(g);g.connect(B.lp);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+fade);s.start(t,B.PAD);
+ if(B.cur){const c=B.cur;setTimeout(()=>{try{bg15Stop(c,3)}catch(e){}},wait*1000)}
+ B.cur={k,s,g,t};B.t0=performance.now();
+ // keep only this piece and the one fading out decoded: a minute of stereo is about 23 MB
+ const old=Object.keys(B.buf).filter(q=>q!==k);for(const q of old)delete B.buf[q];
+ try{if(!sndEl.hidden)renderSnd()}catch(e){}}
+function bg15Tick(){const B=BG15;if(!B.on||!AC||AC.state!=='running')return;const now=performance.now();
+ if(!B.out){B.out=AC.createGain();B.out.gain.value=0;B.lp=AC.createBiquadFilter();B.lp.type='lowpass';B.lp.frequency.value=18000;B.lp.Q.value=.4;B.lp.connect(B.out);B.out.connect(AC._comp||AC.destination)}
+ const[m,g,lp]=bg15Spot(),k=era+'_'+m,duck=bg15Duck(now);if(!B.T[k])return;
+ // four minutes on, forty seconds nearly silent, so it never wears thin
+ let rest=1;if(B.cur){const u=(now-B.t0)%280000;if(u>240000)rest=.25}
+ const v=SND.bgm&&B.cur?.3*SND.vol*g*duck*rest:0;if(Math.abs(v-B.lv)>.002||v===0&&B.lv){B.out.gain.setTargetAtTime(v,AC.currentTime,v<B.lv?.22:.9);B.lv=v}
+ if(Math.abs(lp-B.f)>50||B.f===undefined){B.lp.frequency.setTargetAtTime(lp,AC.currentTime,.8);B.f=lp}
+ if(!SND.bgm)return;
+ // a new mood has to hold for a moment, so walking along a border does not flip the music back and forth
+ if(k!==B.want){B.want=k;B.since=now}
+ if(B.cur&&B.cur.k===k)return;const eraNew=!B.cur||B.cur.k.split('_')[0]!==era;if(!eraNew&&(now-B.since<2500||now-B.t0<9000))return;
+ if(!B.buf[k]){bg15Load(k);if(eraNew&&B.cur&&(B.bad[k]||0)>2){bg15Stop(B.cur,2);B.cur=null}return}
+ let w=.05;if(B.cur&&!eraNew){const bar=B.T[B.cur.k].bar;w=bar-(AC.currentTime-B.cur.t)%bar;if(w<.05)w+=bar}
+ bg15Start(k,w)}
+if(BG15.on){setInterval(()=>{try{bg15Tick()}catch(e){if(!BG15.err){BG15.err=e.message;console.error('BG15',e)}}},250);
+ // the generated tune rests while a recording plays
+ const _s=schedule;schedule=function(){if(BG15.cur&&SND.bgm){seqT=AC.currentTime+.2;return}return _s()};
+ const _r=renderSnd;renderSnd=function(){_r();try{if(BG15.cur){const e=$('#sthm'),o=tr(THEME_NAME[themeNow()]);e.textContent=e.textContent.replace(o,TC(BG15N[BG15.cur.k]))}}catch(e){}}}
+// ========== BG15 end ==========
 }
 }
 </script>
