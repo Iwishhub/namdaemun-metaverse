@@ -26,7 +26,7 @@ function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{valu
  const cp=o=>{const c=o.isBone?new THREE.Bone():new THREE.Group();c.name=o.name;c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);if(o.isBone)B[o.name]=c;o.children.forEach(k=>{if(!k.isMesh&&!(k.children[0]&&k.children[0].isMesh))c.add(cp(k))});return c};
  root.add(cp(src));root.updateMatrixWorld(true);const K=pack(who,'near'),sk=new THREE.Skeleton(K.ref.skeleton.bones.map(b=>map.get(b)),K.ref.skeleton.boneInverses);
  const body=toon({side:THREE.DoubleSide},'nb3b',sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute float aReg; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uHair; uniform vec3 uSkin;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vColor.rgb *= aReg < 0.5 ? vec3( 1.0 ) : aReg < 1.5 ? uTop : aReg < 2.5 ? uBot : aReg < 3.5 ? uHair : uSkin;')});
- const fm=toon({map:P.nb3map||null},'nb3f',sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 uSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>','{ vec4 ft = texture2D( map, vUv ); if ( vUv.x > .468 && vUv.x < .545 && vUv.y > .344 && vUv.y < .5 ) ft.a = 0.0; diffuseColor.rgb = mix( uSkin, ft.rgb, ft.a ); }')});
+ const fm=toon({map:P.nb3map||null},'nb3f',sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader='uniform vec3 uSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>','{ vec4 ft = texture2D( map, vUv ); diffuseColor.rgb = mix( uSkin, ft.rgb, ft.a ); }')});
  const X={who,root,B,U,body,fm,lod:{},cur:'',t:0};
  for(const lod of['near','far']){const L=pack(who,lod),ms=[new THREE.SkinnedMesh(L.G,body),new THREE.SkinnedMesh(L.face,fm)];for(const x of ms){x.frustumCulled=false;x.receiveShadow=false;x.castShadow=lod==='far';x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix)}X.lod[lod]=ms}
  // a detailed body throws the shadow of its light version
@@ -34,7 +34,8 @@ function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{valu
  const R={rest:{},pr:{},pos:{},at:{}};for(const k in B){R.rest[k]=B[k].getWorldQuaternion(new Q());R.pr[k]=inv(B[k].parent.getWorldQuaternion(new Q()));R.pos[k]=B[k].position.clone();R.at[k]=new V3().setFromMatrixPosition(B[k].matrixWorld)}R.head=B[B.head_1?'head_1':'head'].matrixWorld.clone();X.R=R;
  X.set=(k,q)=>{const b=B[k];if(b)b.quaternion.copy(R.pr[k]).multiply(q).multiply(R.rest[k])};X.L1=R.at.uarmL.distanceTo(R.at.farmL);X.L2=R.at.farmL.distanceTo(R.at.handL)+.075;
  P.g.add(root);return X}
-const moved=[];// held things shifted for the current render
+const MOUTH={man:[1.583,.1095],woman:[1.579,.1130]};// where the game's chewing mouth goes on the new faces
+const moved=[],scaled=[];// held things shifted for the current render
 const RIGHAND=new V3(0,-.27,0),t0=new V3(),t1=new V3(),t2=new V3();
 function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=A.quaternion.clone();const d0=t0.copy(DOWN).applyQuaternion(D),low=Math.max(0,1-Math.abs(Math.asin(clamp(d0.x,-1,1)))/.6)*Math.max(0,1-Math.abs(Math.asin(clamp(d0.z,-1,1)))/1.2)*(d0.y<0?1:0);
  const items=X.s.held[i],held=items.some(c=>c.visible&&c.parent===el);if(!held)D=E(0,0,sg*low*(X.who==='woman'?.25:.07)).multiply(D);
@@ -74,19 +75,22 @@ function scan(P){const own=new Set(P.eb8?P.eb8.m:[]),out=[];let face=null;const 
  P.g.traverse(o=>{if(!o.isMesh||o.userData.nb3)return;if(o.userData.nc8==='face'&&!o.isSkinnedMesh)face=o;if(o===P.head)return;if(o.userData.nc8||own.has(o)||o.geometry===NC_NECKG||(P.sh13&&under(o,P.sh13))||(P.hairX&&under(o,P.hairX)))out.push(o)});const OUT=new Set(out),held=P.arms.map(a=>a.el?a.el.children.filter(c=>!OUT.has(c)):[]);return{out,face,held}}
 const hid=[],fr=new THREE.Frustum(),fm4=new M4(),sp=new THREE.Sphere(new V3(),1.3),cw=new V3(),GONE=new THREE.MeshBasicMaterial({visible:false});
 const drop=P=>{const X=P.nb3;if(!X)return;P.g.remove(X.root);for(const m of[X.body,X.fm]){CD1.W.delete(m.color);m.dispose()};P.nb3=null};
+// the drawn cartoon face that goes with the game's current expression; bystanders get one of a few variants
+function drawn(P,who,f){const S=NB3.faces[who],m=f&&f.material.map,t=P.fm8&&P.fm8.tex;if(t&&m)for(const e in t)if(t[e]===m&&S[e])return S[e];if(who==='man')return S.base;const k=Object.keys(S);if(P.nb3v==null)P.nb3v=Math.random()*k.length|0;return S[k[P.nb3v]]}
 function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFromProjectionMatrix(fm4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));cw.setFromMatrixPosition(cam.matrixWorld);const now=performance.now();
  for(const P of NB3R){const X0=P.nb3,who=want(P);if(X0&&X0.who!==who)drop(P);if(!who||!P.g.visible||!P.g.parent)continue;let vis=true;for(let q=P.g.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)continue;
   sp.center.setFromMatrixPosition(P.g.matrixWorld);sp.center.y+=.9;const D=sp.center.distanceTo(cw);if(!fr.intersectsSphere(sp)&&D>14){if(P.nb3)P.nb3.root.visible=false;continue}
   const X=P.nb3||(P.nb3=make(P,who));if(!X.s||now-X.t>1200){X.s=scan(P);X.t=now+Math.random()*200;const c=X.U,h=P.hair&&P.hair[0]&&P.hair[0].material;c.uTop.value=P.tm.color;c.uBot.value=P.bm.color;c.uSkin.value=P.head.material.color;const eh=P.eb8&&P.eb8.m.find(m=>m.userData.sc8);c.uHair.value=(eh&&eh.material||h||hairM).color}
-  const f=X.s.face,mp=f&&f.material.map;if(mp&&X.fm.map!==mp&&(!X.fm.map||!mp.image||mp.image.complete!==false)){const had=!!X.fm.map;X.fm.map=mp;if(!had)X.fm.needsUpdate=true}
+  const mp=drawn(P,who,X.s.face);if(mp&&X.fm.map!==mp&&(!X.fm.map||!mp.image||mp.image.complete!==false)){const had=!!X.fm.map;X.fm.map=mp;if(!had)X.fm.needsUpdate=true}
   const lod=P===player&&D<12||D<NB3.near*(X.cur==='near'?1.15:1)?'near':'far';X.root.visible=true;if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod==='near');X.cur=lod}
   // people further off take a new pose every other frame
-  X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}X.root.matrix.copy(P.b.matrix);X.root.updateMatrixWorld(true);NB3.n++;
+  X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}const mo=P.head.userData.mouth;if(mo&&mo.visible){moved.push(mo,mo.position.clone());mo.position.set(0,MOUTH[who][0]-P.head.position.y,MOUTH[who][1]-P.head.position.z);scaled.push(mo,mo.scale.clone());mo.scale.multiplyScalar(.5);mo.updateMatrixWorld(true)}
+  X.root.matrix.copy(P.b.matrix);X.root.updateMatrixWorld(true);NB3.n++;
   for(const o of X.s.out)if(o.visible){o.visible=false;hid.push(o,null)}hid.push(P.head,P.head.material);P.head.material=GONE}}
-function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
+function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<scaled.length;i+=2)scaled[i].scale.copy(scaled[i+1]);scaled.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
 {const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;const t0=performance.now();before(c);NB3.ms=performance.now()-t0;scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
 setInterval(()=>{for(let i=NB3R.length-1;i>=0;i--){const P=NB3R[i];if(P.g.parent){P.nb3x=0;continue}drop(P);if((P.nb3x=(P.nb3x||0)+1)>20)NB3R.splice(i,1)}},3000);
-NB3.set=v=>{NB3.on=!!v;save('ndm-nb3',v?1:0)};window.NB3=NB3;
+NB3.set=v=>{NB3.on=!!v;save('ndm-nb3',v?1:0)};window.NB3=NB3;NB3.faces={};for(const w in window.MODELS.drawn){NB3.faces[w]={};for(const e in window.MODELS.drawn[w]){const t=NB3.faces[w][e]=new THREE.TextureLoader().load(window.MODELS.drawn[w][e]);t.anisotropy=4}}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 Promise.all(['man_near','man_far','woman_near','woman_far'].map(k=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(b64(window.MODELS[k]),'',g=>{NB3.glb[k]=g.scene;ok()},no)))).then(()=>{for(const k in NB3.glb)NB3.glb[k].updateMatrixWorld(true);NB3.ready=true;window.MODELS=null}).catch(e=>console.error(e));
 })();

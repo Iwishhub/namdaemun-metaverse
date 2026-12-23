@@ -207,17 +207,17 @@ def kdt(P):
 # ---------------------------------------------------------------- head, face, hands, shoes from the engine
 arr = lambda c: (np.array(c['pos']).reshape(-1, 3) * K, np.array(c['idx']).reshape(-1, 3))
 SKIN = CH['head']['color']; HAIR = '#26211f' if MAN else '#1f1b1c'
-HD = np.load(f'{OUT}/{WHO}_head.npz'); fP, fF, fU = HD['P'], HD['F'], HD['uv']; hP, hF = fP.copy(), np.concatenate([fF[:, [0, 1, 2]], fF[:, [0, 2, 3]]])
-E = np.concatenate([fF[:, [i, (i + 1) % 4]] for i in range(4)]); d = np.bincount(E.ravel(), minlength=len(hP))[:, None]; k = .9 * (HD['ears'] > .01)[:, None]
+HD = np.load(f'{OUT}/{WHO}_head.npz'); fP, fF, fU = HD['P'], HD['F'], HD['uv']; hP, hF = fP.copy(), fF
+E = np.concatenate([fF[:, [i, (i + 1) % 3]] for i in range(3)]); d = np.bincount(E.ravel(), minlength=len(hP))[:, None]; k = .9 * (HD['ears'] > .01)[:, None]
 for _ in range(400): q = np.zeros_like(hP); np.add.at(q, E[:, 0], hP[E[:, 1]]); np.add.at(q, E[:, 1], hP[E[:, 0]]); hP += k * (q / d - hP)
 hbvh = bvh(hP, hF)      # the skull with its ears flattened, for the hair
 HC = np.array([0, hP[:, 1].max() - .115, (hP[:, 2].min() + hP[:, 2].max()) / 2 - .01])     # centre of the skull
 o = mk('head', fP, fF, mat('face', SKIN), uv=fU); outward(o); fk = kdt(fP)
 mod(o, 'DECIMATE', ratio=5000 / tris(o))
-T = np.concatenate([fF[:, [0, 1, 2]], fF[:, [0, 2, 3]]]); t0 = bvh(fP, T); P = verts(o); UVN = np.empty((len(P), 2))      # each point left takes the paint that was under it
+T = fF; t0 = bvh(fP, T); P = verts(o); UVN = np.empty((len(P), 2))      # each point left takes the paint that was under it
 for i, p in enumerate(P): q, _, f, _ = t0.find_nearest(Vector(p)); a, b, c = fP[T[f]]; UVN[i] = np.linalg.lstsq(np.c_[[*a, 1], [*b, 1], [*c, 1]], np.array([*q, 1]), rcond=None)[0] @ fU[T[f]]
 vi = np.array([l.vertex_index for l in o.data.loops]); o.data.uv_layers[0].data.foreach_set('uv', UVN[vi].ravel()); weigh(o, w_head); FACE = o
-if not MAN: o = mk('lash', HD['lashP'], HD['lashF'], mat('hair', HAIR)); mod(o, 'DECIMATE', ratio=360 / tris(o)); weigh(o, w_one('head'))
+if not MAN: o = mk('lash', HD['lashP'], HD['lashF'], mat('hair', HAIR)); weigh(o, w_one('head'))
 for n, t in (('_upper', 420), ('_sole', 300)):
     nm = ('loafers' if MAN else 'gomusin') + n; p, f = arr(CH[nm]); o = mk(nm, p, f, mat('shoes' if MAN or n == '_upper' else 'shoes', '#2a211d' if MAN else '#f0eee8')); outward(o); mod(o, 'DECIMATE', ratio=t / len(f)); weigh(o, w_shoe)
 
@@ -259,16 +259,16 @@ if MAN:
         global k
         p, f = clump(*a, **q); PP.append(p); FF.extend([tuple(i + k for i in x) for x in f]); k += len(p)
     j = lambda s: rng.uniform(-s, s)
-    for a in np.linspace(-np.pi, np.pi, 27)[:-1]:                       # lower layer, ends just past the hairline
-        A = abs(a); y = line(A) - (.012 if A < 1 else .004); add(a + j(.04), y + j(.004), .019, .013, start=.25, bend=j(.06))
-    for a in np.linspace(-np.pi, np.pi, 23)[:-1]:                       # middle layer
-        A = abs(a); add(a + j(.07), max(line(A) + .028, 1.70) + j(.008), .022, .021, start=.12, bend=.10 + j(.06))
-    for a in np.linspace(-np.pi, np.pi, 15)[:-1]:                       # top layer gives height
-        add(a + j(.1), 1.768 + j(.008), .025, .027, start=.0, bend=.14 + j(.08))
+    for a in np.linspace(-np.pi, np.pi, 21)[:-1]:                       # lower layer, ends just past the hairline
+        A = abs(a); y = line(A) - (.012 if A < 1 else .004); add(a + j(.04), y + j(.004), .026, .015, start=.25, bend=j(.06))
+    for a in np.linspace(-np.pi, np.pi, 17)[:-1]:                       # middle layer
+        A = abs(a); add(a + j(.07), max(line(A) + .028, 1.70) + j(.008), .031, .023, start=.12, bend=.10 + j(.06))
+    for a in np.linspace(-np.pi, np.pi, 12)[:-1]:                       # top layer gives height
+        add(a + j(.1), 1.768 + j(.008), .034, .029, start=.0, bend=.14 + j(.08))
     for s in (-1, 1):                                                 # sideburns, in front of the ears
         for a, y in ((1.20, 1.668), (1.30, 1.650), (1.40, 1.656)): add(s * a, y, .010, .007, start=.62, bend=j(.02), lift=.003)
-    for a, y, b in ((-.98, 1.692, -.10), (-.80, 1.697, -.22), (-.62, 1.700, -.30), (-.45, 1.697, -.34), (-.29, 1.703, -.36), (-.13, 1.708, -.34), (.02, 1.716, -.26), (.30, 1.722, .20), (.46, 1.713, .28), (.62, 1.706, .30), (.79, 1.698, .22), (.97, 1.692, .10)):   # fringe opening a little left of centre
-        add(a - b * .45, y + j(.004), .021, .024, start=.3, bend=b, n=13, tip=4)
+    for a, y, b in ((-.94, 1.688, -.12), (-.70, 1.694, -.26), (-.47, 1.690, -.34), (-.25, 1.699, -.38), (-.04, 1.710, -.32), (.36, 1.712, .24), (.60, 1.698, .30), (.86, 1.690, .18)):   # fringe opening a little left of centre
+        add(a - b * .45, y + j(.004), .029, .027, start=.3, bend=b, n=13, tip=4)
     o = mk('hair', np.concatenate(PP), FF, H); weigh(o, w_one('head'))
     for s in (-1, 1): pass
 else:
@@ -278,7 +278,7 @@ else:
         part = 1 - .45 * np.exp(-(P[:, 0] / .0045) ** 2) * sm(-.06, .0, P[:, 2]); a = np.arctan2(np.abs(P[:, 0]), (P[:, 1] - 1.60)); comb = 1 + .10 * np.sin(a * 46 + P[:, 2] * 40); return part * comb
     cap(line, .013, 'hair_base', H, 2600, groove)
     for s in (-1, 1):      # fine loose hair in front of the ears
-        for a0, y0, y1, w in ((1.02, 1.688, 1.606, .0020), (1.12, 1.677, 1.622, .0028)):
+        for a0, y0, y1, w in ((1.03, 1.688, 1.604, .0046),):
             t = np.linspace(0, 1, 8); q = np.array([skull(s * (a0 + .13 * u * u), to_height(s * a0, y0 + (y1 - y0) * u)) for u in t]); q += norm(q - HC) * (.0035 - .0015 * t)[:, None]; o = strip(q, w * (1 - .85 * t ** 2), np.tile([0, 0, 1.], (8, 1)), .001, 'hair', H); weigh(o, w_one('head'))
     t = np.linspace(.0, 1, 16); e0 = to_height(0, 1.737); pt = np.array([skull(0, e0 + (1.55 - e0) * u) for u in t]); pn = norm(pt - HC)      # the parting: a thin line of scalp from the hairline to the crown
     o = strip(pt + pn * (.0012 + .0113 * sm(0, .035, pt[:, 1] - 1.742))[:, None], .0021 * np.clip(6 * (1 - t), 0, 1) + .0003, np.tile([1., 0, 0], (16, 1)), .0012, 'parting', mat('skin', SKIN)); weigh(o, w_one('head'))
@@ -464,12 +464,11 @@ for o in PARTS:
     for _ in range(3):
         s_, d_ = v.copy(), np.ones(n); np.add.at(s_, E[:, 0], v[E[:, 1]]); np.add.at(s_, E[:, 1], v[E[:, 0]]); np.add.at(d_, E[:, 0], 1); np.add.at(d_, E[:, 1], 1); v = s_ / d_
     lo = .93 if o.name.startswith(('head', 'placket', 'pocket', 'collar', 'button', 'git', 'dongjeong', 'goreum', 'cuff')) else .80 if o.name.startswith(('neck', 'hand')) else .66; v = lo + (1 - lo) * np.clip(v / .85, 0, 1); c = np.c_[v, v, v, np.ones(n)]
-    if o == FACE:      # lips take a little colour, eyeballs stay clear of shade
-        P = verts(o); ix = [fk.find(Vector(p))[1] for p in P]; l = sm(.35, .9, HD['lips'][ix])[:, None]; c[:, :3] = np.where(HD['eye'][ix][:, None] > .5, 1., c[:, :3]) * (1 - l * (np.array([.05, .16, .16]) if MAN else np.array([.03, .30, .27])))
+    if o == FACE: P = verts(o); k = (sm(.0, .05, P[:, 2]) * sm(hd[1] - .035, hd[1] - .005, P[:, 1]))[:, None]; c[:, :3] += k * (1 - c[:, :3])      # no grey in the face, only under the jaw
     a.data.foreach_set('color', c.ravel())
 
 # the face is painted, so its light should be calm: normals lean towards a plain egg shape
-P = verts(FACE); N0 = np.empty(len(P) * 3); FACE.data.vertices.foreach_get('normal', N0); N0 = G(N0.reshape(-1, 3)); egg = norm((P - [0, HC[1] - .03, HC[2] - .02]) / [.9, 1.25, 1.]); ix = [fk.find(Vector(p))[1] for p in P]; k = np.maximum((np.where(HD['eye'][ix] > .5, .95, .58) * sm(HC[2] - .02, HC[2] + .05, P[:, 2]) * sm(hd[1] + .01, hd[1] + .05, P[:, 1])), .8 * (HD['ears'][ix] > .01))[:, None]
+P = verts(FACE); N0 = np.empty(len(P) * 3); FACE.data.vertices.foreach_get('normal', N0); N0 = G(N0.reshape(-1, 3)); egg = norm((P - [0, HC[1] - .03, HC[2] - .02]) / [.9, 1.25, 1.]); ix = [fk.find(Vector(p))[1] for p in P]; k = np.maximum((np.where((np.abs(P[:, 0]) < .013) & (P[:, 1] < 1.64), .72, .90) * sm(HC[2] - .02, HC[2] + .05, P[:, 2]) * sm(hd[1] + .01, hd[1] + .05, P[:, 1])), .8 * (HD['ears'][ix] > .01))[:, None]
 FACE.data.normals_split_custom_set_from_vertices(B(norm(N0 * (1 - k) + egg * k)).tolist())
 
 # ---------------------------------------------------------------- rig

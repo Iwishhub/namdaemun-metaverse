@@ -1,10 +1,10 @@
-"""Heads with a real side view: MPFB's CC0 head, shaped by its own sliders and fitted to the painted face of the game's figure.
+"""Cartoon heads with a real side view: MPFB's CC0 head gives the structure, then the face is redrawn as smooth, simple volumes.
 
   python head.py <bake.json> <man|woman> <out.npz>        (run after body.py, before build.py)
 
-The painted face is a plain front projection, so the head keeps that projection and only bends it around the eyes, nose and mouth
-until the paint sits on the modelled lids and lips.  Proportions are general ones (forehead, nose, lips, chin line), nobody's likeness.
-Coordinates are the game's: x = the figure's left, y up, z front.
+The face is one calm surface plus a small nose, lips and chin along the middle, so the outline from the side stays clear while cheeks,
+lids and mouth corners carry no bumps.  Eyes, brows and mouth are drawn (faces.js) and laid on as a plain front projection.
+Proportions are general ones, nobody's likeness.  Coordinates are the game's: x = the figure's left, y up, z front.
 """
 import bpy, addon_utils, json, os, sys
 import numpy as np
@@ -12,21 +12,16 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 BAKE, WHO, OUT = sys.argv[1:4]; MAN = WHO == 'man'
-V = next(v for v in json.load(open(BAKE)) if v['id'] == ('pm4' if MAN else 'hf1')); K = .9 / ((V['J']['hipL'][1] + V['J']['hipR'][1]) / 2)
-H = next(c for c in V['chunks'] if c['name'] == 'head'); eP = np.array(H['pos']).reshape(-1, 3) * K; eU = np.array(H['uv']).reshape(-1, 2)
-f = (eP[:, 2] > .02) & (np.abs(eU - .5) < .45).all(1); SU, U0 = np.polyfit(eP[f, 0], eU[f, 0], 1); SV, V0 = np.polyfit(eP[f, 1], eU[f, 1], 1)
-ty = lambda row: (1 - row / 512 - V0) / SV; tx = lambda c: (c / 512 - U0) / SU           # picture row / column to metres
-
 if MAN:
-    UP = 2; AGE, CAU, MUS = .44, .38, .5
-    T = {'nose/nose-width2-decr': .6, 'nose/nose-width3-decr': .8, 'nose/nose-scale-horiz-decr': .35, 'chin/chin-width-decr': .45, 'chin/chin-bones-decr': .3, 'nose/nose-point-width-decr': .35, 'nose/nose-scale-depth-decr': .30, 'nose/nose-width1-decr': .3, 'eyes/eye-bag-decr': 1., 'eyes/eye-height2-incr': .7, 'eyes/eye-height1-incr': .5, 'eyes/eye-height3-incr': .5, 'eyes/eye-scale-incr': .6, 'nose/nose-volume-decr': .45, 'nose/nose-hump-incr': .10, 'nose/nose-point-up': .25, 'chin/chin-prominent-incr': .35,
-         'mouth/mouth-trans-backward': .35, 'mouth/mouth-scale-horiz-decr': .6, 'mouth/mouth-upperlip-height-decr': .4, 'mouth/mouth-lowerlip-height-decr': .3, 'ears/ear-wing-decr': .5}
-    PAINT = dict(eye=(149, 244, 78, 23.5), mouth=(379, 38)); EYE = (.0445, .0276, .0124); Y = dict(top=1.805, brow=1.694, nose=1.620, mouth=1.595, chin=1.545); WIDE, FZ, BZ = .15, .112, -.142; SINK = .002; SK = [.108, .126, .128]
+    AGE, CAU, MUS = .36, .35, .45
+    T = {'nose/nose-scale-depth-decr': .25, 'nose/nose-width1-decr': .3, 'nose/nose-point-up': .25, 'chin/chin-prominent-incr': .35, 'mouth/mouth-trans-backward': .35, 'ears/ear-wing-decr': .5}
+    Y = dict(top=1.808, brow=1.694, eye=1.652, nose=1.612, mouth=1.588, chin=1.543); WIDE, FZ, BZ = .20, .112, -.142; SK = [.110, .128, .128]
+    EYE = (.0440, .0265, .0165); NOSE, LIPS, CHIN = (.0065, .0125, 1.0), .75, 1.0
 else:
-    UP = 2; AGE, CAU, MUS = .36, .35, .4
-    T = {'nose/nose-width2-decr': .4, 'nose/nose-width3-decr': .5, 'nose/nose-point-width-decr': .45, 'nose/nose-point-up': .4, 'nose/nose-scale-depth-decr': .40, 'nose/nose-width1-decr': .3, 'eyes/eye-bag-decr': 1., 'eyes/eye-height2-incr': .9, 'eyes/eye-height1-incr': .7, 'eyes/eye-height3-incr': .7, 'eyes/eye-scale-incr': .8, 'nose/nose-volume-decr': .45, 'nose/nose-curve-concave': .25, 'chin/chin-prominent-incr': .25, 'chin/chin-width-decr': .4,
-         'mouth/mouth-trans-backward': .30, 'mouth/mouth-scale-horiz-decr': .6, 'mouth/mouth-upperlip-volume-incr': .15, 'mouth/mouth-lowerlip-volume-incr': .15, 'mouth/mouth-upperlip-height-decr': .3, 'mouth/mouth-lowerlip-height-decr': .3, 'forehead/forehead-nubian-incr': .6, 'ears/ear-wing-decr': .6}
-    PAINT = dict(eye=(146, 228, 85, 27), mouth=(376, 38)); EYE = (.0455, .0285, .0130); Y = dict(top=1.795, brow=1.680, nose=1.603, mouth=1.577, chin=1.533); WIDE, FZ, BZ = .21, .112, -.142; SINK = .003; SK = [.109, .124, .128]
+    AGE, CAU, MUS = .30, .30, .35
+    T = {'nose/nose-scale-depth-decr': .45, 'nose/nose-width1-decr': .3, 'nose/nose-point-up': .5, 'nose/nose-curve-concave': .25, 'chin/chin-prominent-incr': .25, 'chin/chin-width-decr': .4, 'mouth/mouth-trans-backward': .30, 'forehead/forehead-nubian-incr': .6, 'ears/ear-wing-decr': .6}
+    Y = dict(top=1.803, brow=1.690, eye=1.645, nose=1.605, mouth=1.584, chin=1.546); WIDE, FZ, BZ = .23, .112, -.142; SK = [.112, .126, .128]
+    EYE = (.0450, .0285, .0195); NOSE, LIPS, CHIN = (.0055, .0110, .95), .70, 1.0
 
 # ---------------------------------------------------------------- the head from MPFB
 bpy.ops.wm.read_factory_settings(use_empty=True); addon_utils.enable('bl_ext.user_default.mpfb', default_set=True)
@@ -40,7 +35,7 @@ for k, w in T.items():
 for m in o.modifiers: m.show_viewport = False
 sub = o.modifiers.new('sub', 'SUBSURF'); sub.levels = 1
 bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; n = len(e.vertices); P = np.empty(n * 3); e.vertices.foreach_get('co', P); P = P.reshape(-1, 3); P = np.c_[P[:, 0], P[:, 2], -P[:, 1]]
-g = {v.name: v.index for v in o.vertex_groups}; W = {k: np.zeros(n) for k in ('body', 'lips', 'ears', 'helper-l-eye', 'helper-r-eye', 'helper-l-eyelashes-1', 'helper-l-eyelashes-2', 'helper-r-eyelashes-1', 'helper-r-eyelashes-2')}; inv = {g[k]: k for k in W}
+g = {v.name: v.index for v in o.vertex_groups}; W = {k: np.zeros(n) for k in ('body', 'lips', 'ears', 'helper-l-eye', 'helper-r-eye')}; inv = {g[k]: k for k in W}
 for v in e.vertices:
     for x in v.groups:
         if x.group in inv: W[inv[x.group]][v.index] = x.weight
@@ -69,7 +64,7 @@ j = np.abs(lip[:, 0]) > np.abs(lip[:, 0]).max() * .97; my = lip[j, 1].mean(); mw
 print(WHO, 'eye', np.round([ex0, ex1, ey0, ey1], 4), 'nose', ntip.round(4), nbase.round(4), 'mouth', round(my, 4), round(mw, 4), 'chin', round(chin, 4), 'top', round(top, 4))
 
 # ---------------------------------------------------------------- fit: tall and wide like the game's heads, features at the painted heights
-S = 1.32; ety = ty(PAINT['eye'][1]); used = np.unique(np.concatenate([skin.ravel(), ball.ravel()])); body = P[np.unique(skin)]; zb = body[(body[:, 1] > eyy), 2].min()
+S = 1.32; ety = Y['eye']; body = P[np.unique(skin)]; zb = body[(body[:, 1] > eyy), 2].min()
 def smooth(xs, ys, w=.012):
     """piecewise-linear landmark map with rounded corners"""
     t = np.linspace(-1, 1, 21); k = 1 - np.abs(t); k /= k.sum(); lo, hi = (ys[1] - ys[0]) / (xs[1] - xs[0]), (ys[-1] - ys[-2]) / (xs[-1] - xs[-2])
@@ -77,37 +72,66 @@ def smooth(xs, ys, w=.012):
 fy = smooth([chin - .1, chin, my, nbase[0], eyy, top], [Y['chin'] - .132, Y['chin'], Y['mouth'], Y['nose'], ety, Y['top']]); zm = (fz + zb) / 2 - .01; fz_ = smooth([zb, zm, fz], [BZ, FZ - S * (fz - zm), FZ])
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); hw = np.abs(body[(body[:, 1] > eyy + .025), 0]).max()
 def fit(p): return np.c_[p[:, 0] * S * (1 + WIDE * np.clip(np.abs(p[:, 0]) / hw, 0, 1) ** 2), fy(p[:, 1]), fz_(p[:, 2])]
-A = fit(P); ce = fit(np.array([[(ex0 + ex1) / 2, eyy, 0], [ex0, ey0, 0], [ex1, ey1, 0]])); c0 = ce[0]; a0, b0 = (ce[2, 0] - ce[1, 0]) / 2, (ce[2, 1] - ce[1, 1]) / 2; cx, a1, b1 = EYE
-A0 = A.copy(); t0 = BVHTree.FromPolygons([Vector(p) for p in A0.tolist()], tri(skin).tolist())
-s = np.sign(A[:, 0]); X = np.abs(A[:, 0]); r = np.hypot((X - c0[0]) / a0, (A[:, 1] - c0[1]) / b0 * .55); near = (A[:, 2] > .03) * (1 - sm(1.0, 3.0, r)); r2 = np.hypot((X - c0[0]) / a0, (A[:, 1] - c0[1]) / b0); near = np.maximum(near, (A[:, 2] > .03) * (1 - sm(1.1, 3.2, r2)))
-nx = cx + (X - c0[0]) * a1 / a0; ny = c0[1] + (A[:, 1] - c0[1]) * b1 / b0; keep = sm(0, .012, X); A[:, 0] = s * (X + near * keep * (nx - X)); A[:, 1] += near * (ny - A[:, 1])
-# enlarging the eyes folds the skin around them: relax the ring between the lids and the cheek, brow and temple
-E = np.concatenate([skin[:, [0, 1]], skin[:, [1, 2]], skin[:, [2, 3]], skin[:, [3, 0]]]); deg = np.bincount(E.ravel(), minlength=len(A))[:, None].clip(1)
+A = fit(P); c0 = fit(np.array([[(ex0 + ex1) / 2, eyy, 0], [ex0, ey0, 0], [ex1, ey1, 0]])); ca, cb = (c0[2, 0] - c0[1, 0]) / 2, (c0[2, 1] - c0[1, 1]) / 2
+E = np.concatenate([skin[:, [i, (i + 1) % 4]] for i in range(4)]); deg = np.bincount(E.ravel(), minlength=len(A))[:, None].clip(1)
 def relax(k, it):
     for _ in range(it): q = np.zeros_like(A); np.add.at(q, E[:, 0], A[E[:, 1]]); np.add.at(q, E[:, 1], A[E[:, 0]]); A[:] += .5 * k[:, None] * (q / deg - A)
-X = np.abs(A[:, 0]); r = np.hypot((X - cx) / a1, (A[:, 1] - c0[1]) / b1 * .8); front = np.zeros(len(A), bool); front[np.unique(skin)] = True; front &= (A[:, 2] > .035) & (r > 1.) & (r < 4.4); A[:, 2] -= (SINK * sm(.006, .018, X) + .30 * np.clip(X - cx + .008, 0, .040)) * (A[:, 2] > .02) * (1 - sm(1.0, 1.9, r))      # the eyes turn a little outwards, so they show from the side
-for i in np.nonzero(front)[0]:      # the skin outside the lids goes back onto the face as it was before the eyes grew
-    h = t0.ray_cast(Vector((A[i, 0], A[i, 1], 1)), Vector((0, 0, -1)))[0]; A[i, 2] += (h.z - A[i, 2]) * sm(1.0, 1.7, r[i]) * (1 - sm(3.2, 4.4, r[i])) if h else 0
-relax(front * sm(1.05, 1.4, r) * (1 - sm(2.6, 3.6, r)) * sm(.010, .020, X) * sm(Y['mouth'] + .012, Y['mouth'] + .030, A[:, 1]), 40)
-i = np.unique(ball); q = A[i]; X = np.abs(q[:, 0]) - cx; q[:, 0] += np.sign(q[:, 0]) * X * .16; q[:, 1] += (q[:, 1] - c0[1]) * .12; q[:, 2] -= .0012 * sm(.7, 1.3, np.abs(X) / a1); A[i] = q      # eyeballs reach behind the lids
+
+# ---------------------------------------------------------------- cartoon: one calm surface for the whole face, then nose, lips and chin added back along the middle
+D = .001; gx, gy = np.arange(-.120, .1201, D), np.arange(1.47, 1.8101, D); t = BVHTree.FromPolygons([Vector(p) for p in A.tolist()], np.concatenate([tri(skin), tri(ball)]).tolist())
+Zf = np.array([[(lambda h: h[0].z if h[0] else -.05)(t.ray_cast(Vector((x + 1e-5, y, 1)), Vector((0, 0, -1)))) for x in gx] for y in gy]); Zf = np.maximum(Zf, -.05)
+def slide(a, n, f): b = np.pad(a, ((0, 0), (n, n)), mode='edge'); return f(np.stack([b[:, i:i + a.shape[1]] for i in range(2 * n + 1)]), 0)
+Zf = np.maximum(Zf, slide(slide(Zf, 7, np.max), 7, np.min))      # small gaps in the skin are no hollows
+def blur(a, sx, sy):
+    for ax, s_ in ((1, sx), (0, sy)):
+        r_ = int(3 * s_ / D); k = np.exp(-.5 * (np.arange(-r_, r_ + 1) * D / s_) ** 2); k /= k.sum(); a = np.apply_along_axis(lambda v: np.convolve(np.pad(v, r_, mode='edge'), k, 'valid'), ax, a)
+    return a
+ix = np.abs(gx) < .024; line = Zf[:, len(gx) // 2].copy(); flat = Zf.copy()
+for r_ in range(len(gy)):      # no nose, lips or eye sockets in the calm surface: bridge them across the face
+    if gy[r_] > Y['chin'] + .004:
+        q = np.polyfit(np.r_[-.060, -.052, -.030, -.026, .026, .030, .052, .060] ** 2, np.interp([-.060, -.052, -.030, -.026, .026, .030, .052, .060], gx, Zf[r_]), 1); flat[r_, ix] = np.polyval(q, gx[ix] ** 2)
+base = blur(flat, .010, .014); mb = base[:, len(gx) // 2]; ln = blur(line[:, None], .001, .0028)[:, 0]; n_ = int(.006 / D); pad = np.pad(ln, n_, mode='edge'); mx = np.array([pad[i:i + 2 * n_ + 1].max() for i in range(len(ln))]); pad = np.pad(mx, n_, mode='edge'); cl = np.array([pad[i:i + 2 * n_ + 1].min() for i in range(len(ln))]); ln = np.where(np.abs(gy - Y['mouth']) < .012, ln + .78 * (cl - ln), ln); ln = blur(ln[:, None], .001, .0012)[:, 0]      # closed lips: only a shallow line between them
+d = ln - mb; up = sm(Y['nose'] - .006, Y['nose'] + .003, gy); lo = 1 - sm(Y['chin'] + .012, Y['chin'] + .024, gy); br = sm(ety - .004, ety + .016, gy)
+nw = np.interp(gy, [Y['nose'], ety - .012, ety + .02], [NOSE[1], NOSE[0] * 1.15, .016]); w_ = up * nw + (1 - up) * (lo * .024 + (1 - lo) * .0135); a_ = up * (NOSE[2] * (1 - br) + .7 * br) + (1 - up) * (lo * CHIN + (1 - lo) * LIPS)
+relief = (d * a_)[:, None] * np.exp(-(np.abs(gx)[None] / w_[:, None]) ** 2.4); face = base + relief; face -= .004 * np.exp(-(((np.abs(gx)[None] - EYE[0]) / .030) ** 2 + ((gy[:, None] - ety) / .022) ** 2) ** 2)      # and a soft, wide dip where the eyes are drawn
+def at(x, y): u, v = np.clip((x - gx[0]) / D, 0, len(gx) - 1.001), np.clip((y - gy[0]) / D, 0, len(gy) - 1.001); i, j = u.astype(int), v.astype(int); f, g_ = u - i, v - j; return (face[j, i] * (1 - f) + face[j, i + 1] * f) * (1 - g_) + (face[j + 1, i] * (1 - f) + face[j + 1, i + 1] * f) * g_
+r = np.hypot((np.abs(A[:, 0]) - c0[0, 0]) / ca, (A[:, 1] - c0[0, 1]) / cb); yc, yh = (Y['chin'] + .013 + ety + .034) / 2, (ety + .021 - Y['chin']) / 2; oval = lambda x, y: (np.abs(x) / .068) ** 4 + ((y - yc) / yh) ** 4
+skin = skin[~((A[:, 2] > .02) & (oval(A[:, 0], A[:, 1]) < 1))[skin].any(1)]      # lids, nostrils and lips go: a clean patch closes the face below
+under = sm(Y['chin'] - .002, Y['chin'] + .010, A[:, 1]); w = sm(.030, .062, A[:, 2]) * under * (1 - sm(.074, .092, np.abs(A[:, 0]))); A[:, 2] += w * (at(A[:, 0], A[:, 1]) - A[:, 2])
+relax((W['ears'] < .01) * sm(.045, .075, np.abs(A[:, 0])) * sm(-.03, .01, A[:, 2]) * sm(1.50, 1.54, A[:, 1]), 60)
 # a round skull: the slider head is long and flat on top
-q = (A - [0, 1.672, -.017]) / SK; q = q / np.linalg.norm(q, axis=1, keepdims=True) * SK + [0, 1.672, -.017]; w = np.maximum(sm(Y['brow'] + .012, Y['brow'] + .060, A[:, 1]), sm(.02, .09, -A[:, 2]) * sm(1.60, 1.67, A[:, 1]))[:, None] * (W['ears'] < .01)[:, None]; A += w * (q - A)
+q = (A - [0, 1.677, -.017]) / SK; q = q / np.linalg.norm(q, axis=1, keepdims=True) * SK + [0, 1.677, -.017]; w = np.maximum(sm(Y['brow'] + .012, Y['brow'] + .060, A[:, 1]), sm(.02, .09, -A[:, 2]) * sm(1.60, 1.67, A[:, 1]))[:, None] * (W['ears'] < .01)[:, None]; A += w * (q - A)
 # neck: melts into the plain column the body and collars expect
 relax((W['ears'] < .01) * (1 - sm(1.57, 1.61, A[:, 1])) * (1 - sm(.0, .04, A[:, 2])), 80)
 n = 1 - sm(Y['chin'] - .040, Y['chin'] + .004, A[:, 1] - .022 * (1 - sm(-.01, .05, A[:, 2])) - .35 * np.clip(-A[:, 2], 0, .2) + .6 * np.clip(A[:, 2] - .035, 0, .1)); nc, nr = -.022, .0535 if MAN else .0508; d = np.c_[A[:, 0], A[:, 2] - nc]; q = d / np.maximum(np.linalg.norm(d, axis=1), 1e-6)[:, None] * nr; d += n[:, None] * (q - d); A[:, 0], A[:, 2] = d[:, 0], d[:, 1] + nc
 
-# ---------------------------------------------------------------- paint: front projection, bent onto lids and lips; the pages leave the painted nose out
-X, y = np.abs(A[:, 0]), A[:, 1]; px, prow, pw, ph = PAINT['eye']; pcx, pa, pb = abs(tx(px)), pw / 512 / SU, ph / 512 / SV; r = np.hypot((X - cx) / a1, (y - c0[1]) / b1); w = 1 - sm(1.12, 2.3, r)
-qx = X + w * (pcx + (X - cx) * pa / a1 - X); qy = y + w * (ety + (y - c0[1]) * pb / b1 - y); ml = fit(np.array([[mw, my, 0]]))[0]; pm, pmw = ty(PAINT['mouth'][0]), PAINT['mouth'][1] / 512 / SU
-w = (1 - sm(1., 1.8, X / ml[0])) * (1 - sm(.005, .024, np.abs(y - ml[1]))); qx = qx + w * X * (pmw / ml[0] - 1); qy = qy + w * (pm - ml[1])
-if not MAN: qy = qy - .0055 * sm(ety + .018, ety + .026, y) * (1 - sm(ety + .05, ety + .07, y)) * (1 - sm(.012, .055, X))      # calmer brows: the inner ends sit higher
-UV = np.c_[SU * np.sign(A[:, 0]) * qx + U0, SV * qy + V0]; k = 1 - sm(-.03, .0, A[:, 2]); UV[:, 0] += k * (np.where(A[:, 0] > 0, .998, .002) - UV[:, 0]); k = 1 - sm(-.07, -.035, A[:, 2]); UV[:, 1] += k * (.97 - UV[:, 1]); UV = UV.clip(.002, .998)      # sides and back take the blank rim of the picture
+# ---------------------------------------------------------------- the clean face patch, front projection for the drawing: u = x / .26 + .5, v = (y - 1.52) / .26
+from mathutils.geometry import delaunay_2d_cdt
+skin = skin[(A[skin, 1] > 1.44).all(1)]; u, F = np.unique(skin, return_inverse=True); F = F.reshape(-1, 4); B_ = A[u]; ear = W['ears'][u]; e = {}
+for q in F:
+    for a, b in zip(q, np.roll(q, -1)): e[(a, b)] = 1
+rim = [(a, b) for a, b in e if (b, a) not in e and B_[a, 2] > .02 and 1.47 < B_[a, 1] < 1.75 and .85 < oval(*B_[a, :2]) < 2.5]; ri = sorted({v for q in rim for v in q}); ix = {v: i for i, v in enumerate(ri)}
+x, y = [v.ravel() for v in np.meshgrid(np.arange(-.070, .0701, .0020), np.arange(Y['chin'], ety + .05, .0020))]; k = oval(x, y) < .93; x, y = x[k], y[k]; nr = len(ri)
+co, _, tr, ov, _, _ = delaunay_2d_cdt([Vector(B_[v, :2]) for v in ri] + [Vector(p) for p in np.c_[x, y]], [(ix[a], ix[b]) for a, b in rim], [], 1, 1e-6); xy = np.array([c[:] for c in co]); org = [min(o) if o else -1 for o in ov]; new = np.empty(len(co), int); extra = []
+for i, o in enumerate(org):
+    if 0 <= o < nr: new[i] = ri[o]
+    else: new[i] = len(B_) + len(extra); extra.append(xy[i])
+extra = np.array(extra); B_ = np.concatenate([B_, np.c_[extra, at(extra[:, 0], extra[:, 1])]]); ear = np.r_[ear, np.zeros(len(extra))]; tr = np.array([t for t in tr if len(t) == 3]); q = xy[tr]; s1, s2 = q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]; ccw = s1[:, 0] * s2[:, 1] - s1[:, 1] * s2[:, 0] > 0; tr = np.where(ccw[:, None], tr, tr[:, ::-1]); Fq = np.concatenate([tri(F), new[tr]]); keep, Fq = np.unique(Fq, return_inverse=True); Fq = Fq.reshape(-1, 3); B_, ear = B_[keep], ear[keep]
+E = np.concatenate([Fq[:, [i, (i + 1) % 3]] for i in range(3)]); deg = np.bincount(E.ravel(), minlength=len(B_))[:, None].clip(1); X, y, z = np.abs(B_[:, 0]), B_[:, 1], B_[:, 2]
+def calm(k, it):
+    for _ in range(it): q = np.zeros_like(B_); np.add.at(q, E[:, 0], B_[E[:, 1]]); np.add.at(q, E[:, 1], B_[E[:, 0]]); B_[:] += .5 * k[:, None] * (q / deg - B_)
+calm(sm(.02, .05, z) * (1 - sm(.045, .06, X)) * sm(Y['chin'] + .01, Y['chin'] + .02, y) * (1 - sm(ety, ety + .015, y)), 10)      # seams of the closed gaps
+k = oval(B_[:, 0], y); calm(sm(.0, .02, z) * sm(.35, .8, k) * (1 - sm(1.6, 3.2, k)) * sm(Y['chin'] + .006, Y['chin'] + .02, y), 40)
+calm(sm(.0, .04, z) * sm(Y['chin'] - .022, Y['chin'] - .010, y) * (1 - sm(Y['chin'] + .012, Y['chin'] + .026 + .016 * sm(.02, .05, X), y)), 14)      # round jaw line
+X = np.abs(B_[:, 0]); UV = np.c_[B_[:, 0] / .26 + .5, (B_[:, 1] - 1.52) / .26]; k = 1 - sm(-.03, .0, B_[:, 2]); UV[:, 0] += k * (np.where(B_[:, 0] > 0, .998, .002) - UV[:, 0]); k = 1 - sm(-.07, -.035, B_[:, 2]); UV[:, 1] += k * (.99 - UV[:, 1]); UV = UV.clip(.002, .998)      # sides and back take the blank rim of the picture
 
-# ---------------------------------------------------------------- the eyeballs become part of the head
-F = np.concatenate([skin, ball]); F = F[(A[F, 1] > 1.44).all(1)]
-L = np.concatenate([Q[has(f'helper-{x}-eyelashes-{UP}')] for x in 'lr'])
-t = BVHTree.FromPolygons([Vector(p) for p in A.tolist()], np.concatenate([tri(skin), tri(ball)]).tolist())
-for i in np.unique(L): q = np.array(t.find_nearest(Vector(A[i]))[0]); A[i] = q + (A[i] - q) * (.28 if MAN else .36) * sm(cx - a1 * .40, cx + a1 * .8, abs(A[i, 0]))      # short lashes
-L = L[(np.abs(A[L, 0]) > cx - .35 * a1).all(1)]
-def pack(q): u, i = np.unique(q, return_inverse=True); return u, i.reshape(-1, 4)
-u, F = pack(F); lu, LF = pack(L); np.savez_compressed(OUT, P=A[u], F=F, uv=UV[u], lips=W['lips'][u], eye=(W['helper-l-eye'] + W['helper-r-eye'])[u], ears=W['ears'][u], lashP=A[lu], lashF=LF, mouth=[ml[0], ml[1]], eyes=[cx, c0[1], a1, b1]); print('head', len(u), len(F), 'lash', len(lu), A[u].min(0).round(3), A[u].max(0).round(3))
+# ---------------------------------------------------------------- upper lash: a crisp tapered line standing off the lid, so the eye reads from the side too
+ex, ea, eb = EYE; t = BVHTree.FromPolygons([Vector(p) for p in B_.tolist()], Fq.tolist()); LP, LF = [], []
+for s_ in (-1, 1):
+    a = np.radians(np.linspace(128, 14, 13)); n0 = len(LP)
+    for i, q in enumerate(a):
+        x, y = ex + ea * np.cos(q) * 1.02, ety + eb * np.sin(q); k = i / 12; h = t.ray_cast(Vector((s_ * x, y, 1)), Vector((0, 0, -1)))[0]; th = (.0011 if MAN else .0016) * np.sin(np.pi * min(1, .12 + k * .75)); out = (.0016 if MAN else .0042) * k ** 1.3 + .0004
+        p = np.array(h); LP += [p + [0, -th * .5, .0002], p + [s_ * out * .5, out * .45, out], p + [0, th, .0002]]
+        if i: j = n0 + i * 3; LF += [(j - 3, j, j + 1, j - 2), (j - 2, j + 1, j + 2, j - 1)]
+print('mouth z', round(float(at(np.array([0.]), np.array([Y['mouth'] - .003]))[0]), 4))
+np.savez_compressed(OUT, P=B_, F=Fq, uv=UV, ears=ear, lashP=np.array(LP), lashF=np.array(LF)); print('head', len(B_), len(Fq), 'patch', len(tr), 'rim', len(rim), B_.min(0).round(3), B_.max(0).round(3))
