@@ -45,3 +45,9 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Hands: `body.py` closes the fingers and lays the thumb along the palm. `both()` (nb3.js) lets hands meet: laid one over the other (man left on top, woman right), or palm to palm for clapping.
 - Galmo: worn over the gat (Encyclopedia of Korean Culture, E0000643). Folded ones in museums are about 32 cm long (Hopp Museum 2017.138.1; AGGV 14775), which is the slope from tip to rim, so on a 50 cm gat it stands about 20 cm high instead of the earlier 37 cm.
 - Server without GPU: 227 -> 243 ms (+7 %, 56 people).
+
+## 10th round: rain, missing heads, age builds
+
+- Missing heads were a bug of the base game, not of the new body: when an event actor runs for cover and the first point of the route is where they already stand, `ac10Tick` divides by zero, and `jd10CrowdPose` then writes NaN into the head rotation of every plaza walker. `build-game.js` patches both lines (only when the old text is there), and `before()` in `nb3.js` resets any NaN head rotation as a safety net.
+- The modern raincoat is cut from the old body, so the new shirt and hair came through it. `rainG()` makes one from the new body: shirt pushed out 8.5 mm, a skirt panel, a hood fitted round the hair and face, and a cowl. `rain()` swaps it in for the render.
+- `AGE` in `nb3.js` separates young and adult: height, waist, belly, shoulders, head and jaw. `MIX` gives each age its own share of builds.

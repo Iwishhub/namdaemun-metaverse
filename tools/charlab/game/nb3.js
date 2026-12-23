@@ -33,8 +33,8 @@ function inkGeo(g){if(g.userData.ink)return g.userData.ink;const p=g.attributes.
  for(let i=0;i<ix.length;i+=3){const x=ix[i],y=ix[i+1],z=ix[i+2];a.fromBufferAttribute(p,x);b.fromBufferAttribute(p,y).sub(a);c.fromBufferAttribute(p,z).sub(a);b.cross(c);q.fromBufferAttribute(n,x).add(r.fromBufferAttribute(n,y)).add(r.fromBufferAttribute(n,z));if(b.dot(q)<0){ix[i+1]=z;ix[i+2]=y}}
  const o=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])o.setAttribute(k,g.attributes[k]);o.setIndex(new THREE.BufferAttribute(ix,1));return g.userData.ink=o}
 // ---- one model, many builds: the vertex shader reshapes the resting figure, so all the levels of detail and the ink line agree.
-// uF: jaw width, cheeks, chin length, nose  |  uH: head width, head height  |  uG: overall girth, belly, chest and shoulders, 1 = skirt or coat below (metres or shares)
-const SHAPE=`uniform vec4 uF; uniform vec4 uG; uniform vec3 uH;
+// uW: waist, hips  |  uF: jaw width, cheeks, chin length, nose  |  uH: head width, head height  |  uG: overall girth, belly, chest and shoulders, 1 = skirt or coat below (metres or shares)
+const SHAPE=`uniform vec4 uF; uniform vec4 uG; uniform vec3 uH; uniform vec2 uW;
 float nbBell(float x,float c,float w){x=(x-c)/w;return exp(-x*x);}
 vec3 nbShape(vec3 p){
  float h=p.y-uH.z,hd=smoothstep(-.165,-.10,h);
@@ -42,23 +42,28 @@ vec3 nbShape(vec3 p){
  else{float sx=p.x<0.?-1.:1.,ax=abs(p.x);vec2 d=vec2(ax-.190,p.y-1.384);float t=d.x*.6157-d.y*.7880;vec2 q=d-t*vec2(.6157,-.7880);float arm=smoothstep(.05,.11,t)*smoothstep(.17,.23,ax+max(0.,p.y-1.2)*.3)*step(.86,p.y)*(1.-smoothstep(.10,.13,length(vec2(length(q),p.z))));
   vec3 ra=normalize(vec3(q.x*sx,q.y,p.z+.005)+1e-5);float leg=(1.-smoothstep(.74,.86,p.y))*(1.-uG.w);vec2 c=vec2(sx*.092*leg,-.015),r=normalize(p.xz-c+1e-5);
   float tr=smoothstep(.13,.30,p.y)*(1.-smoothstep(1.32,1.42,p.y));
-  float o=uG.x*tr+uG.y*nbBell(p.y,1.06,.15)*(.35+.65*smoothstep(-.02,.09,p.z))+uG.z*nbBell(p.y,1.27,.10)*(1.-smoothstep(1.36,1.42,p.y));
+  float o=uG.x*tr+uG.y*nbBell(p.y,1.06,.15)*(.35+.65*smoothstep(-.02,.09,p.z))+uG.z*nbBell(p.y,1.27,.10)*(1.-smoothstep(1.36,1.42,p.y))+uW.x*nbBell(p.y,1.10,.075)+uW.y*nbBell(p.y,.90,.09);
   p.xz+=r*o*(1.-arm);p+=ra*arm*uG.x*.75*(1.-smoothstep(.40,.46,t));}
  return p;}
 `;
-const reshape=(sh,X)=>{sh.uniforms.uF=X.uF;sh.uniforms.uG=X.uG;sh.uniforms.uH=X.uH;sh.vertexShader=SHAPE+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed = nbShape( transformed );')};
+const reshape=(sh,X)=>{sh.uniforms.uF=X.uF;sh.uniforms.uG=X.uG;sh.uniforms.uH=X.uH;sh.uniforms.uW=X.uW;sh.vertexShader=SHAPE+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed = nbShape( transformed );')};
 function toon(o,key,patch){const m=ncToon(new THREE.MeshPhongMaterial(Object.assign({color:'#ffffff',shininess:6,specular:0x0c0c0c,skinning:true,vertexColors:true},o)));if(CD1.on)CD1.patch(m);m.userData.cd1=1;CD1.W.set(m.color,null);const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=sh=>{f.call(m,sh);patch(sh);cel(sh,key==='nb3f')};m.customProgramCacheKey=()=>k.call(m)+key;return m}
 // ---- who is who: build, face shape, skin and colours of each person, fixed for as long as the person exists
 // builds: [share of the crowd, girth, belly, chest, height]; slim and ordinary people are the large majority
-const TYPES=[['slim',.20,-.007,-.004,-.003,1.012],['standard',.40,0,0,0,1],['average',.17,.008,.006,.003,.995],['plump',.09,.020,.030,.010,.982],['sturdy',.08,.011,.004,.022,1.022],['short',.06,.004,.004,0,.965]];
+// Young people are taller and narrow at the waist with a small head and straight shoulders; grown-ups are fuller round the middle, a little shorter and broader
+const TYPES={slim:[-.007,-.004,-.003,1.012],standard:[0,0,0,1],average:[.008,.006,.003,.995],plump:[.020,.030,.010,.982],sturdy:[.011,.004,.022,1.022],short:[.004,.004,0,.965]};
+const MIX={young:{slim:.30,standard:.45,average:.10,sturdy:.10,short:.05},adult:{slim:.13,standard:.40,average:.20,plump:.12,sturdy:.09,short:.06}};
+// added to the type: girth, belly, chest and shoulders, height; waist, hips; head width, head height, jaw
+const AGE={young:{m:[-.006,-.008,.007,1.030,-.015,-.004,-.024,-.018,-.040],f:[-.007,-.008,-.002,1.026,-.016,.001,-.022,-.016,-.036]},adult:{m:[.007,.016,.013,.983,.007,.006,.012,0,.040],f:[.008,.014,.009,.979,.009,.014,.010,0,.036]}};
 const aged=P=>{const h=P.hair&&P.hair[0]&&P.hair[0].material,e=P.eb8&&P.eb8.m.find(m=>m.userData.sc8),c=(e&&e.material||h||hairM).color;return P.age8==='senior'||c.r+c.g+c.b>1.35};
 const SKINS=[[1,1,1],[1,1,1],[.965,.935,.90],[.93,.875,.82],[.88,.81,.74],[1.0,.965,.95]];
 let seq=0;const deck={};// builds are dealt like cards, so every ten or so people hold the whole mix
-function deal(k){const d=deck[k]||(deck[k]=[]);if(!d.length){for(const t of TYPES)for(let i=0;i<Math.round(t[1]*20);i++)d.push(t);for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}}return d.pop()}
-function gene(P,who){if(P.nb3g&&P.nb3g.hero===(P===player))return P.nb3g;const R=(a,b)=>a+(b-a)*Math.random(),hero=P===player,f=KIND[who].b==='woman',old=!hero&&aged(P),t=hero?TYPES[1]:old?[['slim',0,-.005,.004,-.006,.965],['standard',0,.003,.012,-.003,.955],['plump',0,.016,.026,.004,.95]][Math.random()*3|0]:deal(f?'f':'m'),fat=t[2]>.015?1:0;
- return P.nb3g={hero,old,type:t[0],kind:old?(f?'owoman':'oman'):f?'woman':'hman',seed:seq++,skin:hero?SKINS[0]:SKINS[Math.random()*SKINS.length|0],si:0,tall:t[5]*(hero?1:R(.99,1.01)),
-  uF:hero?[0,0,0,0]:[R(-.05,.07)+fat*.05,R(-.045,.05)+fat*.05-(old?.04:0),R(-.005,.007),R(-.002,.006)],uG:[t[2],t[3],t[4]],uH:hero?[0,0]:[R(-.03,.035),R(-.04,.04)],blink:Math.random()*4}}
-function build(P,who){const g=gene(P,who),V=THREE.Vector4;return{g,uF:{value:new V(...g.uF)},uG:{value:new V(...g.uG,KIND[who].g==='woman'||KIND[who].g==='robe'?1:0)},uH:{value:new V3(g.uH[0],g.uH[1],HEADY[KIND[who].b])}}}
+function deal(k,mix){const d=deck[k]||(deck[k]=[]);if(!d.length){for(const t in mix)for(let i=0;i<Math.round(mix[t]*20);i++)d.push(t);for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}}return d.pop()}
+function gene(P,who){const hero=P===player,o=P.nb3g;if(o&&o.hero===hero&&(!hero||o.who===who))return o;const R=(a,b)=>a+(b-a)*Math.random(),f=KIND[who].b==='woman',old=!hero&&aged(P),age=/^h[fm]1$/.test(who)||P.age8==='young'&&who!=='man'?'young':'adult',A=AGE[age][f?'f':'m'],n=hero||old?'standard':deal(age+(f?'f':'m'),MIX[age]);
+ const O=[['slim',-.005,.004,-.006,.965],['standard',.003,.012,-.003,.955],['plump',.016,.026,.004,.95]][Math.random()*3|0],t=old?O.slice(1):TYPES[n].map((v,i)=>i<3?v+A[i]:v*A[3]),fat=t[0]>.015?1:0;
+ return P.nb3g={hero,who,old,age,type:old?O[0]:n,kind:old?(f?'owoman':'oman'):f?'woman':'hman',seed:seq++,skin:hero?SKINS[0]:SKINS[Math.random()*SKINS.length|0],tall:t[3]*(hero?1:R(.99,1.01)),
+  uF:hero?[A[8],0,0,0]:[R(-.05,.06)+fat*.05+(old?0:A[8]*.7),R(-.045,.05)+fat*.05-(old?.04:0),R(-.005,.007),R(-.002,.006)],uG:t.slice(0,3),uW:old?[0,0]:[A[4],A[5]],uH:hero?[A[6],A[7]]:[R(-.025,.03)+(old?0:A[6]*.8),R(-.035,.035)+(old?0:A[7]*.8)],blink:Math.random()*4}}
+function build(P,who){const g=gene(P,who),V=THREE.Vector4;return{g,uF:{value:new V(...g.uF)},uG:{value:new V(...g.uG,KIND[who].g==='woman'||KIND[who].g==='robe'?1:0)},uW:{value:new THREE.Vector2(...g.uW)},uH:{value:new V3(g.uH[0],g.uH[1],HEADY[KIND[who].b])}}}
 function make(P,who){const W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{value:W},uHair:{value:W},uSkin:{value:W},uHero:{value:P===player?1:0}},SH=build(P,who),root=new THREE.Group(),src=NB3.glb[KIND[who].g+'_near'],map=new Map(),B={};root.userData.nb3=1;root.matrixAutoUpdate=false;
  const cp=o=>{const c=o.isBone?new THREE.Bone():new THREE.Group();c.name=o.name;c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);if(o.isBone)B[o.name]=c;o.children.forEach(k=>{if(!k.isMesh&&!(k.children[0]&&k.children[0].isMesh))c.add(cp(k))});return c};
  root.add(cp(src));root.updateMatrixWorld(true);const K=pack(who,'near'),sk=new THREE.Skeleton(K.ref.skeleton.bones.map(b=>map.get(b)),K.ref.skeleton.boneInverses);
@@ -144,6 +149,37 @@ let galG=null;function galGeo(){if(galG)return galG;const pr=[[.272,-.016],[.250
 const geos=[];function cape(P,X){const C=RW10.coat;if(!C||!C.ys||C.P!==P||C.g.parent!==P.g)return;const m=C.g.children[0],g=m.geometry;let a=g.userData.nb3c;if(!a){a=g.userData.nb3c=g.clone();a.userData={};const p=a.attributes.position;let top=-1e9,R=0;for(let i=0;i<p.count;i++)top=Math.max(top,p.getY(i));for(let i=0;i<p.count;i++)if(p.getY(i)>top-.25)R=Math.max(R,Math.abs(p.getX(i)));
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=clamp((y-top+.62)/.5,0,1),r=Math.min(1.1,Math.hypot(x/R,z/.24)),n=clamp((y-top+.12)/.12,0,1);p.setXYZ(i,x*(1-.10*k-.22*n),y-k*(X.b==='woman'?.064:.047)-k*.046*r*r,z*(1-.05*k-.20*n))}a.computeVertexNormals()}
  geos.push(m,g);m.geometry=a}
+// ---- the modern raincoat, cut for the new body: the shirt moved out a little, a skirt to the middle of the thigh, a hood that clears the hair.
+// The shirt and the upper trousers under it are not drawn while it is on, so nothing can poke through
+const RC={};function rainG(who){if(RC[who])return RC[who];const L=pack(who,'near'),G=L.G,p=G.attributes.position,n=G.attributes.normal,r=G.attributes.aReg.array,ix=G.index.array,si=G.attributes.skinIndex,sw=G.attributes.skinWeight,bn=L.ref.skeleton.bones.map(b=>b.name),B=k=>bn.indexOf(k),P=[],N=[],C=[],S=[],W=[],I=[];
+ const add=(x,y,z,k,w)=>{P.push(x,y,z);N.push(0,1,0);C.push(k,k,k);w=w.filter(a=>a[1]>0).slice(0,4);while(w.length<4)w.push([0,0]);for(const[a,b]of w){S.push(a);W.push(b)}return P.length/3-1},hY=HEADY[KIND[who].b];
+ // body and sleeves
+ const map=new Map(),keep=[];let hem=9;for(let i=0;i<p.count;i++)if(r[i]===1&&p.getY(i)>.7&&Math.abs(p.getX(i))<.2)hem=Math.min(hem,p.getY(i));
+ for(let t=0;t<ix.length;t+=3){const q=[ix[t],ix[t+1],ix[t+2]],y=Math.max(...q.map(i=>p.getY(i))),lo=Math.min(...q.map(i=>p.getY(i))),x=Math.min(...q.map(i=>Math.abs(p.getX(i))));
+  if(q.every(i=>r[i]===1))I.push(...q.map(i=>{if(!map.has(i)){const o=.0085,c=Math.abs(p.getX(i))<.007&&n.getZ(i)>.4?.62:1,k=P.length/3;P.push(p.getX(i)+n.getX(i)*o,p.getY(i)+n.getY(i)*o,p.getZ(i)+n.getZ(i)*o);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c,c,c);for(const g of['getX','getY','getZ','getW']){S.push(si[g](i));W.push(sw[g](i))}map.set(i,k)}return map.get(i)}));
+  else if(!(r[q[0]]===2&&lo>.615)&&!(r[q[0]]===0&&lo>.80&&y<1.47&&x<.25))keep.push(...q)}
+ const soft=P.length/3;
+ // skirt: round the hips and thighs, falling a little wider
+ const z0=-.02,K=40,top=new Float32Array(K),bot=new Float32Array(K);for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i)-z0;if((r[i]!==1&&r[i]!==2)||Math.abs(x)>.26)continue;const k=(Math.round(Math.atan2(x,z)/(2*Math.PI)*K)+K)%K,d=Math.hypot(x,z);if(y>hem-.03&&y<hem+.05)top[k]=Math.max(top[k],d);if(y>.56&&y<.86&&r[i]===2)bot[k]=Math.max(bot[k],d)}
+ const fill=A=>{for(let t=0;t<K;t++)for(let k=0;k<K;k++)if(!A[k])A[k]=Math.max(A[(k+K-1)%K],A[(k+1)%K]);let o=A;for(let t=0;t<3;t++)o=o.map((v,k)=>(o[(k+K-1)%K]+v*2+o[(k+1)%K])/4);return o},T=fill(top),Bt=fill(bot),y1=hem+.02,y2=.575,rows=9,s0=P.length/3;
+ for(let j=0;j<=rows+1;j++)for(let k=0;k<=K;k++){const f=Math.min(1,j/rows),a=k/K*2*Math.PI,u=k%K,r1=T[u]+.004,r2=Math.max(Bt[u]*1.12+.030,r1*1.12),d=(r1+(r2-r1)*Math.pow(f,.6))*(1+.012*f*Math.sin(a*7))-(j>rows?.012:0),x=Math.sin(a)*d,l=clamp(x/.13+.5,0,1),h=Math.min(1,1.12*Math.pow(f,.55));add(x,y1+(y2-y1)*f,Math.cos(a)*d+z0,j>=rows?.82:Math.abs(x)<.006&&Math.cos(a)>0?.62:1,[[B('hips'),1-h],[B('thighL'),h*l],[B('thighR'),h*(1-l)]])}
+ const grid=(s,m,c,flip)=>{for(let j=0;j<m;j++)for(let i=0;i<c;i++){const a=s+j*(c+1)+i,b=a+c+1;flip?I.push(a,a+1,b,a+1,b+1,b):I.push(a,b,a+1,a+1,b,b+1)}};grid(s0,rows+1,K,false);
+ // hood: rings round the line of sight, from the edge about the face to the back of the head, each point just outside everything it covers
+ const pts=[];for(let i=0;i<p.count;i++)if(r[i]===3)pts.push([p.getX(i),p.getY(i),p.getZ(i)]);{const f=L.face.attributes.position;for(let i=0;i<f.count;i+=2)if(f.getY(i)>hY-.145)pts.push([f.getX(i),f.getY(i),f.getZ(i)])}
+ const cy=hY-.005,cz=-.035,M=36,Q=13,hd=B('head_1')>=0?B('head_1'):B('head'),h0=P.length/3;
+ for(let j=-1;j<=Q;j++)for(let i=0;i<=M;i++){const s=Math.max(0,j)/Q,ph=i/M*2*Math.PI,up=Math.sin(ph),al=1.02+.10*up*(1-s)+(Math.PI-1.02)*s,d=[Math.sin(al)*Math.cos(ph),Math.sin(al)*up,Math.cos(al)];let R0=0;for(const q of pts){const v=q[0]*d[0]+(q[1]-cy)*d[1]+(q[2]-cz)*d[2];if(v>R0)R0=v}
+  const e=(R0+.013)*(j<0?.93:1)*(s<.02?1.0:.985),lift=s===0&&up>0?.020*up:0,y=cy+d[1]*e;add(d[0]*e,y,cz+d[2]*e+lift+(j<0?-.004:0),j<=0?.80:1,[[hd,1]])}
+ grid(h0,Q+1,M,false);
+ // from the hood down over the shoulders
+ const c0=P.length/3,R1=[[hY-.115,.098,.100,-.030],[hY-.165,.088,.088,-.028],[hY-.205,.092,.088,-.030],[hY-.238,.112,.096,-.030],[hY-.268,.140,.094,-.028],[hY-.305,.140,.060,-.026]];R1.forEach(([y,rx,rz,z],j)=>{for(let i=0;i<=M;i++){const a=i/M*2*Math.PI,x=Math.sin(a),c=Math.cos(a),w=[1,.75,.35,.08,0,0][j],nk=j===2?.4:j===1?.2:0;add(x*rx,y-(j>3?.018*Math.abs(c):0),z+c*rz*(c>0?1.10:1),j===5?.84:1,[[hd,w],[B('neck'),nk],[B('chest'),Math.max(0,1-w-nk)]])}});grid(c0,5,M,false);
+ const g=new THREE.BufferGeometry(),F=(k,a,c)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,c));F('position',P,3);F('normal',N,3);F('color',C,3);F('skinWeight',W,4);g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(S,4));g.setIndex(I);
+ // smooth light on the new panels only; the shirt part keeps its own
+ const t=g.clone();t.computeVertexNormals();const a=t.attributes.normal,b=g.attributes.normal;for(let i=soft;i<b.count;i++)b.setXYZ(i,a.getX(i),a.getY(i),a.getZ(i));for(const[s,c,m]of[[s0,K,rows+2],[h0,M,Q+2],[c0,M,6]])for(let j=0;j<m;j++){const u=s+j*(c+1),v=u+c;const x=a.getX(u)+a.getX(v),y=a.getY(u)+a.getY(v),z=a.getZ(u)+a.getZ(v),l=Math.hypot(x,y,z)||1;b.setXYZ(u,x/l,y/l,z/l);b.setXYZ(v,x/l,y/l,z/l)}
+ for(let i=0;i<=M;i++)g.attributes.normal.setXYZ(h0+(Q+1)*(M+1)+i,0,0,-1);// one direction for the point at the back of the hood
+ const under=new THREE.BufferGeometry();for(const k in G.attributes)under.setAttribute(k,G.attributes[k]);under.setIndex(keep);g.userData.seg=[s0,h0,c0];return RC[who]={g,under}}
+function rain(P,X){const C=P===player?RW10.coat:P.coat10w?P.coat10:null,on=!!(C&&!C.ys&&C.g.parent===P.g&&X.g==='man');if(on&&!X.rain){const G=rainG(X.who),sk=X.lod.near[0].skeleton,bm=X.lod.near[0].bindMatrix,m0=C.g.children.find(m=>m.material&&m.material.vertexColors),mk=(g,m)=>{const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});X.root.add(x);x.bind(sk,bm);return x};
+  const mt=toon({side:THREE.DoubleSide,shininess:26,specular:0x1c1c1c},'nb3r',sh=>{reshape(sh,X.sh);sh.fragmentShader='const float vSkinK = 0.0; const float vInK = 0.0;\n'+sh.fragmentShader});if(m0)mt.color.copy(m0.material.color);CD1.W.delete(mt.color);X.rain={m:mk(G.g,mt),k:mk(inkGeo(G.g),X.ink0),G,b:X.lod.near[0].geometry};X.rain.m.castShadow=true}
+ if(X.rain){const r=X.rain,L=X.lod.near[0];r.m.visible=on&&X.cur!=='tiny';r.k.visible=on&&X.ink[0].visible;L.geometry=on?r.G.under:r.b;if(on){X.ink[0].visible=false;for(const g of[C.g,C.hood])if(g.visible){g.visible=false;hid.push(g,null)}}}}
 let galM=null;const galMat=()=>galM||(galM=new THREE.MeshLambertMaterial({color:'#c2ab86',vertexColors:true,side:THREE.DoubleSide}));
 const hid=[],fr=new THREE.Frustum(),fm4=new M4(),sp=new THREE.Sphere(new V3(),1.3),cw=new V3(),cw2=new V3(),GONE=new THREE.MeshBasicMaterial({visible:false});
 const drop=P=>{const X=P.nb3;if(!X)return;P.g.remove(X.root);for(const m of[X.body,X.fm]){CD1.W.delete(m.color);m.dispose()};X.ink0.dispose();P.nb3=null};
@@ -153,14 +189,16 @@ function paint(key,o,m,n){let e=FT.get(key);if(e){e.t=performance.now();return e
 const sweep=()=>{if(FT.size<70)return;const now=performance.now(),used=new Set(NB3R.map(P=>P.nb3&&P.nb3.fm.map));for(const[k,e]of FT)if(now-e.t>30000&&!used.has(e.x)){e.x.dispose();FT.delete(k)}};
 const NMOOD={happy:1,sad:1,laugh:1};
 function drawn(P,who,X,D,now){const g=X.sh.g,m=X.s.face&&X.s.face.material.map,t=P.fm8&&P.fm8.tex,mo=P.head.userData.mouth,o=mo&&mo.visible?mo.scale.y:0;let e='';if(t&&m)for(const k in t)if(t[k]===m)e=k;
- if(g.hero){if(!/^(happy|beam|playful)$/.test(e))e=o>.65?'ah':o>.28?'talk':'';if(!e&&(now/1000+g.blink)%4.3<.13)e='blink';const k=KIND[who].b;return paint('hero '+k+e,NB3FACE.HERO[k],e,COARSE?512:1024)}
+ if(g.hero){if(!/^(happy|beam|playful)$/.test(e))e=o>.65?'ah':o>.28?'talk':'';if(!e&&(now/1000+g.blink)%4.3<.13)e='blink';const k=KIND[who].b;return paint('hero '+k+g.age+e,NB3FACE.HERO[k+(g.age==='young'?'Y':'')]||NB3FACE.HERO[k],e,COARSE?512:1024)}
  // a face in the crowd: speaking first, then what the person feels, now and then a blink
  const E=P.em8;if(o>.65)e='ah';else if(o>.28)e='talk';else{if(now>(X.mt||0)){X.mt=now+2200+Math.random()*2500;X.md=!E?'':E.v>.55&&E.a>.55?'laugh':E.v>.30?'happy':E.v<-.28?'sad':E.a>.8?'wow':Math.random()<.10?'happy':''}e=X.md||'';if(D<8&&e!=='laugh'&&(now/1000+g.blink)%(3.6+g.blink*.5)<.14)e='blink'}
- const n=D<(COARSE?4:6)?512:256;if(!g.o){g.o=NB3FACE.gene(g.kind,g.seed%28,who==='hm1');g.o.lidC='#'+new THREE.Color(X.U.uSkin.value).getHexString()}
+ const n=D<(COARSE?4:6)?512:256;if(!g.o){g.o=NB3FACE.gene(g.kind,g.seed%28,who==='hm1',g.age==='young');g.o.lidC='#'+new THREE.Color(X.U.uSkin.value).getHexString()}
  const key=g.seed+e+n;return paint(key,g.o,e,n)}
 function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFromProjectionMatrix(fm4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));cw.setFromMatrixPosition(cam.matrixWorld);const now=performance.now();
  // only the few people nearest the camera get the detailed body and the ink line, however crowded the street is
  {const L=[];for(const P of NB3R){const X=P.nb3;if(X)X.rk=1e9;if(X&&X.root.visible&&P!==player&&X.seen){L.push(X)}}L.sort((a,b)=>a.D*(a.cur==='near'?.85:1)-b.D*(b.cur==='near'?.85:1));for(let i=0;i<L.length&&i<NB3.top;i++)L[i].rk=i}
+ // whatever goes wrong elsewhere, nobody is drawn without a head
+ for(const P of NB3R){const r=P.head&&P.head.rotation;if(r&&!(isFinite(r.x)&&isFinite(r.y)&&isFinite(r.z))){r.set(0,0,0);P.head.updateMatrixWorld(true)}}
  for(const P of NB3R){const X0=P.nb3,who=want(P);if(X0&&(X0.who!==who||X0.hero!==(P===player)))drop(P);if(!who||!P.g.visible||!P.g.parent)continue;let vis=true;for(let q=P.g.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)continue;
   sp.center.setFromMatrixPosition(P.g.matrixWorld);sp.center.y+=.9;const D=sp.center.distanceTo(cw);const seen=fr.intersectsSphere(sp);if(!seen&&D>14){if(P.nb3)P.nb3.root.visible=false;continue}
   const X=P.nb3||(P.nb3=make(P,who));if(!X.s||now-X.t>1200){X.s=scan(P);X.t=now+Math.random()*200;const c=X.U,h=P.hair&&P.hair[0]&&P.hair[0].material;if(X.hero){c.uTop.value=P.tm.color;c.uBot.value=P.bm.color;c.uSkin.value=P.head.material.color}else{// clothes of the crowd: a little greyer and duller than the player's
@@ -172,7 +210,7 @@ function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFr
   X.D=D;X.seen=seen;/* just out of view: only the shadow can show */const lod=!seen?'tiny':P===player&&D<12||D<NB3.near*(X.cur==='near'?1.15:1)&&X.rk<NB3.top?'near':D<NB3.mid*(X.cur==='tiny'?1:1.1)?'far':'tiny';X.root.visible=true;{const k=NB3.ink!==0&&lod==='near'&&(P===player||D<(COARSE?3.5:7)&&X.rk<NB3.lines);X.ink[0].visible=X.ink[1].visible=k}if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod==='near');X.cur=lod}
   // people further off take a new pose every other frame
   X.f=(X.f||0)+1;if(D<12||X.f&1)try{pose(X,P)}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}const mo=P.head.userData.mouth;if(mo&&mo.visible){mo.visible=false;hid.push(mo,null)}
-  if(P===player&&RW10.coat)cape(P,X);
+  if(P===player&&RW10.coat)cape(P,X);rain(P,X);
   // hats, glasses and anything else on the game's head come down with the shorter neck, for this render
   if(X.hp)for(const h of[P.head.children.length?P.head:null,P.wear&&P.wear.children[0]])if(h){moved.push(h,h.position.clone());h.position.copy(X.hp).add(cw2.set(0,.150*(GROW[X.b]-1)-DROP[X.b]+HEADY[X.b]-NC.V[P.eb8?P.eb8.id:P.nc].G.h[1],0).applyQuaternion(P.head.quaternion));if(h!==P.head){sized.push(h,h.scale.clone());h.scale.multiplyScalar(GROW[X.b])}h.updateMatrixWorld(true)}
   X.root.matrix.copy(P.b.matrix);if(X.s.held[0].length||X.s.held[1].length)X.nt=1;if(!X.nt){const k=X.sh.g.tall;X.root.matrix.scale(HS.set(k,k,k))}X.root.updateMatrixWorld(true);NB3.n++;
