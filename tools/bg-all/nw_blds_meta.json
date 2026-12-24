@@ -27,14 +27,14 @@
  },
  {
   "osm": "r10658335",
-  "name": "부영빌딩",
+  "name": "부영태평빌딩",
   "floors_game": 25,
   "osm_height": 105.0,
   "osm_floors": 25,
   "area": 1653,
   "area_simplified": 1649,
   "points": 18,
-  "basis": "OSM 25층·105m (한 출처)",
+  "basis": "OSM 25층·105m, 건축물대장(부영 태평빌딩, 세종대로 55) 25층·104.62m",
   "cx": -178.0,
   "cz": -235.2
  },
@@ -53,14 +53,14 @@
  },
  {
   "osm": "w502810171",
-  "name": "부영그룹",
+  "name": "부영빌딩",
   "floors_game": 16,
   "osm_height": 61.0,
   "osm_floors": 16,
   "area": 1459,
   "area_simplified": 1461,
   "points": 8,
-  "basis": "OSM 16층·61m (한 출처)",
+  "basis": "OSM 16층·61m, 건축물대장(부영빌딩, 세종대로9길 42) 16층·61.4m",
   "cx": -276.9,
   "cz": -239.0
  }

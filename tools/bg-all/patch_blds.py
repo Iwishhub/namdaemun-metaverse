@@ -10,7 +10,7 @@ rows=open(__file__.rsplit('/',1)[0]+'/nw_blds.txt',encoding='utf8').read().strip
 assert '`' not in rows and '\\' not in rows
 a="// ---------- LV17 begin"
 assert s.count(a)==1
-blk="""// ---------- CB24 begin: 숭례문 서북쪽에 빠져 있던 건물 5동(대한상공회의소·신한은행빌딩·부영빌딩과 딸린 건물·부영그룹). 사용자 선택 2026-12-24 "가로수와 빠진 건물 모두".
+blk="""// ---------- CB24 begin: 숭례문 서북쪽에 빠져 있던 건물 5동(대한상공회의소·신한은행빌딩·부영태평빌딩과 딸린 건물·부영빌딩; 이름과 층수는 건축물대장과 맞춰 봄, 딸린 건물 9층만 높이에서 환산한 추정). 사용자 선택 2026-12-24 "가로수와 빠진 건물 모두".
 // 바닥 모양과 층수는 OpenStreetMap(© OpenStreetMap contributors, ODbL). 처음 지도 자료를 만들 때 여러 조각으로 된 건물(relation)과 지도 가장자리 건물이 빠졌던 것. 목록 끝에 더해 기존 번호는 그대로. 끄기 #cb=old ----------
 {const n0=blds.length;try{if(!/[#&]cb=old/.test(location.hash))for(const l of `"""+rows+"""`.split('\\n')){const[lv,n,p]=l.split('|');const pts=pp(p);if(pts.length>2)blds.push({lv:+lv||0,n,p:pts,cb24:1})}}catch(e){}window.CB24={n0,n:blds.length-n0}}
 // ---------- CB24 end ----------
