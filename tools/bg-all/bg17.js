@@ -9,8 +9,24 @@
 //  4) 옛 시대 좌판 소품 합치기(호출 줄이기, 겉모습 그대로).
 //  5) 옛 시대 밤 창 불빛(벽 그림의 창 자리가 밤에 켜짐, 연출).
 //  6) 시대별 거리 소품(벽 발치의 장작·장독·지게, 드럼통·궤짝, 연탄·쓰레기통·짐자전거 등, 연출).
-// 끄기: 주소 끝 #bg=old 또는 localStorage ndm-bg17="off". 지붕만 끄기 #bg=noroof. 소품 합치기만 끄기 #bg=nopack. 밤 창 불빛만 끄기 #bg=noglow. 거리 소품만 끄기 #bg=noprops.
+// 끄기: 주소 끝 #bg=old 또는 localStorage ndm-bg17="off". 지붕만 끄기 #bg=noroof. 소품 합치기만 끄기 #bg=nopack. 밤 창 불빛만 끄기 #bg=noglow. 거리 소품만 끄기 #bg=noprops. 밤·비 손질만 끄기 #bg=nonight.
 const BG17={on:(()=>{try{return !/[#&]bg=old/.test(location.hash)&&localStorage.getItem('ndm-bg17')!=='off'}catch(e){return true}})(),n:{}};window.BG17=BG17;
+// ---- 0) 밤·비 손질 (공개판 점검 7차 9번·10번, 2026-12-24). 위 스위치(#bg=old)와 따로 돈다. 끄기 #bg=nonight
+//  가) 옛 시대의 밤: 가로등이 거의 없는 시대라 불빛 웅덩이 밖은 사람이 안 보일 만큼 어두웠다. 옛 시대에서만 하늘빛·달빛을 올려 달밤 정도로 맞춘다(현재는 그대로).
+//  나) 비에 젖은 바닥: 거칠기가 낮아진 바닥에 숭례문 조명이 거울처럼 비쳐 주인공 발밑에 흰 타원이 생겼다. 바닥이 직접 비추는 빛의 세기를 눌러 은은한 윤기만 남긴다.
+BG17.fix=(()=>{try{return !/[#&]bg=nonight/.test(location.hash)&&localStorage.getItem('ndm-bg17n')!=='off'}catch(e){return true}})();
+if(BG17.fix)try{(()=>{
+ const N0={hemi:NIGHT.hemi,sun:NIGHT.sun},OLD={hemi:Math.max(N0.hemi,.42),sun:Math.max(N0.sun,.27)};BG17.n.night=0;BG17.n.wet=0;
+ const CAP='{vec3 bgS0=reflectedLight.directSpecular;reflectedLight.directSpecular=bgS0/(1.+max(bgS0.r,max(bgS0.g,bgS0.b))/.2);}';
+ const cap=m=>{if(!m||m.userData.bg17sp)return;m.userData.bg17sp=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
+  m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+CAP)};
+  m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|bg17sp'};m.needsUpdate=true;BG17.n.wet++};
+ const step=()=>{try{
+   if(window.R2&&R2.ground)for(const G of R2.ground)cap(G.m);
+   if(window.__in)return;const T=era==='now'?N0:OLD;
+   if(NIGHT.hemi!==T.hemi||NIGHT.sun!==T.sun){NIGHT.hemi=T.hemi;NIGHT.sun=T.sun;BG17.n.night=T===OLD?1:0;if(window.ENV9)ENV9.key=''}
+  }catch(e){BG17.errN=String(e&&e.message||e)}};
+ step();setInterval(step,400)})()}catch(e){console.warn('BG17 night',e);BG17.errN=String(e&&e.message||e)}
 if(BG17.on)try{(()=>{
  const B0=-300,B1=330,B2=-250,B3=290,SW=B1-B0,SH=B3-B2,rr=(i,k)=>hash(i*7+3,k*13+5);
  // ---- 1) 터 지도
