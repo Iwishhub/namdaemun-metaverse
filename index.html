@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.11</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.12</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -3965,7 +3965,7 @@ function exitRide(){const g=rideCar();ride=null;if(g){const sx=Math.sin(g.rotati
   else{const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}player.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});player.arms.forEach(a=>a.rotation.x=0);toast(TC('차에서 내렸어요'));mpSend(true)}
 function rideTick(dt){const g=rideCar(),P=ride&&peers.get(ride.id);if(!g||!P||!P.d||!g.visible){if(ride.grace>0){ride.grace-=dt;return}exitRide();return}if(ride.lp&&Math.hypot(pos.x-ride.lp[0],pos.z-ride.lp[1])>1.5){tfLeave(true);return}pos.x=g.position.x;pos.z=g.position.z;ride.lp=[pos.x,pos.z];pos.y=0;vy=0;heading=g.rotation.y+Math.PI/2;
   if(!drag){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.6)}}
-const vDims=o=>{const ud=o.g&&o.g.userData||{};if(o.g&&(o===EMV.amb||o===EMV.pol))return[2.3,.95];if(ud.tram)return[4.3,1.1];if(ud.kind==='bus70')return[4.5,1.2];if(ud.kind==='bus50')return[4.2,1.2];if(ud.kind==='car50')return[2.3,.92];if(ud.kind==='bus'||ud.kind==='busG')return[5.3,1.25];if(ud.kind==='super')return[2.25,1.02];if(ud.kind==='ev')return[2.25,.95];return[2,.9]};
+const vDims=o=>{const ud=o.g&&o.g.userData||{};if(ud.bk)return[.85,.3];if(o.g&&(o===EMV.amb||o===EMV.pol))return[2.3,.95];if(ud.tram)return[4.3,1.1];if(ud.kind==='bus70')return[4.5,1.2];if(ud.kind==='bus50')return[4.2,1.2];if(ud.kind==='car50')return[2.3,.92];if(ud.kind==='bus'||ud.kind==='busG')return[5.3,1.25];if(ud.kind==='super')return[2.25,1.02];if(ud.kind==='ev')return[2.25,.95];return[2,.9]};
 function obbHit(ax,az,ah,al,aw,bx,bz,bh,bl,bw){const A=[[Math.sin(ah),Math.cos(ah)],[Math.cos(ah),-Math.sin(ah)]],B=[[Math.sin(bh),Math.cos(bh)],[Math.cos(bh),-Math.sin(bh)]],dx=bx-ax,dz=bz-az;for(const u of[...A,...B]){const ra=al*Math.abs(u[0]*A[0][0]+u[1]*A[0][1])+aw*Math.abs(u[0]*A[1][0]+u[1]*A[1][1]),rb=bl*Math.abs(u[0]*B[0][0]+u[1]*B[0][1])+bw*Math.abs(u[0]*B[1][0]+u[1]*B[1][1]);if(Math.abs(dx*u[0]+dz*u[1])>ra+rb)return false}return true}
 function vehAhead(x,z,hx,hz,skip,hl=2){const me=skip?vDims(skip):[hl,.9],h=Math.atan2(hx,hz);for(const o of TF1.V){if(o===skip||!o.g.visible)continue;const[ol,ow]=vDims(o),oh=o.g.rotation.y+Math.PI/2;if(Math.hypot(o.g.position.x-x,o.g.position.z-z)>12)continue;if(obbHit(x,z,h,me[0]+.05,me[1]+.05,o.g.position.x,o.g.position.z,oh,ol,ow))return o}return null}
 function vehAheadOld(x,z,hx,hz,skip,hl=2){const list=[];for(const c of cars)if(c!==skip&&c.g.visible)list.push([c.g.position.x,c.g.position.z,c]);for(const k of['amb','pol']){const v=EMV[k];if(v.g.visible)list.push([v.g.position.x,v.g.position.z,v])}
@@ -4062,7 +4062,7 @@ const tfFx=(()=>{const st=document.createElement('style');st.textContent='#tfSpd
  return function(dt){if(TF1.cut){TF1.cut=0;k=0}const v=drive?Math.abs(drive.v):0,w=drive&&!calm?Math.min(1,Math.max(0,(v-6)/16)):0;k+=(w-k)*Math.min(1,dt*(w>k?2.2:3.5));if(k<.004)k=0;
   if((k>0||on)&&!FOCUS&&!SHOT&&!SHOW){const f=60+15*k;on=k>0;if(Math.abs(camera.fov-f)>.02){camera.fov=f;camera.updateProjectionMatrix()}}
   const o=k>.45?((k-.45)*.75).toFixed(2):'0';if(L._o!==o){L._o=o;L.style.opacity=o}if(o!=='0')L.style.transform='scale('+(1.05+rnd()*.12).toFixed(3)+') rotate('+(rnd()*6-3).toFixed(1)+'deg)';
-  if(S.hidden===!!drive)S.hidden=!drive;if(drive){const n=Math.round(v*3.6);if(n!==last){last=n;S.firstChild.textContent=n}if((pt-=dt)<0){pt=.4;const r=bDrive.getBoundingClientRect();if(r.width){S.style.right=Math.max(6,innerWidth-r.right)+'px';S.style.bottom=(innerHeight-r.top+8)+'px'}}}}})();
+  if(S.hidden===!!drive)S.hidden=!drive;if(drive){const n=Math.round(v*(drive.c.cyc?1.8:3.6));if(n!==last){last=n;S.firstChild.textContent=n}if((pt-=dt)<0){pt=.4;const r=bDrive.getBoundingClientRect();if(r.width){S.style.right=Math.max(6,innerWidth-r.right)+'px';S.style.bottom=(innerHeight-r.top+8)+'px'}}}}})();
 // ---------- ambulance and police cars also drive around, and can be in (cartoon) accidents ----------
 let patT=20+rnd()*15;
 function emPatrolTick(dt,t){const live=era==='now'||era==='1970';
@@ -11111,10 +11111,10 @@ if(BG17.on)try{(()=>{
   edges.forEach((e,ei)=>{if(e.len<4.5)return;const mat=id==='1897'&&hash(ei,61)<=.55;
    const inM=pip(e.m[0]+e.n[0]*2,e.m[1]+e.n[1]*2,market)||pip(e.b.cx,e.b.cz,market);
    for(let s=1.1+hash(ei,95)*1.5,k=0;s<e.len-1;s+=3.6+hash(ei*7+k,96)*2.6,k++){if(mat&&Math.abs(s-e.len/2)<2)continue;if(hash(ei*13+k,97)>DEN[inM?0:1])continue;if(inM)nIn++;const r=hash(ei*17+k,91)*top,it=SET.find(q=>r<q[1]),o=.5,x=e.a[0]+e.d[0]*s+e.n[0]*o,z=e.a[1]+e.d[1]*s+e.n[1]*o;if(bldAt(x,z))continue;
-    const ang=Math.atan2(-e.n[1],e.n[0])+(hash(ei*19+k,98)-.5)*.3;F.makeRotationY(ang);F.setPosition(x,0,z);cur=Q[(x>20?1:0)+(z>10?2:0)];const i0=cur.P.length;K[it[0]](hash(ei*23+k,94));n++;{const ca=Math.cos(ang),sa=Math.sin(ang),A=cur.P;let x0=9,x1=-9,z0=9,z1=-9;for(let i=i0;i<A.length;i+=3){if(A[i+1]>1.1)continue;const dx=A[i]-x,dz=A[i+2]-z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;if(lx<x0)x0=lx;if(lx>x1)x1=lx;if(lz<z0)z0=lz;if(lz>z1)z1=lz}if(x1>x0){const cx=(x0+x1)/2,cz=(z0+z1)/2;((BG17.rect=BG17.rect||{})[id]=BG17.rect[id]||[]).push([x+cx*ca+cz*sa,z-cx*sa+cz*ca,(x1-x0)/2,(z1-z0)/2,ang])}}if(inM){const L=BG17.pp[id]=BG17.pp[id]||{};(L[it[0]]=L[it[0]]||[]).length<3&&L[it[0]].push([+x.toFixed(1),+z.toFixed(1),+e.n[0].toFixed(2),+e.n[1].toFixed(2)])}}});
+    const ang=Math.atan2(-e.n[1],e.n[0])+(hash(ei*19+k,98)-.5)*.3;F.makeRotationY(ang);F.setPosition(x,0,z);cur=Q[(x>20?1:0)+(z>10?2:0)];const i0=cur.P.length;K[it[0]](hash(ei*23+k,94));n++;if(it[0]==='bike')((BG17.bikes=BG17.bikes||{})[id]=BG17.bikes[id]||[]).push({q:cur,i0,i1:cur.P.length,x,z,a:ang,c:pick(['#2f4a6a','#2a2a2c','#6a2f2a'],hash(ei*23+k,94))});{const ca=Math.cos(ang),sa=Math.sin(ang),A=cur.P;let x0=9,x1=-9,z0=9,z1=-9;for(let i=i0;i<A.length;i+=3){if(A[i+1]>1.1)continue;const dx=A[i]-x,dz=A[i+2]-z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;if(lx<x0)x0=lx;if(lx>x1)x1=lx;if(lz<z0)z0=lz;if(lz>z1)z1=lz}if(x1>x0){const cx=(x0+x1)/2,cz=(z0+z1)/2;((BG17.rect=BG17.rect||{})[id]=BG17.rect[id]||[]).push([x+cx*ca+cz*sa,z-cx*sa+cz*ca,(x1-x0)/2,(z1-z0)/2,ang])}}if(inM){const L=BG17.pp[id]=BG17.pp[id]||{};(L[it[0]]=L[it[0]]||[]).length<3&&L[it[0]].push([+x.toFixed(1),+z.toFixed(1),+e.n[0].toFixed(2),+e.n[1].toFixed(2)])}}});
   if(!propM){propM=new THREE.MeshLambertMaterial({vertexColors:true});paint(propM,'bg17pr','diffuseColor.rgb*=(.86+.28*bgN(vBw.xz*1.7+vBw.y*2.3))*mix(.66,1.,smoothstep(0.,.3,vBw.y));')}
   let tri=0;for(const q of Q){if(!q.P.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(q.C,3));
-   const m=new THREE.Mesh(g,propM);m.receiveShadow=true;m.name='bg17props';grp.add(m);tri+=q.P.length/9}
+   const m=new THREE.Mesh(g,propM);m.receiveShadow=true;m.name='bg17props';grp.add(m);if(BG17.bikes&&BG17.bikes[id])for(const b of BG17.bikes[id])if(b.q===q){b.m=m;b.q=null}tri+=q.P.length/9}
   for(const k in GEO)GEO[k].dispose();BG17.n['props'+id]=n+'곳(시장 안 '+nIn+')·삼각형 '+tri};
  // 4) 옛 시대 좌판 소품 합치기: 좌판 한 곳(cartPts 자리의 묶음)에 낱개로 놓인 상자·원통·공 수십 개를, 색을 꼭짓점으로 옮겨 한두 덩어리로 묶는다.
  //    겉모습은 그대로이고 그리기 호출만 줄어든다. 김(스프라이트), 그림이 붙은 것, 비치는 것, 움직이는 탈것은 건드리지 않는다. 끄기 #bg=nopack
@@ -11406,7 +11406,7 @@ function tickBody(){
   // camera with wall avoidance
   tgt.set(pos.x,(player&&player.gu&&!drive?Math.max(.75,Math.min(1.1,(player.guH||1.4)*.72)):1.45)+(pos.y-(window.SKW&&SKW.on?SKW.y:0))*.5+(window.SKW&&SKW.on?SKW.y:0),pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
-  if(player&&!drive&&!ride)player.g.visible=camD>.95;
+  if(player)player.g.visible=camD>.95;/* also at the wheel: getting in with the camera close left the player hidden */
   camera.position.copy(tgt).addScaledVector(camDir,camD);camera.lookAt(tgt);SAFE(()=>focusCam(dt));
   if(SHOW)SAFE(()=>showCam(dt));
   sun.position.set(pos.x-40,110,pos.z+50);sun.target.position.set(pos.x,0,pos.z);
@@ -12835,20 +12835,21 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  const LD=new THREE.Vector3();const ldir=(dir,l,s)=>{const p0=Math.asin(Math.max(-1,Math.min(1,dir.y))),y0=Math.atan2(dir.x,dir.z),p=Math.min(1.25,p0+l),y=y0+s;return LD.set(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p))};
  // a raised camera must still see the head (an awning edge can hide it while the chest is clear)
  const HP=new THREE.Vector3();const headOK=(tgt,d,len)=>{try{HP.copy(tgt).addScaledVector(d,len);return los(HP,pHead())}catch(e){return true}};
- // standing still, the alley swing (SW above) turns the view to the open side itself: then only rise and lean a little, so the two never pull against each other
- const SWI=()=>{try{return !userMoving()&&!drag}catch(e){return false}};
+ // the lean is kept as a compass direction, so when the alley swing (SW above) turns the view toward the same open side the lean shrinks by itself and the two never pull against each other
+ const YW=d=>Math.atan2(d.x,d.z),WR=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const _cc3=camClear;CG10.cc3=_cc3;camClear=function(tgt,dir,far){
   // off since 2026-12-24 14:00 KST: lifting and leaning the camera in alleys made the view swing about (user report). CG10.cm11=1 turns it back on for tests.
   if(!CG10.cm11||dir!==camDir||!CG10.on||window.__in||drive||ride||(SHOT&&SHOT.on)||far<2.5)return _cc3(tgt,dir,far);
   const need=Math.min(2.4,far*.6),nw=performance.now();
   const mv=Math.abs(tgt.x-(LF.x||0))+Math.abs(tgt.z-(LF.z||0))+Math.abs(dir.x-(LF.dx||0))*3+Math.abs(dir.z-(LF.dz||0))*3;
   if(nw-LF.t>(mv>.25||LF.bad?120:700)){LF.bad=0;LF.t=nw;CG10.nc=1;LF.x=tgt.x;LF.z=tgt.z;LF.dx=dir.x;LF.dz=dir.z;const d0=_cc3(tgt,dir,far);LF.d0=+d0.toFixed(2);
-   if(d0>=need){LF.tl=0;LF.ts=0}
+   if(d0>=need){LF.tl=0;LF.ay=null}
    else{let bl=0,bs=0,bd=d0,found=0;
-    for(const s of(SWI()?[0,.45,-.45,.9,-.9]:[0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,2.6,-2.6])){for(const l of(Math.abs(s)>1?[.25,.6]:[.3,.55,.8,1.05])){const d=_cc3(tgt,ldir(dir,l,s),far);if(d>=need&&headOK(tgt,LD,d)){if(!found||Math.abs(s)*1.5+l<Math.abs(bs)*1.5+bl){bl=l;bs=s;bd=d;found=1}break}if(!found&&d>bd+.3){bd=d;bl=l;bs=s}}if(found)break}
+    for(const s of[0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,2.6,-2.6]){for(const l of(Math.abs(s)>1?[.25,.6]:[.3,.55,.8,1.05])){const d=_cc3(tgt,ldir(dir,l,s),far);if(d>=need&&headOK(tgt,LD,d)){if(!found||Math.abs(s)*1.5+l<Math.abs(bs)*1.5+bl){bl=l;bs=s;bd=d;found=1}break}if(!found&&d>bd+.3){bd=d;bl=l;bs=s}}if(found)break}
     // keep the last good side for a moment if nothing better turns up (the player wobbles a few cm in a nook)
-    if(!found&&LF.tl&&nw-(LF.gt||0)<1200){const d=_cc3(tgt,ldir(dir,LF.tl,LF.ts),far);if(d>=need*.7&&d>bd&&headOK(tgt,LD,d)){bd=d;bl=LF.tl;bs=LF.ts}}
-    LF.bd=+bd.toFixed(2);LF.tl=bd>d0+.3?bl:0;LF.ts=bd>d0+.3?bs:0;if(LF.tl){LF.n++;LF.gt=nw}}CG10.nc=0}
+    if(!found&&LF.tl&&LF.ay!=null&&nw-(LF.gt||0)<1200){const s0=WR(LF.ay-YW(dir)),d=_cc3(tgt,ldir(dir,LF.tl,s0),far);if(d>=need*.7&&d>bd&&headOK(tgt,LD,d)){bd=d;bl=LF.tl;bs=s0}}
+    LF.bd=+bd.toFixed(2);LF.tl=bd>d0+.3?bl:0;LF.ay=bd>d0+.3?YW(dir)+bs:null;if(LF.tl){LF.n++;LF.gt=nw}}CG10.nc=0}
+  LF.ts=LF.ay==null||!LF.tl?0:WR(LF.ay-YW(dir));
   const dtr=Math.min(.1,(nw-(LF.last||nw))/1000);LF.last=nw;const k=1-Math.exp(-dtr*(LF.tl>LF.lift?6:3));LF.lift+=(LF.tl-LF.lift)*k;LF.side+=(LF.ts-LF.side)*k;if(Math.abs(LF.lift)<.01&&!LF.tl){LF.lift=0;LF.side=0}
   if(LF.lift>.01||Math.abs(LF.side)>.01){CG10.nc=1;const base=LD.copy(dir).clone();dir.copy(ldir(base,LF.lift,LF.side));let r=_cc3(tgt,dir,far);
    // easing across a wall would fold the camera into the player: jump straight to the clear side instead
@@ -14419,28 +14420,50 @@ BU22.sum=()=>({...BU22.st});
 //     standing or walking a line on one (onlookers, line walkers) is moved to just outside its edge.
 const JP21P={B:new Map(),era:'',q:[],st:{scan:0,turn:0,out:0,runs:0},on:1,n:0};window.JP21P=JP21P;
 JP21P.mats=()=>{const L=window.NOWALK;if(!Array.isArray(L))return[];return L.filter(r=>r&&(!r.era||r.era===era))};
-function jp21In(r,x,z,m){const c=Math.cos(-(r.ry||0)),s=Math.sin(-(r.ry||0)),dx=x-r.x,dz=z-r.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<r.hw+(m||0)&&Math.abs(lz)<r.hd+(m||0)}
+// rect test, same as the background team's NOWALK.hit: three.js rotation.y; hw/hd already hold their 0.3 m margin
+function jp21In(r,x,z,m){const c=Math.cos(r.ry||0),s=Math.sin(r.ry||0),dx=x-r.x,dz=z-r.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<=r.hw+(m||0)&&Math.abs(lz)<=r.hd+(m||0)}
+// 2 m grid over this era's rects (rebuilt when era or NOWALK.v changes)
+JP21P.G=null;JP21P.gk='';function jp21Grid(){const L=window.NOWALK;const k=era+'|'+(L&&L.v)+'|'+(L&&L.length);if(JP21P.gk===k)return JP21P.G;JP21P.gk=k;const G=new Map();if(Array.isArray(L))for(const r of L){if(!r||(r.era&&r.era!==era))continue;const R=r.R||Math.hypot(r.hw,r.hd);for(let gx=Math.floor((r.x-R)/2);gx<=Math.floor((r.x+R)/2);gx++)for(let gz=Math.floor((r.z-R)/2);gz<=Math.floor((r.z+R)/2);gz++){const q=gx*8192+gz;(G.get(q)||G.set(q,[]).get(q)).push(r)}}JP21P.G=G;return G}
+function jp21Hit(x,z){const G=jp21Grid();if(!G.size)return null;const A=G.get(Math.floor(x/2)*8192+Math.floor(z/2));if(A)for(const r of A)if(jp21In(r,x,z))return r;return null}
 JP21P.npc=0;
-{const _bl=blocked;blocked=function(x,z){if(_bl(x,z))return true;if(JP21P.npc&&JP21P.on){const M=JP21P.mc;if(M&&M.length)for(const r of M)if(jp21In(r,x,z))return true}return false}}
+{const _bl=blocked;blocked=function(x,z){if(_bl(x,z))return true;if(JP21P.npc&&JP21P.on&&jp21Hit(x,z))return true;return false}}
 // the path walkers' and plaza strollers' turn: sepTick runs right before it, carsTick right after
 {const _s=sepTick;sepTick=function(dt){JP21P.mc=JP21P.mats();JP21P.npc=1;return _s(dt)}}
 {const _c=carsTick;carsTick=function(dt){JP21P.npc=0;return _c(dt)}}
 function jp21Scan(w){const hw=Math.max(1,Math.min(3.5,(w.w||3)*.5)),R=[];let run=null;JP21P.npc=1;JP21P.mc=JP21P.mats();
  try{for(let s=0;s<=w.L;s+=.5){let ok=false;for(let c=-hw;c<=hw+.01;c+=.35){const[x,z]=walkPos({path:w,s,lat:c,dir:1});if(free(x,z)){ok=true;break}}if(!ok){if(!run)run=[s,s];run[1]=s}else if(run){R.push([run[0]-.25,run[1]+.25]);run=null}}if(run)R.push([run[0]-.25,run[1]+.25])}finally{JP21P.npc=0}
  return R}
-function jp21PTick(){if(!JP21P.on||typeof walkPaths==='undefined')return;const key=era+'|'+(JP21P.mats().length);
+function jp21PTick(){if(!JP21P.on||typeof walkPaths==='undefined')return;const key=era+'|'+(window.NOWALK&&NOWALK.v)+'|'+(JP21P.mats().length);
  if(JP21P.era!==key){JP21P.era=key;JP21P.B.clear();JP21P.q=walkPaths.slice();JP21P.st.runs=0}
  for(let k=0;k<3&&JP21P.q.length;k++){const w=JP21P.q.shift();const R=jp21Scan(w);JP21P.st.scan++;if(R.length){JP21P.B.set(w,R);JP21P.st.runs+=R.length}}
  // turn back before a blocked stretch (any walker on that path, near or far), unless already inside one (then let them walk out)
  if(JP21P.B.size)for(const n of npcs){if(!n||!n.path||n.stop>0)continue;const R=JP21P.B.get(n.path);if(!R)continue;const s=n.s,a=s+n.dir*1.5;let inNow=false,ahead=false;for(const[s0,s1]of R){if(s>=s0&&s<=s1)inNow=true;if((n.dir>0&&s<s0&&a>=s0)||(n.dir<0&&s>s1&&a<=s1))ahead=true}
   if(ahead&&!inNow){n.dir*=-1;n.stk=0;n.wt8=0;n.stop=Math.max(n.stop||0,.3);JP21P.st.turn++}}
+ // path walkers (market crowd included) standing or walking inside a stall/mat: slide sideways (2 m/s) to the nearest open lane at the same spot
+ {const now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-(JP21P.lt||now)));JP21P.lt=now;if(dt>0&&jp21Grid().size){JP21P.npc=1;try{for(const n of npcs){if(!n||!n.path||!n.g||n.dj||n.cd10h)continue;if(!n.g.visible&&JP21P.n!==1)continue;const[x,z]=walkPos(n);if(!jp21Hit(x,z)){n.jpl=null;continue}
+   if(n.jpl==null||n.jpk!==JP21P.gk){n.jpk=JP21P.gk;const L0=n.lat;let best=null;for(let d=.35;d<=3.2&&best==null;d+=.35)for(const sg of[1,-1]){n.lat=L0+sg*d;const[a,b]=walkPos(n);if(free(a,b)&&!jp21Hit(a,b)){best=n.lat;break}}n.lat=L0;n.jpl=best==null?'none':best}
+   if(n.jpl==='none'&&!n.g.visible){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*1.5));n.jpl=null;continue}// out of sight with no open lane: walk them past it
+   if(typeof n.jpl==='number'){const d=n.jpl-n.lat;n.lat+=n.g.visible?Math.sign(d)*Math.min(Math.abs(d),dt*2):d;// out of sight: straight to the open lane
+   n.lat0=n.jpl;JP21P.st.slide=(JP21P.st.slide||0)+1}}}finally{JP21P.npc=0}}}
  // anyone standing on (or a line walker crossing) a ground stall: step out to just past its nearest edge
- const M=JP21P.mats();if(M.length&&(JP21P.n=(JP21P.n+1)%3)===0){for(const L of[idlers,EWALK,plazaWalkers,typeof crowd!=='undefined'?crowd:[]])for(const P of L){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.act==='cook'||P.act==='staff')continue;const g=P.g.position;
-   for(const r of M){if(!jp21In(r,g.x,g.z,.25))continue;const c=Math.cos(-(r.ry||0)),s=Math.sin(-(r.ry||0)),dx=g.x-r.x,dz=g.z-r.z;let lx=dx*c-dz*s,lz=dx*s+dz*c;const ex=r.hw+.3-Math.abs(lx),ez=r.hd+.3-Math.abs(lz);
-    if(ex<ez)lx=Math.sign(lx||1)*(r.hw+.3);else lz=Math.sign(lz||1)*(r.hd+.3);const c2=Math.cos(r.ry||0),s2=Math.sin(r.ry||0),nx=r.x+lx*c2-lz*s2,nz=r.z+lx*s2+lz*c2;
-    if(free(nx,nz)){g.x=nx;g.z=nz;if(P.w8&&P.w8.wait>0){}JP21P.st.out++}break}}}}
-{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{jp21PTick()}catch(e){}return _r(s,c)}}
-window.jpIn=jp21In;JP21P.sum=()=>({...JP21P.st,paths:JP21P.B.size,left:JP21P.q.length,mats:JP21P.mats().length});
+ if(JP21P.mats().length&&(JP21P.n=(JP21P.n+1)%3)===0){for(const L of[idlers,EWALK,plazaWalkers,typeof crowd!=='undefined'?crowd:[]])for(const P of L){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.act==='cook'||P.act==='staff'||P.vend)continue;const g=P.g.position;const r=jp21Hit(g.x,g.z);if(!r||(r.k==='table'&&P.act==='eat'))continue;// eating at a table is where they belong
+   const c=Math.cos(r.ry||0),s=Math.sin(r.ry||0),dx=g.x-r.x,dz=g.z-r.z,lx=dx*c-dz*s,lz=dx*s+dz*c;
+   // the four ways out, nearest first; take the first one that is open ground
+   const C=[[Math.sign(lx||1)*(r.hw+.05),lz,r.hw-Math.abs(lx)],[-Math.sign(lx||1)*(r.hw+.05),lz,r.hw+Math.abs(lx)],[lx,Math.sign(lz||1)*(r.hd+.05),r.hd-Math.abs(lz)],[lx,-Math.sign(lz||1)*(r.hd+.05),r.hd+Math.abs(lz)]].sort((p,q)=>p[2]-q[2]);
+   JP21P.npc=1;let moved=0;try{for(const[ax,az]of C){const nx=r.x+ax*c+az*s,nz=r.z-ax*s+az*c;if(free(nx,nz)&&!jp21Hit(nx,nz)){g.x=nx;g.z=nz;JP21P.st.out++;moved=1;break}}
+    if(!moved){for(let d=.4;d<=3&&!moved;d+=.4)for(let k=0;k<12;k++){const a=k/12*6.2832,nx=g.x+Math.cos(a)*d,nz=g.z+Math.sin(a)*d;if(free(nx,nz)&&!jp21Hit(nx,nz)){g.x=nx;g.z=nz;JP21P.st.out++;moved=1;break}}}
+    if(!moved)JP21P.st.fail=(JP21P.st.fail||0)+1;else if(P.w8&&P.w8.tx!=null&&jp21Hit(P.w8.tx,P.w8.tz)){P.w8.tx=g.x;P.w8.tz=g.z}}finally{JP21P.npc=0}}
+  // era line walkers (a→b): a line that crosses a stall/mat is shortened to the clear stretch they are on, so they turn before the goods
+  JP21P.npc=1;try{for(const P of EWALK){const w=P&&P.w8;if(!w||!w.a||!w.b||w.jpv===JP21P.gk)continue;w.jpv=JP21P.gk;const L=w.L||Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);if(L<1)continue;const N=Math.ceil(L/.5),ok=[];let any=false;
+   for(let i=0;i<=N;i++){const u=i/N,x=w.a[0]+(w.b[0]-w.a[0])*u,z=w.a[1]+(w.b[1]-w.a[1])*u;const c=!jp21Hit(x,z);ok.push(c);if(!c)any=true}if(!any)continue;
+   const ui=Math.max(0,Math.min(N,Math.round((w.u||0)*N)));let best=null;for(let i=0;i<=N;i++){if(!ok[i])continue;let j=i;while(j<N&&ok[j+1])j++;const d=ui<i?i-ui:ui>j?ui-j:0;if((j-i)*.5>=2.5&&(!best||d<best.d))best={i,j,d};i=j}
+   if(!best)continue;const u0=best.i/N+.02,u1=best.j/N-.02,A=[w.a[0]+(w.b[0]-w.a[0])*u0,w.a[1]+(w.b[1]-w.a[1])*u0],B=[w.a[0]+(w.b[0]-w.a[0])*u1,w.a[1]+(w.b[1]-w.a[1])*u1];
+   w.u=Math.max(0,Math.min(1,((w.u||0)-u0)/(u1-u0)));if(P.g&&P.g.visible&&best.d>0){/* inside goods now: start from the near end */}w.a=A;w.b=B;w.L=Math.hypot(B[0]-A[0],B[1]-A[1]);JP21P.st.line=(JP21P.st.line||0)+1}}finally{JP21P.npc=0}
+  // plaza strollers walk a circle: if theirs crosses a mat, pick another circle through the spot they stand on (no jump)
+  JP21P.npc=1;try{for(const p of plazaWalkers){if(!p||!p.c||!p.g||!p.g.visible||p.jpv===JP21P.gk)continue;p.jpv=JP21P.gk;let hit=false;for(let k=0;k<24&&!hit;k++){const a=k/24*6.2832;if(jp21Hit(p.c[0]+Math.cos(a)*p.r,p.c[1]+Math.sin(a)*p.r))hit=true}if(!hit)continue;
+   const gx=p.g.position.x,gz=p.g.position.z;for(let i=0;i<40;i++){const r=3+Math.random()*9,t=Math.random()*6.2832,c=[gx-Math.cos(t)*r,gz-Math.sin(t)*r];if(plazaRing(c,r)===0){let ok=true;for(let k=0;k<24&&ok;k++){const a=k/24*6.2832;if(jp21Hit(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r))ok=false}if(ok){p.c=c;p.r=r;p.t=t;JP21P.st.ring=(JP21P.st.ring||0)+1;break}}}}}finally{JP21P.npc=0}}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{jp21PTick()}catch(e){JP21P.err=String(e)}return _r(s,c)}}
+window.jpIn=jp21In;window.jpHit=jp21Hit;JP21P.sum=()=>({...JP21P.st,paths:JP21P.B.size,left:JP21P.q.length,mats:JP21P.mats().length});
 
 }
 }
