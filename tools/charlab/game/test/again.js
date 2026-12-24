@@ -1,0 +1,4 @@
+// a person who was hidden behind a building gets a new pose in the first picture in which they are seen again
+module.exports=async(p,E)=>{await p.waitForFunction(()=>__E('NB3.all5'),null,{timeout:90000});await p.waitForTimeout(500);await E(`(()=>{NB3.auto=0;window.requestAnimationFrame=()=>0;window.__C=new THREE.PerspectiveCamera(60,1.5,.08,1200);renderer.setSize(8,8,false);pos.x=30;pos.z=-89;__C.position.set(30,31,-124);__C.lookAt(30,1.4,-89);__C.updateMatrixWorld();return 1})()`);await p.waitForTimeout(200);
+for(let i=0;i<5;i++)await E(`(()=>{for(let k=0;k<20;k++)renderer.render(scene,__C);const t=Date.now();while(Date.now()-t<3000&&NB3.walls().wait)NB3.look();return 1})()`);
+console.log(await E(`(()=>{renderer.render(scene,__C);const L=NB3R.filter(P=>P.nb3&&P.nb3.ob&&P.nb3.hl===null);NB3.occ=0;renderer.render(scene,__C);const n=L.filter(P=>P.nb3.hl).length;NB3.occ=1;return 'hidden '+L.length+' posed at once '+n+' '+(NB3.err?NB3.err.stack:'ok')})()`))}
