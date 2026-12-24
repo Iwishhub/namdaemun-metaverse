@@ -136,3 +136,9 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Photo pose `fly`: `both()` mode 5, wrists crossed on the chest, so no hand covers a face.
 - `pack()`, lady: over a skirt the top's hem follows the hips, not the thighs; the ribbed band over a knit's hem is left out (thinning had made it ragged; `NB3.cutHem` counts the triangles); the skirt draws in a little under a loose top.
 - Tests: `game/test/star.js` (the show: who has a new body, which model, old pieces left), `hemz.js`.
+
+## v10.254: skirts on a bicycle
+
+- `cycling(P)`: the player on `drive.c.cyc`, or a peer with a bicycle. "Sitting" was read from both thighs being raised past 1 rad; on pedals that is true only for part of each turn, so the skirt jumped between two shapes. On a bicycle `sit` is off, the hands stay where the game puts them and the legs keep their full stroke.
+- The front of the skirt lies on each thigh (`CY`: lift, and how far the lower half falls), the back is gathered short over the saddle; a long skirt stands off at the sides.
+- Test: `game/test/bike.js` (WHOS=gy:f5,gy ERA=1970 Y=1.2,-1.6), one turn of the pedals in six pictures.
