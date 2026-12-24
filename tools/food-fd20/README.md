@@ -1,4 +1,4 @@
-# FD20: food shapes and eating motions (dev build v10.235)
+# FD20: food shapes and eating motions (dev build v10.242)
 
 - `fd20.js`: about 50 foods built from code, the shape after each bite, dishes, tools, and the table that maps a menu name to a food (`LIST`).
 - `fd20b.js`: the eating motion. The food is placed first and the arm follows; `userData.fd = {grip, r, L}` tells the 3D body (NB3) how to close the hand. Also other people eating near the player and the goods on the street stalls (`FD20.stall`).
