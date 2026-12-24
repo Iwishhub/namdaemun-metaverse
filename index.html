@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.9</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.10</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -2389,7 +2389,7 @@ const bags=[];{const lanes=walkPaths.filter(w=>pip(w.P[0][0],w.P[0][1],market)||
    const id='b'+bags.length;if(bagGot.has(id))g.visible=false;scene.add(g);bags.push({id,x,z,g})}}
 // race from Hoehyeon exit 5 to Sungnyemun
 let race=null;const raceEl=$('#race');
-function startRace(){questEl.hidden=true;card.hidden=true;const st=FP.station,gt=FP.gate;pos.set(st.px,0,st.pz);vy=0;const dx=gt.px-st.px,dz=gt.pz-st.pz;heading=Math.atan2(dx,dz);yaw=heading+Math.PI;race={t:-3};raceEl.hidden=false}
+function startRace(){tfLeave();questEl.hidden=true;card.hidden=true;const st=FP.station,gt=FP.gate;pos.set(st.px,0,st.pz);vy=0;const dx=gt.px-st.px,dz=gt.pz-st.pz;heading=Math.atan2(dx,dz);yaw=heading+Math.PI;race={t:-3};raceEl.hidden=false}
 questEl.addEventListener('click',e=>{if(e.target.id==='raceGo')startRace();const g=e.target.closest('[data-game]');if(g)openGame(g.dataset.game)});
 // ---------- Sungnyemun guard ceremony, synced to the real schedule (Korea time) ----------
 // 2026 official timetable (royalguard.kr): [minute, name, kind, unit] - kind o open, c change (unit leaves), out lunch stand-down, in guard resumes (unit enters), x close
@@ -3431,7 +3431,7 @@ function renderTours(){$('#tlist').innerHTML=TOURS.filter(t=>(t.era||'now')===er
 $('#bTour').onclick=()=>{if(toursEl.hidden){closeCard();$('#eras').hidden=true;questEl.hidden=true;cartEl.hidden=true;$('#pick').hidden=true;renderTours();toursEl.hidden=false}else toursEl.hidden=true};
 $('#toursClose').onclick=()=>toursEl.hidden=true;
 $('#tlist').onclick=e=>{const b=e.target.closest('[data-t]');if(b)startTour(TOURS.find(t=>t.id===b.dataset.t))};
-function startTour(T){toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0,trail:[[x,z]],follow:load('ndm-follow',matchMedia('(pointer:coarse)').matches),lv:kidMode()?'kid':'adult'};docBye=null;doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
+function startTour(T){tfLeave();toursEl.hidden=true;const sx=pos.x+Math.sin(heading)*2.5,sz=pos.z+Math.cos(heading)*2.5,[x,z]=nearFree(sx,sz,8);tour={T,i:0,path:[],pi:0,x,z,state:'walk',wait:0,trail:[[x,z]],follow:load('ndm-follow',matchMedia('(pointer:coarse)').matches),lv:kidMode()?'kid':'adult'};docBye=null;doc.g.visible=true;doc.g.position.set(x,0,z);legTo(0);tourEl.hidden=false;renderTourBar()}
 function legTo(i){const f=FP[tour.T.stops[i]];tour.i=i;tour.state='walk';tour.path=docRoute(f,tour.x,tour.z);tour.act=null;try{docBoard.visible=false;pin8.visible=false;phBox.hidden=true}catch(e){}tour.pi=0;tour.li=0;tour.lt=0;tour.done8=null;tour.wrapL=null;tour.wk8=null;tour.spk='';renderTourBar()}
 function stopSay(){const st=tour.T.S[tour.i];return LANG==='ko'?((tour.lv==='kid'&&st.sayK)||st.say):(fD(FP[st.id]).match(/[^.。!?]+[.。!?]?/g)||[]).map(x=>x.trim()).filter(Boolean).map(x=>[x,''])}
 function stopText(f){return stopSay().map(x=>x[0]).join(' ')}
@@ -3770,7 +3770,7 @@ function dress(p,e,opt={}){if(p.eg){p.b.remove(p.eg);p.eg=null}if(p.eg2){p.eg2.p
  if(e==='1970'){if(p.fem&&!kid){if(r<.5)part(new THREE.CylinderGeometry(.17,.26,.5,12),M(c[0]),0,.78,0,g,[1,1,.75])}else if(kid&&!p.fem){part(new THREE.SphereGeometry(.15,12,8,0,Math.PI*2,0,Math.PI/2),dk,0,hy+.03,0,g);part(new THREE.BoxGeometry(.2,.02,.14),dk,0,hy+.03,.14,g)}
    else if(kid&&p.fem)part(new THREE.CylinderGeometry(.17,.24,.42,12),M('#2c3a5a'),0,.8,0,g,[1,1,.75]);if(opt.porter)part(new THREE.BoxGeometry(.52,.46,.34),M('#d9cfb8'),0,1.12,-.42,g)}}
 function dressAll(e){npcs.forEach((n,i)=>dress(n,e,{i,porter:i%6===0&&!n.fem}));plazaWalkers.forEach((n,i)=>dress(n,e,{i:i+3}));dress(doc,e,{i:1});if(player)dress(player,e,{i:0,kid:who[1]==='k',young:who[1]==='y'});if(window.__wearReady&&player)applyWear(player)}
-function setEra(id,quiet){if(id===era&&!quiet)return;if(window.__in&&id!==era)try{inExit()}catch(e){}era=id;window.__era=id;if(tour&&(tour.T.era||'now')!==id)endTour(true);try{walk.fill(-1)}catch(e){}const E=ERAS.find(x=>x.id===id),now=id==='now';if(!now&&!ERA_G[id])buildEra(id);
+function setEra(id,quiet){if(id===era&&!quiet)return;let tfV=false;if(id!==era)try{tfV=tfCut()}catch(e){}if(window.__in&&id!==era)try{inExit()}catch(e){}era=id;window.__era=id;if(tour&&(tour.T.era||'now')!==id)endTour(true);try{walk.fill(-1)}catch(e){}const E=ERAS.find(x=>x.id===id),now=id==='now';if(!now&&!ERA_G[id])buildEra(id);
  for(const k in ERA_G)ERA_G[k].visible=k===id;
  EO.town.forEach(o=>o.visible=now);EO.mgates.forEach(o=>o.visible=now);EO.exit.forEach(o=>o.visible=now);EO.trees.forEach(o=>o.visible=now||id==='1897');EO.walls.forEach(o=>o.visible=now||id==='1897');
  EO.sky.forEach(o=>{if(o.userData.y0===undefined)o.userData.y0=o.position.y;o.visible=now||id==='1970';o.scale.y=id==='1970'?.45:1;o.position.y=o.userData.y0*o.scale.y});EO.tower.forEach(o=>o.visible=now||id==='1970');
@@ -3783,7 +3783,7 @@ function setEra(id,quiet){if(id===era&&!quiet)return;if(window.__in&&id!==era)tr
  cars.forEach(c=>c.g.visible=c.era?c.era===id:(now||id==='1970'));if(id==='1970')cars.forEach((c,i)=>{if(!c.era&&c.g.children[0])c.g.children[0].material.color.set(['#e8e2d0','#2f4a7a','#8a2a22','#d9b23c','#3a3a3a','#4a6a4a'][i%6])});
  if(now)cars.forEach((c,i)=>{if(!c.era&&c.g.children[0])c.g.children[0].material.color.set(['#f2f0ea','#2b5aa8','#c8322a','#3a3a3a','#e8a317','#7a8b99','#1f6f5c','#5a5a62'][i%8])});
  renderer.domElement.style.filter=E.css;if(window.__es){__es.add(id);save('ndm-eras-seen',[...__es])}dressAll(id);$('#bEra').textContent=now?tr('시간여행'):yT(E.y);$('#bEra').classList.toggle('on',!now);save('ndm-era',id);renderList();pondEra(id);
- if(!quiet){const fx=$('#eraFx');fx.innerHTML=`<b>${esc(yT(E.y))}</b><span>${esc(eT(E,0))}</span>`;fx.hidden=false;fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');setTimeout(()=>fx.hidden=true,2300)}}
+ if(!quiet){const fx=$('#eraFx');fx.innerHTML=`<b>${esc(yT(E.y))}</b><span>${esc(eT(E,0))}</span>`;fx.hidden=false;fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');setTimeout(()=>fx.hidden=true,2300)}if(tfV)try{tfLand()}catch(e){console.error(e)}}
 const erasEl=$('#eras');
 function renderEras(){$('#elist').innerHTML=ERAS.map(E=>`<li class="${E.id===era?'on':''}"><button data-e="${E.id}"><b>${esc(yT(E.y))}</b> ${esc(eT(E,0))}</button>${LANG==='ko'?E.d.map(([t,s])=>`<p>${esc(t)}<cite>출처: <a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a></cite></p>`).join(''):`<p>${esc(eT(E,1))}<cite>${tr('출처')}: ${[...new Set(E.d.map(x=>x[1]))].map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`).join(' · ')}</cite></p>`}<p class="chg">${tr('달라지는 것')}: ${esc(eT(E,2))}</p></li>`).join('')}
 $('#bEra').onclick=()=>{if(erasEl.hidden){closeCard();questEl.hidden=true;cartEl.hidden=true;toursEl.hidden=true;$('#pick').hidden=true;renderEras();erasEl.hidden=false}else erasEl.hidden=true};
@@ -3963,14 +3963,14 @@ function peerCarAt(){if(drive||ride||crash||pos.y>.5)return null;let best=null,b
 function enterRide(id){const P=peers.get(id);if(!P||!P.car)return;const st=freeSeat(id);if(!st){toast(TCF('자리가 꽉 찼어요 (최대 {0}명)',((P.car.userData.seats)||SEATS).length));return}ride={id,seat:st};pos.x=P.car.position.x;pos.z=P.car.position.z;pos.y=0;vy=0;if(tour)tour.follow=false;toast(TCF(st===1&&!(P.car.userData.seats)?'{0} 님 차 조수석에 탔어요. 운전은 {0} 님이 해요':P.car.userData.seats?'{0} 님 버스에 탔어요. 운전은 {0} 님이 해요':'{0} 님 차 뒷좌석에 탔어요. 운전은 {0} 님이 해요',P.n||''));mpSend(true)}
 function exitRide(){const g=rideCar();ride=null;if(g){const sx=Math.sin(g.rotation.y),sz=Math.cos(g.rotation.y);let ok=false;for(const k of[-2,2,-2.8,2.8]){const x=g.position.x+sx*k,z=g.position.z+sz*k;if(free(x,z)){pos.x=x;pos.z=z;ok=true;break}}if(!ok){const[x,z]=openSpot(g.position.x,g.position.z);pos.x=x;pos.z=z}}
   else{const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}player.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});player.arms.forEach(a=>a.rotation.x=0);toast(TC('차에서 내렸어요'));mpSend(true)}
-function rideTick(dt){const g=rideCar(),P=ride&&peers.get(ride.id);if(!g||!P||!P.d||!g.visible){if(ride.grace>0){ride.grace-=dt;return}exitRide();return}pos.x=g.position.x;pos.z=g.position.z;pos.y=0;vy=0;heading=g.rotation.y+Math.PI/2;
+function rideTick(dt){const g=rideCar(),P=ride&&peers.get(ride.id);if(!g||!P||!P.d||!g.visible){if(ride.grace>0){ride.grace-=dt;return}exitRide();return}if(ride.lp&&Math.hypot(pos.x-ride.lp[0],pos.z-ride.lp[1])>1.5){tfLeave(true);return}pos.x=g.position.x;pos.z=g.position.z;ride.lp=[pos.x,pos.z];pos.y=0;vy=0;heading=g.rotation.y+Math.PI/2;
   if(!drag){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.6)}}
 const vDims=o=>{const ud=o.g&&o.g.userData||{};if(o.g&&(o===EMV.amb||o===EMV.pol))return[2.3,.95];if(ud.tram)return[4.3,1.1];if(ud.kind==='bus70')return[4.5,1.2];if(ud.kind==='bus50')return[4.2,1.2];if(ud.kind==='car50')return[2.3,.92];if(ud.kind==='bus'||ud.kind==='busG')return[5.3,1.25];if(ud.kind==='super')return[2.25,1.02];if(ud.kind==='ev')return[2.25,.95];return[2,.9]};
 function obbHit(ax,az,ah,al,aw,bx,bz,bh,bl,bw){const A=[[Math.sin(ah),Math.cos(ah)],[Math.cos(ah),-Math.sin(ah)]],B=[[Math.sin(bh),Math.cos(bh)],[Math.cos(bh),-Math.sin(bh)]],dx=bx-ax,dz=bz-az;for(const u of[...A,...B]){const ra=al*Math.abs(u[0]*A[0][0]+u[1]*A[0][1])+aw*Math.abs(u[0]*A[1][0]+u[1]*A[1][1]),rb=bl*Math.abs(u[0]*B[0][0]+u[1]*B[0][1])+bw*Math.abs(u[0]*B[1][0]+u[1]*B[1][1]);if(Math.abs(dx*u[0]+dz*u[1])>ra+rb)return false}return true}
 function vehAhead(x,z,hx,hz,skip,hl=2){const me=skip?vDims(skip):[hl,.9],h=Math.atan2(hx,hz);for(const o of TF1.V){if(o===skip||!o.g.visible)continue;const[ol,ow]=vDims(o),oh=o.g.rotation.y+Math.PI/2;if(Math.hypot(o.g.position.x-x,o.g.position.z-z)>12)continue;if(obbHit(x,z,h,me[0]+.05,me[1]+.05,o.g.position.x,o.g.position.z,oh,ol,ow))return o}return null}
 function vehAheadOld(x,z,hx,hz,skip,hl=2){const list=[];for(const c of cars)if(c!==skip&&c.g.visible)list.push([c.g.position.x,c.g.position.z,c]);for(const k of['amb','pol']){const v=EMV[k];if(v.g.visible)list.push([v.g.position.x,v.g.position.z,v])}
   for(const[cx,cz,o]of list){const d=Math.hypot(cx-x,cz-z);const ol=o.g&&o.g.userData.len?o.g.userData.len/2:2.3;if(d<Math.max(2.7,(hl+ol)*.62))return o;const fx=x+hx*(hl+.2),fz=z+hz*(hl+.2);if(Math.hypot(cx-fx,cz-fz)<Math.max(2.1,ol*.9))return o}return null}
-function driveTick(dt,f,s){const D=drive,c=D.c,hl=(c.g.userData.len||4)/2,hw=c.g.userData.seats?1.25:.8;if(driveAuto(D,f,s,dt))return;if(c.g.userData.tram){railDrive(D,f,dt);return}if(crash&&crash.drive&&crash.t<2.2){f=0;s=0;D.v*=Math.pow(.05,dt)}
+function driveTick(dt,f,s){if(Math.hypot(pos.x-drive.c.g.position.x,pos.z-drive.c.g.position.z)>1.5){tfLeave(true);return}const D=drive,c=D.c,hl=(c.g.userData.len||4)/2,hw=c.g.userData.seats?1.25:.8;if(driveAuto(D,f,s,dt))return;if(c.g.userData.tram){railDrive(D,f,dt);return}if(crash&&crash.drive&&crash.t<2.2){f=0;s=0;D.v*=Math.pow(.05,dt)}
   bumpT-=dt;dHonkT-=dt;
   const[acc,top]=TFD[c.g.userData.kind]||TFD.car;if(f>0)D.v+=(D.v<0?18:acc*Math.max(0,1-Math.pow(D.v/top,2)))*f*dt;else if(f<0)D.v+=(D.v>.3?20:6)*f*dt;else D.v*=Math.pow(.66,dt);
   D.v=Math.max(-6,Math.min(top,D.v));D.st=(D.st||0)+(s-(D.st||0))*Math.min(1,dt*(Math.abs(s)<Math.abs(D.st||0)?13:9));if(Math.abs(D.v)<.05&&!f)D.v=0;
@@ -4048,11 +4048,18 @@ function tfPatrol(v,k,dt,t){const p=v.path,hl=2.3;v.pt=(v.pt||0)+dt;if(v.call&&(
    if(jay&&lat<1.25&&f<hl+.45&&v.v>1.4){v.s-=v.dir*Math.max(0,hl+.9-f);accident(v,k);return}}else v.react=null}
  tfLane(v,dt);v.v=v.v<tgt?Math.min(tgt,v.v+4.5*dt):Math.max(tgt,v.v-10*dt);const d=v.v*dt;if(tfGo(v,d,dt)&&d>0){v.s+=v.dir*d;if(p.nx&&(v.s<0||v.s>p.L)){const prev=[v.g.position.x,v.g.position.z,v.g.rotation.y];if(netStep(v,pick)){v.pat=false;v.call=0;v.g.visible=false;return}netJump(v,prev)}}
  const q=onPath(v);netPlace(v,q[0],q[1],q[2],q[3],dt)}
+// TF2 (user 12/24: changing the era while driving brought the seated person along without the car): a car belongs to its era.
+// Out of any vehicle, at the wheel or as a passenger; keep=true leaves the player where they were just taken to
+function tfLeave(keep){if(!drive&&!ride)return false;const p=[pos.x,pos.z,pos.y,heading];if(G&&window.__noAuto)gEnd(true);if(drive)exitCar();if(ride)exitRide();if(keep){pos.x=p[0];pos.z=p[1];pos.y=p[2];heading=p[3]}player.arms.forEach(a=>a.rotation.z=0);player.b.position.y=0;player.b.rotation.x=0;TF1.cut=1;return true}
+// before the era changes: out of the car, and a (cartoon) accident ends with its ambulance and police car; also stand up from a seat
+function tfCut(){let r=tfLeave();if(crash){if(crash.stars)scene.remove(crash.stars);crash=null;player.b.rotation.x=0;player.b.position.y=0;for(const v of[EMV.amb,EMV.pol]){v.pat=false;v.call=0;v.g.visible=false}r=true}if(PS9.on)playerSit(false);return r}
+// after it: stand on the nearest open ground of the new era that is not a carriageway
+function tfLand(){const ok=(x,z)=>free(x,z)&&!onRoad(x,z)&&!inFence(x,z)&&!(era==='1897'&&pond97(x,z,.6))&&roomy(x,z);const X=pos.x,Z=pos.z;for(let r=0;r<=60;r+=1.5){const n=r?Math.max(8,Math.round(r*2.5)):1;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;if(ok(x,z)){pos.x=x;pos.z=z;pos.y=0;vy=0;return}}}const q=openSpot(X,Z);pos.x=q[0];pos.z=q[1]}
 // ---------- TF1 driving: how each kind of vehicle pulls, and what speed looks like ----------
 const TFD={car:[10,21],taxi:[10,21],ev:[11,24],super:[14,29],bus:[5.2,16],busG:[5.2,16],bus70:[4.6,14],bus50:[4.4,13],car50:[6.5,17]};
 const tfFx=(()=>{const st=document.createElement('style');st.textContent='#tfSpd{position:fixed;z-index:8;padding:5px 12px;border-radius:12px;background:rgba(17,17,17,.72);color:#fff;font:700 20px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;text-align:right}#tfSpd small{font-size:11px;font-weight:600;color:#fff;opacity:.85;margin-left:4px}#tfLines{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 46%,transparent 0 5deg,rgba(255,255,255,.75) 5.3deg 5.6deg,transparent 5.9deg 8deg,rgba(255,255,255,.5) 8.2deg 8.4deg,transparent 8.6deg 13deg);-webkit-mask-image:radial-gradient(ellipse at 50% 46%,transparent 52%,#000 88%);mask-image:radial-gradient(ellipse at 50% 46%,transparent 52%,#000 88%)}body.sheet #tfSpd{visibility:hidden}';document.head.appendChild(st);
  const S=document.createElement('div');S.id='tfSpd';S.hidden=true;S.setAttribute('data-noi18n','');S.innerHTML='<b>0</b><small>km/h</small>';const L=document.createElement('div');L.id='tfLines';document.body.append(L,S);const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0,last=-1,pt=0,on=false;
- return function(dt){const v=drive?Math.abs(drive.v):0,w=drive&&!calm?Math.min(1,Math.max(0,(v-6)/16)):0;k+=(w-k)*Math.min(1,dt*(w>k?2.2:3.5));if(k<.004)k=0;
+ return function(dt){if(TF1.cut){TF1.cut=0;k=0}const v=drive?Math.abs(drive.v):0,w=drive&&!calm?Math.min(1,Math.max(0,(v-6)/16)):0;k+=(w-k)*Math.min(1,dt*(w>k?2.2:3.5));if(k<.004)k=0;
   if((k>0||on)&&!FOCUS&&!SHOT&&!SHOW){const f=60+15*k;on=k>0;if(Math.abs(camera.fov-f)>.02){camera.fov=f;camera.updateProjectionMatrix()}}
   const o=k>.45?((k-.45)*.75).toFixed(2):'0';if(L._o!==o){L._o=o;L.style.opacity=o}if(o!=='0')L.style.transform='scale('+(1.05+rnd()*.12).toFixed(3)+') rotate('+(rnd()*6-3).toFixed(1)+'deg)';
   if(S.hidden===!!drive)S.hidden=!drive;if(drive){const n=Math.round(v*3.6);if(n!==last){last=n;S.firstChild.textContent=n}if((pt-=dt)<0){pt=.4;const r=bDrive.getBoundingClientRect();if(r.width){S.style.right=Math.max(6,innerWidth-r.right)+'px';S.style.bottom=(innerHeight-r.top+8)+'px'}}}}})();
@@ -10841,10 +10848,19 @@ const BG17={on:(()=>{try{return !/[#&]bg=old/.test(location.hash)&&localStorage.
 if(BG17.on)try{(()=>{
  const B0=-300,B1=330,B2=-250,B3=290,SW=B1-B0,SH=B3-B2,rr=(i,k)=>hash(i*7+3,k*13+5);
  // ---- 1) 터 지도
+ // 번짐(shadowBlur)을 도형마다 걸면 느린 기기에서 처음 화면이 몇 초 늦어진다. 도형은 번짐 없이 따로 그려 두고, 그 그림을 통째로 한 번씩만 번지게 한다.
  const SM=canvasTex(1024,1024,(g,w,h)=>{const mx=x=>(x-B0)/SW*w,mz=z=>(z-B2)/SH*h,px=w/SW;g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
-  g.lineCap=g.lineJoin='round';(typeof roadNet!=='undefined'?roadNet:[]).forEach(n=>{if(!n.pts||n.pts.length<2)return;const W=n.W&&n.W.length?n.W.reduce((a,b)=>a+b,0)/n.W.length:5;g.strokeStyle='rgb(0,150,0)';g.shadowColor='rgb(0,255,0)';g.shadowBlur=W*.5*px;g.lineWidth=Math.max(1.5,W*.42*px);g.beginPath();n.pts.forEach((p,i)=>i?g.lineTo(mx(p[0]),mz(p[1])):g.moveTo(mx(p[0]),mz(p[1])));g.stroke()});
-  g.shadowBlur=0;for(let i=0;i<520;i++){const x=rr(i,1)*w,y=rr(i,2)*h,r=3+rr(i,3)*16,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,255,'+(.25+rr(i,4)*.5)+')');gr.addColorStop(1,'rgba(0,0,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*(.5+rr(i,5)*.6),rr(i,6)*3.1,0,6.3);g.fill()}
-  const fp=b=>{g.beginPath();b.p.forEach((p,i)=>i?g.lineTo(mx(p[0]),mz(p[1])):g.moveTo(mx(p[0]),mz(p[1])));g.closePath()};g.shadowColor='rgb(255,0,0)';g.fillStyle='rgb(120,0,0)';g.strokeStyle='rgb(120,0,0)';g.lineJoin='round';for(const[bl,lw]of[[7,3.2],[3,1.6]]){g.shadowBlur=bl;g.lineWidth=lw;blds.forEach(b=>{fp(b);g.fill();g.stroke()})}g.shadowBlur=0;g.globalCompositeOperation='source-over'});
+  const layer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.lineCap=q.lineJoin='round';return q},OFF=4096,
+   halo=(q,col,bl,n=1)=>{g.save();g.shadowColor=col;g.shadowBlur=bl;g.shadowOffsetX=OFF;for(let i=0;i<n;i++)g.drawImage(q.canvas,-OFF,0);g.restore()};
+  // 길(G): 폭에 따라 세 묶음으로 나눠 묶음마다 한 번 번지게
+  {const RL=[layer(),layer(),layer()],RB=[0,0,0],RN=[0,0,0];g.lineCap=g.lineJoin='round';g.strokeStyle='rgb(0,150,0)';(typeof roadNet!=='undefined'?roadNet:[]).forEach(n=>{if(!n.pts||n.pts.length<2)return;const W=n.W&&n.W.length?n.W.reduce((a,b)=>a+b,0)/n.W.length:5,k=W<5?0:W<10?1:2,lw=Math.max(1.5,W*.42*px);
+    for(const q of[g,RL[k]]){q.strokeStyle=q===g?'rgb(0,150,0)':'#fff';q.lineWidth=lw;q.beginPath();n.pts.forEach((p,i)=>i?q.lineTo(mx(p[0]),mz(p[1])):q.moveTo(mx(p[0]),mz(p[1])));q.stroke()}RB[k]+=W*.5*px;RN[k]++});
+   RL.forEach((q,k)=>{if(RN[k])halo(q,'rgb(0,255,0)',RB[k]/RN[k])})}
+  for(let i=0;i<520;i++){const x=rr(i,1)*w,y=rr(i,2)*h,r=3+rr(i,3)*16,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,255,'+(.25+rr(i,4)*.5)+')');gr.addColorStop(1,'rgba(0,0,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*(.5+rr(i,5)*.6),rr(i,6)*3.1,0,6.3);g.fill()}
+  // 건물 발치(R): 건물 자리를 한 장에 그리고 넓게 두 번, 좁게 두 번 번지게
+  {const q=layer();q.fillStyle=q.strokeStyle='#fff';q.lineWidth=1.6;q.beginPath();blds.forEach(b=>{b.p.forEach((p,i)=>i?q.lineTo(mx(p[0]),mz(p[1])):q.moveTo(mx(p[0]),mz(p[1])));q.closePath()});q.fill('nonzero');q.stroke();
+   const t=layer();t.drawImage(q.canvas,0,0);t.globalCompositeOperation='source-in';t.fillStyle='rgb(240,0,0)';t.fillRect(0,0,w,h);g.drawImage(t.canvas,0,0);halo(q,'rgb(255,0,0)',7,2);halo(q,'rgb(255,0,0)',3,2)}
+  g.globalCompositeOperation='source-over'});
  SM.wrapS=SM.wrapT=THREE.ClampToEdgeWrapping;SM.anisotropy=1;BG17.sm=SM;
  // ---- 셰이더 조각
  const VW='varying vec3 vBw;varying vec3 vBn;',VS='#include <begin_vertex>\n{vec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvBw=(modelMatrix*bw).xyz;vBn=normalize(mat3(modelMatrix)*objectNormal);}',
@@ -11040,7 +11056,7 @@ if(BG17.on)try{(()=>{
   edges.forEach((e,ei)=>{if(e.len<4.5)return;const mat=id==='1897'&&hash(ei,61)<=.55;
    const inM=pip(e.m[0]+e.n[0]*2,e.m[1]+e.n[1]*2,market)||pip(e.b.cx,e.b.cz,market);
    for(let s=1.1+hash(ei,95)*1.5,k=0;s<e.len-1;s+=3.6+hash(ei*7+k,96)*2.6,k++){if(mat&&Math.abs(s-e.len/2)<2)continue;if(hash(ei*13+k,97)>DEN[inM?0:1])continue;if(inM)nIn++;const r=hash(ei*17+k,91)*top,it=SET.find(q=>r<q[1]),o=.5,x=e.a[0]+e.d[0]*s+e.n[0]*o,z=e.a[1]+e.d[1]*s+e.n[1]*o;if(bldAt(x,z))continue;
-    F.makeRotationY(Math.atan2(-e.n[1],e.n[0])+(hash(ei*19+k,98)-.5)*.3);F.setPosition(x,0,z);cur=Q[(x>20?1:0)+(z>10?2:0)];K[it[0]](hash(ei*23+k,94));n++;if(inM){const L=BG17.pp[id]=BG17.pp[id]||{};(L[it[0]]=L[it[0]]||[]).length<3&&L[it[0]].push([+x.toFixed(1),+z.toFixed(1),+e.n[0].toFixed(2),+e.n[1].toFixed(2)])}}});
+    const ang=Math.atan2(-e.n[1],e.n[0])+(hash(ei*19+k,98)-.5)*.3;F.makeRotationY(ang);F.setPosition(x,0,z);cur=Q[(x>20?1:0)+(z>10?2:0)];const i0=cur.P.length;K[it[0]](hash(ei*23+k,94));n++;{const ca=Math.cos(ang),sa=Math.sin(ang),A=cur.P;let x0=9,x1=-9,z0=9,z1=-9;for(let i=i0;i<A.length;i+=3){if(A[i+1]>1.1)continue;const dx=A[i]-x,dz=A[i+2]-z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;if(lx<x0)x0=lx;if(lx>x1)x1=lx;if(lz<z0)z0=lz;if(lz>z1)z1=lz}if(x1>x0){const cx=(x0+x1)/2,cz=(z0+z1)/2;((BG17.rect=BG17.rect||{})[id]=BG17.rect[id]||[]).push([x+cx*ca+cz*sa,z-cx*sa+cz*ca,(x1-x0)/2,(z1-z0)/2,ang])}}if(inM){const L=BG17.pp[id]=BG17.pp[id]||{};(L[it[0]]=L[it[0]]||[]).length<3&&L[it[0]].push([+x.toFixed(1),+z.toFixed(1),+e.n[0].toFixed(2),+e.n[1].toFixed(2)])}}});
   if(!propM){propM=new THREE.MeshLambertMaterial({vertexColors:true});paint(propM,'bg17pr','diffuseColor.rgb*=(.86+.28*bgN(vBw.xz*1.7+vBw.y*2.3))*mix(.66,1.,smoothstep(0.,.3,vBw.y));')}
   let tri=0;for(const q of Q){if(!q.P.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(q.C,3));
    const m=new THREE.Mesh(g,propM);m.receiveShadow=true;m.name='bg17props';grp.add(m);tri+=q.P.length/9}
@@ -11113,6 +11129,21 @@ if(AL17.M)try{(()=>{
 //    줄무늬·단색 천 차양과 그 앞 드림, 차양 밑에 걸어 둔 옷, 길가로 내놓은 진열대, 2층까지 붙은 간판. img/kalguksu.jpg(2014, Tmannya, CC BY-SA 3.0)에서 스테인리스 조리대·양푼·파란 소쿠리.
 //    서울시 내 손안에 서울 2025·2026 남대문시장 기사(mediahub.seoul.go.kr/archives/2020360)에서 갈치골목 가게 앞 불판의 뚝배기 갈치조림 줄과 쌓아 둔 생선구이, 칼국수골목의 긴 의자, 진열대의 만두·꽈배기.
 //    차림과 값은 게임 차림표(CAT)에 이미 있는 것만 쓴다. 놓은 자리와 개수, 앞면이 없던 벽의 업종은 연출이다. 끄기: #alley=nofront 또는 localStorage ndm-al17f="off" (둘 다 끄기 #alley=old)
+// 3) 햇빛에 하얗게 날아가던 밝은 면 누르기 (2026-12-24, 공개판 점검 7차 7번): 이 장면은 하늘빛과 햇빛을 더하면 밝기가 1을 훌쩍 넘어, 바탕이 밝은 가게 앞면 그림(식당 차림표·안경점·만두집)과
+//    유리창 가게의 밝은 벽판이 해를 받으면 통째로 흰색으로 잘리고, 그늘에서도 희뿌옇게 떠 진열이 묻혔다. 새 물체·새 그림 없이 이 재질들만 고친다.
+//    ① 가게 앞면 그림: 흰색에 가까운 바탕(세 색 중 가장 낮은 값이 .45~.7 위)만 36% 낮춘다. 차림표·그릇·벽의 밝기 차이와 색 짙은 진열, 밤 불빛 그림은 그대로.
+//    ② 앞면과 유리창 가게 안팎: 빛을 받은 뒤 밝기가 문턱(앞면 .6, 유리창 가게 .45)을 넘는 부분을 부드럽게 눌러 색이 남게 한다(가장 밝아도 .9쯤).
+//    끄기: #alley=nosoft 또는 localStorage ndm-al17s="off"
+AL17.soft=()=>{try{if(/[#&]alley=(old|nosoft)/.test(location.hash)||localStorage.getItem('ndm-al17s')==='off')return;
+ const KK=(t,top)=>'\n{vec3 wfC=gl_FragColor.rgb-totalEmissiveRadiance;float wfL=max(wfC.r,max(wfC.g,wfC.b));if(wfL>'+t+')wfC*=('+t+'+'+(top-t).toFixed(2)+'*(1.-exp(-(wfL-'+t+')*'+(1/(top-t)).toFixed(2)+')))/wfL;gl_FragColor.rgb=wfC+totalEmissiveRadiance;}\n',K=KK(.45,.9),K2=KK(.6,.92),T='#include <tonemapping_fragment>',
+  A='\n{float wfK=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=1.-.36*smoothstep(.45,.7,wfK);}\n',MF='#include <map_fragment>',done=new Set();
+ const soft=(m,tex)=>{if(!m||done.has(m)||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial))return;done.add(m);const p=m.onBeforeCompile,k=m.customProgramCacheKey;
+  m.onBeforeCompile=function(sh,r){if(p)p.call(this,sh,r);let f=sh.fragmentShader.replace(T,(tex?K2:K)+T);if(tex)f=f.replace(MF,MF+A);sh.fragmentShader=f};m.customProgramCacheKey=function(){return(k?k.call(this):'')+(tex?'|al17sA':'|al17s')};m.needsUpdate=true};
+ const each=(o,tex)=>{if(o&&o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>soft(m,tex))};
+ if(typeof frontMat!=='undefined'){soft(frontMat,1);scene.children.forEach(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.src===frontMat)soft(o.material,1)})}if(typeof SF9!=='undefined')SF9.M.forEach(o=>each(o,1));if(AL17.G)each(AL17.G.front,1);
+ if(typeof INTG!=='undefined')INTG.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;let a=o;while(a&&a!==INTG){if(a.userData&&a.userData.pg)return;a=a.parent}(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&(m.isMeshLambertMaterial||m.isMeshPhongMaterial))soft(m)})});
+ AL17.n.soft=done.size}catch(e){console.warn('AL17 soft',e);AL17.errS=String(e&&e.message||e)}};
+if(!AL17.F)setTimeout(AL17.soft,0);
 if(AL17.F)setTimeout(()=>{try{(()=>{
  let sd=1717;const rr=()=>{sd=sd*16807%2147483647;return(sd-1)/2147483646},pk=a=>a[(rr()*a.length)|0];
  // ---- ① 뒤집힌 면 바로잡기: 새 메시 없이 자리만 맞바꾼다 ----
@@ -11182,7 +11213,7 @@ if(AL17.F)setTimeout(()=>{try{(()=>{
   const ry=Math.atan2(s.n[0],s.n[1]);for(const t of[t0+.05,t1-.05]){const p=O(s,t,.86,2.62);put(bx(.035,.035,1.66),'#6b6f73',p[0],p[1],p[2],ry,.24)}}
  const awm=scene.children.find(o=>o.isMesh&&o.material&&o.material.map===stripeTex);G.awn=mk(AP,AU,awm.material,true);AL17.n.awn=nA;AL17.n.val=nV;
  // ---- 길가 진열대와 조리대: 벽에서 45 cm 안쪽 ----
- let nT=0,nK=0;const base=(s,t,w,col,top,h=.78,dp=.36)=>{const ry=Math.atan2(s.n[0],s.n[1]),o=s.o+dp/2+.01,p=O(s,t,o,0);put(bx(w,h,dp),col,p[0],h/2,p[2],ry);put(bx(w+.04,.04,dp+.04),top,p[0],h+.02,p[2],ry);return[ry,o,h+.04]};
+ let nT=0,nK=0;const base=(s,t,w,col,top,h=.78,dp=.36)=>{const ry=Math.atan2(s.n[0],s.n[1]),o=s.o+dp/2+.01,p=O(s,t,o,0);put(bx(w,h,dp),col,p[0],h/2,p[2],ry);put(bx(w+.04,.04,dp+.04),top,p[0],h+.02,p[2],ry);(AL17.rect=AL17.rect||[]).push([p[0],p[2],w/2+.02,dp/2+.02,ry]);return[ry,o,h+.04]};
  const on=(s,t,o,y,geo,col,ry)=>{const p=O(s,t,o,y);put(geo,col,p[0],p[1],p[2],ry)};
  const pot=cy(.1,.085,.1,7),red=cy(.088,.088,.012,7),fish=bx(.3,.03,.075),tray=bx(.42,.03,.3),stm=cy(.17,.17,.12,8),bun=new THREE.IcosahedronGeometry(.055,0),bw=cy(.14,.07,.08,7),bwi=cy(.125,.125,.012,7),tw=bx(.2,.04,.05);
  for(const s of S){if(s.gap<3||s.cell==='shut')continue;const e=s.old>=0?edges[s.old]:null,c=s.cell;
@@ -11205,7 +11236,58 @@ if(AL17.F)setTimeout(()=>{try{(()=>{
   AL17.n.cloth=n;if(n)G.cloth=mk(HP,HU,new THREE.MeshLambertMaterial({color:'#ffffff',map:t,alphaTest:.5,side:THREE.DoubleSide}),false)}
  // ---- 2층 간판(2024·2026 사진처럼 위층까지): 이미 있는 간판 그림을 다시 쓴다 ----
  if(hsM){const SP=[],SU=[];let n=0;for(const s of S){if(s.old<0||s.gap<3.4||s.b.h<9||s.len<4||hash(s.old,31)>.55)continue;const T=TRADE[s.kind]||[],w0=T[Math.floor(hash(s.old,33)*T.length)],[bg]=SC[s.kind]||SC.other,r=hAtlas.map.get(w0+'|'+bg);if(!r)continue;const w=Math.min(s.len-.6,4.6),t0=Math.min(s.len-w,Math.max(1.3,(s.len-w)*hash(s.old,35))),y=5.35;const p=at(s,t0),q=at(s,t0+w);ends(s)?quad(p,q,y,y+.95,s.n,.12,r,SP,SU):quad(q,p,y,y+.95,s.n,.12,r,SP,SU);n++}AL17.n.sign2=n;if(n)G.sign2=mk(SP,SU,hsM.material,false)}
- AL17.S=S;AL17.okF=1})()}catch(e){console.warn('AL17 front',e);AL17.errF=String(e&&e.message||e)}},0);
+ AL17.S=S;AL17.okF=1})()}catch(e){console.warn('AL17 front',e);AL17.errF=String(e&&e.message||e)}AL17.soft()},0);
+
+// ========== NW18: 사람이 밟으면 안 되는 바닥 자리 목록 (배경팀, 2026-12-24) ==========
+// 사용자 제보(2026-12-24): 시장 바닥에 펼친 깔개와 물건 위로 사람들이 지나다니고 구경꾼이 그 위에 선다.
+// 배경팀은 자리 목록만 내놓고, 걸음 코드는 NPC 감정 스레드(JP21)가 이 목록을 읽어 고친다. 이 블록은 아무것도 그리지 않고 아무도 움직이지 않는다.
+//   window.NOWALK = [{x,z,hw,hd,ry,era,k}]  중심(x,z), 반폭 hw·반깊이 hd(둘 다 0.3 m 여유 포함), 회전 ry(라디안, three.js의 rotation.y와 같은 방향), 시대 'now'|'1897'|'1950'|'1970'
+//   점 (px,pz)가 안에 있는지: dx=px-x, dz=pz-z, lx=dx*cos(ry)-dz*sin(ry), lz=dx*sin(ry)+dz*cos(ry) 일 때 |lx|<=hw 이고 |lz|<=hd.  같은 계산: NOWALK.hit(px,pz,시대) → 그 사각형 또는 null
+//   NOWALK.v 는 목록이 바뀔 때마다 1씩 는다(시대를 처음 열 때, 물건이 뒤늦게 놓일 때). k는 종류: stall(좌판 묶음) mat(깔개) thing(바닥 물건) prop(벽 발치 소품) table(길가 진열대·조리대)
+// 담는 것: 옛 세 시대는 그 시대 묶음(ERA_G) 안에서 바닥에 닿아 있는 낮은 것(좌판, 깔개, 독·궤짝·함지, 앉은 상인)을 모양에서 직접 잰다. 움직이는 탈것·수레, 건물·성벽·나무처럼 높은 것, 5 m보다 큰 것은 뺀다.
+//   배경팀 거리 소품(BG17)과 현재 시대 길가 진열대·조리대(AL17)는 놓을 때 적어 둔 자리를 쓴다. 현재 시대의 수레·포장마차는 게임이 이미 따로 막고 있어 넣지 않았다.
+// 확인용: 주소 끝 #nowalk=show 로 열면 지금 시대의 사각형을 붉게 그린다(평소에는 그리지 않음).
+const NOWALK=[];window.NOWALK=NOWALK;NOWALK.v=0;NOWALK.pad=.3;NOWALK.n={};
+NOWALK.hit=(px,pz,e)=>{for(const r of NOWALK){if(r.era!==e)continue;const dx=px-r.x,dz=pz-r.z;if(Math.abs(dx)>r.R||Math.abs(dz)>r.R)continue;const c=Math.cos(r.ry),s=Math.sin(r.ry);if(Math.abs(dx*c-dz*s)<=r.hw&&Math.abs(dx*s+dz*c)<=r.hd)return r}return null};
+try{(()=>{
+ const PAD=NOWALK.pad,v=new THREE.Vector3(),m4=new THREE.Matrix4(),bx=new THREE.Box3(),movers=new WeakSet(),last=new WeakMap();
+ const drop=e=>{for(let i=NOWALK.length-1;i>=0;i--)if(NOWALK[i].era===e)NOWALK.splice(i,1)};
+ const add=(e,x,z,hw,hd,ry,k)=>{if(!(hw>0&&hd>0)||!isFinite(x+z+hw+hd+ry))return;hw+=PAD;hd+=PAD;NOWALK.push({x:+x.toFixed(2),z:+z.toFixed(2),hw:+hw.toFixed(2),hd:+hd.toFixed(2),ry:+ry.toFixed(3),era:e,k,R:+Math.hypot(hw,hd).toFixed(2)})};
+ // 바닥 자국: o 아래 메시들의 꼭짓점 가운데 높이 yMax 아래 것만, ry만큼 돌린 틀에서 잰 네모. [중심x, 중심z, 반폭, 반깊이, 가장 낮은 y, 가장 높은 y]
+ const foot=(o,ry,yMax=1.1)=>{const c=Math.cos(ry),s=Math.sin(ry);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9,n=0;
+  const one=(g,M)=>{const p=g.attributes.position;if(!p)return;const st=Math.max(1,Math.floor(p.count/600));for(let i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(M);if(v.y<y0)y0=v.y;if(v.y>y1)y1=v.y;if(v.y>yMax)continue;const lx=v.x*c-v.z*s,lz=v.x*s+v.z*c;if(lx<x0)x0=lx;if(lx>x1)x1=lx;if(lz<z0)z0=lz;if(lz>z1)z1=lz;n++}};
+  o.traverse(q=>{if(!q.isMesh||q.isSkinnedMesh||!q.geometry)return;let a=q;while(a&&a!==o){if(!a.visible)return;a=a.parent}if(!q.visible)return;const mt=Array.isArray(q.material)?q.material[0]:q.material;if(mt&&mt.transparent&&mt.opacity<.5)return;
+   if(q.isInstancedMesh){if(q.count>300)return;for(let i=0;i<q.count;i++){q.getMatrixAt(i,m4);m4.premultiply(q.matrixWorld);one(q.geometry,m4)}}else one(q.geometry,q.matrixWorld)});
+  if(n<3||x1<=x0||z1<=z0)return null;const cx=(x0+x1)/2,cz=(z0+z1)/2;return[cx*c+cz*s,-cx*s+cz*c,(x1-x0)/2,(z1-z0)/2,y0,y1]};
+ const okSize=f=>f&&f[4]<.35&&f[2]*2<=5&&f[3]*2<=5&&f[2]*f[3]*4>=.03;
+ const scanEra=e=>{const G=typeof ERA_G!=='undefined'&&ERA_G[e];if(!G)return;G.updateMatrixWorld(true);drop(e);const mv=new Set((typeof cars!=='undefined'?cars:[]).map(c=>c.g));let nS=0,nT=0;
+  for(const c of G.children){if(!c.visible||mv.has(c)||movers.has(c)||c.name==='bg17props'||c.isSprite||c.isLine||c.isPoints)continue;const ud=c.userData||{};if(ud.kind!==undefined||ud.len!==undefined||ud.pg)continue;
+   const w=c.getWorldPosition(v),key=w.x.toFixed(2)+','+w.z.toFixed(2),was=last.get(c);last.set(c,key);if(was!==undefined&&was!==key){movers.add(c);continue}
+   if(c.isGroup){const f=foot(c,c.rotation.y);if(!f)continue;if(f[2]*2<=7&&f[3]*2<=7){if(f[4]<.35){add(e,f[0],f[1],f[2],f[3],c.rotation.y,'stall');nS++}continue}
+    for(const q of c.children){if(!q.isMesh&&!q.isGroup)continue;const h=foot(q,c.rotation.y+(q.rotation?q.rotation.y:0));if(okSize(h)&&h[5]<=2.6){add(e,h[0],h[1],h[2],h[3],c.rotation.y+q.rotation.y,h[5]<.06?'mat':'thing');nT++}}}
+   else if(c.isMesh&&!c.isSkinnedMesh){if(c.isInstancedMesh){if(c.count>300)continue;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();const b=c.geometry.boundingBox;
+      for(let i=0;i<c.count;i++){c.getMatrixAt(i,m4);m4.premultiply(c.matrixWorld);bx.copy(b).applyMatrix4(m4);if(bx.min.y>=.35||bx.max.y>1.6)continue;const hw=(bx.max.x-bx.min.x)/2,hd=(bx.max.z-bx.min.z)/2;if(hw*2>5||hd*2>5||hw*hd*4<.03)continue;add(e,(bx.min.x+bx.max.x)/2,(bx.min.z+bx.max.z)/2,hw,hd,0,bx.max.y<.06?'mat':'thing');nT++}continue}
+    const f=foot(c,c.rotation.y);if(!okSize(f)||f[5]>1.6)continue;const flat=f[5]<.06;if(flat&&f[2]*f[3]*4>8)continue;add(e,f[0],f[1],f[2],f[3],c.rotation.y,flat?'mat':'thing');nT++}}
+  let nP=0;if(typeof BG17!=='undefined'&&BG17.rect&&BG17.rect[e]&&G.children.some(c=>c.name==='bg17props'&&c.visible))for(const r of BG17.rect[e]){add(e,r[0],r[1],r[2],r[3],r[4],'prop');nP++}
+  // 다른 네모 안에 통째로 든 작은 네모는 뺀다(깔개 위의 물건 등)
+  const L=NOWALK.filter(r=>r.era===e),gone=new Set();for(const a of L){if(a.k==='stall')continue;for(const b of L){if(a===b||gone.has(b)||b.hw*b.hd<=a.hw*a.hd)continue;const c=Math.cos(b.ry),s=Math.sin(b.ry),ca=Math.cos(a.ry),sa=Math.sin(a.ry);let inn=true;
+    for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const lx=i*a.hw,lz=j*a.hd,px=a.x+lx*ca+lz*sa-b.x,pz=a.z-lx*sa+lz*ca-b.z;if(Math.abs(px*c-pz*s)>b.hw+.01||Math.abs(px*s+pz*c)>b.hd+.01){inn=false;break}}if(inn){gone.add(a);break}}}
+  if(gone.size)for(let i=NOWALK.length-1;i>=0;i--)if(gone.has(NOWALK[i]))NOWALK.splice(i,1);
+  NOWALK.n[e]='좌판 '+nS+' · 바닥 물건 '+nT+' · 소품 '+nP+' · 겹침 뺌 '+gone.size+' → '+NOWALK.filter(r=>r.era===e).length;NOWALK.v++;sig[e]=sigOf(G)};
+ const scanNow=()=>{drop('now');let n=0;if(typeof AL17!=='undefined'&&AL17.rect)for(const r of AL17.rect){add('now',r[0],r[1],r[2],r[3],r[4],'table');n++}NOWALK.n.now='길가 진열대·조리대 '+n;NOWALK.v++};
+ const sig={},sigOf=G=>{let s=G.children.length;for(const c of G.children)if(c.visible)s+=31;return s};
+ NOWALK.scan=e=>{try{e==='now'?scanNow():scanEra(e)}catch(x){console.warn('NW18 scan',x);NOWALK.err=String(x&&x.message||x)}};
+ {const b0=buildEra;buildEra=function(id){const g=b0(id);NOWALK.scan(id);return g}}
+ if(typeof ERA_G!=='undefined')for(const k in ERA_G)NOWALK.scan(k);
+ setTimeout(()=>NOWALK.scan('now'),60);
+ // 뒤늦게 놓이는 물건(시대별 이벤트 소품)과 움직이는 수레를 가려내려고, 그 시대에 있는 동안 3초마다 묶음이 달라졌는지만 본다
+ let prev='';setInterval(()=>{try{if(typeof era==='undefined'||era==='now'||!ERA_G[era])return;const G=ERA_G[era];if(era!==prev){prev=era;NOWALK.scan(era);setTimeout(()=>NOWALK.scan(era),1500);return}if(sig[era]!==sigOf(G))NOWALK.scan(era)}catch(x){}},3000);
+ // 확인용 그림
+ let SG=null,sv=-1,se='';const show=()=>{try{if(sv===NOWALK.v&&se===era)return;sv=NOWALK.v;se=era;if(SG){scene.remove(SG);SG.geometry.dispose();SG=null}const P=[];for(const r of NOWALK){if(r.era!==era)continue;const c=Math.cos(r.ry),s=Math.sin(r.ry),q=(lx,lz)=>[r.x+lx*c+lz*s,.07,r.z-lx*s+lz*c],A=q(-r.hw,-r.hd),B=q(r.hw,-r.hd),C=q(r.hw,r.hd),D=q(-r.hw,r.hd);P.push(...A,...C,...B,...A,...D,...C)}
+   if(!P.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));SG=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ff2a2a',transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));SG.renderOrder=9;scene.add(SG)}catch(x){}};
+ NOWALK.show=show;if(/[#&]nowalk=show/.test(location.hash))setInterval(show,1000);
+})()}catch(e){console.warn('NW18',e);NOWALK.err=String(e&&e.message||e)}
+// ========== NW18 end ==========
 
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
@@ -11218,7 +11300,7 @@ function tickBody(){
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9||!!(window.AD10&&AD10.on&&AD10.run),sp=(run?12:5.5)*(BOOST>0?1.3:1)*(window.__spK||1);
   if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
-  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{/* MV19 (v10.230): slide along walls: smallest free turn first, on the side used last time, and the step shortened to its share along that turn (cos), so running beside a wall no longer zigzags 8-40 cm */let ok=false;const M19=window.MV19||(window.MV19={s:1});o19:for(const a of[.15,.3,.5,.75,1,1.25,1.4])for(const r of[a*M19.s,-a*M19.s]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt*c2,mz=pos.z+(-vx*s2+vz*c2)*sp*dt*c2;if(free(mx,mz)){pos.x=mx;pos.z=mz;M19.s=r<0?-1:1;ok=true;break o19}}if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
+  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{/* MV19 (v10.230): slide along walls: smallest free turn first, on the side used last time, and the step shortened to its share along that turn (cos), so running beside a wall no longer zigzags 8-40 cm */let ok=false;const M19=window.MV19||(window.MV19={s:1});o19:for(const a of[.15,.3,.5,.75,1,1.25,1.4])for(const r of[a*M19.s,-a*M19.s]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt*c2,mz=pos.z+(-vx*s2+vz*c2)*sp*dt*c2;if(free(mx,mz)){/* v10.239: in a V-shaped nook the two walls sent the player back and forth every frame (1897 창내장): a slide that turns straight back on the last one, within 0.3 s, is skipped, and if only such slides are left the player just stops */const ex=mx-pos.x,ez=mz-pos.z,n19=performance.now();if(M19.t&&n19-M19.t<300&&ex*M19.lx+ez*M19.lz<0){M19.rv=1;continue}pos.x=mx;pos.z=mz;M19.s=r<0?-1:1;M19.lx=ex;M19.lz=ez;M19.t=n19;ok=true;break o19}}if(!ok&&M19.rv){ok=true;M19.t=performance.now()}M19.rv=0;if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
   let followAnim=0;if(tour&&tour.follow&&m<=.05&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
    if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
@@ -12673,8 +12755,8 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
  const cs=new THREE.Vector3(),cO=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
  let cq=null;const _cc=camClear;camClear=function(tgt,dir,far){let best=_cc(tgt,dir,far);if(!CG10.on||window.__in)return best;
   // ray work runs at most every 0.1 s for the main camera; in between the last answer is reused while the camera has barely moved
-  const nw=performance.now();if(cq&&nw-cq.t<100&&Math.abs(cq.x-tgt.x)+Math.abs(cq.z-tgt.z)<.3&&Math.abs(cq.dx-dir.x)+Math.abs(cq.dz-dir.z)<.08)return Math.min(best,cq.b);const b0=best;try{const end=cO.copy(tgt).addScaledVector(dir,best),C=list(tgt,end);if(C.length){cs.crossVectors(dir,UP).normalize();
-   for(const s of[0,.3,-.3]){const o=cO.copy(tgt).addScaledVector(cs,s);RC.set(o,dir);RC.near=.05;RC.far=best;const h=RC.intersectObjects(C,false)[0];if(h&&h.distance-.35<best){best=Math.max(.45,h.distance-.35);CG10.n.pull++}}}}catch(e){}cq={t:nw,x:tgt.x,z:tgt.z,dx:dir.x,dz:dir.z,b:best<b0?best:1e9};return best};
+  const nw=performance.now();if(!CG10.nc&&cq&&nw-cq.t<100&&Math.abs(cq.x-tgt.x)+Math.abs(cq.z-tgt.z)<.3&&Math.abs(cq.dx-dir.x)+Math.abs(cq.dz-dir.z)<.08)return Math.min(best,cq.b);const b0=best;try{const end=cO.copy(tgt).addScaledVector(dir,best),C=list(tgt,end);if(C.length){cs.crossVectors(dir,UP).normalize();
+   for(const s of[0,.3,-.3]){const o=cO.copy(tgt).addScaledVector(cs,s);RC.set(o,dir);RC.near=.05;RC.far=best;const h=RC.intersectObjects(C,false)[0];if(h&&h.distance-.35<best){best=Math.max(.45,h.distance-.35);CG10.n.pull++}}}}catch(e){}if(!CG10.nc)cq={t:nw,x:tgt.x,z:tgt.z,dx:dir.x,dz:dir.z,b:best<b0?best:1e9};return best};
  // v10.137 tight alleys (1950s shacks, narrow lanes): when the camera has to come in closer than ~1.8 m the view is mostly wall and the
  // player hides. While the player stands still (card open, listening), the camera swings slowly round to the most open side of the alley,
  // the way a game's spring-arm camera does. A drag, a shot or walking stops it; the player's own turn always wins.
@@ -12691,6 +12773,32 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
   const d0=clearAlong(TG,dir(0),dist);if(d0>=Math.min(1.8,dist*.45))return;
   let bo=0,bs=d0;for(const o of[.45,-.45,.9,-.9,1.4,-1.4,1.95,-1.95,2.5,-2.5,Math.PI]){const d=clearAlong(TG,dir(o),dist),sc=d-Math.abs(o)*.35;if(sc>bs+.8&&d>d0+1.2){bs=sc;bo=o}}
   if(bo){SW.ty=yaw+bo;CG10.n.swing=(CG10.n.swing||0)+1}};
+ // v10.239 CM11: in a tight corner (1897 창내장, 1950 shack lanes) the spring arm used to fold right into the player's head (under .95 m the
+ // body hides), so the screen showed only a wall. Now, when the arm would be short, the camera rises and, if it must, leans a little to the side,
+ // looking down over the shoulder. Only this frame's direction changes; the player's own yaw and pitch stay theirs. Eases in and out.
+ const LF={lift:0,side:0,tl:0,ts:0,t:0,n:0};CG10.lift=LF;
+ const LD=new THREE.Vector3();const ldir=(dir,l,s)=>{const p0=Math.asin(Math.max(-1,Math.min(1,dir.y))),y0=Math.atan2(dir.x,dir.z),p=Math.min(1.25,p0+l),y=y0+s;return LD.set(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p))};
+ // a raised camera must still see the head (an awning edge can hide it while the chest is clear)
+ const HP=new THREE.Vector3();const headOK=(tgt,d,len)=>{try{HP.copy(tgt).addScaledVector(d,len);return los(HP,pHead())}catch(e){return true}};
+ // standing still, the alley swing (SW above) turns the view to the open side itself: then only rise and lean a little, so the two never pull against each other
+ const SWI=()=>{try{return !userMoving()&&!drag}catch(e){return false}};
+ const _cc3=camClear;CG10.cc3=_cc3;camClear=function(tgt,dir,far){
+  if(dir!==camDir||!CG10.on||window.__in||drive||ride||(SHOT&&SHOT.on)||far<2.5)return _cc3(tgt,dir,far);
+  const need=Math.min(2.4,far*.6),nw=performance.now();
+  const mv=Math.abs(tgt.x-(LF.x||0))+Math.abs(tgt.z-(LF.z||0))+Math.abs(dir.x-(LF.dx||0))*3+Math.abs(dir.z-(LF.dz||0))*3;
+  if(nw-LF.t>(mv>.25||LF.bad?120:700)){LF.bad=0;LF.t=nw;CG10.nc=1;LF.x=tgt.x;LF.z=tgt.z;LF.dx=dir.x;LF.dz=dir.z;const d0=_cc3(tgt,dir,far);LF.d0=+d0.toFixed(2);
+   if(d0>=need){LF.tl=0;LF.ts=0}
+   else{let bl=0,bs=0,bd=d0,found=0;
+    for(const s of(SWI()?[0,.45,-.45,.9,-.9]:[0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,2.6,-2.6])){for(const l of(Math.abs(s)>1?[.25,.6]:[.3,.55,.8,1.05])){const d=_cc3(tgt,ldir(dir,l,s),far);if(d>=need&&headOK(tgt,LD,d)){if(!found||Math.abs(s)*1.5+l<Math.abs(bs)*1.5+bl){bl=l;bs=s;bd=d;found=1}break}if(!found&&d>bd+.3){bd=d;bl=l;bs=s}}if(found)break}
+    // keep the last good side for a moment if nothing better turns up (the player wobbles a few cm in a nook)
+    if(!found&&LF.tl&&nw-(LF.gt||0)<1200){const d=_cc3(tgt,ldir(dir,LF.tl,LF.ts),far);if(d>=need*.7&&d>bd&&headOK(tgt,LD,d)){bd=d;bl=LF.tl;bs=LF.ts}}
+    LF.bd=+bd.toFixed(2);LF.tl=bd>d0+.3?bl:0;LF.ts=bd>d0+.3?bs:0;if(LF.tl){LF.n++;LF.gt=nw}}CG10.nc=0}
+  const dtr=Math.min(.1,(nw-(LF.last||nw))/1000);LF.last=nw;const k=1-Math.exp(-dtr*(LF.tl>LF.lift?6:3));LF.lift+=(LF.tl-LF.lift)*k;LF.side+=(LF.ts-LF.side)*k;if(Math.abs(LF.lift)<.01&&!LF.tl){LF.lift=0;LF.side=0}
+  if(LF.lift>.01||Math.abs(LF.side)>.01){CG10.nc=1;const base=LD.copy(dir).clone();dir.copy(ldir(base,LF.lift,LF.side));let r=_cc3(tgt,dir,far);
+   // easing across a wall would fold the camera into the player: jump straight to the clear side instead
+   if(r<1.2&&LF.tl&&(Math.abs(LF.tl-LF.lift)>.02||Math.abs(LF.ts-LF.side)>.02)){const d2=_cc3(tgt,ldir(base,LF.tl,LF.ts),far);if(d2>r+.5){LF.lift=LF.tl;LF.side=LF.ts;dir.copy(LD);r=d2}}
+   if(r<1.2)LF.bad=1;CG10.nc=0;return r}
+  const r0=_cc3(tgt,dir,far);if(r0<1.2)LF.bad=1;return r0};
  // the docent stands at least an arm's length off walls, so we see the person and not just the wall behind
  const clr=(x,z)=>{let n=0;for(let j=0;j<16;j++){const a=j/16*6.2832;if(free(x+Math.cos(a)*1.2,z+Math.sin(a)*1.2))n++}return n};
  const _ds=docSpot;docSpot=function(f,fx,fz){const r0=_ds(f,fx,fz);if(!CG10.on||!r0||f.id==='gate')return r0;if(clr(r0[0],r0[1])>=14)return r0;
@@ -14244,6 +14352,39 @@ emoT=function(txt){txt=String(txt==null?'':txt);if(emoTex[txt])return emoTex[txt
 // check: does every line fit inside its bubble? (used by the test)
 BU22.fit=function(txt){emoT(txt);const t=emoTex[txt],u=t.bu22,c=t.image,g=c.getContext('2d');g.font='bold '+u.fs+'px sans-serif';const L=u.L;return{W:c.width,H:c.height,L,fs:u.fs,lines:u.lines}};
 BU22.sum=()=>({...BU22.st});
+
+// ---- v10.2xx JP21 part 2 (strategy team path survey + user: "people walk over the goods in the market") ----
+// (1) A walk path can be blocked across its whole width for a stretch (now: 4 stretches, 1897: 6; e.g. path 21, 51 m at x 355 z -183).
+//     Walkers walked into it, ground against the far side and were thrown out. At the start of each era every walk path is scanned
+//     once (0.5 m steps, all lanes, a few paths per frame); a fully blocked stretch is treated like the end of the path: a walker
+//     turns back about 1.5 m before it. Paths and ground are not changed.
+// (2) Ground stalls, mats and goods: the background team lists them as window.NOWALK=[{x,z,hw,hd,ry,era}]. Path walkers and plaza
+//     strollers treat them as blocked (only while their own walking is worked out, so the player is not affected), and anyone
+//     standing or walking a line on one (onlookers, line walkers) is moved to just outside its edge.
+const JP21P={B:new Map(),era:'',q:[],st:{scan:0,turn:0,out:0,runs:0},on:1,n:0};window.JP21P=JP21P;
+JP21P.mats=()=>{const L=window.NOWALK;if(!Array.isArray(L))return[];return L.filter(r=>r&&(!r.era||r.era===era))};
+function jp21In(r,x,z,m){const c=Math.cos(-(r.ry||0)),s=Math.sin(-(r.ry||0)),dx=x-r.x,dz=z-r.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<r.hw+(m||0)&&Math.abs(lz)<r.hd+(m||0)}
+JP21P.npc=0;
+{const _bl=blocked;blocked=function(x,z){if(_bl(x,z))return true;if(JP21P.npc&&JP21P.on){const M=JP21P.mc;if(M&&M.length)for(const r of M)if(jp21In(r,x,z))return true}return false}}
+// the path walkers' and plaza strollers' turn: sepTick runs right before it, carsTick right after
+{const _s=sepTick;sepTick=function(dt){JP21P.mc=JP21P.mats();JP21P.npc=1;return _s(dt)}}
+{const _c=carsTick;carsTick=function(dt){JP21P.npc=0;return _c(dt)}}
+function jp21Scan(w){const hw=Math.max(1,Math.min(3.5,(w.w||3)*.5)),R=[];let run=null;JP21P.npc=1;JP21P.mc=JP21P.mats();
+ try{for(let s=0;s<=w.L;s+=.5){let ok=false;for(let c=-hw;c<=hw+.01;c+=.35){const[x,z]=walkPos({path:w,s,lat:c,dir:1});if(free(x,z)){ok=true;break}}if(!ok){if(!run)run=[s,s];run[1]=s}else if(run){R.push([run[0]-.25,run[1]+.25]);run=null}}if(run)R.push([run[0]-.25,run[1]+.25])}finally{JP21P.npc=0}
+ return R}
+function jp21PTick(){if(!JP21P.on||typeof walkPaths==='undefined')return;const key=era+'|'+(JP21P.mats().length);
+ if(JP21P.era!==key){JP21P.era=key;JP21P.B.clear();JP21P.q=walkPaths.slice();JP21P.st.runs=0}
+ for(let k=0;k<3&&JP21P.q.length;k++){const w=JP21P.q.shift();const R=jp21Scan(w);JP21P.st.scan++;if(R.length){JP21P.B.set(w,R);JP21P.st.runs+=R.length}}
+ // turn back before a blocked stretch (any walker on that path, near or far), unless already inside one (then let them walk out)
+ if(JP21P.B.size)for(const n of npcs){if(!n||!n.path||n.stop>0)continue;const R=JP21P.B.get(n.path);if(!R)continue;const s=n.s,a=s+n.dir*1.5;let inNow=false,ahead=false;for(const[s0,s1]of R){if(s>=s0&&s<=s1)inNow=true;if((n.dir>0&&s<s0&&a>=s0)||(n.dir<0&&s>s1&&a<=s1))ahead=true}
+  if(ahead&&!inNow){n.dir*=-1;n.stk=0;n.wt8=0;n.stop=Math.max(n.stop||0,.3);JP21P.st.turn++}}
+ // anyone standing on (or a line walker crossing) a ground stall: step out to just past its nearest edge
+ const M=JP21P.mats();if(M.length&&(JP21P.n=(JP21P.n+1)%3)===0){for(const L of[idlers,EWALK,plazaWalkers,typeof crowd!=='undefined'?crowd:[]])for(const P of L){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.act==='cook'||P.act==='staff')continue;const g=P.g.position;
+   for(const r of M){if(!jp21In(r,g.x,g.z,.25))continue;const c=Math.cos(-(r.ry||0)),s=Math.sin(-(r.ry||0)),dx=g.x-r.x,dz=g.z-r.z;let lx=dx*c-dz*s,lz=dx*s+dz*c;const ex=r.hw+.3-Math.abs(lx),ez=r.hd+.3-Math.abs(lz);
+    if(ex<ez)lx=Math.sign(lx||1)*(r.hw+.3);else lz=Math.sign(lz||1)*(r.hd+.3);const c2=Math.cos(r.ry||0),s2=Math.sin(r.ry||0),nx=r.x+lx*c2-lz*s2,nz=r.z+lx*s2+lz*c2;
+    if(free(nx,nz)){g.x=nx;g.z=nz;if(P.w8&&P.w8.wait>0){}JP21P.st.out++}break}}}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{jp21PTick()}catch(e){}return _r(s,c)}}
+window.jpIn=jp21In;JP21P.sum=()=>({...JP21P.st,paths:JP21P.B.size,left:JP21P.q.length,mats:JP21P.mats().length});
 
 }
 }
