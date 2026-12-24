@@ -142,3 +142,9 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `cycling(P)`: the player on `drive.c.cyc`, or a peer with a bicycle. "Sitting" was read from both thighs being raised past 1 rad; on pedals that is true only for part of each turn, so the skirt jumped between two shapes. On a bicycle `sit` is off, the hands stay where the game puts them and the legs keep their full stroke.
 - The front of the skirt lies on each thigh (`CY`: lift, and how far the lower half falls), the back is gathered short over the saddle; a long skirt stands off at the sides.
 - Test: `game/test/bike.js` (WHOS=gy:f5,gy ERA=1970 Y=1.2,-1.6), one turn of the pedals in six pictures.
+
+## v10.256: hands on the handlebar
+
+- `grips()`: the fists are placed from the grips of the bicycle's own steering part, so they follow it when it turns. The curl's centre lies `GRIP.t` along and `GRIP.m + GRIP.R` below the wrist.
+- Everybody's own few per cent of height (`tall`) is applied after the bones, so it moves the hands off anything they were aimed at: it is left out on a bicycle.
+- Test: `game/test/grip.js` (WHOS, ERA); `bike.js` takes the picture height from VH and ends with the rider getting off.
