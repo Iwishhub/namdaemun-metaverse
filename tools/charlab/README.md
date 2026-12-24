@@ -148,3 +148,10 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `grips()`: the fists are placed from the grips of the bicycle's own steering part, so they follow it when it turns. The curl's centre lies `GRIP.t` along and `GRIP.m + GRIP.R` below the wrist.
 - Everybody's own few per cent of height (`tall`) is applied after the bones, so it moves the hands off anything they were aimed at: it is left out on a bicycle.
 - Test: `game/test/grip.js` (WHOS, ERA); `bike.js` takes the picture height from VH and ends with the rider getting off.
+
+## v10.260: far people drawn with less
+- Slow machines never go back to the old bodies (level 4 is gone, levels 2 and 3 keep the tiny new body at any distance). The old bodies take three times the draw calls.
+- `mini(who)`: under `LV[].px` points tall, body and face are one mesh; accessories smaller than about 2 points are hidden; under `LV[].sh` points the figure casts no shadow. Each has a 10 % margin so nothing flickers at the limit.
+- `unseen(P,X)`: people behind a building are not drawn. A wall of `blds` counts only after 15 rays (`CG10.los`) have hit something solid there in this era; until then everybody is drawn. A hidden person is checked every frame, a visible one every 9th. The person's `g.visible` is false only while the picture is drawn. Awnings and stall roofs do not hide anybody.
+- `NB3.occ=0` turns the hiding off, `NB3.un` is the number hidden, `NB3.walls()` the state of the walls.
+- Tests: `test/occ1.js` (picture with and without hiding), `test/move1.js` (the same while walking and turning), `test/mini.js` (pictures), `test/crowd-calls.js` (draw calls by kind).
