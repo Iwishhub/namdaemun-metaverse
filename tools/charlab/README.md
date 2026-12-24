@@ -130,7 +130,7 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Not solved: at level 3 for slow devices the old body has a longer skirt than the new one.
 - Tests: `game/test/eat.js` (AV, F, Y), `eaters.js` (bystanders), `emotes.js`, `ease.js`, `skirt.js`; they need `gr.js` beside them or in the working folder.
 
-## v10.245: the four singers and a knit hem
+## v10.246: the four singers and a knit hem
 
 - The stars' packs are prepared first and their bodies are built without the time budget (`before()`, `warm()`); they keep the detailed model 2.6 times as far as others (`NB3.sn`, 1.2 times on slow devices).
 - Photo pose `fly`: `both()` mode 5, wrists crossed on the chest, so no hand covers a face.
