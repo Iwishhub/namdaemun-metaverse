@@ -1,0 +1,67 @@
+[
+ {
+  "osm": "w344645395",
+  "name": "대한상공회의소",
+  "floors_game": 20,
+  "osm_height": 76.0,
+  "osm_floors": 20,
+  "area": 5137,
+  "area_simplified": 5127,
+  "points": 17,
+  "basis": "OSM 20층·76m, 건축물대장 20층·76.2m",
+  "cx": -297.8,
+  "cz": -132.3
+ },
+ {
+  "osm": "r10658336",
+  "name": "신한은행빌딩",
+  "floors_game": 20,
+  "osm_height": 87.0,
+  "osm_floors": 20,
+  "area": 2011,
+  "area_simplified": 1989,
+  "points": 17,
+  "basis": "OSM 20층·87m, 건축물대장 20층·87.2m",
+  "cx": -210.4,
+  "cz": -167.9
+ },
+ {
+  "osm": "r10658335",
+  "name": "부영빌딩",
+  "floors_game": 25,
+  "osm_height": 105.0,
+  "osm_floors": 25,
+  "area": 1653,
+  "area_simplified": 1649,
+  "points": 18,
+  "basis": "OSM 25층·105m (한 출처)",
+  "cx": -178.0,
+  "cz": -235.2
+ },
+ {
+  "osm": "r10755129",
+  "name": "",
+  "floors_game": 9,
+  "osm_height": 30.0,
+  "osm_floors": null,
+  "area": 979,
+  "area_simplified": 981,
+  "points": 12,
+  "basis": "OSM 높이 30m만 있음 → 3.3m로 나눠 9층(환산)",
+  "cx": -163.6,
+  "cz": -211.0
+ },
+ {
+  "osm": "w502810171",
+  "name": "부영그룹",
+  "floors_game": 16,
+  "osm_height": 61.0,
+  "osm_floors": 16,
+  "area": 1459,
+  "area_simplified": 1461,
+  "points": 8,
+  "basis": "OSM 16층·61m (한 출처)",
+  "cx": -276.9,
+  "cz": -239.0
+ }
+]

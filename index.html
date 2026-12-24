@@ -239,7 +239,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.255</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.258</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -331,6 +331,14 @@ const roads=D.H.trim().split('\n').map(l=>{const[t,n,w,p]=l.split('|');return{t,
 roads.forEach(r=>{if(r.t==='pedestrian'&&/^서울로/.test(r.n))r.sky=1});
 {const r=roads.find(r=>r.sky);if(r){const e=r.p[r.p.length-1];if(Math.hypot(e[0]+126,e[1]-262)<3)r.p.push([-150,273],[-172,283.3])}} // v10.130 서울로를 지도 가장자리 바로 앞까지(사용자 요청)
 const blds=D.B.trim().split('\n').map(l=>{const[lv,n,p]=l.split('|');const pts=pp(p);const f=pts[0],e=pts[pts.length-1];if(pts.length>2&&f[0]===e[0]&&f[1]===e[1])pts.pop();return{lv:+lv||0,n,p:pts}});
+// ---------- CB24 begin: 숭례문 서북쪽에 빠져 있던 건물 5동(대한상공회의소·신한은행빌딩·부영빌딩과 딸린 건물·부영그룹). 사용자 선택 2026-12-24 "가로수와 빠진 건물 모두".
+// 바닥 모양과 층수는 OpenStreetMap(© OpenStreetMap contributors, ODbL). 처음 지도 자료를 만들 때 여러 조각으로 된 건물(relation)과 지도 가장자리 건물이 빠졌던 것. 목록 끝에 더해 기존 번호는 그대로. 끄기 #cb=old ----------
+{const n0=blds.length;try{if(!/[#&]cb=old/.test(location.hash))for(const l of `20|대한상공회의소|-335.4,-167.9;-350,-158;-341.9,-144.8;-333.1,-138.1;-336,-132.9;-328.5,-128.9;-329.1,-126.8;-317.8,-118.5;-324.1,-108.7;-289.5,-83.4;-280.3,-94.5;-273.7,-90.3;-247,-130;-248.3,-132.7;-304.9,-174;-308.2,-174.6;-330.1,-170
+20|신한은행빌딩|-230.5,-194;-234.8,-190.7;-243.5,-175;-243.8,-172.2;-243.1,-169.6;-241.7,-167.3;-197,-142.5;-194.4,-141.5;-191.7,-141.5;-189,-142.4;-186.8,-144;-177.8,-159.6;-177.1,-162.2;-177.3,-165;-178.3,-167.5;-180.2,-169.5;-225.1,-194
+25|부영빌딩|-205.8,-237.9;-206.4,-235.2;-206,-232.5;-198.9,-215.9;-196.9,-214;-191.7,-212.6;-189,-213.2;-154.7,-227.8;-152.3,-229.3;-150.6,-231.4;-149.7,-234;-152.2,-243.4;-156.2,-253.5;-157.8,-255.8;-162.8,-257.9;-165.5,-257.8;-202.4,-242.1;-204.5,-240.2
+9||-189,-213.2;-191.7,-212.6;-196.9,-214;-170.9,-195.2;-143.3,-204.9;-140.7,-206.9;-138.7,-210.9;-139.3,-215.1;-142.3,-218.1;-146.5,-218.9;-148.6,-218.2;-153.5,-228.6
+16|부영그룹|-265.4,-264.5;-296.6,-259.5;-289,-215;-268.3,-218.2;-267.2,-212.4;-259.8,-213.7;-260.6,-220;-258.4,-220.6`.split('\n')){const[lv,n,p]=l.split('|');const pts=pp(p);if(pts.length>2)blds.push({lv:+lv||0,n,p:pts,cb24:1})}}catch(e){}window.CB24={n0,n:blds.length-n0}}
+// ---------- CB24 end ----------
 // ---------- LV17 begin: 건물 층수를 건축물대장(국토교통부, 2026-12-24 받음, 도시정보팀 game_buildings.json)에 맞춤. 도시정보팀이 2026-12-24 확정한 15동 가운데 게임 값과 달랐던 4동(87·149·172·216번)과 임의 값이던 170번만 적음. 끄기 #lv=old ----------
 {const LV={87:6,149:10,170:3,172:8,216:5};try{if(!/[#&]lv=old/.test(location.hash))for(const i in LV)if(blds[i])blds[i].lv=LV[i]}catch(e){}window.LV17={n:Object.keys(LV).length}}
 // ---------- LV17 end ----------
@@ -555,7 +563,7 @@ bucketMesh(roofB,M('#8a867e'));
 
 // street-facing edges: shopfronts, awnings, real shop-name signs, projecting vertical signs
 const edges=[];
-blds.forEach(b=>{const P=b.p;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],len=Math.hypot(c[0]-a[0],c[1]-a[1]);if(len<2.6)continue;
+blds.forEach(b=>{if(b.cb24)return;const P=b.p;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],len=Math.hypot(c[0]-a[0],c[1]-a[1]);if(len<2.6)continue;
   const d=[(c[0]-a[0])/len,(c[1]-a[1])/len];let n=[d[1],-d[0]];const m=[(a[0]+c[0])/2,(a[1]+c[1])/2];
   if(pip(m[0]+n[0]*.4,m[1]+n[1]*.4,P))n=[-n[0],-n[1]];
   if(bldAt(m[0]+n[0]*1.6,m[1]+n[1]*1.6)||bldAt(m[0]+n[0]*3.5,m[1]+n[1]*3.5))continue;
@@ -1492,11 +1500,15 @@ function netPre(c,dt){if(!c.path||c.path.tram){c.net=1;return false}if(!c.net)ne
 function netMove(c){if(!c.path||c.path.tram)return;const prev=[c.g.position.x,c.g.position.z,c.g.rotation.y],p0=c.path;const r=netStep(c);if(c.path!==p0)netJump(c,prev);if(r)netExit(c,r)}
 // the speed this car may drive at: the car ahead, red lights, the turn at the end of the road and room to go on
 function netTgt(c,hl,x,z,dx,dz){let tgt=99;const p=c.path;c.bk=null;c.bf=99;if(!p||p.tram||!p.nx)return tgt;
- for(const o of TF1.V){if(o===c||!o.g.visible||o.out!=null||o.driven&&false)continue;const rx=o.g.position.x-x,rz=o.g.position.z-z;if(Math.abs(rx)+Math.abs(rz)>40)continue;const f=rx*dx+rz*dz;if(f<=0||f>34)continue;if(Math.abs(-rx*dz+rz*dx)>1.8)continue;if(!o.parked&&!o.driven){const oy=o.g.rotation.y+Math.PI/2;if(Math.sin(oy)*dx+Math.cos(oy)*dz<-.3)continue}{const gap=f-hl-vDims(o)[0];if(gap<c.bf){c.bf=gap;c.bk=o}tgt=Math.min(tgt,Math.max(0,(gap-2.2)*1.1))}}
+ const yn=performance.now();if(c.mu&&yn>c.muT)c.mu=null;for(const o of TF1.V){if(o===c||o===c.mu||!o.g.visible||o.out!=null||o.driven&&false)continue;const rx=o.g.position.x-x,rz=o.g.position.z-z;if(Math.abs(rx)+Math.abs(rz)>40)continue;const f=rx*dx+rz*dz;if(f<=0||f>34)continue;if(Math.abs(-rx*dz+rz*dx)>1.8)continue;if(!o.parked&&!o.driven){const oy=o.g.rotation.y+Math.PI/2;if(Math.sin(oy)*dx+Math.cos(oy)*dz<-.3)continue}{const gap=f-hl-vDims(o)[0];if(gap<c.bf){c.bf=gap;c.bk=o}tgt=Math.min(tgt,Math.max(0,(gap-2.2)*1.1))}}
+ // MG24: two that merge into one lane can each see the other ahead and wait for ever: the one further on goes first, slowly (tfGo still keeps them apart); if it can't, the other tries
+ {const o=c.bk;if(c.mu)tgt=Math.min(tgt,2.5);else if(o&&o.bk===c&&!o.driven&&!o.parked&&!c.driven&&(c.v||0)<.2&&(o.v||0)<.2){if(!c.mt)c.mt=yn;const w=yn-c.mt,a=c.g.position,b=o.g.position,f=(b.x-a.x)*dx+(b.z-a.z)*dz,first=Math.abs(f)>.05?f<0:c.g.id<o.g.id;if(w>(first?1500:9000)){c.mu=o;c.muT=yn+5000;c.mt=0}}else c.mt=0}
  if(!c.call&&sigOn()&&p.sg)for(const q of p.sg){if(q.dir!==c.dir)continue;const ah=(q.s-c.s)*c.dir-hl;if(ah<-.3||ah>45)continue;const st=sigState(q.J,q.g);if(st===2||(st===1&&ah>(c.v||0)*(c.v||0)/10+1))tgt=Math.min(tgt,Math.max(0,ah*.9-.3))}
  const e=c.dir>0?1:0,toEnd=c.dir>0?p.L-c.s:c.s;
  if(toEnd<35){const opts=p.nx[e];if(opts.length){if(!c.nxt||!opts.includes(c.nxt))c.nxt=netPick(c,opts);const q=c.nxt;if(q.dot<.8)tgt=Math.min(tgt,4.5+toEnd*.4);
    if(toEnd<hl+8){const[ex,ez]=onPath({path:q.p,s:q.s+q.dir*5,dir:q.dir,ln:c.ln});let busy=false;for(const o of cars){if(o===c||!o.g.visible||o.out!=null)continue;if(Math.hypot(o.g.position.x-ex,o.g.position.z-ez)<5.5){busy=true;break}}
+     // MG24: cars side by side that will share one lane of the next road go in one after the other
+     {const lt=o=>Math.min(o.ln==null?9:o.ln,q.p.nL-1),lc=lt(c);for(const o of cars){if(o===c||o.path!==p||o.dir!==c.dir||!o.g.visible||o.out!=null||o.parked||o.driven||!o.nxt||o.nxt.p!==q.p||lt(o)!==lc)continue;const te=c.dir>0?p.L-o.s:o.s;if(te<9&&(te<toEnd-.05||te<=toEnd+.05&&o.g.id<c.g.id)){tgt=Math.min(tgt,Math.max(0,(toEnd-hl-1)*1.1));break}}}
      if(busy&&(c.wt=(c.wt||0)+1/60)<6)tgt=Math.min(tgt,Math.max(0,(toEnd-hl-1)*1.1));else if(!busy)c.wt=0}}
   else if(p.gate[e]===2){const ep=onPath({path:p,s:e?p.L:0,dir:c.dir,ln:c.ln});if(!unseen(ep[0],ep[1]))tgt=Math.min(tgt,Math.max(0,(toEnd-hl-1)*1.1))}}
  return tgt}
@@ -9150,7 +9162,7 @@ function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=
   if(pole){const qi=inv(A.quaternion),c=spot(H.t+.004,H.m+H.R);c.y=pole.geometry.parameters.height/2+.03;turned.push(pole,pole.quaternion.clone());pole.quaternion.copy(qi);shift(pole,c.sub(A.position).applyQuaternion(qi).sub(pole.position));g=1}}
  // the bar of a trolley lies across the way they walk: the back of the hand turns to the front, and the trolley follows the fist
  if(P.pull===i&&!tw){const a=trolley(P);if(a&&a.visible){const H=GRIP[X.b],k=X.ks,rt=new Q().setFromAxisAngle(t2.set(.6157*sg,-.788,0),1.2*sg);Uq.multiply(new Q().slerp(rt,.3));F1.multiply(rt);const wr=S.clone().addScaledVector(u,L).addScaledVector(v2,-.075),t=wr.addScaledVector(new V3(.6157*sg,-.788,0).applyQuaternion(F1),(H.t+.056)*k).addScaledVector(new V3(-.788*sg,-.6157,0).applyQuaternion(F1),(H.m+H.R-.010)*k),bar=a.children[3].position,dy=t.y-bar.y;moved.push(a,a.position.clone());a.position.x+=t.x-bar.x;a.position.z+=t.z-bar.z;for(const c of a.children.slice(1)){moved.push(c,c.position.clone());c.position.y+=dy}a.updateMatrixWorld(true);g=1}}
- X.sh.uGrip.value.setComponent(i,g);
+ if(X.cy)g=1;X.sh.uGrip.value.setComponent(i,g);
  X.set('uarm'+s,inv(C).multiply(Uq));X.set('farm'+s,inv(Uq).multiply(F1));X.set('hand'+s,tw?new Q().slerp(inv(F1).multiply(Tg.q.clone().multiply(dn)),tw):new Q())}
 // what a held thing is to the hand: a stick (umbrella, spear, torch), a small round thing (food, cup), or something that keeps the place the game gave it (bags, telephones)
 function holds(c){if(c.userData.nbh)return c.userData.nbh;let h={k:''};const rod=o=>{const q=o.isMesh&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters;return q&&Math.max(q.radiusTop,q.radiusBottom)<.046&&q.height>.24?q:null};let m=null;if(rod(c))h={k:'rod',p:new V3(),d:new V3(0,1,0)};else if(c.isGroup&&!c.userData.shopBag&&(m=c.children.find(o=>{const q=rod(o);return q&&q.height>.45})))h={k:'rod',p:m.position.clone(),d:new V3(0,1,0).applyQuaternion(m.quaternion)};
@@ -9159,8 +9171,12 @@ function holds(c){if(c.userData.nbh)return c.userData.nbh;let h={k:''};const rod
 // (the everyday way: a man's left hand on top, a woman's right), or palm to palm when clapping. Folded arms of 1897 become laid hands as well
 const TG=[{},{}],BA=new M4(),BB=new M4(),qOf=(f,p)=>{const z=new V3().crossVectors(f,p);return new Q().setFromRotationMatrix(BB.makeBasis(f,p,z))};
 // on a bicycle: the thighs go up and down in turn, so nothing may hang on both being raised at once
-const cycling=P=>{if(P===player)return !!(drive&&drive.c&&drive.c.cyc);if(typeof peers!=='undefined')for(const[,q]of peers)if(q.P===P)return !!q.bkM;return false};
-function both(X,P){if(X.cy){X.tw=0;X.gap=0;return}const H=[0,1].map(i=>{const A=P.arms[i],el=A.el;return RIGHAND.clone().applyQuaternion(el.quaternion).add(el.position).applyQuaternion(A.quaternion).add(A.position)}),[r,l]=H,d=r.distanceTo(l),y=(r.y+l.y)/2,z=(r.z+l.z)/2,held=[0,1].some(i=>X.s.held[i].some(c=>c.visible&&c.parent===P.arms[i].el));let m=0;const dance=X.kd.star&&!(DS14.S&&DS14.S.ph>2),LG=P.legs,free=X.kd.star&&(dance||d>.13),sit=LG[0].rotation.x<-1&&LG[1].rotation.x<-1;if(sit&&!dance&&!held&&r.y<1.24*X.ks&&l.y<1.24*X.ks)m=X.b==='woman'?4:3;
+const cycling=P=>{if(P===player)return drive&&drive.c&&drive.c.cyc&&BK.md||null;if(typeof peers!=='undefined')for(const[,q]of peers)if(q.P===P)return q.bkM||null;return null};
+// the fists go round the grips of the handlebar, wherever it is turned: palm down, fingers over the front
+function grips(X,P){const M=X.cy,G=M.G,k=X.ks;P.b.updateWorldMatrix(true,false);M.st.updateWorldMatrix(true,false);BA.copy(P.b.matrixWorld).invert().multiply(M.st.matrixWorld);
+ for(const z of[-1,1]){const c=new V3(G.hx-.537,G.hy-.004,z*.2455).applyMatrix4(BA),b=new V3(-.11,-.016,z*.025).applyMatrix4(BA).sub(new V3().applyMatrix4(BA)).normalize(),i=c.x<0?0:1,T=TG[i],H=GRIP[X.b];T.c=c;T.f=new V3(c.x<0?-.62:.62,-.62,.45);T.f.addScaledVector(b,-T.f.dot(b)).normalize();T.p=new V3().crossVectors(T.f,b).normalize();const s=i?-1:1;if(T.p.x*s<0)T.p.negate();
+  T.q=qOf(T.f,T.p).multiply(inv(qOf(new V3(0,-1,0),new V3(s,0,0))));T.w=c.clone().addScaledVector(T.f,-(H.t+.004)*k).addScaledVector(T.p,-(H.m+H.R)*k)}X.tw=1;X.tm=6;X.gap=0}
+function both(X,P){if(X.cy)return grips(X,P);if(X.tm===6)X.tw=X.tm=0;const H=[0,1].map(i=>{const A=P.arms[i],el=A.el;return RIGHAND.clone().applyQuaternion(el.quaternion).add(el.position).applyQuaternion(A.quaternion).add(A.position)}),[r,l]=H,d=r.distanceTo(l),y=(r.y+l.y)/2,z=(r.z+l.z)/2,held=[0,1].some(i=>X.s.held[i].some(c=>c.visible&&c.parent===P.arms[i].el));let m=0;const dance=X.kd.star&&!(DS14.S&&DS14.S.ph>2),LG=P.legs,free=X.kd.star&&(dance||d>.13),sit=LG[0].rotation.x<-1&&LG[1].rotation.x<-1;if(sit&&!dance&&!held&&r.y<1.24*X.ks&&l.y<1.24*X.ks)m=X.b==='woman'?4:3;
  else if(!held&&!free&&z>.07&&z<.42&&Math.abs(r.y-l.y)<.17){const y1=y/X.ks;if(r.x>l.x+.03&&y1<1.3)m=X.kd.modern?0:1;else if(d<.19&&y1<1.175)m=1;else if(d<.36&&y1>=1.175&&y1<1.62&&Math.abs(r.x+l.x)<.3)m=2/* clapping; hands thrown up over the head stay apart */}
  /* the butterfly of the group photo: wrists crossed on the chest, the hands spread like wings, the face free */if(P.guPP&&P.guPP.id==='fly'&&!held&&(X.tm===5&&X.tw>.05||l.y>1.05*X.ks))m=5;
  if(dance)X.gap=(y<1.2||y>1.5)&&Math.abs(r.z-l.z)<.2&&Math.abs(r.y-l.y)<.2?clamp(((y<1.2?.20:.10)-(l.x-r.x))/1.0,0,.45):0;else X.gap=0;
@@ -9201,7 +9217,7 @@ const PIV={man:new V3(0,-.125,-.008),woman:new V3(0,-.120,-.008)},HP=new V3(),HV
 const TURN=.65,SIDE=.008,BACK=.13;
 const HM=new M4(),HI=new M4(),HS=new V3();
 const ST=new Float32Array(40);let stN=0;const st=q=>{ST[stN++]=q.x;ST[stN++]=q.y;ST[stN++]=q.z};
-function stirred(X,P){stN=0;for(const l of P.legs){st(l.rotation);ST[stN++]=l.kn.rotation.x}for(const a of P.arms){st(a.rotation);if(a.el)st(a.el.rotation)}st(P.head.rotation);st(P.head.position);st(P.b.rotation);st(P.b.position);ST[stN++]=X.s.t||0;{let n=0;for(let i=0;i<2;i++)for(const c of X.s.held[i])if(c.visible&&c.parent===P.arms[i].el){n+=1+c.position.x+c.position.y*1.7+c.position.z*2.3+c.rotation.x+c.rotation.y*1.3+c.rotation.z*1.7}ST[stN++]=n}if(NB3.all||X.tw>0&&X.tw<1||X.ew&&(X.ew[0]%1||X.ew[1]%1)||X.f<4)return X.st=null,true;const o=X.st||(X.st=new Float32Array(40));let d=0;for(let i=0;i<stN;i++)if(Math.abs(o[i]-ST[i])>.002)d=1;if(d)o.set(ST);return!!d}
+function stirred(X,P){stN=0;for(const l of P.legs){st(l.rotation);ST[stN++]=l.kn.rotation.x}for(const a of P.arms){st(a.rotation);if(a.el)st(a.el.rotation)}st(P.head.rotation);st(P.head.position);st(P.b.rotation);st(P.b.position);ST[stN++]=X.s.t||0;{let n=0;for(let i=0;i<2;i++)for(const c of X.s.held[i])if(c.visible&&c.parent===P.arms[i].el){n+=1+c.position.x+c.position.y*1.7+c.position.z*2.3+c.rotation.x+c.rotation.y*1.3+c.rotation.z*1.7}ST[stN++]=n}if(NB3.all||X.cy||X.tw>0&&X.tw<1||X.ew&&(X.ew[0]%1||X.ew[1]%1)||X.f<4)return X.st=null,true;const o=X.st||(X.st=new Float32Array(40));let d=0;for(let i=0;i<stN;i++)if(Math.abs(o[i]-ST[i])>.002)d=1;if(d)o.set(ST);return!!d}
 // The game changes from one gesture to the next between two pictures (arms down, arms up). The arms of the new body go there quickly instead of jumping:
 // at most 14 rad a second, faster than any swing or clap. Who pulls a shopping trolley keeps that arm at the handle whatever else the game does with it
 const bent=[],AQ=new Q(),PULL=new THREE.Euler(.32,0,-.08),BE=new THREE.Euler();
@@ -9450,7 +9466,7 @@ function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFr
   // era hats and loads the game hangs on the figure
   if(P.eg&&P.eg.visible)for(const c of P.eg.children){if(X.kd.modern&&c.visible&&skirt70(c)){c.visible=false;hid.push(c,null)}else if(X.tr.mv.has(c)){const q=X.tr.mv.get(c);moved.push(c,c.position.clone());c.position.y+=q[0];c.position.z+=q[1];c.updateMatrixWorld(true)}else if(c.position.y>P.hy-.02){moved.push(c,c.position.clone());c.position.y+=.150*(X.grow-1)-X.drop+X.hy-NC.V[P.eb8?P.eb8.id:P.nc].G.h[1];/* a basket stays level but goes where the crown of the turning head goes */cw2.set(0,.125*X.ks,0).sub(X.piv);HV.copy(cw2).applyQuaternion(P.head.quaternion).sub(cw2);{const y=P.head.rotation.y;HV.x+=SIDE*X.ks*Math.sin(y);HV.z-=BACK*X.ks*(1-Math.cos(y))}c.position.add(HV);c.updateMatrixWorld(true)}}
   for(const[c,q]of X.tr.mv)if(c.parent!==P.eg){moved.push(c,c.position.clone());c.position.y+=q[0];c.position.z+=q[1];c.updateMatrixWorld(true)}
-  X.root.matrix.copy(P.b.matrix);if(X.s.held[0].length||X.s.held[1].length)X.nt=1;if(!X.nt){const k=X.sh.g.tall;X.root.matrix.scale(HS.set(k,k,k))}X.move();NB3.n++;
+  X.root.matrix.copy(P.b.matrix);if(X.s.held[0].length||X.s.held[1].length)X.nt=1;if(!X.nt&&!X.cy/* saddle, pedals and grips are made for the plain height */){const k=X.sh.g.tall;X.root.matrix.scale(HS.set(k,k,k))}X.move();NB3.n++;
   for(const o of X.tr.hide)if(o.visible){o.visible=false;hid.push(o,null)}
   for(const o of X.s.out)if(o.visible){o.visible=false;hid.push(o,null)}hid.push(P.head,P.head.material);P.head.material=GONE}}
 function after(){for(let i=moved.length-2;i>=0;i-=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=turned.length-2;i>=0;i-=2)turned[i].quaternion.copy(turned[i+1]);turned.length=0;for(let i=bent.length-2;i>=0;i-=2)bent[i].rotation.copy(bent[i+1]);bent.length=0;for(let i=0;i<geos.length;i+=2)geos[i].geometry=geos[i+1];geos.length=0;for(let i=0;i<sized.length;i+=2)sized[i].scale.copy(sized[i+1]);sized.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
@@ -11541,6 +11557,87 @@ try{(()=>{
  NOWALK.show=show;if(/[#&]nowalk=show/.test(location.hash))setInterval(show,1000);
 })()}catch(e){console.warn('NW18',e);NOWALK.err=String(e&&e.message||e)}
 // ========== NW18 end ==========
+
+// ========== TR24: 가로수 (배경팀, 2026-12-24) ==========
+// 사용자 선택(2026-12-24, "자전거 대여소 주변에 무엇을 채울까요?"): "가로수와 빠진 건물 모두".
+// 자리와 나무 종류: 서울 열린데이터광장 OA-22904 「2026 서울시 가로수 위치정보」(교통팀이 게임 좌표로 바꾼 가로수-2026.json, 지도 안 442그루).
+// 검토(tools/bg-all/mk_trees.py): 빈 값 0, 나무가 아닌 줄 '공분' 5개 뺌, 1m 안에 겹친 점 1개 뺌 → 436그루. 길마다 이웃 나무 간격 가운데값 3~9m로 고름.
+// 게임에 맞추기: 게임 찻길 폭은 어림값이라 실제 보도의 나무가 찻길 위에 찍히기도 한다 → 가장 가까운 찻길 가장자리 밖 1m로 옮긴다(4m 넘게 옮겨야 하면 뺀다).
+//   건물 안, 교차로 안, 숭례문 자리, 바닥 좌판 자리, 자전거 대여소 5곳 둘레 4.5m, 다른 나무와 2.4m 안은 뺀다. 걷는 길 한가운데면 옆으로 비킨다.
+// 모양은 종류별 어림(은행나무·소나무·이팝나무·느티나무류·작은 꽃나무·단풍나무), 키와 굵기는 자료에 없어 연출. 현재 시대에만 보인다. 부딪힘 없음.
+// 그리기: 80m 칸마다 한 덩어리(꼭짓점 색, 재질 1개). 가까운 칸만 자세한 모양이고 먼 칸은 나무마다 잎 덩어리 하나. 끄기 #tree=old 또는 localStorage ndm-tr24="off"
+const TR24={on:!/[#&]tree=old/.test(location.hash),n:{}};window.TR24=TR24;
+try{if(localStorage.getItem('ndm-tr24')==='off')TR24.on=false}catch(e){}
+try{if(TR24.on)(()=>{
+ const SRC='g1955,-1828;g-27,-1245;g14,-1267;g48,-1281;p-80,-1504;p-18,-1532;p46,-1556;g179,-1620;g136,-1316;g338,-1689;g367,-1698;g409,-1718;g472,-1455;g673,-1512;g726,-1796;g773,-1809;g886,-1831;g-804,-688;g800,-1544;g891,-1567;g1048,-1868;g-686,-883;g933,-1578;g-641,-916;g1343,-1939;g1269,-1664;g-589,-963;g1288,-1926;i-913,-788;g-742,-796;i-896,-857;i-904,-823;g-722,-846;g1307,-1675;g1443,-1707;g1338,-1682;g1380,-1691;g1536,-1730;g1691,-2027;g1794,-1787;g1829,-1796;g1929,-1821;g2149,-1863;g2186,-1872;g2228,-1882;g2474,-1927;g2525,-1936;g2571,-1944;g2619,-1951;g2266,-1889;g2336,-1902;g2377,-1909;g2420,-1918;z1925,-2086;z1992,-2105;z2096,-2127;g2188,-2153;g2258,-2167;g2326,-2185;g2394,-2202;p3144,-2443;p3185,-2464;i3217,-2040;p3274,-1927;p2987,-1948;z3140,-2112;i3128,-2043;p3037,-1944;g-547,-985;g-498,-1014;g-452,-1043;g-357,-1090;g-406,-1066;g-295,-1119;g-242,-1143;g-132,-1192;i-920,-680;i-925,-645;i-926,-612;g-630,-1306;g2595,-761;g2577,-669;g2551,-571;g2529,-481;g2853,-1168;g2839,-1086;g2824,-1014;g-2185,-2481;g-2210,-2445;g-2231,-2409;g-2252,-2377;g-2277,-2333;i-2919,1907;i-2869,1941;i-2816,1975;i-2757,2009;i-2704,2042;i-2062,2334;i-2003,2353;i-1721,2452;i-1666,2475;i-1608,2495;i-1898,2393;i-1844,2409;g-1896,340;g-1856,364;g-1820,386;g-1781,408;g-1688,459;g-1735,435;g-1647,484;g-1892,380;g-1855,399;g-1816,426;g-1776,447;g-1728,472;g-1689,500;g-1649,521;g-1614,539;g-1614,504;g-1584,522;i-2229,1344;i-1817,1662;i-1750,1739;i-1706,1800;i-2425,1201;i-1858,1616;i-1550,2057;i-2385,1233;i-2333,1265;i-2278,1309;i-1519,2118;i-1496,2183;i-1471,2242;i-1451,2303;i-1423,2355;p-2088,-966;p-2097,-888;g-2342,-1347;g-2448,-1419;g-2617,-1540;g-2679,-1577;g-2866,-1711;g-2935,-1756;p-2124,-1149;p-2094,-1043;p-2160,-1213;p-2209,-1258;m-2031,-1194;m-1994,-1211;g-1059,976;z-772,735;g-753,790;z-732,854;z-718,897;g-822,710;g-780,848;g-798,788;g-739,974;g-762,899;g-1016,1163;g-839,1387;g-821,1444;g-800,1525;g-780,1588;g-762,1650;g-736,1746;g-713,1822;g-955,-306;g-955,-265;g-942,432;g-924,486;g-907,537;g-960,-117;g-416,2749;g-413,2771;g-399,2851;g-584,2705;g-584,2765;g-571,2887;g-1232,588;g-1211,629;g-675,1015;g-689,982;g-703,942;z-617,2856;g-612,2899;g-645,2049;g-687,1898;g-668,1964;g-585,2632;g-449,2465;g-447,2510;g-442,2547;g-435,2625;g-519,1908;g-500,1979;g-737,1259;g-711,1328;g-691,1390;g-658,1472;g-635,1544;g-612,1611;g-586,1687;g-561,1773;g-538,1844;p-2242,-685;p-2207,-721;p-2173,-766;p-2482,-544;p-2420,-559;p-2350,-592;z-2830,-475;z-2721,-447;z-2858,-215;g-2926,-210;z-2868,-501;z-2880,-429;g-2728,-233;p-1463,2878;p-1183,2743;p-1122,2711;p-1082,2689;p-1025,2664;p-1236,2448;p-1188,2425;p-828,2249;p-754,2210;g-341,2020;g-232,1971;g-170,1947;g422,1622;g656,1410;g689,1354;g852,1144;g918,1056;g978,977;g1404,894;g1442,843;g1166,719;g1263,643;g1251,630;g1367,520;g1411,502;g1395,487;g1386,471;g1264,618;g1510,393;g1832,159;g1693,269;g1655,266;g1695,239;g1859,172;g1830,188;g1967,426;g2219,340;g2263,-14;g2284,-17;g2278,-31;g2001,50;g2033,38;g2223,-32;g2246,-41;g2245,331;g2272,321;g2483,-92;g2492,-110;g2510,-102;p2959,128;p2985,120;p3014,106;p3033,105;p3060,89;p3102,78;p3127,59;p3166,41;p3238,13;p3221,33;p3262,6;p3281,-5;p3299,-4;g2788,-410;g2765,-423;g2942,-337;g2964,-363;g2899,-384;g2970,-379;g3050,-360;g2778,-389;g2811,-382;g3122,-384;g3087,-394;g3121,-428;g3195,-421;g3212,-448;g3237,-439;g3300,-468;g3278,-505;g2904,-343;g-862,-1414;g-836,-1372;g-808,-1339;g-772,-1311;p-1983,-1049;p-1957,-1075;p-1935,-1135;p-1924,-1097;p-1912,-1167;p-1900,-1129;p-1865,-1165;g-665,-1297;z-2526,364;z-2466,263;p-2427,-235;s-2420,-194;p-2398,-178;p-2394,-277;p-2384,-229;p-2381,-330;p-2358,-252;p-2354,-292;p-2346,-159;p-2344,-340;p-2338,-378;p-2337,-214;p-2330,-271;p-2307,-359;p-2296,-404;m-1300,-1533;m-1297,-1551;m-1290,-1540;s-1285,-1588;s-1277,-1577;g-1141,-2311;s-1039,-2406;s-1031,-2413;s-1027,-2424;i-1057,-2489;z-2995,977;s-2917,893;s-2908,881;s-2904,891;z-2898,844;z-2885,824;s-2884,847;s-2883,864;s-2875,834;s-2871,845;s-2863,817;s-2861,833;s-2853,824;g-2617,1182;s-2750,650;s-2742,636;s-2738,646;s-2729,622;s-2715,626;s-2714,611;s-2708,600;g-2412,888;g-2346,799;g-2307,747;g-2280,710;g-2249,667;g-2220,627;g-2195,589;g-2120,488;g-2100,456;g-2046,379;g-1999,318;s-1274,-1607;s-1268,-1624;s-1265,-1597;s-1261,-1614;s-1256,-1635;g-1232,-1729;g-1218,-1781;g-1205,-1815;g-1160,-1987;g-1145,-2037;i-1351,-1839;i-1345,-1770;i-1327,-1880;g-1321,-1945;g-1285,-1977;g-1236,-2058;g-1198,-2138;g-1186,-2201;g-1172,-2245;g-1127,-2089;g-1119,-2146;i-1118,-2355;i-1095,-2399;i-1075,-2445;p-956,-1475;p-949,-1515;p-937,-1551;p-927,-1586;p-914,-1625;g-897,-1430;p-896,-1684;g-892,-1517;p-885,-1725;g-877,-1571;p-869,-1759;p-857,-1792;g-843,-1674;z-817,-2003;g-817,-1760;z-817,-2036;g-799,-2087;z-788,-2129;z-769,-2189;z-761,-2230;g-759,-1957;g-741,-2018;g-727,-2069;g-703,-2139;z-700,-2408;z-687,-2439;z-674,-2470;g-672,-2212;z-660,-2498;g-659,-2336;g-650,-2372;g-635,-2456;g-634,-2421;z-2927,1651;z-2915,1632;z-2908,1617;z-2822,1497;z-2808,1471;z-2794,1478;g-2734,1342;g-2692,1277;g-2496,1010';
+ const BK=[[322.1,-211.9],[-255.5,-50.6],[272.1,16.4],[269.7,-13.6],[-202.8,-116.9]];   // 따릉이 대여소 5곳(교통팀)
+ const n=TR24.n;for(const k of['in','moved','far','road','bld','box','gate','stall','bike','near','path','out','kept'])n[k]=0;
+ const hasA=typeof ASPX!=='undefined'&&typeof onAspF==='function';
+ const edge=(x,z)=>{let bd=1e9,B=null;if(!hasA)return null;for(const a of ASPX){if(pvFar(a,x,z,a.w+Math.min(bd,30)))continue;for(let i=0;i<a.p.length-1;i++){const p=a.p[i],q=a.p[i+1],ux=q[0]-p[0],uz=q[1]-p[1],L2=ux*ux+uz*uz||1;let t=((x-p[0])*ux+(z-p[1])*uz)/L2;t=Math.max(0,Math.min(1,t));const cx=p[0]+ux*t,cz=p[1]+uz*t,d=Math.hypot(x-cx,z-cz)-a.w;if(d<bd){bd=d;B=[d,cx,cz,a.w]}}}return B};
+ const inBox=(x,z)=>{if(typeof JBOX==='undefined')return false;for(const H of JBOX)if(pip(x,z,H))return true;return false};
+ const bad=(x,z)=>bldAt(x,z)?'bld':hasA&&onAspF(x,z,.55)?'road':inBox(x,z)?'box':pip(x,z,gateFoot)?'gate':(window.NOWALK&&NOWALK.hit&&NOWALK.hit(x,z,'now'))?'stall':x<BOUND[0]-6||x>BOUND[1]+6||z<BOUND[2]-6||z>BOUND[3]+6?'out':'';
+ const WP=typeof walkPaths!=='undefined'?walkPaths:[];
+ const pathD=(x,z)=>{let bd=9,B=null;for(const w of WP)for(let i=0;i<w.P.length-1;i++){const p=w.P[i],q=w.P[i+1];if(Math.min(p[0],q[0])-2>x||Math.max(p[0],q[0])+2<x||Math.min(p[1],q[1])-2>z||Math.max(p[1],q[1])+2<z)continue;const ux=q[0]-p[0],uz=q[1]-p[1],L2=ux*ux+uz*uz||1;let t=((x-p[0])*ux+(z-p[1])*uz)/L2;t=Math.max(0,Math.min(1,t));const cx=p[0]+ux*t,cz=p[1]+uz*t,d=Math.hypot(x-cx,z-cz);if(d<bd){bd=d;B=[d,cx,cz]}}return B};
+ const T=[];
+ for(const s of SRC.split(';')){const k=s[0],c=s.slice(1).split(',');let x=c[0]/10,z=c[1]/10;if(!isFinite(x+z))continue;n.in++;
+  // 찻길 위거나 가장자리에 붙었으면 가장자리 밖 1m로
+  const e=edge(x,z);if(e&&e[0]<.9){const mv=1-e[0];if(mv>4){n.far++;continue}let ux=x-e[1],uz=z-e[2];const l=Math.hypot(ux,uz);if(l<.05){n.far++;continue}ux/=l;uz/=l;x=e[1]+ux*(e[3]+1);z=e[2]+uz*(e[3]+1);n.moved++}
+  // 건물 안이면 3m 안에서 빈 자리를 찾음
+  let b=bad(x,z);if(b==='bld'){let f=null;for(let r=.6;r<=3&&!f;r+=.6)for(let a=0;a<12;a++){const px=x+Math.cos(a*.5236)*r,pz=z+Math.sin(a*.5236)*r;if(!bad(px,pz)&&!bldAt(px+Math.cos(a*.5236)*.6,pz+Math.sin(a*.5236)*.6)){f=[px,pz];break}}if(f){x=f[0];z=f[1];b='';n.moved++}}
+  if(b){n[b]++;continue}
+  if(BK.some(q=>Math.hypot(q[0]-x,q[1]-z)<4.5)){n.bike++;continue}
+  // 걷는 길 한가운데면 옆으로 1.2m까지 비킴
+  const w=pathD(x,z);if(w&&w[0]<.9){let ux=x-w[1],uz=z-w[2];const l=Math.hypot(ux,uz);if(l>.05){ux/=l;uz/=l}else{ux=1;uz=0}let ok=0;for(const sgn of[1,-1]){const px=w[1]+ux*sgn*1.2,pz=w[2]+uz*sgn*1.2;if(!bad(px,pz)){x=px;z=pz;ok=1;break}}if(ok)n.path++}
+  if(T.some(q=>Math.hypot(q[0]-x,q[1]-z)<2.4)){n.near++;continue}
+  T.push([x,z,k])}
+ n.kept=T.length;TR24.T=T;if(!T.length)return;
+ // ---- 모양 ----
+ const hs=(i,j)=>{let h=Math.imul(i*73856093^j*19349663,2654435761)>>>0;return h/4294967296};
+ const C=new Map(),cell=(x,z)=>{const k=Math.floor(x/80)+','+Math.floor(z/80);let c=C.get(k);if(!c){c={P:[],N:[],K:[],I:[],lo:{P:[],N:[],K:[],I:[],far:1}};C.set(k,c)}return c};
+ const hex=h=>{const v=parseInt(h.slice(1),16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]};
+ // 줄기: 뿌리 쪽이 퍼진 6각 기둥 3단 (bx,bz는 꼭대기가 기운 정도, 가운데에서 휘어 올라감)
+ const trunk=(c,x,z,h,r0,r1,col,bx,bz)=>{const b=c.P.length/3,S=c.far?4:6;for(let r=0;r<3;r++){const t=r/2,y=r===0?0:r===1?h*.16:h,rad=r===0?r0*1.5:r===1?r0:r1,ox=bx*t*t,oz=bz*t*t,k=.7+.3*t;for(let s=0;s<S;s++){const a=s/S*6.283,nx=Math.cos(a),nz=Math.sin(a);c.P.push(x+ox+nx*rad,y,z+oz+nz*rad);c.N.push(nx,.2,nz);c.K.push(col[0]*k,col[1]*k,col[2]*k)}}
+  for(let r=0;r<2;r++)for(let s=0;s<S;s++){const a=b+r*S+s,d=b+r*S+(s+1)%S;c.I.push(a,a+S,d,d,a+S,d+S)}};
+ // 잎 덩어리: 8각×3단 공을 눌러 펴고 조금 울퉁불퉁하게. 아래는 어둡고 위는 밝게(꼭짓점 색).
+ const blob=(c,x,y,z,rx,ry,col,sd)=>{const b=c.P.length/3,S=c.far?6:8,R=c.far?2:3;c.P.push(x,y+ry,z);c.N.push(0,1,0);c.K.push(col[0]*1.0,col[1]*1.0,col[2]*.98);
+  for(let r=1;r<=R;r++){const ph=r/(R+1)*3.1416,sy=Math.cos(ph),sr=Math.sin(ph);for(let s=0;s<S;s++){const a=(s+(r%2)*.5)/S*6.283,w=1+.2*(hs(sd+r*7,s)-.5),nx=Math.cos(a)*sr,nz=Math.sin(a)*sr;c.P.push(x+nx*rx*w,y+sy*ry*(sy<0?.75:1),z+nz*rx*w);c.N.push(nx*.7,sy*.7+.55,nz*.7);const k=.56+.42*(sy+1)/2+.05*(hs(sd+r,s+40)-.5);c.K.push(col[0]*k,col[1]*k,col[2]*k*.97)}}
+  c.P.push(x,y-ry*.75,z);c.N.push(0,-1,0);c.K.push(col[0]*.48,col[1]*.48,col[2]*.48);const top=b,bot=b+1+S*R;
+  for(let s=0;s<S;s++){c.I.push(top,b+1+(s+1)%S,b+1+s);const l=b+1+S*(R-1);c.I.push(bot,l+s,l+(s+1)%S)}
+  for(let r=0;r<R-1;r++)for(let s=0;s<S;s++){const a=b+1+r*S+s,e=a+S,o=(r+1)%2?0:1,d=b+1+r*S+(s+1)%S,f=d+S;if(o)c.I.push(a,d,e,d,f,e);else c.I.push(a,d,f,a,f,e)}};
+ // 나무 밑 흙 자리(보도 위일 때만)
+ const pit=(c,x,z,ry)=>{const b=c.P.length/3,h=.6,cs=Math.cos(ry),sn=Math.sin(ry);for(const[a,d]of[[-h,-h],[h,-h],[h,h],[-h,h]]){c.P.push(x+a*cs-d*sn,.05,z+a*sn+d*cs);c.N.push(0,1,0);c.K.push(.34,.29,.24)}c.I.push(b,b+2,b+1,b,b+3,b+2)};
+ const BARK=hex('#6a5646'),PBARK=hex('#8a5a48'),SP={g:hex('#5f8f3e'),p:hex('#345f3b'),i:hex('#558a48'),z:hex('#487c40'),s:hex('#5c904a'),m:hex('#6e8c40')};
+ T.forEach(([x,z,k],i)=>{const c=cell(x,z),v=hs(i,3),u=hs(i,5),ry=hs(i,7)*6.283,t=.9+hs(i,11)*.2,col=SP[k].map((q,j)=>q*(j===1?t:t*.97+.02)),cs=Math.cos(ry),sn=Math.sin(ry);
+  // 길 쪽 방향(찻길 가장자리와 나란히 흙 자리를 놓음)
+  let py=ry;if(hasA){const e=edge(x,z);if(e)py=Math.atan2(z-e[2],x-e[1])}
+  if(hasA&&onSw(x,z))pit(c,x,z,py);
+  if(k==='g'){const H=8.5+v*3;trunk(c,x,z,H*.42,.21,.12,BARK,cs*.15,sn*.15);blob(c,x+cs*.5,H*.44,z+sn*.5,1.7+u*.3,H*.13,col,i);blob(c,x-cs*.6,H*.5,z-sn*.5,1.6+u*.3,H*.14,col,i+300);blob(c,x+sn*.4,H*.63,z-cs*.4,1.55+u*.3,H*.15,col,i+900);blob(c,x-sn*.2,H*.82,z+cs*.2,1.15+u*.2,H*.17,col,i+1800)}
+  else if(k==='p'){const H=4.6+v*1.4,bx=cs*(.6+u*.5),bz=sn*(.6+u*.5);trunk(c,x,z,H,.25,.13,PBARK,bx,bz);blob(c,x+bx,H+.3,z+bz,2.2+u*.3,.75,col,i);blob(c,x+bx-cs*1.5,H-.5,z+bz+sn*1.0,1.7,.62,col,i+900);blob(c,x+bx+sn*1.4,H-.35,z+bz-cs*1.1,1.6,.6,col,i+1800);blob(c,x+bx+cs*1.1,H+1.05,z+bz+sn*.4,1.3,.6,col,i+2700);blob(c,x+bx*.5-sn*1.2,H-1.1,z+bz*.5+cs*1.2,1.1,.5,col,i+3600)}
+  else if(k==='z'){const H=9.5+v*3;trunk(c,x,z,H*.36,.3,.2,BARK,0,0);blob(c,x+cs*1.6,H*.55,z+sn*1.6,2.4+u*.4,H*.15,col,i);blob(c,x-cs*1.5,H*.6,z-sn*1.4,2.3+u*.4,H*.15,col,i+900);blob(c,x+sn*1.4,H*.66,z-cs*1.4,2.1,H*.15,col,i+1800);blob(c,x-sn*.6,H*.8,z+cs*.7,2.2,H*.17,col,i+2700)}
+  else if(k==='i'){const H=5.8+v*1.5;trunk(c,x,z,H*.4,.16,.1,BARK,0,0);blob(c,x-cs*.7,H*.56,z-sn*.6,1.5+u*.3,H*.18,col,i);blob(c,x+cs*.7,H*.6,z+sn*.6,1.45+u*.2,H*.18,col,i+900);blob(c,x+sn*.5,H*.72,z-cs*.5,1.3,H*.17,col,i+1800);blob(c,x,H*.86,z,1.05,H*.15,col,i+2700)}
+  else if(k==='m'){const H=5+v;trunk(c,x,z,H*.38,.13,.09,BARK,0,0);blob(c,x+cs*.5,H*.58,z+sn*.5,1.4+u*.2,H*.2,col,i);blob(c,x-cs*.6,H*.66,z-sn*.5,1.25,H*.19,col,i+900);blob(c,x,H*.82,z,1.0,H*.17,col,i+1800)}
+  else{const H=3.4+v;trunk(c,x,z,H*.4,.1,.07,BARK,0,0);blob(c,x+cs*.4,H*.6,z+sn*.4,1.05+u*.2,H*.2,col,i);blob(c,x-cs*.45,H*.68,z-sn*.4,.95,H*.2,col,i+900);blob(c,x,H*.84,z,.75,H*.17,col,i+1800)}
+  // 먼 곳용: 줄기와 잎 덩어리 하나(같은 키·너비)
+  const f=c.lo;
+  if(k==='g'){const H=8.5+v*3;trunk(f,x,z,H*.42,.21,.12,BARK,0,0);blob(f,x,H*.66,z,2.1+u*.3,H*.33,col,i)}
+  else if(k==='p'){const H=4.6+v*1.4,bx=cs*(.6+u*.5),bz=sn*(.6+u*.5);trunk(f,x,z,H,.25,.13,PBARK,bx,bz);blob(f,x+bx,H+.25,z+bz,3.0+u*.3,1.1,col,i)}
+  else if(k==='z'){const H=9.5+v*3;trunk(f,x,z,H*.36,.3,.2,BARK,0,0);blob(f,x,H*.68,z,3.6+u*.4,H*.28,col,i)}
+  else if(k==='i'){const H=5.8+v*1.5;trunk(f,x,z,H*.4,.16,.1,BARK,0,0);blob(f,x,H*.7,z,2.1+u*.3,H*.3,col,i)}
+  else if(k==='m'){const H=5+v;trunk(f,x,z,H*.38,.13,.09,BARK,0,0);blob(f,x,H*.7,z,1.8+u*.2,H*.3,col,i)}
+  else{const H=3.4+v;trunk(f,x,z,H*.4,.1,.07,BARK,0,0);blob(f,x,H*.7,z,1.4+u*.2,H*.3,col,i)}});
+ const mat=new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),G=new THREE.Group();G.name='TR24';let tris=0;
+ // 잎 무늬: 세계 좌표로 밝은 잎 무리와 그늘진 틈을 재질 안에서 칠한다(그리기 호출·삼각형 그대로)
+ mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vTw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTw=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTw;\nfloat trH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float trN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(trH(i),trH(i+vec2(1.,0.)),f.x),mix(trH(i+vec2(0.,1.)),trH(i+vec2(1.,1.)),f.x),f.y);}')
+   .replace('#include <map_fragment>','#include <map_fragment>\n{float a=trN(vTw.xz*1.25+vTw.y*1.6)+.5*trN(vTw.xz*3.1+vTw.y*3.7)+.25*trN(vTw.xz*7.3-vTw.y*6.1);diffuseColor.rgb*=mix(vec3(.66,.76,.78),vec3(1.16,1.13,.9),smoothstep(.55,1.2,a));}')};
+ mat.customProgramCacheKey=()=>'tr24leaf';
+ const mk=(c,sh)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c.K,3));g.setIndex(c.I);g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.castShadow=sh;m.receiveShadow=false;m.matrixAutoUpdate=false;G.add(m);return m};
+ const L=[];let trisF=0;for(const c of C.values()){const hi=mk(c,true),lo=mk(c.lo,false),bs=hi.geometry.boundingSphere;hi.visible=false;L.push({hi,lo,x:bs.center.x,z:bs.center.z,r:bs.radius});tris+=c.I.length/3;trisF+=c.lo.I.length/3}
+ scene.add(G);TR24.G=G;n.chunks=C.size;n.tris=tris;n.trisFar=trisF;
+ // 가까운 칸(가장자리까지 60m 안)만 자세한 모양, 나머지는 간단한 모양. 드나들 때 깜빡이지 않게 15m 여유.
+ const sync=()=>{try{const v=era==='now'&&!window.__in;if(G.visible!==v)G.visible=v;if(!v)return;for(const q of L){const d=Math.hypot(pos.x-q.x,pos.z-q.z)-q.r,h=q.hi.visible?d<75:d<60;if(q.hi.visible!==h){q.hi.visible=h;q.lo.visible=!h}}}catch(e){}};sync();setInterval(sync,300);
+ TR24.ok=1})()}catch(e){console.warn('TR24',e);TR24.err=String(e&&e.message||e)}
+// ========== TR24 end ==========
 
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
