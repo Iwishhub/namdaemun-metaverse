@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.14</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.15</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -8632,6 +8632,141 @@ window.GE16='';function ge16(){try{const ui=document.getElementById('guEmo'),cb=
    if(r.left<ur.left+bw&&r.right>ur.left&&nb<top+8&&nb+bh>bot-8)need=Math.ceil(top+8)+'px'}}
  window.GE16=need}catch(e){window.GE16=''}}
 setInterval(ge16,400);addEventListener('resize',()=>setTimeout(ge16,60));setTimeout(ge16,1500);
+// ---------- BK1 begin: rideable bicycles (public from v11.15: user said put it on the public build, 2026-12-24) ----------
+// User 12/24: ride the bicycles standing in the street; in the present day they are Seoul's public bicycles (colour and shape only: no logo or name, use not cleared with the city).
+// 1970: every delivery bicycle that BG17 put against the walls can be ridden; it stays part of the merged street props until someone gets on. 1897 and 1950 have none.
+// Stations: Seoul Open Data OA-13252 (2026-06 list), the five inside the map, moved to the nearest pavement. A few single bicycles near the square are a game convenience, not stations.
+const BK={L:[],cur:null,hint:null,ready:0,era:null,nv:-1,ph:0,st:[[324,'신세계백화점 본점 앞',326.4,-214.3,8],[445,'대한상공회의소',-255.5,-72.6,15],[469,'회현역 1번출구',277.2,29.9,11],[470,'회현역 7번출구',265.1,-27.3,13],[6060,'신한은행 본점',-193.5,-141.5,8]],R:[]};window.BK=BK;
+Object.assign(I18N.CT,{'자전거 타기':['Ride the bicycle','自転車に乗る','骑自行车'],'자전거에서 내렸어요':['You got off the bicycle','自転車から降りました','下了自行车'],
+ '자전거에 탔어요! 조이스틱으로 달려요. 끝까지 밀면 빨라져요':["You're on the bicycle! Ride with the joystick; push it all the way to go faster",'自転車に乗りました!スティックで走ります。いっぱいに倒すと速くなります','骑上自行车了!用摇杆骑行,推到底会更快'],
+ '자전거에 탔어요! WASD로 달리고 Shift로 빨리, F로 내려요':["You're on the bicycle! WASD to ride, Shift to go faster, F to get off",'自転車に乗りました!WASDで走り、Shiftで速く、Fで降ります','骑上自行车了!WASD骑行,Shift加速,F下车'],
+ '여기서는 자전거를 탈 수 없어요':["You can't ride a bicycle here",'ここでは自転車に乗れません','这里不能骑自行车']});
+// ---- the two bicycles. x forward, y up; every part goes into one of the groups that move on their own
+const BKG={};
+function bkGeo(kind,col){const key=kind+col;if(BKG[key])return BKG[key];const now=kind==='now',B={frame:[],steer:[],front:[],rear:[],crank:[]},Y=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),w=new THREE.Vector3(),q=new THREE.Quaternion(),m=new THREE.Matrix4(),C=new THREE.Color();
+ const add=(g,o,c,M)=>{if(o.index)o=o.toNonIndexed();if(M)o.applyMatrix4(M);C.set(c);const p=o.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}B[g].push([p.array,o.attributes.normal.array,a])};
+ const bar=(g,a,b,r,c,n=6,r2)=>{v.set(...a);w.set(...b);const L=v.distanceTo(w);q.setFromUnitVectors(Y,w.clone().sub(v).normalize());m.compose(v.clone().add(w).multiplyScalar(.5),q,new THREE.Vector3(1,1,1));add(g,new THREE.CylinderGeometry(r2||r,r,L,n),c,m)};
+ const box=(g,x,y,z,a,b,d,c,rz=0)=>{m.makeRotationZ(rz);m.setPosition(x,y,z);add(g,new THREE.BoxGeometry(a,b,d),c,m)};
+ const tube=(g,P,r,c,n=12,k=7)=>add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),n,r,k,false),c);
+ const R=now?.31:.33,RX=now?-.52:-.54,FX=now?.56:.54,white='#eef1ef',black='#1b1c1e',grey='#8f979a';
+ // wheels: tyre, rim, spokes, hub
+ for(const g of['front','rear']){add(g,new THREE.TorusGeometry(R-.02,.021,6,28),black);add(g,new THREE.TorusGeometry(R-.05,now?.017:.012,5,28),now?'#1aa35a':'#a9afb0');for(let i=0;i<10;i++){const a=i/10*Math.PI*2,s=i%2?.03:-.03;bar(g,[0,0,s],[Math.cos(a)*(R-.05),Math.sin(a)*(R-.05),0],.0035,'#b9bfc1',3)}bar(g,[0,0,-.05],[0,0,.05],.026,now?'#3a3d40':'#7d8587',8)}
+ const fender=(g,x,a0,a1)=>{const P=[];for(let i=0;i<=7;i++){const a=a0+(a1-a0)*i/7;P.push([x+Math.cos(a)*(R+.028),R+Math.sin(a)*(R+.028),0])}tube(g,P,.02,now?black:col,14,5)};
+ fender('frame',RX,.55,2.75);fender('steer',FX,.35,2.15);
+ const BX=-.05,BY=.29;
+ if(now){// one thick white tube swept down from the head to the bottom bracket, easy to step through
+  tube('frame',[[.37,.76,0],[.33,.62,0],[.2,.44,0],[.05,.34,0],[BX,BY,0]],.033,white,16,8);tube('frame',[[.38,.84,0],[.3,.7,0],[.13,.53,0],[-.06,.47,0],[-.14,.5,0]],.024,white,14,7);
+  bar('frame',[BX,BY,0],[-.2,.78,0],.024,white,8);bar('frame',[.35,.68,0],[.41,.88,0],.034,white,8);
+  for(const s of[-1,1]){bar('frame',[BX,BY,s*.05],[RX,R,s*.06],.013,white);bar('frame',[-.16,.62,s*.03],[RX,R,s*.06],.011,white)}
+  box('frame',-.315,.6,0,.1,.17,.12,'#2a2c2f',.28);box('frame',-.315,.625,.062,.05,.05,.006,'#55c98a',.28);// lock box behind the seat tube
+  bar('frame',[-.2,.76,0],[-.225,.86,0],.015,'#c9ced0');box('frame',-.86,.53,0,.025,.05,.06,'#d23a30');bar('frame',[BX-.04,BY-.03,.05],[BX-.2,.02,.16],.011,'#6d7376')}
+ else{bar('frame',[-.2,.76,0],[.37,.8,0],.019,col);bar('frame',[-.19,.68,0],[.365,.72,0],.015,col);bar('frame',[.38,.66,0],[BX,BY,0],.02,col);bar('frame',[BX,BY,0],[-.21,.8,0],.019,col);bar('frame',[.38,.62,0],[.35,.9,0],.026,col,8);
+  for(const s of[-1,1]){bar('frame',[BX,BY,s*.05],[RX,R,s*.06],.012,col);bar('frame',[-.2,.74,s*.03],[RX,R,s*.06],.011,col);bar('frame',[RX,R,s*.08],[-.78,.7,s*.12],.01,'#3a3a3c');bar('frame',[RX,R,s*.08],[-.45,.7,s*.12],.01,'#3a3a3c')}
+  box('frame',-.62,.71,0,.46,.025,.3,'#3a3a3c');box('frame',-.62,.875,0,.38,.3,.3,'#8a7150');box('frame',-.62,.95,0,.386,.03,.306,'#6a5438');bar('frame',[-.21,.78,0],[-.225,.85,0],.015,grey);bar('frame',[RX,R-.02,-.09],[RX-.12,.01,-.14],.011,'#3a3a3c');bar('frame',[RX,R-.02,.09],[RX-.12,.01,.14],.011,'#3a3a3c')}
+ // saddle: wide at the back, narrow nose
+ m.makeScale(1,.3,.72);m.setPosition(-.27,.875,0);add('frame',new THREE.SphereGeometry(.125,10,7),now?'#1b1c1e':'#4a2f1e',m);m.makeScale(1.5,.32,.55);m.setPosition(-.15,.875,0);add('frame',new THREE.SphereGeometry(.08,8,6),now?'#1b1c1e':'#4a2f1e',m);
+ // chain case, plain
+ m.makeRotationX(Math.PI/2);m.setPosition(BX,BY,.062);add('frame',new THREE.CylinderGeometry(.095,.095,.018,18),now?'#dfe4e2':'#3a3a3c',m);box('frame',(BX+RX)/2,(BY+R)/2+.005,.062,.46,.07,.016,now?'#dfe4e2':'#3a3a3c',-.03);
+ // cranks and pedals
+ for(const s of[-1,1]){bar('crank',[0,0,s*.085],[s*.155,0,s*.1],.012,grey);box('crank',s*.155,0,s*.15,.085,.024,.085,black)}bar('crank',[0,0,-.09],[0,0,.09],.016,grey);
+ // fork, stem, bar, grips, lamp (and the basket) turn with the front wheel
+ for(const s of[-1,1])bar('steer',[.39,.68,s*.035],[FX,R,s*.05],.014,now?white:col);box('steer',.39,.69,0,.05,.03,.1,now?white:col);
+ const hx=now?.33:.33,hy=now?1.06:1.0;bar('steer',[.4,.84,0],[hx+.02,hy-.02,0],.016,now?'#2a2c2f':grey);tube('steer',[[hx-.17,hy-.01,-.255],[hx-.05,hy+.005,-.225],[hx+.02,hy,-.1],[hx+.02,hy,.1],[hx-.05,hy+.005,.225],[hx-.17,hy-.01,.255]],.0125,now?'#2a2c2f':'#a9afb0',18,6);
+ for(const s of[-1,1])bar('steer',[hx-.18,hy-.012,s*.258],[hx-.07,hy+.004,s*.233],.0195,now?black:'#2a1c14',7);
+ if(now){const x0=.46,x1=.8,y0=.72,y1=.97,z0=.15,z1=.19,g='#8b9294',P=(t,y,k)=>{const f=(y-y0)/(y1-y0),zz=z0+(z1-z0)*f,a=x0-.01*f,b=x1-.05+.05*f;return[[a,y,-zz],[b,y,-zz],[b,y,zz],[a,y,zz]][k]};
+  for(const y of[y0,y0+.085,y0+.17,y1])for(let k=0;k<4;k++)bar('steer',P(0,y,k),P(0,y,(k+1)%4),y===y1?.008:.0045,g,4);
+  for(let k=0;k<4;k++){const a=P(0,y0,k),b=P(0,y0,(k+1)%4),c=P(0,y1,k),d=P(0,y1,(k+1)%4);for(let i=0;i<5;i++){const t=i/5,L=(p,r)=>p.map((u,j)=>u+(r[j]-u)*t);bar('steer',L(a,b),L(c,d),.004,g,4)}}
+  for(let i=1;i<5;i++){const z=-z0+z0*2*i/5;bar('steer',[x0,y0,z],[x1-.05,y0,z],.004,g,4)}bar('steer',[.42,.74,0],[x0,y0+.02,0],.012,'#2a2c2f');box('steer',x1+.01,.7,0,.05,.05,.06,'#e9edf0')}
+ else{bar('steer',[.42,.86,0],[.5,.86,0],.045,'#c9ccc8',10,.055)}
+ const mk=(L,off)=>{let n=0;for(const a of L)n+=a[0].length;const P=new Float32Array(n),N=new Float32Array(n),K=new Float32Array(n);let i=0;for(const[p,q2,c,o]of L){P.set(p,i);if(o||off){const[x,y]=o||off;for(let j=i;j<i+p.length;j+=3){P[j]+=x;P[j+1]+=y}}N.set(q2,i);K.set(c,i);i+=p.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(K,3));return g};
+ const G={R,RX,FX,BX,BY,hx,hy,frame:mk(B.frame),steer:mk(B.steer,[-.4,0]),front:mk(B.front),rear:mk(B.rear),crank:mk(B.crank),
+  all:mk([...B.frame,...B.steer,...B.front.map(a=>[...a,[FX,R]]),...B.rear.map(a=>[...a,[RX,R]]),...B.crank.map(a=>[...a,[BX,BY]])])};return BKG[key]=G}
+let bkMat=null;const bkM=()=>bkMat||(bkMat=new THREE.MeshLambertMaterial({vertexColors:true}));
+// the moving model, for whoever is riding
+function bkModel(kind,col,scale){const G=bkGeo(kind,col),g=new THREE.Group(),i=new THREE.Group(),M=(o)=>{const m=new THREE.Mesh(o,bkM());m.castShadow=true;return m};i.scale.setScalar(scale);g.add(i);const st=new THREE.Group();st.position.x=.4;st.add(M(G.steer));const fr=M(G.front);fr.position.set(G.FX-.4,G.R,0);st.add(fr);const re=M(G.rear);re.position.set(G.RX,G.R,0);const cr=M(G.crank);cr.position.set(G.BX,G.BY,0);i.add(M(G.frame),st,re,cr);g.userData={bk:1,len:1.75};return{g,i,st,fr,re,cr,G,scale}}
+const bkScale=P=>P.g.scale.y<.85?.8:1;
+// ---- where they stand
+function bkNew(kind,col,era,x,z,h,o){const g=new THREE.Group(),m=new THREE.Mesh(bkGeo(kind,col).all,bkM());m.castShadow=true;g.add(m);g.userData={bk:1,len:1.75};g.position.set(x,0,z);g.rotation.y=h-Math.PI/2;g.visible=false;scene.add(g);const b=Object.assign({cyc:1,kind,col,era,x,z,h,g,m,v:0,home:[x,z,h]},o);BK.L.push(b);return b}
+// a row of n places on open pavement nearest to a spot: [x,z,heading] each
+function bkRow(X,Z,n,max){const ok=(x,z)=>free(x,z)&&!onRoad(x,z)&&!inFence(x,z);let best=null,bd=1e9;for(let r=0;r<=max;r+=.75){if(best&&r>bd+1.5)break;const k=r?Math.max(8,Math.round(r*4)):1;for(let i=0;i<k;i++){const a=i/k*Math.PI*2,x=X+Math.cos(a)*r,z=Z+Math.sin(a)*r;if(!ok(x,z))continue;
+   for(let t=0;t<8;t++){const h=t/8*Math.PI,ux=Math.cos(h),uz=Math.sin(h),px=-uz,pz=ux;let good=true;for(let j=0;j<n&&good;j++){const o=(j-(n-1)/2)*.62;for(const e of[-.9,0,.9])if(!ok(x+ux*o+px*e,z+uz*o+pz*e)){good=false;break}}if(!good)continue;
+    // one end of the bicycles must be open, to walk up and ride off
+    const op=s=>{let c=0;for(const e of[1.6,2.6])for(const o of[-.6,0,.6])if(ok(x+px*e*s+ux*o,z+pz*e*s+uz*o))c++;return c};const A=op(1),B=op(-1);if(Math.max(A,B)<5||!roomy(x+px*1.8*(A>=B?1:-1),z+pz*1.8*(A>=B?1:-1)))continue;const s=r;if(s<bd){bd=s;const f=A>=B?1:-1,hd=Math.atan2(px*f,pz*f);best=[];for(let j=0;j<n;j++){const o=(j-(n-1)/2)*.62;best.push([x+ux*o,z+uz*o,hd])}best.c=[x,z,ux,uz]}break}}}
+ return best}
+function bkSign(name,x,z,ry){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,128);g.fillStyle='#1aa35a';g.fillRect(0,0,256,44);g.fillStyle='#fff';g.font='700 25px sans-serif';g.textAlign='center';g.fillText('공공자전거 대여소',128,31);g.fillStyle='#22282a';let f=30;g.font='700 '+f+'px sans-serif';while(g.measureText(name).width>236&&f>14)g.font='700 '+(--f)+'px sans-serif';g.fillText(name,128,96);const t=new THREE.CanvasTexture(c);t.anisotropy=4;
+ const G=new THREE.Group(),p=new THREE.Mesh(new THREE.BoxGeometry(.06,1.9,.06),new THREE.MeshLambertMaterial({color:'#7c8488'}));p.position.y=.95;G.add(p);for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),new THREE.MeshLambertMaterial({map:t}));m.position.set(0,1.66,s*.035);if(s<0)m.rotation.y=Math.PI;G.add(m)}G.position.set(x,0,z);G.rotation.y=ry;scene.add(G);return G}
+function bkRack(row){const L=[],b=new THREE.BoxGeometry(.05,.42,.3).toNonIndexed(),f=new THREE.BoxGeometry(.5,.03,.34).toNonIndexed();const G=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:'#a3abad'});const n=row.length,im=new THREE.InstancedMesh(b,mt,n),i2=new THREE.InstancedMesh(f,mt,n),m=new THREE.Matrix4();row.forEach(([x,z,h],i)=>{const bx=x-Math.sin(h)*.9,bz=z-Math.cos(h)*.9;m.makeRotationY(h-Math.PI/2);m.setPosition(bx,.21,bz);im.setMatrixAt(i,m);m.setPosition(bx,.015,bz);i2.setMatrixAt(i,m)});im.frustumCulled=i2.frustumCulled=false;G.add(im,i2);scene.add(G);return G}
+function bkBuild(e){if(e==='now'&&!BK.now){BK.now=1;for(const[no,name,X,Z,q]of BK.st){let r=null,n=Math.min(8,q);for(;n>=3&&!r;n--)r=bkRow(X,Z,n,14);if(!r){BK['no'+no]=1;continue}
+    for(const[x,z,h]of r)bkNew('now','',e,x,z,h,{no});const[x,z,ux,uz]=r.c,o=(r.length/2)*.62+.35,h=r[0][2],G=new THREE.Group();G.add(bkRack(r),bkSign(name,x-ux*o,z-uz*o,h));scene.add(G);BK.R.push({x,z,G,no,n:r.length,d:Math.hypot(x-X,z-Z),hw:r.length*.31+.3,ry:Math.atan2(-uz,ux)})}
+   // left standing by someone, near where people arrive (not a station)
+   for(const[k,dx,dz,n]of[['gate',-34,30,2],['main',5,-6,1]]){const f=FP[k];if(!f)continue;const r=bkRow(f.px+dx,f.pz+dz,n,30);if(r)for(const[x,z,h]of r)bkNew('now','',e,x,z,h,{loose:1})}}
+ if(e==='1970'&&!BK.old&&BG17.bikes&&BG17.bikes['1970']){BK.old=1;for(const q of BG17.bikes['1970'])BK.L.push({cyc:1,kind:'old',col:q.c,era:e,x:q.x,z:q.z,h:q.a,v:0,src:q,home:[q.x,q.z,q.a]})}}
+// a 1970 bicycle leaves the merged props (its corners shrink to nothing) and becomes one of its own; and back
+function bkOut(b){const s=b.src;if(!s||b.g)return;const p=s.m.geometry.attributes.position;s.keep=p.array.slice(s.i0,s.i1);for(let i=s.i0;i<s.i1;i+=3){p.array[i]=s.x;p.array[i+1]=-3;p.array[i+2]=s.z}p.needsUpdate=true;const o=bkNew(b.kind,b.col,b.era,b.x,b.z,b.h,{});BK.L.pop();b.g=o.g;b.m=o.m}
+function bkHome(b){if(b.src){if(!b.g)return;const s=b.src,p=s.m.geometry.attributes.position;p.array.set(s.keep,s.i0);p.needsUpdate=true;scene.remove(b.g);b.g=b.m=null}[b.x,b.z,b.h]=b.home;b.moved=0;if(b.g){b.g.position.set(b.x,0,b.z);b.g.rotation.set(0,b.h-Math.PI/2,0)}}
+// ---- getting on and off
+function bkNear(){if(crash||race||pos.y>.5||window.__in||(window.SKW&&SKW.on))return null;let r=null,d=2.1;for(const b of BK.L){if(b.era!==era)continue;const q=Math.hypot(b.x-pos.x,b.z-pos.z);if(q<d){d=q;r=b}}return r}
+function bkOn(b){const S=bkScale(player),K=b.kind+b.col+S;if(!BK.md||BK.md.key!==K){BK.md=bkModel(b.kind,b.col,S);BK.md.key=K}
+ let x=b.x,z=b.z,h=b.h;const fit=(x,z,h)=>bkFit(x,z,h,1);if(!fit(x,z,h)){let ok=false;o:for(const d of[.5,1,1.6,2.2])for(const a of[0,Math.PI,.7,-.7,1.6,-1.6,2.4,-2.4])for(const t of[h,h+Math.PI,h+Math.PI/2,h-Math.PI/2]){const X=b.x+Math.sin(h+a)*d,Z=b.z+Math.cos(h+a)*d;if(fit(X,Z,t)){x=X;z=Z;h=t;ok=true;break o}}if(!ok){toast(TC('여기서는 자전거를 탈 수 없어요'));return}}
+ else if(!fit(x+Math.sin(h)*1.2,z+Math.cos(h)*1.2,h)&&fit(x-Math.sin(h)*1.2,z-Math.cos(h)*1.2,h+Math.PI))h+=Math.PI;
+ bkOut(b);b.g.remove(b.m);b.g.add(BK.md.g);BK.md.g.position.set(0,0,0);BK.md.i.rotation.set(0,0,0);b.g.visible=true;b.driven=true;b.v=0;BK.cur=b;BK.ph=0;BK.lean=0;BK.t=9;drive={c:b,h,v:0,idle:0};pos.x=x;pos.z=z;pos.y=0;vy=0;heading=h;b.g.position.set(x,0,z);b.g.rotation.y=h-Math.PI/2;if(tour)tour.follow=false;
+ toast(TC(COARSE?'자전거에 탔어요! 조이스틱으로 달려요. 끝까지 밀면 빨라져요':'자전거에 탔어요! WASD로 달리고 Shift로 빨리, F로 내려요'));try{mpSend(true)}catch(e){}}
+// leave the bicycle standing here (never on a carriageway) and step off beside it
+function bkPark(){const b=BK.cur;if(!b)return;BK.cur=null;b.driven=false;b.v=0;let{x,z}=b.g.position,h=b.g.rotation.y+Math.PI/2;b.g.remove(BK.md.g);b.g.add(b.m);if(onRoad(x,z)){o:for(let r=1;r<14;r+=.75)for(let i=0;i<16;i++){const a=i/16*Math.PI*2,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(!onRoad(X,Z)&&bkFit(X,Z,h,1)){x=X;z=Z;break o}}}b.x=x;b.z=z;b.h=h;b.moved=1;b.g.position.set(x,0,z);b.g.rotation.set(0,h-Math.PI/2,0);return b}
+function bkOff(){const b=bkPark();drive=null;const P=player;P.g.rotation.x=P.g.rotation.z=0;P.b.position.y=0;P.b.rotation.x=0;P.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});P.arms.forEach(a=>{a.rotation.x=a.rotation.z=0;if(a.el)a.el.rotation.x=0});
+ if(b){let ok=false;for(const k of[-.75,.75,-1.1,1.1]){const x=b.x+Math.cos(b.h)*-k,z=b.z+Math.sin(b.h)*k;if(free(x,z)&&!onRoad(x,z)){pos.x=x;pos.z=z;ok=true;break}}if(!ok){const[x,z]=openSpot(b.x,b.z);pos.x=x;pos.z=z}heading=b.h}
+ toast(TC('자전거에서 내렸어요'));try{mpSend(true)}catch(e){}}
+function bkBell(){if(!AC||SND.vol<=0)return;const t=AC.currentTime;for(const d of[0,.16]){for(const[f,a]of[[2350,.05],[3870,.022]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(a*SND.vol,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+.5);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.55)}}}
+// ---- riding
+function bkFit(x,z,h,dir){const a=Math.sin(h),c=Math.cos(h);return free(x,z)&&free(x+a*.62*dir,z+c*.62*dir)&&!blocked(x+a*1.05*dir,z+c*1.05*dir)}
+function bkTouch(x,z,h){const a=Math.sin(h),c=Math.cos(h);let m=9;for(const q of TF1.P){const rx=q.x-x,rz=q.z-z;if(rx>2||rx<-2||rz>2||rz<-2)continue;const f=Math.max(-.6,Math.min(.8,rx*a+rz*c));m=Math.min(m,Math.hypot(rx-a*f,rz-c*f))}return m}
+function bkTick(dt,f,s){const D=drive,c=D.c,fast=keys.shift||joy.m>.9,top=fast?14:9.5;bumpT-=dt;BK.bt=(BK.bt||0)-dt;
+ if(f>0)D.v+=(D.v<0?10:D.v>top?-2.5:(fast?6.5:5.5)*Math.max(0,1-Math.pow(D.v/top,2)))*f*dt;else if(f<0)D.v+=(D.v>.2?13:3)*f*dt;else D.v*=Math.pow(.72,dt);D.v=Math.max(-1.6,D.v);if(Math.abs(D.v)<.15&&!f)D.v=0;
+ D.st=(D.st||0)+(s-(D.st||0))*Math.min(1,dt*10);D.h-=D.st*dt*2.5*Math.min(1,Math.abs(D.v)/1.6)/(1+Math.pow(D.v/13,2))*(D.v<0?-1:1);
+ // people in front: ring the bell and slow down; never through anyone
+ if(D.v>0){const n=tfPed(c,pos.x,pos.z,D.h,2+D.v*.6);if(n<99){D.v=Math.min(D.v,Math.max(0,(n-1.3)*2));if(BK.bt<=0){try{bkBell()}catch(e){}BK.bt=2.4}}}
+ const dir=D.v<0?-1:1;for(let n=Math.max(1,Math.ceil(Math.abs(D.v)*dt/.4)),i=0;i<n&&D.v!==0;i++){const ds=D.v*dt/n,x=pos.x+Math.sin(D.h)*ds,z=pos.z+Math.cos(D.h)*ds;
+  if(tfHit(c,x,z,D.h,.05)){if(bumpT<=0&&Math.abs(D.v)>1.5){toast(TC('콩! 살짝 닿았어요'));bumpT=2;try{bkBell()}catch(e){}}D.v=-D.v*.2;break}
+  if(bkTouch(x,z,D.h)<Math.min(.45,bkTouch(pos.x,pos.z,D.h))){D.v=0;break}// a person against the wheels: it stands until they are clear or the rider turns away
+  if(bkFit(x,z,D.h,dir)){pos.x=x;pos.z=z;continue}
+  let go=false;for(const a of[.06,.14,.25,.4,.6]){for(const g of[1,-1]){const h=D.h+a*g,X=pos.x+Math.sin(h)*ds,Z=pos.z+Math.cos(h)*ds;if(bkFit(X,Z,h,dir)&&!tfHit(c,X,Z,h,.05)){D.h=h;pos.x=X;pos.z=Z;D.v*=1-a*.3;go=true;break}}if(go)break}
+  if(!go){if(Math.abs(D.v)>5&&bumpT<=0){toast(TC('쿵! 벽에 부딪혔어요'));bumpT=2}D.v=-D.v*.2;break}}
+ pos.y=0;vy=0;heading=D.h;c.v=Math.abs(D.v);c.g.position.set(pos.x,0,pos.z);c.g.rotation.y=D.h-Math.PI/2;
+ BK.lean+=(D.st*Math.min(.3,Math.abs(D.v)*.028)-BK.lean)*Math.min(1,dt*7);
+ // the pedals turn while pushing; rolling free they come to rest level
+ if(f>0&&D.v>.05)BK.ph+=D.v*dt*(.95-.35*Math.min(1,D.v/14));else{const w=Math.round(BK.ph/Math.PI)*Math.PI;BK.ph+=(w-BK.ph)*Math.min(1,dt*5)}
+ bkSpin(BK.md,D.v*dt,BK.ph,D.st*.45*(1-Math.min(.8,Math.abs(D.v)*.07)),BK.lean);
+ if(!drag){const cy=D.h+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*(Math.abs(D.v)>1?2.6:.6))}}
+function bkSpin(M,d,ph,st,lean){M.re.rotation.z-=d/(M.G.R*M.scale);M.fr.rotation.z=M.re.rotation.z;M.cr.rotation.z=-ph;M.st.rotation.y=-st;M.i.rotation.x=lean}
+// feet on the pedals and hands on the grips, for any height: two-bone reach in the plane of the bicycle
+function bkReach(dx,dy,a,b){const D=Math.min(a+b-.004,Math.max(Math.abs(a-b)+.02,Math.hypot(dx,dy))),t=Math.atan2(dx,-dy);return[t,Math.acos(Math.max(-1,Math.min(1,(a*a+D*D-b*b)/(2*a*D)))),Math.PI-Math.acos(Math.max(-1,Math.min(1,(a*a+b*b-D*D)/(2*a*b))))]}
+function bkPose(P,M,x,z,h,ph,lean){const k=P.g.scale.y,S=M.scale,G=M.G,L=.2,H=[-.21*S,.945*S],hip=.9*k,lx=Math.sin(L),ly=Math.cos(L),ox=H[0]-hip*lx,oy=H[1]-hip*ly,sn=Math.sin(h),cs=Math.cos(h),up=oy;
+ // the whole figure leans with the bicycle about the ground line
+ const side=Math.sin(lean)*up,y=Math.cos(lean)*up;P.g.position.set(x+sn*ox-cs*side,y,z+cs*ox+sn*side);P.g.rotation.x=0;P.g.rotation.y=h;P.g.rotation.z=lean;P.b.position.y=0;P.b.rotation.x=L;
+ for(let i=0;i<2;i++){const s=i?1:-1,a=ph,l=P.legs[i],px=(G.BX+Math.cos(a)*.155*-s)*S,py=(G.BY-Math.sin(a)*.155*-s)*S+.075*k,[t,u,v]=bkReach(px-.03*k-H[0],py-H[1],.44*k,.43*k);l.rotation.x=-(t+u)-L;l.rotation.z=0;if(l.kn)l.kn.rotation.x=v}
+ const A=P.arms[0].position.y*k-hip,sx=H[0]+lx*A,sy=H[1]+ly*A,[t,u,v]=bkReach((G.hx-.13)*S-sx,(G.hy+.02)*S-sy,.31*k,.32*k);for(let i=0;i<2;i++){const m=P.arms[i];m.rotation.x=-(t-u)-L;m.rotation.z=(i?1:-1)*.33;if(m.el){m.el.rotation.x=-v;m.el.rotation.z=0}}}
+// ---- joining the game's own vehicle code
+{const _s=tfScan;tfScan=function(){_s();const b=BK.cur;if(b&&drive&&drive.c===b)TF1.V.push(b)}}
+{const _d=driveTick;driveTick=function(dt,f,s){if(!drive.c.cyc)return _d.apply(this,arguments);if(Math.hypot(pos.x-drive.c.g.position.x,pos.z-drive.c.g.position.z)>1.5){tfLeave(true);return}bkTick(dt,f,s)}}
+{const _e=exitCar;exitCar=function(){return drive&&drive.c.cyc?bkOff():_e.apply(this,arguments)}}
+{const _p=seatPlayer;seatPlayer=function(){if(!drive||!drive.c.cyc)return _p.apply(this,arguments);const g=drive.c.g.position;bkPose(player,BK.md,g.x,g.z,drive.h,BK.ph,BK.lean)}}
+{const _h=driveHintTick;driveHintTick=function(){BK.hint=null;if(!drive&&!ride&&!tour10On()){const b=bkNear();if(b){BK.hint=b;rideHint=driveHint=null;if(bDrive.hidden)bDrive.hidden=false;const t='🚲 '+TC('자전거 타기')+(COARSE?'':' (F)');if(bDrive.textContent!==t)bDrive.textContent=t;return}}_h.apply(this,arguments)}}
+{const _t=toggleDrive;toggleDrive=function(){if(!drive&&!ride&&BK.hint&&!tour10On()){bkOn(BK.hint);return}return _t.apply(this,arguments)}}
+{const _c=carsTick;carsTick=function(dt){bkWorld(dt);return _c.apply(this,arguments)}}
+// once a frame: build an era's bicycles when it is first seen, send them home when it is left, show only the near ones
+function bkWorld(dt){if(BK.cur&&(!drive||drive.c!==BK.cur)){bkPark();player.g.rotation.z=0}
+ if(BK.era!==era){for(const b of BK.L)if(b.era===BK.era&&b.moved)bkHome(b);BK.era=era;BK.vt=0}bkBuild(era);
+ if(typeof NOWALK!=='undefined'&&BK.now&&NOWALK.v!==BK.nv){if(!NOWALK.some(r=>r.k==='bike'))for(const r of BK.R){const hw=r.hw+NOWALK.pad,hd=1.1+NOWALK.pad;NOWALK.push({x:r.x,z:r.z,hw,hd,ry:r.ry,era:'now',k:'bike',R:Math.hypot(hw,hd)})}NOWALK.v++;BK.nv=NOWALK.v}
+ if((BK.vt=(BK.vt||0)-dt)>0)return;BK.vt=.3;for(const b of BK.L)if(b.g)b.g.visible=b===BK.cur||b.era===era&&!window.__in&&Math.hypot(b.x-pos.x,b.z-pos.z)<95;for(const r of BK.R)r.G.visible=era==='now'&&!window.__in&&Math.hypot(r.x-pos.x,r.z-pos.z)<120}
+// ---- other players see it too: one extra letter in the position message
+{const _p=mpPub;mpPub=function(sub,o){if(sub==='p'&&o&&o.t==='p'&&drive&&drive.c.cyc)o={...o,b:drive.c.kind==='now'?'n':'o'+drive.c.col};return _p.call(this,sub,o)}}
+{const _o=mpOn;mpOn=function(m){const r=_o.apply(this,arguments);try{if(m&&m.t==='p'){const P=peers.get(m.id);if(P)P.bk1=typeof m.b==='string'&&/^(n|o#[0-9a-f]{6})$/.test(m.b)?m.b:''}}catch(e){}return r}}
+{const _d=dropPeer;dropPeer=function(id){const P=peers.get(id);if(P&&P.bkM)scene.remove(P.bkM.g);return _d.apply(this,arguments)}}
+{const _t=mpTick;mpTick=function(dt){for(const[,P]of peers)if(P.bkM){P.P.g.position.x=P.bkX[0];P.P.g.position.z=P.bkX[1]}_t.apply(this,arguments);
+ for(const[,P]of peers){const g=P.P.g,on=P.bk1&&!P.d&&!P.r&&P.e===era;if(P.bkM&&(!on||P.bkM.key!==P.bk1)){scene.remove(P.bkM.g);P.bkM=null;g.rotation.z=0;g.position.y=0;P.P.b.rotation.x=0}if(!on)continue;
+  if(!P.bkM){P.bkM=bkModel(P.bk1==='n'?'now':'old',P.bk1==='n'?'':P.bk1.slice(1),bkScale(P.P));P.bkM.key=P.bk1;scene.add(P.bkM.g);P.bkP=0;P.bkX=[g.position.x,g.position.z]}
+  const x=g.position.x,z=g.position.z,h=g.rotation.y,d=Math.hypot(x-P.bkX[0],z-P.bkX[1]);P.bkP+=d*.75;P.bkX=[x,z];P.bkM.g.position.set(x,0,z);P.bkM.g.rotation.y=h-Math.PI/2;bkSpin(P.bkM,d,P.bkP,0,0);bkPose(P.P,P.bkM,x,z,h,P.bkP,0)}}}
+// ---------- BK1 end ----------
 // ---------- NB3 begin (made by tools/charlab/game/build-game.js; change it there, not here) ----------
 // The drawn cartoon faces: clear line art as SVG text, made for each person from a few numbers. Used by the game copy (nb3.js) and by faces.js (preview sheets).
 // Front projection used by head.py: u = x / .26 + .5, v = (y - 1.52) / .26.  Everything below is in millimetres from the middle of the face, y up.
@@ -12880,6 +13015,58 @@ const CG10={L:null,era:null,t:-99,n:{pick:0,skip:0,cut:0,pull:0},on:1};
    if(r<1.2&&LF.tl&&(Math.abs(LF.tl-LF.lift)>.02||Math.abs(LF.ts-LF.side)>.02)){const d2=_cc3(tgt,ldir(base,LF.tl,LF.ts),far);if(d2>r+.5){LF.lift=LF.tl;LF.side=LF.ts;dir.copy(LD);r=d2}}
    if(r<1.2)LF.bad=1;CG10.nc=0;return r}
   const r0=_cc3(tgt,dir,far);if(r0<1.2)LF.bad=1;return r0};
+ // v10.247 CM12 (public from v11.15: user walked it on 2026-12-24 and said OK): alleys without camera swings. User: "골목에 들어가면 카메라 앵글이 정신을 못차리게 됨".
+ // The view keeps the player's own yaw and pitch, always (no lifting, leaning or auto-turning). The distance still stops at walls and roofs on
+ // the camera's line, but calmly: it comes in at once (never through a wall), goes back out only after 0.1 s (wide open, or folded into the player) to 0.3 s of staying
+ // clear, jumps straight out of the player's head to 1.4 m and then glides out at 1.2 to 4 m a second, so passing poles and eaves no longer
+ // pumps it in and out. What still hides the player (an awning edge, a sign, a corner) gets a see-through hole: most of the town is drawn as a
+ // few merged meshes, so every opaque scene material carries a small tube along the line from the camera to the player's chest that opens,
+ // with a soft screen-door rim (thin close to the camera, so it never fills the screen), only while something really stands in that line (checked ten times a second). The alley auto-turn (CG10.sw)
+ // rests while this is on. XR.mode 'close' (the default) also eases the camera to 2.6 m in narrow spots, 'fade' keeps the player's own distance.
+ // With the back to a thin wall (new-body check team, 2026-12-24) the camera waits 1.4 m (1.8, 1.15) back, past the wall, if there is open air there (airAt); then the hole reaches right through to the player, so the wall the player leans on cannot cut across the body.
+ // CG10.xr.on=0 turns it all off. A small developer button (dev build only, like the perf button) switches 가까이 → 그대로 → 예전, kept in 'cm12-mode'.
+ const XR={on:1,mode:'close',ft:-1,fo:0,fw:0,t:-1,hold:0,ut:0,last:0,out:0,soft:0,nt:-1,nar:0,ms:0,k:0,kt:0,np:0,cut:1,close:2.6,U:{xrA:{value:new THREE.Vector3()},xrB:{value:new THREE.Vector3()},xrK:{value:0},xrE:{value:.25}}};CG10.xr=XR;
+ const XN=new THREE.Vector3(),XQ=new THREE.Vector3(),XDIR=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[.7,0,.7],[-.7,0,.7],[.7,0,-.7],[-.7,0,-.7]].map(a=>new THREE.Vector3(...a).normalize()),XC=new THREE.Vector3(),XD=new THREE.Vector3(),XP=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
+ const XV='varying vec3 vXrW;\n',XF='varying vec3 vXrW;uniform vec3 xrA;uniform vec3 xrB;uniform float xrK;uniform float xrE;\n';
+ const XCUT='\nif(xrK>0.001&&vXrW.y>0.45){vec3 xab=xrB-xrA;float xL2=max(dot(xab,xab),0.01);float xt=dot(vXrW-xrA,xab)/xL2;if(xt>-0.05&&xt<1.0-xrE/sqrt(xL2)){float xr=mix(0.3,0.75,clamp(xt,0.0,1.0));float xe=1.0-smoothstep(xr*mix(0.94,0.6,clamp(xt*1.6,0.0,1.0)),xr,length(vXrW-xrA-xab*xt));if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))<xrK*xe)discard;}}\n';
+ const xpatch=m=>{if(!m||m.userData.xr||m.isShaderMaterial||m.isRawShaderMaterial||m.isSpriteMaterial||m.isPointsMaterial||m.isLineBasicMaterial)return;m.userData.xr=1;
+  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
+  m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);if(!sh.fragmentShader.includes('#include <clipping_planes_fragment>')||!sh.vertexShader.includes('#include <project_vertex>'))return;
+   Object.assign(sh.uniforms,XR.U);
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+XV).replace('#include <project_vertex>','#include <project_vertex>\n{vec4 xw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nxw=instanceMatrix*xw;\n#endif\nvXrW=(modelMatrix*xw).xyz;}\n');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+XF).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>'+XCUT)};
+  m.customProgramCacheKey=()=>pk+'|xr1';m.needsUpdate=true;XR.np++};
+ // every opaque piece CG10 knows (it leaves out people and see-through things); looked over again when the era changes or the list is rebuilt
+ const xscan=()=>{if(!CG10.L)return;if(XR.L===CG10.L)return;XR.L=CG10.L;for(const e of CG10.L){const M=e.o.material;if(Array.isArray(M))M.forEach(xpatch);else xpatch(M)}};
+ // folded into the player (back to a wall): is there open air 1.4 m behind, on the far side of a thin wall? Not inside a building footprint, nothing
+ // within 0.15 m (0.3 m for pieces whose side we cannot tell), and no ray from there first meets the inside of a closed shape (a back face). Then the camera waits there and looks through the hole.
+ const airAt=(tgt,dir,D)=>{XQ.copy(tgt).addScaledVector(dir,D);if(bldAt(XQ.x,XQ.z)&&!inPass(XQ.x,XQ.z))return false;const C=list(XO1.copy(XQ).addScalar(-1.3),XO2.copy(XQ).addScalar(1.3));if(!C.length)return true;
+  for(const v of XDIR){RC.set(XQ,v);RC.near=0;RC.far=1.2;const h=RC.intersectObjects(C,false)[0];if(!h)continue;if(h.distance<.15)return false;if(h.face&&!h.object.isInstancedMesh){XN.copy(h.face.normal).transformDirection(h.object.matrixWorld);if(XN.dot(v)>.05)return false}else if(h.distance<.3)return false}return true};
+ const XO1=new THREE.Vector3(),XO2=new THREE.Vector3();
+ const _cc4=camClear;camClear=function(tgt,dir,far){
+  if(dir!==camDir)return _cc4(tgt,dir,far);const nw=clock.elapsedTime*1000,dt=Math.max(0,Math.min(.1,(nw-(XR.last||nw))/1000));XR.last=nw;
+  if(!XR.on||!CG10.on||window.__in||drive||ride||(SHOT&&SHOT.on)){XR.k=0;XR.U.xrK.value=0;XR.hold=0;XR.out=0;XR.soft=0;return _cc4(tgt,dir,far)}
+  const w0=performance.now();
+  // 'close': in narrow spots the wished distance eases to 2.6 m (checked twice a second, needs two answers in a row to change)
+  let want=far;if(XR.mode==='close'){if(nw-XR.nt>500){XR.nt=nw;const n=!roomy(tgt,1.7);XR.nar=n?Math.min(2,XR.nar+1):Math.max(0,XR.nar-1)}if(XR.nar>=2||(XR.nar===1&&XR.soft&&XR.soft<far-.1))want=Math.min(far,XR.close)}
+  if(!XR.soft)XR.soft=want;else XR.soft+=Math.max(-1.2*dt,Math.min(1.2*dt,want-XR.soft));
+  // the stop: the usual wall stop (buildings, roofs, awnings on the camera's own line), recomputed ten times a second
+  if(nw-XR.t>100||!XR.hold){const hard=_cc4(tgt,dir,far);
+   if(!XR.hold||hard<XR.hold-.02){XR.hold=hard;XR.ut=0}else if(hard>XR.hold+.25){if(!XR.ut)XR.ut=nw;else if(nw-XR.ut>(hard>XR.hold+1.5||XR.hold<1?100:300)){XR.hold=hard;XR.ut=0}}else XR.ut=0}
+  // going out: straight back to 1.4 m (out of the player's head; the main loop eases that), then glides 1.2 to 4 m a second; coming in: at once
+  const tgtD=Math.min(XR.hold,XR.soft);if(!XR.out||tgtD<XR.out)XR.out=tgtD;else XR.out=Math.min(tgtD,Math.max(1.4,XR.out+Math.min(4,Math.max(1.2,(tgtD-XR.out)*1.5))*dt));const d0=XR.out;
+  // back to a thin wall: the camera stays 1.4 m (or 1.8 or 1.15 m) back behind it (two answers in a row, checked eight times a second) and the hole opens at once
+  let d=d0;if(d0<.95&&far>=1.8){if(nw-XR.ft>120){XR.ft=nw;try{let ok=0;for(const D of[1.4,1.8,1.15].filter(D=>D<=far-.3))if(airAt(tgt,dir,D)){ok=D;break}if(ok)XR.fd=ok;XR.fo=ok?Math.min(2,XR.fo+1):Math.max(0,XR.fo-1)}catch(e){XR.fo=0}}if(XR.fo>=2||(XR.fo===1&&XR.fw)){d=XR.fd||1.4;XR.fw=1;XR.kt=nw;XR.k=Math.max(XR.k,.9)}else XR.fw=0}else{XR.fo=0;XR.fw=0}
+  XC.copy(tgt).addScaledVector(dir,d);
+  // does anything stand between the camera and the player's head, chest or knees? (ten times a second)
+  if(nw-XR.t>100){XR.t=nw;try{xscan();XP[0].copy(pHead());XP[1].set(tgt.x,tgt.y-.35,tgt.z);XP[2].set(tgt.x,tgt.y-1,tgt.z);let hit=0;
+    for(const P of XP){const C=list(XC,P);if(!C.length)continue;XD.copy(P).sub(XC);const L=XD.length();if(L<.3)continue;XD.divideScalar(L);RC.set(XC,XD);RC.near=0;RC.far=L-.3;if(RC.intersectObjects(C,false)[0]){hit=1;break}}
+    if(hit)XR.kt=nw;}catch(e){}}
+  // open quickly, close after 0.5 s without anything in the way; shut while the player is hidden (camera folded in, nothing to show)
+  const kw=d>=.95&&nw-XR.kt<500&&XR.kt?XR.cut:0;XR.k+=(kw-XR.k)*Math.min(1,dt*(kw>XR.k?8:3));
+  XR.U.xrA.value.copy(XC);XR.U.xrB.value.set(tgt.x,tgt.y-.35,tgt.z);XR.U.xrE.value=XR.fw?-.1:.25;XR.U.xrK.value=XR.k<.01?0:XR.k;
+  if(CG10.sw)CG10.sw.hold=1;XR.ms=XR.ms*.95+(performance.now()-w0)*.05;
+  return d};
  // the docent stands at least an arm's length off walls, so we see the person and not just the wall behind
  const clr=(x,z)=>{let n=0;for(let j=0;j<16;j++){const a=j/16*6.2832;if(free(x+Math.cos(a)*1.2,z+Math.sin(a)*1.2))n++}return n};
  const _ds=docSpot;docSpot=function(f,fx,fz){const r0=_ds(f,fx,fz);if(!CG10.on||!r0||f.id==='gate')return r0;if(clr(r0[0],r0[1])>=14)return r0;
@@ -14491,6 +14678,41 @@ function jp21PTick(){if(!JP21P.on||typeof walkPaths==='undefined')return;{const 
    const gx=p.g.position.x,gz=p.g.position.z;for(let i=0;i<40;i++){const r=3+Math.random()*9,t=Math.random()*6.2832,c=[gx-Math.cos(t)*r,gz-Math.sin(t)*r];if(plazaRing(c,r)===0){let ok=true;for(let k=0;k<24&&ok;k++){const a=k/24*6.2832;if(jp21Hit(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r))ok=false}if(ok){p.c=c;p.r=r;p.t=t;JP21P.st.ring=(JP21P.st.ring||0)+1;break}}}}}finally{JP21P.npc=0}}}
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{jp21PTick()}catch(e){JP21P.err=String(e)}return _r(s,c)}}
 window.jpIn=jp21In;window.jpHit=jp21Hit;JP21P.sum=()=>({...JP21P.st,paths:JP21P.B.size,left:JP21P.q.length,mats:JP21P.mats().length});
+
+// ---- v10.2xx FX24: moods show on faces (user card 2026-12-24 "기분이 얼굴에 드러나기") ----
+// The drawn faces of the new bodies already pick happy / laugh / sad / wow from a person's feeling (P.em8: v = glad..sad,
+// a = calm..excited), but only the plaza crowd's feeling was ever set. FX24 feeds the other feelings in:
+//  - the market's mood (MD18, per person P.md18) leans the faces of everyone near the player a little;
+//  - a keeper's warmth toward the player (RP17) shows when the player comes close: a regular gets a smile,
+//    someone who haggled hard gets a short sulky face first;
+//  - being greeted by the player, or a purchase, gives a few seconds of a real smile.
+// Panel (psychology, anthropology, staging, game design, engineering): people in a Korean street keep a calm face most of the
+// time and smile at an exchange, so the mood only leans faces (most stay calm); the strong faces come from contact with the
+// player and last seconds; elders show less, children more; sad faces are rare and short; only people within 25 m are
+// touched (a face is too small to read further off), at most 40, twice a second; no new face pictures (the same moods).
+const FX24={on:1,st:{greet:0,buy:0,reg:0,sulk:0,lean:0},ms:0,n:0};window.FX24=FX24;
+function fx24K(P){return P.age8==='old'||P.old?.6:P.age8==='child'||P.kid?1.3:1}
+function fx24Pulse(P,v,a,sec){if(!P||P===player)return;P.fx24p={v,a,until:performance.now()/1000+sec}}
+function fx24Tick(){if(!FX24.on||!player||typeof mdPeople!=='function')return;const now=performance.now()/1000;if(now<(FX24.nt||0))return;FX24.nt=now+.5;const t0=performance.now();
+ const L=[];for(const P of mdPeople()){if(P===player||P.dj||P.ev9||P.dg10)continue;const d=Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z);if(d<25)L.push([P,d])}
+ L.sort((a,b)=>a[1]-b[1]);
+ for(const[P,d]of L.slice(0,40)){const k=fx24K(P);const ex=P.em8?P.em8.ex:(P.fx24x||(P.fx24x=.3+rnd()*.7));const m=P.md18||0;let bias=m*(m>0?.4:.55)*k*(.5+ex);// expressive people show more
+  // a keeper close by: what they feel about you
+  if(typeof rpVend==='function'&&rpVend(P)){const w=rpW(P);if(d<7){if(w>=.45){bias+=.45*k;if(!P.fx24r){P.fx24r=1;FX24.st.reg++}}else if(w<=-.2){if(!P.fx24s||now-P.fx24s>60){P.fx24s=now;fx24Pulse(P,-.4,.35,4);FX24.st.sulk++}}else bias+=w*.4}else P.fx24r=0}
+  const p=P.fx24p&&now<P.fx24p.until?P.fx24p:null;
+  if(P.em8&&P.em8w){// the plaza crowd: their own feeling keeps running; the lean moves where it settles
+   const E=P.em8;if(P.fx24b===undefined)P.fx24b=E.v0;E.v0=Math.max(-.6,Math.min(.8,P.fx24b+bias));E.v+=(E.v0-E.v)*.15;if(p){E.v+=(p.v-E.v)*.6;E.a+=(p.a-E.a)*.6}}
+  else{const E=P.em8||(P.em8={v:0,a:.3,v0:.05,a0:.3,ex:.3+rnd()*.7,clap:0,st:0});
+   const tv=p?p.v:.05+bias,ta=p?p.a:.3+((P.me18===undefined?.5:P.me18)-.5)*.4;E.v+=(tv-E.v)*(p?.7:.3);E.a+=(ta-E.a)*(p?.7:.3)}
+  if(Math.abs(bias)>.15)FX24.st.lean++}
+ FX24.ms=performance.now()-t0}
+// greeting someone: a smile back for a few seconds (after they answer)
+{const _g=rx9Greet;rx9Greet=function(n,t){const r=_g.apply(this,arguments);try{if(n&&n!==player){fx24Pulse(n,.62*fx24K(n),.4,6);FX24.st.greet++}}catch(e){}return r}}
+// buying: the keeper you bought from beams
+{const _b=buyNow;buyNow=function(id){const w0=wallet;const r=_b.apply(this,arguments);try{if(wallet<w0){let best=null,bd=6;for(const P of idlers){if(!P||!P.g||!P.g.visible||!rpVend(P))continue;const d=Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z);if(d<bd){bd=d;best=P}}if(best){fx24Pulse(best,.75,.62,5);FX24.st.buy++}}}catch(e){}return r}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{fx24Tick()}catch(e){FX24.err=String(e)}return _r(s,c)}}
+FX24.face=P=>P&&P.nb3?(P.nb3.md||''):null;
+FX24.sum=()=>{const L=mdPeople().filter(P=>P!==player&&P.nb3&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<12);const c={};for(const P of L){const f=P.nb3.md||'calm';c[f]=(c[f]||0)+1}return{near:L.length,faces:c,st:FX24.st,ms:+FX24.ms.toFixed(3),err:FX24.err}};
 
 }
 }
