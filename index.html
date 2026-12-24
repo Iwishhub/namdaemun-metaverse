@@ -239,7 +239,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.211</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.223</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -1763,7 +1763,7 @@ function ncPerson(top,bottom,scale,fem,robe,o){const V=ncPick(scale,fem,robe,o&&
 {const _person=person;person=function(top,bottom,scale=1,fem=false,robe=false,o){if(!NC.on)return _person(top,bottom,scale,fem,robe);try{return ncPerson(top,bottom,scale,fem,robe,o)}catch(e){console.error(e);return _person(top,bottom,scale,fem,robe)}}}
 const NB3R=[];{const _p=person;person=function(){const P=_p.apply(this,arguments);if(P&&P.ncSkel)NB3R.push(P);return P}}
 // v8.2 joints: hips, knees, shoulders, elbows. Knees flex in the swing phase, elbows bend more when running, the body leans forward
-function animate(p,speed,dt){p.ph+=dt*speed*2.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
+function animate(p,speed,dt){/* steps match speed */p.ph+=dt*speed*3.2;const k=Math.min(speed,1),run=Math.min(1,Math.max(0,(speed-1.55)/.25)),a=Math.sin(p.ph)*k*(.55+.2*run)*sk12f(p),c=Math.cos(p.ph);
  p.legs[0].rotation.x=a;p.legs[1].rotation.x=-a;const amp=(.55*k+.75*run)*(p.sk12l&&window.SK12&&SK12.on?SK12.stride:1);if(p.legs[0].kn){p.legs[0].kn.rotation.x=.06*k+Math.max(0,-c)*amp;p.legs[1].kn.rotation.x=.06*k+Math.max(0,c)*amp}
  const rb8=p.nc&&/^r/.test(p.nc),sw8=rb8?.32:.7;p.arms[0].rotation.x=-a*sw8;p.arms[1].rotation.x=a*sw8;if(p.arms[0].el){const eb=.12+.18*k+1.05*run;p.arms[0].el.rotation.x=-eb-Math.max(0,a)*.35;p.arms[1].el.rotation.x=-eb-Math.max(0,-a)*.35;p.arms[0].el.rotation.z=p.arms[1].el.rotation.z=0}
  // v10.9: while walking the arms open slightly so the swinging hands pass beside the thighs, not through them (more for wider female hips)
@@ -3591,7 +3591,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'&&!e.repeat
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(!e.shiftKey)keys.shift=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const cv=renderer.domElement;let drag=null;
-cv.addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(drag&&!(e.isPrimary||e.pointerType==='mouse'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.min(1.3,Math.max(.06,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY});
 // v10.123 tapping a person-feature (Yangnyeong, Jeong Do-jeon, ...): the tap must land on their body on screen (or a few pixels around it)
 const _pk10=new THREE.Vector3();function pick10(cx,cy){let best=null,bd=1e9;for(const a of (typeof actors!=='undefined'?actors:[])){const P=a.P;if(!P||!P.g||!P.g.visible||!inEra(a.f))continue;const g=P.g.position,s=P.g.scale.y||1,dc=Math.hypot(g.x-camera.position.x,g.y-camera.position.y,g.z-camera.position.z);if(dc>60)continue;
@@ -3611,7 +3611,7 @@ function pick11(cx,cy,hit){const v=_pk10,cam=camera.position,f=2*Math.tan((camer
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&!tour10On()){mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);ray.far=200;
   const hit=ray.intersectObjects([baseM,...occluders,ground],false)[0];if(hit){const p=hit.point;if(hit.object===baseM){if(inEra(FP.gate))openFeat(FP.gate)}else{/* v10.148 (user: tapping the middle of an empty street opened a shop's card): a shop, stall or place opens only when what you tapped is it on screen */let best=pick11(e.clientX,e.clientY,hit);/* v10.123 (user: tapping empty ground opened a nearby figure's card): a figure is picked only by tapping on or right next to them on screen */const pf=pick10(e.clientX,e.clientY);if(pf){best={f:pf}}else if(best&&best.f&&best.f.person)best=null;if(best)best.f?openFeat(best.f):openShop(best)}}}drag=null});
-cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('pointercancel',()=>drag=null);addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id&&e.target!==cv)drag=null},true);
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(60,Math.max(4,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 const J=$('#joy'),K=$('#knob'),joy={x:0,y:0,m:0,id:null};
 function moveJoy(e){const r=J.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}joy.x=dx;joy.y=dy;joy.m=Math.min(m,1);K.style.transform=`translate(${dx*36}px,${dy*36}px)`}
@@ -4551,11 +4551,11 @@ function buildEraLife(id,grp){
 
 // ---------- v8.4 1897 crowds: the morning market of the 1904 photographs (A-frame sellers, parasols, buyers, passers-by, firewood oxen) ----------
 const EWALK=[];
-function eraWalkTick(dt){for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;/* v10.130 (user: people slid backwards, standing, near the gate wall): a walker is made at the start of their line but given a random spot on it, and glided there backwards when first seen; now they start on their spot */if(!w.s0){w.s0=1;P.g.position.set(w.a[0]+(w.b[0]-w.a[0])*w.u,0,w.a[1]+(w.b[1]-w.a[1])*w.u)}/* v10.130 a pause (an end, or a moment's hesitation) holds the spot: before, the spot kept moving on and the standing walker was dragged after it */if(!(w.wait>0))w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
+function eraWalkTick(dt){for(const P of EWALK){const q=P.gl8,g=P.g.position;if(q){g.x+=q.x-q.sx;g.z+=q.z-q.sz}}for(const P of EWALK){if(!P.g.visible)continue;const w=P.w8;/* v10.130 (user: people slid backwards, standing, near the gate wall): a walker is made at the start of their line but given a random spot on it, and glided there backwards when first seen; now they start on their spot */if(!w.s0){w.s0=1;P.g.position.set(w.a[0]+(w.b[0]-w.a[0])*w.u,0,w.a[1]+(w.b[1]-w.a[1])*w.u)}/* v10.130 a pause (an end, or a moment's hesitation) holds the spot: before, the spot kept moving on and the standing walker was dragged after it */if(!(w.wait>0))w.u+=w.dir*w.sp*dt/w.L;if(w.u>1){w.u=1;w.dir=-1;w.wait=1+rnd()*3}if(w.u<0){w.u=0;w.dir=1;w.wait=1+rnd()*3}
   if(w.wait>0){w.wait-=dt;w.u=Math.max(0,Math.min(1,w.u));let hx=w.a[0]+(w.b[0]-w.a[0])*w.u,hz=w.a[1]+(w.b[1]-w.a[1])*w.u;{const o=w97o(P,w,dt,hx,hz);if(o){hx+=o[0];hz+=o[1]}}const g=P.g.position,e=Math.hypot(g.x-hx,g.z-hz);if(e>.02){const k=Math.min(1,1.2*dt/e);g.x+=(hx-g.x)*k;g.z+=(hz-g.z)*k;if(e>.15){P.g.rotation.y=Math.atan2(hx-g.x,hz-g.z);animate(P,.9,dt)}}continue}
   // v10.107 while waiting at an end other code (making room, keeping apart) could move a walker; the next step put them straight back on their line,
   // a jump of a metre or more that looked like bouncing and vanishing. Now they walk back to the line instead of jumping.
-  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}{const o=w97o(P,w,dt,x,z);if(o){x+=o[0];z+=o[1];e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}try{w97sep()}catch(e){}}
+  let x=w.a[0]+(w.b[0]-w.a[0])*w.u,z=w.a[1]+(w.b[1]-w.a[1])*w.u;const g0=P.g.position;let e0=Math.hypot(g0.x-x,g0.z-z);if(e0>.25){const lx=w.b[0]-w.a[0],lz=w.b[1]-w.a[1],t=Math.max(0,Math.min(1,((g0.x-w.a[0])*lx+(g0.z-w.a[1])*lz)/Math.max(.01,lx*lx+lz*lz)));if((t-w.u)*w.dir>0){w.u=t;x=w.a[0]+lx*t;z=w.a[1]+lz*t;e0=Math.hypot(g0.x-x,g0.z-z)}}{const o=w97o(P,w,dt,x,z);if(o){x+=o[0];z+=o[1];e0=Math.hypot(g0.x-x,g0.z-z)}}if(e0>.6){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k);P.g.rotation.y=Math.atan2(x-g0.x,z-g0.z);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P);continue}if(e0>.25){const k=Math.min(1,(w.sp+.6)*dt/e0);P.g.position.set(g0.x+(x-g0.x)*k,0,g0.z+(z-g0.z)*k)}else P.g.position.set(x,0,z);P.g.rotation.y=Math.atan2((w.b[0]-w.a[0])*w.dir,(w.b[1]-w.a[1])*w.dir);animate(P,w.sp,dt);if(P.carry8)headCarryPose(P)}try{w97sep()}catch(e){}{const k=1-Math.exp(-dt/.12);for(const P of EWALK){const g=P.g.position,q=P.gl8||(P.gl8={sx:g.x,sz:g.z});q.x=g.x;q.z=g.z;if(Math.abs(g.x-q.sx)+Math.abs(g.z-q.sz)>.8){q.sx=g.x;q.sz=g.z}else{q.sx+=(g.x-q.sx)*k;q.sz+=(g.z-q.sz)*k}g.x=q.sx;g.z=q.sz}}}
 // v10.167 W97 (daily NPC review 2026-12-20: two 1897 line walkers passing each other went through each other, down to 0.12 m apart):
 // a walker who comes within 1.1 m of another walker, or of anyone standing or sitting on the line, steps a little to the side (up to 0.4 m),
 // away from them, and eases back onto the line once clear. Only walkers within 45 m of the player are checked.
@@ -5034,9 +5034,9 @@ function focusCam(dt){const F=FOCUS;if(!F)return;F.t+=dt;if(drag)F.on=false;if(F
  if(!F.on&&F.k<.01){FOCUS=null;camera.fov=60;camera.updateProjectionMatrix()}}
 // ---------- pinch to zoom on phones and tablets; the reach depends on the screen size ----------
 const ZR=(()=>{const s=Math.min(screen.width||innerWidth,screen.height||innerHeight);return s<380?[2.2,40]:s<500?[2.6,46]:s<900?[3.2,54]:[4,60]})();
-{const pts=new Map();let P0=null;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];P0={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,dist};drag=null}},true);
+{const pts=new Map();let P0=null;cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){pts.clear();P0=null;return}if(e.isPrimary){pts.clear();P0=null}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];P0={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,dist};drag=null}},true);
  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(P0&&pts.size>=2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1])||1;dist=Math.min(ZR[1],Math.max(ZR[0],P0.dist*P0.d/d));drag=null}});
- const up=e=>{pts.delete(e.pointerId);if(pts.size<2)P0=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)P0=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',()=>{pts.clear();P0=null;drag=null})}// CP19
 // the page itself can be pinch-zoomed too (menus and text), more on small screens
 {const m=document.querySelector('meta[name=viewport]'),s=Math.min(screen.width||innerWidth,screen.height||innerHeight);if(m&&matchMedia('(pointer:coarse)').matches)m.setAttribute('content',`width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=${s<380?3:s<500?2.5:s<900?2:1.6},user-scalable=yes`)}
 // ---------- v8.7 era play: 도떼기 경매·지게 배달 (1897), 군복 염색집·전차 정시 운행 (1950), 중앙상가 안 가게 찾기·국보 1호 사진 스탬프 (1970) ----------
@@ -6328,7 +6328,7 @@ const GU_EMO=['v','heart','manse','cheek','cool','thumb'];let GU_P=null;
 {const d=document.createElement('div');d.id='guEmo';d.innerHTML=`<button class="main" aria-label="${TC('포즈')}" title="${TC('포즈')}">😊</button>`+GU_EMO.map(id=>{const p=PPOSE.find(q=>q.id===id);return`<button class="l" data-p="${id}">${p.emo} ${TC(p.name)}</button>`}).join('');document.body.appendChild(d);
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('main')){d.classList.toggle('open');return}d.classList.remove('open');guPose(b.dataset.p)}}
 function guPose(id){const pp=PPOSE.find(q=>q.id===id);if(!pp||!player)return;GU_P={pp,t:0,x:pos.x,z:pos.z};emote(player,pp.emo,1.6)}
-function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#guEmo');if(ui){const mp=$('#mpv'),hide=!!(drive||MPH||document.body.classList.contains('sheet')||(mp&&!mp.hidden&&mp.style.display!=='none'));ui.style.display=hide?'none':'';if(hide)ui.classList.remove('open');const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?'max(200px,28vh)':''}
+function guTick(dt,t){const P=player;if(!P||!(P.gu||P.nc))return;const ui=$('#guEmo');if(ui){const mp=$('#mpv'),hide=!!(drive||MPH||document.body.classList.contains('sheet')||(mp&&!mp.hidden&&mp.style.display!=='none'));ui.style.display=hide?'none':'';if(hide)ui.classList.remove('open');const fa=$('#festAct');ui.style.bottom=fa&&!fa.hidden?(window.GE16?'max(200px,28vh,'+GE16+')':'max(200px,28vh)'):(window.GE16||'')}
  // the curved face follows whatever face is showing (blinks, photo faces)
  if(P.faceD){const fm=P.head.children.find(o=>o.geometry===FACEG);if(fm&&P.faceD.material!==fm.material)P.faceD.material=fm.material}
  const A=P.guA&&P.guA.A,moving=!drive&&Math.abs(P.legs[0].rotation.x)>.03;
@@ -8125,6 +8125,9 @@ window.SC12=SC12;SC12.set=v=>{SC12.on=!!v;try{localStorage.setItem('ndm-sc12',v?
 try{if(!I18N.CT['할 일 고르기'])I18N.CT['할 일 고르기']=['Choose what to do','やることを選ぶ','选择要做的事']}catch(e){}
 // DC11: one-time hook so dc11.js (loaded after this script) can run inside this scope; dc11.js removes it
 window.__DC11=__s=>eval(__s);
+// SF13: recorded sound effects, fetched only after the first touch or key (sfx13.js, then vox/sfx13_*.mp3)
+window.__SF13=__s=>eval(__s);
+{let on=0;const go=()=>{if(on)return;on=1;setTimeout(()=>{const s=document.createElement('script');s.src='sfx13.js?v=1';s.async=true;document.body.appendChild(s)},900)};for(const e of['pointerdown','keydown'])addEventListener(e,go,{once:true,passive:true})}
 // v10.148 WS12: raised arms no longer tear the clothes open or pull a "wing" of cloth from the hip to the arm.
 // Cause: on the loose tops the sleeve's underside is stitched to the side of the body down to the waist, and those vertices carry
 // mixed arm/body weights. Lift the arm and those triangles stretch from the hip to the elbow (a wing) or split and show the skin (a tear).
@@ -8546,6 +8549,18 @@ CL15.all=()=>{const S=new Set();for(const k of['npcs','plazaWalkers','idlers','c
 CL15.set=v=>{CL15.on=!!v;try{localStorage.setItem('ndm-cl15',v?'on':'off')}catch(e){}scene.traverse(o=>{if(o.userData.cl15m0&&!v){o.material=o.userData.cl15m0;delete o.userData.cl15m0}});if(!v){CL15.C.forEach(m=>m&&m.dispose());CL15.C.clear();CL15.all().forEach(P=>delete P.cl15)}else CL15.all().forEach(P=>cl15Apply(P,era))};
 window.CL15=CL15;window.cl15Apply=cl15Apply;setInterval(()=>{if(!CL15.on||typeof player==='undefined'||!player)return;try{for(const P of CL15.all())if(!P.cl15&&P!==player)cl15Apply(P,era)}catch(e){}},2000);
 
+// ========== v10.217 GE16: the 😊 pose button never sits on the chat box ==========
+// On phones held upright the chat box (#cbar, bottom 156px) and the pose button (#guEmo, bottom max(150px,22vh)) shared the
+// lower-left corner, so the button covered the start of 「메시지 보내기」. Every .4 s: where the button would sit by its CSS, and if
+// that overlaps a visible chat box, lift it to 8px above the box. guTick reads window.GE16. Off: window.GE16off=true.
+window.GE16='';function ge16(){try{const ui=document.getElementById('guEmo'),cb=document.getElementById('cbar');if(!ui||window.GE16off){window.GE16='';return}
+ const keep=ui.style.bottom;ui.style.bottom='';const nb=parseFloat(getComputedStyle(ui).bottom)||0,ur=ui.getBoundingClientRect();ui.style.bottom=keep;
+ const mb=ui.querySelector('.main'),bh=mb?mb.offsetHeight||46:46,bw=mb?mb.offsetWidth||46:46;let need='';
+ if(cb&&ui.style.display!=='none'){const cs=getComputedStyle(cb),r=cb.getBoundingClientRect();
+  if(cs.display!=='none'&&cs.visibility!=='hidden'&&r.width>0&&r.height>0){const top=innerHeight-r.top,bot=innerHeight-r.bottom;
+   if(r.left<ur.left+bw&&r.right>ur.left&&nb<top+8&&nb+bh>bot-8)need=Math.ceil(top+8)+'px'}}
+ window.GE16=need}catch(e){window.GE16=''}}
+setInterval(ge16,400);addEventListener('resize',()=>setTimeout(ge16,60));setTimeout(ge16,1500);
 // ---------- NB3 begin (made by tools/charlab/game/build-game.js; change it there, not here) ----------
 // The drawn cartoon faces: clear line art as SVG text, made for each person from a few numbers. Used by the game copy (nb3.js) and by faces.js (preview sheets).
 // Front projection used by head.py: u = x / .26 + .5, v = (y - 1.52) / .26.  Everything below is in millimetres from the middle of the face, y up.
@@ -8625,7 +8640,7 @@ return{HERO,STAR,gene,mood,svg:(o,m)=>face(mood(o,m)),W}})();
 // The game keeps driving its own figure (P.b, P.legs, P.arms, P.head). Just before each render the new body copies that pose
 // and the old meshes are hidden; right after the render they are put back, so no game code ever sees a difference.
 // Everybody made by person(): the hanbok of 1897 (hf1, hf2 women, hm1, hm2 jeogori and baji, r1, r2 long coat, hkf, hkm children) and the clothes of the other eras, put together from the wardrobes 'man' and 'lady'. window.NB3.set(false) shows the old bodies.
-const NB3={on:load('ndm-nb3',1)!==0,glb:{},ready:false,packs:{},near:COARSE?2:2.5,pn:COARSE?4:5,mid:COARSE?14:20,top:COARSE?4:6,some:COARSE?7:10,lines:COARSE?3:5,n:0,RAISE:38*Math.PI/180};
+const NB3={pack:null,on:load('ndm-nb3',1)!==0,glb:{},ready:false,packs:{},near:COARSE?2:2.5,pn:COARSE?4:5,mid:COARSE?14:20,top:COARSE?4:6,some:COARSE?7:10,lines:COARSE?3:5,n:0,RAISE:38*Math.PI/180};
 (()=>{// a function of its own: names in here must not replace the game's (pose, make...)
 const V3=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,inv=q=>q.clone().invert(),E=(x=0,y=0,z=0)=>new Q().setFromEuler(new THREE.Euler(x,y,z)),DOWN=new V3(0,-1,0),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // g = model, b = whose head and proportions, h = which of the model's hair styles, y = head height the model was built at
@@ -8640,10 +8655,12 @@ const starOf=P=>P.ds14m!=null&&typeof DSM!=='undefined'?DSM[P.ds14m]:null;
 // what had not come yet in the 1950s and 1970s: hooded tops, printed T-shirts and trainers in town, undercut hair
 const OLDER={hoodie:'knit',tee:'shirt',sneaker:'loafer',twoblock:'sport'};
 function wear(P){const id=P.nc;if(starOf(P)){const i=P.ds14m,W=STAR[i%4],k='star'+i;if(!KIND[k]){const t=new Set(W);if(W[1]==='pencil')t.add('hoseleg');KIND[k]={g:'lady',b:'woman',t,W,modern:1,star:i+1,sk:0,pencil:W[1]==='pencil'}}return k}
- if(!WEAR[id])return KIND[id]?id:null;let W=WEAR[id];const f=NC.V[id].sex==='f',kid=NC.V[id].age==='child',old=era==='1950'||era==='1970';if(old){W=W.map(x=>OLDER[x]||x);if(f&&W[3]==='loafer')W[3]='flat';if(era==='1970'&&f&&P.eg&&P.eg.children.some(skirt70))W[1]='kneeskirt';if(kid)W[3]='sneaker'}
+ if(!WEAR[id])return KIND[id]?id:null;let W=WEAR[id];const f=NC.V[id].sex==='f',kid=NC.V[id].age==='child',old=era==='1950'||era==='1970';if(old){W=W.map(x=>OLDER[x]||x);if(f&&W[3]==='loafer')W[3]='flat';if(era==='1970'&&f&&P.eg&&P.eg.children.some(c=>skirt70(c)&&!c.userData.ew9Hide))W[1]='kneeskirt';{const b=bought(P,'bottom');if(b)W[1]=b[3]==='skirt'?'longskirt':'pants'}if(kid)W[3]='sneaker'}
  const k=(f?'lady':'man')+(kid?' kid ':' ')+W.join(' ');if(!KIND[k]){const t=new Set(W);if(W[0]==='tee')t.add('barearm');if(/skirt|shorts/.test(W[1]))t.add('bareleg');KIND[k]={g:f?'lady':'man',b:f?'woman':'man',t,W,kid,modern:1,sk:/skirt/.test(W[1])?W[1]:0}}return k}
+// what the player bought and put on in this era (EM9b in the game): [era, slot, colour, cut]
+const bought=(P,slot)=>{if(P!==player||typeof EWS==='undefined'||era==='now')return null;const S=EWS[era],d=S&&S[slot]&&EWD[S[slot]];return d&&d[0]===era&&ewCan(S[slot])?d:null};
 const skirt70=c=>{const q=c.geometry&&c.geometry.parameters;return!!q&&q.radiusTop===.17&&q.radiusBottom>.2};// the cone the game adds to the trousers of 1970: the new wardrobe has a real skirt
-const want=P=>{if(P.eb8)return P.eb8.id!=='man'&&KIND[P.eb8.id]?P.eb8.id:null;if(!P.nc)return null;if(P.nb3e!==era||P.nb3o!==P.eg){P.nb3e=era;P.nb3o=P.eg;P.nb3k=wear(P)}return P.nb3k};
+const want=P=>{if(P.eb8)return P.eb8.id!=='man'&&KIND[P.eb8.id]?P.eb8.id:null;if(!P.nc)return null;{const b=P===player?bought(P,'bottom'):null;if(P.nb3e!==era||P.nb3o!==P.eg||P.nb3b!==b){P.nb3e=era;P.nb3o=P.eg;P.nb3b=b;P.nb3k=wear(P)}}return P.nb3k};
 // ---- children: the grown-up's model drawn shorter, with a larger head. The same rule moves the points of the mesh and the joints
 const KH=1.22,KHY=1.555,KY={woman:[[0,0],[.084,.084],[.506,.470],[.9,.778],[1.365,1.235],[1.47,1.335],[1.50,1.3575]],man:[[0,0],[.084,.084],[.49,.470],[.9,.778],[1.384,1.235],[1.49,1.335],[1.525,1.355]]};
 const kidXZ=(b,y)=>{const h=b==='man'?[1.49,1.555]:[1.47,1.53],t=clamp((y-h[0])/(h[1]-h[0]),0,1);return(b==='man'?.88:.97)*(1-t)+KH*t};
@@ -8670,11 +8687,13 @@ function borrow(p,n,r,P,N,R){const S=.012,M=new Map(),K=(q,x,y,z)=>((q*300+x)*30
  for(let i=0;i<p.length/3;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2],X=c(x),Y=c(y-1),Z=c(z);let sx=0,sy=0,sz=0;for(let a=X-1;a<=X+1;a++)for(let b=Y-1;b<=Y+1;b++)for(let d=Z-1;d<=Z+1;d++){const l=M.get(K(r?r[i]:0,a,b,d));if(l)for(const j of l){const e=n[i*3]*N[j*3]+n[i*3+1]*N[j*3+1]+n[i*3+2]*N[j*3+2];if(Math.abs(e)<.35)continue;const D=(P[j*3]-x)**2+(P[j*3+1]-y)**2+(P[j*3+2]-z)**2,w=Math.sign(e)/(D+4e-6)**2;sx+=N[j*3]*w;sy+=N[j*3+1]*w;sz+=N[j*3+2]*w}}
   const l=Math.hypot(sx,sy,sz);if(l>0){n[i*3]=sx/l;n[i*3+1]=sy/l;n[i*3+2]=sz/l}}}
 // one mesh for everything but the painted face; the point colour carries the fold shading, aReg says which live colour of the person it takes
+const BUN=[.012,.030];
+NB3.pack=(a,b)=>pack(a,b);
 function pack(id,lod){const Kd=KIND[id],who=Kd.b,k=(Kd.t?id:Kd.g+(Kd.h||'')+(Kd.kid?' kid':''))+'_'+lod;if(NB3.packs[k])return NB3.packs[k];const src=NB3.glb[Kd.g+'_'+lod],A={p:[],n:[],c:[],r:[],si:[],sw:[],i:[]};let face=null,ref=null,tris=0;
  const den=a=>a.normalized?(a.array instanceof Uint8Array?255:65535):1;
  src.traverse(o=>{if(!o.isSkinnedMesh)return;ref=ref||o;let n=o.material.name;const st=/_[ab]$/.exec(n);if(st){if(st[0]!==Kd.h)return;n=n.slice(0,-2)}const tg=n.indexOf('__');if(tg>0){if(!Kd.t||!Kd.t.has(n.slice(tg+2)))return;n=n.slice(0,tg)}const g=o.geometry,at=g.attributes;tris+=g.index.count/3;const ca=at.color,cd=den(ca);
   if(n==='face'){face=g.clone();const N=at.position.count,uv=new Float32Array(N*2),c=new Float32Array(N*3),ud=den(at.uv);for(let i=0;i<N;i++){uv[i*2]=at.uv.getX(i)/ud;uv[i*2+1]=1-at.uv.getY(i)/ud;c[i*3]=c[i*3+1]=c[i*3+2]=Math.sqrt(ca.getX(i)/cd)}face.setAttribute('uv',new THREE.BufferAttribute(uv,2));face.setAttribute('color',new THREE.BufferAttribute(c,3));return}
-  const r=n==='shoes'&&!Kd.t?0:REG[n]||0,f=r?null:new THREE.Color(FIX[n][who]||FIX[n]),N=at.position.count,b=A.p.length/3,wd=den(at.skinWeight);
+  const own_=n==='shoes'&&!Kd.t,r=REG[n]||0,f=r&&!own_?null:new THREE.Color(FIX[n][who]||FIX[n]),N=at.position.count,b=A.p.length/3,wd=den(at.skinWeight);
   for(let i=0;i<N;i++){A.p.push(at.position.getX(i),at.position.getY(i),at.position.getZ(i));A.n.push(at.normal.getX(i),at.normal.getY(i),at.normal.getZ(i));const q=Math.sqrt(ca.getX(i)/cd);A.c.push(...(f?[f.r*q,f.g*q,f.b*q]:[q,q,q]));A.r.push(r);for(const h of['getX','getY','getZ','getW']){A.si.push(at.skinIndex[h](i));A.sw.push(at.skinWeight[h](i)/wd)}}
   for(let i=0;i<g.index.count;i++)A.i.push(g.index.getX(i)+b)});
  // the folded hem's normals point at the ground and, in the light version, smear a bright band up the skirt: keep them level
@@ -8682,6 +8701,15 @@ function pack(id,lod){const Kd=KIND[id],who=Kd.b,k=(Kd.t?id:Kd.g+(Kd.h||'')+(Kd.
   for(let i=0;i<N;i++){if(A.r[i]!==2||A.p[i*3+1]>.3)continue;let x=A.n[i*3],z=A.n[i*3+2];const px=A.p[i*3],pz=A.p[i*3+2];if(Math.hypot(x,z)<.75||(x*px+z*pz)*sg<0){x=px*sg;z=pz*sg}const l=Math.hypot(x,z)||1;A.n[i*3]=x/l;A.n[i*3+1]=0;A.n[i*3+2]=z/l}}
  // the stars' fringe falls a little lower than everybody else's, down to the brows
  if(Kd.star)for(let i=0;i<A.r.length;i++)if(A.r[i]===3){const x=A.p[i*3],y=A.p[i*3+1],z=A.p[i*3+2],t=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};A.p[i*3+1]=y-.0125*(1-t(1.68,1.765,y))*t(.045,.085,z)*(1-t(.070,.105,Math.abs(x)))}
+ // the hem of a jacket or shirt follows the thighs evenly from left to right: neighbouring points pulled by different legs tore it open in the middle of the back
+ if(/^(man|hman|lady)$/.test(Kd.g)){const B=ref.skeleton.bones.map(b=>b.name),H=B.indexOf('hips'),TL=B.indexOf('thighL'),TR=B.indexOf('thighR');for(let i=0;i<A.r.length;i++){const x=A.p[i*3],y=A.p[i*3+1];if(A.r[i]!==1||y>.95||Math.abs(x)>.10)continue;const w=[0,0,0,0];let t=0,o=0;for(let j=0;j<4;j++){const b=A.si[i*4+j],v=A.sw[i*4+j];if(b===TL||b===TR)t+=v;else o+=v}
+   const k=1-clamp((Math.abs(x)-.055)/.045,0,1),T=.46*clamp((.95-y)/.13,0,1),l=clamp(x/.12+.5,0,1),L0=[...Array(4).keys()].reduce((a,j)=>a+(A.si[i*4+j]===TL?A.sw[i*4+j]:0),0),tt=t+(T-t)*k,L=L0+(T*l-L0)*k;A.si.splice(i*4,4,H,TL,TR,0);A.sw.splice(i*4,4,1-tt,L,tt-L,0)}}
+ // the little fold in the middle of that hem lies flat
+ if(Kd.g==='man')for(let i=0;i<A.r.length;i++){const x=A.p[i*3],y=A.p[i*3+1],z=A.p[i*3+2];if(A.r[i]!==1||y>.905||z>-.09||Math.abs(x)>.06)continue;const k=(1-clamp((Math.abs(x)-.035)/.025,0,1))*(1-clamp((y-.875)/.03,0,1)),zt=-.1455+(z>-.1395&&y<.83?.004:0);A.p[i*3+2]=z+(zt-z)*k;const n=[x*1.6,.02,-1],l=Math.hypot(...n);for(let j=0;j<3;j++)A.n[i*3+j]+=(n[j]/l-A.n[i*3+j])*k}
+ // a married woman's chignon sits on the nape: the model's was a hand's breadth off it in profile
+ if(Kd.g==='woman'&&Kd.h==='_b'){const n=A.r.length,M=new Map(),up=new Int32Array(n).map((_,i)=>i),f=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};for(let i=0;i<n;i++){const q=A.p[i*3].toFixed(4)+A.p[i*3+1].toFixed(4)+A.p[i*3+2].toFixed(4);if(M.has(q))up[f(i)]=f(M.get(q));else M.set(q,i)}for(let t=0;t<A.i.length;t+=3){up[f(A.i[t])]=f(A.i[t+1]);up[f(A.i[t+1])]=f(A.i[t+2])}
+  const C=new Map();for(let i=0;i<n;i++){const k=f(i),q=C.get(k)||[9,-9,-9];q[0]=Math.min(q[0],A.p[i*3+1]);q[1]=Math.max(q[1],A.p[i*3+1]);q[2]=Math.max(q[2],A.p[i*3+2]);C.set(k,q)}
+  for(let i=0;i<n;i++){const q=C.get(f(i));if(q[0]>1.49&&q[1]<1.60&&q[2]<-.095){const x=A.p[i*3],y=A.p[i*3+1],z=A.p[i*3+2];A.p[i*3]=x*1.10;A.p[i*3+1]=1.540+(y-1.540)*1.14+BUN[0];A.p[i*3+2]=-.136+(z+.136)*1.12+BUN[1]}}}
  if(lod!=='near')outward(A);
  // calm light on clothes: the light follows the big shapes, not every small dent (the points stay where they are)
  if(Kd.t&&lod!=='tiny')calm(A);
@@ -8707,7 +8735,15 @@ function inkGeo(g){if(g.userData.ink)return g.userData.ink;const p=g.attributes.
 // ---- one model, many builds: the vertex shader reshapes the resting figure, so all the levels of detail and the ink line agree.
 // uW: waist, hips  |  uF: jaw width, cheeks, chin length, nose  |  uH: head width, head height  |  uG: overall girth, belly, chest and shoulders, 1 = skirt or coat below (metres or shares)
 // Worked out once for each person (attribute aSh), not by the graphics chip for every point of every frame. 'position' stays the resting figure: patterns and shadows are laid out on it
-const SHAPE='uniform vec3 uH; attribute vec3 aSh;\n',ss=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)},bell=(x,c,w)=>{x=(x-c)/w;return x*x>40?0:Math.exp(-x*x)};
+// uGrip: how far the fingers of the right and left hand close round what they hold (0 open, 1 round a stick); uHand: the wrist at rest, size, 1 = a woman's hand
+const GRIP={man:{t:.088,s:.40,m:.008,R:.027},woman:{t:.070,s:.55,m:.012,R:.024}};
+const GRIPV=`vec3 gSh = aSh; { float gG = position.x < 0.0 ? uGrip.x : uGrip.y; if ( gG > 0.01 && abs( position.x ) > 0.30 && abs( position.z ) < 0.09 ) {
+ float sx = position.x < 0.0 ? -1.0 : 1.0; vec2 d = ( vec2( aSh.x * sx, aSh.y ) - uHand.xy ) / uHand.z; vec4 G = mix( vec4( 0.088, 0.40, 0.008, 0.027 ), vec4( 0.070, 0.55, 0.012, 0.024 ), uHand.w );
+ float f = 0.6157 * d.x - 0.7880 * d.y, n = -0.7880 * d.x - 0.6157 * d.y, s = f - G.x; if ( s > 0.0 && f < 0.24 && n > -0.04 && n < 0.09 ) {
+ float R = G.w / gG, a = min( s / R, 2.8 ), r = R - ( n - G.y * s - G.z ), c = cos( a ), q = sin( a ); f = G.x + r * q; n = G.z + R - r * c; gSh.xy = uHand.xy + uHand.z * vec2( 0.6157 * f - 0.7880 * n, -0.7880 * f - 0.6157 * n ); gSh.x *= sx;
+ vec2 m = vec2( objectNormal.x * sx, objectNormal.y ); float mf = 0.6157 * m.x - 0.7880 * m.y, mn = -0.7880 * m.x - 0.6157 * m.y, f2 = mf * c - mn * q, n2 = mf * q + mn * c; objectNormal.xy = vec2( ( 0.6157 * f2 - 0.7880 * n2 ) * sx, -0.7880 * f2 - 0.6157 * n2 ); } } }
+`;
+const SHAPE='uniform vec3 uH; uniform vec2 uGrip; uniform vec4 uHand; attribute vec3 aSh;\n',ss=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)},bell=(x,c,w)=>{x=(x-c)/w;return x*x>40?0:Math.exp(-x*x)};
 function shapeOf(at,X){const n=at.count,O=new Float32Array(n*3),F=X.uF.value,G=X.uG.value,H=X.uH.value,W=X.uW.value;for(let i=0;i<n;i++){let x=at.getX(i),y=at.getY(i),z=at.getZ(i);const h=y-H.z,hd=ss(-.165,-.10,h);
  if(hd>0){const f=ss(-.03,.05,z);x*=1+hd*H.x+f*(F.x*bell(h,-.100,.036)+F.y*bell(h,-.058,.030));y+=H.y*Math.max(0,h+.05)*hd-F.z*(1-ss(-.135,-.075,h))*ss(-.155,-.12,h)*f;z+=F.w*bell(h,-.062,.018)*bell(x,0,.014)*f}
  else{const sx=x<0?-1:1,ax=Math.abs(x),dx=ax-.190,dy=y-1.384,t=dx*.6157-dy*.7880,qx=dx-t*.6157,qy=dy+t*.7880,arm=y<.86?0:ss(.05,.11,t)*ss(.17,.23,ax+Math.max(0,y-1.2)*.3)*(1-ss(.10,.13,Math.hypot(qx,qy,z)));
@@ -8737,8 +8773,11 @@ function lapGeo(X,G,g){const p=G.attributes.position,q=G.attributes.aReg||(G.use
   o.sh.needsUpdate=o.n.needsUpdate=true;L.set(p,o)}
  g.setAttribute('aSh',o.sh);g.setAttribute('normal',o.n)}
 // a: angle of the thighs, or null when standing up again
+// on the ground in a full skirt the drawers and shoes are under the cloth: they are left out of the drawing, or the knees would show through
+const bare=g=>g.userData.bare||(g.userData.bare=(()=>{const r=g.attributes.aReg||g.userData.reg,p=g.attributes.position,ix=g.index.array,K=[];for(let t=0;t<ix.length;t+=3){const a=ix[t],q=r.getX(a);if((q===0||q===5)&&p.getY(a)<1.06)continue;K.push(a,ix[t+1],ix[t+2])}const o=new THREE.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(K);if(g.userData.reg)o.userData.reg=g.userData.reg;return o})());
+function floor(X,on){if(!!X.fl===on)return;X.fl=on;const L=[];for(const k in X.lod)L.push([X.lod[k][0],1]);for(const k of['near','far'])L.push([X['ink_'+k][0],X['ink_'+k].own]);for(const[m,o]of L){m.userData.src0=m.userData.src0||m.userData.src;m.userData.src=on?bare(m.userData.src0):m.userData.src0;if(o)m.geometry=own(m.userData.src,X)}}
 function lap(X,a){if(a===null?X.lp==null:X.lp!=null&&Math.abs(X.lp-a)<.05)return;X.lp=a;if(X.geo)X.geo.forEach((g,G)=>{if(!g.isBufferGeometry)return;if(a!==null)lapGeo(X,G,g);else if(g.userData.up){g.setAttribute('aSh',g.userData.up);g.setAttribute('normal',G.attributes.normal)}})}
-const reshape=(sh,X)=>{sh.uniforms.uH=X.uH;sh.vertexShader=SHAPE+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed = aSh;')};
+const reshape=(sh,X)=>{sh.uniforms.uH=X.uH;sh.uniforms.uGrip=X.uGrip;sh.uniforms.uHand=X.uHand;sh.vertexShader=SHAPE+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+GRIPV).replace('#include <begin_vertex>','vec3 transformed = gSh;')};
 // a guard's sleeveless coat (jeonbok) and sash (jeondae) are drawn on the robe itself, with an ink edge, so they can never sink into it.
 // The coat: a front and a back panel from the shoulders to below the knee, open at the sides
 const OVER=`uniform float uStar; uniform vec3 uAcc; uniform vec3 uBot; varying float vReg;
@@ -8788,7 +8827,7 @@ function gene(P,who){const hero=P===player,o=P.nb3g;if(KIND[who].star)return o&&
  if(kid)return P.nb3g={hero,who,old,kid,age,type:'kid',kind:f?'woman':'hman',seed:seq++,skin:hero?SKINS[0]:SKINS[Math.random()*4|0],tall:hero?1:R(.94,1.05),uF:hero?[0,.03,0,0]:[R(-.03,.04),R(.0,.07),0,R(-.002,.003)],uG:[0,0,0],uW:[0,0],uH:hero?[0,0]:[R(-.02,.025),R(-.025,.025)],blink:Math.random()*4};
  return P.nb3g={hero,who,old,age,type:old?O[0]:n,kind:old?(f?'owoman':'oman'):f?'woman':'hman',seed:seq++,skin:hero?SKINS[0]:SKINS[Math.random()*SKINS.length|0].map(v=>KIND[who].modern?1-(1-v)*.5:v),tall:t[3]*(hero?1:R(.99,1.01)),
   uF:hero?[A[8],0,0,0]:[R(-.05,.06)+fat*.05+(old?0:A[8]*.7),R(-.045,.05)+fat*.05-(old?.04:0),R(-.005,.007),R(-.002,.006)],uG:t.slice(0,3),uW:old?[0,0]:[A[4],A[5]],uH:hero?[A[6],A[7]]:[R(-.025,.03)+(old?0:A[6]*.8),R(-.035,.035)+(old?0:A[7]*.8)],blink:Math.random()*4}}
-function build(P,who){const g=gene(P,who),V=THREE.Vector4;return{g,uF:{value:new V(...g.uF)},uG:{value:new V(...g.uG,KIND[who].g==='woman'||KIND[who].g==='robe'||KIND[who].sk||KIND[who].pencil?1:0)},uW:{value:new THREE.Vector2(...g.uW)},uH:{value:new V3(g.uH[0],g.uH[1],KIND[who].kid?KHY:HEADY[KIND[who].b])}}}
+function build(P,who){const g=gene(P,who),V=THREE.Vector4;return{g,uGrip:{value:new THREE.Vector2()},uHand:{value:new V(0,0,1,KIND[who].b==='woman'?1:0)},uF:{value:new V(...g.uF)},uG:{value:new V(...g.uG,KIND[who].g==='woman'||KIND[who].g==='robe'||KIND[who].sk||KIND[who].pencil?1:0)},uW:{value:new THREE.Vector2(...g.uW)},uH:{value:new V3(g.uH[0],g.uH[1],KIND[who].kid?KHY:HEADY[KIND[who].b])}}}
 const BLANK=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);BLANK.needsUpdate=true;// no face drawn yet: plain skin
 function make(P,who){const Kd0=KIND[who],W=new THREE.Color(1,1,1),U={uTop:{value:W},uBot:{value:W},uHair:{value:W},uSkin:{value:W},uShoe:{value:W},uHero:{value:P===player?1:Kd0.star?.32:0},uAcc:{value:W},uStar:{value:Kd0.star||0},uVest:{value:new THREE.Vector4()},uSash:{value:new THREE.Vector4()},uCuff:{value:new THREE.Vector4()}},SH=build(P,who),root=new THREE.Group(),src=NB3.glb[KIND[who].g+'_near'],map=new Map(),B={};root.userData.nb3=1;root.matrixAutoUpdate=false;
  const cp=o=>{const c=o.isBone?new THREE.Bone():new THREE.Group();c.name=o.name;c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);if(o.isBone)B[o.name]=c;o.children.forEach(k=>{if(!k.isMesh&&!(k.children[0]&&k.children[0].isMesh))c.add(cp(k))});return c};
@@ -8802,18 +8841,18 @@ function make(P,who){const Kd0=KIND[who],W=new THREE.Color(1,1,1),U={uTop:{value
   // a soft band of shine across the hair
   sh.fragmentShader=OVER+STAGE+'uniform float uHero; varying float vHairK; varying float vSkinK; varying float vInK; // vInK: the inside of a collar stays light\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if ( uVest.w + uSash.w + uCuff.w > 0.0 && vOver.w > 0.5 ) nbOver( diffuseColor.rgb );\n if ( uStar > 0.5 ) nbStage( diffuseColor.rgb );').replace('#include <envmap_fragment>','#include <envmap_fragment>\n { vec3 hn = normalize( normal ); float b = smoothstep( 0.46, 0.52, hn.y ) * ( 1.0 - smoothstep( 0.62, 0.70, hn.y ) ) * smoothstep( 0.30, 0.55, hn.z ) * vHairK; outgoingLight += outgoingLight * b * mix( 0.55, 1.7, uHero ); outgoingLight += uHero * vec3( 1.0, 0.93, 0.80 ) * 0.34 * smoothstep( 0.52, 0.80, 1.0 - saturate( dot( hn, normalize( vViewPosition ) ) ) ) * saturate( hn.y * 0.6 + 0.55 ); }')});
  const fm=toon({map:BLANK},'nb3f',sh=>{Object.assign(sh.uniforms,U);reshape(sh,SH);// the jaw stands out from the neck: a warm shade under the chin that fades towards the collar
-  sh.vertexShader='varying vec3 vJaw;\n'+sh.vertexShader.replace('vec3 transformed = aSh;','vec3 transformed = aSh;\n vJaw = vec3( position.xy - vec2( 0.0, uH.z ), position.z );');sh.fragmentShader='varying vec3 vJaw; uniform vec3 uSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>','{ vec4 ft = texture2D( map, vUv ); diffuseColor.rgb = mix( uSkin, ft.rgb, ft.a ); float jl = -0.128 + 0.42 * max( 0.0, 0.052 - vJaw.z ) ; float k = smoothstep( 0.0, 0.006, jl - vJaw.y ) * ( 1.0 - 0.55 * smoothstep( 0.01, 0.10, jl - vJaw.y ) ) * ( 1.0 - smoothstep( 0.052, 0.062, vJaw.z ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.95, 0.86, 0.84 ), k * ( 1.0 - 0.5 * smoothstep( 0.055, 0.095, abs( vJaw.x ) ) ) ); }')});
- const IM=inkM(SH,P===player);const X={who,sh:SH,ink0:IM,hero:P===player,b:Kd.b,g:Kd.g,kd:Kd,ks:Kd.kid?.865:1,hy:Kd.kid?KHY:HEADY[Kd.b],drop:Kd.kid?0:DROP[Kd.b],grow:Kd.kid?1.06:GROW[Kd.b],piv:Kd.kid?new V3(0,-.178,-.012):PIV[Kd.b],root,B,U,body,fm,lod:{},cur:'',t:0};
+  sh.vertexShader='varying vec3 vJaw;\n'+sh.vertexShader.replace('vec3 transformed = gSh;','vec3 transformed = gSh;\n vJaw = vec3( position.xy - vec2( 0.0, uH.z ), position.z );');sh.fragmentShader='varying vec3 vJaw; uniform vec3 uSkin;\n'+sh.fragmentShader.replace('#include <map_fragment>','{ vec4 ft = texture2D( map, vUv ); diffuseColor.rgb = mix( uSkin, ft.rgb, ft.a ); float jl = -0.128 + 0.42 * max( 0.0, 0.052 - vJaw.z ) ; float k = smoothstep( 0.0, 0.006, jl - vJaw.y ) * ( 1.0 - 0.55 * smoothstep( 0.01, 0.10, jl - vJaw.y ) ) * ( 1.0 - smoothstep( 0.052, 0.062, vJaw.z ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.95, 0.86, 0.84 ), k * ( 1.0 - 0.5 * smoothstep( 0.055, 0.095, abs( vJaw.x ) ) ) ); }')});
+ const IM=inkM(SH,P===player);const X={who,sh:SH,ink0:IM,hero:P===player,b:Kd.b,g:Kd.g,kd:Kd,ks:Kd.kid?.865:1,hy:Kd.kid?KHY:HEADY[Kd.b],drop:Kd.kid?0:DROP[Kd.b],grow:Kd.kid?1.06:GROW[Kd.b],piv:Kd.kid?new V3(0,-.148,-.008):PIV[Kd.b],root,B,U,body,fm,lod:{},cur:'',t:0};
  for(const lod of['near','far','tiny']){const L=pack(who,lod);const ms=[new THREE.SkinnedMesh(L.G,body),new THREE.SkinnedMesh(L.face,fm)];for(const x of ms){x.frustumCulled=false;x.receiveShadow=false;x.castShadow=lod==='tiny'&&x.geometry===L.G;x.userData.src=x.geometry;x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix);solid(x)}X.lod[lod]=ms;if(lod!=='tiny')X['ink_'+lod]=[L.G,L.face].map(g=>{const x=new THREE.SkinnedMesh(inkGeo(g),IM);x.userData.src=x.geometry;x.frustumCulled=false;x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix);return solid(x)})}
  // a detailed body throws the shadow of its lightest version
  X.ink=X.ink_near;
  X.shade=[pack(who,'tiny').G].map(g=>{const x=new THREE.SkinnedMesh(g,NB3.sm||(NB3.sm=new THREE.MeshBasicMaterial({skinning:true,colorWrite:false,depthWrite:false,side:THREE.DoubleSide})));x.frustumCulled=false;x.castShadow=true;x.renderOrder=3;x.onBeforeRender=()=>{g.setDrawRange(0,0)};x.onAfterRender=()=>{g.setDrawRange(0,Infinity)};x.visible=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});root.add(x);x.bind(sk,K.ref.bindMatrix);return solid(x)});
- const R={rest:{},pr:{},pos:{},at:{}};for(const k in B){R.rest[k]=B[k].getWorldQuaternion(new Q());R.pr[k]=inv(B[k].parent.getWorldQuaternion(new Q()));R.pos[k]=B[k].position.clone();R.at[k]=new V3().setFromMatrixPosition(B[k].matrixWorld)}R.head=B[B.head_1?'head_1':'head'].matrixWorld.clone();X.R=R;
+ const R={rest:{},pr:{},pos:{},at:{}};for(const k in B){R.rest[k]=B[k].getWorldQuaternion(new Q());R.pr[k]=inv(B[k].parent.getWorldQuaternion(new Q()));R.pos[k]=B[k].position.clone();R.at[k]=new V3().setFromMatrixPosition(B[k].matrixWorld)}R.head=B[B.head_1?'head_1':'head'].matrixWorld.clone();X.R=R;SH.uHand.value.set(R.at.handL.x,R.at.handL.y,X.ks,Kd.b==='woman'?1:0);
  X.set=(k,q)=>{const b=B[k];if(b)b.quaternion.copy(R.pr[k]).multiply(q).multiply(R.rest[k])};if(B.sk0a){const a=R.at.sk0a,b=R.at.sk0b,t=new V3(0,.07,Kd.g==='robe'?.30:.41);if(Kd.kid)kidP(Kd.b,t);t.sub(b);const d=b.clone().sub(a);X.SK={y0:a.y,L1:d.length(),L2:t.length(),r1:Math.atan2(d.z,-d.y),r2:Math.atan2(t.z,-t.y)}}X.L1=R.at.uarmL.distanceTo(R.at.farmL);X.L2=R.at.farmL.distanceTo(R.at.handL)+.075;
  X.solid=solid;X.sk=sk;X.dirty=1;X.rig=rig;
  X.move=()=>{root.matrixWorld.multiplyMatrices(root.parent.matrixWorld,root.matrix);for(const c of root.children)if(!c.isSkinnedMesh&&c.visible)c.updateMatrixWorld(true)};
  P.g.add(root);return X}
-const sized=[],moved=[],SC=new Map(),shoeC=h=>SC.get(h)||(SC.set(h,new THREE.Color(h)),SC.get(h));
+const sized=[],moved=[],turned=[],SC=new Map(),shoeC=h=>SC.get(h)||(SC.set(h,new THREE.Color(h)),SC.get(h));
 // the horsehair hat (gat): a tall crown on a wide, slightly drooping brim, with its two strings tied under the chin; in the model's own coordinates
 let gatG=null;function gatGeo(){if(gatG)return gatG;const P=[],N=[],I=[],add=g=>{const b=P.length/3,p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i))}for(let i=0;i<g.index.count;i++)I.push(g.index.getX(i)+b)};
  const l=new THREE.LatheGeometry([[.105,.0],[.150,.003],[.205,.0],[.250,-.009],[.252,-.006],[.205,.004],[.150,.007],[.110,.005],[.101,.06],[.094,.12],[.089,.150],[.080,.155],[.0,.157]].map(a=>new THREE.Vector2(...a)),30);l.scale(1,1,1.04);l.translate(0,1.758,-.018);add(l);
@@ -8830,16 +8869,28 @@ function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=
  let rp=null,rr=1;const w=held?1:1-low,off=(o,u)=>o.addScaledVector(u,-o.dot(u));if(w>.01){const er=el.position.clone().applyQuaternion(A.quaternion).add(A.position),hr=t2.copy(RIGHAND).applyQuaternion(el.quaternion).applyQuaternion(A.quaternion).add(er);rr=Math.min(1,hr.distanceTo(A.position)/(el.position.length()+.27));rp=off(er.clone().sub(A.position),hr.clone().sub(A.position).normalize());h0.lerp(hr,w)}
  // a shopping bag hangs beside a wide skirt or coat, not inside it: the arm holds it further out
  if(held){const wd=wide(X);if(wd&&!(P.legs[0].rotation.x<-1)&&items.some(c=>c.visible&&c.parent===el&&c.userData.shopBag)){const k=clamp((S.y-h0.y-.25*X.ks)/(.15*X.ks),0,1);h0.x=sg*Math.max(h0.x*sg,h0.x*sg+(wd-h0.x*sg)*k)}}
+ // a guard's spear stands upright beside the robe, so the hand that has it is held a little out and forward
+ const pole=X.s.pole[i]&&X.s.pole[i].visible&&X.s.pole[i].parent===A?X.s.pole[i]:null;if(pole&&!held){h0.x=sg*Math.max(h0.x*sg,(wide(X)||.27)+.055);h0.z=Math.max(h0.z,.13);h0.y=Math.max(h0.y,1.0*X.ks)}
  // keep the elbow as bent as in the game's pose (the new arm is shorter): bring the hand nearer, but not sideways
  // hands that meet are placed by the wrist, with a turn of their own
  const tw=X.tw||0,L2=X.L2-.075*tw,Tg=TG[i];if(tw){h0.lerp(Tg.w,tw);rr=1}
  const u=h0.clone().sub(S);if(tw<1){const m=rr*(X.L1+X.L2),yz=Math.hypot(u.y,u.z);if(u.length()>m&&Math.abs(u.x)<m&&yz>.01){const f=1+(Math.sqrt(m*m-u.x*u.x)/yz-1)*w*(1-tw);u.y*=f;u.z*=f}}
- const L=clamp(u.length(),.12,X.L1+L2-.004);u.normalize();const a=clamp((X.L1*X.L1+L*L-L2*L2)/(2*L),-X.L1,X.L1),h=Math.sqrt(Math.max(0,X.L1*X.L1-a*a)),pole=off(e0.sub(S),u);if(rp&&rp.length()>.015)pole.multiplyScalar(1-w).add(off(rp,u).multiplyScalar(w));if(tw)pole.normalize().lerp(off(t2.set(sg*.62,-.62,-.48),u).normalize(),tw);if(pole.lengthSq()<1e-6)pole.set(0,0,-1).addScaledVector(u,u.z);pole.normalize();
- const v1=u.clone().multiplyScalar(a).addScaledVector(pole,h),v2=u.clone().multiplyScalar(L).sub(v1).normalize();v1.normalize();
- // the new arm is a little shorter than the old one: whatever is held moves with the hand for this render
- if(held){const e=el.position.clone().applyQuaternion(A.quaternion).add(A.position),dl=S.clone().addScaledVector(u,L).sub(t2.copy(RIGHAND).applyQuaternion(el.quaternion).applyQuaternion(A.quaternion).add(e)).applyQuaternion(inv(A.quaternion.clone().multiply(el.quaternion)));if(dl.length()>.008)for(const c of items)if(c.visible&&c.parent===el){moved.push(c,c.position.clone());c.position.add(dl);c.updateMatrixWorld(true)}}
- const D1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(D),v1).multiply(D),F1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(F),v2).multiply(F),dn=E(0,0,-NB3.RAISE*sg),Uq=D1.multiply(dn);
- X.set('uarm'+s,inv(C).multiply(Uq));X.set('farm'+s,inv(Uq).multiply(F1.multiply(dn)));X.set('hand'+s,tw?new Q().slerp(inv(F1).multiply(Tg.q.clone().multiply(dn)),tw):new Q())}
+ const L=clamp(u.length(),.12,X.L1+L2-.004);u.normalize();const a=clamp((X.L1*X.L1+L*L-L2*L2)/(2*L),-X.L1,X.L1),h=Math.sqrt(Math.max(0,X.L1*X.L1-a*a)),bend=off(e0.sub(S),u);if(rp&&rp.length()>.015)bend.multiplyScalar(1-w).add(off(rp,u).multiplyScalar(w));if(tw)bend.normalize().lerp(off(t2.set(sg*.62,-.62,-.48),u).normalize(),tw);if(bend.lengthSq()<1e-6)bend.set(0,0,-1).addScaledVector(u,u.z);bend.normalize();
+ const v1=u.clone().multiplyScalar(a).addScaledVector(bend,h),v2=u.clone().multiplyScalar(L).sub(v1).normalize();v1.normalize();
+ const D1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(D),v1).multiply(D),F1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(F),v2).multiply(F),dn=E(0,0,-NB3.RAISE*sg),Uq=D1.multiply(dn);F1.multiply(dn);
+ // the new arm is a little shorter than the old one: whatever is held moves with the hand for this render. A stick or a shaft runs through the closed fingers, a cup or a piece of food lies in them
+ let g=0;if((held||pole)&&!tw){const H=GRIP[X.b],k=X.ks,wr=S.clone().addScaledVector(u,L).addScaledVector(v2,-.075),f0=new V3(.6157*sg,-.788,0).applyQuaternion(F1),n0=new V3(-.788*sg,-.6157,0).applyQuaternion(F1),spot=(f,n)=>wr.clone().addScaledVector(f0,f*k).addScaledVector(n0,n*k),shift=(c,d)=>{moved.push(c,c.position.clone());c.position.add(d);c.updateMatrixWorld(true)};
+  const eq=A.quaternion.clone().multiply(el.quaternion),ep=el.position.clone().applyQuaternion(A.quaternion).add(A.position),dl=S.clone().addScaledVector(u,L).sub(t2.copy(RIGHAND).applyQuaternion(eq).add(ep)).applyQuaternion(inv(eq));
+  const place=(c,q,o,qi)=>{const h=holds(c);if(h.k==='rod'){const p=h.p.clone().applyQuaternion(c.quaternion).add(c.position),d=h.d.clone().applyQuaternion(c.quaternion),t=spot(H.t+.004,H.m+H.R).sub(o).applyQuaternion(qi).sub(p);shift(c,t.addScaledVector(d,-t.dot(d)));g=1}
+   else if(h.k==='ball'){shift(c,spot(H.t+.010,H.m+.012+h.r).sub(o).applyQuaternion(qi).sub(c.position));g=Math.max(g,clamp(H.R/(h.r+.010),.25,1))}
+   else{if(dl.length()>.008)shift(c,dl);g=Math.max(g,c.userData.shopBag?.9:.3)}};
+  if(held){const qi=inv(eq);for(const c of items)if(c.visible&&c.parent===el)place(c,eq,ep,qi)}
+  if(pole){const qi=inv(A.quaternion),c=spot(H.t+.004,H.m+H.R);c.y=pole.geometry.parameters.height/2+.03;turned.push(pole,pole.quaternion.clone());pole.quaternion.copy(qi);shift(pole,c.sub(A.position).applyQuaternion(qi).sub(pole.position));g=1}}
+ X.sh.uGrip.value.setComponent(i,g);
+ X.set('uarm'+s,inv(C).multiply(Uq));X.set('farm'+s,inv(Uq).multiply(F1));X.set('hand'+s,tw?new Q().slerp(inv(F1).multiply(Tg.q.clone().multiply(dn)),tw):new Q())}
+// what a held thing is to the hand: a stick (umbrella, spear, torch), a small round thing (food, cup), or something that keeps the place the game gave it (bags, telephones)
+function holds(c){if(c.userData.nbh)return c.userData.nbh;let h={k:''};const rod=o=>{const q=o.isMesh&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters;return q&&Math.max(q.radiusTop,q.radiusBottom)<.046&&q.height>.24?q:null};let m=null;if(rod(c))h={k:'rod',p:new V3(),d:new V3(0,1,0)};else if(c.isGroup&&!c.userData.shopBag&&(m=c.children.find(o=>{const q=rod(o);return q&&q.height>.45})))h={k:'rod',p:m.position.clone(),d:new V3(0,1,0).applyQuaternion(m.quaternion)};
+ else if(c.isMesh&&Math.abs(c.position.x)<.02&&c.position.y<-.30&&c.position.y>-.45){const q=c.geometry.parameters||{},r=c.geometry.type==='SphereGeometry'?q.radius:c.geometry.type==='CylinderGeometry'&&q.height<.2?q.radiusTop:c.geometry.type==='BoxGeometry'&&Math.max(q.width,q.depth)<.14&&q.height<.06?q.height/2:0;if(r)h={k:'ball',r}}return c.userData.nbh=h}
 // ---- both hands together. The game only brings two wrists near each other; here the hands themselves meet: laid one over the other in front
 // (the everyday way: a man's left hand on top, a woman's right), or palm to palm when clapping. Folded arms of 1897 become laid hands as well
 const TG=[{},{}],BA=new M4(),BB=new M4(),qOf=(f,p)=>{const z=new V3().crossVectors(f,p);return new Q().setFromRotationMatrix(BB.makeBasis(f,p,z))};
@@ -8856,25 +8907,30 @@ function both(X,P){const H=[0,1].map(i=>{const A=P.arms[i],el=A.el;return RIGHAN
  for(let i=0;i<2;i++){const T=TG[i],s=i?-1:1;T.p.addScaledVector(T.f,-T.p.dot(T.f)).normalize();T.q=qOf(T.f,T.p).multiply(inv(qOf(new V3(0,-1,0),new V3(s,0,0))));T.w=T.c.clone().addScaledVector(T.f,-.078)}}
 const DROP={man:.022,woman:.042},GROW={man:1.065,woman:1.075};// the new neck is this much shorter (build.py: NECK)
 // the game turns a head about its own middle, which pushes the chin off the neck; here it turns about the top of the neck
-const PIV={man:new V3(0,-.150,-.012),woman:new V3(0,-.140,-.012)},HP=new V3(),HV=new V3();
+const PIV={man:new V3(0,-.125,-.008),woman:new V3(0,-.120,-.008)},HP=new V3(),HV=new V3();
+// turning aside, the head stays over the collar (no slide to the side) and draws back a little, so the neck only twists
+const TURN=.65,SIDE=.008,BACK=.13;
 const HM=new M4(),HI=new M4(),HS=new V3();
 const ST=new Float32Array(40);let stN=0;const st=q=>{ST[stN++]=q.x;ST[stN++]=q.y;ST[stN++]=q.z};
-function stirred(X,P){stN=0;for(const l of P.legs){st(l.rotation);ST[stN++]=l.kn.rotation.x}for(const a of P.arms){st(a.rotation);if(a.el)st(a.el.rotation)}st(P.head.rotation);st(P.head.position);st(P.b.rotation);st(P.b.position);ST[stN++]=X.s.t||0;if(NB3.all||X.tw>0&&X.tw<1||X.f<4)return X.st=null,true;const o=X.st||(X.st=new Float32Array(40));let d=0;for(let i=0;i<stN;i++)if(Math.abs(o[i]-ST[i])>.002)d=1;if(d)o.set(ST);return!!d}
+function stirred(X,P){stN=0;for(const l of P.legs){st(l.rotation);ST[stN++]=l.kn.rotation.x}for(const a of P.arms){st(a.rotation);if(a.el)st(a.el.rotation)}st(P.head.rotation);st(P.head.position);st(P.b.rotation);st(P.b.position);ST[stN++]=X.s.t||0;{let n=0;for(let i=0;i<2;i++)for(const c of X.s.held[i])if(c.visible&&c.parent===P.arms[i].el){n+=1+c.position.x+c.position.y*1.7+c.position.z*2.3+c.rotation.x+c.rotation.y*1.3+c.rotation.z*1.7}ST[stN++]=n}if(NB3.all||X.tw>0&&X.tw<1||X.f<4)return X.st=null,true;const o=X.st||(X.st=new Float32Array(40));let d=0;for(let i=0;i<stN;i++)if(Math.abs(o[i]-ST[i])>.002)d=1;if(d)o.set(ST);return!!d}
 function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotation.x<-1&&L[1].rotation.x<-1,sk=X.g==='lady'?X.kd.sk:B.sk0a?X.g:0,skirt=!!sk,free_=sk==='kneeskirt',
-  // a long skirt shortens the stride: past a small swing the legs under it give only part of the rest
-  soft=(v,c)=>sit||L[0].rotation.x<-.8&&L[1].rotation.x<-.8||Math.abs(v)<c?v:Math.sign(v)*(c+(Math.abs(v)-c)*.4);
+  // a long skirt shortens the stride: past a small swing the legs under it give only part of the rest (a walk in a hanbok keeps its full step, or the feet would slide; only a run is cut)
+  soft=(v,c,k=.4)=>sit||L[0].rotation.x<-.8&&L[1].rotation.x<-.8||Math.abs(v)<c?v:Math.sign(v)*(c+(Math.abs(v)-c)*k);
  both(X,P);{const wd=wide(X);if(wd)for(const c of P.g.children)if(c.userData.shopBag&&c.visible&&Math.abs(c.position.x)<wd+.05){moved.push(c,c.position.clone());c.position.x=Math.sign(c.position.x||1)*(wd+.05);c.updateMatrixWorld(true)}}
  const AR=P.arms.map(a=>a.rotation.z),ap=X.kd.star&&!X.tw?X.gap||0:0;if(ap){P.arms[0].rotation.z-=ap;P.arms[1].rotation.z+=ap}
- for(let i=0;i<2;i++){const s=i?'L':'R',l=L[i],k=l.kn;let a=l.rotation.x,n=k.rotation.x;if(skirt){if(!free_){a=soft(a,.3);n=soft(n,.35)}TH[i]=a;KN[i]=n;X.set('thigh'+s,E(a,l.rotation.y,l.rotation.z));X.set('shin'+s,E(n))}else{X.set('thigh'+s,l.quaternion);X.set('shin'+s,k.quaternion)}const fa=a+n+lean;X.set('foot'+s,E(-(X.kd.star?clamp(fa,-1,.6):clamp(fa,-1,1)*(sit?1:.5))));X.set('toe'+s,new Q());arm(X,P,i)}if(ap)P.arms.forEach((a,i)=>{a.rotation.z=AR[i]});
+ for(let i=0;i<2;i++){const s=i?'L':'R',l=L[i],k=l.kn;let a=l.rotation.x,n=k.rotation.x;if(skirt){if(!free_){const t=sk==='longskirt'?.10:0;a=t?soft(a,.2):soft(a,.46,.12);n=soft(n,t?.25:.35)}/* in a knee skirt the heel is not kicked up behind: the calf would come through the hem */else if(!sit&&n>.45&&a>-.8){n=.45+(n-.45)*.35;a=Math.min(a,.42)}TH[i]=a;KN[i]=n;X.set('thigh'+s,E(a,l.rotation.y,l.rotation.z));X.set('shin'+s,E(n))}else{X.set('thigh'+s,l.quaternion);X.set('shin'+s,k.quaternion)}const fa=a+n+lean;X.set('foot'+s,E(-(X.kd.star?clamp(fa,-1,.6):clamp(fa,-1,1)*(sit?1:.5))));X.set('toe'+s,new Q());arm(X,P,i)}if(ap)P.arms.forEach((a,i)=>{a.rotation.z=AR[i]});
+ // a nod goes the way the face looks (turn first, then nod), and nobody looks further round than a neck allows
+ {const r=P.head.rotation;if(r.order!=='YXZ')r.order='YXZ';if(Math.abs(r.y)>TURN)r.y=Math.sign(r.y)*TURN;/* the further round, the less it can bend down, back or sideways */const m=.45-.42*Math.abs(r.y),z=.22-.2*Math.abs(r.y);if(!X.kd.star){if(Math.abs(r.x)>m)r.x=Math.sign(r.x)*m;if(Math.abs(r.z)>z)r.z=Math.sign(r.z)*z}}
  // head: exactly where the game's head is (hats, glasses and the chewing mouth ride on that one); the neck shares half the turn
  const hq=P.head.quaternion;X.set('neck',new Q().slerp(hq,.5));const G=NC.V[P.eb8?P.eb8.id:P.nc].G.h,hb=B.head_1||B.head;B.neck.updateMatrix();
- const hs=X.kd.star?.965:1;HM.makeTranslation(-G[0],-G[1],-G[2]).multiply(R.head);HP.copy(P.head.position).add(X.piv).sub(HV.copy(X.piv).multiplyScalar(hs).applyQuaternion(hq));(X.hp||(X.hp=new V3())).copy(HP);HI.compose(HP,hq,HS.set(hs,hs,hs)).multiply(HM);if(X.gat)X.gat.matrix.copy(HI).multiply(X.ih||(X.ih=R.head.clone().invert()));if(X.gal&&X.gat)X.gal.matrix.copy(X.gat.matrix);if(X.tr)X.tr.h.matrix.copy(HI).multiply(X.ih||(X.ih=R.head.clone().invert()));
+ const hs=X.kd.star?.965:1;HM.makeTranslation(-G[0],-G[1],-G[2]).multiply(R.head);HP.copy(X.piv).sub(HV.copy(X.piv).multiplyScalar(hs).applyQuaternion(hq));{const y=P.head.rotation.y;HP.x+=SIDE*X.ks*Math.sin(y);HP.z-=BACK*X.ks*(1-Math.cos(y))}HP.add(P.head.position);(X.hp||(X.hp=new V3())).copy(HP);HI.compose(HP,hq,HS.set(hs,hs,hs)).multiply(HM);if(X.gat)X.gat.matrix.copy(HI).multiply(X.ih||(X.ih=R.head.clone().invert()));if(X.gal&&X.gat)X.gal.matrix.copy(X.gat.matrix);if(X.tr)X.tr.h.matrix.copy(HI).multiply(X.ih||(X.ih=R.head.clone().invert()));
  // neck world (in figure space) = its rest parent chain, since hips, spine and chest stay in their rest pose
  HM.copy(X.nk||(X.nk=(()=>{const m=new M4();let o=B.neck.parent;while(o&&o!==X.root){m.premultiply(new M4().compose(o.position,o.quaternion,o.scale));o=o.parent}return m})())).multiply(B.neck.matrix).invert().multiply(HI);HM.decompose(hb.position,hb.quaternion,hb.scale);
+ if(X.g==='woman')floor(X,sit&&b.position.y<-.35);
  if(free_)lap(X,sit?(TH[0]+TH[1])/2:null);
  if(free_&&sit)for(let i=0;i<8;i++){B['sk'+i+'a'].scale.setScalar(1);X.set('sk'+i+'a',new Q());X.set('sk'+i+'b',new Q())}
- else if(skirt){const A=[],Z=[];for(let i=0;i<2;i++){A[i]=-(TH[i]+lean);Z[i]=A[i]-KN[i]}const robe=X.g==='robe',short=X.g==='lady',{L1,L2,r1,r2}=X.SK,fr=robe?.05:.10,y0=sit?.55*X.ks:X.SK.y0+b.position.y,k=9,mx=(a,b)=>Math.log(Math.exp(k*a)+Math.exp(k*b))/k,back=E(-lean);
-  for(let i=0;i<8;i++){const f=i/8*2*Math.PI,c=Math.cos(f),sn=Math.sin(f),wl=.5+.5*clamp(sn*2,-1,1),near=o=>Math.max(o[1]*c*(.8+.2*wl),o[0]*c*(1-.2*wl));let a=mx(r1-.10,near(A)+fr),z=mx(r2-.10,near(Z)+fr+.03);if(sit&&c>.3){a=Math.max(a,(robe?1.46:X.g==='lady'?1.61:1.3)*Math.min(1,(c-.3)/.35));z=robe?.10:-.02}
+ else if(skirt){const A=[],Z=[];for(let i=0;i<2;i++){A[i]=-(TH[i]+lean);Z[i]=A[i]-KN[i]}const robe=X.g==='robe',short=X.g==='lady',{L1,L2,r1,r2}=X.SK,fr=robe?.05:sk==='longskirt'?.17:.10,y0=sit?.55*X.ks:X.SK.y0+b.position.y,k=9,mx=(a,b)=>Math.log(Math.exp(k*a)+Math.exp(k*b))/k,back=E(-lean);
+  for(let i=0;i<8;i++){const f=i/8*2*Math.PI,c=Math.cos(f),sn=Math.sin(f),wl=.5+.5*clamp(sn*2,-1,1),near=o=>Math.max(o[1]*c*(.8+.2*wl),o[0]*c*(1-.2*wl));let a=mx(r1-.10,near(A)+fr),z=mx(r2-.10,near(Z)+fr+.03);if((free_||robe)&&!sit&&c<0){const u=Math.max(0,near(Z)-(robe?.5:.3));a+=(robe?.35:.22)*u;z+=(robe?.4:.30)*u}if(sit&&c>.3){a=Math.max(a,(robe?1.46:X.g==='lady'?1.61:1.3)*Math.min(1,(c-.3)/.35));z=robe?.10:-.02}
    // on a seat only the front falls to the feet; the back and sides are gathered short on the seat
    const g=sit?.52+(free_?.20:.31)*clamp((c-.1)/.6,0,1):1;B['sk'+i+'a'].scale.setScalar(1);B['sk'+i+'a'].scale.y=g;if(g<.8&&c<.5){a=Math.min(a,short?(free_?-.02:.10):.5);z=Math.min(z,short?-.08:.35)}
    for(let j=0;!short&&g===1&&j<40&&y0-L1*Math.cos(a)-L2*Math.cos(z)<.035;j++){if(a<1.5)a+=.03;z+=sit&&c>.6?.004:.03}
@@ -8882,8 +8938,9 @@ function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotat
    const fw=Math.atan2(sn,c)*(sit&&c>.3?(short?.17:.3):1),ax=new V3(Math.cos(fw),0,-Math.sin(fw));X.set('sk'+i+'a',back.clone().multiply(new Q().setFromAxisAngle(ax,-(a-r1))));X.set('sk'+i+'b',new Q().setFromAxisAngle(ax,-((z-r2)-(a-r1))))}}}
 // which of the game's meshes the new body replaces (hats, bags, scarves and anything carried stay)
 const TH=[0,0],KN=[0,0];
+const handful=P=>{let n=0;for(const A of P.arms){n=n*31+A.children.length;const c=A.el&&A.el.children;if(c&&c.length)n=(n*31+c.length*7+c[c.length-1].id)%1e9}return n};
 function scan(P){const own=new Set(P.eb8?P.eb8.m:[]),out=[];let face=null;const under=(o,q)=>{for(;o&&o!==P.g;o=o.parent)if(o===q)return true;return false};
- P.g.traverse(o=>{if(!o.isMesh||o.userData.nb3)return;if(o.userData.nc8==='face'&&!o.isSkinnedMesh)face=o;if(o===P.head)return;if(P.ds14m!=null&&(o.geometry.type==='LatheGeometry'&&P.legs.includes(o.parent)||o.parent===P.b&&!o.isSkinnedMesh&&o.geometry.type==='BufferGeometry')||o.userData.nc8||own.has(o)||o.geometry===NC_NECKG||(P.sh13&&under(o,P.sh13))||(P.hairX&&under(o,P.hairX)))out.push(o)});const OUT=new Set(out),held=P.arms.map(a=>a.el?a.el.children.filter(c=>!OUT.has(c)):[]);return{out,face,held}}
+ P.g.traverse(o=>{if(!o.isMesh||o.userData.nb3)return;if(o.userData.nc8==='face'&&!o.isSkinnedMesh)face=o;if(o===P.head)return;if(P.ds14m!=null&&(o.geometry.type==='LatheGeometry'&&P.legs.includes(o.parent)||o.parent===P.b&&!o.isSkinnedMesh&&o.geometry.type==='BufferGeometry')||o.userData.nc8||own.has(o)||o.geometry===NC_NECKG||(P.sh13&&under(o,P.sh13))||(P.hairX&&under(o,P.hairX)))out.push(o)});const OUT=new Set(out),held=P.arms.map(a=>a.el?a.el.children.filter(c=>!OUT.has(c)):[]);const pole=P.arms.map(a=>a.children.find(c=>c.isMesh&&c.geometry.type==='CylinderGeometry'&&c.geometry.parameters.height>1.4&&c.geometry.parameters.radiusTop<.03&&!OUT.has(c))||null);return{out,face,held,pole}}
 // 갈모 (galmo): the oiled-paper cover put on over the gat in the rain. Ribbed and pleated like a fan, a cone when open (Encyclopedia of Korean Culture).
 // Folded ones in museum collections are about 32 cm long (Hopp Museum 2017.138.1, AGGV); that is the slope from tip to rim, so over a gat 50 cm wide
 // it stands low: it rests on the crown and falls over the brim. Tip to rim here: 33 cm
@@ -8899,13 +8956,13 @@ const geos=[];function cape(P,X){const C=RW10.coat;if(!C||!C.ys||C.P!==P||C.g.pa
 // The shirt and the upper trousers under it are not drawn while it is on, so nothing can poke through
 const RC={},RC0={};
 // the coat is cut over the plain shirt whatever is worn (a T-shirt has no sleeves to cut from), once for each skirt or trousers and hair style; a child's is the same coat drawn smaller
-function rainG(who){if(RC[who])return RC[who];const Kd=KIND[who],b=Kd.b,W=['shirt',Kd.W[1],Kd.W[2],Kd.W[3]],id=Kd.g+' '+W.join(' ');if(!KIND[id])KIND[id]={g:Kd.g,b,t:new Set([...W,'bareleg']),W,modern:1,sk:Kd.sk};
- const cut=RC0[id]||(RC0[id]=coatG(id)),L=pack(who,'near'),p=L.G0.attributes.position,r=L.G0.attributes.aReg.array,ix=L.G.index.array,hY=HEADY[b],keep=[];
+function rainG(who,cap){const ck=who+(cap?' cap':'');if(RC[ck])return RC[ck];const Kd=KIND[who],b=Kd.b,W=['shirt',Kd.W[1],Kd.W[2],Kd.W[3]],id=Kd.g+' '+W.join(' ');if(!KIND[id])KIND[id]={g:Kd.g,b,t:new Set([...W,'bareleg']),W,modern:1,sk:Kd.sk};
+ const cut=RC0[id+(cap?' cap':'')]||(RC0[id+(cap?' cap':'')]=coatG(id,cap)),L=pack(who,'near'),p=L.G0.attributes.position,r=L.G0.attributes.aReg.array,ix=L.G.index.array,hY=HEADY[b],keep=[];
  for(let t=0;t<ix.length;t+=3){const q=[ix[t],ix[t+1],ix[t+2]],y=Math.max(...q.map(i=>p.getY(i))),lo=Math.min(...q.map(i=>p.getY(i))),x=Math.min(...q.map(i=>Math.abs(p.getX(i)))),k=r[q[0]];
-  if(k===1||k===2&&lo>.615||k===0&&lo>.80&&y<1.47&&x<.25||k===4&&x>.19&&x<(b==='man'?.475:.420)||k===3&&q.some(i=>!tucked(p,i,hY)))continue;keep.push(...q)}
- const under=new THREE.BufferGeometry();for(const k in L.G.attributes)under.setAttribute(k,L.G.attributes[k]);under.setIndex(keep);return RC[who]={g:Kd.kid?kidG(b,cut):cut,under}}
+  if(k===1||k===2&&lo>.615||k===0&&lo>.80&&y<1.47&&x<.25||k===4&&x>.19&&x<(b==='man'?.475:.420)||k===3&&!cap&&q.some(i=>!tucked(p,i,hY))||k===3&&cap&&q.every(i=>p.getY(i)<hY-.20))continue;keep.push(...q)}
+ const under=new THREE.BufferGeometry();for(const k in L.G.attributes)under.setAttribute(k,L.G.attributes[k]);under.setIndex(keep);return RC[ck]={g:Kd.kid?kidG(b,cut):cut,under}}
 const tucked=(p,i,hY)=>{const y=p.getY(i)-hY,x=p.getX(i),z=p.getZ(i)+.035;return y>-.118&&y<.160&&Math.abs(x)<.128&&Math.hypot(x,z)<.150};// hair that stays inside the hood; tails and long hair go under the coat
-function coatG(who){const L=pack(who,'near'),G=L.G0,p=G.attributes.position,n=G.attributes.normal,r=G.attributes.aReg.array,ix=G.index.array,si=G.attributes.skinIndex,sw=G.attributes.skinWeight,bn=L.ref.skeleton.bones.map(b=>b.name),B=k=>bn.indexOf(k),P=[],N=[],C=[],S=[],W=[],I=[];
+function coatG(who,cap){const L=pack(who,'near'),G=L.G0,p=G.attributes.position,n=G.attributes.normal,r=G.attributes.aReg.array,ix=G.index.array,si=G.attributes.skinIndex,sw=G.attributes.skinWeight,bn=L.ref.skeleton.bones.map(b=>b.name),B=k=>bn.indexOf(k),P=[],N=[],C=[],S=[],W=[],I=[];
  const add=(x,y,z,k,w)=>{P.push(x,y,z);N.push(0,1,0);C.push(k,k,k);w=w.filter(a=>a[1]>0).slice(0,4);while(w.length<4)w.push([0,0]);for(const[a,b]of w){S.push(a);W.push(b)}return P.length/3-1},hY=HEADY[KIND[who].b];
  // body and sleeves
  const map=new Map(),WY=1.085;let hem=9;for(let i=0;i<p.count;i++)if(r[i]===1&&p.getY(i)>.7&&Math.abs(p.getX(i))<.2)hem=Math.min(hem,p.getY(i));
@@ -8914,24 +8971,27 @@ function coatG(who){const L=pack(who,'near'),G=L.G0,p=G.attributes.position,n=G.
  const soft=P.length/3;
  // skirt: round the hips and thighs, falling a little wider
  const z0=-.02,K=40,top=new Float32Array(K),bot=new Float32Array(K);for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),z=p.getZ(i)-z0;if((r[i]!==1&&r[i]!==2)||Math.abs(x)>.26)continue;const k=(Math.round(Math.atan2(x,z)/(2*Math.PI)*K)+K)%K,d=Math.hypot(x,z);if(r[i]===1&&Math.abs(y-WY)<.035&&Math.abs(x)<.21)top[k]=Math.max(top[k],d);if(y>.56&&y<.86&&r[i]===2)bot[k]=Math.max(bot[k],d)}
- const fill=A=>{for(let t=0;t<K;t++)for(let k=0;k<K;k++)if(!A[k])A[k]=Math.max(A[(k+K-1)%K],A[(k+1)%K]);let o=A;for(let t=0;t<3;t++)o=o.map((v,k)=>(o[(k+K-1)%K]+v*2+o[(k+1)%K])/4);return o},T=fill(top),Bt=fill(bot),y1=WY,y2=.575,rows=14,s0=P.length/3;
- for(let j=0;j<=rows+1;j++)for(let k=0;k<=K;k++){const f=Math.min(1,j/rows),a=k/K*2*Math.PI,u=k%K,r1=T[u]+.0105,r2=Math.max(Bt[u]*1.10+.030,r1*1.16),d=(r1+(r2-r1)*(f<.45?.80*Math.pow(f/.45,.85):.80+.20*(f-.45)/.55))*(1+.014*f*f*Math.sin(a*7))-(j>rows?.012:0),x=Math.sin(a)*d,l=clamp(x/.13+.5,0,1),h=Math.min(1,1.12*Math.pow(clamp((.95-(y1+(y2-y1)*f))/(.95-y2),0,1),.55));add(x,y1+(y2-y1)*f,Math.cos(a)*d+z0,j>=rows?.82:Math.abs(x)<.006&&Math.cos(a)>0?.62:1,[[B('hips'),1-h],[B('thighL'),h*l],[B('thighR'),h*(1-l)]])}
+ const fill=A=>{for(let t=0;t<K;t++)for(let k=0;k<K;k++)if(!A[k])A[k]=Math.max(A[(k+K-1)%K],A[(k+1)%K]);let o=A;for(let t=0;t<3;t++)o=o.map((v,k)=>(o[(k+K-1)%K]+v*2+o[(k+1)%K])/4);return o},T=fill(top),Bt=fill(bot),y1=WY,y2=KIND[who].sk==='kneeskirt'?.492:.575,rows=14,s0=P.length/3;
+ for(let j=0;j<=rows+1;j++)for(let k=0;k<=K;k++){const f=Math.min(1,j/rows),a=k/K*2*Math.PI,u=k%K,r1=T[u]+.0105,r2=Math.max(Bt[u]*1.10+.030,r1*1.16),d=(r1+(r2-r1)*(f<.45?.80*Math.pow(f/.45,.85):.80+.20*(f-.45)/.55))*(1+.014*f*f*Math.sin(a*7))-(j>rows?.012:0),x=Math.sin(a)*d,l=clamp(x/.13+.5,0,1),h=Math.min(1,1.12*Math.pow(clamp((.95-(y1+(y2-y1)*f))/(.95-y2),0,1),.55));const yy=y1+(y2-y1)*f,zz=Math.cos(a)*d+z0;let w=[[B('hips'),1-h],[B('thighL'),h*l],[B('thighR'),h*(1-l)]];
+  if(KIND[who].sk){let b=-1,e=9;for(let i=0;i<p.count;i++)if(r[i]===2){const q=(p.getX(i)-x)**2+(p.getY(i)-yy)**2*2+(p.getZ(i)-zz)**2;if(q<e){e=q;b=i}}if(b>=0&&f>.25)w=['getX','getY','getZ','getW'].map(g=>[si[g](b),sw[g](b)])}
+  add(x,yy,zz,j>=rows?.82:Math.abs(x)<.006&&Math.cos(a)>0?.62:1,w)}
  const grid=(s,m,c,flip)=>{for(let j=0;j<m;j++)for(let i=0;i<c;i++){const a=s+j*(c+1)+i,b=a+c+1;flip?I.push(a,a+1,b,a+1,b+1,b):I.push(a,b,a+1,a+1,b,b+1)}};grid(s0,rows+1,K,false);
  // hood: rings round the line of sight, from the edge about the face to the back of the head, each point just outside everything it covers
  const pts=[];for(let i=0;i<p.count;i++)if(r[i]===3&&tucked(p,i,hY))pts.push([p.getX(i),p.getY(i),p.getZ(i)]);{const f=L.face.attributes.position;for(let i=0;i<f.count;i+=2)if(f.getY(i)>hY-.145)pts.push([f.getX(i),f.getY(i),f.getZ(i)])}
  const cy=hY-.005,cz=-.035,M=36,Q=13,hd=B('head_1')>=0?B('head_1'):B('head'),h0=P.length/3;
  for(let j=-1;j<=Q;j++)for(let i=0;i<=M;i++){const s=Math.max(0,j)/Q,ph=i/M*2*Math.PI,up=Math.sin(ph),al=1.02+.10*up*(1-s)+(Math.PI-1.02)*s,d=[Math.sin(al)*Math.cos(ph),Math.sin(al)*up,Math.cos(al)];let R0=0;for(const q of pts){const v=q[0]*d[0]+(q[1]-cy)*d[1]+(q[2]-cz)*d[2];if(v>R0)R0=v}
   const e=(R0+.013)*(j<0?.93:1)*(s<.02?1.0:.985),lift=s===0&&up>0?.020*up:0,y=cy+d[1]*e;add(d[0]*e,y,cz+d[2]*e+lift+(j<0?-.004:0),j<=0?.80:1,[[hd,1]])}
- grid(h0,Q+1,M,false);
+ if(!cap)grid(h0,Q+1,M,false);
  // from the hood down over the shoulders
- const c0=P.length/3,R1=[[hY-.115,.098,.100,-.030],[hY-.165,.088,.088,-.028],[hY-.205,.092,.088,-.030],[hY-.238,.112,.096,-.030],[hY-.268,.140,.094,-.028],[hY-.305,.140,.060,-.026]];R1.forEach(([y,rx,rz,z],j)=>{for(let i=0;i<=M;i++){const a=i/M*2*Math.PI,x=Math.sin(a),c=Math.cos(a),w=[1,.75,.35,.08,0,0][j],nk=j===2?.4:j===1?.2:0;add(x*rx,y-(j>3?.018*Math.abs(c):0),z+c*rz*(c>0?1.10:1),j===5?.84:1,[[hd,w],[B('neck'),nk],[B('chest'),Math.max(0,1-w-nk)]])}});grid(c0,5,M,false);
+ const c0=P.length/3,R1=[[hY-.115,.098,.100,-.030],[hY-.165,.088,.088,-.028],[hY-.205,.092,.088,-.030],[hY-.238,.112,.096,-.030],[hY-.268,.140,.094,-.028],[hY-.305,.140,.060,-.026]];R1.forEach(([y,rx,rz,z],j)=>{for(let i=0;i<=M;i++){const a=i/M*2*Math.PI,x=Math.sin(a),c=Math.cos(a),w=[1,.75,.35,.08,0,0][j],nk=j===2?.4:j===1?.2:0;add(x*rx,y-(j>3?.018*Math.abs(c):0),z+c*rz*(c>0?1.10:1),j===5?.84:1,[[hd,w],[B('neck'),nk],[B('chest'),Math.max(0,1-w-nk)]])}});if(!cap)grid(c0,5,M,false);else{/* under a hat the hood is let down: a soft roll round the neck, thick at the back */const T0=P.length/3,U=36,V=10;for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const a=i/U*2*Math.PI,c=Math.cos(a),bk=Math.max(0,-c),b=j/V*2*Math.PI,r=.018+.020*bk,R=.086+.018*bk;add(Math.sin(a)*(R+r*Math.cos(b))*1.04,hY-.245-.014*Math.max(0,c)+.022*bk+r*Math.sin(b)*(1+.35*bk),-.026+c*(R+r*Math.cos(b)),1,[[B('chest'),.8],[B('neck'),.2]])}grid(T0,U,V,true)}
  const g=new THREE.BufferGeometry(),F=(k,a,c)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,c));F('position',P,3);F('normal',N,3);F('color',C,3);F('skinWeight',W,4);g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(S,4));g.setIndex(I);
  // smooth light on the new panels only; the shirt part keeps its own
  const t=g.clone();t.computeVertexNormals();const a=t.attributes.normal,b=g.attributes.normal;for(let i=soft;i<b.count;i++)b.setXYZ(i,a.getX(i),a.getY(i),a.getZ(i));for(const[s,c,m]of[[s0,K,rows+2],[h0,M,Q+2],[c0,M,6]])for(let j=0;j<m;j++){const u=s+j*(c+1),v=u+c;const x=a.getX(u)+a.getX(v),y=a.getY(u)+a.getY(v),z=a.getZ(u)+a.getZ(v),l=Math.hypot(x,y,z)||1;b.setXYZ(u,x/l,y/l,z/l);b.setXYZ(v,x/l,y/l,z/l)}
  for(let i=0;i<=M;i++)g.attributes.normal.setXYZ(h0+(Q+1)*(M+1)+i,0,0,-1);// one direction for the point at the back of the hood
  return g}
-function rain(P,X){const C=P===player?RW10.coat:P.coat10w?P.coat10:null,on=!!(C&&!C.ys&&C.g.parent===P.g&&X.kd.modern);if(on&&!X.rain){const G=rainG(X.who),sk=X.lod.near[0].skeleton,bm=X.lod.near[0].bindMatrix,m0=C.g.children.find(m=>m.material&&m.material.vertexColors),mk=(g,m)=>{const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});X.root.add(x);x.bind(sk,bm);return X.solid(x)};
+function rain(P,X){const C=P===player?RW10.coat:P.coat10w?P.coat10:null,on=!!(C&&!C.ys&&C.g.parent===P.g&&X.kd.modern);if(on&&!X.rain){X.rainCap=!!X.capped;const G=rainG(X.who,X.rainCap),sk=X.lod.near[0].skeleton,bm=X.lod.near[0].bindMatrix,m0=C.g.children.find(m=>m.material&&m.material.vertexColors),mk=(g,m)=>{const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.raycast=()=>{};Object.assign(x.userData,{nb3:1,ws12d:1,hk12d:1,nb13d:1,sk12d:1});X.root.add(x);x.bind(sk,bm);return X.solid(x)};
   const mt=toon({side:THREE.DoubleSide,shininess:34,specular:0x121212},'nb3r',sh=>{reshape(sh,X.sh);sh.fragmentShader='const float vSkinK = 0.0; const float vInK = 0.0;\n'+sh.fragmentShader});if(m0)mt.color.copy(m0.material.color);P===player?tame(mt.color,.60,.95,.30):tame(mt.color);CD1.W.delete(mt.color);X.rain={m:mk(own(G.g,X),mt),k:mk(own(inkGeo(G.g),X),X.ink0),G};X.rain.m.castShadow=true}
+ if(X.rain&&X.rainCap!==!!X.capped){for(const m of[X.rain.m,X.rain.k])X.root.remove(m);const L=X.lod.near[0];L.geometry=own(L.userData.src,X);X.rain=null;return rain(P,X)}
  if(X.rain){const r=X.rain,L=X.lod.near[0];r.m.visible=on&&X.cur!=='tiny';r.k.visible=on&&X.ink[0].visible;const w=on?r.G.under:L.userData.src;if(on||r.on){L.geometry=own(w,X);r.on=on}if(on){X.ink[0].visible=false;for(const g of[C.g,C.hood])if(g.visible){g.visible=false;hid.push(g,null)}}}}
 let galM=null;const galMat=()=>galM||(galM=new THREE.MeshLambertMaterial({color:'#c2ab86',vertexColors:true,side:THREE.DoubleSide}));
 const hid=[],fr=new THREE.Frustum(),fm4=new M4(),sp=new THREE.Sphere(new V3(),1.3),cw=new V3(),cw2=new V3(),GONE=new THREE.MeshBasicMaterial({visible:false});
@@ -8961,6 +9021,10 @@ const ropeG=who=>geow(who,'rope',f=>{const s=f.s,y=f.yS,L=[];for(const g of[-1,1
 const shell=(f,pr,n,fn,rib)=>{const a=f.w+.010*f.k,b=(f.zf-f.zb)/2+.010*f.k,cz=(f.zf+f.zb)/2,P=[],C=[],I=[];pr.forEach(([r,y,c],j)=>{for(let i=0;i<=n;i++){const t=i/n*2*Math.PI,v=[Math.sin(t)*(a+r*f.k),f.y0+y*f.k,cz+Math.cos(t)*(b+r*f.k)];if(fn)fn(v,j,t,f);P.push(...v);const q=c*(rib&&i%2?rib:1);C.push(q,q,q)}});{const o=P.length-3*(n+1);let y=0;for(let i=0;i<n;i++)y+=P[o+i*3+1]/n;const c=C[C.length-1];for(let i=0;i<=n;i++){P.push(0,y,cz);C.push(c,c,c)}}for(let j=0;j<pr.length;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i,w=q+n+1;I.push(q,q+1,w,q+1,w+1,w)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();{const N=g.attributes.normal;for(let j=0;j<=pr.length;j++){const a=j*(n+1),b=a+n,v=new V3(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,v.x,v.y,v.z);N.setXYZ(b,v.x,v.y,v.z)}}return g};
 const tip=(v,f,a)=>{const z=v[2]+.018;v[1]-=z*a;return v};
 const feltG=who=>geow(who,'felt',f=>{const h=(f.top-f.y0)/f.k+.028;return shell(f,[[.004,.004,.8],[.062,.002,1],[.064,.006,1],[.004,.010,1],[.001,.011,.55],[-.002,.036,.55],[-.002,.037,1],[-.010,h*.75,1],[-.018,h*.95,1],[-.030,h,1],[-.060,h-.010,1],[-.105,h-.016,.95]],40,(v,j,t)=>{const u=Math.cos(t);if(j===1||j===2)v[1]+=.010*Math.abs(Math.sin(t))**2*f.k-.006*Math.max(0,u)*f.k;if(j>=7&&j<=9)v[0]*=1-.16*Math.max(0,u);tip(v,f,.05)})});
+// an official's black hat (samo): a low front tier down to the brow, a higher rounded tier behind it, two wings at the back
+const samoG=who=>geow(who,'samo',f=>{const h=(f.top-f.y0)/f.k+.012,cz=(f.zf+f.zb)/2,k=f.k,L=[[shell(f,[[0,-.004,1],[.003,-.002,1],[.003,.010,1],[.002,h*.6,1],[-.002,h*.9,1],[-.010,h,1],[-.05,h+.004,1],[-.105,h+.005,1]],36,v=>tip(v,f,.05)),1]];
+ const t=new THREE.SphereGeometry(1,24,14,0,2*Math.PI,0,Math.PI*.6);t.scale(f.w*.86,.088*k,(f.zf-f.zb)/2*.62);t.translate(0,f.y0+(h-.006)*k,cz-.034*k);L.push([t,1]);
+ for(const g of[-1,1]){const w=rbox(.155*k,.036*k,.007*k,.017*k,.002*k,g*.077*k,0,0);w.rotateZ(g*.10);w.rotateY(g*.22);w.translate(g*f.w*.62,f.y0+(h*.72)*k,f.zb+.012*k);L.push([w,1.25])}return mergeS(L)});
 // a knitted hat: a thin soft crown that follows the head, a turned-up edge, fine ribs drawn as faint lines rather than swollen ridges
 const BEAN=[[-.013,.006,.7,1],[-.004,-.001,.86,1],[0,.005,1,1],[.0015,.020,1,1],[.0010,.040,1,1],[-.0015,.047,.96,1],[-.0065,.0465,.7,1],[-.0065,.051,.86,1],[-.0060,.064,1,1],[-.0060,.42,1,.995],[-.0060,.58,1,.95],[-.0060,.73,1,.85],[-.0060,.85,1,.69],[-.0060,.94,1,.49],[-.0060,.985,1,.28],[-.0060,1,1,.10]];
 const beanG=who=>geow(who,'bean',f=>{const dn=(KIND[who].b==='man'?.020:.037),h=(f.top-f.y0)/f.k+.034+dn,cz=(f.zf+f.zb)/2;return shell(f,BEAN.map(([r,y,c],j)=>[r,(j>8?y*h:y)-dn,c]),72,(v,j,t)=>{const s=BEAN[j][3],back=Math.max(0,-Math.cos(t)),up=Math.max(0,(j-9)/6);v[0]*=s;v[2]=cz+(v[2]-cz)*s-.014*f.k*up*up;v[1]+=(.006*Math.cos(t)-.014*back)*(1-up)*f.k},.90)});
@@ -8989,17 +9053,18 @@ let bunG=null;function bundleG(){if(bunG)return bunG;const n=28,m=16,P=[],I=[],s
 function untrim(X){if(X.tr){X.root.remove(X.tr.h);X.root.remove(X.tr.b);X.tr=null}}
 function trim(X,P){untrim(X);const hide=[],f=fit(X.who),h=new THREE.Group(),b=new THREE.Group(),put=(g,o,l)=>{o.userData.nb3=1;o.traverse(c=>{c.raycast=()=>{};c.userData.nb3=1;if(c.isMesh)c.castShadow=!l});g.add(o);return o},mesh=(G,m)=>put(b,new THREE.Mesh(G,m));h.matrixAutoUpdate=false;h.userData.nb3=b.userData.nb3=1;
  // the head: a wrapper that carries grown-up measures to a child's head
- const u=X.sh.g.uH,hk=new THREE.Group();hk.scale.set(f.k*(1+u[0]),f.k*(1+u[1]),f.k*(1+u[0]*.5));hk.position.set(0,f.hy,-.018);h.add(hk);const at=(o,x,y,z)=>{o.position.set(x/f.k,(y-f.hy)/f.k,(z+.018)/f.k);put(hk,o)};
- const W=P.wear,H=W&&W.children[0],rx=f.w+.011*f.k,cz=(f.zf+f.zb)/2,rz=(f.zf-f.zb)/2+.011*f.k,hh=f.top-f.y0+.018*f.k,hatOn=(src,parts,dn=0)=>{const r=src.geometry.parameters.radius,th=src.geometry.parameters.thetaLength,low=Math.min(0,Math.cos(th))*r;const g=new THREE.Group(),c=src.clone();c.position.set(0,0,0);{const w=dn?.006*f.k:0;c.scale.set((rx+w)/r/f.k,(hh+dn*1.7)/r/f.k,(rz+w)/r/f.k)}g.add(c);for(const[o,dy,dz]of parts){const q=o.clone();q.position.set(0,dy/f.k,dz/f.k);q.scale.set(rx/r/f.k,q.scale.y,rz/r/f.k);g.add(q)}g.rotation.x=-.05;at(g,0,f.y0-low*hh/r*.55-dn,cz)};
- const mv=new Map(),hatM=(G,m)=>{const o=new THREE.Mesh(G,m),q=new THREE.Group();q.scale.set(1+u[0],1+u[1],1+u[0]*.5);q.position.set(0,f.hy*(1-q.scale.y),-.018*(1-q.scale.z));q.add(o);put(h,q)};
+ const u=X.sh.g.uH,hk=new THREE.Group();hk.scale.set(f.k*(1+u[0]),f.k*(1+u[1]),f.k*(1+u[0]*.5));hk.position.set(0,f.hy,-.018);h.add(hk);X.capped=0;const at=(o,x,y,z)=>{X.capped=1;o.position.set(x/f.k,(y-f.hy)/f.k,(z+.018)/f.k);put(hk,o)};
+ const seen=o=>{for(;o&&o!==P.g;o=o.parent)if(!o.visible)return false;return true},W=P.wear&&seen(P.wear)?P.wear:null,H=W&&W.children[0],rx=f.w+.011*f.k,cz=(f.zf+f.zb)/2,rz=(f.zf-f.zb)/2+.011*f.k,hh=f.top-f.y0+.018*f.k,hatOn=(src,parts,dn=0)=>{const r=src.geometry.parameters.radius,th=src.geometry.parameters.thetaLength,low=Math.min(0,Math.cos(th))*r;const g=new THREE.Group(),c=src.clone();c.position.set(0,0,0);{const w=dn?.006*f.k:0;c.scale.set((rx+w)/r/f.k,(hh+dn*1.7)/r/f.k,(rz+w)/r/f.k)}g.add(c);for(const[o,dy,dz]of parts){const q=o.clone();q.position.set(0,dy/f.k,dz/f.k);q.scale.set(rx/r/f.k,q.scale.y,rz/r/f.k);g.add(q)}g.rotation.x=-.05;at(g,0,f.y0-low*hh/r*.55-dn,cz)};
+ const mv=new Map(),hatM=(G,m)=>{X.capped=1;const o=new THREE.Mesh(G,m),q=new THREE.Group();q.scale.set(1+u[0],1+u[1],1+u[0]*.5);q.position.set(0,f.hy*(1-q.scale.y),-.018*(1-q.scale.z));q.add(o);put(h,q)};
  if(H&&X.hero){const c=crownOf(H);if(c&&c.visible&&near_(c.geometry.parameters.thetaLength,Math.PI*.55)){hatM(beanG(X.who),wmat(new THREE.Color('#55647c')));hide.push(c)}else if(c&&c.visible){const L=[];H.traverse(o=>{if(o===c||!o.isMesh)return;for(let q=o.parent;q&&q!==H;q=q.parent)if(q.isMesh)return;const g=o.geometry,q=g.parameters||{};if(!g.boundingBox)g.computeBoundingBox();if(g.type!=='SphereGeometry'&&g.boundingBox.max.x-g.boundingBox.min.x>.3)L.push([o,.012*f.k,0]);else if(o.position.z>.1&&!/Sphere|Plane|Extrude|Shape/.test(g.type)&&!(o.parent!==H&&o.parent.children.length>4))L.push([o,.002*f.k,rz*.98])});hatOn(c,L,L.some(l=>!l[2])?.010*f.k:0);hide.push(c,...L.map(l=>l[0]))}
   const G=H.children.find(q=>q.isGroup&&q.children.length>4&&!crownOf(q));if(G&&G.children.some(o=>o.position.z>.1)){const g=G.clone(),e=1.13;g.scale.set(e,e,e);const ey=(X.b==='man'?1.643:1.624)-HEADY[X.b],fz=X.b==='man'?.131:.1325;g.position.set(0,ey-.010*e,fz+.018-.1125*e);put(hk,g);g.traverse(o=>{if(o.isMesh)o.castShadow=false});hide.push(G)}}
  for(const c of P.head.children){if(!c.isGroup||c.userData.nb3)continue;const s=crownOf(c);if(!s||!near_(s.scale.y,.82))continue;const r=s.geometry.parameters.radius,g=c.clone();g.scale.set(rx/r/f.k,hh/(r*.82)/f.k,rz/(r*1.08)/f.k);g.rotation.x=-.05;at(g,0,f.y0,cz+.01);hide.push(c)}
+ {const c=P.b.children.find(o=>o.isMesh&&!o.userData.nb3&&o.position.y>P.hy&&o.geometry.type==='CylinderGeometry'&&near_(o.geometry.parameters.radiusTop,.105)&&near_(o.geometry.parameters.height,.13));if(c){hatM(samoG(X.who),wmat(c.material.color));hide.push(...P.b.children.filter(o=>o.isMesh&&o.material===c.material&&o.position.y>P.hy))}}
  // hats and loads of the other eras (P.eg)
  if(P.eg){const Q=P.eg.children,q=o=>o.geometry&&o.geometry.parameters||{},on=o=>o.position.y>P.hy,box=Q.find(o=>on(o)&&o.geometry.type==='BoxGeometry'&&near_(q(o).width,.2)),br=Q.find(o=>on(o)&&near_(q(o).radiusTop,.2)&&near_(q(o).height,.015)),ring=Q.find(o=>on(o)&&o.geometry.type==='TorusGeometry');
   if(br){hatM(feltG(X.who),wmat(br.material.color));hide.push(...Q.filter(on))}else if(box){hatM(capG(X.who,Q.some(o=>on(o)&&near_(q(o).radiusTop,.13))?'work':'school'),wmat(box.material.color));hide.push(...Q.filter(on))}
   else if(ring){const d=(f.top-.014)*(X.nt?1:X.sh.g.tall)-(ring.position.y-.03);ring.scale.z=.5;Q.filter(on).forEach(o=>mv.set(o,[d-(o===ring?.015:.025),.0]))}}
- {const back=f.K(0,1.12*f.s);for(const g of[P.eg,...(P.acc||[])])if(g){const L=g.children.filter(o=>o.position.z<-.2&&o.position.y>.5&&!isPack(o));if(!L.length)continue;const fr=Math.max(...L.map(o=>{const q=o.geometry&&o.geometry.parameters||{};return o.position.z+(q.depth?q.depth/2:q.radiusTop||0)}));const d=back-.006-fr;if(d>0){L.forEach(o=>{mv.set(o,[0,d]);const q=o.geometry&&o.geometry.parameters||{};if(o.geometry&&o.geometry.type==='BoxGeometry'&&q.height>.3){hide.push(o);const c=o.material.color,m=mesh(bundleG(),wmat(c.r+c.g+c.b>2?new THREE.Color(['#a89878','#8a6d62','#6d7c86','#9a8456'][P.g.id%4]):c));m.position.set(o.position.x,o.position.y,o.position.z+d);m.scale.set(q.width,q.height,q.depth)}});put(b,new THREE.Mesh(ropeG(X.who),wmat(new THREE.Color('#8a6d48'))))}}}
+ {const back=f.K(0,1.12*f.s);for(const g of[P.eg,...(P.acc||[])])if(g){const L=g.children.filter(o=>o.position.z<-.2&&o.position.y>.5&&!isPack(o));/* a suitcase pulled along is no load on the back */if(!L.some(o=>o.position.y+(o.geometry&&o.geometry.parameters&&o.geometry.parameters.height||0)/2>1.1))continue;const fr=Math.max(...L.map(o=>{const q=o.geometry&&o.geometry.parameters||{};return o.position.z+(q.depth?q.depth/2:q.radiusTop||0)}));const d=back-.006-fr;if(d>0){L.forEach(o=>{mv.set(o,[0,d]);const q=o.geometry&&o.geometry.parameters||{};if(o.geometry&&o.geometry.type==='BoxGeometry'&&q.height>.3){hide.push(o);const c=o.material.color,m=mesh(bundleG(),wmat(c.r+c.g+c.b>2?new THREE.Color(['#a89878','#8a6d62','#6d7c86','#9a8456'][P.g.id%4]):c));m.position.set(o.position.x,o.position.y,o.position.z+d);m.scale.set(q.width,q.height,q.depth)}});put(b,new THREE.Mesh(ropeG(X.who),wmat(new THREE.Color('#8a6d48'))))}}}
  // a guard's coat and sash: drawn on the robe by the body's own material
  {const v=X.U.uVest.value,w=X.U.uSash.value,u=X.U.uCuff.value;v.set(0,0,0,0);w.set(0,0,0,0);u.set(0,0,0,0);if(X.g==='robe')for(const a of P.arms)for(const o of a.el?a.el.children:[]){const q=o.geometry&&o.geometry.parameters||{};if(o.isMesh&&near_(q.radiusTop,.045)&&near_(q.radiusBottom,.05)&&near_(q.height,.09)){const c=o.material.color;u.set(c.r,c.g,c.b,1);hide.push(o)}}if(X.g==='robe')for(const o of P.b.children)if(o.isMesh&&!o.userData.nb3){const t=o.geometry.type,q=o.geometry.parameters||{};if(t==='LatheGeometry'){const full=q.phiLength>6,c=full?o.material.color:new THREE.Color(o.material===CERX.yel?'#a87a28':'#8e3a30');(full?w:v).set(c.r,c.g,c.b,1);hide.push(o)}else if(boxOf(o,.06,.24,.015))hide.push(o)}}
  // a star's flower pin and headset microphone, laid on the new head: the pin on her hair over the ear, the thin arm of the microphone along the cheek
@@ -9008,12 +9073,12 @@ function trim(X,P){untrim(X);const hide=[],f=fit(X.who),h=new THREE.Group(),b=ne
   const dk=wmat(new THREE.Color('#2b2b30')),Q=[[-.101,1.592,-.012],[-.100,1.560,.018],[-.084,1.541,.056],[-.060,1.531,.088],[-.038,1.528,.107]].map(a=>new V3(...a));put(h,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Q),18,.0022,5),dk),1);const b0=new THREE.Mesh(new THREE.SphereGeometry(.0085,10,8),dk);b0.position.copy(Q[4]);b0.scale.set(1.15,.9,1);put(h,b0,1)}
  // the body
  const e=Math.max(-.004,X.sh.g.uG[0]+X.sh.g.uG[2]*.6);b.scale.set(1+e/.13,1,1+e/.12);
- let bag=null,straps=null;const holders=[P.b,...(P.acc||[]),W].filter(Boolean);for(const g of holders)for(const o of g.children){if(isPack(o)&&o.position.z<-.1){bag=o;hide.push(o);const st=g.children.filter(q=>boxOf(q,.04,undefined,.012));hide.push(...st)}else if(boxOf(o,.14,.09,.06)&&o.position.z>.1){mesh(camG(X.who),wmat(new THREE.Color('#1e1e22')));hide.push(o)}}
+ let bag=null,straps=null;const holders=[P.b,...(P.acc||[]),W].filter(g=>g&&seen(g));for(const o of P.b.children)if(o.userData.ew9&&skirt70(o))hide.push(o);for(const g of holders)for(const o of g.children){if(isPack(o)&&o.visible&&o.position.z<-.1){bag=o;hide.push(o);const st=g.children.filter(q=>boxOf(q,.04,undefined,.012));hide.push(...st)}else if(boxOf(o,.14,.09,.06)&&o.position.z>.1){mesh(camG(X.who),wmat(new THREE.Color('#1e1e22')));hide.push(o)}}
  if(bag)mesh(packG(X.who),wmat(bag.material.color||new THREE.Color('#2d3540')));
  if(W&&X.hero){const cb=W.children.find(o=>o.isMesh&&o.geometry.type==='ExtrudeGeometry'&&o.children.length>1);if(cb){const y=crossY(f),x=-.150*f.s,o=cb.clone();o.position.set(x,y,f.F(-.115*f.s,y)+.022*f.s);o.rotation.set(0,-.42,0);o.scale.setScalar(.9*f.s);put(b,o);mesh(crossG(X.who),wmat(new THREE.Color('#3a2a1e')));hide.push(cb);if(P.fs1Strap)hide.push(P.fs1Strap)}}
  if(P.sc12&&P.sc12.children.length>3){const S=scarfG(X.who),[r,,t]=P.sc12.children.map(o=>o.material);mesh(S.roll,r);mesh(S.kn,r);mesh(S.a,t);mesh(S.b,t);hide.push(P.sc12)}
  X.root.add(h);X.root.add(b);X.tr={h,b,hide,mv,sig:sigOf(P)}}
-const sigOf=P=>(P.wear?P.wear.id:0)+','+(P.sc12?P.sc12.id:0)+','+(P.fs1Strap?P.fs1Strap.id:0)+','+(P.acc?P.acc.length:0)+','+P.head.children.length+','+(P.eg?P.eg.id:0);
+const sigOf=P=>(P.wear?P.wear.id+(P.wear.visible?'v':''):0)+(P===player&&typeof EWS!=='undefined'&&EWS[era]?EWS[era].bottom||'':'')+(P.acc?P.acc.map(a=>+a.visible).join(''):'')+','+(P.sc12?P.sc12.id:0)+','+(P.fs1Strap?P.fs1Strap.id:0)+','+(P.acc?P.acc.length:0)+','+P.head.children.length+','+(P.eg?P.eg.id:0);
 
 // clothes of the street: a ceiling on purity, and the purer the darker, because the sun of the game brightens every colour
 const tame=(c,S=.46,V=.88,K=.42)=>{const m=Math.max(c.r,c.g,c.b),n=Math.min(c.r,c.g,c.b);if(m<.02)return c;const s=(m-n)/m,t=s>S?S+(s-S)*.18:s,v=Math.min(m,V-K*t),f=x=>v*(1-t*(m-x)/(m-n||1));return c.setRGB(f(c.r),f(c.g),f(c.b))};
@@ -9022,7 +9087,10 @@ const drop=P=>{const X=P.nb3;if(!X)return;P.g.remove(X.root);for(const m of[X.bo
 const FT=new Map();
 function paint(key,o,m,n){let e=FT.get(key);if(e){e.t=performance.now();return e}const c=document.createElement('canvas');c.width=c.height=n;const x=new THREE.CanvasTexture(c);x.anisotropy=4;e={x,ok:false,t:performance.now()};FT.set(key,e);const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,n,n);x.needsUpdate=true;e.ok=true};im.onerror=()=>console.warn('nb3 face',key);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(NB3FACE.svg(o,m).replace('width="768" height="768"',`width="${n}" height="${n}"`));return e}
 // whoever has not been on screen for a while gives the memory back; the body is made again when they return
-const sweep=()=>{const now=performance.now();if(NB3.on)for(const P of NB3R)if(P!==player&&P.nb3&&now-(P.nb3.on||0)>(COARSE?12000:25000))drop(P);if(FT.size<(COARSE?24:40))return;const used=new Set(NB3R.map(P=>P.nb3&&P.nb3.fm.map));for(const[k,e]of FT)if(now-e.t>10000&&!used.has(e.x)){e.x.dispose();FT.delete(k)}};
+const keyOf=id=>{const K=KIND[id];return K.t?id:K.g+(K.h||'')+(K.kid?' kid':'')};
+// clothes nobody of this time wears any more leave the memory; they are put together again when the time is visited again
+const UNUSED=new Map(),forget=now=>{const u=new Set();for(const P of NB3R){if(P.nb3)u.add(keyOf(P.nb3.who));if(P.g.parent){const w=want(P);if(w)u.add(keyOf(w))}}for(const k of Object.keys(NB3.packs)){const w=k.slice(0,k.lastIndexOf('_'));if(u.has(w)){UNUSED.delete(k);continue}const t=UNUSED.get(k);if(t==null)UNUSED.set(k,now);else if(now-t>(COARSE?15000:40000)){const L=NB3.packs[k];for(const g of[L.G,L.G0,L.face])if(g){if(g.userData.ink)g.userData.ink.dispose();g.dispose()}delete NB3.packs[k];UNUSED.delete(k)}}};
+const sweep=()=>{const now=performance.now();forget(now);if(NB3.on)for(const P of NB3R)if(P!==player&&P.nb3&&now-(P.nb3.on||0)>(COARSE?12000:25000))drop(P);if(FT.size<(COARSE?24:40))return;const used=new Set(NB3R.map(P=>P.nb3&&P.nb3.fm.map));for(const[k,e]of FT)if(now-e.t>10000&&!used.has(e.x)){e.x.dispose();FT.delete(k)}};
 const NMOOD={happy:1,sad:1,laugh:1};
 function drawn(P,who,X,D,now){const g=X.sh.g,m=X.s.face&&X.s.face.material.map,t=P.fm8&&P.fm8.tex,mo=P.head.userData.mouth,o=mo&&mo.visible?mo.scale.y:0;let e='';if(t&&m)for(const k in t)if(t[k]===m)e=k;
  if(g.hero){if(!/^(happy|beam|playful)$/.test(e))e=o>.65?'ah':o>.28?'talk':'';if(!e&&(now/1000+g.blink)%4.3<.13)e='blink';const k=KIND[who].b+(g.kid?'K':g.age==='young'?'Y':'');return paint('hero '+k+e,NB3FACE.HERO[k],e,COARSE?512:1024)}
@@ -9035,45 +9103,61 @@ function drawn(P,who,X,D,now){const g=X.sh.g,m=X.s.face&&X.s.face.material.map,t
 // the clothes of a kind of person are put together ahead, a piece at a time between frames, so that entering another time does not stop the picture
 const TODO=[],packed=(who,l)=>{const K=KIND[who];return NB3.packs[(K.t?who:K.g+(K.h||'')+(K.kid?' kid':''))+'_'+l]},warm=(who,soon)=>{for(const l of['near','far','tiny'])if(!packed(who,l)){const i=TODO.indexOf(who);if(i<0)soon?TODO.unshift(who):TODO.push(who);else if(soon&&i>0){TODO.splice(i,1);TODO.unshift(who)}return false}return true};// soon: somebody close by is waiting for it
 setInterval(()=>{if(!NB3.on||!NB3.ready)return;if(!TODO.length){for(const P of NB3R){const w=P.g.parent&&want(P);if(w&&NB3.glb[KIND[w].g+'_tiny']&&!warm(w))break}if(!TODO.length)return}const t=performance.now();while(TODO.length&&performance.now()-t<6){const w=TODO[0],l=['near','far','tiny'].find(l=>!packed(w,l));if(l)pack(w,l);else TODO.shift()}},40);
+// The game puts a held thing back into its own hand after every picture. When a body keeps its last pose for a picture (far away, or nothing stirred),
+// the thing must be laid into the new hand again just the same, or it would jump to and fro between the two hands
+const KM=new M4(),KN_=new M4(),KP=new V3(),KQ=new Q(),KS=new V3();
+const carries=(X,P)=>X.s.held.some((L,i)=>L.some(c=>c.visible&&c.parent===P.arms[i].el))||X.s.pole.some(c=>c&&c.visible);
+function keep(X,P,m0){const L=X.hl=[];KN_.copy(P.b.matrixWorld).invert();const all=[];for(let i=m0;i<moved.length;i+=2)all.push(moved[i]);for(const H of X.s.held)for(const c of H)if(c.visible)all.push(c);for(const c of all){if(!L.some(h=>h.c===c)){c.updateMatrixWorld(true);L.push({c,p:c.parent,m:new M4().multiplyMatrices(KN_,c.matrixWorld)})}}}
+// the bob of the trunk and the turn of the head wait for the arms and legs: everything of a person moves in the same picture
+function still(X,P){const b=P.b,h=P.head;if(b.position.distanceToSquared(X.bp)<1e-7&&Math.abs(b.quaternion.dot(X.bq))>1-1e-7&&Math.abs(h.quaternion.dot(X.hq))>1-1e-7)return;moved.push(b,b.position.clone());turned.push(b,b.quaternion.clone(),h,h.quaternion.clone());b.position.copy(X.bp);b.quaternion.copy(X.bq);h.quaternion.copy(X.hq);b.updateMatrix();b.updateMatrixWorld(true)}
+function again(X,P){for(const h of X.hl){const c=h.c;if(!c.visible||c.parent!==h.p)continue;KM.copy(c.parent.matrixWorld).invert().multiply(P.b.matrixWorld).multiply(h.m).decompose(KP,KQ,KS);moved.push(c,c.position.clone());turned.push(c,c.quaternion.clone());c.position.copy(KP);c.quaternion.copy(KQ);c.updateMatrixWorld(true)}}
+// ---- slow devices. When pictures take longer than 33 ms for some seconds the bodies get lighter step by step; with time to spare for long they come back.
+// 0 all, 1 hardly any detailed bodies, 2 new bodies within 14 m only, 3 only the player and those within 6 m, 4 the old bodies. A last step that does not help is taken back
+const LV=[{n:1,k:1,far:1e9},{n:.6,k:.4,far:1e9},{n:.6,k:.3,far:14},{n:.6,k:0,far:6},{n:0,k:0,far:-1}],GV={lv:clamp(+load('ndm-nb3lv',0)||0,0,3),t:0,n:0,sum:0,last:0,ok:0,was:0,wait:12,held:0};NB3.gv=GV;NB3.auto=1;
+if(!GV.lv&&localStorage.getItem('ndm-tier')==='low')GV.lv=1;
+function level(v,ms){GV.was=ms;GV.lv=v;GV.ok=0;GV.n=GV.sum=0;GV.wait=2.5;save('ndm-nb3lv',Math.min(3,v));console.log('[nb3] level',v,ms.toFixed(1)+' ms')}
+function pace(now){const d=now-GV.last;GV.last=now;if(!NB3.auto||!NB3.all5||document.hidden||d<=0||d>250||ST1M.busy===1)return;if(GV.wait>0){GV.wait-=d/1000;return}GV.n++;GV.sum+=d;if(GV.sum<4000||GV.n<20)return;const ms=GV.sum/GV.n;GV.n=GV.sum=0;
+ if(GV.lv===4&&GV.was&&!GV.held){GV.held=1;if(ms>GV.was*.94)return level(3,ms)}
+ if(ms>33.4){GV.ok=0;if(GV.lv<(GV.held?3:4))level(GV.lv+1,ms)}else if(ms<21&&GV.lv>0){if(++GV.ok>=(GV.back||0)*5+5){GV.back=(GV.back||0)+1;level(GV.lv-1,ms)}}else GV.ok=0}
 function before(cam){hid.length=0;NB3.n=0;if(!NB3.on||!NB3.ready)return;fr.setFromProjectionMatrix(fm4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));cw.setFromMatrixPosition(cam.matrixWorld);const zoom=clamp(1.9/cam.projectionMatrix.elements[5],.15,1);// through a long lens (photos) people count as nearer
- const now=performance.now();let spent=0;
+ const now=performance.now(),gl=LV[GV.lv];let spent=0;
  // only the few people nearest the camera get the detailed body and the ink line, however crowded the street is
  {const L=[];for(const P of NB3R){const X=P.nb3;if(X)X.rk=1e9;if(X&&X.root.visible&&P!==player&&X.seen){L.push(X)}}{const k=X=>X.D*(X.cur==='near'?.85:1)*(X.kd.star?.5:1);L.sort((a,b)=>k(a)-k(b))}// a star comes before the crowd
  for(let i=0;i<L.length&&i<NB3.top;i++)L[i].rk=i}
  // whatever goes wrong elsewhere, nobody is drawn without a head
  for(const P of NB3R){const r=P.head&&P.head.rotation;if(r&&!(isFinite(r.x)&&isFinite(r.y)&&isFinite(r.z))){r.set(0,0,0);P.head.updateMatrixWorld(true)}}
  for(const P of NB3R){const X0=P.nb3,who=want(P);if(X0&&(X0.who!==who||X0.hero!==(P===player)))drop(P);if(!who||!NB3.glb[KIND[who].g+'_tiny']||!P.g.visible||!P.g.parent)continue;let vis=true;for(let q=P.g.parent;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)continue;
-  sp.center.setFromMatrixPosition(P.g.matrixWorld);sp.center.y+=.9;const D=sp.center.distanceTo(cw)*zoom;const seen=fr.intersectsSphere(sp);if(!seen&&D>14){if(P.nb3)P.nb3.root.visible=false;continue}
-  if(!P.nb3){/* a crowd that appears at once is built over a few frames, nearest first come first served; until then the old body stands in */if(P!==player&&(spent>(COARSE?5:8)||!warm(who,D<10)))continue;const t=performance.now();P.nb3=make(P,who);P.nb3.on=now;spent+=performance.now()-t}const X=P.nb3;if(!X.s||now-X.t>1200){X.s=scan(P);X.s.t=X.sc=(X.sc||0)%9+1;X.t=now+Math.random()*200;const c=X.U,h=P.hair&&P.hair[0]&&P.hair[0].material;if(X.kd.star){const d=starOf(P),q=X.cl||(X.cl=[0,1,2,3].map(()=>new THREE.Color()));tame(q[0].copy(P.tm.color),.60,.90,.30);q[1].copy(P.bm.color);q[3].set(d.acc);c.uTop.value=q[0];c.uBot.value=q[1];c.uAcc.value=q[3];const z=P.head.material===GONE?null:P.head.material.color;if(z)q[2].copy(z);c.uSkin.value=q[2]}else if(X.hero){c.uTop.value=P.tm.color;c.uBot.value=P.bm.color;c.uSkin.value=P.head.material.color}else{// clothes of the crowd: a little greyer and duller than the player's
-   const q=X.cl||(X.cl=[new THREE.Color(),new THREE.Color(),new THREE.Color()]),d=(o,i,k,b)=>{o.copy(i);const l=o.r*.3+o.g*.59+o.b*.11;o.r=(l+(o.r-l)*k)*b;o.g=(l+(o.g-l)*k)*b*.995;o.b=(l+(o.b-l)*k)*b*.975;return o};tame(d(q[0],P.tm.color,.72,.93));tame(d(q[1],P.bm.color,.72,.93));const s=X.sh.g.skin,z=P.head.material===GONE?null:P.head.material.color;if(z)q[2].setRGB(z.r*s[0],z.g*s[1],z.b*s[2]);c.uTop.value=q[0];c.uBot.value=q[1];c.uSkin.value=q[2]}if(X.kd.star)c.uShoe.value=shoeC('#1b1b21');else if(X.kd.modern){const l=P.legs[0].shoe,m=l&&l.material,o=P.shoeOrig&&P.shoeOrig[0],v=NC.V[P.nc].ch.find(k=>k.m==='shoes');c.uShoe.value=m&&o&&m!==o?m.color:shoeC(X.kd.W[3]==='sneaker'&&era==='now'?v.c:X.kd.W[3]==='flat'&&!X.hero?v.c:'#2a211d')}const eh=P.eb8&&P.eb8.m.find(m=>m.userData.sc8);c.uHair.value=(eh&&eh.material||h||hairM).color;if(X.kd.star)c.uHair.value=tame((X.ch||(X.ch=new THREE.Color())).copy(c.uHair.value),.62,.80,.22)}
+  sp.center.setFromMatrixPosition(P.g.matrixWorld);sp.center.y+=.9;const D=sp.center.distanceTo(cw)*zoom;const seen=fr.intersectsSphere(sp);if(!seen&&D>14){if(P.nb3)P.nb3.root.visible=false;continue}if(D>gl.far*(P.nb3&&P.nb3.root.visible?1.1:1)&&(P!==player||gl.far<0)){if(P.nb3)P.nb3.root.visible=false;continue}
+  if(!P.nb3){/* a crowd that appears at once is built over a few frames, nearest first come first served; until then the old body stands in */if(P!==player&&(spent>(COARSE?5:8)||!warm(who,D<10)))continue;const t=performance.now();P.nb3=make(P,who);P.nb3.on=now;spent+=performance.now()-t}const X=P.nb3;/* somebody who has just picked something up or put it down is looked through at once */const hs=handful(P);if(!X.s||now-X.t>1200||hs!==X.hs){if(X.hs!==hs){X.hs=hs;X.st=null}X.s=scan(P);X.s.t=X.sc=(X.sc||0)%9+1;X.t=now+Math.random()*200;const c=X.U,h=P.hair&&P.hair[0]&&P.hair[0].material;if(X.kd.star){const d=starOf(P),q=X.cl||(X.cl=[0,1,2,3].map(()=>new THREE.Color()));tame(q[0].copy(P.tm.color),.60,.90,.30);q[1].copy(P.bm.color);q[3].set(d.acc);c.uTop.value=q[0];c.uBot.value=q[1];c.uAcc.value=q[3];const z=P.head.material===GONE?null:P.head.material.color;if(z)q[2].copy(z);c.uSkin.value=q[2]}else if(X.hero){c.uTop.value=P.tm.color;c.uBot.value=P.bm.color;c.uSkin.value=P.head.material.color}else{// clothes of the crowd: a little greyer and duller than the player's
+   const q=X.cl||(X.cl=[new THREE.Color(),new THREE.Color(),new THREE.Color()]),d=(o,i,k,b)=>{o.copy(i);const l=o.r*.3+o.g*.59+o.b*.11;o.r=(l+(o.r-l)*k)*b;o.g=(l+(o.g-l)*k)*b*.995;o.b=(l+(o.b-l)*k)*b*.975;return o};tame(d(q[0],P.tm.color,.72,.93));tame(d(q[1],P.bm.color,.72,.93));const s=X.sh.g.skin,z=P.head.material===GONE?null:P.head.material.color;if(z)q[2].setRGB(z.r*s[0],z.g*s[1],z.b*s[2]);c.uTop.value=q[0];c.uBot.value=q[1];c.uSkin.value=q[2]}if(!X.kd.modern){const b=X.hero&&bought(P,'shoes');if(b){const w=X.sho||(X.sho=new THREE.Color()),d=shoeC(b[2]),f=shoeC(FIX.shoes[X.b]);w.setRGB(d.r/f.r,d.g/f.g,d.b/f.b);c.uShoe.value=w}else c.uShoe.value=shoeC('#ffffff')}else if(X.kd.star)c.uShoe.value=shoeC('#1b1b21');else if(X.kd.modern){const l=P.legs[0].shoe,m=l&&l.material,o=P.shoeOrig&&P.shoeOrig[0],v=NC.V[P.nc].ch.find(k=>k.m==='shoes');c.uShoe.value=m&&o&&m!==o?m.color:shoeC(X.kd.W[3]==='sneaker'&&era==='now'?v.c:X.kd.W[3]==='flat'&&!X.hero?v.c:'#2a211d')}const eh=P.eb8&&P.eb8.m.find(m=>m.userData.sc8);c.uHair.value=(eh&&eh.material||h||hairM).color;if(X.kd.star)c.uHair.value=tame((X.ch||(X.ch=new THREE.Color())).copy(c.uHair.value),.62,.80,.22)}
   const mp=drawn(P,who,X,D,now);if(!mp.ok&&X.fm.map===BLANK&&D<10){X.root.visible=false;continue}// the first face is still being painted: near by, the old body stands in for a moment
   if(X.fm.map!==mp.x&&mp.ok)X.fm.map=mp.x
   {const e=P.eg2&&P.eg2.parent&&P.eg2.visible&&P.eg2.children[1];if(!!e!==!!X.gat&&e){X.f=0;X.st=null;X.gat=new THREE.Mesh(gatGeo(),e.material);X.gat.matrixAutoUpdate=false;X.gat.castShadow=true;X.gat.raycast=()=>{};X.gat.userData.nb3=1;X.root.add(X.gat)}if(X.gat)X.gat.visible=!!e;
    {const U=P.umb10,C=P===player&&RW10.coat,h=C&&C.ys&&C.hood.parent===P.head?C.hood.children[0]:null,o=U&&U.gm?U.u:h,on=!!(o&&X.gat&&e);if(on&&!X.gal){X.f=0;X.st=null;X.gal=new THREE.Mesh(galGeo(),galMat());X.gal.matrixAutoUpdate=false;X.gal.raycast=()=>{};X.gal.userData.nb3=1;X.root.add(X.gal)}if(X.gal)X.gal.visible=on;if(on&&o.visible){o.visible=false;hid.push(o,null)}}if(e)for(let i=0;i<2;i++){const c=P.eg2.children[i];if(c.visible){c.visible=false;hid.push(c,null)}}}
-  X.D=D;X.seen=seen;X.on=now;/* just out of view: only the shadow can show */const lod=!seen?'tiny':D<(P===player?NB3.pn:NB3.near)*(X.cur==='near'?1.12:1)&&(P===player||X.rk<NB3.top)?'near':D<NB3.mid*(X.cur==='tiny'?1:1.1)&&(P===player||X.kd.star||X.rk<NB3.some||D<(X.cur==='tiny'?6:6.6))?'far':'tiny';
+  X.D=D;X.seen=seen;X.on=now;/* just out of view: only the shadow can show */const lod=!seen?'tiny':D<(P===player?NB3.pn:NB3.near*gl.n)*(X.cur==='near'?1.12:1)&&(P===player||X.rk<NB3.top*gl.k)?'near':D<NB3.mid*(X.cur==='tiny'?1:1.1)&&(P===player||X.kd.star||X.rk<NB3.some*gl.k||D<(X.cur==='tiny'?6:6.6))?'far':'tiny';
   // a few steps away nobody sees the inside of a sleeve: only the outer side is drawn (half the painting)
-  {const sd=lod==='near'?THREE.DoubleSide:THREE.FrontSide;if(X.body.side!==sd){X.body.side=sd;X.body.needsUpdate=true}}X.root.visible=true;{const k=NB3.ink!==0&&lod!=='tiny'&&(P===player||D<(COARSE?3.5:7)*(X.kd.star?1.8:1)&&X.rk<NB3.lines);X.ik=k}if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod!=='tiny');X.cur=lod;for(const m of X.lod[lod])m.geometry=own(m.userData.src,X)}
+  {const sd=lod==='near'?THREE.DoubleSide:THREE.FrontSide;if(X.body.side!==sd){X.body.side=sd;X.body.needsUpdate=true}}X.root.visible=true;{const k=NB3.ink!==0&&lod!=='tiny'&&(P===player||D<(COARSE?3.5:7)*(X.kd.star?1.8:1)&&X.rk<NB3.lines*gl.k);X.ik=k}if(lod!==X.cur){for(const k in X.lod)X.lod[k].forEach(m=>m.visible=k===lod);X.shade.forEach(m=>m.visible=lod!=='tiny');X.cur=lod;for(const m of X.lod[lod])m.geometry=own(m.userData.src,X)}
   {const I=lod==='far'?X.ink_far:X.ink_near;if(I!==X.ink){X.ink[0].visible=X.ink[1].visible=false;X.ink=I}I[0].visible=I[1].visible=X.ik;if(X.ik&&!I.own){I.own=1;for(const m of I)m.geometry=own(m.userData.src,X)}}
   {const U=P.umb10;if(U&&!U.gm&&!U.u.userData.low){U.u.userData.low=1;const[a,c,t]=U.u.children;/* shaft, canopy, tip: the canopy a hand's breadth or two over the head */a.scale.y=.78;a.position.y=.38;c.position.y=.79;t.position.y=.94}}
   // people further off take a new pose every second or third frame, and nobody takes the same pose twice
   if(!X.tr||X.tr.sig!==sigOf(P))try{X.f=0;X.st=null;trim(X,P)}catch(e){X.tr={h:new THREE.Group(),b:new THREE.Group(),hide:[],mv:new Map(),sig:sigOf(P)};if(!NB3.err){NB3.err=e;console.error(e)}}
-  X.f=(X.f||0)+1;const every=X.kd.star||P===player||X.f<3?1:lod==='tiny'?3:D<6?1:2;if(!((X.f+X.sh.g.seed)%every)&&stirred(X,P))try{pose(X,P);X.rig.updateMatrixWorld(true);X.dirty=1}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}const mo=P.head.userData.mouth;if(mo&&mo.visible){mo.visible=false;hid.push(mo,null)}
+  X.f=(X.f||0)+1;const every=X.kd.star||P===player||X.f<3?1:lod==='tiny'?3:D<10?1:2;const m0=moved.length,q0=turned.length;let posed=false;if((!((X.f+X.sh.g.seed)%(D<15&&carries(X,P)?1:every))||!X.hl)&&stirred(X,P))try{pose(X,P);posed=true;X.rig.updateMatrixWorld(true);X.dirty=1}catch(e){if(!NB3.err){NB3.err=e;console.error(e)}}if(posed){keep(X,P,m0);(X.bp||(X.bp=new V3())).copy(P.b.position);(X.bq||(X.bq=new Q())).copy(P.b.quaternion);(X.hq||(X.hq=new Q())).copy(P.head.quaternion)}else if(X.hl){still(X,P);again(X,P)}const mo=P.head.userData.mouth;if(mo&&mo.visible){mo.visible=false;hid.push(mo,null)}
   if(P===player&&RW10.coat)cape(P,X);rain(P,X);
   // hats, glasses and anything else on the game's head come down with the shorter neck, for this render
   if(X.hp)for(const h of[P.head.children.length?P.head:null,P.wear&&P.wear.children[0]])if(h){moved.push(h,h.position.clone());h.position.copy(X.hp).add(cw2.set(0,.150*(X.grow-1)-X.drop+X.hy-NC.V[P.eb8?P.eb8.id:P.nc].G.h[1],0).applyQuaternion(P.head.quaternion));if(h!==P.head){sized.push(h,h.scale.clone());if(h.userData.hf0)h.scale.copy(h.userData.hf0.s);h.scale.multiplyScalar(X.grow)}h.updateMatrixWorld(true)}
   // era hats and loads the game hangs on the figure
-  if(P.eg&&P.eg.visible)for(const c of P.eg.children){if(X.kd.modern&&c.visible&&skirt70(c)){c.visible=false;hid.push(c,null)}else if(X.tr.mv.has(c)){const q=X.tr.mv.get(c);moved.push(c,c.position.clone());c.position.y+=q[0];c.position.z+=q[1];c.updateMatrixWorld(true)}else if(c.position.y>P.hy-.02){moved.push(c,c.position.clone());c.position.y+=.150*(X.grow-1)-X.drop+X.hy-NC.V[P.eb8?P.eb8.id:P.nc].G.h[1];c.updateMatrixWorld(true)}}
+  if(P.eg&&P.eg.visible)for(const c of P.eg.children){if(X.kd.modern&&c.visible&&skirt70(c)){c.visible=false;hid.push(c,null)}else if(X.tr.mv.has(c)){const q=X.tr.mv.get(c);moved.push(c,c.position.clone());c.position.y+=q[0];c.position.z+=q[1];c.updateMatrixWorld(true)}else if(c.position.y>P.hy-.02){moved.push(c,c.position.clone());c.position.y+=.150*(X.grow-1)-X.drop+X.hy-NC.V[P.eb8?P.eb8.id:P.nc].G.h[1];/* a basket stays level but goes where the crown of the turning head goes */cw2.set(0,.125*X.ks,0).sub(X.piv);HV.copy(cw2).applyQuaternion(P.head.quaternion).sub(cw2);{const y=P.head.rotation.y;HV.x+=SIDE*X.ks*Math.sin(y);HV.z-=BACK*X.ks*(1-Math.cos(y))}c.position.add(HV);c.updateMatrixWorld(true)}}
   for(const[c,q]of X.tr.mv)if(c.parent!==P.eg){moved.push(c,c.position.clone());c.position.y+=q[0];c.position.z+=q[1];c.updateMatrixWorld(true)}
   X.root.matrix.copy(P.b.matrix);if(X.s.held[0].length||X.s.held[1].length)X.nt=1;if(!X.nt){const k=X.sh.g.tall;X.root.matrix.scale(HS.set(k,k,k))}X.move();NB3.n++;
   for(const o of X.tr.hide)if(o.visible){o.visible=false;hid.push(o,null)}
   for(const o of X.s.out)if(o.visible){o.visible=false;hid.push(o,null)}hid.push(P.head,P.head.material);P.head.material=GONE}}
-function after(){for(let i=0;i<moved.length;i+=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=0;i<geos.length;i+=2)geos[i].geometry=geos[i+1];geos.length=0;for(let i=0;i<sized.length;i+=2)sized[i].scale.copy(sized[i+1]);sized.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
-{const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;const t0=performance.now();before(c);NB3.ms=performance.now()-t0;scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
+function after(){for(let i=moved.length-2;i>=0;i-=2)moved[i].position.copy(moved[i+1]);moved.length=0;for(let i=turned.length-2;i>=0;i-=2)turned[i].quaternion.copy(turned[i+1]);turned.length=0;for(let i=0;i<geos.length;i+=2)geos[i].geometry=geos[i+1];geos.length=0;for(let i=0;i<sized.length;i+=2)sized[i].scale.copy(sized[i+1]);sized.length=0;for(let i=0;i<hid.length;i+=2){if(hid[i+1])hid[i].material=hid[i+1];else hid[i].visible=true}hid.length=0;if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false}
+{const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||!NB3.ready||hid.length)return _r.apply(this,arguments);const au=scene.autoUpdate;scene.updateMatrixWorld();if(!c.parent)c.updateMatrixWorld();if(!NB3.on)for(const P of NB3R)if(P.nb3)P.nb3.root.visible=false;const t0=performance.now();if(c===camera)pace(t0);before(c);NB3.ms=performance.now()-t0;scene.autoUpdate=false;try{return _r.apply(this,arguments)}finally{scene.autoUpdate=au;after()}}}
 setInterval(()=>{for(let i=NB3R.length-1;i>=0;i--){const P=NB3R[i];if(P.g.parent){P.nb3x=0;continue}drop(P);if((P.nb3x=(P.nb3x||0)+1)>20)NB3R.splice(i,1)}},3000);
 NB3.set=v=>{NB3.on=!!v;save('ndm-nb3',v?1:0);if(v)NB3.load()};window.NB3=NB3;setInterval(sweep,5000);
 const b64=s=>new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();// the models are stored gzipped
 // Each kind of body is a file of its own, fetched after the game itself is up, those of this era first; until one is there (or if it never comes) the old bodies stay
-const FILES={"man":"man-1a3f5e66.js","lady":"lady-38a50c70.js","woman":"woman-c86295df.js","hman":"hman-17e1a273.js","robe":"robe-9f246451.js"},js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.async=true;e.onload=ok;e.onerror=()=>no(Error('not loaded: '+u));document.head.appendChild(e)});
+const FILES={"man":"man-61c9e78a.js","lady":"lady-695d4e05.js","woman":"woman-68bde04a.js","hman":"hman-843ea176.js","robe":"robe-373ccca3.js"},js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.async=true;e.onload=ok;e.onerror=()=>no(Error('not loaded: '+u));document.head.appendChild(e)});
 let asked=null;
 NB3.load=()=>asked||(asked=(async()=>{try{const old=era==='1897',L=old?['woman','hman','robe','man','lady']:['man','lady','woman','hman','robe'];await js('nb3/GLTFLoader.js');
  for(const k of L){try{await js('nb3/'+FILES[k]);const g=await Promise.all(['near','far','tiny'].map(l=>b64(window.MODELS[k+'_'+l]).then(d=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(d,'',ok,no)))));['near','far','tiny'].forEach((l,i)=>{g[i].scene.updateMatrixWorld(true);NB3.glb[k+'_'+l]=g[i].scene;window.MODELS[k+'_'+l]=null});NB3.ready=true}catch(e){console.warn('nb3',k,e.message)}
@@ -9081,7 +9165,7 @@ NB3.load=()=>asked||(asked=(async()=>{try{const old=era==='1897',L=old?['woman',
 if(NB3.on){if(document.readyState==='complete')NB3.load();else addEventListener('load',()=>setTimeout(NB3.load,300))}
 })();
 // dev build: old or new bodies, in the measuring box (the public build has no such box)
-addEventListener('load',()=>{if(typeof st1Overlay!=='function')return;/* the box is written further down in the game */const f=st1Overlay;st1Overlay=function(){f();const d=ST1M.el;if(!d||d.querySelector('[data-nb3]'))return;const b=document.createElement('button');b.type='button';b.dataset.nb3='1';b.style.cssText='font:12px monospace;margin:4px 0 0 4px';const t=()=>b.textContent=NB3.on?'몸: 새 3D':'몸: 이전';t();b.onclick=e=>{e.stopPropagation();NB3.set(!NB3.on);t()};d.appendChild(b)};if(ST1M.el&&!ST1M.el.querySelector('[data-nb3]')){const d=ST1M.el;d.remove();ST1M.el=null;st1Overlay()}});
+addEventListener('load',()=>{if(typeof st1Overlay!=='function')return;/* the box is written further down in the game */const f=st1Overlay;st1Overlay=function(){f();const d=ST1M.el;if(!d||d.querySelector('[data-nb3]'))return;const b=document.createElement('button');b.type='button';b.dataset.nb3='1';b.style.cssText='font:12px monospace;margin:4px 0 0 4px';const t=()=>b.textContent=NB3.on?'몸: 새 3D'+(NB3.gv&&NB3.gv.lv?' (자동 가벼움 '+NB3.gv.lv+')':''):'몸: 이전';t();const iv=setInterval(()=>b.isConnected?t():clearInterval(iv),1000);b.onclick=e=>{e.stopPropagation();NB3.set(!NB3.on);if(NB3.on&&NB3.gv){NB3.gv.lv=0;NB3.gv.held=0;NB3.gv.was=0;save('ndm-nb3lv',0)}t()};d.appendChild(b)};if(ST1M.el&&!ST1M.el.querySelector('[data-nb3]')){const d=ST1M.el;d.remove();ST1M.el=null;st1Overlay()}});
 // ---------- NB3 end ----------
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
@@ -9892,11 +9976,12 @@ function emo10(){const b=document.getElementById('emoBar');if(!b)return;if(match
 {const kp=load('ndm-keep',[]);Object.defineProperty(CAT,'_keep',{value:Array.isArray(kp)?kp:[],enumerable:false});
  const raw=id=>{const[k,i]=String(id).split('#');return(CAT[k]&&CAT[k][+i])||''},nm=r=>String(r).split('|')[0];
  const own=()=>[...new Set([...Object.keys(inv).filter(k=>inv[k]>0),...Object.values(wear).filter(Boolean)])];
- const tag=()=>{const o={};for(const id of own()){const r=raw(id);if(r)o[id]=r}save('ndm-invn',o)};
+ let ready=0;/* 시대 가게(h50_*) 목록은 이 뒤에서 만들어지므로, 게임 코드가 다 끝난 뒤(RG2.start)에만 이름표를 비교하고 쓴다. 먼저 돌리면 멀쩡한 물건이 '없어진 물건'으로 잡힌다(v10.207 문제) */
+ const tag=()=>{if(!ready)return;const T=load('ndm-invn',{})||{},o={};for(const id of own()){const r=raw(id)||T[id];if(r)o[id]=r}save('ndm-invn',o)};
  const fix=()=>{const T=load('ndm-invn',{})||{},mv={};let ix=null;
-  for(const id of own()){const old=T[id];if(!old||nm(raw(id))===nm(old))continue;
+  for(const id of own()){const kept=id.startsWith('_keep#'),old=kept?raw(id):T[id];if(!old||(!kept&&nm(raw(id))===nm(old)))continue;
    if(!ix){ix={};for(const k of Object.keys(CAT))CAT[k].forEach((r,i)=>{(ix[nm(r)]=ix[nm(r)]||[]).push(k+'#'+i)});CAT._keep.forEach((r,i)=>{(ix[nm(r)]=ix[nm(r)]||[]).push('_keep#'+i)})}
-   const c=ix[nm(old)]||[],sh=id.split('#')[0];let to=c.find(x=>x.split('#')[0]===sh)||c[0];
+   const c=ix[nm(old)]||[],sh=id.split('#')[0];let to=(!kept&&c.find(x=>x.split('#')[0]===sh))||c.find(x=>!x.startsWith('_keep#')&&raw(x)===old)||c[0];if(to===id)continue;/* 남겨 둔 물건이 다시 팔리면 제자리로 */
    if(!to){CAT._keep.push(old);to='_keep#'+(CAT._keep.length-1);ix[nm(old)]=[to];save('ndm-keep',CAT._keep)}
    mv[id]=to}
   if(!Object.keys(mv).length)return 0;
@@ -9907,7 +9992,7 @@ function emo10(){const b=document.getElementById('emoBar');if(!b)return;if(match
  // 돈은 '얼마 늘고 줄었는지'를 저장된 값에 더한다: 다른 창이 그사이 저장한 돈을 덮어쓰지 않게(save가 부름)
  let base=wallet;const cur=()=>{const v=load('ndm-money',null);return v!=null&&isFinite(v)&&v>=0?+v:null};
  const money=v=>{const c=cur();if(c!=null&&c!==base&&!(window.AT9&&AT9.on))v=Math.max(0,c+v-base);base=wallet=v;return v};
- window.RG2={on:1,tag,fix,money};if(fix())draw();tag();if(window.RG1)RG1.sync(raw);
+ window.RG2={on:1,tag,fix,money,start(){if(ready)return;ready=1;if(fix())draw();tag();if(window.RG1)RG1.sync(raw)}};
  addEventListener('storage',e=>{if(!e.key||e.newValue==null||(window.AT9&&AT9.on))return;const v=load(e.key,null);if(v==null)return;/* 늦게 온 옛 알림 대신 지금 저장된 값을 읽는다 */
   const add=(S)=>{if(Array.isArray(v))v.forEach(x=>S.add(x))},put=O=>{if(v&&typeof v==='object'){for(const k in O)delete O[k];Object.assign(O,v)}};
   switch(e.key){case'ndm-money':{const c=cur();if(c!=null){base=wallet=c;renderWallet()}}break;
@@ -10390,11 +10475,11 @@ function tickBody(){
   if(!followAnim&&m<=.05&&typeof fr9Walk==='function'){try{followAnim=fr9Walk(dt)}catch(e){}}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}if(window.SKW)SKW.pl=0;
   const FL13=(window.SKW&&SKW.on?SKW.y:0);vy-=19*dt;pos.y=Math.max(FL13,pos.y+vy*dt);if(pos.y===FL13&&vy<0)vy=0;
-  animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.2):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}try{window.fc13Tick&&fc13Tick(dt,m>.05||!!followAnim)}catch(e){}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
-  try{sepTick(dt);sp12(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)&&!halt){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;n.g.position.set(x,0,z);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
+  player.ph+=dt*(m>.05?Math.min(m,1)*(run?7:3.6):followAnim?2.2:0);animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.65):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}try{window.fc13Tick&&fc13Tick(dt,m>.05||!!followAnim)}catch(e){}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
+  try{sepTick(dt);sp12(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)&&!halt){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;/* walkers glide */if(n.fx8==null||Math.abs(x-n.fx8)+Math.abs(z-n.fz8)>.8){n.fx8=x;n.fz8=z}else{const k=1-Math.exp(-dt/.12);n.fx8+=(x-n.fx8)*k;n.fz8+=(z-n.fz8)*k}n.g.position.set(n.fx8,0,n.fz8);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
-  for(const p of plazaWalkers){if(p.sh10)continue;if(p.rx12h&&p.rx12h>performance.now()/1000){animate(p,0,dt);continue}if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
-   if(!free(x,z)||plazaRite(p,x,z)||(era==='1897'&&typeof pond97==='function'&&pond97(x,z,.95))){p.sp=-p.sp;p.hold8=(p.hold8||0)+dt;if(p.hold8>4&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)>45){p.hold8=0;p.ok8=0}/* v10.107 a new circle (a jump) only far from the player */animate(p,0,dt);continue}
+  for(const p of plazaWalkers){if(p.sh10)continue;if(p.rx12h&&p.rx12h>performance.now()/1000){animate(p,0,dt);continue}if(p.tw8>0){p.tw8-=dt;animate(p,0,dt);continue}if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
+   if(!free(x,z)||plazaRite(p,x,z)||(era==='1897'&&typeof pond97==='function'&&pond97(x,z,.95))){p.sp=-p.sp;{const w=performance.now()/1000;p.tw8=w-(p.tn8||-9)<3?4:.4;p.tn8=w+p.tw8}p.hold8=(p.hold8||0)+dt;if(p.hold8>4&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)>45){p.hold8=0;p.ok8=0}/* v10.107 a new circle (a jump) only far from the player */animate(p,0,dt);continue}
    p.hold8=Math.max(0,(p.hold8||0)-dt*.5);p.t=t2;p.g.position.set(x,0,z);const sg=p.sp<0?-1:1;p.g.rotation.y=Math.atan2(-Math.sin(p.t)*sg,Math.cos(p.t)*sg);animate(p,Math.min(1.4,Math.max(.6,Math.abs(p.sp)*p.r)),dt)}
   SAFE(()=>carsTick(dt));SAFE(()=>emPatrolTick(dt,t));SAFE(()=>edgeTick(dt));SAFE(driveHintTick);SAFE(()=>crossTick(dt));SAFE(()=>crowdTick(dt,t));SAFE(()=>idleTick(dt,t));SAFE(()=>stallTick(dt,t));SAFE(()=>lifeTick(dt,t));SAFE(()=>rn10Tick(dt,t));SAFE(()=>ac10Tick(dt,t));SAFE(()=>jd10Tick(dt,t));SAFE(()=>lmTick(dt,t));
   SAFE(()=>ambTick(dt));SAFE(()=>mpTick(dt));
@@ -11674,6 +11759,7 @@ const RAIN9={on:1,n:{start:0,open:0,coat:0,buy:0,shelter:0,wet:0},
   got:['이제 좀 낫다!','됐다.','이제 걱정 없겠어요.'],
   run:['일단 저 처마 밑으로!','저기서 좀 피하자.','저 처마 밑에서 잠깐 비를 피해요.'],
   wait:['언제 그치려나…','안 그치네.','금방 그치겠지요.'],
+  cut:['비 온다, 일단 피하자!','비 오네, 나중에 봐.','비가 오니 일단 피할게요.'],
   stop:['비 그쳤다! 다시 가 보자','그쳤네. 가자.','비가 그쳤어요. 다시 둘러볼까요.']}};AT9.rain=RAIN9;
 const rain9V=T=>({mina:0,junho:1,sora:2}[T.D.vo]??0);
 const rain9Say=(T,k)=>{if(AT9.fast)return;const W=T.rw9;if(W&&k!=='wait'){W.sd=W.sd||{};if(W.sd[k])return;W.sd[k]=1}at9Say(T,RAIN9.L[k][rain9V(T)])};
@@ -11682,7 +11768,7 @@ const rain9On=()=>RAIN9.on&&!AT9.fast&&typeof RN10!=='undefined'&&!!RN10.was&&!w
 const rain9Prof=T=>{if(T.rp9)return T.rp9;const D=T.D,age=D.age??30,kid=D.type==='어린이'||age<13,C=T.b5.C??.5,old=era==='1897';let has,coat=false;
  if(kid){coat=!old&&at9R()<.6;has=coat||at9R()<.6}else{has=at9R()<.3+.4*C+(age>=50?.1:0)-(D.type==='외국인 관광객'?.2:0);coat=has&&!old&&at9R()<.05}
  return T.rp9={has,coat,kid}};
-const rain9Dry=T=>{const P=T.P;if(P.umb10||P.coat10w||T.in9)return true;const L=T.party&&T.party!==T?T.party:T;
+const rain9Dry=T=>{const P=T.P;if(P.umb10||P.coat10w||T.in9)return true;const W=T.rw9;if(W&&W.cx!=null&&W.plan==='shelter'&&Math.hypot(T.x-W.cx,T.z-W.cz)<2.5)return true;const L=T.party&&T.party!==T?T.party:T;
  return L.state==='do'&&L.goal&&['rain','umb','food','shop'].includes(L.goal.kind)};
 // nearest shop that could sell an umbrella (today's market only)
 // only shops that plausibly keep umbrellas by the door on a rainy day (convenience store, sundries, clothes, bags, hats, stationery, kids' and outdoor wear), never food or shoe shops
@@ -11709,6 +11795,8 @@ const rain9Tick=(T,dt)=>{const P=T.P;if(!P||!P.g||AT9.fast)return;const on=rain9
    if(!R.coat&&!P.umb10){rn10Open(P,t);RAIN9.n.open++;try{const m=P.umb10.u.userData.can.material;if(T.ucol9)m.color.set(T.ucol9);else T.ucol9='#'+m.color.getHexString()}catch(e){}}}
   // the leader (or someone alone) without an umbrella for everyone: buy one nearby or wait under the eaves
   const lead=!(T.party&&T.party!==T);
+  // caught in the rain mid-chat with nothing to cover them: they cut it short and go for cover (they may meet again later)
+  if(T.scene&&!R.has&&!P.umb10&&!P.coat10w&&AT9.t>W.open+2&&!W.cut&&AT9.scenes.includes(T.scene)){const S=T.scene,Q=S.A===T?S.B:S.A;W.cut=1;if(Q.rw9)Q.rw9.cut=1;at9EndScene(S);rain9Say(T,'cut');at9Log(`${T.D.name}·${Q.D.name}: 비 때문에 이야기를 줄이고 비 피하러 감`,'rel',T.i)}
   if(lead&&!T.scene&&!(T.orders&&T.orders.length)&&AT9.t>W.open){const g=T.goal,busy=g&&(g.kind==='rain'||g.kind==='umb'),dryDo=T.state==='do'&&g&&(g.kind==='food'||g.kind==='shop');
    const need=[T,...AT9.T.filter(Q=>Q!==T&&Q.party===T)].some(Q=>!rain9Prof(Q).has);
    if(need&&!busy&&!dryDo&&T.state!=='think'&&AT9.t-(W.planT??-99)>6){W.planT=AT9.t;if(T.state==='do'&&T.act){T.act=null;T.pk=null}rain9Plan(T)}}
@@ -11721,6 +11809,8 @@ const rain9Tick=(T,dt)=>{const P=T.P;if(!P||!P.g||AT9.fast)return;const on=rain9
    if(W.plan==='shelter'||W.wet>8)rain9Say(T,'stop')}
   // umbrellas are folded by the rain code (it checks with a hand out first); raincoats come off here
   if(AT9.t>W.end){if(P.coat10w)rn10CoatOff(P);if(P.umb10&&!RN10.hold.has(P))rn10Close(P);if(!P.umb10&&!P.coat10w)T.rw9=null}}};
+// no new chats or races in the rain while one of them has nothing over their head (a quarrel still happens)
+{const _sc=at9Scene;at9Scene=function(type,A,B,o){try{if(type!=='quarrel'&&rain9On()&&(!rain9Dry(A)||!rain9Dry(B)))return null}catch(e){}return _sc.apply(this,arguments)}}
 // shelter and the umbrella stall are acts of their own (the usual act table has no time for them)
 {const _st=at9Start;at9Start=function(T){const o=T.goal;if(!o||(o.kind!=='rain'&&o.kind!=='umb'))return _st.apply(this,arguments);
   T.state='do';if(o.kind==='rain'){T.act={k:'rain',t:0,dur:35+at9R()*40,face:[T.x+Math.sin(o.f||0)*4,T.z+Math.cos(o.f||0)*4]};if(T.rw9)T.rw9.tries++;setTimeout(()=>{if(AT9.on&&T.goal===o&&T.state==='do')rain9Say(T,'wait')},9000)}
@@ -12642,6 +12732,48 @@ const SF9={on:load('ndm-sf9','on')!=='off',Z:[['daedo','bowls',62],['dokkaebi','
 {const EF=edges.filter(e=>e.sf9).map(e=>({x:e.m[0],z:e.m[1],n:e.n,len:e.len,k:e.sf9,id:(SF9.Z.find(z=>z[1]===e.sf9)||[])[0]||e.sf9}));SF9.E=EF;if(typeof PL9!=='undefined')for(const e of EF)PL9.cues.push({x:e.x,z:e.z,r:12,id:'sf-'+e.id});
  const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!SF9.on||era!=='now')return;const K=T.known||(T.known=new Set()),S=T.sfSeen||(T.sfSeen=new Set());
   for(const e of EF){if(S.has(e.id))continue;if(Math.abs(e.x-T.x)<12&&Math.abs(e.z-T.z)<12&&Math.hypot(e.x-T.x,e.z-T.z)<12){S.add(e.id);K.add(e.id);T.n.bo=at9C(T.n.bo-.02*(.5+T.b5.O));if((T.i+S.size)%3===0)T.thought=at9Jo({bowls:'그릇이 산더미네',imports:'수입 과자가 잔뜩이야',kids:'아이 옷이 정말 많다',optic:'안경테가 줄줄이',camera:'카메라 가게가 모여 있네'}[e.k]||'')}}}}
+// ---- VC9 가상 방문 시계 (장소성 순환 4회차, 2026-12-23): virtual visits used the real clock for the gate rite, so whether testers could
+// meet a rite depended on when the test was run. Each virtual visit now starts at its own Korean time between 09:40 and 15:20
+// (from its seed, so it replays the same) and the rite schedule (CER2) follows that clock. Also counts who stood within 40 m of the
+// rite square while a rite was on (summary.place.cerSaw). Only while AT9.fast (virtual batch); the game itself is unchanged.
+{const _cs=cerSchedule;cerSchedule=function(){if(typeof AT9!=='undefined'&&AT9.fast&&AT9.vc0!=null){const sec=AT9.vc0+AT9.t;
+   for(const[m,,kind,p]of CER2){const t=sec-m*60;if(t>=0&&t<CDUR[kind])return{key:'r'+m,kind,t,p}}return null}return _cs()};
+ window.VC9={sec:()=>(typeof AT9!=='undefined'&&AT9.fast&&AT9.vc0!=null)?AT9.vc0+AT9.t:kstSec(),day:()=>(typeof AT9!=='undefined'&&AT9.fast&&AT9.vc0!=null)?3:kst().day};
+ const _br=at9BatchRun;at9BatchRun=function(seed,sec,o){const a=580*60,b=920*60;AT9.vc0=a+(((seed%100003)+100003)*7919%(b-a));return _br.apply(this,arguments)};
+ const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!AT9.fast||T.cerSaw)return;const c=cerSchedule();if(c&&c.kind!=='out'&&Math.hypot(T.x-GC[0],T.z-GC[1])<40)T.cerSaw=1};
+ const _po=pl9Of;pl9Of=function(t){const r=_po(t);if(r)r.cerSaw=t.cerSaw?1:0;return r};
+ const _ag=at9Agg;at9Agg=function(L,ms){const A=_ag(L,ms);try{const P=[];for(const r of L)for(const t of r.testers)if(t.place)P.push(t.place.cerSaw||0);if(P.length&&A.place)A.place.cerSaw=+(P.reduce((x,y)=>x+y,0)/P.length).toFixed(3)}catch(e){}return A}}
+// ---- CN9 숭례문 의식 알림 (장소성 순환 4회차, 2026-12-23): after the shop-front displays (3회차) testers stayed in the market longer
+// and only 12~16% reached the gate. The gate rites (CER2, real Korean time, not Mondays) were the strongest reason to go, but they
+// could only be noticed within 90 m of the gate. Now, anywhere in the market, a chip tells you a rite is coming (for 20 s at 10 min before; from 3 min
+// before until it ends it stays, until tapped), with the distance; tapping it walks you to the rite square with the auto-walk (AD10).
+// Notice only: no street, wall or plaza change. CN9.on=0 (or localStorage ndm-cn9="off") turns it off.
+const CN9={on:load('ndm-cn9','on')!=='off',key:'',stage:0,hold:0,el:null,spot:null};window.CN9=CN9;
+Object.assign(I18N.CT,{
+ '🥁 {0}분 뒤 숭례문 {1} · {2}m · 누르면 자동 이동':['🥁 Sungnyemun {1} in {0} min · {2} m · tap to auto-walk','🥁 {0}分後に崇礼門で{1} · {2}m · タップで自動移動','🥁 {0}分钟后崇礼门{1} · {2}米 · 点击自动前往'],
+ '🥁 지금 숭례문 {0} 중 · {1}m · 누르면 자동 이동':['🥁 {0} at Sungnyemun now · {1} m · tap to auto-walk','🥁 いま崇礼門で{0}中 · {1}m · タップで自動移動','🥁 崇礼门正在{0} · {1}米 · 点击自动前往'],
+ '숭례문 앞 의식 자리로 자동 이동해요 · 조이스틱을 움직이면 멈춰요':['Walking you to the rite in front of Sungnyemun · move the joystick to take over','崇礼門前の儀式の場所へ自動で向かいます · スティックで止まります','正在自动前往崇礼门前的仪式场地 · 移动摇杆即可停止'],
+ '도착했어요! 숭례문 앞 의식을 지켜보세요':['You are here! Watch the rite in front of Sungnyemun','到着!崇礼門前の儀式をご覧ください','到了!请观看崇礼门前的仪式']});
+CN9.spot=()=>{const x=GC[0]-Math.cos(GPHI)*14,z=GC[1]+Math.sin(GPHI)*14;return{x,z}};
+// the next rite (the lunch break 'out' is not a rite to come and watch): {key,label,lead (s, <=0 while on), on}
+CN9.next=sec=>{for(const[m,label,kind]of CER2){if(kind==='out')continue;const a=m*60,b=a+CDUR[kind];if(sec<b)return{key:'r'+m,label,lead:a-sec,on:sec>=a}}return null};
+{const el=document.createElement('div');el.id='cn9chip';el.style.cssText='position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:40;background:rgba(122,36,24,.93);color:#fff3dc;border:1px solid #e8c98a;border-radius:16px;padding:5px 12px;font-size:13px;max-width:90vw;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer';el.hidden=true;document.body.appendChild(el);CN9.el=el;
+ el.addEventListener('click',()=>{const s=CN9.spot();el.hidden=true;CN9.hold=0;CN9.dis=1;if(typeof AD10==='undefined')return;if(AD10.on){AD10.stop('자동 이동을 멈췄어요');return}AD10.go({x:s.x,z:s.z,cn9:1});if(AD10.on)toast(TC('숭례문 앞 의식 자리로 자동 이동해요 · 조이스틱을 움직이면 멈춰요'))});
+ if(typeof AD10!=='undefined'){const _stop=AD10.stop;AD10.stop=function(msg){if(AD10.m&&AD10.m.cn9&&msg&&/^도착/.test(msg)){msg='도착했어요! 숭례문 앞 의식을 지켜보세요';setTimeout(()=>{yaw=Math.atan2(pos.x-GC[0],pos.z-GC[1]);heading=yaw+Math.PI},60)}return _stop.call(this,msg)}}
+ setInterval(()=>{try{const off=!CN9.on||era!=='now'||window.__in||tour||(typeof AT9!=='undefined'&&AT9.on)||kst().day===1;
+  const n=off?null:CN9.next(kstSec()),d=Math.hypot(GC[0]-pos.x,GC[1]-pos.z);
+  if(!n||d<90||n.lead>600){el.hidden=true;return}
+  const st=n.on?3:n.lead<=180?2:1;if(n.key!==CN9.key){CN9.key=n.key;CN9.stage=0;CN9.dis=0}
+  if(st>CN9.stage&&!(st===3&&d>350)){CN9.stage=st;CN9.hold=20}
+  if(CN9.hold>0||(st>=2&&CN9.stage>=2&&!CN9.dis)){CN9.hold-=2;el.hidden=false;const L=TC(n.label),dm=Math.round(d/10)*10;el.textContent=n.on?TCF('🥁 지금 숭례문 {0} 중 · {1}m · 누르면 자동 이동',L,dm):TCF('🥁 {0}분 뒤 숭례문 {1} · {2}m · 누르면 자동 이동',Math.max(1,Math.ceil(n.lead/60)),L,dm)}else el.hidden=true}catch(e){}},2000)}
+// AI testers: a tester more than 90 m from the gate takes in the notice once a rite is 10 min away (or on). From then until the rite
+// ends, watching it is an option from anywhere in the market, and half of the distance penalty is given back (they go on purpose,
+// with a time to meet). Modelling assumption, stated in the round report; the virtual clock is VC9.
+{const _st=at9Sights;at9Sights=function(T,dt){_st(T,dt);if(!CN9.on||era!=='now'||typeof VC9==='undefined'||VC9.day()===1)return;const n=CN9.next(VC9.sec());
+  if(n&&n.lead<=600&&T.cn9!==n.key&&Math.hypot(T.x-GC[0],T.z-GC[1])>90){T.cn9=n.key;(T.known||(T.known=new Set())).add('gate')}};
+ const _op=at9Options;at9Options=function(T){const O=_op(T);try{if(!CN9.on||!T.cn9||era!=='now')return O;const n=CN9.next(VC9.sec());if(!n||n.key!==T.cn9||n.lead>600)return O;
+  const k='cer'+n.key;if(T.bad&&T.bad.get(k)>AT9.t)return O;if(O.some(o=>o.kind==='cer'))return O;const s=CN9.spot();O.push({kind:'cer',label:'수문장 의식',x:s.x,z:s.z,d:Math.hypot(s.x-T.x,s.z-T.z),key:k,cn9:1})}catch(e){}return O};
+ const _u=at9U;at9U=function(T,o){let u=_u(T,o);if(o&&o.cn9){const b=T.b5,n=T.n;u+=.5*o.d/(55+70*b.O)*(1-.4*n.bo)*(1+n.fa)}return u}}
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -13690,6 +13822,168 @@ function md18Tick(dt){if(!MD18.on||!player)return;const t=EMO9.t||0,now=Date.now
 // test hooks: MD18.force(v,e,why) sets the market at once
 MD18.force=(v,e,why)=>{MD18.v=MD18.tv=v;MD18.e=MD18.te=e;MD18.why=why||'';MD18.nt=Date.now()+60000;MD18.ct=0};MD18.free=()=>{MD18.nt=0};
 MD18.sum=()=>{const L=mdPeople().filter(P=>P.md18!==undefined&&P.g.position.distanceTo(pos)<40);let a=0;for(const P of L)a+=P.md18;return{v:+MD18.v.toFixed(2),e:+MD18.e.toFixed(2),why:MD18.why,people:L.length,avg:L.length?+(a/L.length).toFixed(2):0,st:MD18.st,ms:+MD18.ms.toFixed(3)}};
+// ===== EV1 행동별 이용자 숫자 begin (고객관리팀, 2026-12-24 사용자 카드 '오늘부터 세기') =====
+// 오늘 이 행동을 한 기기가 몇 대인지만 센다: 행동마다 하루 한 번, 무료 집계 서비스 Abacus에 '+1' 요청만 보낸다.
+// 번호·별명·채팅·위치·물건 이름은 보내지 않는다. 이미 셌는지는 기기 안 'ev1-day'에만 남는다('ndm-'으로 시작하지 않아 기기 옮기기·기록 백업과 섞이지 않음).
+// 새 행동을 더하려면 privacy.html 6번의 항목도 함께 고칠 것. 이용자 끄기: '함께' 창 스위치(ev1-off). 전체 끄기: window.NDM_EVENTS=false
+// 공개판은 START(2027-01-01, 한국 시간)부터 센다: 방침 1판이 2026-12-24에 공개됐고 '바뀌면 시행 7일 전에 게임 안에 알린다'고 약속했기 때문. 그 전에는 첫 화면에 미리 알리기만 한다. 날짜를 앞당기지 말 것.
+// 숫자 이름: e-<행동>-<한국 날짜 YYYYMMDD>. 보기: count.html
+{const EV1=window.EV1={q:[],tried:{},busy:0,play:0,plaza:0,GAP:1500};
+ const isPub=/github\.io$/.test(location.hostname),START='20270101',API='https://abacus.jasoncameron.dev/hit/'+(isPub?'namdaemun-metaverse-pub':'namdaemun-metaverse-dev')+'/';
+ const day=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,'');
+ const LSG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const off=()=>{const v=LSG('ev1-off');if(v!=null)return v==='1';return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'};// 브라우저에서 추적 거부를 켠 사람은 처음부터 꺼짐
+ const tester=()=>!!(window.AT9&&AT9.on);
+ const marks=()=>{let m=null;try{m=JSON.parse(LSG('ev1-day'))}catch(e){}return m&&m.d===day()&&Array.isArray(m.k)?m:{d:day(),k:[]}};
+ const pump=()=>{if(EV1.busy||!EV1.q.length)return;if(off()){EV1.q.length=0;return}EV1.busy=1;const [k,d]=EV1.q.shift();
+  const c=window.AbortController?new AbortController():null,to=setTimeout(()=>c&&c.abort(),6000);
+  Promise.resolve().then(()=>fetch(API+'e-'+k+'-'+d,{signal:c?c.signal:undefined,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})).then(r=>{if(r.ok&&d===day()){const m=marks();if(!m.k.includes(k)){m.k.push(k);LSS('ev1-day',JSON.stringify(m))}}}).catch(()=>{}).then(()=>{clearTimeout(to);setTimeout(()=>{EV1.busy=0;pump()},EV1.GAP)})};
+ const ev=EV1.hit=k=>{try{const d=day(),id=k+d;if(window.NDM_EVENTS===false||(isPub&&d<START)||tester()||off())return;if(EV1.tried[id]||marks().k.includes(k))return;EV1.tried[id]=1;EV1.q.push([k,d]);pump()}catch(e){}};
+ // 산 것·먹은 것
+ const paid=f=>function(){const w0=wallet,r=f.apply(this,arguments);if(wallet<w0)ev('buy');return r};
+ buyNow=paid(buyNow);buyCart=paid(buyCart);if(typeof h50Buy==='function')h50Buy=paid(h50Buy);
+ {const _e=eat;eat=function(){const r=_e.apply(this,arguments);ev('eat');return r}}
+ if(typeof rx9EatName==='function'){const _e=rx9EatName;rx9EatName=function(){const r=_e.apply(this,arguments);ev('eat');return r}}
+ // 미션 완료, 미니게임, 도슨트 시작·끝까지
+ {const _c=checkQuests;checkQuests=function(){const n=qdone.size,r=_c.apply(this,arguments);if(qdone.size>n)ev('mission');return r}}
+ {const _g=openGame;openGame=function(){const r=_g.apply(this,arguments);ev('game');return r}}
+ {const _s=startTour;startTour=function(){const r=_s.apply(this,arguments);if(tour)ev('docent');return r}}
+ {const _a=toursDone.add.bind(toursDone);toursDone.add=v=>{if(tour)ev('docent-end');return _a(v)}}// 마지막 정류장까지 마쳤을 때만
+ // 시간여행(시대마다)
+ {const _s=setEra;setEra=function(id){const was=era,r=_s.apply(this,arguments);if(EV1.play>0&&era!==was&&era!=='now')ev('era'+era);return r}}
+ // 5초마다: 시작, 머문 시간(화면을 보고 있을 때만), 광장, 시장 도착, 파수의식·다시봄 공연 보기
+ let last=performance.now();const G=FP.gate;
+ EV1.tick=dt=>{const ld=document.getElementById('loading');if(document.hidden||tester()||!who||!player||(ld&&!ld.hidden&&getComputedStyle(ld).display!=='none'&&+getComputedStyle(ld).opacity>.05))return;
+  if(!EV1.play)ev('start');EV1.play+=dt;for(const m of[3,10,30])if(EV1.play>=m*60)ev('stay'+m);
+  if(!G)return;const d=Math.hypot(pos.x-G.px,pos.z-G.pz);
+  if(era==='now'&&d<70){EV1.plaza+=dt;if(EV1.plaza>=180)ev('plaza3')}
+  if(FP.main&&Math.hypot(pos.x-FP.main.px,pos.z-FP.main.pz)<60)ev('market');
+  if(cerAct&&d<45)ev('ceremony');
+  const S=window.DS14&&DS14.S;if(S&&S.ph===2&&S.G&&Math.hypot(pos.x-S.G.x,pos.z-S.G.z)<30)ev('show')};
+ setInterval(()=>{const n=performance.now(),dt=Math.min(10,(n-last)/1000);last=n;try{EV1.tick(dt)}catch(e){}},5000);
+ // '함께' 창 아래 끄기 스위치
+ const T={ko:['이용 숫자 보태기','오늘 쇼핑·도슨트 같은 활동을 몇 명이 했는지만 세요. 누구인지는 알 수 없어요. 끄면 보내지 않아요.','개인정보처리방침'],en:['Help count activity','Counts only how many people did things like shopping or a docent tour today, never who. Turn it off and nothing is sent.','Privacy policy'],ja:['利用数の集計に協力','今日、買い物やガイドツアーなどをした人数だけを数えます。誰かは分かりません。オフにすると送信しません。','プライバシーポリシー'],zh:['协助统计使用人数','只统计今天有多少人购物、参加讲解等,不会知道是谁。关闭后不再发送。','隐私政策']};
+ // 첫 화면 미리 알림(2027-01-07까지)
+ const N={ko:'알림: 2027년 1월 1일부터 게임 활동별 이용자 숫자를 이름 없이 세요. 자세히 보기·끄는 법',en:'Notice: from 1 January 2027 we count how many people use each activity, without names. Details and how to opt out',ja:'お知らせ: 2027年1月1日から、活動ごとの利用者数を名前なしで数えます。詳細・オフにする方法',zh:'通知:自2027年1月1日起,我们将匿名统计各项活动的使用人数。详情及关闭方法'};
+ const ld0=document.getElementById('loading');let nt=null;if(ld0&&window.NDM_EVENTS!==false&&day()<='20270107'){const p=document.createElement('p');p.id='ev1n';p.setAttribute('data-noi18n','');p.style.cssText='margin:6px auto 0;font-size:11px;max-width:340px';nt=document.createElement('a');nt.href='privacy.html#count';nt.target='_blank';nt.rel='noopener';nt.style.color='inherit';p.appendChild(nt);ld0.appendChild(p)}
+ const drawN=()=>{if(nt){nt.textContent=N[LANG]||N.ko;nt.href='privacy.html#count'+(LANG==='ko'?'':'-en')}};drawN();{const _a=applyLang;applyLang=function(){const r=_a.apply(this,arguments);try{drawN()}catch(e){}return r}}
+ const chat=document.getElementById('chat');if(chat&&window.NDM_EVENTS!==false){const b=document.createElement('div');b.id='ev1';b.setAttribute('data-noi18n','');b.style.marginTop='10px';
+  b.innerHTML='<label class="sw"><input type="checkbox" id="ev1on"> <span></span></label><br><small></small> <a href="privacy.html" target="_blank" rel="noopener" style="font-size:11px;color:inherit"></a>';chat.appendChild(b);
+  const draw=()=>{const t=T[LANG]||T.ko;b.querySelector('span').textContent=t[0];b.querySelector('small').textContent=t[1];b.querySelector('a').textContent=t[2];b.querySelector('input').checked=!off()};draw();
+  b.querySelector('input').onchange=e=>{LSS('ev1-off',e.target.checked?'0':'1');if(!e.target.checked)EV1.q.length=0;else EV1.tried={}};
+  const _a=applyLang;applyLang=function(){const r=_a.apply(this,arguments);try{draw()}catch(e){}return r}}
+}
+// ===== EV1 end =====
+// RG2 시작: 모든 상품 목록이 만들어진 뒤라야 하므로 항상 게임 코드 맨 끝에 둘 것 (고객관리팀)
+try{window.RG2&&RG2.start()}catch(e){console.error(e)}
+
+// ========== BG15: place music. One recorded piece per era and mood (calm / lane / busy), swapped as you walk ==========
+// Files bgm/<era>_<mood>.mp3 load only when needed, after the first touch; the old generated music plays until then, and stays if a file fails.
+// Off switch: localStorage ndm-bg15 = "off".
+const BG15={on:1,cur:null,want:null,since:0,buf:{},busy:{},bad:{},out:null,lp:null,talk:0,lv:0,rest:0,t0:0,
+ // bar = seconds a bar, len = loop length; every file carries .1 s of its own loop before and after, so the seam is never heard
+ T:{"1897_calm":{"len":55.3846,"bar":4.6154},"1897_lane":{"len":43.6364,"bar":3.6364},"1897_busy":{"len":68.5714,"bar":2.8571},"1950_calm":{"len":73.8461,"bar":2.3077},"1950_lane":{"len":60.0,"bar":1.875},"1950_busy":{"len":50.5263,"bar":1.5789},"1970_calm":{"len":49.2308,"bar":3.0769},"1970_lane":{"len":73.8461,"bar":2.3077},"1970_busy":{"len":65.0847,"bar":2.0339},"now_calm":{"len":53.3333,"bar":3.3333},"now_lane":{"len":40.0,"bar":2.5},"now_busy":{"len":68.5714,"bar":2.1429}},PAD:.1};window.BG15=BG15;
+try{if(localStorage.getItem('ndm-bg15')==='off')BG15.on=0;const c=navigator.connection;if(c&&c.saveData)BG15.on=0}catch(e){}
+const BG15N={'1897_calm':'숭례문의 아침','1897_lane':'장터 가는 길','1897_busy':'창내장 큰 장날','1950_calm':'저녁 골목의 하모니카','1950_lane':'천막 사이로','1950_busy':'다시 여는 시장',
+ '1970_calm':'늦은 오후의 상가','1970_lane':'도깨비시장 골목','1970_busy':'북적이는 중앙상가',now_calm:'광장에 부는 바람',now_lane:'먹자골목 산책',now_busy:'오늘의 남대문'};
+Object.assign(I18N.CT,{'숭례문의 아침':['Morning at Sungnyemun','崇礼門の朝','崇礼门的早晨'],'장터 가는 길':['On the way to market','市へ行く道','赶集的路上'],'창내장 큰 장날':['Big market day at Changnaejang','倉内場の大市','仓内场大集'],
+ '저녁 골목의 하모니카':['Harmonica in the evening alley','夕暮れ路地のハーモニカ','傍晚小巷的口琴'],'천막 사이로':['Between the tents','テントの間を','帐篷之间'],'다시 여는 시장':['The market reopens','ふたたび開く市場','重新开张的市场'],
+ '늦은 오후의 상가':['Late afternoon at the arcade','昼下がりの商街','午后的商街'],'도깨비시장 골목':['Dokkaebi Market alley','トッケビ市場の路地','鬼怪市场小巷'],'북적이는 중앙상가':['Busy Central Arcade','にぎわう中央商街','热闹的中央商街'],
+ '광장에 부는 바람':['Breeze over the plaza','広場に吹く風','广场上的风'],'먹자골목 산책':['A stroll down food alley','食べ歩き横丁の散歩','美食小巷漫步'],'오늘의 남대문':['Namdaemun today','今日の南大門','今日南大门']});
+const BG15F=[['galchi',24],['kal',26],['optic',22],['mandu',18],['bwon',16],['hotteok',12],['kids',26],['camera',20],['dokkaebi',18],['e97_chil',45],['e50_abai',26],['e50_dye',24],['e50_dok',20],['e70_dok',22],['e70_kids',30]];
+// what this spot should sound like: mood, level, low-pass (Hz)
+function bg15Spot(){const x=pos.x,z=pos.z,d=(a,b)=>Math.hypot(x-a,z-b);let m,g=1,lp=18000;
+ if(window.__in)return['lane',.75,2600];
+ if(typeof QT9!=='undefined'&&QT9.on)m='calm',g=.7;
+ else if(d(GC[0],GC[1])<52||(era==='1897'&&(d(-118,-29)<22||d(-149,-12)<26)))m='calm';
+ else if(era==='now'&&FEST.on&&d(FP.fest.px,FP.fest.pz)<34)m='busy';
+ else if(BG15F.some(([k,r])=>FP[k]&&inEra(FP[k])&&d(FP[k].x,FP[k].z)<r))m='lane';
+ else if(pip(x,z,market))m='busy';
+ else m='lane',g=.8;
+ const fest=era==='now'&&FEST.on&&d(FP.fest.px,FP.fest.pz)<34,rain=(window.WX8&&WX8.rain)||0,dusk=window.ENV9?ENV9.duskT||0:0;
+ if(night&&!fest){if(m==='busy')m='lane';else if(m==='lane'&&era==='1897')m='calm';g*=.85;lp=5200}
+ else if(dusk>.5)lp=8000;
+ if(rain>.2){lp=Math.min(lp,2200);g*=.75}
+ return[m,g,lp]}
+// how far the music steps back: a voice is speaking, a rite, the 2008 fire scene, a performance (E9P.duck)
+function bg15Duck(now){let k=window.E9P?E9P.duck:1;
+ try{if(cerAct&&Math.hypot(pos.x-GC[0],pos.z-GC[1])<60)k=Math.min(k,.12)}catch(e){}
+ try{if(EMO8.src.some(S=>S.tag==='fire'&&Math.hypot(pos.x-S.x,pos.z-S.z)<S.r+4))k=0}catch(e){}
+ let sp=false;try{sp=SND.voice&&(VXCUR||(window.speechSynthesis&&speechSynthesis.speaking))}catch(e){}
+ if(sp)BG15.talk=now+900;if(now<BG15.talk)k=Math.min(k,.3);
+ return k}
+function bg15Load(k){const B=BG15;if(B.buf[k]||B.busy[k]||(B.bad[k]||0)>2)return;B.busy[k]=1;
+ fetch('bgm/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n)))
+ .then(b=>{B.buf[k]=b;B.busy[k]=0}).catch(e=>{console.warn('bgm',k,e);B.bad[k]=(B.bad[k]||0)+1;setTimeout(()=>B.busy[k]=0,8000)})}
+function bg15Stop(c,s){const t=AC.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+s);c.s.onended=()=>{try{c.g.disconnect()}catch(e){}};c.s.stop(t+s+.05)}
+function bg15Start(k,wait){const B=BG15,I=B.T[k],s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime+wait,fade=B.cur?3:1.2;
+ s.buffer=B.buf[k];s.loop=true;s.loopStart=B.PAD;s.loopEnd=B.PAD+I.len;s.connect(g);g.connect(B.lp);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+fade);s.start(t,B.PAD);
+ if(B.cur){const c=B.cur;setTimeout(()=>{try{bg15Stop(c,3)}catch(e){}},wait*1000)}
+ B.cur={k,s,g,t};B.t0=performance.now();
+ // keep only this piece and the one fading out decoded: a minute of stereo is about 23 MB
+ const old=Object.keys(B.buf).filter(q=>q!==k);for(const q of old)delete B.buf[q];
+ try{if(!sndEl.hidden)renderSnd()}catch(e){}}
+function bg15Tick(){const B=BG15;if(!B.on||!AC||AC.state!=='running')return;const now=performance.now();
+ if(!B.out){B.out=AC.createGain();B.out.gain.value=0;B.lp=AC.createBiquadFilter();B.lp.type='lowpass';B.lp.frequency.value=18000;B.lp.Q.value=.4;B.lp.connect(B.out);B.out.connect(AC._comp||AC.destination)}
+ const[m,g,lp]=bg15Spot(),k=era+'_'+m,duck=bg15Duck(now);if(!B.T[k])return;
+ // four minutes on, forty seconds nearly silent, so it never wears thin
+ let rest=1;if(B.cur){const u=(now-B.t0)%280000;if(u>240000)rest=.25}
+ const v=SND.bgm&&B.cur?.3*SND.vol*g*duck*rest:0;if(Math.abs(v-B.lv)>.002||v===0&&B.lv){B.out.gain.setTargetAtTime(v,AC.currentTime,v<B.lv?.22:.9);B.lv=v}
+ if(Math.abs(lp-B.f)>50||B.f===undefined){B.lp.frequency.setTargetAtTime(lp,AC.currentTime,.8);B.f=lp}
+ if(!SND.bgm)return;
+ // a new mood has to hold for a moment, so walking along a border does not flip the music back and forth
+ if(k!==B.want){B.want=k;B.since=now}
+ if(B.cur&&B.cur.k===k)return;const eraNew=!B.cur||B.cur.k.split('_')[0]!==era;if(!eraNew&&(now-B.since<2500||now-B.t0<9000))return;
+ if(!B.buf[k]){bg15Load(k);if(eraNew&&B.cur&&(B.bad[k]||0)>2){bg15Stop(B.cur,2);B.cur=null}return}
+ let w=.05;if(B.cur&&!eraNew){const bar=B.T[B.cur.k].bar;w=bar-(AC.currentTime-B.cur.t)%bar;if(w<.05)w+=bar}
+ bg15Start(k,w)}
+if(BG15.on){setInterval(()=>{try{bg15Tick()}catch(e){if(!BG15.err){BG15.err=e.message;console.error('BG15',e)}}},250);
+ // the generated tune rests while a recording plays
+ const _s=schedule;schedule=function(){if(BG15.cur&&SND.bgm){seqT=AC.currentTime+.2;return}return _s()};
+ const _r=renderSnd;renderSnd=function(){_r();try{if(BG15.cur){const e=$('#sthm'),o=tr(THEME_NAME[themeNow()]);e.textContent=e.textContent.replace(o,TC(BG15N[BG15.cur.k]))}}catch(e){}}}
+// ========== BG15 end ==========
+// ---- v10.223 TK19 (user 2026-12-24: "a passer-by I talk to looks at me but keeps sliding on the way they were going while answering") ----
+// Measured every 0.1 s: about 1 in 7 stopped walkers in every era drifted 0.2-2.6 m with their legs still (1 in 3 of those spoken to).
+// Causes: a halted path walker still ran its "step aside for the one ahead" line change and the "two standing people part along the path"
+// push (sepTick); a waiting era walker still stepped off the line for passers (w97o / w97sep) and was eased back without walking;
+// standing people near you were nudged apart (sp12). Also the halted walker's body snapped sideways to the path, the face turned
+// only by the reaction blend, and the friends of a group walked on alone.
+// Now a walker who reacts to the player (anything rx10Do does except a glance) is pinned: same spot, same place on the path, the
+// body turns smoothly to face the player, legs standing; friends of the same group within 4 m wait and look at them. When it ends the
+// walker turns back the way they were going over a moment and walks on from where they stood. Vendors and seated people are not touched.
+const TK19={P:new Map(),A:new Map(),st:{pin:0,mate:0,fix:0,max:0},on:1,t:0};window.TK19=TK19;
+function tk19Walker(n){return !!n&&n!==player&&!!n.g&&!n.sit8&&((n.dir!=null&&n.s!=null&&!!n.path)||!!n.w8||(typeof plazaWalkers!=='undefined'&&n.c&&n.r!=null&&plazaWalkers.includes(n)))}
+function tk19Pin(n,u,who){if(!TK19.on||!tk19Walker(n))return;let p=TK19.P.get(n);const g=n.g.position;
+ if(!p){p={x:g.x,z:g.z,s:n.s,lat:n.lat,lat0:n.lat0,dir:n.dir,ry:n.g.rotation.y,u:0,who:who||null};TK19.P.set(n,p);TK19.A.delete(n);if(who)TK19.st.mate++;else TK19.st.pin++}
+ p.u=Math.max(p.u,u);if(!who)p.who=null;
+ if(n.dir!=null&&n.s!=null)n.stop=Math.max(n.stop||0,u-rx10Now());if(n.w8)n.w8.wait=Math.max(n.w8.wait||0,u-rx10Now());n.rx12h=Math.max(n.rx12h||0,u)}
+{const _rd=rx10Do;rx10Do=function(n,k,dur,d,o){_rd(n,k,dur,d,o);try{if(k==='look'||!tk19Walker(n))return;const u=rx10Now()+(d||0)+(dur||1.6)+.4;tk19Pin(n,u);
+  if(n.g9!=null)for(const L of[npcs,EWALK,plazaWalkers])for(const m of L)if(m!==n&&m.g9===n.g9&&m.g&&m.g.visible&&Math.hypot(m.g.position.x-n.g.position.x,m.g.position.z-n.g.position.z)<4)tk19Pin(m,u,n)}catch(e){}}}
+// N11 "I saw you there" talk holds a walker with stop=4: pin that too
+function tk19Scan(now){for(const n of npcs){const R=n.n11;if(R&&R.r==='talk'&&n.g.visible&&now<R.until+.3&&!TK19.P.has(n))tk19Pin(n,R.until+.3)}}
+function tk19Apply(){const now=rx10Now(),dt=Math.min(.1,Math.max(0,now-(TK19.t||now)));TK19.t=now;if(!player)return;
+ if((TK19.sc=(TK19.sc||0)+dt)>.25){TK19.sc=0;try{tk19Scan(now)}catch(e){}}
+ for(const[n,p]of TK19.P){const g=n.g.position;
+  /* the walker's own hold runs on game time, which falls behind the clock when frames are slow: release only when both have ended */const own=(n.dir!=null&&n.s!=null&&n.stop>.1)||(n.w8&&n.w8.wait>.1);if((now>p.u&&!(own&&now<p.u+8))||!n.g.visible||!n.g.parent){TK19.P.delete(n);if(n.g.visible)TK19.A.set(n,{ry:p.ry,t:now});continue}
+  const e=Math.hypot(g.x-p.x,g.z-p.z);if(e>.004){TK19.st.fix++;if(e>TK19.st.max)TK19.st.max=e;g.x=p.x;g.z=p.z;
+   // the walk code may have put a walking stride on them this frame: back to standing
+   if(n.w8||n.c){try{animate(n,0,0);if(n.carry8&&typeof headCarryPose==='function')headCarryPose(n)}catch(x){}}}
+  if(n.dir!=null&&p.s!=null){n.s=p.s;n.lat=p.lat;if(p.lat0!=null)n.lat0=p.lat0;n.dir=p.dir;n.px=p.x;n.pz=p.z;if(now<p.u)n.stop=Math.max(n.stop||0,.05)}
+  if(n.w8&&now<p.u)n.w8.wait=Math.max(n.w8.wait||0,.05);
+  const tx=p.who&&p.who.g?p.who.g.position.x:pos.x,tz=p.who&&p.who.g?p.who.g.position.z:pos.z,want=Math.atan2(tx-p.x,tz-p.z);
+  p.ry+=Math.atan2(Math.sin(want-p.ry),Math.cos(want-p.ry))*Math.min(1,dt*(p.who?4:6));n.g.rotation.y=p.ry}
+ // anyone else standing (browsing, watching, letting someone by, resting at the end of a line) who is still pushed a little by the
+ // keep-apart and step-aside code takes steps for it instead of gliding with the legs still
+ {const W=TK19.W||(TK19.W=new WeakMap()),R=40;for(const L of[npcs,EWALK,plazaWalkers])for(const n of L){if(!n||!n.g||!n.g.visible||TK19.P.has(n)||!n.legs||!n.legs[0])continue;const g=n.g.position;if(Math.abs(g.x-pos.x)>R||Math.abs(g.z-pos.z)>R){W.delete(n);continue}
+  const held=(n.dir!=null&&n.s!=null&&n.stop>0)||(n.w8&&n.w8.wait>0)||((n.rx12h||0)>now);let q=W.get(n);if(!q){W.set(n,{x:g.x,z:g.z,k:0,mine:0,v:0});continue}const mv=Math.hypot(g.x-q.x,g.z-q.z);q.x=g.x;q.z=g.z;
+  if(!held||dt<=0){q.k=0;q.mine=0;continue}const v=mv/dt;if(v>.08){q.k=now+.3;q.v=v}
+  if(now>=q.k){if(q.mine){try{animate(n,0,dt)}catch(x){}q.mine=0}continue}
+  if(!q.mine&&Math.abs(n.legs[0].rotation.x)+Math.abs(n.legs[1].rotation.x)>.06)continue;// their own code is already stepping
+  try{animate(n,Math.max(.45,Math.min(.9,q.v)),dt);if(n.carry8&&typeof headCarryPose==='function')headCarryPose(n);q.mine=1;TK19.st.step=(TK19.st.step||0)+1}catch(x){}}}
+ // after: turn back to the way they go over about half a second instead of snapping
+ for(const[n,a]of TK19.A){if(now-a.t>.7||!n.g.visible){TK19.A.delete(n);continue}const tg=n.g.rotation.y;a.ry+=Math.atan2(Math.sin(tg-a.ry),Math.cos(tg-a.ry))*Math.min(1,dt*7);n.g.rotation.y=a.ry}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{tk19Apply()}catch(e){}return _r(s,c)}}
+TK19.__a=tk19Apply;TK19.sum=()=>({pinned:TK19.P.size,...TK19.st,max:+TK19.st.max.toFixed(2)});
 
 }
 }
