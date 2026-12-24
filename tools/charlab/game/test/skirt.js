@@ -1,0 +1,5 @@
+module.exports=async(p,E)=>{await p.waitForFunction(()=>__E('NB3.all5'),null,{timeout:90000});await p.waitForTimeout(500);
+const src=require('fs').readFileSync('gr.js','utf8');const m=src.match(/await E\(`\(\(\)=>\{const now0[\s\S]*?return 1\}\)\(\)`\);/)[0];await E(`NB3.auto=0;NB3.gv.lv=0;window.requestAnimationFrame=()=>0;1`);await p.waitForTimeout(200);await (new Function('E','return (async()=>{'+m+'})()'))(E);
+await E(`setWho("gy");player.bm.color.set("#6a6a82");1`);await E(`__ff(.6)||''`);const cols=[];const V=[['고친 뒤','']];
+for(const[l,c]of V){await E(c+';1');for(const [y,H,T] of[[.1,.6,.75],[.9,.6,.75],[.4,1.7,.95],[2.6,1.7,.95]]){await E(`__cl(player,${y},${H},${T},0);__off+=400;1`);cols.push([l,await E(`__cl(player,${y},${H},${T},0)`)])}}
+const w=await p.context().newPage();await w.setViewportSize({width:1680,height:440});await w.setContent('<body style="margin:0;display:grid;grid-template-columns:repeat(4,420px)">'+cols.map(c=>`<div>${c[0]}<br><img src="${c[1]}"></div>`).join(''));await w.screenshot({path:'/tmp/game/sk.jpg',type:'jpeg',quality:92})}

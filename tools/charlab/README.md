@@ -118,3 +118,14 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `samoG` in worn.js: the official's hat of the two historical figures.
 - Tests: `jit.js`, `wj.js` (trembling), `gov.js` (levels), `mem.js` (memory over two rounds of all times).
 - v10.222: `handful()` makes a body look through its hands again as soon as something is picked up or put down (before, up to 1.2 s later). A hanbok keeps its full walking step (`soft(a,.46,.12)`), so the feet slide no more than those of the old body; the back of a robe lifts for the heel in a run. Tests: `pick.js`, `slip.js`, `robe-run.js`.
+
+## After the release: v10.230 to v10.236
+
+- `ease()`: arms go to a new gesture at 14 rad/s at most. Hands high overhead stay a shoulder's width apart; "hands together" (`both()`) only below 1.62 m, or it catches the cheer.
+- Food (`eats()`, `foodHold()`): the game says how a thing is held with `userData.fd = {grip, r, L}`, grip `palm`, `pinch`, `cup`, `stick`, `bar` or `pick`; without it the shape decides. The hand goes to the food, the food follows if the arm is too short. The palm turns with the forearm. The shapes and the way of eating belong to the food team's block (FD20).
+- Bag handles and the bar of a trolley lie in the fist (`place()`, `trolley()`).
+- The chima came out of the modeller inside out in the detailed model: it is turned in `pack()`, its pleats get calmer light, the drawn line keeps the true normals (`userData.inkN`) and lies 6 cm deeper on skirts, so folds are not dotted.
+- `handful()` also counts what is visible, and a change takes a new pose in the same picture (`X.hl = null`). Before, things of people far off left the hand for two pictures.
+- `load70()`: the box on the back is a cloth bundle for the old body too.
+- Not solved: at level 3 for slow devices the old body has a longer skirt than the new one.
+- Tests: `game/test/eat.js` (AV, F, Y), `eaters.js` (bystanders), `emotes.js`, `ease.js`, `skirt.js`; they need `gr.js` beside them or in the working folder.
