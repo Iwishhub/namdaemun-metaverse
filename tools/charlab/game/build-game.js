@@ -32,5 +32,9 @@ if(!h.includes('/* walkers glide */')){put('n.px=x;n.pz=z;n.g.position.set(x,0,z
  // somebody strolling round the square who is shut in on both sides stands still for a while instead of turning about in every picture
  put('if(!p.ok8)plazaFit(p);const t2=','if(p.tw8>0){p.tw8-=dt;animate(p,0,dt);continue}if(!p.ok8)plazaFit(p);const t2=');
  put('pond97(x,z,.95))){p.sp=-p.sp;','pond97(x,z,.95))){p.sp=-p.sp;{const w=performance.now()/1000;p.tw8=w-(p.tn8||-9)<3?4:.4;p.tn8=w+p.tw8}')}
+// a clapping onlooker threw up the arms for a single picture now and then; a cheer lasts a second
+if(!h.includes('/* cheer lasts */'))put("pose(P,E.a>.7&&P.age8!=='senior'&&rnd()<.002?'cheer':e9ClapK(P),e9ClapT(P,t));","/* cheer lasts */if(E.a>.7&&P.age8!=='senior'&&rnd()<.002)E.up8=t+1.1;pose(P,E.up8>t?'cheer':e9ClapK(P),e9ClapT(P,t));");
+// two of the colours a character's top is drawn from were the colour of skin: it looked bare
+if(h.includes("'#5a5d72','#b9877a'"))put("'#5a5d72','#b9877a'","'#5a5d72','#9a5f6c'");if(h.includes("'#d2c29a','#c79a7a'"))put("'#d2c29a','#c79a7a'","'#d2c29a','#d9d3c2'");
 if(THREEJS)h=h.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','file://'+THREEJS);
 fs.writeFileSync(path.join(OUT,'index.html'),h);console.log('ok',h.length);
