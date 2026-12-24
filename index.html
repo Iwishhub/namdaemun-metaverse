@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.4</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.5</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -8875,13 +8875,17 @@ function arm(X,P,i){const s=i?'L':'R',sg=i?1:-1,{R}=X,A=P.arms[i],el=A.el;let D=
  const pole=X.s.pole[i]&&X.s.pole[i].visible&&X.s.pole[i].parent===A?X.s.pole[i]:null;if(pole&&!held){h0.x=sg*Math.max(h0.x*sg,(wide(X)||.27)+.055);h0.z=Math.max(h0.z,.13);h0.y=Math.max(h0.y,1.0*X.ks)}
  // keep the elbow as bent as in the game's pose (the new arm is shorter): bring the hand nearer, but not sideways
  // hands that meet are placed by the wrist, with a turn of their own
- const tw=X.tw||0,L2=X.L2-.075*tw,Tg=TG[i];if(tw){h0.lerp(Tg.w,tw);rr=1}
+ const ew=X.ew?X.ew[i]:0,eat=ew>(X.tw||0),tw=eat?ew:X.tw||0,L2=X.L2-.075*tw,Tg=eat?X.et[i]:TG[i];if(tw){h0.lerp(Tg.w,tw);rr=1}
  const u=h0.clone().sub(S);if(tw<1){const m=rr*(X.L1+X.L2),yz=Math.hypot(u.y,u.z);if(u.length()>m&&Math.abs(u.x)<m&&yz>.01){const f=1+(Math.sqrt(m*m-u.x*u.x)/yz-1)*w*(1-tw);u.y*=f;u.z*=f}}
- const L=clamp(u.length(),.12,X.L1+L2-.004);u.normalize();const a=clamp((X.L1*X.L1+L*L-L2*L2)/(2*L),-X.L1,X.L1),h=Math.sqrt(Math.max(0,X.L1*X.L1-a*a)),bend=off(e0.sub(S),u);if(rp&&rp.length()>.015)bend.multiplyScalar(1-w).add(off(rp,u).multiplyScalar(w));if(tw)bend.normalize().lerp(off(t2.set(sg*.62,-.62,-.48),u).normalize(),tw);if(bend.lengthSq()<1e-6)bend.set(0,0,-1).addScaledVector(u,u.z);bend.normalize();
+ const L=clamp(u.length(),.12,X.L1+L2-.004);u.normalize();const a=clamp((X.L1*X.L1+L*L-L2*L2)/(2*L),-X.L1,X.L1),h=Math.sqrt(Math.max(0,X.L1*X.L1-a*a)),bend=off(e0.sub(S),u);if(rp&&rp.length()>.015)bend.multiplyScalar(1-w).add(off(rp,u).multiplyScalar(w));if(tw)bend.normalize().lerp(off(eat?t2.set(sg*.6,-.9,.35):t2.set(sg*.62,-.62,-.48),u).normalize(),tw);if(bend.lengthSq()<1e-6)bend.set(0,0,-1).addScaledVector(u,u.z);bend.normalize();
  const v1=u.clone().multiplyScalar(a).addScaledVector(bend,h),v2=u.clone().multiplyScalar(L).sub(v1).normalize();v1.normalize();
  const D1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(D),v1).multiply(D),F1=new Q().setFromUnitVectors(new V3(0,-1,0).applyQuaternion(F),v2).multiply(F),dn=E(0,0,-NB3.RAISE*sg),Uq=D1.multiply(dn);F1.multiply(dn);
+ // the palm turns with the whole forearm, not at the wrist
+ if(eat){const ax=t2.set(.6157*sg,-.788,0),q=inv(F1).multiply(ZQ.copy(Tg.q).multiply(dn)),a=2*Math.atan2(q.x*ax.x+q.y*ax.y,q.w),b=(a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a)*tw;Uq.multiply(new Q().setFromAxisAngle(ax,b*.25));F1.multiply(new Q().setFromAxisAngle(ax,b*.85))}
  // the new arm is a little shorter than the old one: whatever is held moves with the hand for this render. A stick or a shaft runs through the closed fingers, a cup or a piece of food lies in them
- let g=0;if((held||pole)&&!tw){const H=GRIP[X.b],k=X.ks,wr=S.clone().addScaledVector(u,L).addScaledVector(v2,-.075),f0=new V3(.6157*sg,-.788,0).applyQuaternion(F1),n0=new V3(-.788*sg,-.6157,0).applyQuaternion(F1),spot=(f,n)=>wr.clone().addScaledVector(f0,f*k).addScaledVector(n0,n*k),shift=(c,d)=>{moved.push(c,c.position.clone());c.position.add(d);c.updateMatrixWorld(true)};
+ let g=0;
+ if(eat&&Tg.c){const c=Tg.c,qi=inv(Tg.eq),ep=el.position.clone().applyQuaternion(A.quaternion).add(A.position),wr=S.clone().addScaledVector(u,L).addScaledVector(v2,.075*(tw-1)).addScaledVector(Tg.f,Tg.fo).addScaledVector(Tg.p,Tg.no);if(Tg.k==='side')wr.addScaledVector(t2.crossVectors(Tg.f,Tg.p),-.020*X.ks*sg);moved.push(c,c.position.clone());c.position.copy(wr.sub(ep).applyQuaternion(qi));if(Tg.cq){turned.push(c,c.quaternion.clone());c.quaternion.copy(qi).multiply(Tg.cq)}c.updateMatrixWorld(true);g=Tg.g}
+ if((held||pole)&&!tw){const H=GRIP[X.b],k=X.ks,wr=S.clone().addScaledVector(u,L).addScaledVector(v2,-.075),f0=new V3(.6157*sg,-.788,0).applyQuaternion(F1),n0=new V3(-.788*sg,-.6157,0).applyQuaternion(F1),spot=(f,n)=>wr.clone().addScaledVector(f0,f*k).addScaledVector(n0,n*k),shift=(c,d)=>{moved.push(c,c.position.clone());c.position.add(d);c.updateMatrixWorld(true)};
   const eq=A.quaternion.clone().multiply(el.quaternion),ep=el.position.clone().applyQuaternion(A.quaternion).add(A.position),dl=S.clone().addScaledVector(u,L).sub(t2.copy(RIGHAND).applyQuaternion(eq).add(ep)).applyQuaternion(inv(eq));
   const place=(c,q,o,qi)=>{const h=holds(c);if(h.k==='rod'){const p=h.p.clone().applyQuaternion(c.quaternion).add(c.position),d=h.d.clone().applyQuaternion(c.quaternion),t=spot(H.t+.004,H.m+H.R).sub(o).applyQuaternion(qi).sub(p);shift(c,t.addScaledVector(d,-t.dot(d)));g=1}
    else if(h.k==='ball'){shift(c,spot(H.t+.010,H.m+.012+h.r).sub(o).applyQuaternion(qi).sub(c.position));g=Math.max(g,clamp(H.R/(h.r+.010),.25,1))}
@@ -8909,6 +8913,27 @@ function both(X,P){const H=[0,1].map(i=>{const A=P.arms[i],el=A.el;return RIGHAN
   for(let i=0;i<2;i++){const s=i?-1:1,T=TG[i],o=i===top?1:0;T.f=new V3(s*.90,-.40,.10+.06*o).normalize();T.p=new V3(0,-.12,-1);T.c=new V3(-s*.012,yy+(o?.010:-.006),zz+(o?.030:0))}}
  else for(let i=0;i<2;i++){const s=i?-1:1,T=TG[i],q=Math.max(.017,d/2-.012);T.f=new V3(s*.10,.74,.62).normalize();T.p=new V3(1*s,0,0);T.c=new V3(cx*.6-s*q,y+.01,Math.max(z,.27))}
  for(let i=0;i<2;i++){const T=TG[i],s=i?-1:1;T.p.addScaledVector(T.f,-T.p.dot(T.f)).normalize();T.q=qOf(T.f,T.p).multiply(inv(qOf(new V3(0,-1,0),new V3(s,0,0))));T.w=T.c.clone().addScaledVector(T.f,-.078)}}
+// ---- food and drink. The game only brings a food to the lips; which side of the hand it lies on is settled here. Four holds:
+// palm: lies on the open hand, palm up (pancake, dumpling, bowl); side: held round its side, thumb up (cup); stick: in the fist, the stick coming out at the thumb (skewer);
+// pick: along the fingertips, pointing where the thing points (chopsticks, toothpick); pinch: palm up like palm, but out on the fingers.
+// The game names the hold with userData.fd = {grip, r, L}: grip 'palm' | 'pinch' | 'cup' | 'stick' | 'bar' | 'pick', r = half its thickness where it is held.
+// Up (or the way a stick points) is the +Y of the thing. Without fd the hold is guessed from the shape, and a flat round piece is laid flat
+const EY=new V3(0,1,0),ZQ=new Q();
+function foodHold(c){const u=c.userData;if(u.nbf!==undefined&&u.nbh0===u.fd)return u.nbf;u.nbh0=u.fd;const D=u.fd;let k=D?{cup:'side',bar:'stick'}[D.grip]||D.grip:null,r=D&&D.r,ax=null;const o=c.isMesh?c:c.isGroup&&!u.shopBag?c.children.find(m=>m.isMesh):null,q=o&&o.geometry.parameters||{},t=o&&o.geometry.type;
+ if(!k&&o&&(c.isGroup?c.position.y<-.05&&!u.wear:Math.abs(c.position.x)<.02&&c.position.y<-.30&&c.position.y>-.45)){if(t==='SphereGeometry'&&q.radius>.04&&q.radius<.08)k='palm';else if(t==='CylinderGeometry'&&q.height<.15)k=q.radiusTop>.06&&q.height>.03||q.height<.03?'palm':'side';else if(t==='BoxGeometry'&&q.height<.06&&Math.max(q.width,q.depth)<.14&&Math.min(q.width,q.depth)>.05)k='palm'}
+ if(!k)return u.nbf=null;if(k==='palm'&&!(D&&D.L!==undefined)&&o&&c.isGroup&&c.children.length===1&&(t==='CylinderGeometry'&&q.height<.03||o.scale.z<.6*o.scale.x)){ax=(t==='CylinderGeometry'?EY:new V3(0,0,1)).clone().applyQuaternion(o.quaternion)}
+ if(r===undefined||r===null)r=!o?.02:t==='SphereGeometry'?q.radius*(ax?o.scale.z:o.scale.y):t==='CylinderGeometry'?(k==='side'?(q.radiusTop+q.radiusBottom)/2:q.height/2):t==='BoxGeometry'?q.height/2:.02;return u.nbf={k,r,ax,bar:!!D&&D.grip==='bar'}}
+const mine=P=>{const R=P===player&&typeof eating!=='undefined'&&eating&&eating.e10;if(!R)return;const h=(o,grip)=>{if(o&&!o.userData.fd)o.userData.fd={grip}};h(R.hf,'palm');h(R.sk,'stick');h(R.cup,'cup');h(R.box,R.kind==='cup'?'cup':'palm');h(R.ut,'pick')};
+function eats(X,P){mine(P);const W=X.ew||(X.ew=[0,0]),ET=X.et||(X.et=[{},{}]),now=performance.now(),dt=Math.min(.4,(now-(X.ett||0))/1000);X.ett=now;const k=X.ks,H=GRIP[X.b];
+ for(let i=0;i<2;i++){const A=P.arms[i],el=A.el,T=ET[i],sg=i?1:-1;let c=null,h=null;if(!X.kd.star)for(const o of X.s.held[i])if(o.visible&&o.parent===el&&(h=foodHold(o))){c=o;break}
+  const eq=A.quaternion.clone().multiply(el.quaternion),ep=el.position.clone().applyQuaternion(A.quaternion).add(A.position);if(c&&t2.copy(DOWN).applyQuaternion(eq).y<-.6)c=null;
+  if(c){const cp=c.position.clone().applyQuaternion(eq).add(ep),cq=eq.clone().multiply(c.quaternion),d=EY.clone().applyQuaternion(cq),up=clamp((cp.y-1.22*k)/(.2*k),0,1);/* the mouth of the new face is lower, and the hand stays below it */if(P===player)cp.add(t2.set(0,-(h.k==='stick'?.02:h.k==='pick'?.03:h.k==='side'?.055:X.b==='woman'?.05:.055)*up,(h.k==='stick'?.01:h.k==='palm'||h.k==='pinch'?-.012:.02)*up));let r=h.r*c.scale.y;T.c=c;T.k=h.k;T.cq=null;
+   if(h.k==='palm'||h.k==='pinch'){T.f=new V3(-sg*.80,.12,.42-.25*up);T.p=new V3(0,1,.42-.36*up);T.fo=(h.k==='pinch'?.122:r>.02&&!h.ax?.092:.108)*k;T.no=(H.m+(X.b==='woman'?.013:.006))*k+r;T.g=r>.03?.42:.17}
+   else if(h.k==='pick'){T.f=d.clone().addScaledVector(new V3(-sg*.7,0,.1),.8);T.p=new V3(-sg*.75,-.35,-.55);T.fo=.105*k;T.no=(H.m+.018)*k;T.g=.75}
+   else{T.f=new V3(-sg*.85,.10,.35);T.f.addScaledVector(d,-T.f.dot(d)).normalize();T.p=new V3().crossVectors(d,T.f).multiplyScalar(-sg);const a=h.k==='stick'&&!h.bar;T.fo=(H.t+(a?.004:.012))*k;T.no=(H.m+(a?H.R:r))*k;T.g=a?1:clamp(H.R/(r+.004),.3,1)}
+   T.f.normalize();T.p.addScaledVector(T.f,-T.p.dot(T.f)).normalize();if(h.k==='palm'&&(h.ax||P!==player||r>.03)){const m=h.ax||EY,n=h.ax?T.p:t2.copy(EY).lerp(T.p,r>.03&&c.isGroup&&c.children.length>1?0:.6).normalize();T.cq=new Q().setFromUnitVectors(m,n)}
+   T.q=qOf(T.f,T.p).multiply(inv(qOf(new V3(0,-1,0),new V3(-sg,0,0))));if(h.k==='side')cp.addScaledVector(d,-.020*k);T.w=cp.clone().addScaledVector(T.f,-T.fo).addScaledVector(T.p,-T.no);T.eq=eq}
+  else T.c=null;W[i]=T.q?clamp(W[i]+clamp((c?1:0)-W[i],-dt*5,dt*5),0,1):0}}
 const DROP={man:.022,woman:.042},GROW={man:1.065,woman:1.075};// the new neck is this much shorter (build.py: NECK)
 // the game turns a head about its own middle, which pushes the chin off the neck; here it turns about the top of the neck
 const PIV={man:new V3(0,-.125,-.008),woman:new V3(0,-.120,-.008)},HP=new V3(),HV=new V3();
@@ -8916,7 +8941,7 @@ const PIV={man:new V3(0,-.125,-.008),woman:new V3(0,-.120,-.008)},HP=new V3(),HV
 const TURN=.65,SIDE=.008,BACK=.13;
 const HM=new M4(),HI=new M4(),HS=new V3();
 const ST=new Float32Array(40);let stN=0;const st=q=>{ST[stN++]=q.x;ST[stN++]=q.y;ST[stN++]=q.z};
-function stirred(X,P){stN=0;for(const l of P.legs){st(l.rotation);ST[stN++]=l.kn.rotation.x}for(const a of P.arms){st(a.rotation);if(a.el)st(a.el.rotation)}st(P.head.rotation);st(P.head.position);st(P.b.rotation);st(P.b.position);ST[stN++]=X.s.t||0;{let n=0;for(let i=0;i<2;i++)for(const c of X.s.held[i])if(c.visible&&c.parent===P.arms[i].el){n+=1+c.position.x+c.position.y*1.7+c.position.z*2.3+c.rotation.x+c.rotation.y*1.3+c.rotation.z*1.7}ST[stN++]=n}if(NB3.all||X.tw>0&&X.tw<1||X.f<4)return X.st=null,true;const o=X.st||(X.st=new Float32Array(40));let d=0;for(let i=0;i<stN;i++)if(Math.abs(o[i]-ST[i])>.002)d=1;if(d)o.set(ST);return!!d}
+function stirred(X,P){stN=0;for(const l of P.legs){st(l.rotation);ST[stN++]=l.kn.rotation.x}for(const a of P.arms){st(a.rotation);if(a.el)st(a.el.rotation)}st(P.head.rotation);st(P.head.position);st(P.b.rotation);st(P.b.position);ST[stN++]=X.s.t||0;{let n=0;for(let i=0;i<2;i++)for(const c of X.s.held[i])if(c.visible&&c.parent===P.arms[i].el){n+=1+c.position.x+c.position.y*1.7+c.position.z*2.3+c.rotation.x+c.rotation.y*1.3+c.rotation.z*1.7}ST[stN++]=n}if(NB3.all||X.tw>0&&X.tw<1||X.ew&&(X.ew[0]%1||X.ew[1]%1)||X.f<4)return X.st=null,true;const o=X.st||(X.st=new Float32Array(40));let d=0;for(let i=0;i<stN;i++)if(Math.abs(o[i]-ST[i])>.002)d=1;if(d)o.set(ST);return!!d}
 // The game changes from one gesture to the next between two pictures (arms down, arms up). The arms of the new body go there quickly instead of jumping:
 // at most 14 rad a second, faster than any swing or clap. Who pulls a shopping trolley keeps that arm at the handle whatever else the game does with it
 const bent=[],AQ=new Q(),PULL=new THREE.Euler(.32,0,-.08),BE=new THREE.Euler();
@@ -8926,7 +8951,7 @@ function trolley(P){const a=P.acc&&P.acc.find(g=>g.children.length===4&&g.childr
 function pose(X,P){const {B,R}=X,b=P.b,L=P.legs,lean=b.rotation.x,sit=L[0].rotation.x<-1&&L[1].rotation.x<-1,sk=X.g==='lady'?X.kd.sk:B.sk0a?X.g:0,skirt=!!sk,free_=sk==='kneeskirt',
   // a long skirt shortens the stride: past a small swing the legs under it give only part of the rest (a walk in a hanbok keeps its full step, or the feet would slide; only a run is cut)
   soft=(v,c,k=.4)=>sit||L[0].rotation.x<-.8&&L[1].rotation.x<-.8||Math.abs(v)<c?v:Math.sign(v)*(c+(Math.abs(v)-c)*k);
- if(!X.kd.star)ease(X,P);both(X,P);{const wd=wide(X);if(wd)for(const c of P.g.children)if(c.userData.shopBag&&c.visible&&Math.abs(c.position.x)<wd+.05){moved.push(c,c.position.clone());c.position.x=Math.sign(c.position.x||1)*(wd+.05);c.updateMatrixWorld(true)}}
+ if(!X.kd.star)ease(X,P);both(X,P);eats(X,P);{const wd=wide(X);if(wd)for(const c of P.g.children)if(c.userData.shopBag&&c.visible&&Math.abs(c.position.x)<wd+.05){moved.push(c,c.position.clone());c.position.x=Math.sign(c.position.x||1)*(wd+.05);c.updateMatrixWorld(true)}}
  const AR=P.arms.map(a=>a.rotation.z),ap=X.kd.star&&!X.tw?X.gap||0:0;if(ap){P.arms[0].rotation.z-=ap;P.arms[1].rotation.z+=ap}
  for(let i=0;i<2;i++){const s=i?'L':'R',l=L[i],k=l.kn;let a=l.rotation.x,n=k.rotation.x;if(skirt){if(!free_){const t=sk==='longskirt'?.10:0;a=t?soft(a,.2):soft(a,.46,.12);n=soft(n,t?.25:.35)}/* in a knee skirt the heel is not kicked up behind: the calf would come through the hem */else if(!sit&&n>.45&&a>-.8){n=.45+(n-.45)*.35;a=Math.min(a,.42)}TH[i]=a;KN[i]=n;X.set('thigh'+s,E(a,l.rotation.y,l.rotation.z));X.set('shin'+s,E(n))}else{X.set('thigh'+s,l.quaternion);X.set('shin'+s,k.quaternion)}const fa=a+n+lean;X.set('foot'+s,E(-(X.kd.star?clamp(fa,-1,.6):clamp(fa,-1,1)*(sit?1:.5))));X.set('toe'+s,new Q());arm(X,P,i)}if(ap)P.arms.forEach((a,i)=>{a.rotation.z=AR[i]});
  // a nod goes the way the face looks (turn first, then nod), and nobody looks further round than a neck allows
