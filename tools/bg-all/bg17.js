@@ -14,10 +14,19 @@ const BG17={on:(()=>{try{return !/[#&]bg=old/.test(location.hash)&&localStorage.
 if(BG17.on)try{(()=>{
  const B0=-300,B1=330,B2=-250,B3=290,SW=B1-B0,SH=B3-B2,rr=(i,k)=>hash(i*7+3,k*13+5);
  // ---- 1) 터 지도
+ // 번짐(shadowBlur)을 도형마다 걸면 느린 기기에서 처음 화면이 몇 초 늦어진다. 도형은 번짐 없이 따로 그려 두고, 그 그림을 통째로 한 번씩만 번지게 한다.
  const SM=canvasTex(1024,1024,(g,w,h)=>{const mx=x=>(x-B0)/SW*w,mz=z=>(z-B2)/SH*h,px=w/SW;g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
-  g.lineCap=g.lineJoin='round';(typeof roadNet!=='undefined'?roadNet:[]).forEach(n=>{if(!n.pts||n.pts.length<2)return;const W=n.W&&n.W.length?n.W.reduce((a,b)=>a+b,0)/n.W.length:5;g.strokeStyle='rgb(0,150,0)';g.shadowColor='rgb(0,255,0)';g.shadowBlur=W*.5*px;g.lineWidth=Math.max(1.5,W*.42*px);g.beginPath();n.pts.forEach((p,i)=>i?g.lineTo(mx(p[0]),mz(p[1])):g.moveTo(mx(p[0]),mz(p[1])));g.stroke()});
-  g.shadowBlur=0;for(let i=0;i<520;i++){const x=rr(i,1)*w,y=rr(i,2)*h,r=3+rr(i,3)*16,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,255,'+(.25+rr(i,4)*.5)+')');gr.addColorStop(1,'rgba(0,0,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*(.5+rr(i,5)*.6),rr(i,6)*3.1,0,6.3);g.fill()}
-  const fp=b=>{g.beginPath();b.p.forEach((p,i)=>i?g.lineTo(mx(p[0]),mz(p[1])):g.moveTo(mx(p[0]),mz(p[1])));g.closePath()};g.shadowColor='rgb(255,0,0)';g.fillStyle='rgb(120,0,0)';g.strokeStyle='rgb(120,0,0)';g.lineJoin='round';for(const[bl,lw]of[[7,3.2],[3,1.6]]){g.shadowBlur=bl;g.lineWidth=lw;blds.forEach(b=>{fp(b);g.fill();g.stroke()})}g.shadowBlur=0;g.globalCompositeOperation='source-over'});
+  const layer=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.lineCap=q.lineJoin='round';return q},OFF=4096,
+   halo=(q,col,bl,n=1)=>{g.save();g.shadowColor=col;g.shadowBlur=bl;g.shadowOffsetX=OFF;for(let i=0;i<n;i++)g.drawImage(q.canvas,-OFF,0);g.restore()};
+  // 길(G): 폭에 따라 세 묶음으로 나눠 묶음마다 한 번 번지게
+  {const RL=[layer(),layer(),layer()],RB=[0,0,0],RN=[0,0,0];g.lineCap=g.lineJoin='round';g.strokeStyle='rgb(0,150,0)';(typeof roadNet!=='undefined'?roadNet:[]).forEach(n=>{if(!n.pts||n.pts.length<2)return;const W=n.W&&n.W.length?n.W.reduce((a,b)=>a+b,0)/n.W.length:5,k=W<5?0:W<10?1:2,lw=Math.max(1.5,W*.42*px);
+    for(const q of[g,RL[k]]){q.strokeStyle=q===g?'rgb(0,150,0)':'#fff';q.lineWidth=lw;q.beginPath();n.pts.forEach((p,i)=>i?q.lineTo(mx(p[0]),mz(p[1])):q.moveTo(mx(p[0]),mz(p[1])));q.stroke()}RB[k]+=W*.5*px;RN[k]++});
+   RL.forEach((q,k)=>{if(RN[k])halo(q,'rgb(0,255,0)',RB[k]/RN[k])})}
+  for(let i=0;i<520;i++){const x=rr(i,1)*w,y=rr(i,2)*h,r=3+rr(i,3)*16,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,255,'+(.25+rr(i,4)*.5)+')');gr.addColorStop(1,'rgba(0,0,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*(.5+rr(i,5)*.6),rr(i,6)*3.1,0,6.3);g.fill()}
+  // 건물 발치(R): 건물 자리를 한 장에 그리고 넓게 두 번, 좁게 두 번 번지게
+  {const q=layer();q.fillStyle=q.strokeStyle='#fff';q.lineWidth=1.6;q.beginPath();blds.forEach(b=>{b.p.forEach((p,i)=>i?q.lineTo(mx(p[0]),mz(p[1])):q.moveTo(mx(p[0]),mz(p[1])));q.closePath()});q.fill('nonzero');q.stroke();
+   const t=layer();t.drawImage(q.canvas,0,0);t.globalCompositeOperation='source-in';t.fillStyle='rgb(240,0,0)';t.fillRect(0,0,w,h);g.drawImage(t.canvas,0,0);halo(q,'rgb(255,0,0)',7,2);halo(q,'rgb(255,0,0)',3,2)}
+  g.globalCompositeOperation='source-over'});
  SM.wrapS=SM.wrapT=THREE.ClampToEdgeWrapping;SM.anisotropy=1;BG17.sm=SM;
  // ---- 셰이더 조각
  const VW='varying vec3 vBw;varying vec3 vBn;',VS='#include <begin_vertex>\n{vec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvBw=(modelMatrix*bw).xyz;vBn=normalize(mat3(modelMatrix)*objectNormal);}',
@@ -213,7 +222,7 @@ if(BG17.on)try{(()=>{
   edges.forEach((e,ei)=>{if(e.len<4.5)return;const mat=id==='1897'&&hash(ei,61)<=.55;
    const inM=pip(e.m[0]+e.n[0]*2,e.m[1]+e.n[1]*2,market)||pip(e.b.cx,e.b.cz,market);
    for(let s=1.1+hash(ei,95)*1.5,k=0;s<e.len-1;s+=3.6+hash(ei*7+k,96)*2.6,k++){if(mat&&Math.abs(s-e.len/2)<2)continue;if(hash(ei*13+k,97)>DEN[inM?0:1])continue;if(inM)nIn++;const r=hash(ei*17+k,91)*top,it=SET.find(q=>r<q[1]),o=.5,x=e.a[0]+e.d[0]*s+e.n[0]*o,z=e.a[1]+e.d[1]*s+e.n[1]*o;if(bldAt(x,z))continue;
-    F.makeRotationY(Math.atan2(-e.n[1],e.n[0])+(hash(ei*19+k,98)-.5)*.3);F.setPosition(x,0,z);cur=Q[(x>20?1:0)+(z>10?2:0)];K[it[0]](hash(ei*23+k,94));n++;if(inM){const L=BG17.pp[id]=BG17.pp[id]||{};(L[it[0]]=L[it[0]]||[]).length<3&&L[it[0]].push([+x.toFixed(1),+z.toFixed(1),+e.n[0].toFixed(2),+e.n[1].toFixed(2)])}}});
+    const ang=Math.atan2(-e.n[1],e.n[0])+(hash(ei*19+k,98)-.5)*.3;F.makeRotationY(ang);F.setPosition(x,0,z);cur=Q[(x>20?1:0)+(z>10?2:0)];const i0=cur.P.length;K[it[0]](hash(ei*23+k,94));n++;{const ca=Math.cos(ang),sa=Math.sin(ang),A=cur.P;let x0=9,x1=-9,z0=9,z1=-9;for(let i=i0;i<A.length;i+=3){if(A[i+1]>1.1)continue;const dx=A[i]-x,dz=A[i+2]-z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;if(lx<x0)x0=lx;if(lx>x1)x1=lx;if(lz<z0)z0=lz;if(lz>z1)z1=lz}if(x1>x0){const cx=(x0+x1)/2,cz=(z0+z1)/2;((BG17.rect=BG17.rect||{})[id]=BG17.rect[id]||[]).push([x+cx*ca+cz*sa,z-cx*sa+cz*ca,(x1-x0)/2,(z1-z0)/2,ang])}}if(inM){const L=BG17.pp[id]=BG17.pp[id]||{};(L[it[0]]=L[it[0]]||[]).length<3&&L[it[0]].push([+x.toFixed(1),+z.toFixed(1),+e.n[0].toFixed(2),+e.n[1].toFixed(2)])}}});
   if(!propM){propM=new THREE.MeshLambertMaterial({vertexColors:true});paint(propM,'bg17pr','diffuseColor.rgb*=(.86+.28*bgN(vBw.xz*1.7+vBw.y*2.3))*mix(.66,1.,smoothstep(0.,.3,vBw.y));')}
   let tri=0;for(const q of Q){if(!q.P.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(q.C,3));
    const m=new THREE.Mesh(g,propM);m.receiveShadow=true;m.name='bg17props';grp.add(m);tri+=q.P.length/9}

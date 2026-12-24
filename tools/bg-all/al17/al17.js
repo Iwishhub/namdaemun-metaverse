@@ -42,6 +42,21 @@ if(AL17.M)try{(()=>{
 //    줄무늬·단색 천 차양과 그 앞 드림, 차양 밑에 걸어 둔 옷, 길가로 내놓은 진열대, 2층까지 붙은 간판. img/kalguksu.jpg(2014, Tmannya, CC BY-SA 3.0)에서 스테인리스 조리대·양푼·파란 소쿠리.
 //    서울시 내 손안에 서울 2025·2026 남대문시장 기사(mediahub.seoul.go.kr/archives/2020360)에서 갈치골목 가게 앞 불판의 뚝배기 갈치조림 줄과 쌓아 둔 생선구이, 칼국수골목의 긴 의자, 진열대의 만두·꽈배기.
 //    차림과 값은 게임 차림표(CAT)에 이미 있는 것만 쓴다. 놓은 자리와 개수, 앞면이 없던 벽의 업종은 연출이다. 끄기: #alley=nofront 또는 localStorage ndm-al17f="off" (둘 다 끄기 #alley=old)
+// 3) 햇빛에 하얗게 날아가던 밝은 면 누르기 (2026-12-24, 공개판 점검 7차 7번): 이 장면은 하늘빛과 햇빛을 더하면 밝기가 1을 훌쩍 넘어, 바탕이 밝은 가게 앞면 그림(식당 차림표·안경점·만두집)과
+//    유리창 가게의 밝은 벽판이 해를 받으면 통째로 흰색으로 잘리고, 그늘에서도 희뿌옇게 떠 진열이 묻혔다. 새 물체·새 그림 없이 이 재질들만 고친다.
+//    ① 가게 앞면 그림: 흰색에 가까운 바탕(세 색 중 가장 낮은 값이 .45~.7 위)만 36% 낮춘다. 차림표·그릇·벽의 밝기 차이와 색 짙은 진열, 밤 불빛 그림은 그대로.
+//    ② 앞면과 유리창 가게 안팎: 빛을 받은 뒤 밝기가 문턱(앞면 .6, 유리창 가게 .45)을 넘는 부분을 부드럽게 눌러 색이 남게 한다(가장 밝아도 .9쯤).
+//    끄기: #alley=nosoft 또는 localStorage ndm-al17s="off"
+AL17.soft=()=>{try{if(/[#&]alley=(old|nosoft)/.test(location.hash)||localStorage.getItem('ndm-al17s')==='off')return;
+ const KK=(t,top)=>'\n{vec3 wfC=gl_FragColor.rgb-totalEmissiveRadiance;float wfL=max(wfC.r,max(wfC.g,wfC.b));if(wfL>'+t+')wfC*=('+t+'+'+(top-t).toFixed(2)+'*(1.-exp(-(wfL-'+t+')*'+(1/(top-t)).toFixed(2)+')))/wfL;gl_FragColor.rgb=wfC+totalEmissiveRadiance;}\n',K=KK(.45,.9),K2=KK(.6,.92),T='#include <tonemapping_fragment>',
+  A='\n{float wfK=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=1.-.36*smoothstep(.45,.7,wfK);}\n',MF='#include <map_fragment>',done=new Set();
+ const soft=(m,tex)=>{if(!m||done.has(m)||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial))return;done.add(m);const p=m.onBeforeCompile,k=m.customProgramCacheKey;
+  m.onBeforeCompile=function(sh,r){if(p)p.call(this,sh,r);let f=sh.fragmentShader.replace(T,(tex?K2:K)+T);if(tex)f=f.replace(MF,MF+A);sh.fragmentShader=f};m.customProgramCacheKey=function(){return(k?k.call(this):'')+(tex?'|al17sA':'|al17s')};m.needsUpdate=true};
+ const each=(o,tex)=>{if(o&&o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>soft(m,tex))};
+ if(typeof frontMat!=='undefined'){soft(frontMat,1);scene.children.forEach(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.src===frontMat)soft(o.material,1)})}if(typeof SF9!=='undefined')SF9.M.forEach(o=>each(o,1));if(AL17.G)each(AL17.G.front,1);
+ if(typeof INTG!=='undefined')INTG.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;let a=o;while(a&&a!==INTG){if(a.userData&&a.userData.pg)return;a=a.parent}(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&(m.isMeshLambertMaterial||m.isMeshPhongMaterial))soft(m)})});
+ AL17.n.soft=done.size}catch(e){console.warn('AL17 soft',e);AL17.errS=String(e&&e.message||e)}};
+if(!AL17.F)setTimeout(AL17.soft,0);
 if(AL17.F)setTimeout(()=>{try{(()=>{
  let sd=1717;const rr=()=>{sd=sd*16807%2147483647;return(sd-1)/2147483646},pk=a=>a[(rr()*a.length)|0];
  // ---- ① 뒤집힌 면 바로잡기: 새 메시 없이 자리만 맞바꾼다 ----
@@ -111,7 +126,7 @@ if(AL17.F)setTimeout(()=>{try{(()=>{
   const ry=Math.atan2(s.n[0],s.n[1]);for(const t of[t0+.05,t1-.05]){const p=O(s,t,.86,2.62);put(bx(.035,.035,1.66),'#6b6f73',p[0],p[1],p[2],ry,.24)}}
  const awm=scene.children.find(o=>o.isMesh&&o.material&&o.material.map===stripeTex);G.awn=mk(AP,AU,awm.material,true);AL17.n.awn=nA;AL17.n.val=nV;
  // ---- 길가 진열대와 조리대: 벽에서 45 cm 안쪽 ----
- let nT=0,nK=0;const base=(s,t,w,col,top,h=.78,dp=.36)=>{const ry=Math.atan2(s.n[0],s.n[1]),o=s.o+dp/2+.01,p=O(s,t,o,0);put(bx(w,h,dp),col,p[0],h/2,p[2],ry);put(bx(w+.04,.04,dp+.04),top,p[0],h+.02,p[2],ry);return[ry,o,h+.04]};
+ let nT=0,nK=0;const base=(s,t,w,col,top,h=.78,dp=.36)=>{const ry=Math.atan2(s.n[0],s.n[1]),o=s.o+dp/2+.01,p=O(s,t,o,0);put(bx(w,h,dp),col,p[0],h/2,p[2],ry);put(bx(w+.04,.04,dp+.04),top,p[0],h+.02,p[2],ry);(AL17.rect=AL17.rect||[]).push([p[0],p[2],w/2+.02,dp/2+.02,ry]);return[ry,o,h+.04]};
  const on=(s,t,o,y,geo,col,ry)=>{const p=O(s,t,o,y);put(geo,col,p[0],p[1],p[2],ry)};
  const pot=cy(.1,.085,.1,7),red=cy(.088,.088,.012,7),fish=bx(.3,.03,.075),tray=bx(.42,.03,.3),stm=cy(.17,.17,.12,8),bun=new THREE.IcosahedronGeometry(.055,0),bw=cy(.14,.07,.08,7),bwi=cy(.125,.125,.012,7),tw=bx(.2,.04,.05);
  for(const s of S){if(s.gap<3||s.cell==='shut')continue;const e=s.old>=0?edges[s.old]:null,c=s.cell;
@@ -134,4 +149,4 @@ if(AL17.F)setTimeout(()=>{try{(()=>{
   AL17.n.cloth=n;if(n)G.cloth=mk(HP,HU,new THREE.MeshLambertMaterial({color:'#ffffff',map:t,alphaTest:.5,side:THREE.DoubleSide}),false)}
  // ---- 2층 간판(2024·2026 사진처럼 위층까지): 이미 있는 간판 그림을 다시 쓴다 ----
  if(hsM){const SP=[],SU=[];let n=0;for(const s of S){if(s.old<0||s.gap<3.4||s.b.h<9||s.len<4||hash(s.old,31)>.55)continue;const T=TRADE[s.kind]||[],w0=T[Math.floor(hash(s.old,33)*T.length)],[bg]=SC[s.kind]||SC.other,r=hAtlas.map.get(w0+'|'+bg);if(!r)continue;const w=Math.min(s.len-.6,4.6),t0=Math.min(s.len-w,Math.max(1.3,(s.len-w)*hash(s.old,35))),y=5.35;const p=at(s,t0),q=at(s,t0+w);ends(s)?quad(p,q,y,y+.95,s.n,.12,r,SP,SU):quad(q,p,y,y+.95,s.n,.12,r,SP,SU);n++}AL17.n.sign2=n;if(n)G.sign2=mk(SP,SU,hsM.material,false)}
- AL17.S=S;AL17.okF=1})()}catch(e){console.warn('AL17 front',e);AL17.errF=String(e&&e.message||e)}},0);
+ AL17.S=S;AL17.okF=1})()}catch(e){console.warn('AL17 front',e);AL17.errF=String(e&&e.message||e)}AL17.soft()},0);

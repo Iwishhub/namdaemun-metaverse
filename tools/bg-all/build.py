@@ -6,7 +6,7 @@ blk=open(__file__.rsplit('/',1)[0]+'/bg17.js',encoding='utf8').read().rstrip('\n
 k='\nfunction tick(){requestAnimationFrame(tick);';assert s.count(k)==1
 h='// ========== BG17:'
 if h in s:
-    i=s.index(h);j=s.index(k);assert i<j and s[i:j].rstrip().endswith('BG17.err=String(e&&e.message||e)}');s=s[:i]+blk+'\n'+s[j:]
+    e="console.warn('BG17',e);BG17.err=String(e&&e.message||e)}";assert blk.endswith(e);i=s.index(h);j=s.index(e,i)+len(e);assert i<j<s.index(k);s=s[:i]+blk+s[j:]
 else:
     s=s.replace(k,'\n'+blk+'\n'+k)
 a,b=ver.split(':');x='<div id="ver">%s</div>';assert s.count(x%a)==1;s=s.replace(x%a,x%b)
