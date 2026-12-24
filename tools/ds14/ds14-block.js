@@ -277,7 +277,9 @@ function ds14Btn(txt){if(!DS14.btn){const b=document.createElement('button');b.i
  const b=DS14.btn;if(txt==null){b.hidden=true;return}b.hidden=false;if(b.textContent!==txt)b.textContent=txt;
  let top=118;try{const c=document.getElementById('ht9chip');if(c&&!c.hidden&&getComputedStyle(c).display!=='none'){const r=c.getBoundingClientRect();if(r.bottom>0&&r.height>0)top=Math.max(top,r.bottom+8)}}catch(e){}const tp=Math.round(top)+'px';if(b.style.top!==tp)b.style.top=tp}
 function ds14Go(){const G=ds14Geo(),[x,z]=ds14At(G,9,0);if(!window.AD10)return;DS14.nav=1;AD10.go({x,z});if(AD10.on)toast(TC("'다시봄' 공연 자리로 자동 이동해요 · 조이스틱을 움직이면 멈춰요"))}
-{const _st=AD10.stop;AD10.stop=function(msg){if(DS14.nav){DS14.nav=0;if(msg&&/^도착/.test(msg)){msg="도착했어요! '다시봄' 버스킹을 즐겨 보세요";if(DS14.S){DS14.S.cx=0;DS14.S.cy=null;DS14.S.ct=DS14.S.tl}}}return _st(msg)}}
+{const _st=AD10.stop;AD10.stop=function(msg){if(DS14.nav){DS14.nav=0;if(msg&&/^도착/.test(msg)){msg="도착했어요! '다시봄' 버스킹을 즐겨 보세요";if(DS14.S&&!DS14.S.hd){DS14.S.cx=0;DS14.S.cy=null;DS14.S.av=DS14.S.tl}}}return _st(msg)}}
+// whoever turns or zooms the view by hand keeps it: no turning by itself for the rest of that show
+cv.addEventListener('pointermove',()=>{if(drag&&DS14.S)DS14.S.hd=1});cv.addEventListener('wheel',()=>{if(DS14.S)DS14.S.hd=1},{passive:true});
 // --- the people already on the plaza: strollers, onlookers and passers-by, up to 45 m away
 if(typeof N11K==='object')N11K.star={snd:45,see:38,v:.55,a:.65,dur:8,w:[1,4,3,1,0],ln:'광장에서 다시봄 공연하는 거 보셨어요? 사람 많던데요!'};
 function ds14Emit(G,lvl){try{n11Emit('star',G.x,G.z,{src:DS14.M,lvl:lvl||0})}catch(e){}}
@@ -500,7 +502,7 @@ function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position
  // the clock of the rite decides: follow it while the group is on its way, and open up the stage the moment the rite is over
  if(S.rk&&S.ph===0){const R=ds14Rite(t);if(R&&R.k===S.rk){S.e=R.e;S.at=R.e+DSGAP}if(S.pre&&t>=S.e&&!cerAct){S.pre=0;S.pk=t;S.nx=t+2;S.ptst=t+9;DS14.props.visible=true;ds14Crowd(S,t);if(d<110)toast(TC("파수의식이 끝났어요. 잠시 뒤 잔디광장 끝에서 '다시봄' 공연이 시작돼요!"))}}
  // the view turns slowly from the gate to the stage, unless the player is doing something; any touch of the controls ends it
- S.tl=t;if((S.rk||S.ct)&&!S.pre&&!S.cx&&S.ph<3){const mv=(joy&&joy.m>.1)||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright,w=wrapA(Math.atan2(G.x-pos.x,G.z-pos.z)+Math.PI-yaw);if(mv||d>110||t>(S.ct||S.e)+8||Math.abs(w)<.06||(S.cy!=null&&Math.abs(wrapA(yaw-S.cy))>.004))S.cx=1;else if(t>(S.ct||S.e)+(S.ct?.2:1)){yaw+=Math.sign(w)*Math.min(Math.abs(w)*dt*1.6,.8*dt);S.cy=yaw}}
+ S.tl=t;if((S.rk||S.av)&&!S.pre&&!S.cx&&S.ph<3){const mv=(joy&&joy.m>.1)||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright,w=wrapA(Math.atan2(G.x-pos.x,G.z-pos.z)+Math.PI-yaw);if(mv||S.hd||d>110||t>(S.av||S.e)+8||Math.abs(w)<.06||(S.cy!=null&&Math.abs(wrapA(yaw-S.cy))>.004))S.cx=1;else if(t>(S.av||S.e)+(S.av?.2:1)){yaw+=Math.sign(w)*Math.min(Math.abs(w)*dt*1.6,.8*dt);S.cy=yaw}}
  if(S.pk){const k=(t-S.pk)/.7;DS14.props.children.forEach((o,i)=>{const x=Math.max(.01,Math.min(1,k*1.4-i*.08));o.scale.setScalar(x*(1.25-.25*x))});if(k>1.4){S.pk=0;DS14.props.children.forEach(o=>o.scale.setScalar(1))}}
  if(S.ph<4&&!ds14OK(S.rk&&S.ph===0&&t<S.e+1)&&S.ph!==5){S.br=S.ph<3?1:0;S.pk=0;S.ph=5;S.tp=t;emote(DS14.M[0],'다음에 또 만나요~',1.6,1);ds14Off();ds14Bar2(0);ds14Cap(0);DS14.X.forEach(P=>ds14Stick(P,0));ds14Free(S)}
  ds14Btn(S.ph===0&&S.at&&!S.pre&&t<S.at?`⭐ ${TC('다시봄')} · ${TCF('{0}초 뒤 시작',Math.ceil(S.at-t))}${d>20?` · ${Math.round(d)}m · ${TC('보러 가기')}`:''}`:d>45&&S.ph<3&&!S.pre?`⭐ ${TC('다시봄')} · ${TC('지금 공연 중')} · ${Math.round(d)}m · ${TC('보러 가기')}`:null);
