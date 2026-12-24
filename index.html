@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.13</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.14</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -477,22 +477,36 @@ const roadW=r=>r.t==='footway'&&r.n==='남대문시장길'?6.5:r.t==='footway'&&
  const ext=(r,atEnd)=>{const P=r.p,e=atEnd?P[P.length-1]:P[0],q=atEnd?P[P.length-2]:P[1];let dx=e[0]-q[0],dz=e[1]-q[1];const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const add=[];for(let s=12;s<400;s+=12){const x=e[0]+dx*s,z=e[1]+dz*s;add.push([x,z]);if(inB(x,z)<-30)break}if(atEnd)P.push(...add);else P.unshift(...add.reverse())};
  for(const[n,x,z]of[['소월로',-60,201],['소월로',-54,199],['남대문로',206,-194],['남대문로',204,-203]])for(const r of roads){if(r.n!==n)continue;const a=r.p[0],b=r.p[r.p.length-1];if(Math.hypot(b[0]-x,b[1]-z)<4&&inB(b[0],b[1])>8){ext(r,true);break}if(Math.hypot(a[0]-x,a[1]-z)<4&&inB(a[0],a[1])>8){ext(r,false);break}}}
 // v10.15 market lanes and footpaths are not painted over a carriageway (the road stays road where a path meets or crosses it)
-const ASPX=roads.filter(r=>!/footway|service|pedestrian|path/.test(r.t)&&r.p.length>1).map(r=>({p:r.p,w:roadW(r)/2})),onAsp=(x,z,m)=>ASPX.some(a=>{for(let i=0;i<a.p.length-1;i++)if(segDist(x,z,a.p[i],a.p[i+1])[0]<a.w+m)return true;return false});
+const ASPX=roads.filter(r=>!/footway|service|pedestrian|path/.test(r.t)&&r.p.length>1).map(r=>({p:r.p,w:roadW(r)/2,sw:(t=>/^(primary|secondary)$/.test(t)?3.4:/_link$/.test(t)?2.4:1.6)(r.t),b:r.p.reduce((b,q)=>[Math.min(b[0],q[0]),Math.max(b[1],q[0]),Math.min(b[2],q[1]),Math.max(b[3],q[1])],[1e9,-1e9,1e9,-1e9])})),PV22=!/[#&]pave=old/.test(location.hash),pvFar=(a,x,z,m)=>x<a.b[0]-m||x>a.b[1]+m||z<a.b[2]-m||z>a.b[3]+m,onAspF=(x,z,m)=>ASPX.some(a=>{if(pvFar(a,x,z,a.w+m))return false;for(let i=0;i<a.p.length-1;i++)if(segDist(x,z,a.p[i],a.p[i+1])[0]<a.w+m)return true;return false}),onSw=(x,z)=>PV22&&ASPX.some(a=>{if(pvFar(a,x,z,a.w+a.sw))return false;for(let i=0;i<a.p.length-1;i++)if(segDist(x,z,a.p[i],a.p[i+1])[0]<a.w+a.sw-.1)return true;return false}),aspNear=(x,z)=>{let bd=1e9,bx=1,bz=0;for(const a of ASPX){if(pvFar(a,x,z,a.w+Math.min(bd,30)))continue;for(let i=0;i<a.p.length-1;i++){const d=segDist(x,z,a.p[i],a.p[i+1])[0]-a.w;if(d<bd){bd=d;bx=a.p[i+1][0]-a.p[i][0];bz=a.p[i+1][1]-a.p[i][1]}}}const l=Math.hypot(bx,bz)||1;return[bd,bx/l,bz/l]},PVGF=gateFoot.map(([x,z])=>[GC[0]+(x-GC[0])*1.9,GC[1]+(z-GC[1])*1.9]),PVF=[market,plaza,PVGF].map(p=>({p,b:p.reduce((b,q)=>[Math.min(b[0],q[0]),Math.max(b[1],q[0]),Math.min(b[2],q[1]),Math.max(b[3],q[1])],[1e9,-1e9,1e9,-1e9])})),inF=(x,z)=>PVF.some(f=>x>=f.b[0]&&x<=f.b[1]&&z>=f.b[2]&&z<=f.b[3]&&pip(x,z,f.p)),onAsp=(x,z,m)=>ASPX.some(a=>{for(let i=0;i<a.p.length-1;i++)if(segDist(x,z,a.p[i],a.p[i+1])[0]<a.w+m)return true;return false});
 const asphalt=new Batch(),pave=new Batch();
 const roadNet=[];
 roads.forEach((r,ri)=>{
   if(r.sky)return;
-  let pts=r.p.map(p=>p.slice());const market=/footway|service|pedestrian|path/.test(r.t);
+  let pts=r.p.map(p=>p.slice());const market=/footway|service|pedestrian|path/.test(r.t),side=PV22&&r.t==='footway'&&!r.n,along=(x,z,i)=>{if(!side)return false;const a=pts[Math.max(0,Math.min(pts.length-2,i))],b=pts[Math.max(1,Math.min(pts.length-1,i+1))],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=aspNear(x,z);return q[0]<9&&Math.abs(q[1]*(b[0]-a[0])+q[2]*(b[1]-a[1]))/l>.8};
   // subdivide market lanes and give them a slight wobble, as real alleys bend between buildings
-  if(market){const out=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/6));for(let k=1;k<=n;k++){const t=k/n;let x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(k<n){const w=(hash(ri*31+i,k)-.5)*1.4;x+=-(b[1]-a[1])/L*w;z+=(b[0]-a[0])/L*w}out.push([x,z])}}pts=out}
-  const base=roadW(r),W=pts.map((_,i)=>market?base*(.72+.56*hash(ri,i)):base);
+  if(market){const out=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/6));for(let k=1;k<=n;k++){const t=k/n;let x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(k<n&&!(PV22&&onAspF(x,z,side?12:5))){const w=(hash(ri*31+i,k)-.5)*1.4;x+=-(b[1]-a[1])/L*w;z+=(b[0]-a[0])/L*w}out.push([x,z])}}pts=out}
+  const base=roadW(r),W=pts.map((p,i)=>market?base*(PV22&&onAspF(p[0],p[1],5)?1:.72+.56*hash(ri,i)):base);
   const B=market?pave:asphalt,y=market?.05:.03;roadNet.push({r,pts,W});
   const nrm=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;return[-dz/L,dx/L]};
   const L=[],Rr=[];
   for(let i=0;i<pts.length;i++){const n0=i>0?nrm(pts[i-1],pts[i]):nrm(pts[i],pts[i+1]),n1=i<pts.length-1?nrm(pts[i],pts[i+1]):n0;let nx=n0[0]+n1[0],nz=n0[1]+n1[1];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const sc=1/Math.max(.4,nx*n1[0]+nz*n1[1]),h=W[i]/2*sc;L.push([pts[i][0]+nx*h,y,pts[i][1]+nz*h]);Rr.push([pts[i][0]-nx*h,y,pts[i][1]-nz*h])}
   const uv=p=>[p[0]/4,p[2]/4];
-  for(let i=0;i<pts.length-1;i++){if(!market){B.quad(L[i],Rr[i],Rr[i+1],L[i+1],uv(L[i]),uv(Rr[i]),uv(Rr[i+1]),uv(L[i+1]),true);continue}const lp=(A,B2,t)=>[A[0]+(B2[0]-A[0])*t,A[1],A[2]+(B2[2]-A[2])*t];const nS=Math.max(1,Math.ceil(Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])/1.5));for(let k=0;k<nS;k++){const t0=k/nS,t1=(k+1)/nS,a0=lp(L[i],L[i+1],t0),b0=lp(Rr[i],Rr[i+1],t0),b1=lp(Rr[i],Rr[i+1],t1),a1=lp(L[i],L[i+1],t1),cx=(a0[0]+b0[0]+a1[0]+b1[0])/4,cz=(a0[2]+b0[2]+a1[2]+b1[2])/4;if(onAsp(cx,cz,-.2))continue;B.quad(a0,b0,b1,a1,uv(a0),uv(b0),uv(b1),uv(a1),true)}}
-  pts.forEach((p,i)=>{if(market&&onAsp(p[0],p[1],W[i]/2-.2))return;const rr=W[i]/2,c=[p[0],y-.004,p[1]];for(let k=0;k<10;k++){const a0=k/10*Math.PI*2,a1=(k+1)/10*Math.PI*2,q0=[p[0]+Math.cos(a0)*rr,y-.004,p[1]+Math.sin(a0)*rr],q1=[p[0]+Math.cos(a1)*rr,y-.004,p[1]+Math.sin(a1)*rr];B.tri(c,q0,q1,uv(c),uv(q0),uv(q1),true)}});
+  // PV22 (v10.250, 사용자 제보 2026-12-24 "도로옆의 보도 페이빙이 이상함"): 찻길 양옆에 폭이 일정한 보도 띠(큰길 3.4m, 연결로 2.4m, 이면도로 1.6m).
+  //  높이 .056은 뒤에서 이 묶음을 3.4cm 내리는 것(반실사 재질 교체)을 셈한 값: 바닥 채움(.01~.014)보다 위, 아스팔트(.03)보다 아래. 띠는 찻길 가장자리에서 시작해 아스팔트 밑에 겹쳐 깔리지 않는다.
+  //  기존 보도블록 묶음(pave)에 넣어 그리기 호출이 늘지 않고, 시대별 바닥 바꾸기도 그대로 따른다. 끄기 #pave=old
+  if(!market&&PV22){const sw=(t=>/^(primary|secondary)$/.test(t)?3.4:/_link$/.test(t)?2.4:1.6)(r.t),y2=.056,at=(i,d,sd)=>{const cx=pts[i][0],cz=pts[i][1],S=sd>0?L[i]:Rr[i],k=(W[i]/2+d)/(W[i]/2);return[cx+(S[0]-cx)*k,y2,cz+(S[2]-cz)*k]},lp=(A,B2,t)=>[A[0]+(B2[0]-A[0])*t,y2,A[2]+(B2[2]-A[2])*t],nA=sw>3?2:1;
+   for(let i=0;i<pts.length-1;i++){const nS=Math.max(1,Math.ceil(Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])/2.5));
+    for(const sd of[1,-1])for(let a=0;a<nA;a++){const d0=sw*a/nA,d1=sw*(a+1)/nA,A0=at(i,d0,sd),A1=at(i+1,d0,sd),B0=at(i,d1,sd),B1=at(i+1,d1,sd);
+     for(let k=0;k<nS;k++){const t0=k/nS,t1=(k+1)/nS,a0=lp(A0,A1,t0),b0=lp(B0,B1,t0),b1=lp(B0,B1,t1),a1=lp(A0,A1,t1),cx=(a0[0]+b0[0]+a1[0]+b1[0])/4,cz=(a0[2]+b0[2]+a1[2]+b1[2])/4;if(onAspF(cx,cz,-.25))continue;
+      if(sd>0)pave.quad(b0,a0,a1,b1,uv(b0),uv(a0),uv(a1),uv(b1),true);else pave.quad(a0,b0,b1,a1,uv(a0),uv(b0),uv(b1),uv(a1),true)}}
+    // 보도 띠 바깥과 바닥 채움(시장 바닥·광장 잔디·숭례문 둘레 돌바닥) 사이에 맨바닥이 16m 안으로 남으면 거기까지 보도블록으로 메운다(다른 찻길을 건너지는 않음)
+    for(const sd of[1,-1]){const A0=at(i,sw-.05,sd),A1=at(i+1,sw-.05,sd),B0=at(i,sw+1,sd),B1=at(i+1,sw+1,sd),G=[];
+     for(let k=0;k<=nS;k++){const t=k/nS,o=lp(A0,A1,t),e=lp(B0,B1,t);let ux=e[0]-o[0],uz=e[2]-o[2];const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;let g=0;
+      if(!inF(o[0],o[2]))for(let d=1;d<=16;d++){if(!inF(o[0]+ux*d,o[2]+uz*d))continue;let ok=true;for(let e=1;e<d&&ok;e++)if(onAspF(o[0]+ux*e,o[2]+uz*e,0))ok=false;if(ok){let lo=d-1,hi=d;for(let q=0;q<4;q++){const m=(lo+hi)/2;if(inF(o[0]+ux*m,o[2]+uz*m))hi=m;else lo=m}g=hi+.6}break}
+      G.push([o,[o[0]+ux*g,y2,o[2]+uz*g],g])}
+     for(let k=0;k<nS;k++){const P=G[k],Q=G[k+1];if(!P[2]&&!Q[2])continue;if(sd>0)pave.quad(P[1],P[0],Q[0],Q[1],uv(P[1]),uv(P[0]),uv(Q[0]),uv(Q[1]),true);else pave.quad(P[0],P[1],Q[1],Q[0],uv(P[0]),uv(P[1]),uv(Q[1]),uv(Q[0]),true)}}}}
+  for(let i=0;i<pts.length-1;i++){if(!market){B.quad(L[i],Rr[i],Rr[i+1],L[i+1],uv(L[i]),uv(Rr[i]),uv(Rr[i+1]),uv(L[i+1]),true);continue}const lp=(A,B2,t)=>[A[0]+(B2[0]-A[0])*t,A[1],A[2]+(B2[2]-A[2])*t];const nS=Math.max(1,Math.ceil(Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1])/1.5));for(let k=0;k<nS;k++){const t0=k/nS,t1=(k+1)/nS,a0=lp(L[i],L[i+1],t0),b0=lp(Rr[i],Rr[i+1],t0),b1=lp(Rr[i],Rr[i+1],t1),a1=lp(L[i],L[i+1],t1),cx=(a0[0]+b0[0]+a1[0]+b1[0])/4,cz=(a0[2]+b0[2]+a1[2]+b1[2])/4;if(onAsp(cx,cz,-.2)||onSw(cx,cz)||along(cx,cz,i))continue;B.quad(a0,b0,b1,a1,uv(a0),uv(b0),uv(b1),uv(a1),true)}}
+  pts.forEach((p,i)=>{if(market&&(onAsp(p[0],p[1],W[i]/2-.2)||onSw(p[0],p[1])||along(p[0],p[1],i-1)||along(p[0],p[1],i)))return;const rr=W[i]/2,c=[p[0],y-.004,p[1]];for(let k=0;k<10;k++){const a0=k/10*Math.PI*2,a1=(k+1)/10*Math.PI*2,q0=[p[0]+Math.cos(a0)*rr,y-.004,p[1]+Math.sin(a0)*rr],q1=[p[0]+Math.cos(a1)*rr,y-.004,p[1]+Math.sin(a1)*rr];B.tri(c,q0,q1,uv(c),uv(q0),uv(q1),true)}});
 });
 MKs('rd0');asphalt.mesh(M('#ffffff',{map:asphaltTex}));pave.mesh(M('#e9dfcf',{map:paveTex}));MKs('rd1');
 
