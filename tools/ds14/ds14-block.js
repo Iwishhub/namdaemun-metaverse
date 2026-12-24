@@ -291,7 +291,7 @@ function ds14Seat(S,P){// the free place in the outer rings that is nearest to w
  const G=S.G,g=P.g.position,s=(g.x-G.x)*G.lx+(g.z-G.z)*G.lz,f=(g.x-G.x)*G.dx+(g.z-G.z)*G.dz;const pf=(pos.x-G.x)*G.dx+(pos.z-G.z)*G.dz,ps=(pos.x-G.x)*G.lx+(pos.z-G.z)*G.lz,pa=Math.atan2(ps,pf),pr=Math.hypot(ps,pf);let b=null,bd=1e9;
  for(let k=0;k<22;k++){const r=k<11?8.3:9.9,a=-1.25+(k%11)*.25+(k<11?0:.12);if(S.seat[k]||(pr<13&&Math.abs(a-pa)<.3))continue;const[x,z]=ds14At(G,r*Math.cos(a)+.8,r*Math.sin(a));if(!free(x,z))continue;const d=Math.hypot(x-g.x,z-g.z);if(d<bd){bd=d;b=[x,z,k]}}return b}
 // one person becomes part of the audience; onlookers of the rite are handed over by its crowd code (cerClear), which leaves them alone until they are free again
-function ds14Take(S,P,t){const b=ds14Seat(S,P);if(!b)return 0;S.seat[b[2]]=1;S.seen.add(P);const g=P.g.position,h=P.czO&&P.czB?[P.czB[0],P.czB[1]]:[g.x,g.z];
+function ds14Take(S,P,t){const b=ds14Seat(S,P);if(!b)return 0;const g=P.g.position,h=P.czO&&P.czB?[P.czB[0],P.czB[1]]:[g.x,g.z];if(!ds14Dry(g.x,g.z,b[0],b[1])||!ds14Dry(h[0],h[1],b[0],b[1]))return 0;S.seat[b[2]]=1;S.seen.add(P);
  P.dj={st:'in',x:b[0],z:b[1],px:g.x,pz:g.z,ry:P.g.rotation.y,h,hr:P.g.rotation.y,pw:plazaWalkers.includes(P),t0:t,k:ds14Kind(P),o:rnd()};if(CZ_EX&&!CZ_EX.has(P)){CZ_EX.add(P);P.dj.cz=1;P.czO=P.czW=P.czT=P.czF=P.czR=P.czS=null;P.czJ=-1;P.czL=0}S.R.push(P);return 1}
 // the moment the rite is over: its onlookers turn to the stage and come over, a few seconds apart
 function ds14Crowd(S,t){const G=S.G,D=P=>Math.hypot(P.g.position.x-G.x,P.g.position.z-G.z),L=czPeople().filter(P=>P&&P.g&&(P.czO||P.czT)&&ds14Can(P,1)).sort((a,b)=>D(a)-D(b));let n=0;for(const P of L){if(n>=(COARSE?6:12))break;if(rnd()<.1||!ds14Take(S,P,t))continue;P.dj.t0=t+n*.25+rnd()*.6;P.dj.wt=1;n++}return n}
@@ -340,7 +340,21 @@ function ds14Gaze(dt,t){const S=DS14.S,P=player;if(!S||!P||S.ph>3||drive||ride||
 {const _mT=mTick;mTick=function(dt,t){_mT(dt,t);if(DS14.S)SAFE(()=>ds14Gaze(dt,DS14.manual?DS14.mt||t:t))}}
 // --- the show
 // a place to walk in from; while a rite is still on it lies outside the square of the rite
-function ds14Far(x,z,a,b,R){let q=e9Spawn(x,z,a,b);if(R)for(let i=0;i<14&&czOut(q[0],q[1])<2;i++)q=e9Spawn(x,z,a,b);return q}
+// nobody of this show crosses a road (user, 12-24): the group and its audience come from and go back to the stage's own side, along lines that touch no carriageway.
+// There is no crossing near the stage, so people on the far side are not called over. Straight line of dry ground between two points:
+const ds14Road=(x,z)=>onAsph(x,z)||!!(window.XW25&&XW25.road(x,z));// all asphalt, and the shared rule for pedestrians (XW25); no crosswalk is within reach of the stage
+function ds14Dry(ax,az,bx,bz){const l=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(l/.8));for(let i=0;i<=n;i++)if(ds14Road(ax+(bx-ax)*i/n,az+(bz-az)*i/n))return false;return true}
+function ds14Kerb(x,z){return ds14Road(x,z)||ds14Road(x+1,z)||ds14Road(x-1,z)||ds14Road(x,z+1)||ds14Road(x,z-1)}
+// one step like e9StepTo, but never from the pavement onto a carriageway
+function ds14Step(P,tx,tz,sp,dt,r){const g=P.g,p=g.position,dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz);if(l<(r||.35)){animate(P,0,dt);return true}
+ const a0=Math.atan2(dx,dz),st=Math.min(l,sp*dt),on=ds14Road(p.x,p.z),wet=(a,k)=>!on&&ds14Road(p.x+Math.sin(a)*k,p.z+Math.cos(a)*k);let a=null;for(const o of[0,.5,-.5,1,-1,1.6,-1.6]){const x=a0+o;if(free(p.x+Math.sin(x)*.6,p.z+Math.cos(x)*.6)&&!wet(x,.6)){a=x;break}}
+ if(a==null){if(wet(a0,st+.05)){animate(P,0,dt);return false}a=a0}p.x+=Math.sin(a)*st;p.z+=Math.cos(a)*st;g.rotation.y+=wrapA(a-g.rotation.y)*Math.min(1,dt*6);animate(P,sp,dt);return false}
+// where somebody of the show appears or disappears: like e9Spawn (out of sight if possible, a clear walk to the target), on the same side of the road; R: also outside the rite square
+function ds14Far(tx,tz,a,b,R,away){let best=null;const a0=rnd()*6.283,ax=tx-pos.x,az=tz-pos.z,al=Math.hypot(ax,az)||1;
+ for(const M of[b,b+14]){for(let k=0;k<36;k++){const q=a0+k*.17453,sx=Math.sin(q),sz=Math.cos(q);let r=0;while(r<M&&free(tx+sx*(r+1),tz+sz*(r+1))&&!ds14Kerb(tx+sx*(r+1),tz+sz*(r+1))&&!(R&&czOut(tx+sx*(r+1),tz+sz*(r+1))<2))r++;if(r<4)continue;
+   const rr=r>=a?a+rnd()*(r-a):r,x=tx+sx*rr,z=tz+sz*rr,v=e9InView(x,z),sc=Math.min(rr,b)+(v?0:30)+(Math.hypot(x-pos.x,z-pos.z)>=a*.8?40:0)+(away&&(sx*ax+sz*az)/al>.2?25:0);if(!best||sc>best[2])best=[x,z,sc,v]}
+  if(best&&!best[3])break}
+ return best?[best[0],best[1]]:[tx,tz]}
 function ds14Start(t,R){const G=ds14Geo();const S={G,t0:t,ph:0,tp:t,bar:-1,R:[],X:[],nx:t+3,seen:new Set(),seat:[],said:new Set()};DS14.S=S;DS14.n++;if(R){S.rk=R.k;S.e=R.e;S.at=R.e+DSGAP;S.nx=Math.max(t,R.e)+2;S.pre=t<R.e?1:0}
  DS14.M.forEach((P,i)=>{const[sx,sz]=ds14Far(G.x,G.z,16,R?20:24,R);P.g.position.set(sx,0,sz);P.g.visible=true;P.ph=rnd()*6;P.dsIn=t+i*.7});
  const p=DS14.props;p.visible=!S.pre;p.children.forEach(o=>{o.scale.setScalar(1);const s=o.userData.s;const[x,z]=s>7?ds14At(G,0,0):Math.abs(s)===2?ds14At(G,-1.5,s*1.95):ds14At(G,-.5,s*3.35);o.position.set(x,0,z);o.rotation.y=G.ry-(Math.abs(s)===2?s*.1:0)});
@@ -381,7 +395,7 @@ function ds14Det(c){if(c.ds14)return c.ds14;const G=ds14Geo(),RR=a=>{const k=Mat
  while(s<=c.L){let q=srPt(c,s);if(!ins(q[0],q[1])){s+=.5;continue}let e=s;while(e<c.L&&(q=srPt(c,e+.5),ins(q[0],q[1])))e+=.5;const A=Math.max(0,s-9),B=Math.min(c.L,e+9),N=Math.round((B-A)/.5);let best=null;
   for(const sg of[1,-1]){const p0=srPt(c,s),p1=srPt(c,e),a0=ang(p0[0],p0[1]);let da=wrapA(ang(p1[0],p1[1])-a0);if(da*sg<0)da+=sg*6.2832;const L=[];for(let i=0;i<=N;i++){const u=A+(B-A)*i/N;if(u<=s||u>=e){L.push(srPt(c,u).slice());continue}const a=a0+da*(u-s)/(e-s),r=RR(a);L.push(ds14At(G,Math.cos(a)*r,Math.sin(a)*r))}
    for(let k=0;k<160;k++)for(let i=1;i<N;i++){let x=(L[i-1][0]+L[i+1][0])/2,z=(L[i-1][1]+L[i+1][1])/2;const a=ang(x,z),r=RR(a),d=Math.hypot(x-G.x,z-G.z);if(d<r){x=G.x+(x-G.x)*r/d;z=G.z+(z-G.z)*r/d}L[i]=[x,z]}
-   const cum=[0];let bad=0;for(let i=1;i<=N;i++){cum.push(cum[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));if(!free(L[i][0],L[i][1]))bad++}const sc=cum[N]+bad*20;if(!best||sc<best.sc)best={A,B,L,cum,sc,bad,sg}}
+   const cum=[0];let bad=0;for(let i=1;i<=N;i++){cum.push(cum[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));if(!free(L[i][0],L[i][1])||ds14Road(L[i][0],L[i][1]))bad++}const sc=cum[N]+bad*20;if(!best||sc<best.sc)best={A,B,L,cum,sc,bad,sg}}
   out.push(best);s=e+1}
  return c.ds14=out}
 function ds14DetPt(D,s){const u=Math.max(0,Math.min(1,(s-D.A)/(D.B-D.A)))*D.cum[D.cum.length-1];let i=1;while(i<D.cum.length-1&&D.cum[i]<u)i++;const f=(u-D.cum[i-1])/((D.cum[i]-D.cum[i-1])||1),a=D.L[i-1],b=D.L[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
@@ -438,7 +452,7 @@ function ds14Shoot(S,dt,t){const u=t-S.tp,F=S.fm,lead=DS14.M[0];let all=1;
  const c=S.cd==null?-1:t-S.cd,shot=c>2.95?1:0;if(shot&&!S.l2){S.l2=1;ds14Duo(S,t)}
  for(const[P,q]of S.F){const g=P.g;let ar;
   if(q.kind==='me'){const dx=q.x-pos.x,dz=q.z-pos.z,l=Math.hypot(dx,dz);ar=q.in||l<.08;if(!ar){const st=Math.min(l,(u>6?3.2:1.7)*dt),h=Math.atan2(dx,dz);pos.x+=dx/l*st;pos.z+=dz/l*st;heading+=wrapA(h-heading)*Math.min(1,dt*8);g.position.x=pos.x;g.position.z=pos.z;P.guTurn=0;g.rotation.y=heading;animate(P,1.7,dt)}else{heading+=wrapA(F.a+(q.ra||0)-heading)*Math.min(1,dt*5);g.rotation.y=heading;P.guIdle=1}}
-  else{ar=q.in;if(!ar){ar=e9StepTo(P,q.x,q.z,(P.age8==='senior'?1.25:1.7)*(u>5?1.5:1),dt,.13);if(!ar&&u>7.5){g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4);ar=Math.hypot(q.x-g.position.x,q.z-g.position.z)<.15}}else{animate(P,0,dt);g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4)}}
+  else{ar=q.in;if(!ar){ar=ds14Step(P,q.x,q.z,(P.age8==='senior'?1.25:1.7)*(u>5?1.5:1),dt,.13);if(!ar&&u>7.5){g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4);ar=Math.hypot(q.x-g.position.x,q.z-g.position.z)<.15}}else{animate(P,0,dt);g.position.x+=(q.x-g.position.x)*Math.min(1,dt*4);g.position.z+=(q.z-g.position.z)*Math.min(1,dt*4)}}
   if(ar){if(!q.in){q.in=1;q.t=t}g.rotation.y+=wrapA(F.a+(q.ra!=null?q.ra:-q.o*.035)-g.rotation.y)*Math.min(1,dt*5);
    if(c>.15+q.wd){const id=q.ps[shot];if(q.id!==id){q.id=id;q.pt=t}const w=Math.min(1,(t-q.pt)/.5),e=w*w*(3-2*w);const pp=q.kind==='me'&&GU_P?GU_P.pp:ds14Pose(id);guApply(P,pp,e,t);ds14Flip(P,pp);q.pu=typeof id==='object'?id.pu:/heart|manse|sun|sprout/.test(id)?.3:0}
    else{pose(P,q.kind==='npc'&&(P.ph*7|0)%4===0?'laugh':'look',t);P.head.rotation.y*=.35;q.pu=0}
@@ -509,8 +523,8 @@ function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position
  EV9.next=Math.max(EV9.next||0,t+30);
  const M=DS14.M,lead=M[0];
  // crowd extras: walk in at their own time, then watch; at the end they drift away
- for(const P of S.X){const D=P.dx;if(S.ph===5){if(!P.g.visible)continue;const ar=e9StepTo(P,D.sx,D.sz,1.3,dt,.6);phoneOf(P,false);if(ar||(!e9InView(P.g.position.x,P.g.position.z)&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)>18))P.g.visible=false;continue}
-  if(t<D.at){animate(P,0,dt);continue}if(!D.in){if(e9StepTo(P,D.x,D.z,1.35,dt,.35))D.in=1;if(S.ph<4)ds14Round(P,D.x,D.z,dt,G);continue}
+ for(const P of S.X){const D=P.dx;if(S.ph===5){if(!P.g.visible)continue;const ar=ds14Step(P,D.sx,D.sz,1.3,dt,.6);phoneOf(P,false);if(ar||(!e9InView(P.g.position.x,P.g.position.z)&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)>18))P.g.visible=false;continue}
+  if(t<D.at){animate(P,0,dt);continue}if(!D.in){if(ds14Step(P,D.x,D.z,1.35,dt,.35))D.in=1;if(S.ph<4)ds14Round(P,D.x,D.z,dt,G);continue}
   if(S.ph===4&&S.F&&S.F.has(P))continue;
   const w=Math.atan2(G.x-P.g.position.x,G.z-P.g.position.z);P.g.rotation.y+=wrapA(w-P.g.rotation.y)*Math.min(1,dt*3);
   if(S.ph===2&&t>=S.tp)ds14React(P,D.k,t-S.tp,t,D.cp);else if(S.ph===3){ds14Stick(P,0);pose(P,D.cp<.25?'cheer':'clap',t*(P.age8==='senior'?1:1.4)+D.cp*3)}else pose(P,'look',t);if(S.ph!==2||D.k==='film'||D.k==='beat')ds14Look(P,G.x,G.z)}
@@ -518,9 +532,9 @@ function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position
  if(S.ph<3&&S.R.length<(COARSE?4:8)&&S.nx<t){S.nx=t+(COARSE?2.2:1.1)+rnd()*.8;ds14Join(S,t)}
  for(let i=S.R.length-1;i>=0;i--){const P=S.R[i],J=P.dj;if(!J||!P.g.visible){if(J)ds14Drop(P);S.R.splice(i,1);continue}ds14Hold(P,t);if(S.ph===4&&S.F&&S.F.has(P)){continue}
   if(J.wt&&t<J.t0){P.g.rotation.y+=wrapA(Math.atan2(G.x-P.g.position.x,G.z-P.g.position.z)-P.g.rotation.y)*Math.min(1,dt*3);pose(P,'look',t)}
-  else if(J.st==='in'){if(e9StepTo(P,J.x,J.z,(P.age8==='senior'?1.05:P.age8==='child'?1.7:1.4)*(J.wt?1.4:1),dt,.35)||t-J.t0>(J.wt?75:32))J.st='on';if(S.ph<4)ds14Round(P,J.x,J.z,dt,G)}
+  else if(J.st==='in'){if(ds14Step(P,J.x,J.z,(P.age8==='senior'?1.05:P.age8==='child'?1.7:1.4)*(J.wt?1.4:1),dt,.35)||t-J.t0>(J.wt?75:32))J.st='on';if(S.ph<4)ds14Round(P,J.x,J.z,dt,G)}
   else if(J.st==='on'){const w=Math.atan2(G.x-P.g.position.x,G.z-P.g.position.z);P.g.rotation.y+=wrapA(w-P.g.rotation.y)*Math.min(1,dt*3);if(S.ph===2&&t>=S.tp)ds14React(P,J.k,t-S.tp,t,J.o);else if(S.ph===3){ds14Stick(P,0);pose(P,J.o<.2?'cheer':'clap',t*(P.age8==='senior'?1:1.4)+J.o*3)}else pose(P,'look',t);if(S.ph!==2||J.k==='film'||J.k==='beat')ds14Look(P,G.x,G.z)}
-  else{const h=ds14Home(P);J.ot=J.ot||t;if(e9StepTo(P,h[0],h[1],1.35,dt,.3)||t-J.ot>(J.wt?70:30)||(t-J.ot>4&&!e9InView(P.g.position.x,P.g.position.z)&&!e9InView(h[0],h[1]))){ds14Drop(P);S.R.splice(i,1);continue}}
+  else{const h=ds14Home(P);J.ot=J.ot||t;if(ds14Step(P,h[0],h[1],1.35,dt,.3)||t-J.ot>(J.wt?70:30)||(t-J.ot>4&&!e9InView(P.g.position.x,P.g.position.z)&&!e9InView(h[0],h[1]))){ds14Drop(P);S.R.splice(i,1);continue}}
   ds14Keep(P)}
  if(S.ph===2&&t>=S.tp&&d<34)ds14Chat(S,t);
  // name tags while they introduce themselves and between verses; the caption once when the song starts
@@ -532,7 +546,7 @@ function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position
  // petals over the stage from the chorus to the end of the applause
  {const on=(S.ph===2&&u>8*DSBAR)||S.ph===3||S.ph===4,A=DS14.pt.geometry.attributes.position;if(on||S.pet){S.pet=on?1:0;DS14.pt.parent.position.set(G.x,0,G.z);DS14.pv.forEach((v,i)=>{if(!on){A.array[i*3+1]=-9;return}v[1]-=v[4]*dt;if(v[1]<.05)v[1]=3.4+rnd();A.setXYZ(i,v[0]+.3*Math.sin(t*1.1+v[3]),v[1],v[2]+.25*Math.cos(t*.9+v[3]))});A.needsUpdate=true}}
  if(S.ph===0){// members walk up to their line, one after another
-  let all=1;M.forEach((P,i)=>{if(t<P.dsIn){all=0;return}const[x,z]=ds14Slot(i,0,G);const l=S.at?Math.hypot(P.g.position.x-x,P.g.position.z-z)/Math.max(.5,S.at-1.2-t):0;if(!e9StepTo(P,x,z,Math.max(1.45,Math.min(2.1,l)),dt,.3))all=0;else{P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4);pose(P,'look',t)}});
+  let all=1;M.forEach((P,i)=>{if(t<P.dsIn){all=0;return}const[x,z]=ds14Slot(i,0,G);const l=S.at?Math.hypot(P.g.position.x-x,P.g.position.z-z)/Math.max(.5,S.at-1.2-t):0;if(!ds14Step(P,x,z,Math.max(1.45,Math.min(2.1,l)),dt,.3))all=0;else{P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4);pose(P,'look',t)}});
   if((all||u>28)&&t>=(S.at||0)){S.ph=1;S.tp=t;ds14Emit(G);M.forEach((P,i)=>{const[x,z]=ds14Slot(i,0,G);P.g.position.set(x,0,z);P.g.rotation.y=G.ry})}return}
  if(S.ph===1){// hello: a bow, two lines, a wave
   M.forEach((P,i)=>{pose(P,u<1.6?'bow':u>3.2?'wave':'look',t+i*.3);P.g.rotation.y+=wrapA(G.ry-P.g.rotation.y)*Math.min(1,dt*4)});
@@ -557,8 +571,8 @@ function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position
   if(u>4.5){S.tp=t;if(d<18&&!drive&&!ride&&!SHOW&&!MPH){S.ph=4;ds14Form(S,t)}else{S.ph=5;ds14Free(S)}}return}
  if(S.ph===4){if(!ds14Shoot(S,dt,t)){S.ph=5;S.tp=t;ds14PhotoOff(S)}return}
  // leave: wave, walk off out of sight, then pack away
- if(!S.ex){M.forEach(P=>guOff(P));S.ex=M.map(P=>e9Spawn(P.g.position.x,P.g.position.z,18,26,1));M.forEach(P=>emote(P,'👋',1,1))}
- let gone=1;M.forEach((P,i)=>{if(!P.g.visible)return;if(u<1.2){pose(P,'wave',t);return}const ar=e9StepTo(P,S.ex[i][0],S.ex[i][1],1.35,dt,.5),g=P.g.position;if(ar||(!e9InView(g.x,g.z)&&Math.hypot(g.x-pos.x,g.z-pos.z)>16))P.g.visible=false;else gone=0});
+ if(!S.ex){M.forEach(P=>guOff(P));S.ex=M.map(P=>ds14Far(P.g.position.x,P.g.position.z,18,26,0,1));M.forEach(P=>emote(P,'👋',1,1))}
+ let gone=1;M.forEach((P,i)=>{if(!P.g.visible)return;if(u<1.2){pose(P,'wave',t);return}const ar=ds14Step(P,S.ex[i][0],S.ex[i][1],1.35,dt,.5),g=P.g.position;if(ar||(!e9InView(g.x,g.z)&&Math.hypot(g.x-pos.x,g.z-pos.z)>16))P.g.visible=false;else gone=0});
  if(DS14.props.visible&&!e9InView(G.x,G.z))DS14.props.visible=false;
  if((gone&&S.X.every(P=>!P.g.visible)&&!S.R.length)||u>(S.R.some(P=>P.dj&&P.dj.wt)?75:40))ds14End()}
 // a fan copying the moves: the hook and the easy steps only, softer and a little behind the beat
