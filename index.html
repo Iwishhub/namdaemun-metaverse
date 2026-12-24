@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.5</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v11.6</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -2335,6 +2335,7 @@ function openShop(s){curFeat=null;$('#kidbox').hidden=true;$('#quiz').hidden=tru
   $('#ccat').textContent=TC(CATNAME[s.cat]||s.cat);$('#ctitle').textContent=s.n;$('#cphoto').innerHTML='';$('#tips').hidden=true;
   $('#cdesc').textContent=s.eraStall?TC({'1897':'1899년 선혜청 창내장의 점포 구성(어물전 36, 담배 22, 쌀 14, 행상 10, 과일 3, 생선 3곳)에 맞춰 중앙 거리에 놓은 좌판입니다. 자리와 모습은 연출이며, 물건은 그 무렵 시장의 대표 품목입니다.','1950':'한국전쟁 뒤 점포가 불타 노점 500여 곳이 장사를 이어 가던 때의 천막 노점입니다. 자리와 모습은 연출이며, 물건은 기사와 상인 증언에 나오는 그 시절 품목입니다.','1970':'의류 도매로 북적이던 1970년대 거리의 리어카 노점입니다. 자리와 모습은 연출이며, 물건은 그 시절 남대문시장의 대표 의류입니다.'}[s.era8]):s.stall?TC('남대문시장 중앙 거리의 길거리 음식 노점입니다. 노점 위치와 모습은 연출이고, 메뉴와 가격은 근처 가게의 실제 메뉴와 후기로 조사한 시세입니다.'):TC(CATSRC[s.cat]?'OpenStreetMap에 실제 위치로 등록된 가게입니다. 아래는 블로그·기사로 조사한 메뉴와 가격입니다.':'OpenStreetMap에 실제 위치로 등록된 가게입니다.');
   renderGoods(s.cat);$('#cnote').textContent=s.stall||s.eraStall?'':TC('가게 이름과 위치: © OpenStreetMap 기여자');card.hidden=false}
+const CD12={k:null,min:0};
 const closeCard=()=>{card.hidden=true;openKey=null;hagOpen=null;curFeat=null};
 function renderQuiz(f,ans){const Q=QUIZ[f.id],el=$('#quiz');if(!Q){el.hidden=true;return}
   const i=Q.findIndex((_,k)=>!quizOk.has(f.id+k));const k=ans?ans.k:(i<0?Q.length-1:i),q=Q[k];
@@ -10928,7 +10929,8 @@ function tickBody(){
   let best=null,bd=7;for(const fe of FEAT){if(!inEra(fe))continue;const d=Math.hypot(fe.px-pos.x,fe.pz-pos.z)*(fe.id==='gate'?.5:1);if(d<bd){bd=d;best={f:fe,key:fe}}}
   if(!best&&window.__in)best=inNear();{const nf=window.__nearF&&window.__nearF();if(nf)best=nf}if(!best&&!window.__in){bd=4.5;for(const sh of shops){if((sh.era8||'now')!==era)continue;const d=Math.hypot(sh.px-pos.x,sh.pz-pos.z);if(d<bd){bd=d;best={s:sh,key:sh}}}}
   if((best&&best.key)!==(near&&near.key)){near=best;if(near){prompt.innerHTML='';const k=document.createElement('kbd');k.textContent=matchMedia('(pointer:coarse)').matches?tr('탭'):'E';prompt.append(k,near.f?tf('알아보기',fN(near.f),`${near.f.name} 알아보기`):tf('구경하기',near.s.n,`${near.s.n} 구경하기`));prompt.hidden=false}else prompt.hidden=true}
-  if(!card.hidden&&openPos&&Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z)>30)closeCard();
+  if(!card.hidden&&openPos){const d=Math.hypot(openPos[0]-pos.x,openPos[1]-pos.z);if(CD12.k!==openPos){CD12.k=openPos;CD12.min=d}else if(d<CD12.min)CD12.min=d;
+   const R=curFeat?(curFeat.id==='gate'?30:20):12;if(d>Math.max(R,CD12.min+8))closeCard()}
   // camera with wall avoidance
   tgt.set(pos.x,(player&&player.gu&&!drive?Math.max(.75,Math.min(1.1,(player.guH||1.4)*.72)):1.45)+(pos.y-(window.SKW&&SKW.on?SKW.y:0))*.5+(window.SKW&&SKW.on?SKW.y:0),pos.z);camDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   const dist2=drive||ride?Math.max(dist,((drive?drive.c.g:rideCar())||{userData:{}}).userData.seats?17:11):dist;const want=camClear(tgt,camDir,dist2);camD+= (want-camD)*Math.min(1,dt*(want<camD?25:4));if(want<camD-.5)camD=want;
