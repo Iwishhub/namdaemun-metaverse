@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const p=await b.newPage({viewport:{width:640,height:400}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/cdnjs.cloudflare.com.*three/,r=>r.fulfill({path:'/mnt/project-files/namdaemun/char12/viewer/three.min.js',contentType:'text/javascript'}));
 await p.route(/fonts\.googleapis|fonts\.gstatic|emqx|abacus/,r=>r.abort());
-await p.goto('http://localhost:8825/index.html');await p.waitForTimeout(12000);await p.evaluate(()=>{const b=document.querySelector('button[data-l=ko]');if(b)b.click()});await p.waitForTimeout(1000);await p.getByText('여자 청년').first().evaluate(e=>e.click()).catch(()=>{});await p.waitForTimeout(5000);
+await p.goto('http://localhost:8825/index.html',{timeout:120000,waitUntil:'domcontentloaded'});await p.waitForTimeout(12000);await p.evaluate(()=>{const b=document.querySelector('button[data-l=ko]');if(b)b.click()});await p.waitForTimeout(1000);await p.getByText('여자 청년').first().evaluate(e=>e.click()).catch(()=>{});await p.waitForTimeout(5000);
 const E=s=>p.evaluate(s=>__EV2(s),s);
 if(process.env.ERA&&process.env.ERA!=='now'){await p.evaluate(e=>__T.era(e),process.env.ERA);await p.waitForTimeout(5000)}
 const FPS=+(process.env.FPS||30),SEC=+(process.env.SEC||60);
