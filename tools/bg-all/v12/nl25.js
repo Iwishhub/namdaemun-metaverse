@@ -52,13 +52,14 @@ if(NL25.on&&window.BG17&&BG17.on&&BG17.bay)try{(()=>{
   for(const q of L){if(q[4]!==3||!q[5]||!q[7]||hash(Math.round(q[0]*3),Math.round(q[1]*3)+41)>.5)continue;if(pick.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<12))continue;pick.push(q)}
   LP['1897']=pick;NL25.n.lamp=pick.length;if(!pick.length)return;
   const P=[],N=[],C=[],H=[],v=new THREE.Vector3(),m4=new THREE.Matrix4(),n3=new THREE.Matrix3(),qt=new THREE.Quaternion(),eu=new THREE.Euler(),sc=new THREE.Vector3(),tr=new THREE.Vector3(),col=new THREE.Color(),F=new THREE.Matrix4();
-  const GEO={b:new THREE.BoxGeometry(1,1,1).toNonIndexed(),h:new THREE.CylinderGeometry(1,1,1,6).toNonIndexed(),t:new THREE.CylinderGeometry(.55,1,1,6).toNonIndexed()};
+  // 등 하나 42삼각형(v12.0 칠패 삼각형 한도로 72에서 줄임): 몸통과 술은 위아래 뚜껑 없는 통, 덮개는 뾰족한 뿔
+  const GEO={b:new THREE.BoxGeometry(1,1,1).toNonIndexed(),h:new THREE.CylinderGeometry(1,1,1,6,1,true).toNonIndexed(),t:new THREE.CylinderGeometry(0,1,1,6,1,true).toNonIndexed(),s:new THREE.CylinderGeometry(1,1,1,3,1,true).toNonIndexed()};
   const put=(k,x,y,z,sx,sy,sz,c)=>{const ge=GEO[k],p=ge.attributes.position,n=ge.attributes.normal;m4.compose(tr.set(x,y,z),qt.setFromEuler(eu.set(0,0,0)),sc.set(sx,sy,sz)).premultiply(F);n3.getNormalMatrix(m4);col.set(c);
    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m4);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z);C.push(col.r,col.g,col.b)}};
   // 자리의 x는 벽에서 멀어지는 쪽. 벽에 박은 나무 팔, 지붕 모양 덮개, 한지 몸통(밝은 색 = 밤에 켜짐), 술
   pick.forEach(([x,z,nx,nz],i)=>{const o=.62+hash(i,43)*.1,y=2.02+hash(i,47)*.12;F.makeRotationY(Math.atan2(-nz,nx));F.setPosition(x,0,z);
    put('b',o/2+.02,y+.44,0,o+.1,.045,.045,'#4a3424');put('t',o,y+.3,0,.15,.14,.15,'#3a2a1e');
-   put('h',o,y+.07,0,.125,.34,.125,'#fff0c8');put('b',o,y-.17,0,.03,.16,.03,'#a8322a');H.push(x+nx*o,y+.07,z+nz*o)});
+   put('h',o,y+.07,0,.125,.34,.125,'#fff0c8');put('s',o,y-.17,0,.02,.16,.02,'#a8322a');H.push(x+nx*o,y+.07,z+nz*o)});
   const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ge.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));ge.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
   lampM=new THREE.MeshLambertMaterial({vertexColors:true});lampM.onBeforeCompile=sh=>{sh.uniforms.nlK=NK;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float nlK;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vec3(1.,.74,.4)*step(.9,vColor.r)*(.12+1.25*nlK);')};lampM.customProgramCacheKey=()=>'nl25lamp';
   const m=new THREE.Mesh(ge,lampM);m.name='nl25lamp';grp.add(m);for(const k in GEO)GEO[k].dispose();
