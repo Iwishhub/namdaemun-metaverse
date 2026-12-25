@@ -21,14 +21,14 @@ const fxTick=dt=>{for(const f of FX){if(!f.m.visible)continue;f.t+=dt;if(f.t>f.l
 FD20.clearFx=()=>{for(const f of FX){scene.remove(f.m);f.m.material.dispose()}FX.length=0};
 const rnd1=()=>Math.random()-.5;
 const free=o=>o&&o.traverse(m=>{if(m.geometry)m.geometry.dispose()});
-const WORD=F=>{const n=F.n;return F.o.gum||F.d.gum?'질겅질겅':/꽈배기|엿|곶감|떡(?!볶)/.test(n)&&!/붕어|호떡|빈대/.test(n)?'쫄깃쫄깃!':/튀김|군만두|비스킷|빈대떡|초콜릿/.test(n)?'바삭!':F.d.nood?'후루룩!':/떡볶이|무침|조림/.test(n)?'매콤해요!':/배|과일/.test(n)&&!/꽈배/.test(n)?'아삭, 달아요!':F.k==='drink'?(/생수|두유/.test(n)?'꿀꺽꿀꺽':'호로록'):/호떡|붕어빵|찐빵|캔디/.test(n)?'달콤해요!':'냠냠'};
-try{Object.assign(I18N.CT,{'질겅질겅':['Chew, chew','くちゃくちゃ','嚼嚼'],'쫄깃쫄깃!':['So chewy!','もちもち!','好有嚼劲!'],'바삭!':['Crunch!','サクッ!','酥脆!'],'후루룩!':['Slurp!','ずるずる!','吸溜!'],'매콤해요!':['Nice and spicy!','ピリ辛!','香辣!'],'아삭, 달아요!':['Crisp and sweet!','シャキッ、甘い!','又脆又甜!'],'꿀꺽꿀꺽':['Gulp, gulp','ごくごく','咕咚咕咚'],'호로록':['Sip','ずずっ','啜一口'],'달콤해요!':['So sweet!','甘い!','好甜!'],'후~ 후~':['Phew, hot!','ふー、ふー','呼~呼~'],'잘 먹었다!':['That was good!','おいしかった!','真好吃!']})}catch(e){}
+const WORD=F=>{const n=F.n;return F.o.gum||F.d.gum?'질겅질겅':/꽈배기|엿|곶감|인절미|떡(?!볶)/.test(n)&&!/붕어|호떡|빈대/.test(n)?'쫄깃쫄깃!':/튀김|군만두|비스킷|빈대떡|초콜릿|달고나/.test(n)?'바삭!':F.d.nood?'후루룩!':/떡볶이|무침|조림/.test(n)?'매콤해요!':/배|과일/.test(n)&&!/꽈배/.test(n)?'아삭, 달아요!':F.k==='drink'?(/생수|두유/.test(n)?'꿀꺽꿀꺽':'호로록'):/호떡|붕어빵|찐빵|캔디/.test(n)?'달콤해요!':'냠냠'};
+try{Object.assign(I18N.CT,{'질겅질겅':['Chew, chew','くちゃくちゃ','嚼嚼'],'쓱쓱 비벼요!':['Mix it up!','まぜまぜ!','拌一拌!'],'쫄깃쫄깃!':['So chewy!','もちもち!','好有嚼劲!'],'바삭!':['Crunch!','サクッ!','酥脆!'],'후루룩!':['Slurp!','ずるずる!','吸溜!'],'매콤해요!':['Nice and spicy!','ピリ辛!','香辣!'],'아삭, 달아요!':['Crisp and sweet!','シャキッ、甘い!','又脆又甜!'],'꿀꺽꿀꺽':['Gulp, gulp','ごくごく','咕咚咕咚'],'호로록':['Sip','ずずっ','啜一口'],'달콤해요!':['So sweet!','甘い!','好甜!'],'후~ 후~':['Phew, hot!','ふー、ふー','呼~呼~'],'잘 먹었다!':['That was good!','おいしかった!','真好吃!']})}catch(e){}
 const drop=R=>{if(!R||R.gone)return;R.gone=1;for(const o of[R.obj,R.tool,R.dish,R.aid,R.gumB])if(o){if(o.parent)o.parent.remove(o);free(o)}for(const c of R.hid||[])c.visible=true;const P=R.P;for(const A of P.arms){A.rotation.set(0,0,0);if(A.el)A.el.rotation.set(0,0,0)}P.head.rotation.x=P.head.rotation.z=0;try{chewMouth(P.head,0,false)}catch(e){}try{h50Face(P,null)}catch(e){}};
 // a little larger than life, so the food reads on a small screen
 const big=F=>{const k=F.k==='dish'?1.24:F.k==='drink'?1.30:F.k==='stick'?1.25:F.d.two?1.2:1.36,d=F.d,g=m=>{if(m)m.traverse(o=>{if(o.geometry)o.geometry.scale(k,k,k);if(o!==m)o.position.multiplyScalar(k)})},all=m=>{if(m){g(m);m.position.multiplyScalar(k)}};
  all(d.body);(d.still||[]).forEach(all);(d.m||[]).forEach(all);if(d.V){all(d.V.m);all(d.fix);(d.pcs||[]).forEach(all);d.V.top*=k;d.V.rad*=k}for(const q of['y0','y1','r','L','two','h','R'])if(d[q])d[q]*=k;for(const q of['straw','dip','at'])if(d[q])d[q]=d[q].map(v=>v*k);return F};
 // one mesh out of many (for other people: fewer things to draw)
-const melt=L=>{const A={p:[],c:[],i:[],n:0},v=new V3(),out=[];for(const m of L){m.updateMatrixWorld(true);m.traverse(o=>{if(!o.isMesh)return;if(o.material.transparent||!o.geometry.attributes.color){return}const p=o.geometry.attributes.position,c=o.geometry.attributes.color;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);A.p.push(v.x,v.y,v.z);A.c.push(c.array[i*3],c.array[i*3+1],c.array[i*3+2])}for(const i of o.geometry.index.array)A.i.push(A.n+i);A.n+=p.count;o.geometry.dispose()})}return FD20.mesh(A,1)};
+const melt=L=>{const A={p:[],c:[],i:[],n:0},v=new V3(),out=[];for(const m of L){m.updateMatrixWorld(true);m.traverse(o=>{if(!o.isMesh||!o.visible)return;if(o.material.transparent||!o.geometry.attributes.color){return}const p=o.geometry.attributes.position,c=o.geometry.attributes.color;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);A.p.push(v.x,v.y,v.z);A.c.push(c.array[i*3],c.array[i*3+1],c.array[i*3+2])}for(const i of o.geometry.index.array)A.i.push(A.n+i);A.n+=p.count;o.geometry.dispose()})}return FD20.mesh(A,1)};
 const dress=(P,n,npc)=>{FD20.fine(npc?.62:1);let F;try{F=big(FD20.make(n))}finally{FD20.fine(1)}F.n=String(n);const R={P,F,fd20:1,npc,kind:F.k,n,st:[],t:0,b:0,said:{},hid:[]};
  // what is already in the hands (bags, flowers) waits out of sight until the meal is over
  for(const A of P.arms)for(const c of[...A.children,...(A.el?A.el.children:[])])if(c.userData.wear&&c.visible){c.visible=false;R.hid.push(c)}
@@ -36,14 +36,14 @@ const dress=(P,n,npc)=>{FD20.fine(npc?.62:1);let F;try{F=big(FD20.make(n))}final
  if(F.k==='hand'||F.k==='stick'){const c=GR(F)==='pinch'?(d.y0+d.y1)/2:0;R.c=c;R.obj=grp(0,GR(F),d.r,d.L||d.y1-d.y0);for(const m of npc?[melt([d.body,...(d.still||[])])]:[d.body,...(d.still||[])]){m.position.y-=c;R.obj.add(m)}R.y=d.y1;R.nb=d.pop?1:3;if(d.two)R.aid=grp(1,'bar',d.r,.05)}
  else if(F.k==='drink'){R.obj=grp(0,'cup',d.r,d.h);d.m.forEach(m=>R.obj.add(m));R.nb=3}
  else{R.dish=grp(1,'palm',.002,.02);if(npc)R.dish.add(melt([d.V.m,...(d.fix?[d.fix]:[]),...(d.pcs||[])]));else{R.dish.add(d.V.m);if(d.fix)R.dish.add(d.fix);for(const q of d.pcs||[])R.dish.add(q)}const T=UT[d.ut]();R.T=T;R.tool=grp(0,d.ut==='finger'?'pick':'pick',d.ut==='finger'?.008:.003,T.L);R.tool.add(T.m);R.load=d.load();R.load.visible=false;R.tool.add(R.load);R.nb=3}
- R.pre=F.o.hot||d.hot?1.15:.45;return R};
+ R.pre=d.mix?1.9:F.o.hot||d.hot?1.15:.45;return R};
 FD20.start=n=>{const P=player;if(!P||!eating||!P.arms[0].el)return false;drop(FD20.R);try{if(eating.m&&eating.m.parent)eating.m.parent.remove(eating.m)}catch(e){}const R=dress(P,n);FD20.R=R;eating.e10=R;eating.m=new THREE.Group();FD20.step(0,R,true);return true};
 const mouth=(H,o,w)=>{const m=H.userData.mouth;if(!m)return;m.visible=o>.03;m.scale.set(w||.85,Math.max(.12,o),1)};
 const A0=new V3(),A1=new V3(),O=new V3(),dA=new V3(),dB=new V3(),dd=new V3(),M=new V3(),F_=new V3(),R_=new V3(),TP=new V3(),G=new V3();
 FD20.step=(dt,R,first)=>{const P=R.P,F=R.F,d=F.d,H=P.head,np=R.npc,yaw=np?Math.atan2(F_.setFromMatrixColumn(P.g.matrixWorld,2).x,F_.z):P.g.rotation.y;R.t+=dt;const t=np?1:R.t;
  F_.set(Math.sin(yaw),0,Math.cos(yaw));R_.set(-Math.cos(yaw),0,Math.sin(yaw));// F_ ahead, R_ their right hand
  const at=(o,f,r,u)=>o.copy(M).addScaledVector(F_,f*s).addScaledVector(R_,r*s).addScaledVector(U,u*s),dir=(o,f,r,u)=>o.set(0,0,0).addScaledVector(F_,f).addScaledVector(R_,r).addScaledVector(U,u).normalize();
- const cyc=(D-.95-R.pre)/R.nb,b=np?0:Math.min(R.nb-1,Math.max(0,Math.floor((t-R.pre)/cyc))),u=np?Math.min(1,R.u):t<R.pre?-1:t>D-.95?2:(t-R.pre)/cyc-b,blow=np?0:u<0&&R.pre>1?sm(.12,.4,t)*(1-sm(.92,1.12,t)):0;
+ const cyc=(D-.95-R.pre)/R.nb,b=np?0:Math.min(R.nb-1,Math.max(0,Math.floor((t-R.pre)/cyc))),u=np?Math.min(1,R.u):t<R.pre?-1:t>D-.95?2:(t-R.pre)/cyc-b,blow=np||d.mix?0:u<0&&R.pre>1?sm(.12,.4,t)*(1-sm(.92,1.12,t)):0;
  // the head first (the mouth moves with it), from the clock of this bite
  let hx=0,hz=0,op=0,ow=.85,chew=0;const say=(k,w,l)=>{if(R.said[k])return;R.said[k]=1;if(SHOW&&SHOW.kind==='eat'){SHOW.e=99;emote(P,TC(w),l||1.3)}};
  const bitePh=(a,c)=>u<0||u>1?0:sm(a-.10,a,u)*(1-sm(c,c+.10,u));
@@ -84,9 +84,11 @@ FD20.step=(dt,R,first)=>{const P=R.P,F=R.F,d=F.d,H=P.head,np=R.npc,yaw=np?Math.a
   const hov=C.clone().addScaledVector(U,.075*s).addScaledVector(R_,.045*s),lip=at(TP,d.ut==='spoon'?.010:.004,0,d.ut==='spoon'?-.004:n?.012:0).clone(),v=u<0||u>1?-1:u;
   const sp=d.ut==='spoon',fi=d.ut==='finger',down=dir(dA,-.22,-.50,sp?-.55:-.95).clone(),toM=dir(dB,sp?-.62:-.58,-.70,fi?.62:n?.30:sp?-.06:.10).clone(),tip=hov.clone(),y=down.clone();
   if(v>=0){const a=sm(0,.18,v)*(1-sm(.26,.50,v)),m=sm(.28,.52,v)*(1-sm(n?.80:.64,.96,v));tip.lerp(dp,a);if(v>.10&&v<.30&&(d.tear||n||sp))tip.addScaledVector(R_,.007*s*Math.sin(v*90));if(n&&v>.22&&v<.5)tip.addScaledVector(U,.03*s*Math.sin((v-.22)/.28*Math.PI));tip.lerp(lip,m);y.lerp(toM,Math.max(m,sp?.55*(1-a):0)).normalize()}
+  if(d.mix&&u<0&&!np){/* stir the sauce in: round and round, the noodles pulled up a little each turn */const k=sm(.12,.40,t)*(1-sm(1.62,1.88,t)),a=t*10;tip.lerp(C.clone().addScaledVector(R_,Math.cos(a)*V.rad*.45*s).addScaledVector(F_,Math.sin(a)*V.rad*.40*s).addScaledVector(U,(.004+.012*Math.max(0,Math.sin(a*.5)))*s),k);R.dish.rotation.y+=.10*k*Math.sin(a);if(k>.5)say('mix','쓱쓱 비벼요!')}
+  if(d.mix&&!np&&t>1.0&&!d.mix[1].visible){d.mix[0].visible=false;d.mix[1].visible=true}
   if(blow&&!fi){const q=at(TP,.10,.015,-.035).clone();tip.lerp(q,blow*.8);y.lerp(toM,blow*.8).normalize();R.load.visible=blow>.05||(t>.35&&t<1);}
   else if(u<0)R.load.visible=false;
-  if(v>=0){const got=v>.24&&v<(n?.80:.585);R.load.visible=got;R.load.scale.set(1,n?Math.max(.06,1-sm(.54,.78,v)):1,1);
+  if(v>=0){const got=v>.24&&v<(n?.80:.585);R.load.visible=got;R.load.scale.set(1,n?Math.max(.06,Math.min(1-sm(.54,.78,v),(tip.y-C.y+.010*s)/(.128*s))):1,1);/* noodles never hang through the bowl */
    if(!np&&v>.24&&R.b<=b){R.b=b+1;if(N){const e=Math.floor((b+1)*N/R.nb);for(let i=0;i<e&&i<N;i++){const q=d.pcs[i];if(q.userData.eat==='shrink')q.scale.set(1,1,1-.24*R.b);else q.visible=false}}if(d.fix){d.fix.position.y-=V.top*(N?.02:.13);if(!N)d.fix.scale.setScalar(d.V.top>.03?1-.035*R.b:1)}}
    if(!np&&v>.56&&b===0){say('w',WORD(F));if(d.crumb&&!R.cr){R.cr=1;crumbs(d.crumb)}}}
   if(done&&!first){tip.addScaledVector(U,-.03*done*s)}
