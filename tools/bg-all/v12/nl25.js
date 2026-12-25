@@ -6,7 +6,7 @@
 //  2) 1897년 종이등: 길 쪽 가게 칸(들어열개) 처마 밑에 드문드문 건다. 한 덩어리 + 빛무리 점 한 묶음(호출 2). 부딪힘 없음(바닥에서 1.9 m 위).
 //     근거: 주막의 표시로 "창호지를 바른 등을 달기도 하였다"(한국민족문화대백과사전 '주막'). 어느 집에 달렸는지는 알 수 없어 자리와 수는 임의(연출)이고, 모양은 일반적인 육각 지등이다.
 //     가로등은 두지 않는다(종로 전등 가로등은 1900년). 1950·1970년대는 등 물체를 더하지 않고 창·가게에서 새는 빛만 그린다(카바이드등·남포등은 출처를 확인하지 못함).
-// 끄기: 주소 끝 #nl=old 또는 localStorage ndm-nl25="off". 종이등만 끄기 #nl=nolamp. BG17이 꺼져 있으면(#bg=old) 이 구간도 쉰다.
+// 끄기: 주소 끝 #nl=old 또는 localStorage ndm-nl25="off". 종이등만 끄기 #nl=nolamp. 1950·1970년대 길게 새는 번짐을 둥근 번짐으로 되돌리기 #nl=round. BG17이 꺼져 있으면(#bg=old) 이 구간도 쉰다.
 const NL25={on:(()=>{try{return !/[#&]nl=old/.test(location.hash)&&localStorage.getItem('ndm-nl25')!=='off'}catch(e){return true}})(),n:{}};window.NL25=NL25;
 if(NL25.on&&window.BG17&&BG17.on&&BG17.bay)try{(()=>{
  const B0=-300,B1=330,B2=-250,B3=290,SW=B1-B0,SH=B3-B2,S=1024,OLD=/^(1897|1950|1970)$/;
@@ -27,9 +27,15 @@ if(NL25.on&&window.BG17&&BG17.on&&BG17.bay)try{(()=>{
  const BY={},LP={};
  const blob=(x,z,r,a)=>{const px=(x-B0)/SW*S,py=(z-B2)/SH*S,pr=r/SW*S,gr=g.createRadialGradient(px,py,0,px,py,pr),v=Math.round(255*a);
   gr.addColorStop(0,'rgba('+v+','+v+','+v+',1)');gr.addColorStop(.45,'rgba('+v+','+v+','+v+',.42)');gr.addColorStop(1,'rgba('+v+','+v+','+v+',0)');g.fillStyle=gr;g.fillRect(px-pr,py-pr,pr*2,pr*2)};
+ // 길 쪽으로 늘인 번짐: 벽에서 d만큼 나간 곳이 가운데, 벽 수직 방향 반지름 an, 벽 방향 반지름 aw(미터). 밝은 곳은 벽 쪽으로 치우친다.
+ const SPILL=!/[#&]nl=round/.test(location.hash),spill=(x,z,nx,nz,d,an,aw,a)=>{const v=Math.round(255*Math.min(1,a)),c='rgba('+v+','+v+','+v+',';g.save();g.setTransform(S/SW,0,0,S/SH,-B0*S/SW,-B2*S/SH);g.translate(x+nx*d,z+nz*d);g.rotate(Math.atan2(nz,nx));g.scale(an,aw);
+  const gr=g.createRadialGradient(-.4,0,0,0,0,1);gr.addColorStop(0,c+'1)');gr.addColorStop(.4,c+'.5)');gr.addColorStop(1,c+'0)');g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore()};
  let drawn='';
  const draw=id=>{if(!LM)mkLM();const L=BY[id]=BY[id]||bays(id);g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,S,S);g.globalCompositeOperation='lighter';let n=0;
-  for(const [x,z,nx,nz,k,s,t] of L){if(!s)continue;const shop=(t==='H'||t==='P')&&k===3||t==='C'&&k!==2||t==='B'&&k===2;blob(x+nx*(shop?1.5:1.1),z+nz*(shop?1.5:1.1),shop?4.4:3.1,shop?Math.min(.8,s+.25):s*.72);n++}
+  for(const [x,z,nx,nz,k,s,t] of L){if(!s)continue;const shop=(t==='H'||t==='P')&&k===3||t==='C'&&k!==2||t==='B'&&k===2;
+   // v12.2: 1950·1970년대는 둥근 번짐 대신 칸에서 길 쪽으로 길게 새어 나오는 모양(문턱 쪽이 밝고 멀수록 흐림)에 칸마다 세기를 조금씩 달리한다. 물체는 더하지 않는다. 끄기 #nl=round
+   if(SPILL&&id!=='1897'){const v=.78+.44*hash(Math.round(x*2),Math.round(z*2)+7);if(shop){spill(x,z,nx,nz,2.5,4.7,2.5,Math.min(.85,s+.2)*v);spill(x,z,nx,nz,.8,1.5,1.7,.5*v)}else{spill(x,z,nx,nz,1.5,3,2.1,s*.7*v);spill(x,z,nx,nz,.6,1,1.2,.3*v)}}
+   else blob(x+nx*(shop?1.5:1.1),z+nz*(shop?1.5:1.1),shop?4.4:3.1,shop?Math.min(.8,s+.25):s*.72);n++}
   for(const [x,z,nx,nz] of LP[id]||[])blob(x+nx*.9,z+nz*.9,5.6,.9);
   g.globalCompositeOperation='source-over';LM.needsUpdate=true;UM.value=LM;drawn=id;NL25.n['pool'+id]=n;NL25.n.draws=(NL25.n.draws||0)+1};
  // 셰이더에 덧붙이기: BG17이 넣어 둔 세계 좌표(vBw)·법선(vBn)을 그대로 쓴다. 그것이 없는 재질은 건드리지 않는다.
