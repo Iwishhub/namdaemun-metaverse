@@ -233,7 +233,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.1</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.2</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -9589,6 +9589,44 @@ NB3.load=()=>asked||(asked=(async()=>{try{const old=era==='1897',L=old?['woman',
 if(NB3.on){if(document.readyState==='complete')NB3.load();else addEventListener('load',()=>setTimeout(NB3.load,300))}
 })();
 // ---------- NB3 end ----------
+// ========== ND2 NPC 디자인 2회차 (사용자 승인 2026-12-25 "추천대로 넣기"): 군중 옷 색 리듬 CR2(현대·1970) + 발밑 접지 그림자 CS2(전 시대) ==========
+// Cinematographer/photographer panel (Claude playing the roles): the plaza crowd read as one navy-grey mass and people standing
+// still looked pasted on the grass. CR2 re-picks each NPC top (and half the bottoms) from an era palette with a value rhythm
+// (about 3 light : 4-5 mid : 2-3 dark, accents under 15%), inside the CL15 ceilings. Only the now and 1970 eras; 1897 and 1950 keep
+// their own colours (1950 would lose its army-surplus look). Player, star NPCs, event figures and robes are left alone.
+// The robe test (P.nb3.g==='robe') needs the new body, so a person is coloured only once it has one; P.nb3.t=0 makes it re-read at once.
+// Colours are given once, when a person first turns up (a few per tick, so no frame spike), never all at once.
+// CS2: one InstancedMesh (one draw call) of soft contact shadows under people within 40 m of the camera.
+// Off: localStorage ndm-nd2="off" (both), ndm-nd2c="off" (colour only), ndm-nd2s="off" (shadow only); live: ND2.set(0/1).
+const ND2={on:0,col:1,sh:1,R:40,max:160,per:24,saved:new Map(),ERA:null,
+ P:{now:{t:[['#e9e4d6',3],['#c9d3dc',2],['#d8c7a8',2],['#f2f0ea',2],['#8fa58a',2],['#c08f8a',2],['#b08a5a',2],['#5b7290',3],['#c9a24a',1],['#4f8a8b',1],['#2f3a4f',2],['#3a3a3e',2],['#55593a',1],['#6e2f36',1]],
+         b:[['#3f5674',4],['#2a2a2d',3],['#bfae8e',2],['#6d6e72',2],['#8a7f5e',1]]},
+    '1970':{t:[['#e6dcc4',3],['#f0ece2',2],['#8fa9c0',2],['#9bb5a0',2],['#b8913c',1],['#a0583a',1],['#7a5232',2],['#6c6b3a',2],['#c4a88a',2],['#6a3338',1],['#2e3548',2]],
+         b:[['#5a4330',3],['#2e3548',3],['#5f5f62',2],['#b7a585',2]]}},
+ pick(L,h){let s=0;for(const a of L)s+=a[1];let r=h*s;for(const a of L){r-=a[1];if(r<0)return a[0]}return L[0][0]},
+ hash(i,k){let x=(i*2654435761+k*40503)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return (x>>>0)/4294967296},
+ skip(P){return !P||!P.g||P.cl15==='skip'||/^r/.test(P.nc||'')||(P.nb3&&P.nb3.g==='robe')||(typeof player!=='undefined'&&P===player)||P.eb8||P.fig||P.star||P.cer8||P.cer},
+ // a few new people per call; the rest wait for the next tick
+ colStep(){if(!ND2.on||!ND2.col)return;if(ND2.ERA!==era){ND2.colUndo();ND2.ERA=era}const L=ND2.P[era];if(!L||typeof NB3R==='undefined')return;let n=0,i=0;
+   for(const P of NB3R){i++;if(!P.nb3||ND2.saved.has(P)||ND2.skip(P)||!P.tm||!P.bm)continue;if(n++>=ND2.per)break;
+   ND2.saved.set(P,[P.tm,P.bm]);const k=(P.nb3g&&P.nb3g.seed!=null?P.nb3g.seed:i);P.tm=P.tm.clone();P.tm.color.set(ND2.pick(L.t,ND2.hash(k,1)));
+   if(ND2.hash(k,2)<.5){P.bm=P.bm.clone();P.bm.color.set(ND2.pick(L.b,ND2.hash(k,3)))}P.nb3.t=0}
+   // people the game has let go
+   if(ND2.saved.size>NB3R.length){const live=new Set(NB3R);for(const[P,[t,b]]of ND2.saved)if(!live.has(P)){if(P.tm!==t)P.tm.dispose();if(P.bm!==b)P.bm.dispose();ND2.saved.delete(P)}}},
+ colUndo(){for(const[P,[t,b]]of ND2.saved){if(P.tm!==t)P.tm.dispose();if(P.bm!==b)P.bm.dispose();P.tm=t;P.bm=b;if(P.nb3)P.nb3.t=0}ND2.saved.clear()},
+ mk(){if(ND2.im)return ND2.im;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(0,0,0,.72)');r.addColorStop(.45,'rgba(0,0,0,.38)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+   const geo=new THREE.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2);const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+   const im=new THREE.InstancedMesh(geo,m,ND2.max);im.frustumCulled=false;im.renderOrder=1;im.raycast=()=>{};im.count=0;im.name='nd2cs';ND2.im=im;ND2.L=[];ND2.t=0;
+   const M4=new THREE.Matrix4(),V=new THREE.Vector3(),Q=new THREE.Quaternion(),S=new THREE.Vector3();
+   im.onBeforeRender=(r,sc,cam)=>{const now=performance.now();if(now-ND2.t>500||ND2.cam!==cam){ND2.t=now;ND2.cam=cam;ND2.L=ND2.list(cam)}let n=0;for(const P of ND2.L){if(n>=ND2.max)break;if(!P.g.visible)continue;P.g.getWorldPosition(V);const w=(P.nb3g&&P.nb3g.kid)?.55:.8;V.y+=.018;S.set(w,1,w*.85);M4.compose(V,Q,S);im.setMatrixAt(n++,M4)}im.count=n;im.instanceMatrix.needsUpdate=true};return im},
+ list(cam){const out=[],cx=cam?cam.position.x:pos.x,cz=cam?cam.position.z:pos.z;const seen=new Set();const add=P=>{if(!P||!P.g||seen.has(P)||(typeof player!=='undefined'&&P===player)||P.sit8||!P.g.parent)return;seen.add(P);P.g.getWorldPosition(ND2.v||(ND2.v=new THREE.Vector3()));if(Math.abs(ND2.v.x-cx)+Math.abs(ND2.v.z-cz)>ND2.R*1.3)return;
+   let a=P.g;while(a&&a!==scene){if(!a.visible)return;a=a.parent}out.push(P)};
+   try{idlers.forEach(add)}catch(e){}try{(typeof NB3R!=='undefined'?NB3R:[]).forEach(add)}catch(e){}return out},
+ set(v){v=!!v;ND2.on=v;if(v){ND2.colStep();if(ND2.sh)scene.add(ND2.mk())}else{ND2.colUndo();if(ND2.im)scene.remove(ND2.im)}return v}};
+window.ND2=ND2;
+try{const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};if(ls('ndm-nd2c')==='off')ND2.col=0;if(ls('ndm-nd2s')==='off')ND2.sh=0;if(ls('ndm-nd2')!=='off')ND2.set(1)}catch(e){}
+setInterval(()=>{try{ND2.colStep()}catch(e){}},500);
+
 window.NDMDay={earn:(n,w)=>earn(n,w),kid:()=>kidMode(),won:n=>won(n),lang:()=>LANG,wallet:()=>wallet,pos:()=>[pos.x,pos.z,heading],cats:()=>cats.filter(c=>!catGot.has(c.id)).map(c=>[c.x,c.z]),bags:()=>bags.filter(b=>!bagGot.has(b.id)).map(b=>[b.x,b.z]),era:()=>era,places:()=>FEAT.filter(f=>f.px!=null&&inEra(f)).map(f=>[f.id,fN(f),f.px,f.pz]),cer:()=>CER2,setNight:n=>setNight(n),tr:s=>TC(s)};// DY1P hook (공개판 '📅 오늘' 창 고리, 정리 스크립트가 기본으로 뺌)
 // ---------- loop ----------
 setInterval(()=>{const open=['#card','#cart','#quest','#tours','#eras','#rec','#snd','#pick','#list','#mini','#game','#pic','#hot','#bag','#snapv'].some(q=>{const e=$(q);return e&&!e.hidden&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('sheet',open)},250);
@@ -15252,15 +15290,35 @@ XW25.route=(ax,az,bx,bz,o)=>{o=o||{};if(!xwCross(ax,az,bx,bz))return[[bx,bz]];co
 // The cause is the old way-out for stuck path walkers (unstick: 1.5-12 m on and/or onto another lane, up to 4.6 m sideways). JP21
 // undoes such a jump only within 40 m of the player, but in the market about half of them (19 of 39 a minute) were on screen at
 // 43-61 m. Now unstick itself checks: when the walker is drawn and either the old or the new spot is on screen at any distance, the
-// move is undone and the walker turns back after a short pause. Out of sight it works as before (that is what frees real dead ends).
-const UG26={st:{n:0,undo:0,off:0,max:0}};window.UG26=UG26;
+// move is undone and the walker turns back after a short pause. Someone undone twice within 8 s is stuck both ways: a move of up to
+// 3 m is then kept but walked (drawn sliding from the old spot over d/1.3 s while the legs keep walking); a longer one stays undone.
+// Out of sight it works as before (that is what frees real dead ends).
+const UG26={st:{n:0,undo:0,off:0,walk:0,max:0},W:new WeakMap(),A:new Set()};window.UG26=UG26;
 {const _u=unstick;unstick=function(n){if(!n||!n.path||!n.g||n.dj)return _u(n);const g=n.g.position,ax=g.x,az=g.z,s0=n.s,l0=n.lat,lz=n.lat0,d0=n.dir;
   _u(n);UG26.st.n++;const[bx,bz]=walkPos(n),d=Math.hypot(bx-ax,bz-az);if(d<=.9)return;
-  if(n.g.visible&&(e9InView(ax,az)||e9InView(bx,bz))){n.s=s0;n.lat=l0;n.lat0=lz;
+  if(n.g.visible&&(e9InView(ax,az)||e9InView(bx,bz))){const now=performance.now()/1000;let u=(UG26.W.get(n)||[]).filter(t=>now-t<8);
+   if(u.length>=2&&d<=3){n.ug26={x:ax,z:az,t0:now,T:Math.max(.6,d/1.3)};UG26.A.add(n);UG26.W.set(n,[]);UG26.st.walk++;return}
+   n.s=s0;n.lat=l0;n.lat0=lz;
    // the 6 s no-progress check moves them 14 m on just before calling unstick: take that back too
    {const[cx,cz]=walkPos(n);if(Math.hypot(cx-ax,cz-az)>3){const s1=Math.max(0,Math.min(n.path.L,s0-d0*14)),k=n.s;n.s=s1;const[ex,ez]=walkPos(n);if(Math.hypot(ex-ax,ez-az)>3)n.s=k}}
-   n.dir=-d0;n.stk=0;n.wt8=0;n.stop=Math.max(n.stop||0,.4+rnd()*.4);UG26.st.undo++}
+   n.dir=-d0;n.stk=0;n.wt8=0;n.stop=Math.max(n.stop||0,.4+rnd()*.4);u.push(now);UG26.W.set(n,u);UG26.st.undo++}
   else{UG26.st.off++;if(d>UG26.st.max)UG26.st.max=+d.toFixed(2)}}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene&&UG26.A.size)try{const now=performance.now()/1000;for(const n of UG26.A){const w=n.ug26;if(!w||!n.g){UG26.A.delete(n);continue}const k=Math.min(1,(now-w.t0)/w.T),g=n.g.position;if(k>=1){n.ug26=null;UG26.A.delete(n);continue}g.x=w.x+(g.x-w.x)*k;g.z=w.z+(g.z-w.z)*k}}catch(e){}return _r(s,c)}}
+
+// ---- v10.2xx SS27 (user pick 2026-12-25 '서는 자리·막히는 곳 정리'): walkers bouncing at path ends ----
+// tests/stand-spot/hot.js + trace.js: at some path ends only a narrow lane is open (present-day market 92..96,-100, in every era).
+// A walker turning there went for its usual lane (lat0) at once, stepped into the stall beside it, was pushed back past the end,
+// turned again, and so on for 10-60 s; the way-out code (unstick) fired ~400 times a minute there, and UG26 turned them back toward
+// the end each time. Now (1) at a path end UG26's undo keeps the direction away from the end, and (2) a walker who has just turned
+// within 2 m of an end keeps the lane they came in on (lat0 = lat) until they are 3 m clear of it.
+const SS27={st:{end:0,keep:0}};window.SS27=SS27;
+{const _u=unstick;unstick=function(n){const s0=n&&n.path?n.s:null,L=n&&n.path?n.path.L:0,d0=n?n.dir:0;const r=_u(n);
+  if(s0!=null&&(s0<=.01||s0>=L-.01)&&Math.abs(n.s-s0)<.01&&n.dir===-d0){const want=s0<=.01?1:-1;if(d0===want){n.dir=want;SS27.st.end++}}return r}}
+function ss27Pass(){if(typeof npcs==='undefined')return;
+ for(const n of npcs){if(!n||!n.path||!n.g)continue;const L=n.path.L,e=Math.min(n.s,L-n.s);
+  if(n.ss27d!=null&&n.ss27d!==n.dir&&e<2){n.ss27k=1;SS27.st.keep++}n.ss27d=n.dir;
+  if(n.ss27k){if(e>3)n.ss27k=0;else n.lat0=n.lat}}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{ss27Pass()}catch(e){}return _r(s,c)}}
 
 }
 }
