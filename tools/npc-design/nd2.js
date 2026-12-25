@@ -27,7 +27,11 @@ const ND2={on:0,col:1,sh:1,R:40,max:160,per:24,saved:new Map(),ERA:null,
    const geo=new THREE.PlaneGeometry(1,1);geo.rotateX(-Math.PI/2);const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
    const im=new THREE.InstancedMesh(geo,m,ND2.max);im.frustumCulled=false;im.renderOrder=1;im.raycast=()=>{};im.count=0;im.name='nd2cs';ND2.im=im;ND2.L=[];ND2.t=0;
    const M4=new THREE.Matrix4(),V=new THREE.Vector3(),Q=new THREE.Quaternion(),S=new THREE.Vector3();
-   im.onBeforeRender=(r,sc,cam)=>{const now=performance.now();if(now-ND2.t>500||ND2.cam!==cam){ND2.t=now;ND2.cam=cam;ND2.L=ND2.list(cam)}let n=0;for(const P of ND2.L){if(n>=ND2.max)break;if(!P.g.visible)continue;P.g.getWorldPosition(V);const w=(P.nb3g&&P.nb3g.kid)?.55:.8;V.y+=.018;S.set(w,1,w*.85);M4.compose(V,Q,S);im.setMatrixAt(n++,M4)}im.count=n;im.instanceMatrix.needsUpdate=true};return im},
+   im.onBeforeRender=(r,sc,cam)=>{const now=performance.now();if(now-ND2.t>500||ND2.cam!==cam){ND2.t=now;ND2.cam=cam;ND2.L=ND2.list(cam)}let n=0;for(const P of ND2.L){if(n>=ND2.max)break;if(!P.g.visible)continue;P.g.getWorldPosition(V);const w=(P.nb3g&&P.nb3g.kid)?.55:.8;V.y+=.018;S.set(w,1,w*.85);M4.compose(V,Q,S);im.setMatrixAt(n++,M4)}im.count=n;im.instanceMatrix.needsUpdate=true};
+   // three r128 uploads instance matrices before an object's own onBeforeRender, so filling them there drew last frame's spots for one frame
+   // (a shadow on empty ground when someone appeared or was hidden). Fill them from scene.onBeforeRender instead, after NB3 has hidden people.
+   {const f=im.onBeforeRender,o=scene.onBeforeRender;im.onBeforeRender=()=>{};scene.onBeforeRender=function(r,sc,cam){o.apply(this,arguments);if(ND2.on&&im.parent)f.call(im,r,sc,cam)}}
+   return im},
  list(cam){const out=[],cx=cam?cam.position.x:pos.x,cz=cam?cam.position.z:pos.z;const seen=new Set();const add=P=>{if(!P||!P.g||seen.has(P)||(typeof player!=='undefined'&&P===player)||P.sit8||!P.g.parent)return;seen.add(P);P.g.getWorldPosition(ND2.v||(ND2.v=new THREE.Vector3()));if(Math.abs(ND2.v.x-cx)+Math.abs(ND2.v.z-cz)>ND2.R*1.3)return;
    let a=P.g;while(a&&a!==scene){if(!a.visible)return;a=a.parent}out.push(P)};
    try{idlers.forEach(add)}catch(e){}try{(typeof NB3R!=='undefined'?NB3R:[]).forEach(add)}catch(e){}return out},
@@ -35,3 +39,4 @@ const ND2={on:0,col:1,sh:1,R:40,max:160,per:24,saved:new Map(),ERA:null,
 window.ND2=ND2;
 try{const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};if(ls('ndm-nd2c')==='off')ND2.col=0;if(ls('ndm-nd2s')==='off')ND2.sh=0;if(ls('ndm-nd2')!=='off')ND2.set(1)}catch(e){}
 setInterval(()=>{try{ND2.colStep()}catch(e){}},500);
+
