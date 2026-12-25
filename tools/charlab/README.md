@@ -155,3 +155,8 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - `unseen(P,X)`: people behind a building are not drawn. A wall of `blds` counts only after 15 rays (`CG10.los`) have hit something solid there in this era; until then everybody is drawn. A hidden person is checked every frame, a visible one every 9th. The person's `g.visible` is false only while the picture is drawn. Awnings and stall roofs do not hide anybody.
 - `NB3.occ=0` turns the hiding off, `NB3.un` is the number hidden, `NB3.walls()` the state of the walls.
 - Tests: `test/occ1.js` (picture with and without hiding), `test/move1.js` (the same while walking and turning), `test/mini.js` (pictures), `test/crowd-calls.js` (draw calls by kind).
+
+## v10.272: robe run, hidden people looked at again
+- A robe keeps the whole stride in a run (`soft(a,.46,1.15)`): slide .56 → .47, the old body .48. A skirt is still cut.
+- A hidden person is drawn for one frame about every 3 s so that `scan()` sees an umbrella that has gone up meanwhile.
+- `test/occ2.js`: the picture with and without hiding, from places with a building between; `MODE=night`, `rain` or `nightrain`.
