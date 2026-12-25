@@ -105,6 +105,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #raceGo{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;margin-top:8px}
 #toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;box-shadow:0 6px 20px #0004;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;white-space:nowrap}
 #toast.on{opacity:1}
+@media (max-width:600px){#toast{white-space:normal;max-width:calc(100vw - 24px);width:max-content;border-radius:14px;text-align:center;line-height:1.35;padding:8px 14px}}/* TS28 (구축 2026-12-25): 폰에서 시대 띠 앞뒤가 잘리던 것 */
 #race{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(250,250,247,.96);border-radius:6px;padding:6px 18px;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px #0002;z-index:5;text-align:center}
 #race small{font-size:12px;font-weight:500}
 .hg{border:1px solid var(--line);min-height:32px;font-size:13px;padding:0 10px;border-radius:999px;margin-right:4px}
@@ -235,7 +236,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.3</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.4</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -404,6 +405,14 @@ function blocked(x,z){
   return false}
 const R=.4;
 const free=(x,z)=>!blocked(x,z)&&!blocked(x+R,z)&&!blocked(x-R,z)&&!blocked(x,z+R)&&!blocked(x,z-R);
+// PW27 (구축 스레드 2026-12-25, v12.4 준비): 주인공 부딪힘에 대각선 4점을 더함. free()는 중심과 가로·세로 ±R만 봐서 비스듬히 놓인 건물 모서리가
+// 그 사이로 파고들어 머리·갓이 벽에 반쯤 묻혔다(1897 창내장, 종합 점검 1897-23). 주인공 이동에만 쓰고 행인·자리 찾기의 free()는 그대로.
+// 이미 겹친 자리에서 출발하면 예전 검사로 움직여 갇히지 않음. 끄기: localStorage ndm-pw27=off, 바로 끄기 PW27.on=0
+const PW27=window.PW27={on:(()=>{try{return localStorage.getItem('ndm-pw27')!=='off'}catch(e){return true}})(),d:.3*.7071,  // 30 cm on the diagonals (not R=40 cm): with 40 cm a few diagonal gaps of 0.57-0.8 m closed and some yards became unreachable
+ f(x,z){if(!free(x,z)||PW27.ob(x,z))return false;const d=PW27.d;return!blocked(x+d,z+d)&&!blocked(x+d,z-d)&&!blocked(x-d,z+d)&&!blocked(x-d,z-d)},
+ // PW27.1 (점검팀 15차): 1897 좌판·지게·소 원(ob97Push와 같은 반경 r+.3) 안은 주인공 이동에서 막힘으로 봄. 예전엔 벽 쪽이라 밀어내기가 막히면 짐 속을 지나갔다
+ ob(x,z){if(typeof era==='undefined'||era!=='1897'||typeof OB97==='undefined'||!OB97.length)return false;for(const o of OB97){const dx=x-o[0],dz=z-o[1],r=o[2]+.3;if(dx>r||dx<-r||dz>r||dz<-r)continue;if(dx*dx+dz*dz<r*r)return true}return false},
+ ok(x,z){return PW27.on&&PW27.f(pos.x,pos.z)?PW27.f(x,z):free(x,z)}};  // ok(): for anything that nudges the player (people, mascots, guide-follow)
 // a free spot that also opens onto enough walkable space (never a sealed pocket between footprints)
 function roomy(x,z,need=160){if(!free(x,z))return false;const seen=new Set([Math.round(x*2)+','+Math.round(z*2)]),q=[[x,z]];while(q.length){const[a,c]=q.shift();for(const[dx,dz]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const nx=a+dx,nz=c+dz,k=Math.round(nx*2)+','+Math.round(nz*2);if(seen.has(k)||!free(nx,nz))continue;seen.add(k);if(seen.size>=need)return true;q.push([nx,nz])}}return false}
 function openSpot(x,z){if(roomy(x,z))return[x,z];for(let r=.5;r<=40;r+=.5){const n=Math.max(8,Math.round(r*6));for(let a=0;a<n;a++){const t=a/n*Math.PI*2,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(roomy(px,pz))return[px,pz]}}return[x,z]}
@@ -2408,7 +2417,7 @@ goods.onclick=e=>{const h=e.target.closest('.hg');if(h){hagOpen=h.dataset.id;hag
 $('#bCart').onclick=()=>{if(cartEl.hidden){card.hidden=true;questEl.hidden=true;renderCart();cartEl.hidden=false}else cartEl.hidden=true};
 // ---------- fun: toast, confetti, missions, lucky pouches, race ----------
 const questEl=$('#quest');let toastT=0;
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),Math.max(2600,Math.min(5000,String(t).length*65)))}
 function confetti(){for(let i=0;i<46;i++){const c=document.createElement('i');c.className='cf';c.style.left=(Math.random()*100)+'vw';c.style.background=['#c4302b','#111','#c9a45c','#36578c','#2f6a5a'][i%5];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
 let wins=+load('ndm-wins',0)||0,best=load('ndm-best',null),qdone=new Set(load('ndm-qdone',[]));
 const bagGot=new Set(load('ndm-bok',[]));
@@ -3774,8 +3783,8 @@ function townMesh(items,mat,cast=true){const P=[],N=[],U=[];items.forEach(([pts,
 const ERA_G={};
 function signLayer(grp,words,cols,opt){const at=new Atlas(256,64,8,16,false),B=new Batch();edges.forEach((e,ei)=>{if(hash(ei,opt.seed)>opt.p)return;const w=words[Math.floor(hash(ei,7)*words.length)],c=cols[Math.floor(hash(ei,8)*cols.length)],r=at.add(w,c[0],c[1]);
   const sw=Math.min(e.len-.4,opt.w),d=e.d,n=e.n,s0=[e.m[0]-d[0]*sw/2,e.m[1]-d[1]*sw/2],s1=[e.m[0]+d[0]*sw/2,e.m[1]+d[1]*sw/2],tilt=(hash(ei,3)-.5)*opt.tilt;
-  const fl=d[0]*n[1]-d[1]*n[0]>0,u0=fl?r[0]:r[2],u1=fl?r[2]:r[0];B.quad(off(s0,n,opt.o,opt.y0+tilt),off(s1,n,opt.o,opt.y0-tilt),off(s1,n,opt.o,opt.y1-tilt),off(s0,n,opt.o,opt.y1+tilt),[u0,r[1]],[u1,r[1]],[u1,r[3]],[u0,r[3]])});
-  const m=B.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:THREE.DoubleSide}));scene.remove(m);grp.add(m)}
+  const fl=d[0]*n[1]-d[1]*n[0]>0,u0=fl?r[0]:r[2],u1=fl?r[2]:r[0];/* v12.4: the face that looks away from the wall is the front (the back is not drawn; from inside a building the words were mirrored). Old way: #sign=old */const qa=off(s0,n,opt.o,opt.y0+tilt),qb=off(s1,n,opt.o,opt.y0-tilt),qc=off(s1,n,opt.o,opt.y1-tilt),qd=off(s0,n,opt.o,opt.y1+tilt);if(fl)B.quad(qa,qb,qc,qd,[u0,r[1]],[u1,r[1]],[u1,r[3]],[u0,r[3]]);else B.quad(qb,qa,qd,qc,[u1,r[1]],[u0,r[1]],[u0,r[3]],[u1,r[3]])});
+  const m=B.mesh(new THREE.MeshLambertMaterial({map:at.texture(),side:/[#&]sign=old/.test(location.hash)?THREE.DoubleSide:THREE.FrontSide}));scene.remove(m);grp.add(m)}
 function awnLayer(grp,col,p,seed,y=2.9){const B=new Batch();edges.forEach((e,ei)=>{if(hash(ei,seed)>p)return;const{a,c,len,d,n}=e,a1=[a[0]+d[0]*.2,a[1]+d[1]*.2],c1=[c[0]-d[0]*.2,c[1]-d[1]*.2];B.quad(off(a1,n,.08,y),off(c1,n,.08,y),off(c1,n,1.8,y-.6),off(a1,n,1.8,y-.6),[0,0],[len/4,0],[len/4,1],[0,1])});
   const m=B.mesh(M(col,{side:THREE.DoubleSide}),true);scene.remove(m);grp.add(m)}
 function inst(grp,geo,mat,list,colors){if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,y,z,ry,s],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,ry||0,0);dummy.scale.setScalar(s||1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(colors)im.setColorAt(i,tc.set(colors[i%colors.length]))});im.castShadow=true;im.receiveShadow=true;grp.add(im)}
@@ -4867,7 +4876,7 @@ const HG9={t:0,n:0};function headGuard(t){if(t-HG9.t<1)return;HG9.t=t;const L=[.
 function ob97Push(){if(era!=='1897'||!OB97.length)return;const L=[EWALK,plazaWalkers,npcs,idlers];
  const one=(g,P)=>{for(const o of OB97){const dx=g.x-o[0],dz=g.z-o[1];if(Math.abs(dx)>o[2]+.3||Math.abs(dz)>o[2]+.3)continue;const R=o[2]+(P?.25:.3),d=Math.hypot(dx,dz);if(d<R){const k=d>1e-3?1/d:0,ux=d>1e-3?dx*k:1,uz=d>1e-3?dz*k:0;g.x=o[0]+ux*R;g.z=o[1]+uz*R}}};
  for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.w8)continue;one(P.g.position,P)}
- if(typeof player!=='undefined'&&player&&!drive&&!ride){one(pos,null)}}
+ if(typeof player!=='undefined'&&player&&!drive&&!ride){const q={x:pos.x,z:pos.z};one(q,null);if(q.x!==pos.x||q.z!==pos.z){if(PW27.ok(q.x,q.z)){pos.x=q.x;pos.z=q.z}else if(PW27.lp&&Math.hypot(PW27.lp[0]-pos.x,PW27.lp[1]-pos.z)<1.5&&!PW27.ob(PW27.lp[0],PW27.lp[1])&&free(PW27.lp[0],PW27.lp[1])){pos.x=PW27.lp[0];pos.z=PW27.lp[1]}}else PW27.lp=[pos.x,pos.z]}}/* PW27: the push out of a stall used to put the player into the wall behind it (1897 창내장) */
 // v10.188 (user 12/23 "people half inside the city wall", 1897): the road walkers follow today's streets, and one street runs through the wall
 // north-east of the gate. Anyone inside the wall band is set back on the face they came from, and a road walker turns round there.
 function wall97(x,z){const gv=[Math.sin(GPHI),Math.cos(GPHI)],dx=x-GC[0],dz=z-GC[1],al=dx*gv[0]+dz*gv[1],aw=-dx*gv[1]+dz*gv[0];if(Math.abs(al)>14*GS-.3&&Math.abs(al)<14*GS+130.5&&Math.abs(aw)<2.55)return[al,aw,gv];return null}
@@ -5964,7 +5973,7 @@ function mTick(dt,t){const on=mVis();if(on&&!MASC.length)mInit();if(!MASC.length
   const T=mApply(m,dt,t,walking);if(!(near&&!m.act))ty+=T.turn||0;if(m.act&&m.act.face!==undefined)ty=m.act.face;
   const dA=((ty-g.rotation.y)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;g.rotation.y+=dA*Math.min(1,dt*(walking?6:4));
   // keep the player from walking through them
-  if(d<.9&&!drive&&!(typeof MPH!=='undefined'&&MPH)){const k2=(.9-d)/Math.max(.01,d);pos.x+=(pos.x-g.position.x)*k2;pos.z+=(pos.z-g.position.z)*k2}
+  if(d<.9&&!drive&&!(typeof MPH!=='undefined'&&MPH)){const k2=(.9-d)/Math.max(.01,d),nx=pos.x+(pos.x-g.position.x)*k2,nz=pos.z+(pos.z-g.position.z)*k2;if(PW27.ok(nx,nz)){pos.x=nx;pos.z=nz}}/* PW27: this push used to have no wall check and shoved the player into walls */
   const B=m.bub;if(!B.hidden){B._t-=dt;if(B._t<=0||d>35)B.hidden=true;else{tmpV.set(g.position.x,(m.U.hy||2)+.5,g.position.z).project(camera);if(tmpV.z>1)B.style.opacity=0;else{B.style.opacity=Math.min(1,B._t);const bw=Math.min(B.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));B.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}}}}
 // ---- special interactions ----
 function actFetch(m){const g=m.g,a=Math.atan2(g.position.x-pos.x,g.position.z-pos.z),side=a+(rnd()<.5?.7:-.7);const[tx,tz]=openSpot(g.position.x+Math.sin(side)*4,g.position.z+Math.cos(side)*4);
@@ -6712,7 +6721,7 @@ reactTick=function(dt,t,moving){const P=player;if(!tour||tour.state!=='here'||mo
 // ---------- people meeting people: nobody walks through anybody ----------
 // the player keeps a small personal space from people standing around; passers-by and mascots side-step each other
 function spaceTick(dt){if(!player||drive||ride||(typeof MPH!=='undefined'&&MPH)||pos.y>.2)return;const pr=.24*((player.guA&&player.guA.TW)||1)+.06;
- const bump=(x,z,r)=>{const dx=pos.x-x,dz=pos.z-z,d=Math.hypot(dx,dz),m=pr+r;if(d<m&&d>1e-3){const k=Math.min(1,dt*10)*(m-d)/d,nx=pos.x+dx*k,nz=pos.z+dz*k;if(free(nx,nz)){pos.x=nx;pos.z=nz}}};
+ const bump=(x,z,r)=>{const dx=pos.x-x,dz=pos.z-z,d=Math.hypot(dx,dz),m=pr+r;if(d<m&&d>1e-3){const k=Math.min(1,dt*10)*(m-d)/d,nx=pos.x+dx*k,nz=pos.z+dz*k;if(PW27.ok(nx,nz)){pos.x=nx;pos.z=nz}}};
  for(const a of[idlers,crowd])for(const P of a){if(!P.g||!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)<2)bump(x,z,.26*(P.g.scale.x||1))}
  for(const a of actors){const P=a.P;if(!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)<2)bump(x,z,.28*(P.g.scale.x||1))}
  if(doc.g.visible&&Math.abs(doc.g.position.x-pos.x)+Math.abs(doc.g.position.z-pos.z)<2)bump(doc.g.position.x,doc.g.position.z,.3);
@@ -12045,6 +12054,16 @@ if(PK25.on)try{(()=>{
  PK25.step=step;PK25.undoAll=()=>{for(const s of PK25.sets)if(!s.dead)undo(s,'손으로 풂')};PK25.ok=1;step();setInterval(step,500)})()}catch(e){console.warn('PK25',e);PK25.err=String(e&&e.message||e)}
 // ========== PK25 end ==========
 
+// ========== PS28: 밤 연못 물빛 (v12.4 준비, 배경팀 2026-12-25) ==========
+// 종합 점검 1897-07: 밤에 남지 연못 한쪽 물이 하얗게 보였다. 밤에 켜지는 숭례문 쪽 불빛(점 조명, 세기 2.2)이 물에 넓은 흰 띠로 비친 것이다.
+// 낮게 스치는 각도에서는 재질의 반사광 색을 낮춰도 그대로 비치므로(프레넬), 반사 세기 지도(1px)를 물에 달아 그 값을 낮춘다.
+// 해가 지기 시작하면(불빛이 먼저 켜지므로 밤 값의 2.5배로) 1/10까지 낮추고 낮에는 그대로 둔다. 물체·호출 없음. 끄기: 주소 끝 #ps=old
+const PS28={on:!/[#&]ps=old/.test(location.hash),n:0};window.PS28=PS28;
+if(PS28.on)try{(()=>{let W=null,last=-1;const px=new Uint8Array([255,255,255,255]),T=new THREE.DataTexture(px,1,1,THREE.RGBAFormat);T.needsUpdate=true;
+ const find=()=>{const g=ERA_G['1897'];if(!g||!POND.tex)return;g.traverse(o=>{if(!W&&o.isMesh&&o.material&&o.material.map===POND.tex&&o.material.isMeshPhongMaterial){W=o.material;W.specularMap=T;W.needsUpdate=true}})};
+ setInterval(()=>{try{if(!W){find();if(!W)return}const k=Math.min(1,Math.max(0,(window.ENV9&&ENV9.nightK)||0)*2.5),v=Math.round(k*20)/20;if(v===last)return;last=v;px[0]=px[1]=px[2]=Math.round(255*(1-.9*v));T.needsUpdate=true;PS28.n++}catch(e){PS28.err=String(e&&e.message||e)}},400);PS28.ok=1})()}catch(e){console.warn('PS28',e);PS28.err=String(e&&e.message||e)}
+// ========== PS28 end ==========
+
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -12056,10 +12075,10 @@ function tickBody(){
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9||!!(window.AD10&&AD10.on&&AD10.run),sp=(run?12:5.5)*(BOOST>0?1.3:1)*(window.__spK||1);
   if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
-  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{/* MV19 (v10.230): slide along walls: smallest free turn first, on the side used last time, and the step shortened to its share along that turn (cos), so running beside a wall no longer zigzags 8-40 cm */let ok=false;const M19=window.MV19||(window.MV19={s:1});o19:for(const a of[.15,.3,.5,.75,1,1.25,1.4])for(const r of[a*M19.s,-a*M19.s]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt*c2,mz=pos.z+(-vx*s2+vz*c2)*sp*dt*c2;if(free(mx,mz)){/* v10.239: in a V-shaped nook the two walls sent the player back and forth every frame (1897 창내장): a slide that turns straight back on the last one, within 0.3 s, is skipped, and if only such slides are left the player just stops */const ex=mx-pos.x,ez=mz-pos.z,n19=performance.now();if(M19.t&&n19-M19.t<300&&ex*M19.lx+ez*M19.lz<0){M19.rv=1;continue}pos.x=mx;pos.z=mz;M19.s=r<0?-1:1;M19.lx=ex;M19.lz=ez;M19.t=n19;ok=true;break o19}}if(!ok&&M19.rv){ok=true;M19.t=performance.now()}M19.rv=0;if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
+  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const fP=PW27.on&&PW27.f(pos.x,pos.z)?PW27.f:free;const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(fP(nx,nz)){pos.x=nx;pos.z=nz}else{/* MV19 (v10.230): slide along walls: smallest free turn first, on the side used last time, and the step shortened to its share along that turn (cos), so running beside a wall no longer zigzags 8-40 cm */let ok=false;const M19=window.MV19||(window.MV19={s:1});o19:for(const a of[.15,.3,.5,.75,1,1.25,1.4])for(const r of[a*M19.s,-a*M19.s]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt*c2,mz=pos.z+(-vx*s2+vz*c2)*sp*dt*c2;if(fP(mx,mz)){/* v10.239: in a V-shaped nook the two walls sent the player back and forth every frame (1897 창내장): a slide that turns straight back on the last one, within 0.3 s, is skipped, and if only such slides are left the player just stops */const ex=mx-pos.x,ez=mz-pos.z,n19=performance.now();if(M19.t&&n19-M19.t<300&&ex*M19.lx+ez*M19.lz<0){M19.rv=1;continue}pos.x=mx;pos.z=mz;M19.s=r<0?-1:1;M19.lx=ex;M19.lz=ez;M19.t=n19;ok=true;break o19}}if(!ok&&M19.rv){ok=true;M19.t=performance.now()}M19.rv=0;if(!ok){if(fP(nx,pos.z))pos.x=nx;if(fP(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
   let followAnim=0;if(tour&&tour.follow&&m<=.05&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
-   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
+   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(PW27.ok(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(PW27.ok(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(PW27.ok(nx,pos.z))pos.x=nx;if(PW27.ok(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!followAnim&&m<=.05&&typeof fr9Walk==='function'){try{followAnim=fr9Walk(dt)}catch(e){}}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}if(window.SKW)SKW.pl=0;
@@ -14256,6 +14275,15 @@ if(typeof ERA_G!=='undefined'&&ERA_G['1970'])try{em70BapBuild(ERA_G['1970'])}cat
 EMONLY['1970'][0]='시장 밥집 백반·짜장면 · 분식 리어카 떡볶이·어묵·번데기';
 try{const A={'시장 밥집':['Market eatery','市場の食堂','市场饭馆'],'짜장면 한 그릇':['A bowl of jjajangmyeon','ジャージャー麺一杯','一碗炸酱面'],'백반 한 상':['A set meal (baekban)','定食(ペッパン)','一份白饭套餐'],'라면 한 그릇':['A bowl of ramyeon','ラーメン一杯','一碗拉面'],'잔치국수 한 그릇':['A bowl of janchi noodles','チャンチグクス一杯','一碗喜面'],'막걸리 한 주전자':['A kettle of makgeolli','マッコリ一やかん','一壶米酒']};for(const k in A)if(!I18N.CT[k])I18N.CT[k]=A[k]}catch(e){}
 window.EM9DBG.bap70=()=>em70Bap;
+// era 'only here' lines in every language (전략팀 점검 2026-12-25: 영어 화면 띠에 한국어가 남음)
+try{const A={'장국밥 좌판에서 국밥 한 그릇 · 갓·망건·짚신 차려입기':['A bowl of gukbap at the soup stall · dress up in a gat, manggeon and straw sandals','クッパの露店で一杯 · 笠・網巾・わらじで装う','在汤饭摊吃一碗汤饭 · 戴笠帽、网巾，穿草鞋'],
+ '됫박으로 쌀 달아 사기 (쌀가게 좌판)':['Measure and buy rice with a doe (rice stall)','升で米を量って買う (米屋の露店)','用升量米购买 (米摊)'],'좌판 호객 거들고 품삯 받기':['Help a stall call out customers and get paid','露店の呼び込みを手伝って手間賃をもらう','帮摊子吆喝，拿工钱'],
+ '엿치기 한 판 (엿장수 리어카)':['A round of yeotchigi (taffy cart)','飴割り一勝負 (飴売りの屋台)','比一局麦芽糖 (麦芽糖推车)'],'고물 팔아 환 받기 (엿장수 리어카)':['Sell scrap for hwan (taffy cart)','くず物を売って圜をもらう (飴売りの屋台)','卖废品换圜 (麦芽糖推车)'],'검게 물들인 군복·고무신 차려입기':['Dress up in a black-dyed army jacket and rubber shoes','黒く染めた軍服とゴム靴で装う','穿上染黑的军服和胶鞋'],
+ '시장 밥집 백반·짜장면 · 분식 리어카 떡볶이·어묵·번데기':['Baekban or jjajangmyeon at the market eatery · tteokbokki, fish cake and pupae at the snack cart','市場の食堂で定食・ジャージャー麺 · 軽食屋台でトッポッキ・おでん・ポンテギ','在市场饭馆吃白饭、炸酱面 · 在小吃推车吃炒年糕、鱼饼、蚕蛹'],
+ '달고나 뽑기 모양 따기 (분식 리어카)':['Pick out a dalgona shape (snack cart)','カルメ焼きの型抜き (軽食屋台)','抠椪糖图案 (小吃推车)'],'블라우스·나팔바지 차려입기 (숙녀복 리어카)':['Dress up in a blouse and bell-bottoms (ladies\' wear cart)','ブラウスとラッパズボンで装う (婦人服の屋台)','穿上衬衫和喇叭裤 (女装推车)'],
+ '갓·망건·짚신 차려입기 (행상 좌판)':['Dress up in a gat, manggeon and straw sandals (peddler stall)','笠・網巾・わらじで装う (行商の露店)','戴笠帽、网巾，穿草鞋 (货郎摊)'],'분식 리어카 떡볶이·어묵·번데기':['Tteokbokki, fish cake and pupae at the snack cart','軽食屋台でトッポッキ・おでん・ポンテギ','在小吃推车吃炒年糕、鱼饼、蚕蛹']};for(const k in A)I18N.CT[k]=A[k];
+ // check: every line has all three languages
+ for(const e in EMONLY)EMONLY[e].forEach(t=>{if(!I18N.CT[t])console.warn('[EM9] no translation:',t)})}catch(e){console.error(e)}
 // ---- TX10 도슨트 구간 연결 (v10.163; v10.166 이동 거리 맞춤, 사용자 요청 2026-12-20 "코스 사이 이동 거리가 달라진 것에 맞게 멘트 수정"), 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
 // transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
 // "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
