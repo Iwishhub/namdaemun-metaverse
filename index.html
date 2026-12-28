@@ -236,7 +236,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.6</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -14495,6 +14495,21 @@ CN9.next=sec=>{for(const[m,label,kind]of CER2){if(kind==='out')continue;const a=
  const _op=at9Options;at9Options=function(T){const O=_op(T);try{if(!CN9.on||!T.cn9||era!=='now')return O;const n=CN9.next(VC9.sec());if(!n||n.key!==T.cn9||n.lead>600)return O;
   const k='cer'+n.key;if(T.bad&&T.bad.get(k)>AT9.t)return O;if(O.some(o=>o.kind==='cer'))return O;const s=CN9.spot();O.push({kind:'cer',label:'수문장 의식',x:s.x,z:s.z,d:Math.hypot(s.x-T.x,s.z-T.z),key:k,cn9:1})}catch(e){}return O};
  const _u=at9U;at9U=function(T,o){let u=_u(T,o);if(o&&o.cn9){const b=T.b5,n=T.n;u+=.5*o.d/(55+70*b.O)*(1-.4*n.bo)*(1+n.fa)}return u}}
+// ===== PF5 테스터 길찾기 다시 보기 (장소성 순환 5회차, 2026-12-28) =====
+// 가상 시험(AT9.fast)에선 0.5m 세밀 지도를 600초(가상) 동안 기억해서, 그 순간 길 위를 지나던 사람·물체가 오래 '막힘'으로 남았다.
+// 숭례문 앞 의식 자리 같은 목표를 그 때문에 300초 동안 포기하던 것을 고침: 실패하면 세밀 지도를 새로 읽고 한 번 더 찾고,
+// 그래도 안 되면 30초 뒤 다시 고를 수 있게 함. 지형·길은 그대로, 테스터만 해당. 끄기: PF5.on=0
+const PF5=window.PF5={on:1,retry:0,saved:0,still:0};
+{const _p=at9Path,_i=at9Issue;let hold=null;
+ at9Issue=function(sev,kind){if(hold&&kind==='path'){hold.push(arguments);return}return _i.apply(this,arguments)};
+ at9Path=function(T,tx,tz){if(!PF5.on||!T.goal||T.scene||(T.party&&T.party!==T))return _p.apply(this,arguments);
+  const g=T.goal,st=T.state,ld=T.lastDec;hold=[];try{_p(T,tx,tz)}finally{var q=hold;hold=null}
+  if(!q.length)return;
+  // failed once: read the live map again and try once more
+  PF5.retry++;AT9.fc=null;if(T.bad)T.bad.delete(g.key);T.goal=g;T.state=st;T.lastDec=ld;hold=[];try{_p(T,tx,tz)}finally{var q2=hold;hold=null}
+  if(!q2.length){PF5.saved++;return}
+  PF5.still++;for(const a of q2)_i.apply(this,a);if(T.bad&&T.bad.has(g.key))T.bad.set(g.key,AT9.t+30)}}
+// ===== PF5 end =====
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -15389,6 +15404,21 @@ function ss28Pass(){if(typeof npcs==='undefined'||typeof n12Imperfect!=='functio
 
 /* BW29 (NPC 3단계, 2026-12-27): path walkers turn their body at most 8 rad/s (a half turn takes about 0.4 s) instead of snapping; quick back-and-forth turns read as a hesitation. Snaps after being hidden. */
 window.BW29={on:1};window.bw29R=function(n,dt){const g=n.g.rotation,t=performance.now()/1000;if(!BW29.on||n.ry9==null||t-(n.ry9t||0)>.25){n.ry9=g.y;n.ry9t=t;return}let d=g.y-n.ry9;d=Math.atan2(Math.sin(d),Math.cos(d));const m=dt*8;n.ry9+=Math.abs(d)<=m?d:Math.sign(d)*m;n.ry9=Math.atan2(Math.sin(n.ry9),Math.cos(n.ry9));g.y=n.ry9;n.ry9t=t};
+/* SC29 구경꾼 가장자리 (NPC 3단계, 2026-12-28 사용자 카드 선택): a path walker who stops to watch something (N11 watch, or an approacher once it has stopped) first steps to the side
+   of the path nearer the happening, walking (up to 2 s), then stands there; afterwards it goes back to its own lane. */
+const SC29={on:1,st:{side:0,stay:0,back:0}};window.SC29=SC29;
+function sc29Pass(){if(!SC29.on||typeof npcs==='undefined')return;const now=performance.now()/1000;
+ for(const n of npcs){if(!n||!n.path||!n.g)continue;const R=n.n11,S=n.sc29;
+  if(S){const live=R&&R.ev===S.ev&&n.g.visible;
+   if(S.wk){if(!live){if(!S.ap){if(S.l0==null)delete n.lat0;else n.lat0=S.l0}n.sc29=null;continue}{const dt=Math.min(.1,now-(S.lt||now)),d=S.to-n.lat,l=n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.3);const[a,b]=walkPos(n);if(!free(a,b))n.lat=l}S.lt=now;if(now>S.wk||Math.abs(n.lat-S.to)<.15){n.stop=Math.max(.6,S.rem-(now-S.t0));S.wk=0}continue}
+   if(!live||!(n.stop>0)){if(S.ap){if(R&&R.ev===S.ev&&R.lat!==undefined){if(R.lat==null)delete n.lat0;else n.lat0=R.lat}}else if(S.l0==null)delete n.lat0;else n.lat0=S.l0;n.sc29=null;SC29.st.back++}continue}
+  if(!R||!(R.r==='watch'||(R.r==='approach'&&!R.wk))||!n.g.visible||!(n.stop>1.5)||n.cv9||n.dj||n.cd10h)continue;if(R.sc29)continue;R.sc29=1;
+  const hw=(n.path.w||3)/2,[px,pz,dx,dz]=walkPos(n),side=Math.sign((R.x-px)*(-dz)+(R.z-pz)*dx)*Math.sign(n.dir)||1,l0=n.lat;let to=null;
+  for(const c of[side*(hw-.4),side*(hw-.8),-side*(hw-.4),-side*(hw-.8)]){if(Math.abs(c-l0)<.35){to=null;break}n.lat=c;const[a,b]=walkPos(n),[a2,b2]=walkPos({...n,s:n.s+n.dir*1.2});n.lat=l0;if(free(a,b)&&free(a2,b2)&&!npcAt(a2,b2,n)){to=c;break}}
+  if(to==null){SC29.st.stay++;continue}
+  n.sc29={ev:R.ev,ap:R.r==='approach',l0:n.lat0,to,rem:n.stop,t0:now,wk:now+2,lt:now};n.lat0=to;n.stop=0;SC29.st.side++}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{sc29Pass()}catch(e){}return _r(s,c)}}
+
 }
 }
 </script>
