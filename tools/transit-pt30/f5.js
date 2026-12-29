@@ -1,0 +1,6 @@
+(()=>{const out=[];let c=null;SIM(240,()=>{c=PT30.B.find(c=>c.ptS&&c.ptS.id==='02122'&&c.ptU-performance.now()/1000>4);return !c});if(!c)return 'no bus';driveHintTick();out.push(c.rt,bDrive.textContent);
+ const g=c.g,a=g.rotation.y,r=[Math.sin(a),Math.cos(a)];toggleDrive();out.push('ride '+!!(ride&&ride.pt===c));const T=[];let last='';SIM(8,()=>{const t=document.querySelector('#toast').textContent;if(t!==last){T.push(t);last=t}});toggleDrive();const r2=SIM(200,()=>{const t=document.querySelector('#toast').textContent;if(t!==last){T.push(t);last=t}return !!ride});
+ out.push(T,r2,[pos.x.toFixed(1),pos.z.toFixed(1),free(pos.x,pos.z),onAsph(pos.x,pos.z)]);
+ // 벨 없이 끝까지
+ let d=null;SIM(240,()=>{d=PT30.B.find(c=>c.ptS&&c.ptU-performance.now()/1000>4&&c.g.visible);return !d});if(d){pos.set(d.g.position.x,0,d.g.position.z);const g=d.g,a=g.rotation.y;for(let o=1.8;o<6;o+=.3){const x=g.position.x+Math.sin(a)*o,z=g.position.z+Math.cos(a)*o;if(free(x,z)){pos.set(x,0,z);break}}driveHintTick();toggleDrive();const T2=[];const r3=SIM(300,()=>{const t=document.querySelector('#toast').textContent;if(t!==last){T2.push(t);last=t}return !!ride});out.push(d.rt,T2,r3,[pos.x.toFixed(1),pos.z.toFixed(1),free(pos.x,pos.z),onAsph(pos.x,pos.z),!!ride])}
+ return JSON.stringify(out)+' '+PT30.err})()

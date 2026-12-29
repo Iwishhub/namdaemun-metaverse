@@ -1,0 +1,2 @@
+(()=>{pos.set(-266,0,114);const w=new Map(),J={};SIM(400,t=>{for(const c of cars){if(c.out!=null||!c.g.visible||c.era!=='now')continue;if((c.v||0)<.15){const q=(w.get(c)||0)+.05;w.set(c,q);if(q>60){const k=(c.path&&c.path.nm)+' '+Math.round(c.s/6)*6;J[k]=Math.max(J[k]||0,q|0)}}else w.set(c,0)}});
+ const L=[...w].filter(q=>q[1]>25).map(([c,q])=>[c.rt||c.kind||c.g.userData.kind,c.path.nm,c.s|0,c.dir,c.path.L|0,c.g.position.x|0,c.g.position.z|0,q|0]);return JSON.stringify([J,L])})()

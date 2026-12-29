@@ -1,0 +1,6 @@
+(()=>{const out=[];const S=PT30.S.find(s=>s.id==='02122');pos.set(...(q=>[q[0],0,q[1]])(S.P(1,-.9)));
+ // 1) 10분 교통: 정류장별 선 횟수, 오래 선 차, 횡단보도 밖 건너기
+ BL.length=0;window.BT0=performance.now();const w=new Map(),mx={},on=[0,0];let ov=0,n=0;
+ const r=SIM(400,()=>{n++;for(const c of cars){if(c.out!=null||!c.g.visible||c.era!=='now')continue;const k=c;if((c.v||0)<.15){w.set(k,(w.get(k)||0)+.05);const q=w.get(k);const nm=(c.ptb?'bus':'car');if(q>(mx[nm]||[0])[0])mx[nm]=[q,c.path&&c.path.nm,c.s|0,c.g.position.x|0,c.g.position.z|0,c.rt]}else w.set(k,0)}if(n%20===0){const V=cars.filter(c=>c.out==null&&c.g.visible&&c.era==='now');for(let i=0;i<V.length;i++)for(let j=0;j<i;j++)if(Math.hypot(V[i].g.position.x-V[j].g.position.x,V[i].g.position.z-V[j].g.position.z)<2.2)ov++;for(const p of crossers)if(p.g.visible&&p.st==='go'){on[0]++;if(!(p.ci?cwR[p.ci]:cwRedAt(p.g.position.x,p.g.position.z)||carRed)&&onAsph(p.g.position.x,p.g.position.z))on[1]++}}});
+ const c={};for(const b of BL)c[b[1]]=(c[b[1]]||0)+1;out.push(['time',r],['stops served',c,'near 02122 at',BL.filter(b=>b[1]==='02122').map(b=>b[0]).join()],['longest still(s)',mx],['overlap',ov],['crossing samples / with cars green',on]);
+ return JSON.stringify(out)+' '+PT30.err+' '+(window.SE||'')})()
