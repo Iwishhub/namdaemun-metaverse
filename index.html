@@ -236,7 +236,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.7</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.8</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -14957,7 +14957,7 @@ function mdRead(t){let v=.1,e=.5,why='',src=null;const R=Math.max(window.RAIN||0
  const ph=window.DR15&&DR15.on?(typeof drPhase==='function'?drPhase():''):'';
  if(ph==='open'){e+=.1;v+=.1}else if(ph==='lunch'){e+=.3;why=why||'rush'}else if(ph==='lull'){e-=.25;why=why||'calm'}else if(ph==='close'){e+=.2;v+=.05}else if(ph==='night'){e-=.4}
  
- try{if(window.N11&&N11.ev)for(const E of N11.ev){if(t-E.t0>40)continue;if(E.k==='sale'||E.k==='busk'||E.k==='star'){v+=.2;e+=.15;why=why||'sale';src=src||{x:E.x,z:E.z,r:30}}else if(E.k==='lost'){v-=.15}}}catch(x){}
+ try{if(window.N11&&N11.ev)for(const E of N11.ev){if(t-E.t0>40)continue;if(E.k==='sale'||E.k==='busk'||E.k==='star'){v+=.2;e+=.15;why=(!why||why==='rush'||why==='calm')?(E.k==='sale'?'sale':'busk'):why;/* MY29: a show nearby is the reason (not the time of day), and a street show is a show, not a sale */src=src||{x:E.x,z:E.z,r:30}}else if(E.k==='lost'){v-=.15}}}catch(x){}
  if(MD18.buy>0){v+=Math.min(.2,MD18.buy*.07);MD18.buy=Math.max(0,MD18.buy-.02)}
  if(!why)why=v>.35?'up':v<-.15?'down':'';MD18.why=why;MD18.src=src;MD18.tv=Math.max(-1,Math.min(1,v));MD18.te=Math.max(0,Math.min(1,e))}
 function mdPeople(){const L=[];for(const A of[npcs,idlers,typeof plazaWalkers!=='undefined'?plazaWalkers:[],typeof crowd!=='undefined'?crowd:[],typeof EWALK!=='undefined'?EWALK:[]])for(const P of A)if(P&&P.g&&P.g.visible)L.push(P);return L}
@@ -14983,7 +14983,7 @@ function md18Tick(dt){if(!MD18.on||!player)return;const t=EMO9.t||0,now=Date.now
  // chatter near you: more when the market is busy, a line that fits why it feels so
  if(now>(MD18.ct||0)&&MD18.why){const gap=(COARSE?22:15)*(1.6-MD18.e);MD18.ct=now+gap*1000*(.7+rnd()*.6);
   const C=L.filter(P=>P.g.visible&&!P.w8&&P.act&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'&&!P.ev9&&!P.n12&&P.g.position.distanceTo(pos)<18&&P.g.position.distanceTo(pos)>2.5);
-  if(C.length){const P=C[Math.floor(rnd()*C.length)],Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MD18.st.talk++}}}
+  if(C.length){const P=C[Math.floor(rnd()*C.length)],Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MD18.st.talk++;window.my29Show&&my29Show(P,MD18.why)/* MY29: the gesture that shows why */}}}
  MD18.ms=performance.now()-t0}
 {const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>md18Tick(Math.min(dt,.1)))}}
 // your own shopping lifts the stalls around a little
@@ -15418,6 +15418,42 @@ function sc29Pass(){if(!SC29.on||typeof npcs==='undefined')return;const now=perf
   if(to==null){SC29.st.stay++;continue}
   n.sc29={ev:R.ev,ap:R.r==='approach',l0:n.lat0,to,rem:n.stop,t0:now,wk:now+2,lt:now};n.lat0=to;n.stop=0;SC29.st.side++}}
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{sc29Pass()}catch(e){}return _r(s,c)}}
+
+/* MY29 기분의 이유 (NPC 3단계, 2026-12-29 사용자 카드 선택): when the market mood has a place behind it (a street show, a sale), someone near you
+   turns to it and points while saying why (MD18 lines, all four languages); a line with no place gets a matching small gesture (laugh, chin, look).
+   Also once soon after a new show/sale starts. Standing people with a 'point' pose in their activity, else a path walker who stops for 2.6 s. */
+const MY29={on:1,st:{point:0,mood:0,say:0,walker:0,skip:0},A:new Set(),k:'',due:0};window.MY29=MY29;
+function my29Face(P,x,z){const g=P.g.position;return Math.atan2(x-g.x,z-g.z)}
+function my29Show(P,why){if(!MY29.on||!P||!P.g)return;const now=(window.EMO9&&EMO9.t)||performance.now()/1000,S=MD18.src,walker=P.dir!=null&&P.s!=null&&P.path;
+ if(S&&(why==='busk'||why==='sale')&&Math.hypot(P.g.position.x-S.x,P.g.position.z-S.z)>2){
+  if(walker){P.stop=Math.max(P.stop||0,2.6);P.pk8='point';if(!isFinite(P.ph8)){if(P.ph8&&P.ph8.isMesh)P.ph8.visible=false;P.ph8=rnd()*6}MY29.st.walker++}
+  else{P.pk='point';P.pt=2.4}
+  P.my29={x:S.x,z:S.z,t0:now,t1:now+2.4,ry0:P.g.rotation.y,w:!!walker};MY29.A.add(P);MY29.st.point++;return}
+ if(walker)return;const M=MODES[P.act]||[];const k=why==='up'||why==='busk'?'laugh':why==='down'?(M.includes('chin')?'chin':'look'):why==='rush'||why==='sale'?'look':why==='calm'?'stretch':'';
+ if(k&&M.includes(k)){P.pk=k;P.pt=2.2;MY29.st.mood++}}
+function my29Pick(S){const C=[];const ok=P=>P&&P.g&&P.g.visible&&!P.ev9&&!P.n12&&!P.cv9&&!P.my29&&!P.dg10;
+ for(const P of (MD18.L||[])){if(!ok(P))continue;const d=P.g.position.distanceTo(pos);if(d<2.5||d>18)continue;if(typeof e9InView==='function'&&!e9InView(P.g.position.x,P.g.position.z))continue;
+  if(Math.hypot(P.g.position.x-S.x,P.g.position.z-S.z)>S.r)continue;
+  if(!P.w8&&P.act&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'&&(MODES[P.act]||[]).includes('point'))C.push([0,P]);
+  else if(P.dir!=null&&P.s!=null&&P.path&&!(P.stop>0)&&!P.n11)C.push([1,P])}
+ C.sort((a,b)=>a[0]-b[0]);const best=C.filter(c=>c[0]===(C[0]&&C[0][0]));return best.length?best[Math.floor(rnd()*best.length)][1]:null}
+function my29Pass(){if(!MY29.on||typeof MD18==='undefined'||!player)return;const now=(window.EMO9&&EMO9.t)||performance.now()/1000,dt=Math.min(.1,now-(MY29.lt||now));MY29.lt=now;
+ // a new place to talk about: someone says why, once, a moment after it starts
+ const S=MD18.src,k=S&&(MD18.why==='busk'||MD18.why==='sale')?Math.round(S.x)+','+Math.round(S.z):'';
+ if(k&&k!==MY29.k){MY29.k=k;MY29.due=now+1.2+rnd()*1.5}else if(!k)MY29.k='';
+ if(MY29.due&&now>MY29.due){MY29.due=0;const P=my29Pick(S);if(P){const Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MY29.st.say++}my29Show(P,MD18.why)}else MY29.st.skip++}
+ // turn the pointer to the place, then back
+ for(const P of MY29.A){const R=P.my29;if(!R||!P.g.visible){if(R)P.g.rotation.y=R.ry0;P.my29=null;MY29.A.delete(P);continue}
+  const back=now>R.t1,want=back?(R.w?P.g.rotation.y:R.ry0):my29Face(P,R.x,R.z);R.ry=R.ry??P.g.rotation.y;
+  let d=want-R.ry;d=Math.atan2(Math.sin(d),Math.cos(d));R.ry+=Math.sign(d)*Math.min(Math.abs(d),dt*6);P.g.rotation.y=R.ry;if(R.w)P.ry9=R.ry;
+  // the free arm points (a person eating keeps the food hand): the activity pose may not have a point, so the arm is set last, faded in and out
+  if(!R.w&&P.arms&&P.arms.length>1){const k=Math.max(0,Math.min(1,Math.min((now-R.t0)/.3,(R.t1-now)/.3)));if(R.h==null){const a0=P.arms[0],a1=P.arms[1],b0=Math.abs(a0.rotation.x)+(a0.el?Math.abs(a0.el.rotation.x):0),b1=Math.abs(a1.rotation.x)+(a1.el?Math.abs(a1.el.rotation.x):0);R.h=b1<=b0?1:0}
+   if(k>0){const A=P.arms[R.h],sg=R.h===(P.nc?0:1)?-1:1;A.rotation.x+=(-1.8-A.rotation.x)*k;A.rotation.z+=(sg*.3-A.rotation.z)*k;if(A.el)A.el.rotation.x+=(-.05-A.el.rotation.x)*k}}
+  if(back&&(R.w||Math.abs(d)<.05)){P.my29=null;MY29.A.delete(P)}}}
+window.my29Show=my29Show;window.my29Pass=my29Pass;
+// the arm must be set after every other pose step and just before the new bodies copy the pose, so this hook stays the outermost one
+function my29Wrap(){MY29.wr=(MY29.wr||0)+1;const _r=renderer.render;const f=function(s,c){if(s===scene&&renderer.render===f)try{my29Pass()}catch(e){}return _r.apply(this,arguments)};f.my29=1;renderer.render=f}
+my29Wrap();setInterval(()=>{if(!renderer.render.my29)my29Wrap()},1500);
 
 }
 }
