@@ -1,0 +1,5 @@
+(async()=>{const g=await require('./h.js')('site',{settle:1500,phone:true});const{E,W}=g;await g.p.evaluate(s=>__E(s),require('fs').readFileSync('walk.js','utf8'));
+await E(`(()=>{document.querySelectorAll('button').forEach(b=>{if(/건너뛰기/.test(b.textContent))b.click()});const d=IB31.doors('now').find(d=>!d.j&&(Q=>Q.li.length&&Q.n>25)(IB31.plan(d)));pos.set(d.x+d.nx,0,d.z+d.nz);IB31.go(d,1);const Q=IB31.cur,l=Q.li[0],P=LV31.P;STEP(10);WALK([...IB31.dbg.route(Q,0,pos.x+3000,pos.z,...P(l,-.8,0)),P(l,-.8,0)]);Q.S.call(l.c,0);STEP(60);WALK([P(l,1.1,0)],90);STEP(5)})()`);await W(800);await g.shot('shots/pl.png');
+console.log(await E(`(()=>{const r=document.querySelector('#ibl').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight].map(Math.round).join()})()`));
+for(const n of['남대문 파출소','롯데손해보험빌딩'])console.log(n,await E(`(()=>{const d=IB31.doors('now').find(d=>!d.j&&d.b.n==='${n}');return IB31.plan(d).kinds.join()})()`));
+console.log(g.errs.filter(e=>!/WebSocket|shininess/.test(e)));await g.end()})()

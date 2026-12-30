@@ -1,0 +1,7 @@
+// 바깥 문, 골목, 속도
+(async()=>{const g=await require('./h.js')('site',{settle:3000,w:1000,h:560});const{E,W}=g;await g.p.evaluate(s=>__E(s),require('fs').readFileSync('walk.js','utf8'));await E(`(()=>{const s=document.createElement('style');s.textContent='#guEmo{display:none!important}';document.head.append(s);document.querySelectorAll('button').forEach(b=>{if(/건너뛰기/.test(b.textContent))b.click()})})()`);
+const at=async(f,n)=>{console.log(n,await E(`(()=>{const D=IB31.doors(era).filter(d=>!d.j);const d=D.filter(${f})[3]||D[0];pos.set(d.x+d.nx*1.5,0,d.z+d.nz*1.5);heading=Math.atan2(-d.nx,-d.nz)+.4;yaw=heading+Math.PI;STEP(30);return JSON.stringify([IB31.dbg.BN(d),TS31.w,TS31.k,TS31.s,TS31.f,document.querySelector('#ibb').textContent])})()`));await W(1500);await g.shot('shots/'+n+'.png')};
+await at("d=>pip(d.x,d.z,market)&&d.b.h<12",'o1');await at("d=>!pip(d.x,d.z,market)&&d.b.h>30",'o2');
+console.log('walkin',await E(`(()=>{const D=IB31.doors(era).filter(d=>!d.j&&pip(d.x,d.z,market));const O=[];const d=D[7];pos.set(d.x+d.nx*1.6,0,d.z+d.nz*1.6);yaw=Math.atan2(d.nx,d.nz)+.3;keys.w=true;STEP(45);keys.w=false;return JSON.stringify([fading=1])})()`).catch(e=>'x'));await W(1500);console.log('inside?',await E('!!IB31.cur'));
+await E(`setEra('1950')`);await at("d=>pip(d.x,d.z,market)",'o3');await E(`setEra('1897')`);await at("d=>pip(d.x,d.z,market)",'o4');
+console.log(await E('IB31.err'),g.errs.filter(e=>!/WebSocket|shininess/.test(e)));await g.end()})()

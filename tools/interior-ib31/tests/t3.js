@@ -1,0 +1,9 @@
+const fs=require('fs');const[,,era='now',filt='1',max='6']=process.argv;(async()=>{const g=await require('./h.js')('site',{settle:2500,w:480,h:300});const{E}=g;await g.p.evaluate(s=>__E(s),fs.readFileSync('walk.js','utf8'));if(era!=='now')await E(`setEra('${era}')`);
+const N=await E(`(()=>{window.TD=IB31.doors(era).filter(d=>{if(d.j)return false;if(d.fl<2)return false;const Q=IB31.plan(d);return Q.st&&(${filt})});const s=Math.max(1,Math.floor(TD.length/${max}));TD=TD.filter((d,i)=>i%s===0).slice(0,${max});return TD.length})()`);
+for(let i=0;i<N;i++){const r=await E(`(()=>{const d=TD[${i}],O={};if(IB31.cur)IB31.off();IB31.PL.forEach(p=>0);pos.set(d.x+d.nx*2,0,d.z+d.nz*2);if(!free(pos.x,pos.z))pos.set(d.x+d.nx*1,0,d.z+d.nz*1);STEP(35);IB31.go(d,1);const Q=IB31.cur;if(!Q)return'no enter';O.nm=[Q.name,Q.A|0,Q.n,+Q.st.w];const R=(k,a,b)=>IB31.dbg.route(Q,k,pos.x+3000,pos.z,a,b);const P=LV31.P,s=Q.st,o=s.w/2+.06,D=s.run+s.ld*.5;
+ IB31.dbg.nop=1;STEP(20);let c=P(s,-.7,-o);const A=R(0,...c);if(!A)return JSON.stringify([O,'no route']);O.to=WALK([...A,c]);const t=[...[P(s,-.2,-o),P(s,D,-o),P(s,D,o),P(s,-.8,o)]];O.up=WALK(t);
+ if(Q.n>2){O.up2=WALK([P(s,-.8,-o),...t])}
+ const b=[P(s,-.8,o),P(s,-.2,o),P(s,D,o),P(s,D,-o),P(s,-.8,-o)];O.down=WALK(b);if(Q.n>2)O.down2=WALK(b);
+ const e=Q.exits[0],X=R(0,e.x-e.nx*1,e.z-e.nz*1);if(X)O.ex=WALK([...X,[e.x-e.nx*.9,e.z-e.nz*.9]]);return JSON.stringify(O)})()`).catch(e=>'ERR '+e.message.slice(0,300));console.log(r);
+ const x=await E(`(()=>{const Q=IB31.cur;if(!Q)return 'out';const e=Q.exits[0];const r=WALK([[e.x-e.nx*.6,e.z-e.nz*.6],[e.x+e.nx*1.4,e.z+e.nz*1.4]],40);return JSON.stringify(r)})()`);await g.W(700);console.log('  exit',await E(`JSON.stringify([!!IB31.cur,pos.x.toFixed(1),pos.z.toFixed(1),free(pos.x,pos.z),IB31.err])`))}
+console.log(g.errs.filter(e=>!/WebSocket|shininess/.test(e)));await g.end()})()
