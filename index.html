@@ -236,7 +236,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.9</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v12.10</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -3394,13 +3394,27 @@ function idleTick(dt,t){for(const P of idlers){const near=(P.era8||'now')===era&
   else if(P.act==='selfie'){A[1].rotation.x=-2.3;A[1].rotation.z=-.35;P.head.rotation.z=.15*Math.sin(ph)}}
  for(const p of crowd)if(p.phone&&p.g.visible&&era==='now'){const A=p.phA||p.arms[1];if(p.nc&&A.el){A.rotation.set(-.32,0,-Math.sign(A.position.x)*.12);A.el.rotation.set(-1.45,0,0)}else A.rotation.x=-1.3;p.head.rotation.x=.3}}
 
+// ---------- CS31 begin: 횡단보도 정지선 (사용자 제보 12-30 "버스가 신호대기 때 횡단보도 위에 섰어요") ----------
+// 이전에는 차 가운데가 횡단보도 3.5m 앞에 서서, 긴 버스는 물론 승용차 앞머리도 줄무늬를 밟았다. 이제 앞범퍼가 정지선(4.2m) 앞에 선다.
+// 빨간불, 바뀌기 직전(설 수 있을 때만), 횡단보도 바로 너머의 교차로 신호, 건너편에 차 한 대 들어갈 자리가 없을 때 모두 같은 자리에서 기다린다.
+// c.cwH: 1 신호로 기다림, 2 건너편이 막혀 기다림
+function cwSoon(i){if(i>4)return PTCW.P[i]?PTCW.P[i].T-PTCW.ph(i):99;return 36-xsPhase()}
+function cwHold(c,x,z,dx,dz){c.cwH=0;const p=c.path;if(!p||era!=='now'&&era!=='1970')return 99;const[hl,aw]=vDims(c),v=c.v||0,L=p.L,sn=((c.s%L)+L)%L;let tgt=99,full=0;
+ const seg=(p,s,dir,base)=>{for(const st of(era==='1970'&&p.stops70)||p.stops||[]){const r=(st-s)*dir+base;if(r<-1||r>hl+28)continue;const i=cwOf(p,st),[a,b]=CW[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l,dn=dx*nx+dz*nz,k=Math.max(.5,Math.abs(dn));
+  let D=Math.abs(dn)<.5?r:((a[0]-x)*nx+(a[1]-z)*nz)/dn;if(Math.abs(D-r)>7)D=r;const g=D-hl-(4.7+aw*Math.sqrt(Math.max(0,1-k*k)))/k;if(g<-1)continue;const can=v*v/16<g+1.1;if(!can)continue;
+  let h=cwR[i]||cwSoon(i)<2.4&&v*v/16<g+.2?1:0;
+  if(!h&&sigOn()&&!c.call)for(const q of p.sg||[]){const d=(q.s-st)*dir;if(q.dir!==dir||d<-4.5||d>2*hl+6)continue;const S=sigState(q.J,q.g);if(S===2||S===1&&v*v/16<g+.2){h=1;break}}
+  if(!h&&c.bk&&!p.tram&&(c.bk.v||0)<3&&c.bf>g+1&&c.bf-2<D+hl+2.8/k){full=1;if((c.cwK||0)<30)h=2}
+  if(h){const t=Math.max(0,g*1.2);if(t<tgt){tgt=t;c.cwH=h}}}};
+ seg(p,sn,c.dir,0);const e=c.dir>0?L-sn:sn;if(e<hl+28&&c.nxt&&c.nxt.p&&!p.tram)seg(c.nxt.p,c.nxt.s,c.nxt.dir,e);c.cwK=full?(c.cwK||0)+1/60:0;return tgt}
+// ---------- CS31 end ----------
 let honkT=0;
 function carsTick(dt){honkT-=dt;tfScan();tfPlayer();tfFx(dt);const peds=[];const jay=(era==='now'||era==='1970')&&!crash&&!drive&&!ride&&pos.y<1.4&&!cwRedAt(pos.x,pos.z);
   if(!drive&&!ride)peds.push([pos.x,pos.z,1]);for(const c of cars)if(c.driven||c.parked)peds.push([c.g.position.x,c.g.position.z,0]);for(const k of['amb','pol'])if(EMV[k].pat)peds.push([EMV[k].g.position.x,EMV[k].g.position.z,0]);for(const q of TF1.P)peds.push([q.x,q.z,0]);
   for(const c of cars){const hl=(c.g.userData.len||4)/2;if(!c.driven&&!c.parked&&netPre(c,dt))continue;if(c.driven||c.parked){if(c.parked&&(c.parkT-=dt)<0&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)>35){c.parked=false;const[x,z,dx,dz]=onPath(c);c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2}continue}const L=c.path.L,sn=((c.s%L)+L)%L;if(c.v==null)c.v=c.sp;let tgt=c.sp,dec=8;
-    for(const st of (era==='1970'&&c.path.stops70)||c.path.stops||[]){const ah=c.dir>0?st-sn:sn-st;if(ah>2.5&&ah<16&&cwR[cwOf(c.path,st)]){tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4));break}}
+    
     if(c.stall>0){c.stall-=dt;tgt=0}
-    const[x,z,dx,dz]=onPath(c);let me=false;tgt=Math.min(tgt,netTgt(c,hl,x,z,dx,dz));
+    const[x,z,dx,dz]=onPath(c);let me=false;tgt=Math.min(tgt,netTgt(c,hl,x,z,dx,dz),cwHold(c,x,z,dx,dz));
     if(c.g.visible){let near=99;for(const q of peds){const rx=q[0]-x,rz=q[1]-z;if(Math.abs(rx)+Math.abs(rz)>20)continue;const f=rx*dx+rz*dz;if(f<1||f>18)continue;const lat=Math.abs(-rx*dz+rz*dx);if(lat>1.5||(!q[2]&&f<hl&&lat>vDims(c)[1]+.1))continue;
        if(q[2]){me=true;if(!jay){if(f<near)near=f;continue}
          if(honkT<=0&&f<16&&c.v>1){honk(f);honkT=2.6}
@@ -4127,7 +4141,7 @@ function tfPatrol(v,k,dt,t){const p=v.path,hl=2.3;v.pt=(v.pt||0)+dt;if(v.call&&(
  const pick=(o,opts)=>(v.call&&v.R&&opts.find(q=>v.R.includes(q)))||netToward(o,opts);if(p.nx&&(!v.nxt||!p.nx[v.dir>0?1:0].includes(v.nxt))){const O=p.nx[v.dir>0?1:0];v.nxt=O.length?pick(v,O):null}
  const[x,z,dx,dz]=onPath(v),h=Math.atan2(dx,dz);let tgt=Math.min(v.sp,netTgt(v,hl,x,z,dx,dz));
  if(v.call&&crash&&p===crash.P)tgt=Math.min(tgt,Math.max(0,((v.stopAt-v.s)*v.dir-.1)*1.2));
- if(!v.call)for(const st of(era==='1970'&&p.stops70)||p.stops||[]){const ah=(st-v.s)*v.dir;if(ah>2.5&&ah<16&&cwR[cwOf(p,st)])tgt=Math.min(tgt,Math.max(0,(ah-3.5)*1.4))}
+ if(!v.call)tgt=Math.min(tgt,cwHold(v,x,z,dx,dz));else v.cwH=0;
  const n=tfPed(v,v.g.position.x,v.g.position.z,h,18);if(n<99)tgt=Math.min(tgt,Math.max(0,(n-hl-1.4)*1.5));
  if(!drive&&!ride&&pos.y<1.4){const rx=pos.x-x,rz=pos.z-z,f=rx*dx+rz*dz,lat=Math.abs(-rx*dz+rz*dx);if(lat<1.5&&f>1&&f<20){const jay=!crash&&!cwRedAt(pos.x,pos.z);if(v.react==null)v.react=6+rnd()*10;
    if(jay&&f<16&&honkT<=0&&v.v>1){try{honk(f)}catch(e){}honkT=2.6}if(!jay||f<v.react)tgt=Math.min(tgt,Math.max(0,(f-hl-1.4)*1.5));
@@ -14517,7 +14531,7 @@ try{if(!(window.PT30&&PT30.S&&!PT30.err)){const JM=window.JM32={n:0,gone:0},NOW=
  const part=(c,f)=>{const g=c.gho,V=TF1.V;TF1.V=V.filter(o=>!g.includes(o));try{return f()}finally{TF1.V=V}};
  const _h=tfHit;tfHit=function(c,x,z,h,m){if(c.gho&&NOW()>c.ghT)c.gho=null;return c.gho?part(c,()=>_h(c,x,z,h,m)):_h(c,x,z,h,m)};
  const _n=netTgt;netTgt=function(c,hl,x,z,dx,dz){return c.gho&&NOW()<=c.ghT?part(c,()=>_n(c,hl,x,z,dx,dz)):_n(c,hl,x,z,dx,dz)};
- const redA=c=>{const p=c.path,hl=vDims(c)[0];for(const q of p.sg||[]){const a=(q.s-c.s)*c.dir-hl;if(q.dir===c.dir&&a>-.6&&a<12&&sigOn()&&sigState(q.J,q.g))return true}for(const st of p.stops||[]){const a=(st-c.s)*c.dir;if(a>0&&a<9&&cwR[cwOf(p,st)])return true}return false};
+ const redA=c=>{if(c.cwH===1)return true;const p=c.path,hl=vDims(c)[0];for(const q of p.sg||[]){const a=(q.s-c.s)*c.dir-hl;if(q.dir===c.dir&&a>-.6&&a<12&&sigOn()&&sigState(q.J,q.g))return true}for(const st of p.stops||[]){const a=(st-c.s)*c.dir;if(a>0&&a<9&&cwR[cwOf(p,st)])return true}return false};
  const hitO=c=>{const q=tfPose(c,.35);return q&&tfHit(c,q[0],q[1],q[2])};let jT=0;
  const tick=t=>{if(t<jT)return;jT=t+1;const V=[...cars,EMV.amb,EMV.pol];for(const c of V){if(!c.path||c.path.tram||!c.g.visible||c.out!=null||c.ext||c.driven||c.parked||c.mpHid||c.cyc||c.stall>0||c.call){c.jq=null;continue}const g=c.g.position;let q=c.jq;if(!q||Math.hypot(g.x-q[0],g.z-q[1])>1){c.jq=[g.x,g.z,t,t];continue}
    if(t-q[3]>40&&c!==EMV.amb&&c!==EMV.pol){const d=Math.hypot(g.x-pos.x,g.z-pos.z);if(d>85||d>14&&unseen(g.x,g.z)){c.jq=null;c.out=2+Math.random()*7;c.g.visible=false;JM.gone++;continue}}
@@ -14527,6 +14541,10 @@ try{if(!(window.PT30&&PT30.S&&!PT30.err)){const JM=window.JM32={n:0,gone:0},NOW=
  const _c=crossTick;crossTick=function(){_c.apply(this,arguments);if(era==='now'||era==='1970'||era==='1950')try{tick(NOW())}catch(e){if(!JM.err){JM.err=String(e&&e.stack||e);console.error('JM32',e)}}}}
 }catch(e){console.warn('JM32',e)}
 // ---------- JM32 end ----------
+// ---------- RS33 begin (교통팀): riding in a friend's car without the shake ----------
+// 친구 차는 mpTick에서 움직이는데 탄 사람은 그보다 먼저 앉혀져 한 프레임 뒤처졌다(떨림). 차가 움직인 뒤에 다시 앉힌다. 버스와 전차(ride.pt)는 PT30이 맡는다.
+{const _m=mpTick;mpTick=function(){_m.apply(this,arguments);try{if(!ride||ride.pt||drive||!player||!player.g)return;const g=rideCar(),P=peers.get(ride.id);if(!g||!P||!P.d||!g.visible||ride.lp&&Math.hypot(g.position.x-ride.lp[0],g.position.z-ride.lp[1])>6)return;pos.x=g.position.x;pos.z=g.position.z;ride.lp=[pos.x,pos.z];seatPlayer()}catch(e){}}}
+// ---------- RS33 end ----------
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
