@@ -111,6 +111,7 @@ h3{font-size:13px;margin:14px 0 6px;font-weight:700}
 #raceGo{border:1px solid var(--ink);border-radius:999px;min-height:34px;font-size:13px;margin-top:8px}
 #toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;box-shadow:0 6px 20px #0004;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;white-space:nowrap}
 #toast.on{opacity:1}
+@media (max-width:600px){#toast{white-space:normal;max-width:calc(100vw - 24px);width:max-content;border-radius:14px;text-align:center;line-height:1.35;padding:8px 14px}}/* TS28 (구축 2026-12-25): 폰에서 시대 띠 앞뒤가 잘리던 것 */
 #race{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(250,250,247,.96);border-radius:6px;padding:6px 18px;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px #0002;z-index:5;text-align:center}
 #race small{font-size:12px;font-weight:500}
 .hg{border:1px solid var(--line);min-height:32px;font-size:13px;padding:0 10px;border-radius:999px;margin-right:4px}
@@ -241,7 +242,7 @@ body.sheet #jump{visibility:hidden!important}
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <button id="jump" aria-label="점프">점프</button>
 <div id="keys">WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤</div>
-<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.283</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
+<style>/* v10.165: no '찾아보기' chip over the character picker */body:has(#loading) #ht9chip{display:none!important}</style><div id="ver">v10.293</div><div id="credit">지도 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · 사진 Wikimedia Commons</div>
 <script>
 /* ===== RG1 기록 지킴이 begin (고객관리팀, 2026-12-24) =====
  게임보다 먼저 실행된다. 이용자 기록(localStorage ndm-*)이 업데이트나 오류로 깨지거나 비면 지난 백업에서 되살린다.
@@ -318,7 +319,7 @@ else{
 }
 
 function build(){
-let seed=20261215;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const PTON=(()=>{try{return localStorage.getItem('ndm-pt30')!=='off'&&!/[#&]pt=old/.test(location.hash)}catch(e){return true}})();let seed=20261215;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=(a,b)=>{let h=Math.imul(a*73856093^b*19349663,2654435761)>>>0;return h/4294967296};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>{const v=n.toLocaleString('ko-KR');return LANG==='en'?'₩'+v:LANG==='ja'?v+'ウォン':LANG==='zh'?v+'韩元':v+'원'};
@@ -410,6 +411,14 @@ function blocked(x,z){
   return false}
 const R=.4;
 const free=(x,z)=>!blocked(x,z)&&!blocked(x+R,z)&&!blocked(x-R,z)&&!blocked(x,z+R)&&!blocked(x,z-R);
+// PW27 (구축 스레드 2026-12-25, v12.4 준비): 주인공 부딪힘에 대각선 4점을 더함. free()는 중심과 가로·세로 ±R만 봐서 비스듬히 놓인 건물 모서리가
+// 그 사이로 파고들어 머리·갓이 벽에 반쯤 묻혔다(1897 창내장, 종합 점검 1897-23). 주인공 이동에만 쓰고 행인·자리 찾기의 free()는 그대로.
+// 이미 겹친 자리에서 출발하면 예전 검사로 움직여 갇히지 않음. 끄기: localStorage ndm-pw27=off, 바로 끄기 PW27.on=0
+const PW27=window.PW27={on:(()=>{try{return localStorage.getItem('ndm-pw27')!=='off'}catch(e){return true}})(),d:.3*.7071,  // 30 cm on the diagonals (not R=40 cm): with 40 cm a few diagonal gaps of 0.57-0.8 m closed and some yards became unreachable
+ f(x,z){if(!free(x,z)||PW27.ob(x,z))return false;const d=PW27.d;return!blocked(x+d,z+d)&&!blocked(x+d,z-d)&&!blocked(x-d,z+d)&&!blocked(x-d,z-d)},
+ // PW27.1 (점검팀 15차): 1897 좌판·지게·소 원(ob97Push와 같은 반경 r+.3) 안은 주인공 이동에서 막힘으로 봄. 예전엔 벽 쪽이라 밀어내기가 막히면 짐 속을 지나갔다
+ ob(x,z){if(typeof era==='undefined'||era!=='1897'||typeof OB97==='undefined'||!OB97.length)return false;for(const o of OB97){const dx=x-o[0],dz=z-o[1],r=o[2]+.3;if(dx>r||dx<-r||dz>r||dz<-r)continue;if(dx*dx+dz*dz<r*r)return true}return false},
+ ok(x,z){return PW27.on&&PW27.f(pos.x,pos.z)?PW27.f(x,z):free(x,z)}};  // ok(): for anything that nudges the player (people, mascots, guide-follow)
 // a free spot that also opens onto enough walkable space (never a sealed pocket between footprints)
 function roomy(x,z,need=160){if(!free(x,z))return false;const seen=new Set([Math.round(x*2)+','+Math.round(z*2)]),q=[[x,z]];while(q.length){const[a,c]=q.shift();for(const[dx,dz]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const nx=a+dx,nz=c+dz,k=Math.round(nx*2)+','+Math.round(nz*2);if(seen.has(k)||!free(nx,nz))continue;seen.add(k);if(seen.size>=need)return true;q.push([nx,nz])}}return false}
 function openSpot(x,z){if(roomy(x,z))return[x,z];for(let r=.5;r<=40;r+=.5){const n=Math.max(8,Math.round(r*6));for(let a=0;a<n;a++){const t=a/n*Math.PI*2,px=x+Math.cos(t)*r,pz=z+Math.sin(t)*r;if(roomy(px,pz))return[px,pz]}}return[x,z]}
@@ -2124,7 +2133,7 @@ const FEAT=[
  {id:'optic',name:'안경점 거리',cat:'안경',x:10,z:158,cat2:'glasses',ph:[],desc:'남대문시장4길 남쪽에 안경점이 줄지어 있습니다. 지도에 등록된 안경점만 열 곳이 넘습니다.',tips:[]},
  {id:'camera',name:'카메라 골목',cat:'카메라',x:-50,z:-92,cat2:'camera',ph:[],desc:'남대문로 쪽 시장 북서 모서리에 카메라 가게가 모여 있습니다.',tips:[]},
  {id:'info',name:'남대문시장 관광안내소',cat:'안내',x:54,z:32,ph:[],desc:'시장 안 관광안내소입니다. 지도와 길 안내를 받을 수 있습니다.',tips:[]},
- {id:'station',name:'회현역',cat:'교통',x:20,z:186,ph:['station'],desc:'지하철 4호선 회현역입니다. 3D 속 5번 출구 위치는 근사치입니다.',
+ {id:'station',name:'회현역',cat:'교통',x:PTON?26:20,z:PTON?160:186,ph:['station'],desc:'지하철 4호선 회현역입니다. 3D 속 5번 출구 위치는 근사치입니다.',
   tips:[['5번 출구가 시장 바로 앞입니다. 길이 막히니 대중교통을 권합니다.','tv'],['아동복 상가로 갈 때는 6번 출구를 추천합니다.','yg2']]}
 ];
 Object.assign(SRC,{
@@ -2414,7 +2423,7 @@ goods.onclick=e=>{const h=e.target.closest('.hg');if(h){hagOpen=h.dataset.id;hag
 $('#bCart').onclick=()=>{if(cartEl.hidden){card.hidden=true;questEl.hidden=true;renderCart();cartEl.hidden=false}else cartEl.hidden=true};
 // ---------- fun: toast, confetti, missions, lucky pouches, race ----------
 const questEl=$('#quest');let toastT=0;
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),Math.max(2600,Math.min(5000,String(t).length*65)))}
 function confetti(){for(let i=0;i<46;i++){const c=document.createElement('i');c.className='cf';c.style.left=(Math.random()*100)+'vw';c.style.background=['#c4302b','#111','#c9a45c','#36578c','#2f6a5a'][i%5];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
 let wins=+load('ndm-wins',0)||0,best=load('ndm-best',null),qdone=new Set(load('ndm-qdone',[]));
 const bagGot=new Set(load('ndm-bok',[]));
@@ -3150,14 +3159,17 @@ const PEDL=new THREE.InstancedMesh(new THREE.PlaneGeometry(.26,.26),new THREE.Me
 // CW27: each crosswalk has its own light. All follow the common cycle (carRed); the patrol (sunraHold, crosswalk 0) and the ducks
 // keep the cars standing only at the crosswalk they walk on. cwR[i]: cars red at crosswalk i
 const cwR=CW.map(()=>false);
-function cwTick(red){carRed=red;const d=duckHold()?CW.findIndex(c=>c.includes(DUCK.on.cw[0])):-1,s=sunraHold();for(let i=0;i<CW.length;i++){const v=red||i===d||s&&i===0;if(v!==cwR[i]){cwR[i]=v;for(const k of[0,1])PEDL.setColorAt(i*2+k,PEDC[v?1:0]);PEDL.instanceColor.needsUpdate=true}}}
+function cwTick(red){carRed=red;const d=duckHold()?CW.findIndex(c=>c.includes(DUCK.on.cw[0])):-1,s=sunraHold();for(let i=0;i<CW.length;i++){const v=i>4?PTCW.red(i)||i===d:red||i===d||s&&i===0;if(v!==cwR[i]){cwR[i]=v;if(i<5)for(const k of[0,1])PEDL.setColorAt(i*2+k,PEDC[v?1:0]);if(i<5)PEDL.instanceColor.needsUpdate=true}}}
 // the crosswalk at a road's stop place st
 function cwOf(p,st){const M=p.cwM||(p.cwM=new Map());let i=M.get(st);if(i==null){const q=cAt(p,st);let b=1e9;CW.forEach(([a,c],k)=>{const d=segDist(q[0],q[1],a,c)[0];if(d<b){b=d;i=k}});M.set(st,i)}return i}
 // cars are held at the crosswalk under this spot
-function cwRedAt(x,z){for(let i=era==='1970'?1:0;i<CW.length;i++)if(cwR[i]&&segDist(x,z,CW[i][0],CW[i][1])[0]<2.3)return true;return false}
+function cwRedAt(x,z){for(let i=era==='1970'?1:0,n=era==='now'?CW.length:5;i<n;i++)if(cwR[i]&&segDist(x,z,CW[i][0],CW[i][1])[0]<2.3)return true;return false}
 const CW0G=[],CWAG=[];{const zb=new Batch(),zb0=new Batch();CW.forEach(([a,b],ci)=>{const ZB=ci?zb:zb0;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];for(let t=.5;t<L-.5;t+=1.1){const c=[a[0]+d[0]*t,a[1]+d[1]*t],q=k=>[c[0]+d[0]*k[0]+n[0]*k[1],.07,c[1]+d[1]*k[0]+n[1]*k[1]];ZB.quad(q([-.3,-2.2]),q([.3,-2.2]),q([.3,2.2]),q([-.3,2.2]),[0,0],[1,0],[1,1],[0,1],true)}
   [a,b].forEach((e,k)=>{const sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1);const pl8=cyl(.07,3.2,M('#55595e'),sx,1.6,sz);const h=box(.4,.7,.3,M('#2b2b2d'),sx,3.1,sz);const lamp=new THREE.Object3D();lamp.position.set(sx,3.15,sz);lamp.lookAt(e[0]+d[0]*(k?-10:10),3.15,e[1]+d[1]*(k?-10:10));lamp.translateZ(.17);lamp.updateMatrix();PEDL.setMatrixAt(ci*2+k,lamp.matrix);(ci?CWAG:CW0G).push(pl8,h)})});
  {const zm=new THREE.MeshBasicMaterial({color:'#fbfbf8',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});CWAG.push(zb.mesh(zm));CW0G.push(zb0.mesh(zm))}}
+// PT30: crosswalks 5.. are the real ones added from the city data (now only), each with its own signal phase
+const PTCW={P:[],ph:i=>{const P=PTCW.P[i];return P?((performance.now()/1000+P.off)%P.T+P.T)%P.T:99},red:i=>PTCW.ph(i)<(PTCW.P[i]?PTCW.P[i].dur:0)};
+if(PTON)for(const c of [[[70.6,176.7],[47.5,150.7]],[[108.8,77.8],[134.6,99.9]],[[3.1,218.8],[-13.5,189.1]],[[246.1,25.4],[238,-1.9]],[[271.2,-13.4],[281.1,12.3]],[[-117.5,-74.7],[-99.5,-74.7]],[[-133.7,-155],[-105.3,-133.7]],[[-277,71.2],[-251.3,92.6]],[[-97.3,113.3],[-79.5,108.2]],[[-273.4,-27.2],[-276.1,-37.9]]]){CW.push(c);cwR.push(false)}
 MKs('c1');const segX=(a,b,c,d)=>{const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return -1;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
 carPaths.forEach(cp=>{cp.stops=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
 // ---------- v10.6 crossings on every road, junction signals and road markings ----------
@@ -3221,7 +3233,7 @@ const ASG=new Map();{for(const n of roadNet){if(!n.r||/footway|service|pedestria
      if(wa>=7){const e0=wa/2-.45,e1=wb/2-.45,q0=P(s,e0-.07,.046),q1=P(s1,e1-.07,.046),q2=P(s1,e1+.07,.046),q3=P(s,e0+.07,.046);push(WT,q0,q1,q2,q0,q2,q3)}}}}}
   if(KP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(KP,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#c4c1b9',side:THREE.DoubleSide}));m.receiveShadow=true;MARK.add(m)}
   // crosswalks: stop lines on both approaches and a darker band under the stripes so the white reads strongly
-  for(const[a,b]of CW){const z08=a===CW[0][0],WS=z08?Wh0:Wh;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],q=(t,o,y)=>[a[0]+d[0]*t+n[0]*o,y,a[1]+d[1]*t+n[1]*o];
+  for(const[a,b]of CW){const z08=a===CW[0][0]||CW.findIndex(c=>c[0]===a)>4,WS=z08?Wh0:Wh;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],q=(t,o,y)=>[a[0]+d[0]*t+n[0]*o,y,a[1]+d[1]*t+n[1]*o];
    for(const sd of[1,-1]){const o=sd*4.2;push(WS,q(.2,o-.22,.047),q(L-.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o-.22,.047),q(L-.2,o+.22,.047),q(.2,o+.22,.047))}
    const D=[];push(D,q(0,-2.6,.06),q(L,-2.6,.06),q(L,2.6,.06),q(0,-2.6,.06),q(L,2.6,.06),q(0,2.6,.06));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#3c3f44',side:THREE.DoubleSide}));(z08?GN0:MARK).add(m)}
   if(KP70.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(KP70,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#c4c1b9',side:THREE.DoubleSide}));m.receiveShadow=true;G70.add(m)}}
@@ -3240,17 +3252,17 @@ let sigLast=-1;function sigTick(){const v=sigOn();if(MARK.visible!==v)MARK.visib
  SIGL.forEach(([J,g],i)=>{const s=sigState(J,g);SIGL.lit.setColorAt(i*3,col.set(s===2?'#ff3b30':'#3a1512'));SIGL.lit.setColorAt(i*3+1,col.set(s===1?'#ffc21a':'#3a2f0c'));SIGL.lit.setColorAt(i*3+2,col.set(s===0?'#2fe36a':'#0d2b17'))});SIGL.lit.instanceColor.needsUpdate=true}
 {const _ct=carsTick;carsTick=function(dt){_ct(dt);sigTick()}}
 
-const onCrosswalk=(x,z)=>CW.some(([a,b],i)=>(i||era!=='1970')&&segDist(x,z,a,b)[0]<2.3);
-[...carPaths,...NET].forEach(cp=>{if(!cp.stops||cp.stops70)return;cp.stops70=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW.slice(1)){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops70.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
+const onCrosswalk=(x,z)=>CW.some(([a,b],i)=>(i>4?era==='now':i||era!=='1970')&&segDist(x,z,a,b)[0]<2.3);
+[...carPaths,...NET].forEach(cp=>{if(!cp.stops||cp.stops70)return;cp.stops70=[];let acc=0;for(let i=0;i<cp.P.length-1;i++){for(const[a,b]of CW.slice(1,5)){const t=segX(cp.P[i],cp.P[i+1],a,b);if(t>=0)cp.stops70.push(acc+t*cp.seg[i])}acc+=cp.seg[i]}});
 // ---------- people crossing at the crosswalks, and cars that never drive through anyone ----------
-const crossers=[];CW.forEach(([a,b],ci)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let k=0;k<3;k++){const p=person(pick2(pc,k+ci),pick2(bc,k),.95+rnd()*.08,rnd()<.5);p.g.traverse(o=>o.castShadow=false);
+const crossers=[];CW.slice(0,5).forEach(([a,b],ci)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let k=0;k<3;k++){const p=person(pick2(pc,k+ci),pick2(bc,k),.95+rnd()*.08,rnd()<.5);p.g.traverse(o=>o.castShadow=false);
   const side=k%2,off=(k-1)*.7;p.ends=[[a[0]-d[0]*1.6,a[1]-d[1]*1.6],[b[0]+d[0]*1.6,b[1]+d[1]*1.6]].map(e=>[e[0]-d[1]*off,e[1]+d[0]*off]);p.at=side;p.st='wait';p.u=0;p.g.position.set(p.ends[side][0],0,p.ends[side][1]);p.wait=rnd()*3;crossers.push(p);}});
 function pick2(a,i){return a[i%a.length]}
-{const _ct=crossTick;crossTick=function(dt){_ct(dt);const e7=era==='1970',so=era==='now'||e7;for(const o of CW0G)o.visible=era==='now';for(const o of CWAG)o.visible=so;if(window.__G70){__G70.visible=e7;__GN0.visible=!e7}if(e7)for(let i=0;i<3&&i<crossers.length;i++)crossers[i].g.visible=false}}
+{const _ct=crossTick;crossTick=function(dt){_ct(dt);const e7=era==='1970',so=era==='now'||e7;for(const o of CW0G)o.visible=era==='now';for(const o of CWAG)o.visible=so;if(window.__G70){__G70.visible=e7;__GN0.visible=!e7}if(e7)for(let i=0;i<crossers.length;i++)if(i<3||crossers[i].ci)crossers[i].g.visible=false}}
 function crossTick(dt){const vis=era==='now'||era==='1970';for(const p of crossers){p.g.visible=vis&&Math.abs(p.g.position.x-pos.x)+Math.abs(p.g.position.z-pos.z)<160;if(!p.g.visible)continue;
   const A=p.ends[p.at],B=p.ends[1-p.at];
-  if(p.st==='wait'){p.g.rotation.y=Math.atan2(B[0]-A[0],B[1]-A[1]);animate(p,0,dt);if(carRed&&(p.wait-=dt)<0&&xsGo()){p.st='go';p.u=0}}
-  else{{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),u2=p.u+.35/L,q=p.g.position;if(u2<1&&tfOn(A[0]+(B[0]-A[0])*u2,A[1]+(B[1]-A[1])*u2)&&!tfOn(q.x,q.z)){animate(p,0,dt);continue}}p.u+=dt*1.25/Math.hypot(B[0]-A[0],B[1]-A[1]);if(p.u>=1){p.at=1-p.at;p.st='wait';p.wait=1+rnd()*4;p.u=1}const x=A[0]+(B[0]-A[0])*p.u,z=A[1]+(B[1]-A[1])*p.u;p.g.position.set(x,0,z);animate(p,1.1,dt)}}}
+  if(p.st==='wait'){p.g.rotation.y=Math.atan2(B[0]-A[0],B[1]-A[1]);animate(p,0,dt);if(p.ci?cwR[p.ci]&&(p.wait-=dt)<0&&PTCW.ph(p.ci)<1.6:carRed&&(p.wait-=dt)<0&&xsGo()){p.st='go';p.u=0}}
+  else{{const L=Math.hypot(B[0]-A[0],B[1]-A[1]),u2=p.u+.35/L,q=p.g.position;if(u2<1&&tfOn(A[0]+(B[0]-A[0])*u2,A[1]+(B[1]-A[1])*u2)&&!tfOn(q.x,q.z)){animate(p,0,dt);continue}}p.u+=dt*(p.csp||1.25)/Math.hypot(B[0]-A[0],B[1]-A[1]);if(p.u>=1){p.at=1-p.at;p.st='wait';p.wait=1+rnd()*4;p.u=1}const x=A[0]+(B[0]-A[0])*p.u,z=A[1]+(B[1]-A[1])*p.u;p.g.position.set(x,0,z);animate(p,1.1,dt)}}}
 // sounds: a short, quiet horn and a distant two-tone siren
 function honk(d){if(!AC||SND.vol<=0)return;const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;lp.connect(g);g.connect(AC.destination);const now=AC.currentTime,v=.06*SND.vol*Math.max(.3,1-d/30);
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v,now+.02);g.gain.setValueAtTime(v,now+.32);g.gain.linearRampToValueAtTime(0,now+.4);g.gain.setValueAtTime(0,now+.5);g.gain.linearRampToValueAtTime(v,now+.52);g.gain.setValueAtTime(v,now+.72);g.gain.linearRampToValueAtTime(0,now+.8);
@@ -4873,7 +4885,7 @@ const HG9={t:0,n:0};function headGuard(t){if(t-HG9.t<1)return;HG9.t=t;const L=[.
 function ob97Push(){if(era!=='1897'||!OB97.length)return;const L=[EWALK,plazaWalkers,npcs,idlers];
  const one=(g,P)=>{for(const o of OB97){const dx=g.x-o[0],dz=g.z-o[1];if(Math.abs(dx)>o[2]+.3||Math.abs(dz)>o[2]+.3)continue;const R=o[2]+(P?.25:.3),d=Math.hypot(dx,dz);if(d<R){const k=d>1e-3?1/d:0,ux=d>1e-3?dx*k:1,uz=d>1e-3?dz*k:0;g.x=o[0]+ux*R;g.z=o[1]+uz*R}}};
  for(const A of L)for(const P of A){if(!P||!P.g||!P.g.visible||P.sit8||P.act==='vend'||P.w8)continue;one(P.g.position,P)}
- if(typeof player!=='undefined'&&player&&!drive&&!ride){one(pos,null)}}
+ if(typeof player!=='undefined'&&player&&!drive&&!ride){const q={x:pos.x,z:pos.z};one(q,null);if(q.x!==pos.x||q.z!==pos.z){if(PW27.ok(q.x,q.z)){pos.x=q.x;pos.z=q.z}else if(PW27.lp&&Math.hypot(PW27.lp[0]-pos.x,PW27.lp[1]-pos.z)<1.5&&!PW27.ob(PW27.lp[0],PW27.lp[1])&&free(PW27.lp[0],PW27.lp[1])){pos.x=PW27.lp[0];pos.z=PW27.lp[1]}}else PW27.lp=[pos.x,pos.z]}}/* PW27: the push out of a stall used to put the player into the wall behind it (1897 창내장) */
 // v10.188 (user 12/23 "people half inside the city wall", 1897): the road walkers follow today's streets, and one street runs through the wall
 // north-east of the gate. Anyone inside the wall band is set back on the face they came from, and a road walker turns round there.
 function wall97(x,z){const gv=[Math.sin(GPHI),Math.cos(GPHI)],dx=x-GC[0],dz=z-GC[1],al=dx*gv[0]+dz*gv[1],aw=-dx*gv[1]+dz*gv[0];if(Math.abs(al)>14*GS-.3&&Math.abs(al)<14*GS+130.5&&Math.abs(aw)<2.55)return[al,aw,gv];return null}
@@ -5970,7 +5982,7 @@ function mTick(dt,t){const on=mVis();if(on&&!MASC.length)mInit();if(!MASC.length
   const T=mApply(m,dt,t,walking);if(!(near&&!m.act))ty+=T.turn||0;if(m.act&&m.act.face!==undefined)ty=m.act.face;
   const dA=((ty-g.rotation.y)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;g.rotation.y+=dA*Math.min(1,dt*(walking?6:4));
   // keep the player from walking through them
-  if(d<.9&&!drive&&!(typeof MPH!=='undefined'&&MPH)){const k2=(.9-d)/Math.max(.01,d);pos.x+=(pos.x-g.position.x)*k2;pos.z+=(pos.z-g.position.z)*k2}
+  if(d<.9&&!drive&&!(typeof MPH!=='undefined'&&MPH)){const k2=(.9-d)/Math.max(.01,d),nx=pos.x+(pos.x-g.position.x)*k2,nz=pos.z+(pos.z-g.position.z)*k2;if(PW27.ok(nx,nz)){pos.x=nx;pos.z=nz}}/* PW27: this push used to have no wall check and shoved the player into walls */
   const B=m.bub;if(!B.hidden){B._t-=dt;if(B._t<=0||d>35)B.hidden=true;else{tmpV.set(g.position.x,(m.U.hy||2)+.5,g.position.z).project(camera);if(tmpV.z>1)B.style.opacity=0;else{B.style.opacity=Math.min(1,B._t);const bw=Math.min(B.offsetWidth||240,innerWidth-16)/2,bx=Math.max(8+bw,Math.min(innerWidth-8-bw,(tmpV.x+1)/2*innerWidth));B.style.transform=`translate(-50%,-100%) translate(${bx}px,${(1-tmpV.y)/2*innerHeight}px)`}}}}}
 // ---- special interactions ----
 function actFetch(m){const g=m.g,a=Math.atan2(g.position.x-pos.x,g.position.z-pos.z),side=a+(rnd()<.5?.7:-.7);const[tx,tz]=openSpot(g.position.x+Math.sin(side)*4,g.position.z+Math.cos(side)*4);
@@ -6718,7 +6730,7 @@ reactTick=function(dt,t,moving){const P=player;if(!tour||tour.state!=='here'||mo
 // ---------- people meeting people: nobody walks through anybody ----------
 // the player keeps a small personal space from people standing around; passers-by and mascots side-step each other
 function spaceTick(dt){if(!player||drive||ride||(typeof MPH!=='undefined'&&MPH)||pos.y>.2)return;const pr=.24*((player.guA&&player.guA.TW)||1)+.06;
- const bump=(x,z,r)=>{const dx=pos.x-x,dz=pos.z-z,d=Math.hypot(dx,dz),m=pr+r;if(d<m&&d>1e-3){const k=Math.min(1,dt*10)*(m-d)/d,nx=pos.x+dx*k,nz=pos.z+dz*k;if(free(nx,nz)){pos.x=nx;pos.z=nz}}};
+ const bump=(x,z,r)=>{const dx=pos.x-x,dz=pos.z-z,d=Math.hypot(dx,dz),m=pr+r;if(d<m&&d>1e-3){const k=Math.min(1,dt*10)*(m-d)/d,nx=pos.x+dx*k,nz=pos.z+dz*k;if(PW27.ok(nx,nz)){pos.x=nx;pos.z=nz}}};
  for(const a of[idlers,crowd])for(const P of a){if(!P.g||!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)<2)bump(x,z,.26*(P.g.scale.x||1))}
  for(const a of actors){const P=a.P;if(!P.g.visible)continue;const x=P.g.position.x,z=P.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)<2)bump(x,z,.28*(P.g.scale.x||1))}
  if(doc.g.visible&&Math.abs(doc.g.position.x-pos.x)+Math.abs(doc.g.position.z-pos.z)<2)bump(doc.g.position.x,doc.g.position.z,.3);
@@ -12065,6 +12077,40 @@ if(PS28.on)try{(()=>{let W=null,last=-1;const px=new Uint8Array([255,255,255,255
  setInterval(()=>{try{if(!W){find();if(!W)return}const k=Math.min(1,Math.max(0,(window.ENV9&&ENV9.nightK)||0)*2.5),v=Math.round(k*20)/20;if(v===last)return;last=v;px[0]=px[1]=px[2]=Math.round(255*(1-.9*v));T.needsUpdate=true;PS28.n++}catch(e){PS28.err=String(e&&e.message||e)}},400);PS28.ok=1})()}catch(e){console.warn('PS28',e);PS28.err=String(e&&e.message||e)}
 // ========== PS28 end ==========
 
+// ========== EG30: 환경 그래픽 정기 회차 (배경팀, 2026-12-30) — 밤 빌딩 창, 밤 숭례문 성곽 조명, 가게 반투명 유리 ==========
+// 새 물체·그리기 호출·삼각형 없음(재질 셰이더에 몇 줄씩만 더함). 끄기: 주소 끝 #eg=old 또는 localStorage ndm-eg30 값 off. 하나씩: #eg=nowin, #eg=nogate, #eg=noglass
+// 1) 밤 빌딩 창: 창이 전부 똑같이 켜져 노란 격자로 보였다 → 칸마다 켜짐·꺼짐과 빛 색(따뜻한 빛·흰 빛)을 달리함. 어느 칸이 켜지는지는 연출(실제 사무실과 무관).
+// 2) 밤 숭례문: 성곽과 계단형 끝이 거의 검게 보였다 → 현재 시대 밤에만 아래에서 비추는 조명처럼 아래가 밝고 위로 갈수록 옅게.
+//    근거: 위키미디어 공용 'Sungnyemun 1676.JPG'(2016-01-01 밤, CC BY-SA 4.0)에서 석축·성곽·계단형 끝이 아래에서 따뜻한 흰빛으로 비춰짐. 조명 기구의 자리·세기는 어림.
+// 3) 가게 반투명 유리(안에 들어갈 수 있는 가게): 한 가지 색 판이라 빈 벽처럼 보였다 → 위아래 밝기 차와 비스듬한 비침 줄, 밤에는 안에서 새는 따뜻한 빛.
+const EG30={on:!/[#&]eg=old/.test(location.hash),n:{win:0,gate:0,glass:0}};window.EG30=EG30;
+try{if(localStorage.getItem('ndm-eg30')==='off')EG30.on=false}catch(e){}
+if(EG30.on)try{(()=>{const H=location.hash,W_ON=!/[#&]eg=nowin/.test(H),G_ON=!/[#&]eg=nogate/.test(H),S_ON=!/[#&]eg=noglass/.test(H);
+ const HF='float egH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}';
+ const chain=(m,key,fn)=>{const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);fn(sh)};m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|'+key};m.userData.eg30=1;m.needsUpdate=true};
+ // ---- 1) 밤 빌딩 창 ----
+ const WN=[2,4,1,4,2,4],WF=[.46,.40,.50,.38,.48,.62];
+ const WE={value:1};EG30.we=WE;
+ // 칸(창 하나 또는 한 벌)마다 켜짐·꺼짐, 층마다 켜진 비율이 다름(어떤 층은 거의 다 켜지고 어떤 층은 거의 꺼짐). 현재 시대에만(egE)
+ const wpatch=(m,pat)=>{const N={value:WN[pat]||2},F={value:WF[pat]||.45};chain(m,'eg30w',sh=>{sh.uniforms.egN=N;sh.uniforms.egF=F;sh.uniforms.egE=WE;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float egN;uniform float egF;uniform float egE;\n'+HF).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec2 egc=floor(vec2(vUv.x*egN,vUv.y));float egh=egH(egc+vec2(3.,7.));float egk=egH(egc.yx+vec2(11.,5.));float egf=egH(vec2(egc.y,floor(egc.x/(egN*6.))+17.));totalEmissiveRadiance*=mix(vec3(1.),step(egh,egF*(.3+1.4*egf))*(.7+.6*egk)*mix(vec3(1.,.95,.84),vec3(.84,.93,1.06),step(.68,egk)),egE);}')});EG30.n.win++};
+ // 건물 벽은 반실사 재질(원래 재질을 userData.src로 가리킴)로 바뀌어 그려지므로, 실제로 그려지는 재질을 찾아 붙인다
+ const wins=()=>{if(!W_ON)return;buckets.forEach((B,i)=>{const m=winMats[i];if(m&&!m.userData.eg30)wpatch(m,B.pat)});const one=(m,sm)=>{if(!m||m.userData.eg30||!m.emissiveMap||!sm)return;const i=winMats.indexOf(sm.userData.src||sm);if(i>=0&&buckets[i])wpatch(m,buckets[i].pat)};
+  for(const o of occluders)one(o.material,o.material);
+  // 시장 골목 구간(AL17)이 벽 묶음을 합친 덩어리는 재질 사본을 쓰므로, 합치기 전 메시의 재질로 어느 무늬인지 알아낸다
+  if(window.AL17&&AL17.src)for(const[o,mm]of AL17.src)if(mm&&mm.material&&!mm.material.userData.eg30)one(mm.material,o.material)};
+ // ---- 2) 밤 숭례문 성곽 조명 ----
+ const UP={value:0};EG30.up=UP;
+ const gate=()=>{if(!G_ON||!window.HR14||!HR14.ok)return;scene.traverse(o=>{const m=o.material;if(!m||!m.isMeshStandardMaterial||m.userData.eg30||!m.emissiveMap)return;let k='';try{k=String(m.customProgramCacheKey())}catch(e){}const t=/hr16sB/.test(k)?'B':/hr16s[WV]/.test(k)?'W':'';if(!t)return;
+   const top=t==='B'?7.9:5,gain=t==='B'?1.7:4.2;
+   chain(m,'eg30g'+t,sh=>{sh.uniforms.egUp=UP;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float egUp;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float egy=clamp(vHw.y/'+top.toFixed(1)+',0.,1.);float egg=mix(1.5,.5,smoothstep(0.,1.,egy))*(.88+.24*hsN(vec2((vHw.x+vHw.z)*.33,1.7)));totalEmissiveRadiance*=mix(vec3(1.),vec3(1.,1.05,1.14)*('+gain.toFixed(2)+'*egg),egUp);}')});EG30.n.gate++})};
+ // ---- 3) 가게 반투명 유리 ----
+ const frost=[];EG30.frost=frost;const glass=()=>{if(!S_ON)return;scene.traverse(o=>{const m=o.material;if(!m||!m.isMeshLambertMaterial||!m.transparent||m.userData.eg30||m.depthWrite||Math.abs(m.opacity-.72)>.001)return;
+   m.emissive.set('#ffd9a0');m.emissiveIntensity=0;frost.push(m);EG30.n.glass++;
+   chain(m,'eg30s',sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vEgW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvEgW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vEgW;').replace('#include <map_fragment>','#include <map_fragment>\n{float egg=clamp((vEgW.y-.8)/2.3,0.,1.);float egd=fract(((vEgW.x+vEgW.z)*.62+vEgW.y*.95)/2.7);float egs=smoothstep(.0,.03,egd)*(1.-smoothstep(.17,.2,egd))+.6*smoothstep(.26,.28,egd)*(1.-smoothstep(.31,.33,egd));diffuseColor.rgb*=mix(vec3(.60,.72,.83),vec3(.84,.92,.98),egg);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),egs*.42);}')})})};
+ let t0=0;const step=()=>{try{t0++;if(t0<60||t0%25===0){wins();gate();glass()}UP.value=window.HR14&&HR14.warm?1:0;WE.value=era==='now'?1:0;{const gl=.32*Math.max(0,Math.min(1,(window.ENV9&&ENV9.lit)||0));for(const m of frost)m.emissiveIntensity=gl}}catch(e){EG30.err=String(e&&e.message||e)}};
+ step();setInterval(step,200);EG30.ok=1})()}catch(e){console.warn('EG30',e);EG30.err=String(e&&e.message||e)}
+// ========== EG30 end ==========
 function tick(){requestAnimationFrame(tick);try{tickBody()}catch(e){if(tickErr++<3){console.error(e);if(tickErr===1)try{toast('일시적인 오류를 건너뛰었어요')}catch(_){}}}}
 function tickBody(){
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
@@ -12076,16 +12122,16 @@ function tickBody(){
   if(m>1){vx/=m;vz/=m}
   const run=keys.shift||joy.m>.9||!!(window.AD10&&AD10.on&&AD10.run),sp=(run?12:5.5)*(BOOST>0?1.3:1)*(window.__spK||1);
   if(race&&race.t<0){vx=vz=0}if(crash&&crash.t<3.4){vx=vz=0}
-  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{/* MV19 (v10.230): slide along walls: smallest free turn first, on the side used last time, and the step shortened to its share along that turn (cos), so running beside a wall no longer zigzags 8-40 cm */let ok=false;const M19=window.MV19||(window.MV19={s:1});o19:for(const a of[.15,.3,.5,.75,1,1.25,1.4])for(const r of[a*M19.s,-a*M19.s]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt*c2,mz=pos.z+(-vx*s2+vz*c2)*sp*dt*c2;if(free(mx,mz)){/* v10.239: in a V-shaped nook the two walls sent the player back and forth every frame (1897 창내장): a slide that turns straight back on the last one, within 0.3 s, is skipped, and if only such slides are left the player just stops */const ex=mx-pos.x,ez=mz-pos.z,n19=performance.now();if(M19.t&&n19-M19.t<300&&ex*M19.lx+ez*M19.lz<0){M19.rv=1;continue}pos.x=mx;pos.z=mz;M19.s=r<0?-1:1;M19.lx=ex;M19.lz=ez;M19.t=n19;ok=true;break o19}}if(!ok&&M19.rv){ok=true;M19.t=performance.now()}M19.rv=0;if(!ok){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}
+  if(window.SKW)SKW.pl=1;if(drive){SAFE(()=>driveTick(dt,f,s))}else if(ride){SAFE(()=>rideTick(dt))}else if(m>.05&&!(race&&race.t<0)&&!(crash&&crash.t<3.4)){const fP=PW27.on&&PW27.f(pos.x,pos.z)?PW27.f:free;const nx=pos.x+vx*sp*dt,nz=pos.z+vz*sp*dt;if(fP(nx,nz)){pos.x=nx;pos.z=nz}else{/* MV19 (v10.230): slide along walls: smallest free turn first, on the side used last time, and the step shortened to its share along that turn (cos), so running beside a wall no longer zigzags 8-40 cm */let ok=false;const M19=window.MV19||(window.MV19={s:1});o19:for(const a of[.15,.3,.5,.75,1,1.25,1.4])for(const r of[a*M19.s,-a*M19.s]){const c2=Math.cos(r),s2=Math.sin(r),mx=pos.x+(vx*c2+vz*s2)*sp*dt*c2,mz=pos.z+(-vx*s2+vz*c2)*sp*dt*c2;if(fP(mx,mz)){/* v10.239: in a V-shaped nook the two walls sent the player back and forth every frame (1897 창내장): a slide that turns straight back on the last one, within 0.3 s, is skipped, and if only such slides are left the player just stops */const ex=mx-pos.x,ez=mz-pos.z,n19=performance.now();if(M19.t&&n19-M19.t<300&&ex*M19.lx+ez*M19.lz<0){M19.rv=1;continue}pos.x=mx;pos.z=mz;M19.s=r<0?-1:1;M19.lx=ex;M19.lz=ez;M19.t=n19;ok=true;break o19}}if(!ok&&M19.rv){ok=true;M19.t=performance.now()}M19.rv=0;if(!ok){if(fP(nx,pos.z))pos.x=nx;if(fP(pos.x,nz))pos.z=nz}}
     const want=Math.atan2(vx,vz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*12)}
   let followAnim=0;if(tour&&tour.follow&&m<=.05&&!crash&&!drive&&!ride){const T=tour;while(T.trail.length>1&&(Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.1||!free(T.trail[0][0],T.trail[0][1])))T.trail.shift();const dd=Math.hypot(T.x-pos.x,T.z-pos.z),tg=T.trail[0]&&!(T.trail.length===1&&Math.hypot(T.trail[0][0]-pos.x,T.trail[0][1]-pos.z)<1.2)?T.trail[0]:[T.x,T.z];const ox=pos.x,oz=pos.z;
-   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(free(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(free(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(free(nx,pos.z))pos.x=nx;if(free(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
+   if(tg&&dd>2.8){const dx=tg[0]-pos.x,dz=tg[1]-pos.z,L=Math.hypot(dx,dz)||1,sp2=Math.min(6,1.5+dd*.6)*(window.__spK||1)*dt,nx=pos.x+dx/L*sp2,nz=pos.z+dz/L*sp2;if(PW27.ok(nx,nz)){pos.x=nx;pos.z=nz}else{let done=false;for(const r of[.6,-.6,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const c2=Math.cos(r),s2=Math.sin(r),vx2=(dx*c2+dz*s2)/L,vz2=(-dx*s2+dz*c2)/L,mx=pos.x+vx2*sp2,mz=pos.z+vz2*sp2;if(PW27.ok(mx,mz)){pos.x=mx;pos.z=mz;done=true;break}}if(!done){if(PW27.ok(nx,pos.z))pos.x=nx;if(PW27.ok(pos.x,nz))pos.z=nz}}if(Math.hypot(pos.x-ox,pos.z-oz)<sp2*.35){T.stuck=(T.stuck||0)+dt;if(T.stuck>2.5){const[sx,sz]=openSpot(T.x-1.5,T.z-1.5);pos.x=sx;pos.z=sz;T.stuck=0}}else T.stuck=0;const want=Math.atan2(dx,dz);let d=want-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*8);followAnim=1;if(!drag&&!FOCUS){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.2)}}
    if(dd>16&&T.trail.length>40)T.trail.splice(0,T.trail.length-40)}
   if(!followAnim&&m<=.05&&typeof fr9Walk==='function'){try{followAnim=fr9Walk(dt)}catch(e){}}
   if(!drive&&!ride&&!free(pos.x,pos.z)){const[x,z]=openSpot(pos.x,pos.z);pos.x=x;pos.z=z}if(window.SKW)SKW.pl=0;
   const FL13=(window.SKW&&SKW.on?SKW.y:0);vy-=19*dt;pos.y=Math.max(FL13,pos.y+vy*dt);if(pos.y===FL13&&vy<0)vy=0;
   player.ph+=dt*(m>.05?Math.min(m,1)*(run?7:3.6):followAnim?2.2:0);animate(player,pos.y>FL13+.001?0:m>.05?Math.min(m,1)*(run?1.8:1.65):followAnim?1.2:0,dt);if(pos.y>FL13+.001){player.legs[0].rotation.x=.35;player.legs[1].rotation.x=-.2;player.arms[0].rotation.x=-.5;player.arms[1].rotation.x=-.5}try{window.fc13Tick&&fc13Tick(dt,m>.05||!!followAnim)}catch(e){}player.g.position.copy(pos);player.g.rotation.y=heading;if(drive||(ride&&rideCar()))seatPlayer();SAFE(()=>accTick(dt,t));SAFE(()=>eatTick(dt,t));SAFE(()=>reactTick(dt,t,m>.05||followAnim));
-  try{sepTick(dt);sp12(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)&&!halt&&!free(...walkPos({...n,s:n.s+n.dir*.6}))){n.s-=n.dir*n.sp*dt*1.5;[x,z,dx,dz]=walkPos(n)}/* SS27: standing on a blocked spot with open ground just ahead, walk out forward instead of being pushed back */if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;/* walkers glide */if(n.fx8==null||Math.abs(x-n.fx8)+Math.abs(z-n.fz8)>.8){n.fx8=x;n.fz8=z}else{const k=1-Math.exp(-dt/.12);n.fx8+=(x-n.fx8)*k;n.fz8+=(z-n.fz8)*k}n.g.position.set(n.fx8,0,n.fz8);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else n.g.rotation.y=Math.atan2(dx,dz);animate(n,halt?0:n.sp,dt)}
+  try{sepTick(dt);sp12(dt)}catch(e){}for(const n of npcs){if(n.foreign&&era!=='now'){n.g.visible=false;continue}if(n.cd10h){n.g.visible=false;continue}const halt=n.stop>0;if(halt)n.stop-=dt;else n.s+=n.dir*n.sp*dt;if(Math.abs(n.g.position.x-pos.x)+Math.abs(n.g.position.z-pos.z)>CULL){n.g.visible=false;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s))}const[x0,z0]=walkPos(n);n.g.position.set(x0,0,z0);continue}n.g.visible=true;if(n.s>n.path.L||n.s<0){n.dir*=-1;n.s=Math.max(0,Math.min(n.path.L,n.s));const[e1,e2]=walkPos(n);if(!free(e1,e2)){unstick(n);n.pw8=0}}if(n.lat0==null)n.lat0=n.lat;{const ah=n.s+n.dir*1.2,L0=n.lat;let ok=null;let wall=0;for(const c of[n.lat0,n.lat,0,-n.lat0,.7,-.7,1.4,-1.4,2,-2,2.6,-2.6]){n.lat=c;n.s=ah;const[a1,b1]=walkPos(n);if(free(a1,b1)){if(!npcAt(a1,b1,n)){ok=c;break}}else wall++}n.s=ah-n.dir*1.2;n.lat=L0;if(ok==null){if(wall>=12||(n.wt8=(n.wt8||0)+dt)>2.5){n.dir*=-1;n.stop=0;n.wt8=0}else if(!halt){n.stop=.35+rnd()*.4;n.yield8=1}}else n.wt8=0;if(ok!=null){const d=ok-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.6)}}let[x,z,dx,dz]=walkPos(n);if(!free(x,z)&&!halt&&!free(...walkPos({...n,s:n.s+n.dir*.6}))){n.s-=n.dir*n.sp*dt*1.5;{const t9=performance.now()/1000;if(!(n.bw29s>t9-.3))n.bw29a=t9;n.bw29s=t9;if(t9-n.bw29a>.2)n.bw29=t9+.9}[x,z,dx,dz]=walkPos(n)}/* BW29: while pushed back out of a blocked spot, face the way you are going (below); only after 0.2 s of pushing, and kept 0.9 s, so short nudges do not spin them *//* SS27: standing on a blocked spot with open ground just ahead, walk out forward instead of being pushed back */if(!halt){const mv=Math.hypot(x-(n.px??x),z-(n.pz??z));n.stk=mv<n.sp*dt*.3?(n.stk||0)+dt:Math.max(0,(n.stk||0)-dt*2);if(n.stk>1.6){unstick(n);n.stk=0;[x,z,dx,dz]=walkPos(n)}}/* v10.25: a walker that has not got 1.5 m anywhere in 6 s of trying (a dead-end between a stall and a wall, two people stepping aside forever) is moved on */{if(n.pwx==null){n.pwx=x;n.pwz=z;n.pw8=0}if(!halt||n.yield8){n.pw8+=dt;if(n.pw8>4){if(Math.hypot(x-n.pwx,z-n.pwz)<1.2){n.pwn=(n.pwn||0)+1;if(n.pwn>2){n.s=Math.max(0,Math.min(n.path.L,n.s+n.dir*14));n.pwn=0}unstick(n);[x,z,dx,dz]=walkPos(n)}else n.pwn=0;n.pw8=0;n.pwx=x;n.pwz=z}}}n.px=x;n.pz=z;/* walkers glide */if(n.fx8==null||Math.abs(x-n.fx8)+Math.abs(z-n.fz8)>.8){n.fx8=x;n.fz8=z}else{const k=1-Math.exp(-dt/.12);n.fx8+=(x-n.fx8)*k;n.fz8+=(z-n.fz8)*k}n.g.position.set(n.fx8,0,n.fz8);if(!halt)n.yield8=0;if(halt&&!n.yield8){const sg=Math.sign(n.lat)||1,ux=dx*n.dir,uz=dz*n.dir;n.g.rotation.y=Math.atan2(-uz*sg,ux*sg)}else{const bw=n.bw29>performance.now()/1000;n.g.rotation.y=bw?Math.atan2(-dx,-dz):Math.atan2(dx,dz);if(bw){window.bw29R&&bw29R(n,dt);animate(n,n.sp*.5,dt);continue}}window.bw29R&&bw29R(n,dt);animate(n,halt?0:n.sp,dt)}
   // v10.59: plaza strollers walk their circle only where the ground is free (no walls, buildings or the gate rite space); blocked, they turn back, and a circle that is mostly blocked is moved
   for(const p of plazaWalkers){if(p.sh10)continue;if(p.rx12h&&p.rx12h>performance.now()/1000){animate(p,0,dt);continue}if(p.tw8>0){p.tw8-=dt;animate(p,0,dt);continue}if(!p.ok8)plazaFit(p);const t2=p.t+p.sp*dt,x=p.c[0]+Math.cos(t2)*p.r,z=p.c[1]+Math.sin(t2)*p.r;
    if(!free(x,z)||plazaRite(p,x,z)||(era==='1897'&&typeof pond97==='function'&&pond97(x,z,.95))){p.sp=-p.sp;{const w=performance.now()/1000;p.tw8=w-(p.tn8||-9)<3?4:.4;p.tn8=w+p.tw8}p.hold8=(p.hold8||0)+dt;if(p.hold8>4&&Math.hypot(p.g.position.x-pos.x,p.g.position.z-pos.z)>45){p.hold8=0;p.ok8=0}/* v10.107 a new circle (a jump) only far from the player */animate(p,0,dt);continue}
@@ -14283,6 +14329,15 @@ if(typeof ERA_G!=='undefined'&&ERA_G['1970'])try{em70BapBuild(ERA_G['1970'])}cat
 EMONLY['1970'][0]='시장 밥집 백반·짜장면 · 분식 리어카 떡볶이·어묵·번데기';
 try{const A={'시장 밥집':['Market eatery','市場の食堂','市场饭馆'],'짜장면 한 그릇':['A bowl of jjajangmyeon','ジャージャー麺一杯','一碗炸酱面'],'백반 한 상':['A set meal (baekban)','定食(ペッパン)','一份白饭套餐'],'라면 한 그릇':['A bowl of ramyeon','ラーメン一杯','一碗拉面'],'잔치국수 한 그릇':['A bowl of janchi noodles','チャンチグクス一杯','一碗喜面'],'막걸리 한 주전자':['A kettle of makgeolli','マッコリ一やかん','一壶米酒']};for(const k in A)if(!I18N.CT[k])I18N.CT[k]=A[k]}catch(e){}
 window.EM9DBG.bap70=()=>em70Bap;
+// era 'only here' lines in every language (전략팀 점검 2026-12-25: 영어 화면 띠에 한국어가 남음)
+try{const A={'장국밥 좌판에서 국밥 한 그릇 · 갓·망건·짚신 차려입기':['A bowl of gukbap at the soup stall · dress up in a gat, manggeon and straw sandals','クッパの露店で一杯 · 笠・網巾・わらじで装う','在汤饭摊吃一碗汤饭 · 戴笠帽、网巾，穿草鞋'],
+ '됫박으로 쌀 달아 사기 (쌀가게 좌판)':['Measure and buy rice with a doe (rice stall)','升で米を量って買う (米屋の露店)','用升量米购买 (米摊)'],'좌판 호객 거들고 품삯 받기':['Help a stall call out customers and get paid','露店の呼び込みを手伝って手間賃をもらう','帮摊子吆喝，拿工钱'],
+ '엿치기 한 판 (엿장수 리어카)':['A round of yeotchigi (taffy cart)','飴割り一勝負 (飴売りの屋台)','比一局麦芽糖 (麦芽糖推车)'],'고물 팔아 환 받기 (엿장수 리어카)':['Sell scrap for hwan (taffy cart)','くず物を売って圜をもらう (飴売りの屋台)','卖废品换圜 (麦芽糖推车)'],'검게 물들인 군복·고무신 차려입기':['Dress up in a black-dyed army jacket and rubber shoes','黒く染めた軍服とゴム靴で装う','穿上染黑的军服和胶鞋'],
+ '시장 밥집 백반·짜장면 · 분식 리어카 떡볶이·어묵·번데기':['Baekban or jjajangmyeon at the market eatery · tteokbokki, fish cake and pupae at the snack cart','市場の食堂で定食・ジャージャー麺 · 軽食屋台でトッポッキ・おでん・ポンテギ','在市场饭馆吃白饭、炸酱面 · 在小吃推车吃炒年糕、鱼饼、蚕蛹'],
+ '달고나 뽑기 모양 따기 (분식 리어카)':['Pick out a dalgona shape (snack cart)','カルメ焼きの型抜き (軽食屋台)','抠椪糖图案 (小吃推车)'],'블라우스·나팔바지 차려입기 (숙녀복 리어카)':['Dress up in a blouse and bell-bottoms (ladies\' wear cart)','ブラウスとラッパズボンで装う (婦人服の屋台)','穿上衬衫和喇叭裤 (女装推车)'],
+ '갓·망건·짚신 차려입기 (행상 좌판)':['Dress up in a gat, manggeon and straw sandals (peddler stall)','笠・網巾・わらじで装う (行商の露店)','戴笠帽、网巾，穿草鞋 (货郎摊)'],'분식 리어카 떡볶이·어묵·번데기':['Tteokbokki, fish cake and pupae at the snack cart','軽食屋台でトッポッキ・おでん・ポンテギ','在小吃推车吃炒年糕、鱼饼、蚕蛹']};for(const k in A)I18N.CT[k]=A[k];
+ // check: every line has all three languages
+ for(const e in EMONLY)EMONLY[e].forEach(t=>{if(!I18N.CT[t])console.warn('[EM9] no translation:',t)})}catch(e){console.error(e)}
 // ---- TX10 도슨트 구간 연결 (v10.163; v10.166 이동 거리 맞춤, 사용자 요청 2026-12-20 "코스 사이 이동 거리가 달라진 것에 맞게 멘트 수정"), 사용자 요청 2026-12-20: 코스마다 지점과 지점이 자연스럽게 이어지는지 검토). Found in full
 // transcripts of all 9 courses (namdaemun/docent-route/연결검토/): the next place was named three times in a row (the stop's farewell
 // "다음은 「Y」로 가 볼까요?", then "이번엔 「Y」로 가요.", then a teaser "…로 가요"); "첫 번째 장소로 갈게요, 따라오세요" when it is 3 m away;
@@ -14494,6 +14549,430 @@ CN9.next=sec=>{for(const[m,label,kind]of CER2){if(kind==='out')continue;const a=
  const _op=at9Options;at9Options=function(T){const O=_op(T);try{if(!CN9.on||!T.cn9||era!=='now')return O;const n=CN9.next(VC9.sec());if(!n||n.key!==T.cn9||n.lead>600)return O;
   const k='cer'+n.key;if(T.bad&&T.bad.get(k)>AT9.t)return O;if(O.some(o=>o.kind==='cer'))return O;const s=CN9.spot();O.push({kind:'cer',label:'수문장 의식',x:s.x,z:s.z,d:Math.hypot(s.x-T.x,s.z-T.z),key:k,cn9:1})}catch(e){}return O};
  const _u=at9U;at9U=function(T,o){let u=_u(T,o);if(o&&o.cn9){const b=T.b5,n=T.n;u+=.5*o.d/(55+70*b.O)*(1-.4*n.bo)*(1+n.fa)}return u}}
+// ===== PF5 테스터 길찾기 다시 보기 (장소성 순환 5회차, 2026-12-28) =====
+// 가상 시험(AT9.fast)에선 0.5m 세밀 지도를 600초(가상) 동안 기억해서, 그 순간 길 위를 지나던 사람·물체가 오래 '막힘'으로 남았다.
+// 숭례문 앞 의식 자리 같은 목표를 그 때문에 300초 동안 포기하던 것을 고침: 실패하면 세밀 지도를 새로 읽고 한 번 더 찾고,
+// 그래도 안 되면 30초 뒤 다시 고를 수 있게 함. 지형·길은 그대로, 테스터만 해당. 끄기: PF5.on=0
+const PF5=window.PF5={on:1,retry:0,saved:0,still:0};
+{const _p=at9Path,_i=at9Issue;let hold=null;
+ at9Issue=function(sev,kind){if(hold&&kind==='path'){hold.push(arguments);return}return _i.apply(this,arguments)};
+ at9Path=function(T,tx,tz){if(!PF5.on||!T.goal||T.scene||(T.party&&T.party!==T))return _p.apply(this,arguments);
+  const g=T.goal,st=T.state,ld=T.lastDec;hold=[];try{_p(T,tx,tz)}finally{var q=hold;hold=null}
+  if(!q.length)return;
+  // failed once: read the live map again and try once more
+  PF5.retry++;AT9.fc=null;if(T.bad)T.bad.delete(g.key);T.goal=g;T.state=st;T.lastDec=ld;hold=[];try{_p(T,tx,tz)}finally{var q2=hold;hold=null}
+  if(!q2.length){PF5.saved++;return}
+  PF5.still++;for(const a of q2)_i.apply(this,a);if(T.bad&&T.bad.has(g.key))T.bad.set(g.key,AT9.t+30)}}
+// ===== PF5 end =====
+// ========== PT30 대중교통·교통시설 (2026-12-30, '대중교통·교통시설 종합 고도화하기' 스레드) ==========
+// 버스정류장 17곳·도착 안내판·새 버스(승객으로 타기), 실제 횡단보도 10곳과 횡단보도별 신호·남은 시간, 회현역 출구 7곳과 역 안(대합실·승강장·열차), 숭례문 지하보도(현재·1970).
+// 자료: 서울시 버스정류소 위치정보 OA-15067(2026-11), 버스 노선 정보 OA-1095, 교차로·횡단보도 OA-23081(2026-08), 지하철 출입구 OA-21211·21212. 검토·추정 구분은 namdaemun/transit-pt30/자료-검토-기록.md.
+// 끄기: 주소 #pt=old 또는 localStorage ndm-pt30=off. 돈·아이템·미션 기록은 건드리지 않는다(요금 없음).
+const PT30=window.PT30={on:PTON,n:{},err:null};
+if(PTON)try{(()=>{
+const HF=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+const NOW=()=>performance.now()/1000,FONT='"Noto Sans KR","Malgun Gothic",sans-serif';
+const RT=r=>/^N/.test(r)?['#1f2a44','심야']:/^9\d{3}/.test(r)?['#d23a30','광역']:/^6\d{3}/.test(r)?['#6b5b95','공항']:/^01/.test(r)?['#e0a21b','순환']:/^종로/.test(r)?['#3c9a3c','마을']:/^\d{4}/.test(r)?['#3c9a3c','지선']:['#2b6cc4','간선'];
+// ---- 한 덩어리로 합치는 상자 묶음(꼭짓점 색). shade=true면 불빛 없이도 면마다 밝기가 다르게(실내용) ----
+class Box3{constructor(shade){this.P=[];this.N=[];this.C=[];this.sh=shade;this.c=new THREE.Color()}
+ q(a,b,c,d,n,k){for(const v of[a,b,c,a,c,d]){this.P.push(v[0],v[1],v[2]);this.N.push(n[0],n[1],n[2]);this.C.push(this.c.r*k,this.c.g*k,this.c.b*k)}}
+ // 가운데 (x,y,z), 크기 w(ry 방향 앞뒤)×h×d(옆)
+ b(x,y,z,w,h,d,col,ry=0,skip=''){this.c.set(col);const c=Math.cos(ry),s=Math.sin(ry),X=w/2,Y=h/2,Z=d/2,T=(a,b,e)=>[x+a*c+e*s,y+b,z-a*s+e*c],R=(a,b,e)=>[a*c+e*s,b,-a*s+e*c],K=this.sh?[1,.55,.9,.82,.96,.76]:[1,1,1,1,1,1];
+  if(!skip.includes('t'))this.q(T(-X,Y,Z),T(X,Y,Z),T(X,Y,-Z),T(-X,Y,-Z),[0,1,0],K[0]);if(!skip.includes('b'))this.q(T(-X,-Y,-Z),T(X,-Y,-Z),T(X,-Y,Z),T(-X,-Y,Z),[0,-1,0],K[1]);
+  this.q(T(X,-Y,Z),T(X,-Y,-Z),T(X,Y,-Z),T(X,Y,Z),R(1,0,0),K[2]);this.q(T(-X,-Y,-Z),T(-X,-Y,Z),T(-X,Y,Z),T(-X,Y,-Z),R(-1,0,0),K[3]);
+  this.q(T(-X,-Y,Z),T(X,-Y,Z),T(X,Y,Z),T(-X,Y,Z),R(0,0,1),K[4]);this.q(T(X,-Y,-Z),T(-X,-Y,-Z),T(-X,Y,-Z),T(X,Y,-Z),R(0,0,-1),K[5]);return this}
+ // 바퀴·기둥: 눕힌 원기둥(ax='z') 또는 선 원기둥
+ cy(x,y,z,r,h,col,ax='y',seg=10){this.c.set(col);const p=(a,t)=>ax==='y'?[x+Math.cos(a)*r,y+t,z+Math.sin(a)*r]:[x+Math.cos(a)*r,y+Math.sin(a)*r,z+t],n=a=>ax==='y'?[Math.cos(a),0,Math.sin(a)]:[Math.cos(a),Math.sin(a),0],H=h/2;
+  for(let i=0;i<seg;i++){const a=i/seg*6.2832,b=(i+1)/seg*6.2832,m=n((a+b)/2),k=this.sh?.8+.2*m[ax==='y'?2:1]:1;if(ax==='y')this.q(p(b,-H),p(a,-H),p(a,H),p(b,H),m,k);else this.q(p(a,-H),p(b,-H),p(b,H),p(a,H),m,k);
+   for(const s of[1,-1]){const o=ax==='y'?[x,y+s*H,z]:[x,y,z+s*H],A=p(a,s*H),B=p(b,s*H),nn=ax==='y'?[0,s,0]:[0,0,s];const f=(ax==='y')===(s>0);for(const v of f?[o,B,A]:[o,A,B]){this.P.push(...v);this.N.push(...nn);this.C.push(this.c.r*k,this.c.g*k,this.c.b*k)}}}return this}
+ geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.C,3));return g}
+ mesh(par,mat,cast=false){if(!this.P.length)return null;const m=new THREE.Mesh(this.geo(),mat);m.castShadow=cast;m.receiveShadow=!!mat.isMeshLambertMaterial;par.add(m);return m}}
+// ---- 글자판 모음: 한 장의 그림에 여러 표지를 그려 한 번에 그린다. 언어가 바뀌면 다시 그린다 ----
+class Atlas{constructor(W,H){this.W=W;this.H=H;this.x=this.y=this.h=0;this.L=[];this.P=[];this.U=[];const c=this.cv=document.createElement('canvas');c.width=W;c.height=H;this.g=c.getContext('2d');this.t=new THREE.CanvasTexture(c);this.t.anisotropy=4}
+ cell(w,h,fn){if(this.x+w>this.W){this.x=0;this.y+=this.h+2;this.h=0}if(this.y+h>this.H)console.warn('PT30 atlas full');const r={x:this.x,y:this.y,w,h,fn};this.x+=w+2;this.h=Math.max(this.h,h);this.L.push(r);return r}
+ // 판 하나: 가운데 (x,y,z), 앞면이 보는 쪽 (nx,nz)
+ quad(r,x,y,z,w,h,nx,nz){const l=Math.hypot(nx,nz)||1,rx=nz/l*w/2,rz=-nx/l*w/2,a=[x-rx,y-h/2,z-rz],b=[x+rx,y-h/2,z+rz],c=[x+rx,y+h/2,z+rz],d=[x-rx,y+h/2,z-rz],u0=(r.x+.5)/this.W,u1=(r.x+r.w-.5)/this.W,v0=1-(r.y+r.h-.5)/this.H,v1=1-(r.y+.5)/this.H;
+  this.P.push(...a,...b,...c,...a,...c,...d);this.U.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1)}
+ // 바닥에 눕힌 판. 글자 윗쪽이 (ux,uz)를 향함
+ flat(r,x,y,z,w,h,ux,uz){const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;const rx=-uz*w/2,rz=ux*w/2,fx=ux*h/2,fz=uz*h/2,a=[x-rx-fx,y,z-rz-fz],b=[x+rx-fx,y,z+rz-fz],c=[x+rx+fx,y,z+rz+fz],d=[x-rx+fx,y,z-rz+fz],u0=(r.x+.5)/this.W,u1=(r.x+r.w-.5)/this.W,v0=1-(r.y+r.h-.5)/this.H,v1=1-(r.y+.5)/this.H;this.P.push(...a,...b,...c,...a,...c,...d);this.U.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1)}
+ draw(){for(const r of this.L){const g=this.g;g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();g.translate(r.x,r.y);g.clearRect(0,0,r.w,r.h);try{r.fn(g,r.w,r.h)}catch(e){console.warn('PT30 sign',e)}g.restore()}this.t.needsUpdate=true;this.lg=LANG+era}
+ mesh(par,o={}){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.U,2));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial(Object.assign({map:this.t},o)));g.computeBoundingSphere();par.add(m);this.draw();ATL.push(this);return m}}
+const ATL=[];let fontRe=0;try{document.fonts&&document.fonts.ready.then(()=>{fontRe=1})}catch(e){}
+const TX=(g,s,x,y,px,col,o={})=>{g.fillStyle=col;g.textAlign=o.al||'left';g.textBaseline='middle';fitText(g,s,o.mw||1e4,px,o.wt||800,FONT);g.fillText(s,x,y)};
+const RR=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()};
+// 바깥 것 한 묶음(현재), 지하보도 입구(현재·1970)
+const OUT=new THREE.Group(),OUT2=new THREE.Group();scene.add(OUT,OUT2);PT30.OUT=OUT;PT30.OUT2=OUT2;
+const LAMB=new THREE.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),GLASS=new THREE.MeshLambertMaterial({color:'#bfe0ec',transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
+// ---- 부딪힘: 벽·의자·기둥 네모를 4m 칸에 나눠 담는다 ----
+const HIT=new Map();PT30.HIT=HIT;let nHit=0;
+const hit=(x,z,ux,uz,hl,hw,E=['now'])=>{const q={x,z,ux,uz,hl,hw,E},r=Math.hypot(hl,hw);nHit++;for(let a=Math.floor((x-r)/4);a<=Math.floor((x+r)/4);a++)for(let b=Math.floor((z-r)/4);b<=Math.floor((z+r)/4);b++){const k=a*4096+b;if(!HIT.has(k))HIT.set(k,[]);HIT.get(k).push(q)}};
+{const _b=blocked;blocked=function(x,z){if(_b(x,z))return true;if(window.__in)return false;const L=HIT.get(Math.floor(x/4)*4096+Math.floor(z/4));if(L)for(const q of L){if(!q.E.includes(era))continue;const dx=x-q.x,dz=z-q.z;if(Math.abs(dx*q.ux+dz*q.uz)<q.hl&&Math.abs(-dx*q.uz+dz*q.ux)<q.hw)return true}return false}}
+const chime=(seq,g=.35,ty='sine')=>{if(!AC||AC.state!=='running'||!(SND.vol>0)||SND.amb===false)return;let t=AC.currentTime+.02;for(const[m,d]of seq){if(m){const o=AC.createOscillator(),e=AC.createGain();o.type=ty;o.frequency.value=440*Math.pow(2,(m-69)/12);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.12*g*SND.vol,t+.01);e.gain.exponentialRampToValueAtTime(.0005,t+d*1.5);o.connect(e);e.connect(AC.destination);o.start(t);o.stop(t+d*1.6)}t+=d}};
+PT30.TICK=[];
+Object.assign(I18N.CT,{"1963년 9월 넓혀 다시 연 지하보도":["Widened and reopened in September 1963","1963年9月に広げて再開した地下歩道","1963年9月扩建后重新开放"],"4호선 승강장":["Line 4 platform","4号線ホーム","4号线站台"],"600년 넘게 이어 온 시장":["A market for over 600 years","600年以上続く市場","延续600多年的市场"],"{0} 정류장에 내렸어요":["You got off at {0}","{0}で降りました","已在{0}下车"],"{0}m 앞":["{0} m away","{0}m先","{0}米"],"{0}번":["No. {0}","{0}番","{0}路"],"{0}번 버스 타기":["Ride bus {0}","{0}番バスに乗る","乘坐{0}路公交"],"{0}번 버스에 탔어요. 내리려면 하차벨(F)을 누르세요":["You are on bus {0}. Press the bell (F) to get off","{0}番バスに乗りました。降りるときは降車ボタン(F)を押してください","已乘上{0}路公交。要下车请按下车铃(F)"],"{0}분":["{0} min","{0}分","{0}分钟"],"{0}초":["{0} s","{0}秒","{0}秒"],"가방 수선":["Bag repair","かばん修理","修包"],"갈림길 모양과 안의 가게는 연출입니다.":["The junction layout and the shops inside are imagined.","分かれ道の形と中の店は演出です。","岔路形状和里面的店铺为艺术加工。"],"걸어서 만나는 국보":["A National Treasure on foot","歩いて出会う国宝","步行可达的国宝"],"고객안내센터":["Information","お客様案内センター","客服中心"],"곧 도착":["Arriving","まもなく到着","即将到站"],"곧 출발":["Departing","まもなく発車","即将发车"],"교통":["Transport","交通","交通"],"교통카드 충전 · 1회용 발매":["Card top-up · Single tickets","交通カードのチャージ・1回券","交通卡充值 · 单程票"],"교통카드 충전기":["Card top-up machine","交通カードチャージ機","交通卡充值机"],"구두 수선":["Shoe repair","靴修理","修鞋"],"나가는 곳":["Way out","出口","出口"],"남대문시장·삼익패션타운":["Namdaemun Market · Samik Fashion Town","南大門市場・三翼ファッションタウン","南大门市场·三翼时装城"],"남대문시장·서울로 7017":["Namdaemun Market · Seoullo 7017","南大門市場・ソウル路7017","南大门市场·首尔路7017"],"남대문시장은 5·6번 출구, 신세계백화점과 한국은행은 7번 출구, 서울로 7017은 3·4·5번 출구가 가깝습니다.":["Exits 5 and 6 are nearest to Namdaemun Market, exit 7 to Shinsegae Department Store and the Bank of Korea, and exits 3, 4 and 5 to Seoullo 7017.","南大門市場は5・6番出口、新世界百貨店と韓国銀行は7番出口、ソウル路7017は3・4・5番出口が近いです。","南大门市场走5、6号口，新世界百货和韩国银行走7号口，首尔路7017走3、4、5号口较近。"],"다가오는 버스가 없습니다":["No bus on the way","近づいているバスはありません","暂无来车"],"다음 열차 약 {0}초 뒤":["Next train in about {0} s","次の列車 約{0}秒後","下一班约{0}秒后"],"다음 정류장은 {0}입니다":["Next stop: {0}","次は{0}です","下一站：{0}"],"다음에 내려요":["Getting off next","次で降ります","下一站下车"],"담배·신문":["Tobacco · Papers","たばこ・新聞","香烟·报纸"],"대합실 안 배치는 놀이용으로 간추린 모습이고, 2·3·4·7번 출구 자리는 추정입니다.":["The concourse layout is simplified for play, and the places of exits 2, 3, 4 and 7 are estimates.","コンコースの配置は遊びやすく簡略化したもので、2・3・4・7番出口の位置は推定です。","站厅布局为游戏做了简化，2、3、4、7号口的位置为推测。"],"도장·열쇠":["Seals · Keys","はんこ・鍵","印章·配钥匙"],"도착 예정":["Arrivals","到着予定","到站预报"],"만년필":["Fountain pens","万年筆","钢笔"],"명동":["Myeong-dong","明洞","明洞"],"명동·진접 / 서울역·오이도":["Myeong-dong, Jinjeop / Seoul Station, Oido","明洞・榛接 / ソウル駅・烏耳島","明洞·榛接 / 首尔站·乌耳岛"],"모자·양말":["Hats · Socks","帽子・靴下","帽子·袜子"],"물품 보관함":["Lockers","コインロッカー","储物柜"],"버스":["BUS","バス","公交"],"버스가 서면 옆에서 F(탭)를 눌러 승객으로 탈 수 있습니다. 요금은 없습니다.":["When a bus stops, press F (or tap) beside it to ride as a passenger. It is free.","バスが止まったら横でF(タップ)を押すと乗客として乗れます。運賃は無料です。","公交停稳后，在旁边按F(点按)即可作为乘客上车，免费。"],"버스에서 내렸어요":["You got off the bus","バスを降りました","已下车"],"번호와 노선은 서울시 자료이고, 도착 시각은 이 게임 안에서 달리는 버스를 셈한 것입니다. 실제 도착 정보가 아닙니다.":["Numbers and routes come from Seoul city data. Arrival times count the buses running in this game and are not real arrival information.","番号と路線はソウル市の資料で、到着時刻はこのゲームの中を走るバスを計算したものです。実際の到着情報ではありません。","编号和线路来自首尔市资料，到站时间按本游戏内行驶的公交计算，并非真实到站信息。"],"손님이 탄 버스는 지나는 정류장마다 섭니다(연출).":["A bus with you on board stops at every stop it passes (imagined).","あなたが乗ったバスは通る停留所すべてに止まります(演出)。","您乘坐的公交会在经过的每一站停车(艺术加工)。"],"북창":["Bukchang","北倉","北仓"],"북창동·소공동":["Bukchang-dong · Sogong-dong","北倉洞・小公洞","北仓洞·小公洞"],"삑! 교통카드를 찍었어요. 이 메타버스에서는 요금이 들지 않아요":["Beep! You tapped your card. There is no fare in this metaverse","ピッ！交通カードをタッチしました。このメタバースでは運賃はかかりません","嘀！已刷交通卡。本元宇宙不收车费"],"사진관":["Photo studio","写真館","照相馆"],"서울로 7017·백범광장":["Seoullo 7017 · Baekbeom Square","ソウル路7017・白凡広場","首尔路7017·白凡广场"],"서울미래유산":["Seoul Future Heritage","ソウル未来遺産","首尔未来遗产"],"서울시 버스 노선 정보 (2026)":["Seoul bus route data (2026)","ソウル市バス路線情報 (2026)","首尔市公交线路信息 (2026)"],"세 방향 출입구, 길이 약 140m":["Three entrances, about 140 m long","三方向の出入口、長さ約140m","三个方向出入口，长约140米"],"숭례문 지하보도":["Sungnyemun Underpass","崇礼門地下歩道","崇礼门地下通道"],"숭례문까지 걸어서 가 보세요":["Walk to Sungnyemun Gate","崇礼門まで歩いてみましょう","步行去崇礼门看看吧"],"쉬는 가게":["Closed","休業中","停业"],"승강기":["Lift","エレベーター","电梯"],"승강장과 열차 사이가 넓습니다":["Mind the gap","ホームと列車の間が広くあいています","小心站台间隙"],"시장":["Market","市場","市场"],"신세계백화점·한국은행":["Shinsegae Dept. Store · Bank of Korea","新世界百貨店・韓国銀行","新世界百货·韩国银行"],"신한은행 본점":["Shinhan Bank HQ","新韓銀行本店","新韩银行总行"],"실제 버스정류장입니다. 서는 노선: {0}.":["This is a real bus stop. Routes: {0}.","実際にあるバス停です。停車する路線: {0}。","这是真实的公交站。停靠线路：{0}。"],"실제 회현역은 1985년 10월 18일에 문을 연 4호선 역이고 출구가 7곳입니다. 승강장은 굽은 섬식이라 열차와 승강장 사이가 넓은 곳이 있습니다.":["The real Hoehyeon Station opened on Line 4 on 18 October 1985 and has seven exits. Its island platform is curved, so the gap to the train is wide in places.","実際の会賢駅は1985年10月18日に開業した4号線の駅で、出口は7か所です。ホームは曲がった島式なので、列車との間が広い所があります。","真实的会贤站是1985年10月18日启用的4号线车站，共有7个出口。站台为弯曲的岛式站台，部分位置与列车间隙较大。"],"안의 가게 모습은 연출입니다":["The shops inside are imagined","中の店の様子は演出です","里面的店铺为艺术加工"],"앞에 정류장이 없어 길가에 세웁니다":["No stop ahead, so the bus will pull over","この先に停留所がないので道端に止めます","前方没有车站，将靠边停车"],"약 {0}초":["about {0} s","約{0}秒","约{0}秒"],"양복점":["Tailor","洋服店","西装店"],"역 안으로 내려가기":["Go down into the station","駅の中へ降りる","进入车站"],"열차가 도착했습니다":["Train at platform","列車が到着しました","列车已到站"],"열차가 들어오고 있습니다":["Train approaching","列車がまいります","列车正在进站"],"옛날 돈·우표":["Old coins · Stamps","古銭・切手","古钱·邮票"],"오이도 방면 (서울역)":["To Oido (Seoul Station)","烏耳島方面 (ソウル駅)","乌耳岛方向 (首尔站)"],"오이도 방면 열차가 들어오고 있습니다. 한 걸음 물러서 주세요.":["The train for Oido is approaching. Please step back.","烏耳島方面の列車がまいります。一歩下がってお待ちください。","开往乌耳岛方向的列车正在进站，请后退一步。"],"우산·양산":["Umbrellas · Parasols","雨傘・日傘","雨伞·阳伞"],"은행":["Bank","銀行","银行"],"이 메타버스에는 아직 없는 길이에요":["This way is not in the metaverse yet","このメタバースにはまだない道です","本元宇宙尚未开放此路"],"이 메타버스에는 회현역만 있어 열차를 타고 다른 역으로 갈 수는 없습니다.":["Only Hoehyeon Station exists in this metaverse, so you cannot take the train to another station.","このメタバースには会賢駅だけがあり、列車でほかの駅へ行くことはできません。","本元宇宙只有会贤站，不能乘列车前往其他车站。"],"이 메타버스에서는 요금이 들지 않아요. 개찰구를 지나 계단으로 내려가면 열차를 볼 수 있어요.":["There is no fare in this metaverse. Go through the gates and down the stairs to see the trains.","このメタバースでは運賃はかかりません。改札を通って階段を降りると列車が見られます。","本元宇宙不收车费。通过闸机走下楼梯就能看到列车。"],"이 정류장 노선 {0}개":["{0} routes at this stop","この停留所の路線 {0}本","本站线路{0}条"],"이 출구의 자리는 추정입니다. 실제 자리와 몇십 m 다를 수 있습니다.":["The place of this exit is an estimate and may be some tens of metres off.","この出口の位置は推定です。実際とは数十mずれることがあります。","此出口位置为推测，可能与实际相差几十米。"],"이번 역은 회현, 남대문시장입니다. 승강장과 열차 사이가 넓으니 조심하세요.":["This is Hoehyeon, Namdaemun Market. Please mind the gap between the platform and the train.","会賢、南大門市場です。ホームと列車の間が広いのでご注意ください。","本站是会贤，南大门市场。站台与列车间隙较大，请小心。"],"이번 정류장은 {0}입니다":["This stop is {0}","{0}です","本站是{0}"],"지금 다가오는 버스가 없습니다.":["No bus is on the way right now.","今近づいているバスはありません。","目前没有来车。"],"지금 오는 버스: {0}.":["On the way now: {0}.","今来るバス: {0}。","正在驶来：{0}。"],"지도 끝이라 여기서 내립니다":["End of the map, so you get off here","地図の端なのでここで降ります","已到地图边缘，在此下车"],"지하보도로 내려가기":["Go down to the underpass","地下歩道へ降りる","进入地下通道"],"지하보도에서 나왔어요: {0}":["You came out of the underpass: {0}","地下歩道から出ました: {0}","已走出地下通道：{0}"],"지하철 4호선":["Subway Line 4","地下鉄4号線","地铁4号线"],"진접 · 오이도 방면":["To Jinjeop · Oido","榛接・烏耳島方面","榛接 · 乌耳岛方向"],"진접 방면 (명동)":["To Jinjeop (Myeong-dong)","榛接方面 (明洞)","榛接方向 (明洞)"],"진접 방면 열차가 들어오고 있습니다. 한 걸음 물러서 주세요.":["The train for Jinjeop is approaching. Please step back.","榛接方面の列車がまいります。一歩下がってお待ちください。","开往榛接方向的列车正在进站，请后退一步。"],"진접 방면은 명동, 오이도 방면은 서울역이 다음 역입니다. 열차가 오가는 간격은 놀이에 맞춰 줄였습니다.":["Next stop is Myeong-dong towards Jinjeop and Seoul Station towards Oido. Trains come more often than in reality to suit the game.","榛接方面は明洞、烏耳島方面はソウル駅が次の駅です。列車の間隔は遊びに合わせて短くしました。","榛接方向下一站是明洞，乌耳岛方向下一站是首尔站。列车间隔为配合游戏而缩短。"],"찻길을 건너지 않고 남대문시장, 신한은행 본점, 북창동 쪽을 오갈 수 있는 지하보도입니다.":["An underpass linking Namdaemun Market, Shinhan Bank HQ and Bukchang-dong without crossing the road.","車道を渡らずに南大門市場、新韓銀行本店、北倉洞側を行き来できる地下歩道です。","无需过马路即可往返南大门市场、新韩银行总行和北仓洞一侧的地下通道。"],"찻길을 건너지 않고 남대문시장, 북창동, 길 건너편을 오갈 수 있는 지하보도입니다.":["An underpass linking Namdaemun Market, Bukchang-dong and the far side without crossing the road.","車道を渡らずに南大門市場、北倉洞、向かい側を行き来できる地下歩道です。","无需过马路即可往返南大门市场、北仓洞和马路对面的地下通道。"],"출구 자리는 공개 자료에 맞추고, 건물과 겹치지 않게 몇 m 옮겼습니다.":["The exit follows public data, moved a few metres so it does not overlap buildings.","出口の位置は公開資料に合わせ、建物と重ならないよう数m動かしました。","出口位置依据公开资料，并为避开建筑移动了几米。"],"출입구 자리는 추정입니다. 갈림길 모양과 안의 가게는 연출입니다.":["The entrance places are estimates. The junction layout and the shops inside are imagined.","出入口の位置は推定です。分かれ道の形と中の店は演出です。","出入口位置为推测，岔路形状和里面的店铺为艺术加工。"],"타는 곳":["Trains","のりば","乘车"],"하늘을 걷는 길":["A walkway in the sky","空を歩く道","空中步道"],"하차벨":["Stop bell","降車ボタン","下车铃"],"하차벨을 눌렀어요. 다음 정류장 {0}에서 내립니다":["You rang the bell. Getting off at {0}","降車ボタンを押しました。次の{0}で降ります","已按下车铃，将在{0}下车"],"해방 전에 만들어졌고 1963년 9월 넓혀 다시 연 것으로 전하는 지하보도입니다. 남대문시장 쪽과 신한은행 본점, 북창동 쪽을 잇고 서울미래유산으로 꼽힙니다.":["This underpass is said to date from before 1945 and to have been widened and reopened in September 1963. It links the market side, Shinhan Bank HQ and Bukchang-dong, and is listed as Seoul Future Heritage.","1945年以前に造られ、1963年9月に広げて再開したと伝わる地下歩道です。南大門市場側と新韓銀行本店、北倉洞側を結び、ソウル未来遺産に選ばれています。","相传建于1945年以前，1963年9月扩建后重新开放。连接南大门市场一侧、新韩银行总行和北仓洞一侧，被列为首尔未来遗产。"],"해방 전에 만들어졌고 1963년 9월 넓혀 다시 연 것으로 전하는 지하보도입니다. 1970년대 사람들도 이 길로 큰길을 건넜습니다.":["This underpass is said to date from before 1945 and to have been widened and reopened in September 1963. People crossed the wide road this way in the 1970s too.","1945年以前に造られ、1963年9月に広げて再開したと伝わる地下歩道です。1970年代の人々もこの道で大通りを渡りました。","相传建于1945年以前，1963年9月扩建后重新开放。20世纪70年代的人们也从这里穿过大马路。"],"회현동1가·서울로 7017":["Hoehyeon-dong 1-ga · Seoullo 7017","会賢洞1街・ソウル路7017","会贤洞1街·首尔路7017"],"회현동1가·치안센터":["Hoehyeon-dong 1-ga · Police box","会賢洞1街・治安センター","会贤洞1街·治安中心"],"회현동주민센터·남산3호터널":["Hoehyeon-dong Community Center · Namsan Tunnel 3","会賢洞住民センター・南山3号トンネル","会贤洞居民中心·南山3号隧道"],"회현역 {0}번 출구":["Hoehyeon Station Exit {0}","会賢駅 {0}番出口","会贤站{0}号口"],"회현역 {0}번 출구로 나왔어요":["You left by Hoehyeon Station Exit {0}","会賢駅{0}番出口から出ました","已从会贤站{0}号口出站"],"회현역 나가는 곳 안내":["Hoehyeon Station exits","会賢駅 出口案内","会贤站出口指南"],"회현역 대합실":["Hoehyeon Station concourse","会賢駅コンコース","会贤站站厅"],"회현역 승강장":["Hoehyeon Station platform","会賢駅ホーム","会贤站站台"],"회현역 안내":["Hoehyeon Station guide","会賢駅の案内","会贤站介绍"],"회현역 안으로":["Into Hoehyeon Station","会賢駅の中へ","进入会贤站"],"회현지하도상가 방면":["To Hoehyeon Underground Shopping Center","会賢地下商街方面","会贤地下商街方向"],"길 건너편":["Across the road","道の向かい側","马路对面"],"숭례문.한국일보":["Sungnyemun, Hankook Ilbo","崇礼門・韓国日報","崇礼门·韩国日报"],"숭례문.남대문시장8번출입구":["Sungnyemun, Market Gate 8","崇礼門・南大門市場8番出入口","崇礼门·南大门市场8号入口"],"숭례문남산방향":["Sungnyemun, towards Namsan","崇礼門 南山方面","崇礼门南山方向"],"남대문시장.신세계앞":["Namdaemun Market, Shinsegae","南大門市場・新世界前","南大门市场·新世界前"],"북창동.남대문시장":["Bukchang-dong, Namdaemun Market","北倉洞・南大門市場","北仓洞·南大门市场"],"남대문시장.회현역":["Namdaemun Market, Hoehyeon Stn.","南大門市場・会賢駅","南大门市场·会贤站"],"남대문시장앞.이회영활동터":["Namdaemun Market, Yi Hoeyeong site","南大門市場前・李会栄活動の地","南大门市场前·李会荣活动旧址"],"숭례문앞":["Sungnyemun Gate front","崇礼門前","崇礼门前"],"한국은행앞":["Bank of Korea","韓国銀行前","韩国银行前"],"프레이저플레이스남대문":["Fraser Place Namdaemun","フレイザープレイス南大門","辉盛阁南大门"],"회현":["Hoehyeon","会賢","会贤"]});
+// ---------- PT30-1 횡단보도: 실제 자리 10곳 더하기, 횡단보도별 신호, 남은 시간, 바닥 신호등, 점자블록 ----------
+{const Z=new Box3(),zb=new Batch(),G=OUT,N=CW.length,LP=[],FL=[],DG=[];
+ // 앞 교차로 신호와 같은 정지선이면 그 신호에 맞추고, 아니면 60초에 한 번
+ for(let i=5;i<N;i++){const[a,b]=CW[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let f=null;for(const p of NET){for(const st of p.stops||[]){const c=cAt(p,st);if(segDist(c[0],c[1],a,b)[0]>1.5)continue;for(const s of p.sg||[]){const d=Math.abs(s.s-st);if(d<45&&(!f||d<f.d))f={d,J:s.J,g:s.g}}}}
+  PTCW.P[i]=f?{T:36,off:f.J.off-(f.g?35:17),dur:L>24?18.5:17}:{T:60,off:i*17,dur:L>24?21:17}}
+ PT30.n.cw=N-5;PT30.n.cwJ=PTCW.P.filter(p=>p&&p.T===36).length;
+ CW.forEach(([a,b],i)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],pt=(t,o,y)=>[a[0]+d[0]*t+n[0]*o,y,a[1]+d[1]*t+n[1]*o],ry=-Math.atan2(d[1],d[0]);
+  if(i>4){// 첫 횡단보도(회현역 앞)는 서울로 7017 교통섬 끝을 지난다: 섬 위로 이어지는 낮은 판
+   let m0=0,m1=0;if(i===5){for(let t=8;t<L-8;t+=.25){const q=pt(t,0,0);if(!onAsph(q[0],q[2])){m0=m0||t;m1=t}}if(m1){const q=pt((m0+m1)/2,0,0);Z.b(q[0],.09,q[2],m1-m0+1.1,.18,5.2,'#4a4d52',ry,'b');for(const t of[m0-.1,m1+.1]){const q=pt(t,0,0);Z.b(q[0],.185,q[2],.4,.02,4.4,'#e6b322',ry,'b')}}}
+   for(let t=.5;t<L-.3;t+=1.1){const y=m1&&t>m0-.8&&t<m1+.8?.196:.07;zb.quad(pt(t-.3,-2.2,y),pt(t+.3,-2.2,y),pt(t+.3,2.2,y),pt(t-.3,2.2,y),[0,0],[1,0],[1,1],[0,1],true)}
+   // 건너는 방향 화살표(오른쪽 걷기)
+   for(const s of[1,-1]){const t0=s>0?L*.28:L*.72,o=s*1.1*1,q=(u,v)=>pt(t0+s*u,o+s*v,.074);PT30.arr=PT30.arr||new Batch();PT30.arr.tri(q(.75,0),q(-.2,.5),q(-.2,-.5),[0,0],[0,0],[0,0],true);PT30.arr.quad(q(-.2,.17),q(-.2,-.17),q(-1,-.17),q(-1,.17),[0,0],[0,0],[0,0],[0,0],true)}}
+  [a,b].forEach((e,k)=>{const s=k?1:-1,sx=e[0]+n[0]*2.8*(k?1:-1),sz=e[1]+n[1]*2.8*(k?1:-1),yaw=Math.atan2(-d[0]*s,-d[1]*s);// 건너편을 보는 쪽(찻길 쪽)
+   if(i>4){Z.cy(sx,1.6,sz,.07,3.2,'#55595e');Z.b(sx,3.1,sz,.3,.78,.42,'#2b2b2d',ry)}
+   // 남은 시간 숫자 상자
+   Z.b(sx,2.45,sz,.26,.42,.5,'#2b2b2d',ry);DG.push({i,x:sx-d[0]*s*.14,z:sz-d[1]*s*.14,dx:-d[0]*s,dz:-d[1]*s});
+   if(i>4)LP.push({i,x:sx-d[0]*s*.16,z:sz-d[1]*s*.16,yaw});
+   FL.push({i,x:e[0]+d[0]*s*.55,z:e[1]+d[1]*s*.55,ry});
+   // 점자블록: 턱 앞 노란 줄과 이어지는 길
+   Z.b(e[0]+d[0]*s*.95,.045,e[1]+d[1]*s*.95,.5,.03,4.2,'#e6b322',ry,'b');if(!blocked(e[0]+d[0]*s*2.6,e[1]+d[1]*s*2.6))Z.b(e[0]+d[0]*s*1.9,.045,e[1]+d[1]*s*1.9,1.4,.03,.45,'#e6b322',ry,'b')})});
+ const zm=new THREE.MeshBasicMaterial({color:'#fbfbf8',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),z1=zb.mesh(zm);scene.remove(z1);G.add(z1);
+ if(PT30.arr){const m=PT30.arr.mesh(new THREE.MeshBasicMaterial({color:'#d9d9d4',polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));scene.remove(m);G.add(m);delete PT30.arr}
+ Z.mesh(G,LAMB);
+ const RED=new THREE.Color('#e2453a'),GRN=new THREE.Color('#35c46a'),o=new THREE.Object3D(),W=new THREE.MeshBasicMaterial({color:'#ffffff'});
+ const lamp=new THREE.InstancedMesh(new THREE.PlaneGeometry(.26,.3),W,Math.max(1,LP.length)),strip=new THREE.InstancedMesh(new THREE.BoxGeometry(.22,.03,4.3),W,FL.length);
+ LP.forEach((q,j)=>{o.position.set(q.x,3.12,q.z);o.rotation.set(0,q.yaw,0);o.updateMatrix();lamp.setMatrixAt(j,o.matrix);lamp.setColorAt(j,RED)});FL.forEach((q,j)=>{o.position.set(q.x,.055,q.z);o.rotation.set(0,q.ry,0);o.updateMatrix();strip.setMatrixAt(j,o.matrix);strip.setColorAt(j,RED)});
+ lamp.frustumCulled=strip.frustumCulled=false;G.add(lamp,strip);
+ // 숫자: 0~9 그림 한 장, 판 두 개씩
+ const dt=canvasTex(704,96,(g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);for(let k=0;k<10;k++)TX(g,String(k),k*64+32,52,84,'#ffffff',{al:'center',wt:900})}),dp=[],du=new Float32Array(DG.length*2*12),dc=new Float32Array(DG.length*2*18);
+ DG.forEach(q=>{const rx=q.dz,rz=-q.dx;for(const s of[-.115,.115]){const x=q.x+rx*s,z=q.z+rz*s,w=.11,h=.17,y=2.45,A=[x-rx*w,y-h,z-rz*w],B=[x+rx*w,y-h,z+rz*w],C=[x+rx*w,y+h,z+rz*w],D=[x-rx*w,y+h,z-rz*w];dp.push(...A,...B,...C,...A,...C,...D)}});
+ const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));const ua=new THREE.BufferAttribute(du,2),ca=new THREE.BufferAttribute(dc,3);dg.setAttribute('uv',ua);dg.setAttribute('color',ca);const dm=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({map:dt,vertexColors:true,side:THREE.DoubleSide}));dm.frustumCulled=false;G.add(dm);
+ const last=[];const setD=(j,ch,c)=>{const u=ch<0?10:ch,x0=u/11,x1=(u+1)/11,o=j*12;du.set([x0,0,x1,0,x1,1,x0,0,x1,1,x0,1],o);for(let k=0;k<6;k++){dc[j*18+k*3]=c.r;dc[j*18+k*3+1]=c.g;dc[j*18+k*3+2]=c.b}};
+ PTCW.left=i=>{if(!cwR[i])return 0;const P=PTCW.P[i];return Math.max(0,Math.ceil(P?P.dur-PTCW.ph(i):17-xsPhase()))};
+ const paint=()=>{let ch=0;CW.forEach((_,i)=>{const v=cwR[i]?PTCW.left(i):-1;if(last[i]===v)return;const on=v>=0,was=last[i]>=0;last[i]=v;ch=1;DG.forEach((q,j)=>{if(q.i!==i)return;const n=on&&v>0?v:-1;setD(j*2,n<0?-1:n>9?n/10|0:-1,GRN);setD(j*2+1,n<0?-1:n%10,GRN)});
+   if(on!==was||was===undefined){LP.forEach((q,j)=>{if(q.i===i)lamp.setColorAt(j,on?GRN:RED)});FL.forEach((q,j)=>{if(q.i===i)strip.setColorAt(j,on?GRN:RED)});if(lamp.instanceColor)lamp.instanceColor.needsUpdate=true;strip.instanceColor.needsUpdate=true}});if(ch){ua.needsUpdate=true;ca.needsUpdate=true}};
+ PT30.TICK.push(()=>{if(era==='now')paint()});
+ // 건너는 사람: 새 횡단보도마다 2명
+ const s0=seed;for(let i=5;i<N;i++){const[a,b]=CW[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L];for(let k=0;k<2;k++){const p=person(pick2(pc,k*3+i),pick2(bc,k+i),.95+HF(i,k)*.08,HF(i,k+9)<.5);p.g.traverse(o=>o.castShadow=false);const off=k?.8:-.8;
+   p.ends=[[a[0]-d[0]*1.6,a[1]-d[1]*1.6],[b[0]+d[0]*1.6,b[1]+d[1]*1.6]].map(e=>[e[0]-d[1]*off,e[1]+d[0]*off]);p.at=k;p.st='wait';p.u=0;p.g.position.set(p.ends[k][0],0,p.ends[k][1]);p.wait=HF(i,k+4)*2;p.ci=i;p.csp=Math.max(1.25,(L+3.2)/((PTCW.P[i].dur)-1.4));crossers.push(p)}}seed=s0;
+ setTimeout(()=>{XW25.green=(x,z)=>x==null?!!carRed:cwRedAt(x,z)},0)}
+// ---------- PT30-2 버스정류장·도착 안내판·새 버스·승객으로 타기 ----------
+const STOPS=[{"id":"02118","x":-284.02,"z":79.66,"ux":-0.576,"uz":0.8175,"k":6.5,"nm":"세종대로","n":"숭례문.한국일보","t":"일반차로","r":["104","400","700","7021"],"sh":1},{"id":"02122","x":-267.34,"z":114.93,"ux":0.579,"uz":-0.8153,"k":7.4,"nm":"세종대로","n":"숭례문","t":"일반차로","r":["103","105","173","201","202","261","262","400","401","406","701","7017","7021","7022","704","N15","N16","N30","N75"],"sh":1},{"id":"02124","x":-91.3,"z":70.4,"ux":-0.3243,"uz":-0.9459,"k":4.9,"nm":"소월로","n":"숭례문.남대문시장8번출입구","t":"일반차로","r":["01A","402","405"],"sh":1},{"id":"02125","x":-102.81,"z":99.54,"ux":0.3078,"uz":0.9514,"k":4.9,"nm":"소월로","n":"숭례문남산방향","t":"일반차로","r":["402","405"],"sh":1},{"id":"02126","x":267.26,"z":-200.17,"ux":0.979,"uz":-0.204,"k":4.9,"nm":"남대문로","n":"남대문시장.신세계앞","t":"일반차로","r":["401","504"],"sh":1},{"id":"02127","x":139.21,"z":-194.09,"ux":-0.9734,"uz":0.229,"k":4.9,"nm":"남대문로","n":"북창동.남대문시장","t":"가로변시간","r":["100","151","152","162","173","201","202","261","262","405","421","501","505","506","507","701","7017","7021","702A","702B","N15","N30"],"sh":1},{"id":"02145","x":38.33,"z":157.63,"ux":-0.7474,"uz":0.6644,"k":7.4,"nm":"퇴계로","n":"남대문시장.회현역","t":"일반차로","r":["104","105","463","6015","604","7011","7013A","7013B","705","707","N16"],"sh":1},{"id":"02146","x":127.14,"z":110.39,"ux":0.6508,"uz":-0.7593,"k":7.6,"nm":"퇴계로","n":"남대문시장.회현역","t":"일반차로","r":["104","421","463","505","507","6001","604","7011","7013A","7013B","N16"],"sh":1},{"id":"02219","x":137.17,"z":-171.64,"ux":0.9829,"uz":-0.1843,"k":5.1,"nm":"남대문로","n":"남대문시장앞.이회영활동터","t":"가로변시간","r":["100","103","105","151","152","162","173","201","202","261","262","400","406","500","701","7017","7021","7022","704","N15","N30"],"sh":1},{"id":"02506","x":-74.63,"z":-225.31,"ux":0.304,"uz":-0.9527,"k":4.85,"nm":"세종대로","n":"숭례문앞","t":"마을버스","r":["종로09","종로11"],"sh":1},{"id":"02233","x":-124.91,"z":-187.63,"ux":-0.2873,"uz":0.9578,"k":13.1,"nm":"세종대로","n":"신한은행본점","t":"일반차로","r":["703","9401"],"sh":1},{"id":"02121","x":-240.02,"z":76.5,"ux":0.564,"uz":-0.8258,"k":7.4,"nm":"세종대로","n":"숭례문","t":"일반차로","r":["9401"],"sh":0},{"id":"02278","x":202.66,"z":-208.44,"ux":-0.9772,"uz":0.2124,"k":4.9,"nm":"남대문로","n":"한국은행앞","t":"가로변시간","r":["502"],"sh":0},{"id":"02605","x":212.11,"z":-210.49,"ux":-0.9772,"uz":0.2124,"k":4.9,"nm":"남대문로","n":"남대문시장","t":"가로변시간","r":["6001"],"sh":0},{"id":"02680","x":146.92,"z":-174.13,"ux":0.9829,"uz":-0.1843,"k":5.3,"nm":"남대문로","n":"남대문시장","t":"가로변시간","r":["6015"],"sh":0},{"id":"02707","x":-79.83,"z":-211.8,"ux":0.304,"uz":-0.9527,"k":4.85,"nm":"세종대로","n":"프레이저플레이스남대문","t":"일반차로","r":["6005"],"sh":0},{"id":"02708","x":-129.47,"z":-168.74,"ux":-0.2631,"uz":0.9648,"k":13.1,"nm":"세종대로","n":"프레이저플레이스남대문","t":"일반차로","r":["6005"],"sh":0}];const SP=PT30.S=[];
+{const G=OUT,B=new Box3(),GL=new Box3(),AT=new Atlas(2048,2048),BT=new Atlas(1024,512);
+ const AD={};
+ // 도착 안내 화면(가장 가까운 정류장 것만 그림)
+ PT30.near=null;const scr=BT.cell(1020,508,(g,w,h)=>{const S=PT30.near;g.fillStyle='#0b1220';g.fillRect(0,0,w,h);g.fillStyle='#16335f';g.fillRect(0,0,w,74);TX(g,S?TC(S.n):'',24,38,40,'#fff',{mw:640});const k=new Date(Date.now()+9*36e5).toISOString().slice(11,16);TX(g,k,w-24,38,40,'#ffd23f',{al:'right'});
+  const L=S?arrive(S):[];TX(g,TC('도착 예정'),24,104,26,'#8fb0dd');if(!L.length)TX(g,TC('다가오는 버스가 없습니다'),w/2,h/2+20,40,'#c9d6ea',{al:'center',mw:w-60});
+  L.slice(0,4).forEach((q,i)=>{const y=162+i*82;RR(g,24,y-32,190,64,12,RT(q.r)[0]);TX(g,q.r,119,y+2,46,'#fff',{al:'center',mw:176});TX(g,q.at?TC('곧 출발'):q.t<25?TC('곧 도착'):q.t<90?TCF('{0}초',Math.round(q.t/10)*10):TCF('{0}분',Math.round(q.t/60)),250,y+2,44,q.t<25?'#ff8a5c':'#fff',{mw:330});TX(g,TCF('{0}m 앞',Math.round(q.d)),w-24,y+2,34,'#8fb0dd',{al:'right'})});
+  if(L.length<4&&S)TX(g,TCF('이 정류장 노선 {0}개',S.r.length),24,h-26,26,'#8fb0dd',{mw:w-48})});
+ for(const S of STOPS){const p=NET.find(q=>nearOn(q,S.x,S.z)[0]<18&&q.nm===S.nm&&(()=>{const c=cAt(q,nearOn(q,S.x,S.z)[1]);return c[2]*S.ux+c[3]*S.uz>.9&&(S.x-c[0])*-c[3]+(S.z-c[1])*c[2]>0})());if(!p){console.warn('PT30 stop road',S.id);continue}
+  const s=nearOn(p,S.x,S.z)[1];S.p=p;S.s=s;S.po=Math.max(0,S.k-1.25-.55-laneOff(p,null));(p.ptS=p.ptS||[]).push(S);p.ptS.sort((a,b)=>a.s-b.s);SP.push(S);
+  const u=[S.ux,S.uz],r=[-S.uz,S.ux],P=(a,o)=>[S.x+u[0]*a+r[0]*o,S.z+u[1]*a+r[1]*o],ry=-Math.atan2(u[1],u[0]),bx=(a,y,o,w,h,d,c)=>{const q=P(a,o);B.b(q[0],y,q[1],w,h,d,c,ry)};S.P=P;S.b0=null;
+  const R=S.r,sh=S.sh;
+  // 표지 기둥: 앞뒤로 이름, 정류장 번호, 노선(간선 파랑·지선 초록·광역 빨강·공항 보라·심야 남색)
+  const cell=AT.cell(338,480,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#1e4f9e';g.fillRect(0,0,w,132);TX(g,TC(S.n),w/2,40,34,'#fff',{al:'center',mw:w-24});if(LANG==='ko')TX(g,(I18N.CT[S.n]||[''])[0],w/2,76,20,'#cfe0ff',{al:'center',mw:w-24,wt:600});TX(g,S.id.slice(0,2)+'-'+S.id.slice(2),w/2,108,24,'#ffd23f',{al:'center'});
+   const n=R.length,co=n>12?4:3,ro=Math.ceil(n/co),cw=(w-20)/co,ch=Math.min(58,(h-196)/ro);R.forEach((q,i)=>{const x=10+(i%co)*cw,y=146+(i/co|0)*ch;RR(g,x+3,y+3,cw-6,ch-6,8,RT(q)[0]);TX(g,q,x+cw/2,y+ch/2+1,Math.min(30,ch*.6),'#fff',{al:'center',mw:cw-14})});TX(g,TC('서울시 버스 노선 정보 (2026)'),w/2,h-20,17,'#5b6673',{al:'center',mw:w-20,wt:500})});
+  const hp=sh?2.75:0,pp=P(hp,sh?-.35:0);B.cy(pp[0],1.45,pp[1],.045,2.9,'#6f7880');bx(hp,2.15,sh?-.35:0,.05,1.36,.96,'#1e4f9e');for(const q of[1,-1])AT.quad(cell,pp[0]+u[0]*.032*q,2.15,pp[1]+u[1]*.032*q,.92,1.31,u[0]*q,u[1]*q);B.cy(pp[0],2.98,pp[1],.13,.14,RT(R[0])[0]);
+  hit(pp[0],pp[1],u[0],u[1],.14,.14);
+  if(sh){// 유리 쉼터: 뒷벽(길 안쪽), 옆벽, 지붕, 나무 의자, 광고판, 도착 안내판
+   for(const a of[-2.2,0,2.2])bx(a,1.25,.62,.09,2.5,.09,'#4b5258');for(const a of[-2.2,2.2])bx(a,1.25,-.62,.07,2.5,.07,'#4b5258');
+   bx(0,2.55,0,4.9,.12,1.75,'#3f464c');bx(0,2.63,0,4.7,.05,1.55,'#8b949b');bx(0,2.49,-.84,4.9,.16,.05,'#2b6cc4');bx(0,2.5,0,4.2,.03,.12,'#fff8e2');
+   const g=P(0,.64);GL.b(g[0],1.35,g[1],4.3,1.9,.03,'#ffffff',ry);const e=P(-2.2,.05);GL.b(e[0],1.35,e[1],.03,1.9,1.05,'#ffffff',ry);
+   for(let k=0;k<3;k++)bx(-.45,.45,.18+k*.15,2.6,.05,.12,'#b98a5a');for(const a of[-1.5,.6])bx(a,.22,.33,.08,.44,.36,'#4b5258');
+   const ak=Math.floor(HF(S.s,3)*3),ad=AD[ak]||(AD[ak]=AT.cell(256,480,(g,w,h)=>{const L=[['#c8322a','#ffd9a0','남대문시장','600년 넘게 이어 온 시장'],['#1f6f5c','#d9f2c8','숭례문','걸어서 만나는 국보'],['#2b5aa8','#cfe6ff','서울로 7017','하늘을 걷는 길']][ak],q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,L[0]);q.addColorStop(1,'#1b1b22');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle=L[1];g.beginPath();g.moveTo(24,h*.62);g.quadraticCurveTo(w/2,h*.42,w-24,h*.62);g.lineTo(w-46,h*.64);g.lineTo(w-46,h*.8);g.lineTo(46,h*.8);g.lineTo(46,h*.64);g.fill();g.fillStyle='#1b1b22';g.beginPath();g.arc(w/2,h*.8,34,Math.PI,0);g.fill();TX(g,TC(L[2]),w/2,70,40,'#fff',{al:'center',mw:w-28,wt:900});TX(g,TC(L[3]),w/2,116,22,L[1],{al:'center',mw:w-28})}));
+   bx(2.2,1.3,.12,.12,2.0,1.06,'#2b3036');const a=P(2.2,.12);for(const q of[1,-1])AT.quad(ad,a[0]+u[0]*.066*q,1.3,a[1]+u[1]*.066*q,.96,1.8,u[0]*q,u[1]*q);
+   bx(.9,2.12,-.3,.1,.56,1.1,'#15181c');const t=P(.9,-.3);for(const q of[1,-1])BT.quad(scr,t[0]+u[0]*.056*q,2.12,t[1]+u[1]*.056*q,1.02,.5,u[0]*q,u[1]*q);
+   hit(...P(0,.45),u[0],u[1],2.3,.33);hit(...P(2.2,.12),u[0],u[1],.1,.55);hit(...P(-2.2,.1),u[0],u[1],.08,.5)}
+  // 찻길 바닥 정류 구역: 노란 점선 네모와 글자, 턱 앞 점자 발판
+  const zf=AD.z||(AD.z=AT.cell(256,64,(g,w,h)=>{TX(g,TC('버스'),w/2,h/2+2,52,'#f4f4ee',{al:'center',wt:900,mw:w-10})})),c=cAt(p,s),ko=S.k-1.6;if(S.po>.2||S.k<8){for(const[a0,o0,w,d]of[[0,ko-1.45,13,.12],[-6.5,ko,.12,2.9],[6.5,ko,.12,2.9]])B.b(c[0]+c[2]*a0-c[3]*o0,.052,c[1]+c[3]*a0+c[2]*o0,w,.012,d,'#e8b422',-Math.atan2(c[3],c[2]),'b');AT.flat(zf,c[0]-c[3]*ko,.078,c[1]+c[2]*ko,2.6,1.9,c[2],c[3])}
+  const tb=P(1.6,sh?-1.15:-.75);B.b(tb[0],.045,tb[1],.9,.03,.6,'#e6b322',ry,'b');S.w=[]}
+ B.mesh(G,LAMB,true);GL.mesh(G,GLASS);AT.mesh(G,{transparent:true,alphaTest:.3});const bm=BT.mesh(G);PT30.BT=BT;PT30.n.stops=SP.length;
+ // 시간제 버스 차로(가로변시간): 남대문로 북쪽 차도 가장자리 파란 줄
+ {const L=new Batch(),done=new Set();for(const S of SP)if(S.t==='가로변시간'&&!done.has(S.p)){done.add(S.p);const o=S.p.nL*S.p.lw/2+.9;for(let q=Math.max(1,S.s-70);q<Math.min(S.p.L-1,S.s+70);q+=2){if(CW.some(([a,b])=>{const c=cAt(S.p,q+1);return segDist(c[0],c[1],a,b)[0]<4.6}))continue;const A=cAt(S.p,q),E=cAt(S.p,q+2.02),v=(c,k)=>[c[0]-c[3]*k,.049,c[1]+c[2]*k];if(!onAsph(...((c)=>[c[0],c[2]])(v(A,o))))continue;L.quad(v(A,o-.07),v(E,o-.07),v(E,o+.07),v(A,o+.07),[0,0],[0,0],[0,0],[0,0],true)}}if(L.p.length){const m=L.mesh(new THREE.MeshBasicMaterial({color:'#2f74d0',polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));scene.remove(m);G.add(m)}}
+}
+// ---- 새 버스: 문·창·범퍼·불빛이 있는 저상버스. 네 덩어리(차체 색 / 나머지 / 유리 / 노선 글자) ----
+const BG=(()=>{const T=new Box3(),Q=new Box3(),V=new Box3(),L=5.3,W=1.25;
+ // 차체 색(흰색으로 만들고 재질 색을 입힘)
+ for(const z of[-1,1])T.b(0,.86,z*(W-.02),10.6,.92,.05,'#fff');T.b(L-.03,.86,0,.06,.92,2.46,'#fff');T.b(-L+.03,.95,0,.06,1.1,2.46,'#fff');T.b(0,2.86,0,10.6,.2,2.5,'#fff');T.b(-L+.2,2.1,0,.4,1.4,2.48,'#fff');
+ for(const z of[-1,1])for(const x of[-4.5,-3,-1.5,0,1.5,3.1,4.9])T.b(x,2.05,z*(W-.03),.14,1.5,.05,'#fff');
+ // 바닥, 지붕 위 장치, 흰 띠, 범퍼, 바퀴, 등, 거울, 문틀, 안쪽 의자·손잡이 봉
+ Q.b(0,.42,0,10.4,.1,2.4,'#4a4f55');Q.b(-1,3.05,0,3.2,.22,1.7,'#dfe3e6');Q.b(2.6,3.02,0,1.4,.14,1.5,'#c9ced2');for(const z of[-1,1])Q.b(0,1.36,z*(W+.005),10.6,.1,.02,'#f4f4f0');
+ Q.b(L+.02,.48,0,.12,.3,2.4,'#2b2f33');Q.b(-L-.02,.48,0,.12,.3,2.4,'#2b2f33');for(const z of[-1,1]){Q.b(L+.02,.82,z*.95,.06,.2,.36,'#fff6d8');Q.b(-L-.02,.95,z*1.02,.06,.42,.2,'#d23a30');Q.b(-L-.02,1.3,z*1.02,.06,.14,.2,'#f0a030');Q.b(L+.2,2.2,z*1.38,.1,.46,.2,'#1d2023')}
+ for(const x of[-3.1,3.35])for(const z of[-1,1]){Q.cy(x,.5,z*1.12,.5,.3,'#17181a','z',14);Q.cy(x,.5,z*1.275,.27,.02,'#aeb5ba','z',10);Q.b(x,1.0,z*(W+.004),1.2,.1,.02,'#26292c')}
+ // 문(오른쪽 = +z): 앞문, 뒷문
+ for(const x of[4.25,.75]){const w=x>2?1.1:1.5;Q.b(x,1.35,W+.012,w+.12,2.0,.02,'#2a2e32');for(const s of[-1,1])V.b(x+s*w/4,1.4,W+.03,w/2-.06,1.8,.015,'#fff');Q.b(x,1.4,W+.036,.04,1.86,.012,'#d9dde0')}
+ for(const[x,z]of BUS_SEATS.slice(1)){Q.b(x-.05,.86,z,.46,.1,.46,'#33538c');Q.b(x-.28,1.22,z,.09,.66,.46,'#33538c');Q.b(x-.05,.65,z,.1,.34,.1,'#777')}Q.b(4.55,1.0,-.62,.5,.6,.5,'#2b2f33');for(const z of[-.35,.35])Q.b(-.4,2.62,z,7.6,.035,.035,'#e8c23a');for(const x of[-2.2,.05,1.45])Q.cy(x,1.6,.36,.02,2.1,'#e8c23a');
+ V.b(L-.01,2.0,0,.03,1.35,2.3,'#fff');for(const z of[-1,1])V.b(0,2.05,z*(W-.05),9.9,1.3,.02,'#fff');V.b(-L+.01,2.1,0,.03,.7,1.6,'#fff');
+ return{T:T.geo(),Q:Q.geo(),V:V.geo()}})();
+const BGL=new THREE.MeshLambertMaterial({color:'#7fa3b5',transparent:true,opacity:.42,depthWrite:false}),BQ=new THREE.MeshLambertMaterial({color:'#fff',vertexColors:true});
+const LEDT=new Map(),ledG=(()=>{const g=new THREE.BufferGeometry(),P=[],U=[],q=(a,b,c,d,v0,v1)=>{P.push(...a,...b,...c,...a,...c,...d);U.push(0,v0,1,v0,1,v1,0,v0,1,v1,0,v1)};q([5.34,2.62,1.02],[5.34,2.62,-1.02],[5.34,2.98,-1.02],[5.34,2.98,1.02],.5,1);q([-5.34,2.6,-.7],[-5.34,2.6,.7],[-5.34,2.94,.7],[-5.34,2.94,-.7],.5,1);q([2,2.62,1.262],[3.6,2.62,1.262],[3.6,2.92,1.262],[2,2.92,1.262],0,.5);q([-2.4,2.62,-1.262],[-4,2.62,-1.262],[-4,2.92,-1.262],[-2.4,2.92,-1.262],0,.5);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return g})();
+function led(r){let m=LEDT.get(r);if(!m){m=new THREE.MeshBasicMaterial({map:canvasTex(256,96,(g,w,h)=>{g.fillStyle='#0d0f12';g.fillRect(0,0,w,h);TX(g,r,w/2,25,42,'#ffb52e',{al:'center',wt:900,mw:w-14});TX(g,r,w/2,73,40,'#ffb52e',{al:'center',wt:900,mw:w-14})})});LEDT.set(r,m)}return m}
+function dressBus(c){const g=c.g;for(const o of g.children.slice())g.remove(o);const pm=new THREE.MeshLambertMaterial({color:'#2b6cc4',side:THREE.DoubleSide}),b=new THREE.Mesh(BG.T,pm),q=new THREE.Mesh(BG.Q,BQ),v=new THREE.Mesh(BG.V,BGL),l=new THREE.Mesh(ledG,led('472'));b.castShadow=q.castShadow=true;b.receiveShadow=true;g.add(b,q,v,l);Object.assign(g.userData,{len:10.6,seats:BUS_SEATS.slice(0,8),seatY:1.34,glassI:2});c.ptb={pm,l};setRoute(c,'472')}
+function setRoute(c,r){c.rt=r;c.ptb.pm.color.set(RT(r)[0]);const m=led(r);if(c.fadeM){const f=c.fadeM.find(x=>x[0]===c.ptb.l);if(f)f[1]=m;else c.ptb.l.material=m;const h=c.fadeM.find(x=>x[2]===c.ptb.l.material);if(h)h[2].map=m.map}else c.ptb.l.material=m;c.g.userData.kind=RT(r)[1]==='지선'?'busG':'bus'}
+// 이 길로 들어온 버스가 앞으로 만날 정류장들(버스는 갈림길에서 곧은 쪽으로만 간다)
+function ahead(c,max=6,lim=700){const out=[];let p=c.path,s=c.s,dir=c.dir,base=0;for(let k=0;k<max&&p&&base<lim;k++){for(const S of p.ptS||[])if(S.s>=s-.6&&dir>0)out.push([S,base+S.s-s]);const e=dir>0?1:0;base+=dir>0?p.L-s:s;const o=p.nx&&p.nx[e];if(!o||!o.length)break;const q=(k===0&&c.nxt&&o.includes(c.nxt))?c.nxt:netStraight(null,o);p=q.p;s=q.s;dir=q.dir}return out}
+function pickRoute(c){const A=ahead(c),N={};for(const[S]of A)for(const r of S.r)if(!/^N/.test(r)||nightH())N[r]=(N[r]||0)+1;const L=Object.entries(N);if(!L.length){setRoute(c,['472','7011','100','402'][Math.floor(Math.random()*4)]);return}const used=new Set(BUSES.filter(b=>b!==c&&b.out==null).map(b=>b.rt));let t=0;const w=L.map(([r,n])=>{const v=n*n*(used.has(r)?.15:1)*(c.want&&c.want.r.includes(r)?30:1);t+=v;return v});let q=Math.random()*t;for(let i=0;i<L.length;i++){q-=w[i];if(q<=0){setRoute(c,L[i][0]);return}}}
+const nightH=()=>{const h=((Date.now()/36e5+9)%24+24)%24;return h>=0&&h<4};
+const BUSES=PT30.B=[];{const s0=seed;for(const c of cars)if(/^bus/.test(c.g.userData.kind||'')&&c.era==='now'){dressBus(c);BUSES.push(c)}
+ for(let i=0;i<5;i++){const g=new THREE.Group();g.userData={kind:'bus'};scene.add(g);g.visible=false;const c={g,path:SP[i%SP.length].p,s:1,dir:1,sp:7,era:'now',kind:'bus',net:1,ln:null,out:1+i*3,k8:'pb'+i,v:0};dressBus(c);cars.push(c);BUSES.push(c)}seed=s0;for(const c of BUSES)if(c.out==null&&c.path&&c.path.nx)pickRoute(c)}
+// 버스는 정류장이 있는 길로 들어온다. 사람이 정류장 가까이 있으면 그 정류장을 지나는 길을 먼저 고른다
+const gateS=new Map(),gS=e=>{let a=gateS.get(e);if(!a){a=e.dir>0||e.p.nx?ahead({path:e.p,s:e.s,dir:e.dir},8,800).map(q=>q[0]):[];gateS.set(e,a)}return a};PT30.gates=()=>GIN.map(e=>[e.p.nm,e.dir,!!e.soft,gS(e).map(S=>S.id).join()]);
+{const _s=netSpawn;netSpawn=function(c){if(c.ptb&&era==='now'){const K=GIN.slice();let n=null,bd=60;for(const S of SP){const d=Math.hypot(S.x-pos.x,S.z-pos.z);if(d<bd){bd=d;n=S}}c.want=n&&!BUSES.some(b=>b!==c&&b.want===n&&b.out==null&&b.ptL!==n)?n:null;let F=c.want?K.filter(e=>gS(e).includes(n)):[];if(!F.length)F=K.filter(e=>gS(e).length);if(F.length){GIN.length=0;GIN.push(...F)}_s(c);GIN.length=0;GIN.push(...K)}else _s(c);if(c.ptb&&c.out==null){c.ptDone=null;c.ptS=null;pickRoute(c)}}}
+// 정류장 앞에서 오른쪽 턱으로 붙었다가 나간다
+const pull=c=>{let k=0,d=0,po=0;for(const S of c.path.ptS){if(!S.po||!S.r.includes(c.rt)&&c.ptS!==S)continue;const R=12+S.po*2.6,x=S.s-c.s,a=x>1?(x-1):x<-1.5?(-x-1.5):0;if(a>=R)continue;const u=1-a/R,v=u*u*(3-2*u);if(v*S.po>k*po){k=v;po=S.po;d=(x>1?1:x<-1.5?-1:0)*6*u*(1-u)/R*S.po}}return[k*po,d]};
+{const _o=onPath;onPath=function(c){const r=_o(c);if(!c.ptb||!c.path.ptS||c.dir<0||era!=='now')return r;const[o,d]=pull(c);if(!o&&!d)return r;const x=r[0]-r[3]*o,z=r[1]+r[2]*o,dx=r[2]-r[3]*d,dz=r[3]+r[2]*d,l=Math.hypot(dx,dz);return[x,z,dx/l,dz/l]}}
+const STAY=9;
+{const _n=netTgt;netTgt=function(c,hl,x,z,dx,dz){let t=_n(c,hl,x,z,dx,dz);if(!c.ptb||era!=='now'||!c.path||!c.path.ptS)return t;const now=NOW();
+  if(c.ptS){if(now<c.ptU)return 0;c.ptDone=c.ptS;c.ptS.bus=null;c.ptL=c.ptS;c.ptS=null;return t}
+  for(const S of c.path.ptS){if(S===c.ptDone||!S.r.includes(c.rt)&&!(ride&&ride.pt===c))continue;const d=S.s-c.s;if(d<-1.2||d>45)continue;if(d<.35&&(c.v||0)<1){c.ptS=S;c.ptU=now+STAY;S.bus=c;S.at=now;onStop(c,S);return 0}return Math.min(t,Math.max(.7,d*.75))}return t}}
+{const _x=netStep;netStep=function(o,pick){const p=o.path,r=_x(o,pick);if(o.ptb&&o.path!==p)o.ptDone=null;return r}}
+// 도착 예정: 게임 안에서 실제로 달리는 버스의 남은 거리와 속도
+function arrive(S){const L=[];for(const c of BUSES){if(c.out!=null||c.driven||c.parked||!c.g.visible||c.ptDone===S||!S.r.includes(c.rt))continue;const a=ahead(c).find(q=>q[0]===S);if(!a)continue;const n=ahead(c).filter(q=>q[1]<a[1]&&q[0].r.includes(c.rt)).length;L.push({r:c.rt,d:Math.max(0,a[1]),t:c.ptS===S?0:a[1]/5.2+n*STAY+a[1]*.03,at:c.ptS===S,c})}return L.sort((a,b)=>a.t-b.t)}PT30.arrive=arrive;PT30.ahead=ahead;
+// ---- 기다리는 사람: 쉼터마다 2명, 버스가 서면 한 명이 타고 한 명이 내린다 ----
+function people(S){S.w=[];const s0=seed;for(let k=0;k<2;k++){const i=SP.indexOf(S)*3+k,P=person(pick2(pc,i+k*4),pick2(bc,i),.94+HF(i,2)*.1,HF(i,5)<.5);P.g.traverse(o=>o.castShadow=false);P.home=S.P(k?1.5:-.3,k?-.95:-.72);P.g.position.set(P.home[0],0,P.home[1]);P.ry=Math.atan2(-S.ux+S.uz*.9,-S.uz-S.ux*.9);P.g.rotation.y=P.ry+(HF(i,7)-.5)*.8;P.st='wait';S.w.push(P);PT30.PP.push(P)}seed=s0;PT30.n.wait=(PT30.n.wait||0)+2}
+PT30.PP=[];
+{const _t=tfScan;tfScan=function(){_t();for(const P of PT30.PP)if(P.g.visible&&P.st!=='wait')TF1.P.push(P.g.position)}}
+function onStop(c,S){if(S.w.length&&S.w[0].g.visible){const a=S.w[0],b=S.w[1];if(a.st==='wait'){a.st='board';a.go=S.P(4.25-1.6*0,-1.55);a.dl=1.2}if(b.st==='wait'&&HF(NOW()|0,3)<.5){b.st='board';b.go=S.P(4.05,-1.5);b.dl=2.4}}
+ const d=Math.hypot(S.x-pos.x,S.z-pos.z);if(d<22)chime([[79,.12],[76,.2]],.5);if(ride&&ride.pt===c)arrived(c,S)}
+function peopleTick(dt){for(const S of SP){if(!S.sh)continue;const d=Math.abs(S.x-pos.x)+Math.abs(S.z-pos.z),v=d<75&&!window.__in;if(v&&!S.w.length)people(S);for(const P of S.w){if(P.g.visible!==(v&&P.st!=='in'))P.g.visible=v&&P.st!=='in';if(!v)continue;
+   if(P.st==='wait'){animate(P,0,dt);continue}
+   if(P.st==='in'){if((P.t-=dt)<0){P.st='home';P.g.position.set(...(()=>{const q=S.P(-7.5,-.9);return free(q[0],q[1])?[q[0],0,q[1]]:[P.home[0],0,P.home[1]]})())}continue}
+   if(P.dl>0){P.dl-=dt;animate(P,0,dt);continue}
+   const T=P.st==='board'?P.go:P.home,dx=T[0]-P.g.position.x,dz=T[1]-P.g.position.z,l=Math.hypot(dx,dz);if(P.st==='board'&&!S.bus){P.st='home';continue}
+   if(l<.12){if(P.st==='board'){P.st='in';P.t=14+HF(NOW()|0,1)*16;P.g.visible=false}else{P.st='wait';P.g.rotation.y=P.ry}continue}
+   const m=Math.min(l,1.25*dt);P.g.position.x+=dx/l*m;P.g.position.z+=dz/l*m;P.g.rotation.y=Math.atan2(dx,dz);animate(P,1.1,dt)}}}
+PT30.TICK.push((dt,t)=>{if(era!=='now')return;peopleTick(dt);if((PT30.bt=(PT30.bt||0)-dt)<0){PT30.bt=1;let b=null,bd=32;for(const S of SP){if(!S.sh)continue;const d=Math.hypot(S.x-pos.x,S.z-pos.z);if(d<bd){bd=d;b=S}}if(b||PT30.near){PT30.near=b;PT30.BT.draw()}}});
+// ---- 승객으로 타기: 정류장에 선 버스 옆에서 F(탭). 다음 정류장에서 내린다. 요금은 없다 ----
+let boardC=null;
+function boardable(){if(drive||ride||crash||race||window.__in||era!=='now'||pos.y>.5)return null;let b=null,bd=5.2;for(const c of BUSES){if(!c.ptS||c.driven||!c.g.visible||NOW()>c.ptU-.6)continue;const l=toCarLocal(c.g,pos.x,pos.z);const d=Math.max(0,Math.abs(l[0])-5)+Math.abs(l[1])-1.25;if(d<bd&&d>-1){bd=d;b=c}}return b}
+function board(c){ride={id:'',seat:5,pt:c,want:0};c.ptU=Math.max(c.ptU,NOW()+1.5);pos.x=c.g.position.x;pos.z=c.g.position.z;pos.y=0;vy=0;if(tour)tour.follow=false;closeCard();const n=nextS(c);toast(TCF('{0}번 버스에 탔어요. 내리려면 하차벨(F)을 누르세요',c.rt));chime([[72,.1],[76,.1],[79,.2]],.6);PT30.n.board=(PT30.n.board||0)+1;try{mpSend(true)}catch(e){}if(n)ride.say=NOW()+4}
+const nextS=c=>{const a=ahead(c,6,900).filter(q=>q[0]!==c.ptS&&q[0]!==c.ptDone&&bIn(q[0].x,q[0].z)>4);return a.length?a[0]:null};
+function alight(msg){const c=ride&&ride.pt;if(!c)return;const g=c.g,ry=g.rotation.y,fx=Math.cos(ry),fz=-Math.sin(ry),rx=-fz,rz=fx;ride=null;let ok=null;for(let o=1.9;o<11&&!ok;o+=.35)for(const a of[.75,3,-2,4.6]){const x=g.position.x+fx*a+rx*o,z=g.position.z+fz*a+rz*o;if(free(x,z)&&!onAsph(x,z)){ok=[x,z];break}}if(!ok)ok=openSpot(g.position.x+rx*4,g.position.z+rz*4);pos.x=ok[0];pos.z=ok[1];pos.y=0;player.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});player.arms.forEach(a=>a.rotation.x=0);if(msg)toast(msg);try{mpSend(true)}catch(e){}}
+function arrived(c,S){if(ride.want||!nextS(c)){alight(TCF('{0} 정류장에 내렸어요',TC(S.n)));ride=null}else{toast(TCF('이번 정류장은 {0}입니다',TC(S.n)));c.ptU=NOW()+STAY}}
+function bell(){const c=ride.pt;if(c.ptS){alight(TCF('{0} 정류장에 내렸어요',TC(c.ptS.n)));return}if(!ride.want){ride.want=1;chime([[81,.25],[77,.4]],.8);const n=nextS(c);if(n)toast(TCF('하차벨을 눌렀어요. 다음 정류장 {0}에서 내립니다',TC(n[0].n)));else{toast(TC('앞에 정류장이 없어 길가에 세웁니다'));c.stall=4;ride.off=NOW()+3}}}
+{const _r=rideCar;rideCar=function(){return ride&&ride.pt?ride.pt.g:_r()}}
+{const _r=rideTick;rideTick=function(dt){if(!ride.pt)return _r(dt);const c=ride.pt,g=c.g;if(era!=='now'||c.out!=null||!g.visible){alight(TC('버스에서 내렸어요'));return}if(ride.lp&&Math.hypot(pos.x-ride.lp[0],pos.z-ride.lp[1])>1.5){tfLeave(true);return}
+  pos.x=g.position.x;pos.z=g.position.z;ride.lp=[pos.x,pos.z];pos.y=0;vy=0;heading=g.rotation.y+Math.PI/2;if(!drag){const cy=heading+Math.PI-yaw;yaw+=Math.atan2(Math.sin(cy),Math.cos(cy))*Math.min(1,dt*1.6)}
+  const n=NOW();if(ride.off&&n>ride.off&&(c.v||0)<.4){alight(TC('버스에서 내렸어요'));return}
+  if(!c.ptS&&bIn(g.position.x,g.position.z)<16&&!nextS(c)&&!ride.off){toast(TC('지도 끝이라 여기서 내립니다'));ride.off=n+2;c.stall=5}
+  if(ride.say&&n>ride.say){ride.say=0;const q=nextS(c);if(q){toast(TCF('다음 정류장은 {0}입니다',TC(q[0].n)));say(TCF('다음 정류장은 {0}입니다',TC(q[0].n)),LANG)}}
+  if(c.ptS)ride.sl=1;else if(ride.sl){ride.sl=0;ride.say=n+4}}}
+{const _e=exitRide;exitRide=function(){if(ride&&ride.pt)alight(TC('버스에서 내렸어요'));else _e()}}
+{const _h=driveHintTick;driveHintTick=function(){boardC=boardable();if(boardC){driveHint=null;rideHint=null;if(bDrive.hidden)bDrive.hidden=false;const t='🚌 '+TCF('{0}번 버스 타기',boardC.rt)+(COARSE?'':' (F)');if(bDrive.textContent!==t)bDrive.textContent=t;return}_h();if(ride&&ride.pt){const t=(ride.want?'🔔 '+TC('다음에 내려요'):'🔔 '+TC(ride.pt.ptS?'내리기':'하차벨'))+(COARSE?'':' (F)');if(bDrive.textContent!==t)bDrive.textContent=t}}}
+{const _d=toggleDrive;toggleDrive=function(){if(!drive&&!ride&&boardC){board(boardC);boardC=null}else if(ride&&ride.pt)bell();else _d()}}
+// 정류장 카드: E(탭)로 노선과 도착 예정 보기. 방문 기록에는 들어가지 않는다(in_ 이름)
+PT30.stopCard=S=>{const f=S.f||(S.f={id:'in_pt'+S.id,name:'',cat:'교통',ph:[],tips:[],px:S.x,pz:S.z,x:S.x,z:S.z});const L=arrive(S);f.name=TC(S.n)+' ('+S.id.slice(0,2)+'-'+S.id.slice(2)+')';f.desc=TCF('실제 버스정류장입니다. 서는 노선: {0}.',S.r.join(', '))+' '+(L.length?TCF('지금 오는 버스: {0}.',L.slice(0,3).map(q=>TCF('{0}번',q.r)+' '+(q.at?TC('곧 출발'):q.t<25?TC('곧 도착'):TCF('약 {0}초',Math.round(q.t/10)*10))).join(', ')):TC('지금 다가오는 버스가 없습니다.'));f.tips=[['버스가 서면 옆에서 F(탭)를 눌러 승객으로 탈 수 있습니다. 요금은 없습니다.','ptb'],['손님이 탄 버스는 지나는 정류장마다 섭니다(연출).','ptb'],['번호와 노선은 서울시 자료이고, 도착 시각은 이 게임 안에서 달리는 버스를 셈한 것입니다. 실제 도착 정보가 아닙니다.','ptb']];return f};
+SRC.ptb=['서울 열린데이터광장, 「서울시 버스정류소 위치정보」·「서울시 버스 노선 정보」(2026)','https://data.seoul.go.kr/dataList/OA-15067/S/1/datasetView.do'];
+// ---------- PT30-3 땅속: 회현역(출구 7곳, 대합실, 승강장, 열차)과 숭례문 지하보도 ----------
+// 출구 자리: 1·5번은 서울시 자료, 6번은 번호가 추정, 2·3·4·7번은 추정 자리(est). 건물·가로수와 겹치지 않게 몇 m씩 옮겼다.
+const EXS=[{"n":1,"x":275.12,"z":21.62,"ux":0.9331,"uz":-0.3597,"m":1,"est":0},{"n":2,"x":213.98,"z":37.91,"ux":0.9442,"uz":-0.3294,"m":1,"est":1},{"n":3,"x":77.83,"z":172.17,"ux":0.7071,"uz":-0.7071,"m":1,"est":1},{"n":4,"x":18.71,"z":212.71,"ux":0.8944,"uz":-0.4472,"m":1,"est":1},{"n":5,"x":29,"z":162,"ux":-0.8427,"uz":0.5384,"m":1,"est":0},{"n":6,"x":245.75,"z":-6.71,"ux":-0.9586,"uz":0.2846,"m":1,"est":0},{"n":7,"x":262.71,"z":-11.71,"ux":-0.9441,"uz":0.3297,"m":-1,"est":1}],UPS=[{"n":1,"x":-62,"z":-98,"ux":0.9285,"uz":-0.3714,"m":-1,"g":"남대문시장"},{"n":2,"x":-85.54,"z":-133.24,"ux":-1,"uz":0,"m":1,"g":"북창동·소공동"},{"n":3,"x":-150,"z":-152,"ux":-0.7433,"uz":0.669,"m":1,"g":"신한은행 본점"}],LINE='#00a5de';
+const HOLE=new THREE.ShaderMaterial({uniforms:{uB:{value:1}},vertexShader:'attribute vec2 loc;attribute vec2 ax;varying vec2 vL;varying vec3 vD;void main(){vL=loc;vec4 w=modelMatrix*vec4(position,1.);vec3 d=w.xyz-cameraPosition;vD=vec3(-(d.x*ax.x+d.z*ax.y),d.y,-d.x*ax.y+d.z*ax.x);gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform float uB;varying vec2 vL;varying vec3 vD;void main(){vec3 d=normalize(vD);float k=.6,L=5.4,W=1.12;float t=1e4;float m=3.;float dn=d.y+k*d.x;if(dn<-1e-4){float a=-k*vL.x/dn;if(a>=0.){t=a;m=0.;}}float b=d.z>0.?(W-vL.y)/max(d.z,1e-4):(W+vL.y)/max(-d.z,1e-4);if(b<t){t=b;m=1.;}if(d.x>1e-4){float c=(L-vL.x)/d.x;if(c<t){t=c;m=2.;}}vec3 p=vec3(vL.x+d.x*t,d.y*t,vL.y+d.z*t);float dp=clamp(p.x/L,0.,1.),f=fract(p.x/.32);vec3 c;if(m<.5){c=f<.1?vec3(.86,.7,.2):f<.66?vec3(.74,.73,.7):vec3(.42,.41,.4);c*=mix(1.,.5,dp);}else if(m<1.5){c=vec3(.8,.81,.8);vec2 q=fract(vec2(p.x/.45,p.y/.45));if(q.x<.05||q.y<.05)c*=.82;if(abs(p.y+k*p.x-.85)<.035)c=vec3(.5,.52,.55);c*=mix(.95,.55,clamp(-p.y/3.2,0.,1.));}else c=vec3(.8,.76,.66)*mix(1.,.7,clamp(-p.y/4.,0.,1.));gl_FragColor=vec4(c*uB,1.);}'});
+const HP={now:[[],[],[]],both:[[],[],[]]};
+function hole(H,x,z,ux,uz){// 계단이 시작되는 줄의 가운데 (x,z), 바깥쪽 방향 (ux,uz)
+ const L=5.4,W=1.12,v=(s,b)=>[x-ux*s-uz*b,.032,z-uz*s+ux*b],Q=[[0,-W],[L,-W],[L,W],[0,W]];for(const i of[0,2,1,0,3,2]){H[0].push(...v(...Q[i]));H[1].push(...Q[i]);H[2].push(ux,uz)}}
+const holeMesh=(H,par)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(H[0],3));g.setAttribute('loc',new THREE.Float32BufferAttribute(H[1],2));g.setAttribute('ax',new THREE.Float32BufferAttribute(H[2],2));const m=new THREE.Mesh(g,HOLE);m.material.side=THREE.DoubleSide;par.add(m);return m};
+const EXG={1:'회현동주민센터·남산3호터널',2:'회현동1가·치안센터',3:'회현동1가·서울로 7017',4:'서울로 7017·백범광장',5:'남대문시장·서울로 7017',6:'남대문시장·삼익패션타운',7:'신세계백화점·한국은행'};
+const DOORS=[],GN=q=>era==='1970'&&q.n===3?'길 건너편':q.g;// 신한은행은 1982년에 생겨 1970년대 표지에는 쓰지 않는다
+Object.assign(PT30,{EXS,UPS});
+{const B=new Box3(),GL=new Box3(),AT=new Atlas(2048,1024),B2=new Box3(),G2=new Box3(),A2=new Atlas(1024,512);
+ const canopy=(q,B,GL,AT,ring,o)=>{const m=q.m,u=[q.ux*m,q.uz*m],r=[-u[1],u[0]],P=(a,b)=>[q.x+u[0]*a+r[0]*b,q.z+u[1]*a+r[1]*b],ry=-Math.atan2(u[1],u[0]),bx=(a,y,b,w,h,d,c)=>{const p=P(a,b);B.b(p[0],y,p[1],w,h,d,c,ry)};q.u=u;q.P=P;
+  for(const s of[-1,1]){bx(-.25,.42,s*1.36,6.5,.84,.2,o.base);bx(-.25,.87,s*1.36,6.6,.06,.26,o.cap);const g=P(-.25,s*1.36);GL.b(g[0],1.75,g[1],6.3,1.7,.03,'#fff',ry);for(const a of[-3.45,-1.3,.85,2.95])bx(a,1.75,s*1.36,.08,1.75,.1,o.fr);bx(-.25,1.0,s*1.16,6.2,.05,.05,'#c9ced2');const w=P(-.25,s*1.36);hit(w[0],w[1],u[0],u[1],3.3,.14,o.E)}
+  bx(-3.45,.95,0,.2,1.9,2.9,o.base);const bg=P(-3.45,0);GL.b(bg[0],2.25,bg[1],.03,.7,2.7,'#fff',ry);
+  if(o.flat){bx(-.2,2.98,0,7.0,.2,3.2,o.roof)}else{for(let k=0;k<7;k++){const a=(k-3)/3,y=2.68+.34*(1-a*a);bx(-.15,y,a*1.42,7.1,.05,.5,k%2?'#dfe7ea':'#cfd9dd')}bx(-.15,2.62,1.46,7.1,.12,.1,o.fr);bx(-.15,2.62,-1.46,7.1,.12,.1,o.fr)}
+  bx(3.05,2.62,0,.14,.52,2.96,o.head);const hd=AT.cell(512,90,o.sign);for(const s of[1]){const p=P(3.13,0);AT.quad(hd,p[0],2.62,p[1],2.86,.5,u[0],u[1])}{const p=P(2.97,0);AT.quad(hd,p[0],2.62,p[1],2.86,.5,-u[0],-u[1])}
+  const c=P(-.8,0);hit(c[0],c[1],u[0],u[1],2.6,1.3,o.E);const h0=P(2.55,0);hole(ring,h0[0],h0[1],u[0],u[1])};
+ for(const q of EXS){const n=q.n;canopy(q,B,GL,AT,HP.now,{E:['now'],base:'#b9b6ae',cap:'#8d9196',fr:'#5b646b',head:'#23282d',sign:(g,w,h)=>{g.fillStyle='#23282d';g.fillRect(0,0,w,h);g.fillStyle='#ffcf1f';g.beginPath();g.arc(48,h/2,34,0,7);g.fill();TX(g,String(n),48,h/2+3,50,'#1b1b1b',{al:'center',wt:900});g.fillStyle=LINE;g.beginPath();g.arc(118,h/2,24,0,7);g.fill();TX(g,'4',118,h/2+2,34,'#fff',{al:'center',wt:900});TX(g,LANG==='ko'?'회현':TC('회현역'),156,h/2+2,44,'#fff',{mw:150});TX(g,'('+TC('남대문시장')+')',LANG==='ko'?250:316,h/2+2,28,'#cfd6dc',{mw:w-(LANG==='ko'?262:328)})}});
+  // 하늘색 4호선 기둥 표지
+  const t=q.P(3.7,1.75);if(!onAsph(t[0],t[1])&&!blocked(t[0],t[1])){B.b(t[0],1.55,t[1],.34,3.1,.12,LINE,-Math.atan2(q.u[1],q.u[0])+Math.PI/2);B.b(t[0],3.3,t[1],.62,.62,.14,'#ffffff',-Math.atan2(q.u[1],q.u[0])+Math.PI/2);const c=PT30.tc||(PT30.tc=AT.cell(96,96,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=LINE;g.beginPath();g.arc(w/2,h/2,42,0,7);g.fill();TX(g,'4',w/2,h/2+4,62,'#fff',{al:'center',wt:900})})),d=AT.cell(60,300,(g,w,h)=>{g.fillStyle=LINE;g.fillRect(0,0,w,h);const s='회현역';for(let i=0;i<3;i++)TX(g,s[i],w/2,50+i*52,42,'#fff',{al:'center'});TX(g,String(n),w/2,240,54,'#ffe14a',{al:'center',wt:900})});for(const s of[1,-1]){AT.quad(c,t[0]+q.u[0]*.075*s,3.3,t[1]+q.u[1]*.075*s,.58,.58,q.u[0]*s,q.u[1]*s);AT.quad(d,t[0]+q.u[0]*.066*s,1.95,t[1]+q.u[1]*.066*s,.32,1.6,q.u[0]*s,q.u[1]*s)}hit(t[0],t[1],q.ux,q.uz,.1,.2)}
+  DOORS.push({q,E:['now'],go:()=>UG.enter('st',q),card:'x'+n})}
+ for(const q of UPS){canopy(q,B2,G2,A2,HP.both,{E:['now','1970'],flat:1,base:'#8f8a80',cap:'#6d6a63',fr:'#55585a',roof:'#7b7770',head:'#1f4f86',sign:(g,w,h)=>{g.fillStyle='#1f4f86';g.fillRect(0,0,w,h);TX(g,TC('숭례문 지하보도'),20,h/2+2,46,'#fff',{mw:300});TX(g,TC(GN(q)),w-14,h/2+2,28,'#ffe9a8',{al:'right',mw:180})}});DOORS.push({q,E:['now','1970'],go:()=>UG.enter('ub',q),card:'u'+q.n})}
+ B.mesh(OUT,LAMB,true);GL.mesh(OUT,GLASS);AT.mesh(OUT);B2.mesh(OUT2,LAMB,true);G2.mesh(OUT2,GLASS);A2.mesh(OUT2);holeMesh(HP.now,OUT);holeMesh(HP.both,OUT2);
+ try{exitG.traverse(o=>{if(o!==exitG)o.visible=false})}catch(e){}PT30.n.exits=EXS.length;PT30.n.hit=nHit}
+
+// ---- 실내 공통 ----
+const UG=PT30.UG={z:null,Z:{},cool:0,st:{in:0,out:0}};
+const BAS=new THREE.MeshBasicMaterial({color:'#fff',vertexColors:true}),BASG=new THREE.MeshBasicMaterial({color:'#bfe0ec',transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});
+const tile=(a,b,c,n=4)=>canvasTex(256,256,(g,w,h)=>{const s=w/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=HF(x*3+y,x+7*y);g.fillStyle=v<.33?a:v<.7?b:a;g.fillRect(x*s,y*s,s,s);g.strokeStyle=c;g.lineWidth=2;g.strokeRect(x*s,y*s,s,s);for(let k=0;k<14;k++){g.fillStyle=v<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.10)';g.fillRect(x*s+HF(k,x+y*9)*s,y*s+HF(k+5,x*4+y)*s,2,2)}}});
+// 바닥·벽·천장 조각: 안쪽에서만 보인다(밖으로 나간 카메라를 가리지 않게)
+class Room{constructor(par){this.g=par;this.b={};this.lt=new Box3()}
+ _(k){return this.b[k]||(this.b[k]={p:[],u:[]})}
+ quad(k,A,B,C,D,ua,ub,uc,ud){const o=this._(k);o.p.push(...A,...B,...C,...A,...C,...D);o.u.push(...ua,...ub,...uc,...ua,...uc,...ud)}
+ floor(k,P,y=0,s=2){const v=p=>[p[0],y,p[1]],u=p=>[p[0]/s,p[1]/s];this.quad(k,v(P[0]),v(P[3]),v(P[2]),v(P[1]),u(P[0]),u(P[3]),u(P[2]),u(P[1]))}// 시계 방향(위에서) x+ → z+
+ ceil(k,P,y,s=2){const v=p=>[p[0],y,p[1]],u=p=>[p[0]/s,p[1]/s];this.quad(k,v(P[0]),v(P[1]),v(P[2]),v(P[3]),u(P[0]),u(P[1]),u(P[2]),u(P[3]))}
+ // 벽: a에서 b로 갈 때 왼쪽이 아니라 오른쪽을 보고 서 있는 면이 안쪽
+ wall(k,a,b,y0,y1,s=2){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);this.quad(k,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],[0,y0/s],[L/s,y0/s],[L/s,y1/s],[0,y1/s])}
+ done(M){this.lt.mesh(this.g,BAS);for(const k in this.b){const o=this.b[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));this.g.add(new THREE.Mesh(g,M[k]))}}}
+const bas=(o)=>new THREE.MeshBasicMaterial(o);
+const door=(R,B,AT,x,z,nx,nz,n,lab,W=1.95,H=2.7,D=3.4,col='#d9d4c8')=>{// 밖으로 나가는 계단 벽감. (nx,nz)=밖으로 나가는 쪽
+ const rx=-nz,rz=nx,P=(o,d)=>[x+rx*o+nx*d,z+rz*o+nz*d],ry=-Math.atan2(nz,nx);R.wall('wall',P(-W,0),P(-W,D),0,H+1.4);R.wall('wall',P(W,D),P(W,0),0,H+1.4);R.floor('floor',[P(-W,0),P(-W,D),P(W,D),P(W,0)].map(p=>p));R.floor('floor',[P(W,0),P(W,D),P(-W,D),P(-W,0)]);
+ for(let i=0;i<9;i++){const p=P(0,1.35+i*.3);B.b(p[0],.09+i*.17,p[1],.3,.18+i*.34,W*2,i%2?'#a9a59b':'#b7b3a8',ry);const e=P(0,1.35+i*.3-.13);B.b(e[0],.185+i*.34,e[1],.05,.015,W*2,'#e6b322',ry)}
+ const s=P(0,D+.3);B.b(s[0],2.6,s[1],.05,3.2,W*2,'#dff0ff',ry);for(const o of[-W+.12,W-.12]){const p=P(o,2.4);B.b(p[0],1.6,p[1],3.2,.05,.05,'#c9ced2',ry)}
+ const c=AT.cell(500,110,lab),q=P(0,-.05);B.b(P(0,.02)[0],H+.2,P(0,.02)[1],.08,.66,3.0,'#23282d',ry);AT.quad(c,q[0],H+.2,q[1],2.9,.62,-nx,-nz)};
+const exitLab=(n,s)=>(g,w,h)=>{g.fillStyle='#23282d';g.fillRect(0,0,w,h);g.fillStyle='#ffcf1f';g.beginPath();g.arc(58,h/2,42,0,7);g.fill();TX(g,String(n),58,h/2+3,62,'#1b1b1b',{al:'center',wt:900});TX(g,TC('나가는 곳'),116,34,30,'#ffcf1f',{mw:w-126});TX(g,TC(s),116,78,30,'#fff',{mw:w-126})};
+const mkP=(par,i,x,z,ry,e)=>{const s0=seed,P=person(pick2(pc,i*3+1),pick2(bc,i),.94+HF(i,3)*.1,HF(i,6)<.5);seed=s0;scene.remove(P.g);par.add(P.g);P.g.position.set(x,0,z);P.g.rotation.y=ry;P.g.traverse(o=>o.castShadow=false);if(e==='1970')try{dress(P,'1970',{i:i%8})}catch(_){}return P};
+// 막힌 네모 [x0,x1,z0,z1] 목록
+const inR=(L,x,z)=>{for(const q of L)if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return true;return false};
+const strollers=(L,ok,dt)=>{for(const w of L){const P=w.P;if(w.t>0){w.t-=dt;animate(P,0,dt);continue}const nx=P.g.position.x+w.dx*w.sp*dt,nz=P.g.position.z+w.dz*w.sp*dt,d=Math.hypot(pos.x-UG.z.ox-nx,pos.z-UG.z.oz-nz);if(d<.8){animate(P,0,dt);continue}if(!ok(nx+w.dx*.5,nz+w.dz*.5)){const a=Math.atan2(w.dz,w.dx)+Math.PI/2*(HF(NOW(),w.i)<.5?1:-1)*(ok(nx+-w.dz,nz+w.dx)||ok(nx+w.dz,nz-w.dx)?1:2);w.dx=Math.cos(a);w.dz=Math.sin(a);w.t=.25+HF(NOW()*3,w.i);continue}P.g.position.x=nx;P.g.position.z=nz;P.g.rotation.y=Math.atan2(w.dx,w.dz);animate(P,1.05,dt)}};
+
+// ---- 대합실 ----
+const PO=PT30.PO=[[5,-36,-1],[6,20,-1],[7,36,-1],[4,-36,1],[3,-17,1],[2,14,1],[1,36,1]];
+UG.Z.st={id:'st',ox:3000,oz:0,nm:'회현역 대합실',L:[],
+ build(G){const R=new Room(G),B=new Box3(true),GL=new Box3(),AT=new Atlas(2048,1024),H=3.3;
+  R.floor('floor',[[-42,-7.6],[42,-7.6],[42,7.6],[-42,7.6]]);R.ceil('ceil',[[-42,-7.6],[42,-7.6],[42,7.6],[-42,7.6]],H,2.4);
+  // 긴 벽: 출구 벽감 자리를 비움
+  for(const s of[-1,1]){const L=PO.filter(p=>p[2]===s).map(p=>p[1]).sort((a,b)=>a-b);let x=-42;for(const p of[...L,1e3]){const e=p>900?42:p-1.95;if(s<0)R.wall('wall',[x,-7.6],[e,-7.6],0,H);else R.wall('wall',[e,7.6],[x,7.6],0,H);if(p<900){R.wall('wall',s<0?[p-1.95,-7.6]:[p+1.95,7.6],s<0?[p+1.95,-7.6]:[p-1.95,7.6],2.7,H)}x=p+1.95}
+   for(let q=0;q<42;q++){const a=-41+q*2;if(!L.some(p=>Math.abs(p-a)<2.9))B.b(a,1.02,s*7.56,2,.16,.04,LINE)}}
+  R.wall('wall',[42,-7.6],[42,7.6],0,H);R.wall('wall',[-42,7.6],[-42,-7.6],0,H);
+  for(let x=-38;x<=38;x+=6)for(const z of[-5.8,0,5.8])R.lt.b(x,H-.03,z,3.2,.05,.34,'#ffffff');
+  for(const[n,x,s]of PO)door(R,B,AT,x,s*7.6,0,s,n,exitLab(n,EXG[n]));
+  // 바닥 점자블록과 노란 안내선
+  for(const z of[-5.8,5.8])B.b(0,.012,z,80,.012,.3,'#e6b322');for(const[,x,s]of PO)B.b(x,.012,s*6.7,.3,.012,1.8,'#e6b322');
+  // 개집표구 두 줄과 유리 난간, 기둥
+  for(const x of[-22,10]){for(const z of[-3.4,-1.7,0,1.7,3.4]){B.b(x,.52,z,1.7,1.04,.26,'#c9ced2');B.b(x,1.06,z,1.7,.05,.28,'#8f979d');B.b(x+(x<0?-.6:.6),1.1,z,.24,.05,.2,'#1b8f5a');B.b(x,.75,z+.2,.7,.5,.1,'#e23b30');this.L.push([x-.87,x+.87,z-.16,z+.16])}for(const s of[-1,1])B.b(x,1.4,s*3.75,.3,2.8,.5,'#e7e3da');this.L.push([x-.2,x+.2,-4.1,-3.4],[x-.2,x+.2,3.4,4.1]);
+   const c=AT.cell(620,86,(g,w,h)=>{g.fillStyle='#1b1f24';g.fillRect(0,0,w,h);g.fillStyle=LINE;g.beginPath();g.arc(46,h/2,30,0,7);g.fill();TX(g,'4',46,h/2+3,42,'#fff',{al:'center',wt:900});TX(g,TC('타는 곳')+'  ▼',92,h/2+2,42,'#fff',{mw:210});TX(g,TC('진접 · 오이도 방면'),w-16,h/2+2,32,'#9fdcf2',{al:'right',mw:280})});B.b(x,2.85,0,.1,.62,4.5,'#1b1f24');for(const s of[1,-1])AT.quad(c,x+s*.06,2.85,0,4.4,.6,s,0)}
+  for(const s of[-1,1]){GL.b(-6,.6,s*4,32,1.0,.03,'#fff');B.b(-6,1.12,s*4,32,.05,.07,'#9aa2a8');this.L.push([-22,10,s*4-.12,s*4+.12]);for(const x of[-14,-2,10,-22,22,30,-30]){const z=Math.abs(x+6)>17?s*4:s*4;B.b(x,H/2,z,.62,H,.62,'#e9e5dc');B.b(x,1.02,z,.66,.16,.66,LINE);this.L.push([x-.36,x+.36,z-.36,z+.36])}}
+  // 승강장으로 내려가는 계단 구멍
+  this.L.push([-11.2,-3.4,-1.95,-1.6],[-11.2,-3.4,1.6,1.95],[-11.2,-10.9,-1.9,1.9]);for(const s of[-1,1]){GL.b(-7.2,.6,s*1.78,7.6,1.0,.03,'#fff');B.b(-7.2,1.12,s*1.78,7.6,.05,.07,'#9aa2a8')}B.b(-11,.6,0,.1,1.1,3.6,'#9aa2a8');
+  const HQ=[[],[],[]];{const L=5.4,W=1.6;const v=(s,b)=>[-3.7-s,.03,-b],Q=[[0,-W],[L+1.4,-W],[L+1.4,W],[0,W]];for(const i of[0,2,1,0,3,2]){HQ[0].push(...v(...Q[i]));HQ[1].push(Q[i][0]*.79,Q[i][1]*.7);HQ[2].push(1,0)}}holeMesh(HQ,G);
+  const pc=AT.cell(500,110,(g,w,h)=>{g.fillStyle=LINE;g.fillRect(0,0,w,h);TX(g,'▼ '+TC('타는 곳'),24,34,40,'#fff',{mw:w-40});TX(g,TC('명동·진접 / 서울역·오이도'),24,80,28,'#e8fbff',{mw:w-40})});B.b(-3.5,2.75,0,.08,.7,3.1,LINE);for(const s of[1,-1])AT.quad(pc,-3.5+s*.05,2.75,0,3.0,.66,s,0);
+  // 승강기, 발매기, 물품 보관함, 고객안내센터, 편의점, 지하도상가 방향 막힌 문
+  B.b(4,1.5,0,2.1,3,2.1,'#aeb8be');GL.b(5.07,1.25,0,.03,2.2,1.3,'#fff');B.b(5.06,1.15,0,.03,2.1,1.2,'#6d8a96');this.L.push([2.9,5.1,-1.1,1.1]);const ec=AT.cell(200,100,(g,w,h)=>{g.fillStyle='#1e63b5';g.fillRect(0,0,w,h);TX(g,'♿ '+TC('승강기'),w/2,h/2,38,'#fff',{al:'center',mw:w-16})});AT.quad(ec,5.08,2.6,0,1.1,.5,1,0);
+  for(let i=0;i<4;i++){const x=-8+i*1.5;B.b(x,.95,-7.2,1.1,1.9,.7,'#e8ecef');B.b(x,1.35,-6.83,.7,.5,.03,'#27506e');B.b(x,.85,-6.83,.5,.12,.03,'#2b2f33');this.L.push([x-.6,x+.6,-7.6,-6.8])}{const c=AT.cell(500,80,(g,w,h)=>{g.fillStyle='#0b6fa5';g.fillRect(0,0,w,h);TX(g,TC('교통카드 충전 · 1회용 발매'),w/2,h/2+2,36,'#fff',{al:'center',mw:w-20})});AT.quad(c,-5.75,2.35,-7.5,4.4,.6,0,1)}
+  for(let i=0;i<5;i++){const x=22+i*1.2;for(let j=0;j<3;j++)B.b(x,.38+j*.62,7.25,1.12,.58,.6,['#e6a23c','#dfe5e8','#dfe5e8'][(i+j)%3]);this.L.push([x-.6,x+.6,6.9,7.6])}{const c=AT.cell(420,70,(g,w,h)=>{g.fillStyle='#3a4148';g.fillRect(0,0,w,h);TX(g,TC('물품 보관함'),w/2,h/2+2,34,'#fff',{al:'center'})});AT.quad(c,24.4,2.4,7.5,3.4,.55,0,-1)}
+  B.b(1,1.45,7.2,6.4,2.9,.7,'#dfe6ea');B.b(1,1.6,6.83,5.2,1.3,.04,'#86a9b8');this.L.push([-2.2,4.2,6.8,7.6]);{const c=AT.cell(420,70,(g,w,h)=>{g.fillStyle=LINE;g.fillRect(0,0,w,h);TX(g,'ⓘ '+TC('고객안내센터'),w/2,h/2+2,38,'#fff',{al:'center',mw:w-20})});AT.quad(c,1,2.62,6.82,3.4,.55,0,-1)}
+  B.b(41.9,1.35,0,.1,2.7,5.2,'#9aa0a5');for(let k=0;k<12;k++)B.b(41.83,.15+k*.22,0,.03,.03,5.2,'#7d8388');{const c=AT.cell(560,100,(g,w,h)=>{g.fillStyle='#7a3b20';g.fillRect(0,0,w,h);TX(g,TC('회현지하도상가 방면'),w/2,34,36,'#fff',{al:'center',mw:w-20});TX(g,TC('이 메타버스에는 아직 없는 길이에요'),w/2,76,26,'#ffdfb8',{al:'center',mw:w-20})});AT.quad(c,41.8,2.95,0,4.4,.62,-1,0)}
+  B.b(-41.9,1.6,0,.08,2.3,5.4,'#e9edf0');{const c=AT.cell(900,390,(g,w,h)=>{g.fillStyle='#f7f9fa';g.fillRect(0,0,w,h);g.fillStyle='#23282d';g.fillRect(0,0,w,58);TX(g,TC('회현역 나가는 곳 안내'),20,31,34,'#ffcf1f',{mw:w-40});for(let i=1;i<8;i++){const y=88+(i-1)*40;g.fillStyle='#ffcf1f';g.beginPath();g.arc(38,y,17,0,7);g.fill();TX(g,String(i),38,y+2,24,'#1b1b1b',{al:'center',wt:900});TX(g,TC(EXG[i]),68,y+2,25,'#23282d',{mw:430,wt:700})}
+   g.strokeStyle=LINE;g.lineWidth=12;g.beginPath();g.moveTo(560,330);g.bezierCurveTo(640,300,640,190,720,170);g.bezierCurveTo(790,150,800,110,860,90);g.stroke();for(const[x,y,s]of[[580,322,'서울역'],[712,172,'회현'],[822,98,'명동']]){g.fillStyle='#fff';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.lineWidth=5;g.stroke();TX(g,TC(s),x,y+32,s==='회현'?30:22,'#23282d',{al:'center',mw:130})}});AT.quad(c,-41.84,1.65,0,5.2,2.25,1,0)}
+  {const S=AT.cell(640,80,(g,w,h)=>{g.fillStyle='#23282d';g.fillRect(0,0,w,h);TX(g,'◀ ① ② ⑥ ⑦',16,h/2+2,40,'#ffcf1f');TX(g,'③ ④ ⑤ ▶',w-16,h/2+2,40,'#ffcf1f',{al:'right'})}),S2=AT.cell(640,80,(g,w,h)=>{g.fillStyle='#23282d';g.fillRect(0,0,w,h);TX(g,'◀ ③ ④ ⑤',16,h/2+2,40,'#ffcf1f');TX(g,'① ② ⑥ ⑦ ▶',w-16,h/2+2,40,'#ffcf1f',{al:'right'})});for(const x of[-10,2])for(const s of[-1,1]){const z=s*5.8;B.b(x,2.9,z,3.7,.5,.06,'#23282d');AT.quad(S2,x,2.9,z+.04,3.6,.45,0,1);AT.quad(S,x,2.9,z-.04,3.6,.45,0,-1)}}
+  B.mesh(G,BAS);GL.mesh(G,BASG);AT.mesh(G);R.done(UG.mats());
+  this.W=[];for(let i=0;i<9;i++){const z=[5.6,-5.6,2.6,6.4,-6.3,-2.6][i%6],x=-34+i*8.3,d=i%2?1:-1;this.W.push({P:mkP(G,i+40,x,z,d*Math.PI/2),dx:d,dz:0,sp:1.05+HF(i,8)*.35,t:0,i})}
+  this.C=[{x:-41,z:0,r:3.4,f:()=>UG.card('map')},{x:1,z:6.2,r:3,f:()=>UG.card('info')},{x:-5.7,z:-6.3,r:2.6,f:()=>UG.card('fare')}]},
+ walk(x,z){if(Math.abs(x)<41.7&&Math.abs(z)<7.4)return!inR(this.L,x,z)&&!(x<-6.6&&x>-11&&Math.abs(z)<1.7);for(const[,px,s]of PO)if(Math.abs(x-px)<1.8&&s*z>=7.3&&s*z<9.6)return true;return false},
+ tick(dt,t,x,z){strollers(this.W,(a,b)=>Math.abs(b)<7.2&&this.walk(a,b)&&!(Math.abs(a+6.7)<5&&Math.abs(b)<2.4),dt);
+  const p=x<-22?-1:x>10?1:0;if(Math.abs(z)<4&&this.lp!=null&&p!==this.lp){chime([[88,.07],[91,.1]],.7);if(!this.tg){this.tg=1;toast(TC('삑! 교통카드를 찍었어요. 이 메타버스에서는 요금이 들지 않아요'))}}if(Math.abs(z)<4)this.lp=p;else this.lp=null;
+  if(UG.cool>0)return;if(x<-4.9&&x>-7&&Math.abs(z)<1.5){UG.go('pf',2.6,UG.Z.pf.c(2.6),Math.PI/2);return}for(const[n,px,s]of PO)if(Math.abs(x-px)<1.8&&s*z>8.5){UG.leave(EXS.find(e=>e.n===n));return}},
+ map(D){D.rect(-42,-7.6,42,7.6,'#e9e4d8');D.rect(-22,-4,10,4,'#cfeaf5');D.rect(-11,-1.7,-3.5,1.7,'#8b98a2');for(const[n,x,s]of PO){D.rect(x-1.9,s>0?7.6:-10,x+1.9,s>0?10:-7.6,'#e9e4d8');D.dot(x,s*9,String(n))}}};
+
+// ---- 승강장: S자로 굽은 섬식 승강장(실제 회현역도 굽은 섬식). 열차는 두 방향이 번갈아 들어온다 ----
+const PFL=57,DX=[];for(let k=0;k<6;k++)for(const o of[-7.2,-2.4,2.4,7.2])DX.push((k-2.5)*19.5+o);
+UG.Z.pf={id:'pf',ox:3000,oz:300,nm:'회현역 승강장',L:[],T:104,
+ c(x){if(x>PFL)return -(x-PFL)*4.2*Math.PI/PFL;if(x<-PFL)return -(x+PFL)*4.2*Math.PI/PFL;return 4.2*Math.sin(x/PFL*Math.PI)},
+ th(x){return Math.atan(Math.abs(x)>PFL?-4.2*Math.PI/PFL:4.2*Math.PI/PFL*Math.cos(x/PFL*Math.PI))},
+ // 방향 s: +1 = 남쪽 선로, 진접 방면(명동 쪽 +x로), -1 = 북쪽 선로, 오이도 방면
+ st(s,t){const T=this.T,u=((t+(s>0?0:52))%T+T)%T;if(u<10)return{x:-(1-u/10)*(1-u/10)*175,o:0,k:'in',u};if(u<30){const a=u-10,o=a<1?0:a<2.2?(a-1)/1.2:a<17.2?1:a<18.4?1-(a-17.2)/1.2:0;return{x:0,o,k:'on',u}}if(u<41)return{x:Math.pow((u-30)/11,2)*190,o:0,k:'out',u};return{x:null,o:0,k:'no',u,w:T-u}},
+ build(G){const R=new Room(G),B=new Box3(true),GL=new Box3(),AT=new Atlas(2048,1024),H=3.2,c=x=>this.c(x),X=60;
+  for(let x=-PFL;x<PFL;x+=1.5){const y=x+1.5,f=(v,l)=>[v,c(v)+l];R.floor('floor',[f(x,-4.4),f(y,-4.4),f(y,4.4),f(x,4.4)]);R.ceil('ceil',[f(x,-4.6),f(y,-4.6),f(y,4.6),f(x,4.6)],H,2.4);
+   for(const s of[-1,1]){const th=-Math.atan2(c(y)-c(x),1.5),mx=x+.75,mz=c(mx);B.b(mx,.014,mz+s*3.45,1.56,.014,.32,'#e6b322',th);B.b(mx,-.06,mz+s*4.42,1.56,.12,.1,'#f4f4f0',th);B.b(mx,-.65,mz+s*4.5,1.56,1.1,.1,'#4b4e52',th);B.b(mx,-1.2,mz+s*6.4,1.56,.06,4.2,'#3a3732',th);for(const r of[5.7,7.15])B.b(mx,-1.08,mz+s*r,1.56,.16,.09,'#8b8f94',th);
+    B.b(mx,2.62,mz+s*4.45,1.56,.5,.22,'#3d464e',th);B.b(mx,3.05,mz+s*4.45,1.56,.4,.12,'#dfe3e5',th);B.b(mx,2.42,mz+s*4.34,1.56,.05,.02,LINE,th);
+    R.wall('wall2',s>0?[y,c(y)+8.6]:[x,c(x)-8.6],s>0?[x,c(x)+8.6]:[y,c(y)-8.6],-1.2,4.2);R.ceil('dark',[f(x,s>0?4.5:-8.6),f(y,s>0?4.5:-8.6),f(y,s>0?8.6:-4.5),f(x,s>0?8.6:-4.5)],4.2);
+    B.b(mx,1.9,mz+s*8.54,1.56,.3,.06,LINE,th)}}
+  for(let x=-54;x<=54;x+=6)for(const l of[-2.2,2.2])R.lt.b(x,H-.03,c(x)+l,3.4,.05,.28,'#ffffff',-this.th(x));
+  // 스크린도어: 문 사이는 고정 유리, 문은 따로 움직인다
+  for(const s of[-1,1]){let a=-PFL;for(const d of[...DX,1e3]){const e=d>900?PFL:d-.85;for(let v=a;v<e-.05;){const w=Math.min(e,v+1.6),m=(v+w)/2,th=-Math.atan2(c(w)-c(v),w-v),z=(c(v)+c(w))/2+s*4.42;GL.b(m,1.2,z,w-v,2.3,.03,'#fff',th);B.b(m,.09,z,w-v,.18,.06,'#7d868d',th);B.b(w-.03,1.2,c(w)+s*4.42,.07,2.35,.08,'#7d868d');v=w}if(d<900){for(const o of[-.85,.85])B.b(d+o,1.2,c(d+o)+s*4.42,.12,2.4,.14,'#59636b');a=d+.85}}}
+  // 양 끝 벽과 어두운 굴
+  for(const e of[-1,1]){const x=e*PFL,z=c(x);if(e>0)R.wall('wall',[x,z-4.6],[x,z+4.6],0,H);else R.wall('wall',[x,z+4.6],[x,z-4.6],0,H);for(const s of[-1,1]){const zz=z+s*6.5,z2=c(e*100)+s*6.5;R.wall('dark',s*e>0?[e*100,z2+2.1]:[x,zz-2.1+0],s*e>0?[x,zz+2.1]:[e*100,z2-2.1],-1.3,4.2);R.wall('dark',s*e>0?[x,zz-2.1]:[e*100,z2+2.1],s*e>0?[e*100,z2-2.1]:[x,zz+2.1],-1.3,4.2);R.wall('dark',e>0?[e*100,z2-2.1]:[e*100,z2+2.1],e>0?[e*100,z2+2.1]:[e*100,z2-2.1],-1.3,4.2)}}
+  // 기둥, 의자, 올라가는 계단(가운데)
+  for(const x of[-50,-41,-32,-23,-14,14,23,32,41,50]){const z=c(x);B.b(x,H/2,z,.7,H,.7,'#e9e5dc');B.b(x,1.02,z,.74,.16,.74,LINE);this.L.push([x-.4,x+.4,z-.4,z+.4])}
+  for(const x of[-46,-27.5,27.5,46,18.5]){const z=c(x);for(const s of[-1,1])B.b(x,.45,z+s*.27,2.6,.06,.42,'#b98a5a');B.b(x,.7,z,2.6,.5,.05,'#8d6a45');for(const o of[-1.1,1.1])B.b(x+o,.21,z,.08,.42,.8,'#59636b');this.L.push([x-1.35,x+1.35,z-.55,z+.55])}
+  {const z=c(-4);for(let i=0;i<14;i++)B.b(.6-i*.42,.1+i*.105,z,.42,.2+i*.21,3.0,i%2?'#a9a59b':'#b7b3a8');for(const s of[-1,1]){GL.b(-3.4,.7+.5,z+s*1.62,9.2,2.2,.03,'#fff');B.b(-3.4,.12,z+s*1.62,9.4,.24,.12,'#8d9196');B.b(-3.4,2.3,z+s*1.62,9.4,.06,.08,'#9aa2a8')}B.b(-7.9,1.6,z,.1,3.2,3.3,'#d9d4c8');{const m=AT.cell(480,340,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#f6c98a');q.addColorStop(.6,'#f1e3c4');q.addColorStop(1,'#8d9a6a');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#8f8a80';g.fillRect(90,190,300,96);g.fillStyle='#3b3226';g.beginPath();g.arc(240,286,38,Math.PI,0);g.fill();for(const[y,k]of[[176,1],[120,.82]]){g.fillStyle='#8a3b2c';g.fillRect(240-125*k,y-22,250*k,34);g.fillStyle='#3f4a4f';g.beginPath();g.moveTo(240-185*k,y-12);g.quadraticCurveTo(240-120*k,y-30,240-100*k,y-56);g.lineTo(240+100*k,y-56);g.quadraticCurveTo(240+120*k,y-30,240+185*k,y-12);g.fill()}TX(g,TC('숭례문까지 걸어서 가 보세요'),w/2,316,24,'#fff',{al:'center',mw:w-30})});B.b(-7.97,1.6,z,.05,2.2,3.06,'#59636b');AT.quad(m,-8.01,1.6,z,2.95,2.08,-1,0)}B.b(-3.2,3.05,z,9.6,.12,3.4,'#cfd5d8');this.L.push([-8.2,1.0,z+1.45,z+1.8],[-8.2,1.0,z-1.8,z-1.45],[-8.3,-1.6,z-1.6,z+1.6]);
+   const s=AT.cell(560,96,(g,w,h)=>{g.fillStyle='#ffcf1f';g.fillRect(0,0,w,h);TX(g,'▲ '+TC('나가는 곳'),20,h/2+2,46,'#1b1b1b',{mw:270});TX(g,'1 2 3 4 5 6 7',w-16,h/2+2,38,'#1b1b1b',{al:'right',mw:240})});B.b(1.2,2.85,z,.08,.6,3.4,'#1b1f24');for(const q of[1,-1])AT.quad(s,1.2+q*.05,2.85,z,3.3,.56,q,0)}
+  // 역명판(벽·매달린 판), 방면 안내, 발빠짐 주의
+  const nm=AT.cell(900,150,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=LINE;g.fillRect(0,h-40,w,40);g.beginPath();g.arc(300,64,38,0,7);g.fill();TX(g,'425',300,66,34,'#fff',{al:'center',wt:900});TX(g,LANG==='ko'?'회현':TC('회현역'),352,64,66,'#1b1f24',{mw:220,wt:900});TX(g,'('+TC('남대문시장')+')',LANG==='ko'?500:590,68,34,'#4b545c',{mw:LANG==='ko'?380:300});TX(g,'◀ '+TC('서울역'),24,h-19,28,'#fff');TX(g,TC('명동')+' ▶',w-24,h-19,28,'#fff',{al:'right'})}),nm2=AT.cell(900,150,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=LINE;g.fillRect(0,h-40,w,40);g.beginPath();g.arc(300,64,38,0,7);g.fill();TX(g,'425',300,66,34,'#fff',{al:'center',wt:900});TX(g,LANG==='ko'?'회현':TC('회현역'),352,64,66,'#1b1f24',{mw:220,wt:900});TX(g,'('+TC('남대문시장')+')',LANG==='ko'?500:590,68,34,'#4b545c',{mw:LANG==='ko'?380:300});TX(g,'◀ '+TC('명동'),24,h-19,28,'#fff');TX(g,TC('서울역')+' ▶',w-24,h-19,28,'#fff',{al:'right'})});
+  for(const x of[-48,-29,-10,10,29,48]){const z=c(x),h=this.th(x);AT.quad(nm,x,1.2,z-8.45,5.4,.9,-Math.sin(h),Math.cos(h));AT.quad(nm2,x,1.2,z+8.45,5.4,.9,Math.sin(h),-Math.cos(h))}
+  for(const x of[-36,-18.5,9.5,36]){const z=c(x);for(const l of[-2.3,2.3]){B.b(x,2.66,z+l,2.9,.52,.08,'#1b1f24');AT.quad(nm,x,2.66,z+l+.05,2.8,.47,0,1);AT.quad(nm2,x,2.66,z+l-.05,2.8,.47,0,-1)}}
+  const gp=AT.cell(420,60,(g,w,h)=>{g.fillStyle='#e6b322';g.fillRect(0,0,w,h);TX(g,'⚠ '+TC('승강장과 열차 사이가 넓습니다'),w/2,h/2+2,27,'#1b1b1b',{al:'center',mw:w-14})});for(let i=1;i<DX.length;i+=3)for(const s of[-1,1])AT.flat(gp,DX[i],.03,c(DX[i])+s*3.95,1.7,.25,0,s);
+  // 열차 도착 안내(전광판)
+  this.BT=new Atlas(640,256);const mk=s=>this.BT.cell(636,124,(g,w,h)=>{const q=this.st(s,NOW());g.fillStyle='#0c0e10';g.fillRect(0,0,w,h);TX(g,TC(s>0?'진접 방면 (명동)':'오이도 방면 (서울역)'),16,34,34,'#ffd23f',{mw:w-32});TX(g,q.k==='in'?TC('열차가 들어오고 있습니다'):q.k==='on'?TC('열차가 도착했습니다'):TCF('다음 열차 약 {0}초 뒤',Math.max(5,Math.round((q.k==='out'?this.T-q.u:q.w)/5)*5)),16,88,36,q.k==='no'||q.k==='out'?'#7dff9a':'#ff8a5c',{mw:w-32})}),b1=mk(1),b2=mk(-1);
+  for(const x of[-30,5.5,41-13]){const z=c(x);for(const[s,k]of[[1,b1],[-1,b2]]){B.b(x,2.72,z+s*1.15,.1,.5,2.2,'#15181c');for(const e of[1,-1])this.BT.quad(k,x+e*.056,2.72,z+s*1.15,2.1,.42,e,0)}}
+  // 열차 한 량: 스테인리스 몸, 하늘색 띠, 창, 의자. 앞면이 +z(승강장 쪽)
+  const V=new Box3(true),VG=new Box3(),L=9.55;V.b(0,-.08,0,19.1,.12,2.8,'#6b7075');V.b(0,-.55,0,17,.7,2.3,'#34383c');V.b(0,2.72,0,19.1,.16,2.8,'#c3c9cd');V.b(0,2.85,0,18.6,.14,2.2,'#a9b0b5');V.b(0,2.6,0,18,.04,.5,'#ffffff');
+  for(const s of[-1,1]){let a=-L;for(const d of[-7.2,-2.4,2.4,7.2,99]){const e=d>90?L:d-.75,m=(a+e)/2,w=e-a;V.b(m,.42,s*1.38,w,.9,.06,'#c9ced2');V.b(m,1.0,s*1.385,w,.24,.07,LINE);V.b(m,2.42,s*1.38,w,.56,.06,'#c9ced2');V.b(m,1.2,s*1.39,w,.05,.07,'#e9edf0');for(const o of[a+.06,e-.06])V.b(o,1.6,s*1.38,.12,1.2,.06,'#c9ced2');VG.b(m,1.66,s*1.38,w-.2,.95,.03,'#fff');if(w>2)V.b(m,.42,s*1.02,w-.3,.1,.5,'#3f6f9c');if(w>2)V.b(m,.75,s*1.26,w-.3,.6,.08,'#3f6f9c');a=d+.75}V.b(0,2.36,s*1.385,19.1,.1,.07,LINE)}
+  for(const e of[-1,1]){V.b(e*L,1.3,0,.08,2.7,2.76,'#b9c0c5');V.b(e*(L+.02),1.75,0,.06,.9,1.9,'#23303a')}
+  const cg=V.geo(),IM=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);G.add(o);return o};this.car=IM(cg,BAS,12);this.cgl=IM(VG.geo(),bas({color:'#7fb0c4',transparent:true,opacity:.35,depthWrite:false}),12);
+  const D=new Box3(true);D.b(0,1.17,0,.73,2.34,.05,'#d3d8db');D.b(0,1.6,.012,.5,.85,.05,'#5f7f8f');D.b(0,1.0,.01,.73,.12,.05,LINE);const E=new Box3(true);for(const o of[-.38,.38])E.b(o,1.2,0,.07,2.3,.06,'#6b757c');E.b(0,.12,0,.8,.2,.06,'#6b757c');E.b(0,2.3,0,.8,.1,.06,'#6b757c');this.dr=IM(D.geo(),BAS,96);this.ps=IM(E.geo(),BAS,96);this.pg=IM(new THREE.PlaneGeometry(.72,2.1),BASG,96);
+  B.mesh(G,BAS);GL.mesh(G,BASG);AT.mesh(G);this.BT.mesh(G);R.done(UG.mats());this.o=new THREE.Object3D();this.lk={};this.pose(true);
+  this.Q=[];for(let i=0;i<14;i++){const s=i%2?1:-1,d=DX[(i*5+3)%24],x=d+(HF(i,2)-.5)*1.6;const P=mkP(G,i+60,x,c(x)+s*2.7,s>0?0:Math.PI);this.Q.push({P,s,x,z:c(x)+s*2.7,d,st:'wait',i})}
+  this.C=[{x:5.5,z:c(5.5),r:3,f:()=>UG.card('train')}]},
+ walk(x,z){const l=z-this.c(x);return Math.abs(x)<55.8&&Math.abs(l)<4.0&&!inR(this.L,x,z)},
+ pose(force){const t=NOW(),o=this.o;for(const s of[1,-1]){const q=this.st(s,t),b=s>0?0:1,key=q.k==='no'?'no':q.k==='on'?'on'+q.o.toFixed(3):'m'+t;if(!force&&this.lk[s]===key)continue;this.lk[s]=key;
+   for(let k=0;k<6;k++){const x=q.x==null?9e3:(k-2.5)*19.5+q.x*s,h=this.th(x),z=this.c(x)+s*6.42*Math.sqrt(1+0*h);o.position.set(x,Math.abs(x)>99?-60:.02,z);o.rotation.set(0,(s>0?Math.PI:0)-h,0);o.updateMatrix();this.car.setMatrixAt(b*6+k,o.matrix);this.cgl.setMatrixAt(b*6+k,o.matrix);
+    const co=Math.cos(-h),si=Math.sin(-h);for(let j=0;j<4;j++)for(let e=0;e<2;e++){const a=[-7.2,-2.4,2.4,7.2][j]+(e?1:-1)*(.37+q.o*.72),w=-s*1.4;o.position.set(x+a*co+w*si,Math.abs(x)>99?-60:.05,z-a*si+w*co);o.rotation.set(0,(s>0?Math.PI:0)-h,0);o.updateMatrix();this.dr.setMatrixAt(b*48+k*8+j*2+e,o.matrix)}}
+   if(force||q.k!=='in'&&q.k!=='out')for(let j=0;j<24;j++)for(let e=0;e<2;e++){const x=DX[j]+(e?1:-1)*(.4+q.o*.74);o.position.set(x,.02,this.c(x)+s*4.36);o.rotation.set(0,-this.th(DX[j]),0);o.updateMatrix();const n=b*48+j*2+e;this.ps.setMatrixAt(n,o.matrix);o.position.y=1.2;o.updateMatrix();this.pg.setMatrixAt(n,o.matrix)}}
+  for(const m of[this.car,this.cgl,this.dr,this.ps,this.pg])m.instanceMatrix.needsUpdate=true},
+ tick(dt,t,x,z){this.pose();if((this.bt=(this.bt||0)-dt)<0){this.bt=1;this.BT.draw()}const n=NOW();
+  for(const s of[1,-1]){const q=this.st(s,n),k=s+q.k;if(this['p'+s]!==k){const f=this['p'+s];this['p'+s]=k;if(f){if(q.k==='in'){chime(s>0?[[76,.18],[79,.18],[84,.35]]:[[84,.18],[79,.18],[76,.35]],.9);const m=TC(s>0?'진접 방면 열차가 들어오고 있습니다. 한 걸음 물러서 주세요.':'오이도 방면 열차가 들어오고 있습니다. 한 걸음 물러서 주세요.');toast(m);say(m,LANG)}else if(q.k==='on'){const m=TC('이번 역은 회현, 남대문시장입니다. 승강장과 열차 사이가 넓으니 조심하세요.');say(m,LANG)}else if(q.k==='out')chime([[79,.12],[79,.12]],.6)}}
+   if(q.k==='in'||q.k==='out')UG.rumble(q.k==='in'?1-q.u/10*.6:.5+(q.u-30)/22)}
+  for(const w of this.Q){const P=w.P,q=this.st(w.s,n);if(w.st==='wait'){animate(P,0,dt);if(q.k==='on'&&q.o===1&&q.u<20&&HF(w.i,Math.floor(n/this.T))<.6){w.st='go';w.dl=HF(w.i,5)*4}continue}
+   if(w.st==='in'){if((w.t-=dt)<0){w.st='back';P.g.position.set(2.4,0,this.c(2.4)+w.s*2.9);P.g.visible=true}continue}if(w.dl>0){w.dl-=dt;animate(P,0,dt);continue}
+   if(w.st==='go'&&!(q.k==='on'&&q.o===1)&&Math.abs(P.g.position.z-this.c(P.g.position.x))<3.9){w.st='back';continue}
+   const T=w.st==='go'?[w.d,this.c(w.d)+w.s*(Math.abs(P.g.position.x-w.d)<.25?6:3.2)]:[w.x,w.z],px=P.g.position.x;let dx=T[0]-px,dz=T[1]-P.g.position.z;if(w.st==='back'&&Math.abs(dx)>1){const l=this.c(px)+w.s*2.9-P.g.position.z;dz=l*2+dx*Math.tan(this.th(px))}const l=Math.hypot(dx,dz);
+   if(l<.15){if(w.st==='go'){if(Math.abs(T[1]-this.c(w.d))>5){w.st='in';w.t=16+HF(w.i,9)*25;P.g.visible=false}}else{w.st='wait';P.g.rotation.y=w.s>0?0:Math.PI}continue}const m=Math.min(l,1.3*dt);P.g.position.x+=dx/l*m;P.g.position.z+=dz/l*m;P.g.rotation.y=Math.atan2(dx,dz);animate(P,1.1,dt)}
+  if(UG.cool<=0&&x<.1&&x>-2&&Math.abs(z-this.c(-4))<1.45)UG.go('st',-2.2,0,Math.PI/2)},
+ map(D){for(let x=-56;x<56;x+=4){const z=this.c(x+2);D.rect(x,z-4.4,x+4.1,z+4.4,'#e9e4d8')}const z=this.c(-4);D.rect(-8,z-1.6,.8,z+1.6,'#ffcf1f');const n=NOW();for(const s of[1,-1]){const q=this.st(s,n);if(q.x!=null)for(let k=0;k<6;k++){const x=(k-2.5)*19.5+q.x*s;if(Math.abs(x)<66)D.rect(x-9,this.c(x)+s*6.4-1.4,x+9,this.c(x)+s*6.4+1.4,LINE)}}}};
+
+// ---- 숭례문 지하보도: 해방 전에 만들어 1963년 9월 넓혀 다시 연 것으로 전하는 지하보도(서울미래유산). 갈림길 모양 ----
+const ubZ=e=>({id:'ub',ox:e==='1970'?3700:3400,oz:0,nm:'숭례문 지하보도',L:[],e,
+ build(G){const old=e==='1970',R=new Room(G),B=new Box3(true),AT=new Atlas(2048,1024),H=2.75,W=2.95,X0=-52,X1=30,Z0=-26;
+  R.floor('floor',[[X0,-W],[X1,-W],[X1,W],[X0,W]]);R.floor('floor',[[-W,Z0],[W,Z0],[W,-W],[-W,-W]]);R.ceil('ceil',[[X0,-W],[X1,-W],[X1,W],[X0,W]],H);R.ceil('ceil',[[-W,Z0],[W,Z0],[W,-W],[-W,-W]],H);
+  R.wall('wall',[X1,W],[X0,W],0,H);R.wall('wall',[X0,-W],[-W,-W],0,H);R.wall('wall',[W,-W],[X1,-W],0,H);R.wall('wall',[-W,-W],[-W,Z0],0,H);R.wall('wall',[W,Z0],[W,-W],0,H);
+  R.wall('wall',[X1,-W],[X1,-1.95],0,H);R.wall('wall',[X1,1.95],[X1,W],0,H);R.wall('wall',[X0,W],[X0,1.95],0,H);R.wall('wall',[X0,-1.95],[X0,-W],0,H);R.wall('wall',[-W,Z0],[-1.95,Z0],0,H);R.wall('wall',[1.95,Z0],[W,Z0],0,H);
+  const lab=q=>(g,w,h)=>{g.fillStyle='#1f4f86';g.fillRect(0,0,w,h);TX(g,TC('나가는 곳'),w/2,32,30,'#ffe9a8',{al:'center'});TX(g,TC(GN(q)),w/2,78,38,'#fff',{al:'center',mw:w-20})};
+  for(const[n,x,z,a,b]of[[1,X1,0,1,0],[2,0,Z0,0,-1],[3,X0,0,-1,0]])door(R,B,AT,x,z,a,b,n,lab(UPS.find(q=>q.n===n)),1.95,2.15,3.4);
+  for(let x=X0+3;x<X1;x+=old?6:4.5)R.lt.b(x,H-.04,0,old?1.2:2.4,.06,old?.16:.3,old?'#fff2c8':'#ffffff');for(let z=Z0+3;z<-4;z+=old?6:4.5)R.lt.b(0,H-.04,z,old?.16:.3,.06,old?1.2:2.4,old?'#fff2c8':'#ffffff');
+  if(!old){B.b(-11,.012,0,81,.012,.3,'#e6b322');B.b(0,.012,-13,.3,.012,25,'#e6b322')}
+  // 가게: 폭 4m 앞면. 지금은 문 닫은 곳이 많다(2026년 자료의 '공실이 있다'는 서술에 맞춘 연출), 1970년대는 거의 다 열었다
+  const SH=old?['양복점','구두 수선','도장·열쇠','시계 수리','만년필','담배·신문','사진관','가방','우산·양산','라디오']:['구두 수선','도장·열쇠','시계 수리','모자·양말','기념품','옛날 돈·우표','가방 수선','커피'],spots=[];
+  for(let x=X0+4;x<X1-3;x+=5){if(Math.abs(x)>3.2)spots.push([x,W,0,-1]);if(Math.abs(x)>W+2.6)spots.push([x,-W,0,1])}for(let z=Z0+4;z<-W-2;z+=5){spots.push([-W,z,1,0]);spots.push([W,z,-1,0])}
+  spots.forEach(([x,z,nx,nz],i)=>{const open=HF(i,old?3:12)<(old?.88:.42),nm=SH[Math.floor(HF(i,21)*SH.length)],ry=nx?Math.PI/2:0,at=(d,o=0)=>[x+nx*d+(nx?0:o),z+nz*d+(nx?o:0)];
+   const f=at(.03);B.b(f[0],1.15,f[1],4.1,2.3,.06,'#3b3f43',ry);
+   if(open){const p=at(.07);B.b(p[0],1.05,p[1],3.9,1.9,.04,old?'#d8b77c':'#f3e6c6',ry);const C=['#c8322a','#2b6cc4','#e6b322','#2f8a5a','#8a5a3a','#f2efe8','#444a50','#b0567a'];for(let r=0;r<3;r++)for(let k=0;k<9;k++){const q=at(.14,-1.7+k*.42);B.b(q[0],.5+r*.55,q[1],.3,.28+HF(i+k,r)*.12,.12,C[Math.floor(HF(i*7+k,r+2)*8)],ry)}for(const y of[.3,.85,1.4]){const q=at(.14);B.b(q[0],y,q[1],3.8,.04,.18,'#8d6a45',ry)}}
+   else{for(let k=0;k<11;k++){const p=at(.075);B.b(p[0],.12+k*.185,p[1],3.9,.165,.04,k%2?'#a5abaf':'#b9bfc3',ry)}}
+   const c=AT.cell(400,64,(g,w,h)=>{const q=[['#2b5aa8','#fff'],['#c8322a','#fff'],['#f2efe8','#23282d'],['#1f6f5c','#fff'],['#e6b322','#23282d']][Math.floor(HF(i,31)*5)];g.fillStyle=open?q[0]:'#8b9094';g.fillRect(0,0,w,h);TX(g,open?TC(nm):TC('쉬는 가게'),w/2,h/2+2,38,open?q[1]:'#dfe3e5',{al:'center',mw:w-20})}),s=at(.09);AT.quad(c,s[0],2.45,s[1],3.9,.42,nx,nz)});
+  if(!old){const c=AT.cell(500,300,(g,w,h)=>{g.fillStyle='#2f3a33';g.fillRect(0,0,w,h);g.strokeStyle='#c9a24a';g.lineWidth=5;g.strokeRect(10,10,w-20,h-20);TX(g,TC('숭례문 지하보도'),w/2,58,42,'#f4e3b0',{al:'center',mw:w-50});TX(g,TC('서울미래유산'),w/2,104,28,'#c9a24a',{al:'center'});TX(g,TC('1963년 9월 넓혀 다시 연 지하보도'),w/2,162,28,'#fff',{al:'center',mw:w-50});TX(g,TC('세 방향 출입구, 길이 약 140m'),w/2,206,26,'#fff',{al:'center',mw:w-50});TX(g,TC('안의 가게 모습은 연출입니다'),w/2,254,22,'#a9b5ac',{al:'center',mw:w-50})});B.b(0,1.65,W-.1,2.5,1.5,.08,'#1f2722');AT.quad(c,0,1.65,W-.16,2.4,1.42,0,-1)}
+  const ar=AT.cell(700,72,(g,w,h)=>{g.fillStyle='#1f4f86';g.fillRect(0,0,w,h);TX(g,'◀ '+TC(UPS.find(q=>q.n===1).g),14,h/2+2,32,'#fff',{mw:w/2-20});TX(g,TC(GN(UPS.find(q=>q.n===3)))+' ▶',w-14,h/2+2,32,'#fff',{al:'right',mw:w/2-20})}),ab=AT.cell(400,72,(g,w,h)=>{g.fillStyle='#1f4f86';g.fillRect(0,0,w,h);TX(g,'▲ '+TC(UPS.find(q=>q.n===2).g),w/2,h/2+2,32,'#fff',{al:'center',mw:w-20})});
+  AT.quad(ab,0,2.45,-W+.02,3,.45,0,1);B.b(0,2.48,-W-.03,3.1,.5,.06,'#1f4f86');for(const x of[9,-9]){B.b(x,2.48,0,.06,.46,2.6,'#1f4f86')}AT.quad(ab,-8.96,2.48,0,2.5,.42,1,0);AT.quad(ab,9.04,2.48,0,2.5,.42,1,0);AT.quad(ab,8.96,2.48,0,2.5,.42,-1,0);AT.quad(ab,-9.04,2.48,0,2.5,.42,-1,0);AT.quad(ar,0,2.45,W-.02,4.6,.45,0,-1);
+  B.mesh(G,BAS);AT.mesh(G);R.done(UG.mats(old?'old':'ub'));
+  this.W=[];for(let i=0;i<(old?10:7);i++){const d=i%2?1:-1,b=i%4===3;this.W.push({P:mkP(G,i+90,b?((i%3)-1)*1.2:-46+i*9,b?-8-i:((i%3)-1)*1.5,0,e),dx:b?0:d,dz:b?d:0,sp:1.0+HF(i,4)*.35,t:0,i})}
+  this.C=[{x:0,z:2.2,r:3,f:()=>UG.card('ub')}]},
+ walk(x,z){return Math.abs(z)<2.55&&x>-52.2&&x<30.2||Math.abs(x)<2.55&&z<0&&z>-26.2||Math.abs(z)<1.8&&(x>=30&&x<32||x<=-52&&x>-54)||Math.abs(x)<1.8&&z<=-26&&z>-28},
+ tick(dt,t,x,z){strollers(this.W,(a,b)=>a>-50&&a<28&&b>-24.5&&this.walk(a,b),dt);if(UG.cool>0)return;const n=x>31.1?1:z<-27.1?2:x<-53.1?3:0;if(n)UG.leave(UPS.find(q=>q.n===n))},
+ map(D){D.rect(-52,-2.9,30,2.9,'#e9e4d8');D.rect(-2.9,-26,2.9,0,'#e9e4d8');D.dot(29,0,'시장');D.dot(-50,0,'은행');D.dot(0,-24,'북창')}});
+UG.Z.ub=ubZ('now');UG.Z.ub70=ubZ('1970');
+
+UG.zM={};UG.mats=k=>{const K=k||'st';if(UG.zM[K])return UG.zM[K];const m=(t,c)=>bas({map:t,color:c||'#fff'});const C=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#e9e8e2';g.fillRect(0,0,w,h);g.strokeStyle='#cfcdc4';g.lineWidth=2;for(let i=0;i<=w;i+=32){g.strokeRect(i,0,32,h)}g.strokeRect(0,0,w,h)}),dark=bas({color:'#14161a'});
+ return UG.zM[K]=K==='old'?{floor:m(tile('#8c8375','#978e80','#6f675b',4)),wall:m(tile('#d3cbb4','#cbc2aa','#a89f88',8)),ceil:m(C,'#cfc8b4'),dark}:K==='ub'?{floor:m(tile('#a59c8e','#b0a799','#8b8375',4)),wall:m(tile('#e3ddd0','#dcd5c6','#bdb5a5',8)),ceil:m(C,'#dedcd6'),dark}:{floor:m(tile('#b9b6ae','#c4c1b9','#9f9c94',4)),wall:m(tile('#eceae3','#e4e2da','#c9c6bd',6),'#e6e6e4'),wall2:m(tile('#dfe4e6','#d6dcdf','#b9c0c4',5)),ceil:m(C,'#dfe0de'),dark}};
+UG.rumble=k=>{const n=NOW();if(UG.rt&&n-UG.rt<.35)return;UG.rt=n;if(!AC||AC.state!=='running'||!(SND.vol>0)||SND.amb===false)return;if(!UG.nb){const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=v*.96+(Math.random()*2-1)*.04;d[i]=v*6}UG.nb=b}const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=UG.nb;s.loop=true;f.type='lowpass';f.frequency.value=300+300*k;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.10*SND.vol*Math.min(1,k),AC.currentTime+.2);g.gain.linearRampToValueAtTime(0,AC.currentTime+.7);s.connect(f);f.connect(g);g.connect(AC.destination);s.start();s.stop(AC.currentTime+.75)};
+const flash=()=>{const f=$('#flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}try{walk.fill(-1)}catch(e){}};
+UG.light=()=>{hemi.intensity=1.0;sun.intensity=.3};
+UG.go=(id,lx,lz,hd)=>{const Z=id==='ub'&&era==='1970'?UG.Z.ub70:UG.Z[id];if(!Z.G){const s0=seed,t=performance.now();Z.G=new THREE.Group();Z.G.position.set(Z.ox,0,Z.oz);scene.add(Z.G);Z.build(Z.G);seed=s0;PT30.n['ms_'+id]=Math.round(performance.now()-t)}for(const k in UG.Z)if(UG.Z[k].G)UG.Z[k].G.visible=UG.Z[k]===Z;
+ UG.z=Z;window.__in={ug:Z.id};pos.set(Z.ox+lx,0,Z.oz+lz);vy=0;heading=hd;yaw=hd+Math.PI;pitch=Math.min(pitch,.2);UG.cool=.9;Z.lp=null;UG.light();flash();closeCard();toast(TC(Z.nm));UG.st.in++};
+UG.enter=(id,q)=>{if(drive||ride||crash||race)return;if(tour)endTour(true);UG.dyn=night;if(id==='st'){const p=PO.find(p=>p[0]===q.n);UG.go('st',p[1],p[2]*6.4,p[2]>0?Math.PI:0)}else{const[x,z,h]=q.n===1?[28.4,0,-Math.PI/2]:q.n===2?[0,-24.4,0]:[-50.4,0,Math.PI/2];UG.go('ub',x,z,h)}};
+UG.off=()=>{if(!UG.z)return false;UG.z=null;window.__in=null;for(const k in UG.Z)if(UG.Z[k].G)UG.Z[k].G.visible=false;setNight(night);UG.cool=1.2;try{walk.fill(-1)}catch(e){}return true};
+UG.leave=q=>{const last=UG.z;if(!UG.off())return;q=q||(last.id==='ub'?UPS[0]:EXS.find(e=>e.n===5));const p=q.P(4.7,0),[x,z]=free(p[0],p[1])?p:openSpot(p[0],p[1]);pos.set(x,0,z);vy=0;heading=Math.atan2(q.u[0],q.u[1]);yaw=heading+Math.PI;flash();UG.st.out++;toast(last.id==='ub'?TCF('지하보도에서 나왔어요: {0}',TC(GN(q))):TCF('회현역 {0}번 출구로 나왔어요',q.n))};
+// 안내 카드(방문 기록에 들어가지 않음)
+UG.F={};UG.card=k=>{const D={map:['회현역 안내','실제 회현역은 1985년 10월 18일에 문을 연 4호선 역이고 출구가 7곳입니다. 승강장은 굽은 섬식이라 열차와 승강장 사이가 넓은 곳이 있습니다.','대합실 안 배치는 놀이용으로 간추린 모습이고, 2·3·4·7번 출구 자리는 추정입니다.'],info:['고객안내센터','남대문시장은 5·6번 출구, 신세계백화점과 한국은행은 7번 출구, 서울로 7017은 3·4·5번 출구가 가깝습니다.','대합실 안 배치는 놀이용으로 간추린 모습이고, 2·3·4·7번 출구 자리는 추정입니다.'],fare:['교통카드 충전기','이 메타버스에서는 요금이 들지 않아요. 개찰구를 지나 계단으로 내려가면 열차를 볼 수 있어요.','대합실 안 배치는 놀이용으로 간추린 모습이고, 2·3·4·7번 출구 자리는 추정입니다.'],train:['4호선 승강장','진접 방면은 명동, 오이도 방면은 서울역이 다음 역입니다. 열차가 오가는 간격은 놀이에 맞춰 줄였습니다.','이 메타버스에는 회현역만 있어 열차를 타고 다른 역으로 갈 수는 없습니다.'],ub:['숭례문 지하보도',era==='1970'?'해방 전에 만들어졌고 1963년 9월 넓혀 다시 연 것으로 전하는 지하보도입니다. 1970년대 사람들도 이 길로 큰길을 건넜습니다.':'해방 전에 만들어졌고 1963년 9월 넓혀 다시 연 것으로 전하는 지하보도입니다. 남대문시장 쪽과 신한은행 본점, 북창동 쪽을 잇고 서울미래유산으로 꼽힙니다.','갈림길 모양과 안의 가게는 연출입니다.']}[k];const f=UG.F[k]||(UG.F[k]={id:'in_ug_'+k,cat:'교통',ph:[],lines:null});f.name=TC(D[0]);f.desc=TC(D[1]);f.tips=[[D[2],k==='ub'?'ptu':'pts']];f.px=pos.x;f.pz=pos.z;return f};
+SRC.pts=['서울 열린데이터광장, 「서울시 지하철역 출입구」 위치 자료와 서울교통공사 역 정보(2026)','https://data.seoul.go.kr/dataList/OA-21211/S/1/datasetView.do'];SRC.ptu=['서울기록원, 「숭례문 지하보도」 기록','https://archives.seoul.go.kr/item/2540'];
+// ---- 게임에 잇기 ----
+{const _b=inBlocked;inBlocked=function(x,z){return UG.z?!UG.z.walk(x-UG.z.ox,z-UG.z.oz):_b(x,z)}}
+{const _t=inTick;inTick=function(dt,t){if(!UG.z)return _t(dt,t);UG.cool-=dt;if(Math.abs(hemi.intensity-1)>.01||Math.abs(sun.intensity-.3)>.01)UG.light();const Z=UG.z,x=pos.x-Z.ox,z=pos.z-Z.oz;if(Math.abs(x)>120||Math.abs(z)>60){UG.off();return}Z.tick(dt,t,x,z)}}
+{const _n=inNear;inNear=function(){if(!UG.z)return _n();const Z=UG.z,x=pos.x-Z.ox,z=pos.z-Z.oz;for(const c of Z.C||[])if(Math.hypot(c.x-x,c.z-z)<c.r){const f=c.f();return{f,key:f}}return null}}
+{const _e=inExit;inExit=function(){if(UG.z)UG.leave();else _e()}}
+{const _p=teleport0;teleport0=function(f){UG.off();return _p(f)}}
+{const _c=camClear;camClear=function(a,b,c){const r=_c(a,b,c);return UG.z?Math.min(r,UG.z.id==='pf'?4.2:3.9):r}}
+{const _m=drawInMap;drawInMap=function(){if(!UG.z)return _m();const W=map.width,H=map.height,Z=UG.z,S=Math.min(W,H)/ (Z.id==='ub'?62:64),px=pos.x-Z.ox,pz=pos.z-Z.oz,X=x=>W/2+(x-px)*S,Y=z=>H/2+(z-pz)*S;mg.setTransform(1,0,0,1,0,0);mg.fillStyle='#2b2b30';mg.fillRect(0,0,W,H);
+ Z.map({rect:(a,b,c,d,k)=>{mg.fillStyle=k;mg.fillRect(X(a),Y(b),(c-a)*S,(d-b)*S)},dot:(x,z,s)=>{mg.fillStyle='#ffcf1f';mg.beginPath();mg.arc(X(x),Y(z),11,0,7);mg.fill();mg.fillStyle='#1b1b1b';mg.textAlign='center';mg.textBaseline='middle';mg.font='800 '+(s.length>1?9:14)+'px sans-serif';mg.fillText(TC(s),X(x),Y(z)+1);mg.textAlign='left';mg.textBaseline='alphabetic'}});mg.fillStyle='#fff';mg.font='700 12px sans-serif';mg.fillText(TC(Z.nm),8,16);mg.save();mg.translate(W/2,H/2);mg.rotate(-heading+Math.PI);mg.fillStyle='#4b8bff';mg.beginPath();mg.arc(0,0,8,0,7);mg.fill();mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-7);mg.lineTo(-4,3);mg.lineTo(4,3);mg.fill();mg.restore()}}
+// 바깥에서: 계단 앞에 서면 들어간다, 정류장·출구 카드
+const loc=q=>{const dx=pos.x-q.x,dz=pos.z-q.z;return[dx*q.u[0]+dz*q.u[1],-dx*q.u[1]+dz*q.u[0]]};
+PT30.TICK.push(dt=>{if(UG.z)return;UG.cool-=dt;if(UG.cool>0||window.__in||drive||ride||crash||race||pos.y>1||window.SKW&&SKW.on)return;if(typeof AT9!=='undefined'&&AT9.on)return;for(const d of DOORS){if(!d.E.includes(era)||Math.abs(d.q.x-pos.x)>6||Math.abs(d.q.z-pos.z)>6)continue;const[a,b]=loc(d.q);if(a>1.7&&a<3.2&&Math.abs(b)<1.15){d.go();return}}});
+const exF={};const exCard=d=>{const q=d.q,st=d.card[0]==='x',f=exF[d.card]||(exF[d.card]={id:'in_'+d.card,cat:'교통',ph:[],px:q.x,pz:q.z,x:q.x,z:q.z});if(!GAMES[f.id])GAMES[f.id]=[['ptgo',st?'역 안으로 내려가기':'지하보도로 내려가기',()=>d.go()]];
+ if(st){f.name=TCF('회현역 {0}번 출구',q.n);f.desc=TC('지하철 4호선')+' · '+TC(EXG[q.n]);f.tips=[[q.est?'이 출구의 자리는 추정입니다. 실제 자리와 몇십 m 다를 수 있습니다.':'출구 자리는 공개 자료에 맞추고, 건물과 겹치지 않게 몇 m 옮겼습니다.','pts']]}else{f.name=TC('숭례문 지하보도')+' · '+TC(GN(q));f.desc=TC(era==='1970'?'찻길을 건너지 않고 남대문시장, 북창동, 길 건너편을 오갈 수 있는 지하보도입니다.':'찻길을 건너지 않고 남대문시장, 신한은행 본점, 북창동 쪽을 오갈 수 있는 지하보도입니다.');f.tips=[['출입구 자리는 추정입니다. 갈림길 모양과 안의 가게는 연출입니다.','ptu']]}return f};
+{const _nf=window.__nearF;window.__nearF=()=>{const r=_nf&&_nf();if(r)return r;if(window.__in||drive||ride)return null;let b=null,bd=5;for(const d of DOORS){if(!d.E.includes(era))continue;const l=Math.hypot(d.q.x-pos.x,d.q.z-pos.z);if(l<bd){bd=l;b=d}}if(b){const f=exCard(b);return{f,key:f}}if(era!=='now')return null;let s=null;bd=3.4;for(const S of SP){const l=Math.hypot(S.x-pos.x,S.z-pos.z);if(l<bd){bd=l;s=S}}if(s){const f=s.f&&near&&near.key===s.f?s.f:PT30.stopCard(s);return{f,key:f}}return null}}
+{const _o=openFeat;openFeat=function(f){if(f&&/^in_pt\d/.test(f.id)){const S=SP.find(s=>s.f===f);if(S)PT30.stopCard(S)}return _o(f)}}
+GAMES.station=(GAMES.station||[]).concat([['ptst','회현역 안으로',()=>UG.enter('st',EXS.find(e=>e.n===5))]]);
+// 작은 지도: 정류장 파란 점, 출구 노란 점, 지하보도 남색 점
+{const _d=drawMap;drawMap=function(){_d.apply(this,arguments);if(window.__in||era!=='now'&&era!=='1970')return;const k=mapK,W=map.width,H=map.height;let X=mx,Z=mz;if(k>1){const px=Math.max(W/2/k,Math.min(W-W/2/k,mx(pos.x))),pz=Math.max(H/2/k,Math.min(H-H/2/k,mz(pos.z)));X=x=>W/2+(mx(x)-px)*k;Z=z=>H/2+(mz(z)-pz)*k}
+ const D=(x,z,r,c,s)=>{x=X(x);z=Z(z);if(x<-9||z<-9||x>W+9||z>H+9)return;mg.fillStyle=c;mg.strokeStyle='#fff';mg.lineWidth=1;mg.beginPath();mg.arc(x,z,r,0,7);mg.fill();mg.stroke();if(s&&k>1.5){mg.fillStyle='#111';mg.font='700 8px sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(s,x,z+.5);mg.textAlign='left';mg.textBaseline='alphabetic'}};mg.save();
+ if(era==='now'){for(const S of SP)D(S.x,S.z,k>1.5?3:2.2,'#2b6cc4');for(const q of EXS)D(q.x,q.z,k>1.5?5:3,'#ffcf1f',String(q.n))}for(const q of UPS)D(q.x,q.z,k>1.5?4:2.6,'#1f4f86');mg.restore()}}
+// ---- 매 프레임 ----
+{const _c=crossTick;crossTick=function(dt){_c(dt);try{const v=era==='now'&&!window.__in,w=(era==='now'||era==='1970')&&!window.__in;if(OUT.visible!==v)OUT.visible=v;if(OUT2.visible!==w)OUT2.visible=w;HOLE.uniforms.uB.value=night?.8:1;for(const a of ATL)if(a.lg!==LANG+era)a.draw();for(const f of PT30.TICK)f(dt,NOW())}catch(e){if(!PT30.err){PT30.err=String(e&&e.stack||e);console.warn('PT30',e)}}}}
+setTimeout(()=>{for(const a of ATL)a.draw()},2500);
+})()}catch(e){console.warn('PT30',e);PT30.err=String(e&&e.stack||e)}
+// ========== PT30 end ==========
 // ---------- language ----------
 const STATIC=[['#bList','명소·가게'],['#bTour','도슨트'],['#keys','WASD 이동 · Shift 달리기 · Space 점프 · 드래그 시점 · E 보기 · N 밤'],['#bag .k','소지품'],['#bag h2','내 물건'],['#bag small','먹을 것은 먹고 나면 30초 동안 걸음이 빨라지고, 옷과 액세서리는 바로 캐릭터에 입혀져요. 카메라가 있으면 사진을 찍을 수 있어요.'],['#bagMoney span','가진 돈'],['#bagEarn','게임 머니로 사는 놀이입니다. 실제 결제는 없어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#cart .k','지갑'],['#cart h2','담은 상품'],['#ctotal span','합계'],['#cclear','비우기'],['#cart small','게임 머니로 사는 놀이입니다. 실제 결제는 없고, 산 물건은 캐릭터가 착용하거나 먹어요. 미션, 고양이, 복주머니, 퀴즈, 미니게임으로 돈을 받아요.'],['#pick .k','캐릭터'],['#pick h2','누구로 걸어 볼까요?'],['#pick small','어린이는 배움 모드(역사 퀴즈, 쉬운 설명), 청년·어른은 여행 모드(맛집, 핫플, 흥정)로 바뀝니다.'],['#eras .k','시간여행'],['#eras h2','남대문의 네 시대'],['#eras small','건물은 오늘날 지도 윤곽에 시대별 높이와 재료를 입힌 근사치이며, 당시 실제 필지·건물 배치와 다릅니다. 옷차림과 간판 문구는 시대 분위기를 단순화한 표현입니다. 명소 정보와 가격은 현재 기준입니다.'],['#tours .k','도슨트 투어'],['#tours h2','안내자를 따라 걸어 보세요'],['#tours small','안내자가 앞장서고, 장소에 닿으면 설명과 체험이 이어집니다. 멀어지면 기다려 줍니다.'],['#quest .k','미션'],['#quest h2','남대문 미션'],['#quest small','진행 상황은 이 브라우저에만 저장됩니다.'],['#jump','점프'],['#bRec','기록'],['#bSnd','소리'],['#rec .k','기록'],['#rec h2','보너스 게임 달성도'],['#rec small','기록은 이 브라우저에만 저장됩니다.'],['#snd .k','소리'],['#snd h2','소리 설정'],['#sbgm+span','배경음악'],['#samb+span','시장·거리 소리'],['#sperf+span','공연 소리'],['#svoice+span','캐릭터 목소리'],['.sw.vol span','음량'],['#snd small','배경음악은 시대와 도슨트 코스에 맞춰 이 페이지가 직접 만들어 냅니다. 목소리는 기기에 설치된 음성 합성을 써서 기기마다 다르게 들립니다.'],['#chat .k','함께 걷기'],['#csend','보내기'],['#con+span','함께 걷기'],['#chat small','같은 시대를 보고 있는 접속자끼리 서로 보이고 채팅할 수 있어요. 공개 테스트 서버를 거치므로 대화는 누구나 볼 수 있어요. 개인정보는 쓰지 마세요.']];
 const modeKo=$('#modeNote').innerHTML;
@@ -15524,7 +16003,7 @@ function mdRead(t){let v=.1,e=.5,why='',src=null;const R=Math.max(window.RAIN||0
  const ph=window.DR15&&DR15.on?(typeof drPhase==='function'?drPhase():''):'';
  if(ph==='open'){e+=.1;v+=.1}else if(ph==='lunch'){e+=.3;why=why||'rush'}else if(ph==='lull'){e-=.25;why=why||'calm'}else if(ph==='close'){e+=.2;v+=.05}else if(ph==='night'){e-=.4}
  try{if(window.DS14&&DS14.S&&DS14.M&&DS14.M[0]&&DS14.M[0].g.visible){const q=DS14.M[0].g.position;v+=.5;e+=.35;why='busk';src={x:q.x,z:q.z,r:40}}}catch(x){}
- try{if(window.N11&&N11.ev)for(const E of N11.ev){if(t-E.t0>40)continue;if(E.k==='sale'||E.k==='busk'||E.k==='star'){v+=.2;e+=.15;why=why||'sale';src=src||{x:E.x,z:E.z,r:30}}else if(E.k==='lost'){v-=.15}}}catch(x){}
+ try{if(window.N11&&N11.ev)for(const E of N11.ev){if(t-E.t0>40)continue;if(E.k==='sale'||E.k==='busk'||E.k==='star'){v+=.2;e+=.15;why=(!why||why==='rush'||why==='calm')?(E.k==='sale'?'sale':'busk'):why;/* MY29: a show nearby is the reason (not the time of day), and a street show is a show, not a sale */src=src||{x:E.x,z:E.z,r:30}}else if(E.k==='lost'){v-=.15}}}catch(x){}
  if(MD18.buy>0){v+=Math.min(.2,MD18.buy*.07);MD18.buy=Math.max(0,MD18.buy-.02)}
  if(!why)why=v>.35?'up':v<-.15?'down':'';MD18.why=why;MD18.src=src;MD18.tv=Math.max(-1,Math.min(1,v));MD18.te=Math.max(0,Math.min(1,e))}
 function mdPeople(){const L=[];for(const A of[npcs,idlers,typeof plazaWalkers!=='undefined'?plazaWalkers:[],typeof crowd!=='undefined'?crowd:[],typeof EWALK!=='undefined'?EWALK:[]])for(const P of A)if(P&&P.g&&P.g.visible)L.push(P);return L}
@@ -15550,7 +16029,7 @@ function md18Tick(dt){if(!MD18.on||!player)return;const t=EMO9.t||0,now=Date.now
  // chatter near you: more when the market is busy, a line that fits why it feels so
  if(now>(MD18.ct||0)&&MD18.why){const gap=(COARSE?22:15)*(1.6-MD18.e);MD18.ct=now+gap*1000*(.7+rnd()*.6);
   const C=L.filter(P=>P.g.visible&&!P.w8&&P.act&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'&&!P.ev9&&!P.n12&&P.g.position.distanceTo(pos)<18&&P.g.position.distanceTo(pos)>2.5);
-  if(C.length){const P=C[Math.floor(rnd()*C.length)],Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MD18.st.talk++}}}
+  if(C.length){const P=C[Math.floor(rnd()*C.length)],Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MD18.st.talk++;window.my29Show&&my29Show(P,MD18.why)/* MY29: the gesture that shows why */}}}
  MD18.ms=performance.now()-t0}
 {const _e=emo9Tick;emo9Tick=function(dt,t){_e(dt,t);SAFE(()=>md18Tick(Math.min(dt,.1)))}}
 // your own shopping lifts the stalls around a little
@@ -15759,7 +16238,7 @@ function jp21Pass(){if(!player||typeof npcs==='undefined')return;const now=perfo
   if(!(n.stop>0)&&(n.stk||0)>.5){n.dir*=-1;n.stk=0;n.pw8=0;n.wt8=0;n.stop=Math.max(n.stop||0,.3);JP21.st.turn=(JP21.st.turn||0)+1}
   // backing off: when the spot ahead is not free the walk code pushes them back along the path at 1.5x their pace, still facing the
   // way they were going (they ran backwards). Turn them round instead, so they walk away facing where they go.
-  if(q&&q.path===n.path&&q.dir===n.dir&&!(n.stop>0)&&(n.s-q.s)*n.dir<-.004){n.dir*=-1;n.stk=0;n.wt8=0;JP21.st.back=(JP21.st.back||0)+1}
+  if(q&&q.path===n.path&&q.dir===n.dir&&!(n.stop>0)&&!(n.jbT>now)&&(n.s-q.s)*n.dir<-.004){n.dir*=-1;n.jbT=now+2;/* SS28: at most one back-turn per 2 s (a walker pressed from both sides flipped every frame) */n.stk=0;n.wt8=0;JP21.st.back=(JP21.st.back||0)+1}
   if(!q){q={u:[]};JP21.W.set(n,q)}q.x=g.x;q.z=g.z;q.s=n.s;q.lat=n.lat;q.lat0=n.lat0;q.dir=n.dir;q.path=n.path;q.era=era}}
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{jp21Pass()}catch(e){}return _r(s,c)}}
 JP21.sum=()=>({...JP21.st,max:+JP21.st.max.toFixed(2)});
@@ -15903,7 +16382,7 @@ FX24.sum=()=>{const L=mdPeople().filter(P=>P!==player&&P.nb3&&Math.hypot(P.g.pos
 // (their spawn ray stops at the kerb), and walk-path stretches that cross a road off a crosswalk are treated as blocked.
 const XW25={st:{spawn:0,route:0,far:0}};window.XW25=XW25;
 function xwOn(){return era==='now'||era==='1950'||era==='1970'}
-function xwCWs(){return era==='1950'||era==='1897'?[]:CW.filter((c,i)=>i||era!=='1970')}
+function xwCWs(){return era==='1950'||era==='1897'?[]:CW.filter((c,i)=>era!=='1970'||i&&i<5)}
 function xwCW(x,z){for(const[a,b]of xwCWs())if(segDist(x,z,a,b)[0]<2.6)return true;return false}
 function xwRoad(x,z){return xwOn()&&onRoad(x,z)&&!xwCW(x,z)}
 function xwCross(ax,az,bx,bz){if(!xwOn())return false;const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/.6));let off=!xwRoad(ax,az);
@@ -15951,6 +16430,76 @@ function ss27Pass(){if(typeof npcs==='undefined')return;
   if(n.ss27d!=null&&n.ss27d!==n.dir&&e<2){n.ss27k=1;SS27.st.keep++}n.ss27d=n.dir;
   if(n.ss27k){if(e>3)n.ss27k=0;else n.lat0=n.lat}}}
 {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{ss27Pass()}catch(e){}return _r(s,c)}}
+
+// ---- v10.2xx SS28 (user pick 2026-12-26 '골목 남은 막힘 + 이유 있는 멈춤') ----
+// (1) in JP21 (inline): at most one back-turn per walker every 2 s. tests/stand-spot/trace.js showed the walkers standing 30-50 s in
+//     the market alley (70,-94 in 1950 and 1897) flipping direction every frame: pressed from both sides, each step counted as
+//     'pushed back' and JP21 turned them round again (90 flips in 90 frames).
+// (2) here: a walker on screen who still has not got 0.4 m anywhere in 3 s (and is not already pausing) gets a reason for it: one of
+//     the N12 'imperfect' moments, a look around (1897: always; elsewhere 40%) or a small fidget (watch, pocket, look up, chin...),
+//     at most once per 8 s per walker. Off screen nothing happens.
+const SS28={st:{why:0,pause:0,fidget:0,err:0}};window.SS28=SS28;
+function ss28Pass(){if(typeof npcs==='undefined'||typeof n12Imperfect!=='function')return;const now=performance.now()/1000,t=(window.EMO9&&EMO9.t)||now;
+ for(const n of npcs){if(!n||!n.path||!n.g||!n.g.visible||n.dj||n.cd10h)continue;const g=n.g.position;
+  if(n.stop>0||n.n12||(typeof TK19!=='undefined'&&TK19.P.has(n))){n.ss28=null;continue}
+  const h=n.ss28;if(!h||Math.hypot(g.x-h.x,g.z-h.z)>.4){n.ss28={x:g.x,z:g.z,t:now};continue}
+  if(now-h.t<3||(n.ss28c||0)>now||!e9InView(g.x,g.z))continue;
+  const k=era==='1897'||rnd()<.4?'pause':'fidget';n.ss28c=now+8;n.ss28={x:g.x,z:g.z,t:now};
+  try{n12Imperfect(n,t,k);SS28.st.why++;SS28.st[k]++}catch(e){SS28.st.err++}}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{ss28Pass()}catch(e){}return _r(s,c)}}
+
+/* BW29 (NPC 3단계, 2026-12-27): path walkers turn their body at most 8 rad/s (a half turn takes about 0.4 s) instead of snapping; quick back-and-forth turns read as a hesitation. Snaps after being hidden. */
+window.BW29={on:1};window.bw29R=function(n,dt){const g=n.g.rotation,t=performance.now()/1000;if(!BW29.on||n.ry9==null||t-(n.ry9t||0)>.25){n.ry9=g.y;n.ry9t=t;return}let d=g.y-n.ry9;d=Math.atan2(Math.sin(d),Math.cos(d));const m=dt*8;n.ry9+=Math.abs(d)<=m?d:Math.sign(d)*m;n.ry9=Math.atan2(Math.sin(n.ry9),Math.cos(n.ry9));g.y=n.ry9;n.ry9t=t};
+/* SC29 구경꾼 가장자리 (NPC 3단계, 2026-12-28 사용자 카드 선택): a path walker who stops to watch something (N11 watch, or an approacher once it has stopped) first steps to the side
+   of the path nearer the happening, walking (up to 2 s), then stands there; afterwards it goes back to its own lane. */
+const SC29={on:1,st:{side:0,stay:0,back:0}};window.SC29=SC29;
+function sc29Pass(){if(!SC29.on||typeof npcs==='undefined')return;const now=performance.now()/1000;
+ for(const n of npcs){if(!n||!n.path||!n.g)continue;const R=n.n11,S=n.sc29;
+  if(S){const live=R&&R.ev===S.ev&&n.g.visible;
+   if(S.wk){if(!live){if(!S.ap){if(S.l0==null)delete n.lat0;else n.lat0=S.l0}n.sc29=null;continue}{const dt=Math.min(.1,now-(S.lt||now)),d=S.to-n.lat,l=n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.3);const[a,b]=walkPos(n);if(!free(a,b))n.lat=l}S.lt=now;if(now>S.wk||Math.abs(n.lat-S.to)<.15){n.stop=Math.max(.6,S.rem-(now-S.t0));S.wk=0}continue}
+   if(!live||!(n.stop>0)){if(S.ap){if(R&&R.ev===S.ev&&R.lat!==undefined){if(R.lat==null)delete n.lat0;else n.lat0=R.lat}}else if(S.l0==null)delete n.lat0;else n.lat0=S.l0;n.sc29=null;SC29.st.back++}continue}
+  if(!R||!(R.r==='watch'||(R.r==='approach'&&!R.wk))||!n.g.visible||!(n.stop>1.5)||n.cv9||n.dj||n.cd10h)continue;if(R.sc29)continue;R.sc29=1;
+  const hw=(n.path.w||3)/2,[px,pz,dx,dz]=walkPos(n),side=Math.sign((R.x-px)*(-dz)+(R.z-pz)*dx)*Math.sign(n.dir)||1,l0=n.lat;let to=null;
+  for(const c of[side*(hw-.4),side*(hw-.8),-side*(hw-.4),-side*(hw-.8)]){if(Math.abs(c-l0)<.35){to=null;break}n.lat=c;const[a,b]=walkPos(n),[a2,b2]=walkPos({...n,s:n.s+n.dir*1.2});n.lat=l0;if(free(a,b)&&free(a2,b2)&&!npcAt(a2,b2,n)){to=c;break}}
+  if(to==null){SC29.st.stay++;continue}
+  n.sc29={ev:R.ev,ap:R.r==='approach',l0:n.lat0,to,rem:n.stop,t0:now,wk:now+2,lt:now};n.lat0=to;n.stop=0;SC29.st.side++}}
+{const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(s===scene)try{sc29Pass()}catch(e){}return _r(s,c)}}
+
+/* MY29 기분의 이유 (NPC 3단계, 2026-12-29 사용자 카드 선택): when the market mood has a place behind it (a street show, a sale), someone near you
+   turns to it and points while saying why (MD18 lines, all four languages); a line with no place gets a matching small gesture (laugh, chin, look).
+   Also once soon after a new show/sale starts. Standing people with a 'point' pose in their activity, else a path walker who stops for 2.6 s. */
+const MY29={on:1,st:{point:0,mood:0,say:0,walker:0,skip:0},A:new Set(),k:'',due:0};window.MY29=MY29;
+function my29Face(P,x,z){const g=P.g.position;return Math.atan2(x-g.x,z-g.z)}
+function my29Show(P,why){if(!MY29.on||!P||!P.g)return;const now=(window.EMO9&&EMO9.t)||performance.now()/1000,S=MD18.src,walker=P.dir!=null&&P.s!=null&&P.path;
+ if(S&&(why==='busk'||why==='sale')&&Math.hypot(P.g.position.x-S.x,P.g.position.z-S.z)>2){
+  if(walker){P.stop=Math.max(P.stop||0,2.6);P.pk8='point';if(!isFinite(P.ph8)){if(P.ph8&&P.ph8.isMesh)P.ph8.visible=false;P.ph8=rnd()*6}MY29.st.walker++}
+  else{P.pk='point';P.pt=2.4}
+  P.my29={x:S.x,z:S.z,t0:now,t1:now+2.4,ry0:P.g.rotation.y,w:!!walker};MY29.A.add(P);MY29.st.point++;return}
+ if(walker)return;const M=MODES[P.act]||[];const k=why==='up'||why==='busk'?'laugh':why==='down'?(M.includes('chin')?'chin':'look'):why==='rush'||why==='sale'?'look':why==='calm'?'stretch':'';
+ if(k&&M.includes(k)){P.pk=k;P.pt=2.2;MY29.st.mood++}}
+function my29Pick(S){const C=[];const ok=P=>P&&P.g&&P.g.visible&&!P.ev9&&!P.n12&&!P.cv9&&!P.my29&&!P.dg10;
+ for(const P of (MD18.L||[])){if(!ok(P))continue;const d=P.g.position.distanceTo(pos);if(d<2.5||d>18)continue;if(typeof e9InView==='function'&&!e9InView(P.g.position.x,P.g.position.z))continue;
+  if(Math.hypot(P.g.position.x-S.x,P.g.position.z-S.z)>S.r)continue;
+  if(!P.w8&&P.act&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'&&(MODES[P.act]||[]).includes('point'))C.push([0,P]);
+  else if(P.dir!=null&&P.s!=null&&P.path&&!(P.stop>0)&&!P.n11)C.push([1,P])}
+ C.sort((a,b)=>a[0]-b[0]);const best=C.filter(c=>c[0]===(C[0]&&C[0][0]));return best.length?best[Math.floor(rnd()*best.length)][1]:null}
+function my29Pass(){if(!MY29.on||typeof MD18==='undefined'||!player)return;const now=(window.EMO9&&EMO9.t)||performance.now()/1000,dt=Math.min(.1,now-(MY29.lt||now));MY29.lt=now;
+ // a new place to talk about: someone says why, once, a moment after it starts
+ const S=MD18.src,k=S&&(MD18.why==='busk'||MD18.why==='sale')?Math.round(S.x)+','+Math.round(S.z):'';
+ if(k&&k!==MY29.k){MY29.k=k;MY29.due=now+1.2+rnd()*1.5}else if(!k)MY29.k='';
+ if(MY29.due&&now>MY29.due){MY29.due=0;const P=my29Pick(S);if(P){const Ls=mdLines()[MD18.why];if(Ls){emote(P,Ls[Math.floor(rnd()*Ls.length)],2,0);MY29.st.say++}my29Show(P,MD18.why)}else MY29.st.skip++}
+ // turn the pointer to the place, then back
+ for(const P of MY29.A){const R=P.my29;if(!R||!P.g.visible){if(R)P.g.rotation.y=R.ry0;P.my29=null;MY29.A.delete(P);continue}
+  const back=now>R.t1,want=back?(R.w?P.g.rotation.y:R.ry0):my29Face(P,R.x,R.z);R.ry=R.ry??P.g.rotation.y;
+  let d=want-R.ry;d=Math.atan2(Math.sin(d),Math.cos(d));R.ry+=Math.sign(d)*Math.min(Math.abs(d),dt*6);P.g.rotation.y=R.ry;if(R.w)P.ry9=R.ry;
+  // the free arm points (a person eating keeps the food hand): the activity pose may not have a point, so the arm is set last, faded in and out
+  if(!R.w&&P.arms&&P.arms.length>1){const k=Math.max(0,Math.min(1,Math.min((now-R.t0)/.3,(R.t1-now)/.3)));if(R.h==null){const a0=P.arms[0],a1=P.arms[1],b0=Math.abs(a0.rotation.x)+(a0.el?Math.abs(a0.el.rotation.x):0),b1=Math.abs(a1.rotation.x)+(a1.el?Math.abs(a1.el.rotation.x):0);R.h=b1<=b0?1:0}
+   if(k>0){const A=P.arms[R.h],sg=R.h===(P.nc?0:1)?-1:1;A.rotation.x+=(-1.8-A.rotation.x)*k;A.rotation.z+=(sg*.3-A.rotation.z)*k;if(A.el)A.el.rotation.x+=(-.05-A.el.rotation.x)*k}}
+  if(back&&(R.w||Math.abs(d)<.05)){P.my29=null;MY29.A.delete(P)}}}
+window.my29Show=my29Show;window.my29Pass=my29Pass;
+// the arm must be set after every other pose step and just before the new bodies copy the pose, so this hook stays the outermost one
+function my29Wrap(){MY29.wr=(MY29.wr||0)+1;const _r=renderer.render;const f=function(s,c){if(s===scene&&renderer.render===f)try{my29Pass()}catch(e){}return _r.apply(this,arguments)};f.my29=1;renderer.render=f}
+my29Wrap();setInterval(()=>{if(!renderer.render.my29)my29Wrap()},1500);
 
 }
 }
