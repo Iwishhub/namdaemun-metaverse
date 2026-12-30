@@ -31,8 +31,8 @@ const DSP={id:'dasibom',mood:'comeback',title:"'다시, 봄'",cap:'8년 만에 �
  say:{young:['짧은 영상에서 본 그 노래다!','이 춤 요즘 다들 따라 하잖아','찍어, 찍어!'],adult:['이 노래 우리 때 진짜 많이 들었는데!','8년 만이라니… 반갑다','옛날 생각난다'],middle:['어머, 하나도 안 변했네','우리 애 어릴 때 듣던 노래야','다시 모이니 보기 좋다'],senior:['젊은 사람들이 곱네그려','잘한다, 잘해!'],child:['나도 할래!','우와, 춤춘다!']},
  far:['저기 무슨 공연 하나 봐','노랫소리 들리지? 가 보자']};
 const DSK=['film','copy','beat','stick','nod','slow','hop'];
-const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#efa0bf',acc:'#c23a74',st:0,hair:'#d97a98',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#8ad5ba',acc:'#157a5c',st:1,hair:'#3f6f62',own:['sprout','wow','cheek']},
- {v:'f4',name:'햇살',mk:'☀️',top:'#f6d888',acc:'#c0600c',st:2,hair:'#d9a24a',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#b1a1ee',acc:'#5a3cb4',st:3,hair:'#a893dc',own:['fly','cool','v']}];
+const DSM=[{v:'f1',name:'벚',mk:'🌸',top:'#efa0bf',acc:'#c23a74',st:0,hair:'#ee8fb0',own:['bloom','heart','v']},{v:'f3',name:'새싹',mk:'🌱',top:'#8ad5ba',acc:'#157a5c',st:1,hair:'#5cc4a2',own:['sprout','wow','cheek']},
+ {v:'f4',name:'햇살',mk:'☀️',top:'#f6d888',acc:'#c0600c',st:2,hair:'#e9b04c',own:['sun','manse','thumb']},{v:'f10',name:'나비',mk:'🦋',top:'#b1a1ee',acc:'#5a3cb4',st:3,hair:'#b39ae6',own:['fly','cool','v']}];
 // signature poses, in the same form as the photo poses (arms[0] is the right arm: shoulder x, z, elbow x, z)
 const DSPO={bloom:{id:'bloom',face:'happy',a0:[-.78,.2,-2.3,0],a1:[-.78,-.2,-2.3,0],tz:.05,hz:.12},sprout:{id:'sprout',face:'cute',a0:[0,-2.8,0,-1.45],a1:[0,.62,0,-1.6],tz:-.05,hz:-.12},
  sun:{id:'sun',face:'grin',a0:[0,-2.5,0,-.85],a1:[0,2.5,0,.85],tz:0,hz:.05},fly:{id:'fly',face:'happy',a0:[-1.0,.62,-1.55,0],a1:[-1.0,-.62,-1.55,0],tz:.07,hz:-.14},
@@ -46,7 +46,7 @@ function ds14At(G,f,s){return[G.x+G.dx*f+G.lx*s,G.z+G.dz*f+G.lz*s]}
 // a spring-flower pin on the side of the hair and a thin headset mic, placed from the head's own size so they fit every hairstyle
 function ds14Pin(P,col,d){try{P.g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(P.head),g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.026,7,6),L(col));const a=i/5*6.283;m.position.set(0,Math.cos(a)*.03,Math.sin(a)*.03);m.scale.x=.55;g.add(m)}const c=new THREE.Mesh(new THREE.SphereGeometry(.017,7,6),L('#fff4b0'));c.position.x=.008;g.add(c);
- const w=new THREE.Vector3(B.max.x-.014,B.max.y-(B.max.y-B.min.y)*.26,(B.min.z+B.max.z)/2+.02);P.head.worldToLocal(w);g.position.copy(w);P.head.add(g);
+ const w=new THREE.Vector3(B.max.x-.014,B.max.y-(B.max.y-B.min.y)*.26,(B.min.z+B.max.z)/2+.02);P.head.worldToLocal(w);g.position.copy(w);if(typeof NB3==='undefined')P.head.add(g);
  const mo=NC.V[P.nc]&&NC.V[P.nc].mouth;if(mo){const a=new THREE.Vector3(-.086,mo[1]+.055,mo[2]-.085),b=new THREE.Vector3(-.03,mo[1]-.012,mo[2]+.022),v=b.clone().sub(a),k=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,v.length(),5),L('#2b2b30'));k.position.copy(a).addScaledVector(v,.5);k.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());P.head.add(k);const t=new THREE.Mesh(new THREE.SphereGeometry(.0105,8,6),L('#1c1c20'));t.position.copy(b);P.head.add(t)}}catch(e){}}
 // stage wear painted in the shader from the body's own rest position, no extra meshes or textures: a pastel shirt with collar, buttons and
 // cuffs, a striped tie (ribbon, tie, vest and tie, loosened tie), a dark high-waist pencil skirt or slacks, sheer black stockings
@@ -90,11 +90,211 @@ function ds14Wear(P,d){try{const pants=/^f(2|4|11)$/.test(d.v),hm=ncP(d.hair,NC_
  ds14Lining(P,d.st===2?'#'+new THREE.Color(DSC).multiplyScalar(1.15).getHexString():d.top);
  // general stage proportions, the same for all four: a little taller, a slightly smaller head
  P.g.scale.setScalar(1.06);P.head.scale.setScalar(.91)}catch(e){console.warn('ds14wear',e)}}
+// ---- the look of the four (hair, faces, stage clothes, small jewellery): drawn from numbers and put on the new bodies when they are made
+// ---- drawn hair of the four: a smooth cap, a curtain at the back and a few broad locks, made here from numbers (no file to load)
+const DSH=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),R=Math.PI/180,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+const Y0=1.655,TOP=.156,ZC=-.018;
+// a point on the shell of hair: azimuth (0 = forehead, 90 = her left), height, distance from the shell
+function at(d,y,o){const t=d*R,u=(y-Y0)/TOP,k=u>0?Math.sqrt(Math.max(0,1-Math.min(1,u)**2)):1,e=Math.pow(k,.92),cz=Math.cos(t),a=.1315*e+o*(.3+.7*e),c=(cz>0?.1475:.164)*e+o*(.3+.7*e);return V(a*Math.sin(t),y+o*(1-e)*.9,ZC+c*cz)}
+function Mesh(){return{p:[],n:[],c:[],i:[],g:[]}}
+const mid=V(0,1.64,-.02);
+// k: how much the light follows the big round shape of the head instead of the single lock
+function put(M,P,I,col,k,tag,E){const b=M.p.length/3,n=new Float32Array(P.length*3),A=V(0,0,0),B=V(0,0,0);for(let t=0;t<I.length;t+=3){const x=P[I[t]],y=P[I[t+1]],z=P[I[t+2]];A.subVectors(y,x);B.subVectors(z,x);A.cross(B);for(const j of[I[t],I[t+1],I[t+2]]){n[j*3]+=A.x;n[j*3+1]+=A.y;n[j*3+2]+=A.z}}
+ P.forEach((q,i)=>{A.set(n[i*3],n[i*3+1],n[i*3+2]).normalize();B.copy(q).sub(mid);B.y=Math.max(B.y,-.02+(q.y-1.64)*.12);B.x/=1;B.normalize();const e=E?E[i]:0;if(e)A.copy(B);else if(A.dot(B)>-.2)A.lerp(B,k).normalize();M.p.push(q.x,q.y,q.z);M.n.push(A.x,A.y,A.z);const c=typeof col==='function'?col(q,i):col,u=M.tint?M.tint(q,tag):[1,1,1],h=E?1-.20*e:1;M.c.push(c*u[0]*h,c*u[1]*h,c*u[2]*h);M.g.push(tag||0)});for(const i of I)M.i.push(i+b)}
+// one lock: through the points [azimuth, height, distance], w = half width along it, th = thickness
+function lock(M,L,w,th,o){o=o||{};const C=new THREE.CatmullRomCurve3(L.map(q=>q.isVector3?q:at(...q)),false,'centripetal'),n=M.lo?Math.max(5,Math.ceil((o.n||9)*.62)):o.n||9,N=M.lo?5:8,P=[],I=[],E=[],T=V(0,0,0),O=V(0,0,0),S=V(0,0,0),c=V(0,0,0);
+ for(let j=0;j<=n;j++){const t=j/n;C.getPointAt(t,c);C.getTangentAt(t,T);if(o.mid)O.copy(c).sub(o.mid);else{const f=1-ss(1.42,1.56,c.y);O.set(c.x*(1-.75*f),c.y-Math.min(c.y,1.70),c.z+.02+.42*f)};O.addScaledVector(T,-O.dot(T)).normalize();S.crossVectors(T,O).normalize();if(o.tw){const a=o.tw*t;const s=S.clone().multiplyScalar(Math.cos(a)).addScaledVector(O,Math.sin(a));O.crossVectors(S,T).normalize();S.copy(s);O.crossVectors(S,T)}
+  const f=o.prof?o.prof(t):t<.4?.62+.38*Math.sin(t/.4*Math.PI/2):Math.pow(Math.max(0,1-Math.pow((t-.4)/.6,2.1)),.75),W=Math.max(.0006,w*f),H=Math.max(.0005,th*Math.min(1,f*1.15));
+  for(let k=0;k<N;k++){const a=k/N*2*Math.PI,x=Math.cos(a),y=Math.sin(a);P.push(c.clone().addScaledVector(S,W*x).addScaledVector(O,H*(y>0?y:y*.25)-.18*W*x*x*(o.curl==null?1:o.curl)));E.push(y>.3?0:y>-.1?.55:1)}}
+ for(let j=0;j<n;j++)for(let k=0;k<N;k++){const a=j*N+k,b=j*N+(k+1)%N,q=a+N,e=b+N;I.push(a,b,q,b,e,q)}
+ put(M,P,I,o.col||1,o.k==null?.72:o.k,o.tag,E)}
+// cap and curtain. hem(d): height at which the hair ends at this azimuth (+-180 = back)
+function shell(M,o){const A=M.lo?Math.round((o.A||56)*.62):o.A||56,B=M.lo?Math.round((o.B||14)*.6):o.B||14,P=[],I=[],Ps=[];for(let i=0;i<=A;i++){const d=-180+360*i/A,h=o.hem(d),s=o.strand?o.strand(d):0;for(let j=0;j<=B;j++){const t=j/B;let q;const top=Y0+TOP-.0008,e0=Math.min(1,Math.max(0,(h-Y0)/TOP));if(h>=Y0){const a0=Math.asin(e0),a=Math.PI/2-(Math.PI/2-a0)*t;q=at(d,Y0+TOP*Math.sin(a)*.9999,s*.4*t)}else{const m=o.m||.45;if(t<=m){const a=Math.PI/2*(1-t/m);q=at(d,Y0+TOP*Math.sin(a)*.9999,s*.5*(t/m)**2)}else{const v=(t-m)/(1-m),y=Y0-(Y0-h)*v,g=o.fall(y,d,v);q=at(d,Y0,0);q.y=y;q.x=q.x*g[0]+g[2]*Math.sign(q.x);q.z=(q.z-ZC)*g[1]+ZC+g[3];const l=Math.hypot(q.x,q.z-ZC)||1,r=s*(.5+.9*v);q.x+=q.x/l*r;q.z+=(q.z-ZC)/l*r}}P.push(q)}}
+ for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;I.push(a,a+1,b,b,a+1,b+1)}put(M,P,I,o.col||1,o.k==null?.6:o.k,o.tag);
+ // the inner side, a little darker, so a gap never shows the sky
+ const Q=P.map((q,x)=>{const l=Math.hypot(q.x,q.z-ZC)||1,f=.010*(1-(x%(B+1))/B*.6);return V(q.x-q.x/l*f,q.y-.004,q.z-(q.z-ZC)/l*f)}),J=[];for(let t=0;t<I.length;t+=3)J.push(I[t],I[t+2],I[t+1]);put(M,Q,J,.62,.3,9)}
+return{at,lock,shell,Mesh,put,V,cl,ss,R}})();
+// the four heads. d>0 = her left
+const DSHAIR=[
+ // 벚: long soft waves, curtain fringe parted a little to one side
+ M=>{const{lock,shell,ss,cl,V}=DSH,wob=d=>.5+.5*Math.cos(d*Math.PI/180*9+.4);
+  shell(M,{A:72,B:18,m:.36,hem:d=>{const a=Math.abs(d);return a<62?1.722-.010*ss(20,62,a):a<96?1.712-(1.712-1.44)*ss(62,90,a):1.44-.16*ss(95,150,a)+.022*(1-wob(d))},strand:d=>.0075*(wob(d)-.5),
+   fall:(y,d,v)=>{const w=Math.sin((1.655-y)*24)*.05*ss(0,.4,v),s=ss(1.50,1.40,y),b=Math.abs(d)>120?1:0;return[1-.10*Math.sin(v*3.1)+w-s*.16,1-.04*Math.sin(v*3.1)+w*.6+s*.02,0,-.012*s]},k:.55});
+  const p=8;// parting
+  lock(M,[[p,1.803,.006],[24,1.784,.013],[42,1.742,.017],[55,1.690,.018],[66,1.640,.017],[73,1.585,.010]],.036,.012,{});
+  lock(M,[[p-4,1.803,.006],[-18,1.790,.013],[-36,1.750,.017],[-50,1.698,.019],[-62,1.645,.018],[-70,1.588,.010]],.038,.012,{});
+  lock(M,[[p+2,1.795,.004],[16,1.770,.009],[25,1.733,.010],[31,1.700,.010],[39,1.668,.006]],.027,.009,{});
+  lock(M,[[p-2,1.795,.004],[-6,1.772,.009],[-14,1.735,.011],[-20,1.702,.011],[-29,1.668,.006]],.029,.009,{});
+  lock(M,[[p,1.792,.003],[4,1.765,.007],[4,1.735,.009],[1,1.706,.009],[-3,1.680,.006]],.020,.007,{});
+  // waves in front of the shoulders
+  for(const s of[1,-1]){const f=(a,b,c)=>V(s*a,b,c);lock(M,[[s*70,1.735,.006],[s*80,1.66,.016],f(.138,1.585,.012),f(.128,1.515,.020),f(.142,1.445,.048),f(.124,1.375,.088),f(.136,1.310,.114),f(.112,1.245,.128)],.042,.018,{n:18,k:.35,prof:t=>t<.15?.6+.4*t/.15:Math.pow(Math.max(0,1-Math.pow((t-.15)/.85,3)),.7)*(1+.10*Math.sin(t*17))});
+   lock(M,[[s*78,1.72,.004],[s*92,1.63,.018],f(.148,1.55,-.022),f(.138,1.485,-.016),f(.156,1.42,.012),f(.142,1.35,.062)],.036,.017,{n:14,k:.4})}},
+ // 새싹: round bob, full soft fringe, one leaf-like tuft on top
+ M=>{const{lock,shell,ss,V}=DSH,wob=d=>.5+.5*Math.cos(d*Math.PI/180*10);
+  shell(M,{A:72,B:16,m:.52,hem:d=>{const a=Math.abs(d);return a<60?1.712-.010*ss(20,60,a):a<84?1.702-(1.702-1.535)*ss(60,82,a):1.535-.012*ss(90,160,a)+.010*(1-wob(d))},strand:d=>.005*(wob(d)-.5),
+   fall:(y,d,v)=>{const g=.10*Math.sin(v*2.2)-.17*v*v*v;return[1+g,1+g*.8,0,0]},k:.62});
+  const F=[[-50,.027,1.652,1],[-33,.026,1.676,0],[-17,.024,1.683,1],[-3,.021,1.677,0],[11,.024,1.686,1],[27,.026,1.679,0],[45,.028,1.660,1]];F.forEach(([d,w,e,u])=>lock(M,[[d*.35,1.804,.003+u*.004],[d*.72,1.783,.011+u*.005],[d*.95,1.748,.013+u*.006],[d*1.04+2,1.712,.012+u*.006],[d*1.0-2,e,.007+u*.002]],w,.009,{n:11,prof:t=>t<.35?.55+.45*t/.35:Math.pow(Math.max(0,1-Math.pow((t-.35)/.65,2.7)),.85)}));
+  for(const s of[1,-1]){lock(M,[[s*34,1.795,.004],[s*56,1.76,.013],[s*66,1.70,.018],[s*70,1.63,.020],[s*68,1.575,.016],[s*60,1.535,.008]],.028,.013,{n:12})}
+  lock(M,[V(.006,1.803,-.015),V(.016,1.832,-.012),V(.040,1.852,-.004),V(.066,1.846,.004)],.013,.006,{k:.2,n:8,mid:V(0,1.7,-.02)});lock(M,[V(.0,1.803,-.016),V(-.010,1.822,-.016),V(-.030,1.834,-.012),V(-.048,1.826,-.006)],.010,.005,{k:.2,n:8,mid:V(0,1.7,-.02)})},
+ // 햇살: high full ponytail, fringe swept to one side, two light strands by the ears
+ M=>{const{lock,shell,ss,V}=DSH,wob=d=>.5+.5*Math.cos(d*Math.PI/180*11);
+  shell(M,{A:72,B:16,m:.6,hem:d=>{const a=Math.abs(d);return a<58?1.728-.010*ss(20,58,a):a<112?1.718-(1.718-1.600)*ss(58,100,a):1.600-.055*ss(112,165,a)},strand:d=>.0035*(wob(d)-.5),
+   fall:(y,d,v)=>[1-.10*v*v,1-.20*v*v,0,0],k:.62});
+  lock(M,[[34,1.795,.004],[20,1.792,.014],[-2,1.768,.019],[-24,1.735,.019],[-42,1.698,.017],[-57,1.650,.009]],.038,.013,{n:11});
+  lock(M,[[34,1.792,.003],[26,1.778,.011],[12,1.748,.014],[-5,1.716,.013],[-20,1.682,.008]],.029,.010,{});
+  lock(M,[[36,1.794,.004],[42,1.772,.011],[49,1.735,.013],[55,1.698,.012],[62,1.655,.007]],.029,.010,{});
+  for(const s of[1,-1])lock(M,[[s*62,1.745,.003],[s*70,1.69,.010],[s*71,1.63,.014],[s*66,1.57,.014],[s*70,1.52,.018]],.0125,.007,{n:12});
+  // the tail: a full tuft that rises from the band and falls behind
+  const T=[[0,.046,1.40],[.030,.034,1.44],[-.030,.034,1.44],[.045,.024,1.50],[-.045,.024,1.52],[0,.030,1.36]];T.forEach(([x,w,e],i)=>lock(M,[V(x*.2,1.752,-.150),V(x*.8,1.838,-.190),V(x*1.3,1.815,-.248),V(x*1.6,1.67,-.276-(i%3)*.006),V(x*1.35,1.54,-.236),V(x*.8,e+.02,-.200),V(x*1.2,e-.05,-.215)],w,i===0?.030:.022,{n:18,k:.55,tag:2,mid:V(0,1.62,-.10),prof:t=>t<.3?.45+.55*Math.sin(t/.3*Math.PI/2):Math.pow(Math.max(0,1-Math.pow((t-.3)/.7,2.4)),.7)}))},
+ // 나비: very long straight hair, even fringe, cheek-length side pieces
+ M=>{const{lock,shell,ss,V}=DSH,wob=d=>.5+.5*Math.cos(d*Math.PI/180*10+.6);
+  shell(M,{A:72,B:18,m:.34,hem:d=>{const a=Math.abs(d);return a<62?1.712-.010*ss(20,62,a):a<98?1.702-(1.702-1.43)*ss(62,92,a):1.43-.30*ss(98,140,a)+.018*(1-wob(d))},strand:d=>.0055*(wob(d)-.5),
+   fall:(y,d,v)=>{const s=ss(1.52,1.40,y);return[1+.03*Math.sin(v*3)-.24*s,1+.02*Math.sin(v*3)-.02*s,0,-.008*s]},k:.6});
+  const F=[[-48,.026,1.672,1],[-32,.024,1.680,0],[-17,.022,1.683,1],[-4,.0145,1.700,0],[7,.022,1.684,1],[22,.024,1.681,0],[36,.022,1.679,1],[50,.024,1.671,0]];F.forEach(([d,w,e,u])=>lock(M,[[d*.35,1.804,.003+u*.004],[d*.75,1.782,.010+u*.005],[d*.98,1.748,.012+u*.005],[d*1.02,1.712,.011+u*.005],[d*1.0,e,.007+u*.002]],w,.008,{n:11,prof:t=>t<.35?.6+.4*t/.35:Math.pow(Math.max(0,1-Math.pow((t-.35)/.65,5)),.75)}));
+  for(const s of[1,-1]){lock(M,[[s*36,1.795,.004],[s*57,1.76,.012],[s*65,1.70,.017],[s*67,1.63,.018],[s*66,1.585,.017],[s*65,1.548,.015]],.026,.011,{n:12,prof:t=>t<.3?.6+.4*t/.3:Math.pow(Math.max(0,1-Math.pow((t-.3)/.7,8)),.8)});
+   const f=(a,b,c)=>V(s*a,b,c);lock(M,[[s*76,1.72,.004],[s*86,1.63,.014],f(.139,1.55,.004),f(.137,1.47,.030),f(.130,1.39,.070),f(.122,1.30,.110),f(.113,1.20,.130)],.024,.012,{n:18,k:.45,prof:t=>t<.2?.6+.4*t/.2:Math.pow(Math.max(0,1-Math.pow((t-.2)/.8,3.2)),.7)})}}
+];
+// colours of the four on stage: hair root is DSM.hair, tip = what the ends fade to; and small things worn on head and neck
+const DSTIP=[['#ffc9c4',1.62,1.30],['#d9f3a6',1.66,1.53],['#ffd9a0',1.62,1.42],['#6f5bd6',1.60,1.16]];
+function ds14Tint(i){const a=new THREE.Color(DSM[i].hair),b=new THREE.Color(DSTIP[i][0]),r=[b.r/a.r,b.g/a.g,b.b/a.b],[,hi,lo]=DSTIP[i];return(q,tag)=>{const k=.85*DSH.ss(hi,lo,q.y);return r.map(v=>1+(v-1)*k)}}
+const DSGEM=(()=>{const V=THREE.Vector3;
+ function add(M,g,m,col){g=g.index?g:g;const p=g.attributes.position,n=g.attributes.normal,b=M.p.length/3,v=new V(),N=new THREE.Matrix3().getNormalMatrix(m),c=new THREE.Color(col);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);M.p.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(N).normalize();M.n.push(v.x,v.y,v.z);M.c.push(c.r,c.g,c.b);M.g.push(M.tag||0)}const I=g.index?g.index.array:[...Array(p.count).keys()];for(const i of I)M.i.push(i+b);}
+ const at=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0,'YXZ')),new V(sx||1,sy||sx||1,sz||sx||1));
+ const ball=(w,h)=>new THREE.SphereGeometry(1,w||8,h||6);
+ // a flat drop from the origin along +y: petals, leaves, wings
+ const drop=(L,W,T,k)=>{const g=ball(8,6),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),t=(y+1)/2,w=Math.sin(Math.PI*Math.pow(t,k||1));p.setXYZ(i,p.getX(i)*0+Math.sign(p.getX(i))*Math.abs(p.getX(i))*W*(.35+.65*w),t*L,p.getZ(i)*T)}g.computeVertexNormals();return g};
+ return{add,at,ball,drop}})();
+function ds14Gems(i,M){const{add,at,ball,drop}=DSGEM,mul=(a,b)=>a.clone().multiply(b),W=(x,y,z,yaw,roll)=>at(x,y,z,0,yaw,roll||0);
+ // where things sit on the hair: her left, over the ear, looking half forward
+ const side=(d,y,o,roll)=>{const q=DSH.at(d,y,o);return at(q.x,q.y,q.z,-.12,d*Math.PI/180,roll||0)};
+ const flower=(B,s,c,c2)=>{for(let k=0;k<5;k++)add(M,drop(.026*s,.0135*s,.0045*s,.8),mul(B,mul(at(0,0,.004*s,0,0,k/5*Math.PI*2),at(0,0,0,.38,0,0))),c);add(M,ball(7,5),mul(B,at(0,0,.007*s,0,0,0,.0065*s,.0065*s,.0045*s)),c2)};
+ const ear=(f)=>{for(const s of[1,-1])f(s,s*.1235,1.600,-.010)};
+ if(i===0){flower(side(66,1.722,.024,.2),1.25,'#ffb3cb','#ffe28a');flower(side(77,1.690,.022,-.3),.95,'#fff1f4','#ffd05e');flower(side(60,1.694,.022,.6),.7,'#ff86ad','#ffe28a');
+  ear((s,x,y,z)=>{add(M,ball(7,5),at(x,y-.004,z,0,0,0,.0062),'#fff6ee');add(M,ball(7,5),at(x*1.01,y-.026,z,0,0,0,.0085,.0095,.0085),'#ffb3cb')})}
+ if(i===1){const B=side(62,1.712,.022,-.5);add(M,drop(.050,.0145,.005),mul(B,at(0,0,0,.25,0,-.75)),'#8fd23c');add(M,drop(.050,.0145,.005),mul(B,at(0,0,0,.25,0,.75)),'#c4ec5a');add(M,ball(7,5),mul(B,at(0,0,.004,0,0,0,.0075)),'#ffffff');
+  ear((s,x,y,z)=>{add(M,ball(7,5),at(x,y-.004,z,0,0,0,.005),'#f4cf63');add(M,drop(.024,.0075,.003),at(x*1.01,y-.012,z,Math.PI,.2*s,.35*s),'#8fd23c');add(M,drop(.024,.0075,.003),at(x*1.01,y-.012,z,Math.PI,.2*s,-.35*s),'#c4ec5a')})}
+ if(i===2){M.tag=2;const g=new THREE.TorusGeometry(.030,.0145,7,14),p=g.attributes.position;for(let k=0;k<p.count;k++){const a=Math.atan2(p.getY(k),p.getX(k));p.setZ(k,p.getZ(k)*(1+.35*Math.sin(a*9)))}g.computeVertexNormals();add(M,g,at(0,1.766,-.158,-.85,0,0),'#ff8a3c');M.tag=0;
+  {const B=side(58,1.716,.020,0);for(let k=0;k<8;k++)add(M,drop(.013,.0042,.003),mul(B,mul(at(0,0,.002,0,0,k/8*Math.PI*2),at(0,.013,0))),'#ffc23a');add(M,ball(9,6),mul(B,at(0,0,.003,0,0,0,.0125,.0125,.005)),'#ff9d2e')}
+  ear((s,x,y,z)=>{const g=new THREE.TorusGeometry(.0135,.0022,5,14);add(M,g,at(x*1.015,y-.020,z,0,1.2*s,0),'#f7c948')})}
+ if(i===3){const B=side(60,1.716,.024,.25);for(const s of[1,-1]){add(M,drop(.046,.018,.0035,.75),mul(B,at(0,.002,0,.45,.35*s,-.95*s)),'#8f7bf2');add(M,drop(.032,.013,.0035,.75),mul(B,at(0,-.002,0,.45,.35*s,-2.05*s)),'#cdbcff')}add(M,ball(6,6),mul(B,at(0,0,.004,0,0,0,.0035,.016,.0035)),'#f4cf63');
+  ear((s,x,y,z)=>{add(M,ball(6,5),at(x,y-.004,z,0,0,0,.0048),'#f4cf63');add(M,ball(5,6),at(x*1.01,y-.026,z,0,0,0,.0016,.018,.0016),'#f4cf63');add(M,ball(7,6),at(x*1.01,y-.047,z,0,0,0,.0062,.0085,.0062),'#8f7bf2')})}
+}
+// a short pleated skirt for 벚 and 새싹 (the pack's narrow one is taken out)
+function ds14Skirt(M,lod,i){const V=THREE.Vector3,A=lod==='near'?96:60,B=lod==='near'?9:6,P=[],I=[],np=lod==='near'?24:15;for(let i=0;i<=A;i++){const a=i/A*Math.PI*2,sa=Math.sin(a),ca=Math.cos(a),pl=((i/A*np)%1),f=pl<.5?pl*2:2-pl*2;for(let j=0;j<=B;j++){const t=j/B,y=1.066-(1.066-.605)*t,e=DSH.ss(0,.35,t),wx=.144+.044*e+.066*t*t+.010*t,wz=.118+.026*e+.066*t*t+.010*t,zc=.024*(1-DSH.ss(0,.5,t))-.004,r=1+(f-.5)*(i?0:.085)*Math.min(1,t*1.6)+(i?.030*Math.cos(a*8)*t*t:0);P.push(new V(wx*sa*r,y+(ca<-.2?.006*t:0),zc+wz*ca*r))}}
+ for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;I.push(a,a+1,b,b,a+1,b+1)}const b=M.p.length/3,n=new Float32Array(P.length*3),x=new V(),z=new V();for(let t=0;t<I.length;t+=3){x.subVectors(P[I[t+1]],P[I[t]]);z.subVectors(P[I[t+2]],P[I[t]]);x.cross(z);for(let k=0;k<3;k++)for(let j=0;j<3;j++)n[I[t+k]*3+j]+=x.getComponent(j)}
+ for(let j=0;j<=B;j++)for(let q=0;q<3;q++){const u=j*3+q,w=(A*(B+1)+j)*3+q,s=n[u]+n[w];n[u]=n[w]=s}
+ P.forEach((q,i)=>{x.set(n[i*3],n[i*3+1],n[i*3+2]).normalize();z.set(q.x,.03,q.z).normalize();x.lerp(z,.45).normalize();M.p.push(q.x,q.y,q.z);M.n.push(x.x,x.y,x.z);M.c.push(1,1,1);M.g.push(20)});for(const i of I)M.i.push(i+b);
+ if(lod!=='near'){const c=M.p.length/3;P.forEach(q=>{const l=Math.hypot(q.x,q.z)||1;M.p.push(q.x*.985,q.y+.002,q.z*.985);M.n.push(-q.x/l,-.2,-q.z/l);M.c.push(.55,.55,.55);M.g.push(9)});for(let t=0;t<I.length;t+=3)M.i.push(I[t]+c,I[t+2]+c,I[t+1]+c)}}
+// puts the new look on a pack (one mesh of NB3 for one of the four)
+function ds14Extra(i,lod){const c=ds14Extra.c||(ds14Extra.c={}),k=i+lod;if(c[k])return c[k];const M=DSH.Mesh();M.lo=lod!=='near';M.tint=ds14Tint(i);DSHAIR[i](M,lod);M.hn=M.p.length/3;ds14Gems(i,M);M.gn=M.p.length/3;if(i<2)ds14Skirt(M,lod,i);return c[k]=M}
+function ds14Style(L,i,lod){const G=L.G,a=G.attributes,B=DS14.bn,N=a.position.count,ix=G.index.array,K=[];
+ for(let t=0;t<ix.length;t+=3){const r=a.aReg.getX(ix[t]);if(r!==3&&!(i<2&&r===2))K.push(ix[t],ix[t+1],ix[t+2])}
+ const M=ds14Extra(i,lod),m=M.p.length/3,gr=(n,k)=>{const o=a[n].array,v=new o.constructor((N+m)*k);v.set(o);G.setAttribute(n,new THREE.BufferAttribute(v,k));return v},P=gr('position',3),Q=gr('normal',3),C=gr('color',3),R=gr('aReg',1),SI=gr('skinIndex',4),SW=gr('skinWeight',4),ss=DSH.ss;
+ // the body: round light on trunk and sleeves, the shirt tucked in under the waistband, the sleeves of 벚 a little puffed
+ for(let k=0;k<N;k++){if(R[k]!==1)continue;let x=P[k*3],y=P[k*3+1],z=P[k*3+2];const sg=x<0?-1:1,ax=Math.abs(x),dx=ax-.190,dy=y-1.384,t=dx*.6157-dy*.7880,qx=dx-t*.6157,qy=dy+t*.7880,arm=y<.86?0:ss(.02,.09,t)*ss(.150,.205,ax+Math.max(0,y-1.2)*.3);
+  let nx,ny,nz;if(arm>.5){const l=Math.hypot(qx,qy,z+.005)||1;nx=qx*sg/l;ny=qy/l;nz=(z+.005)/l;if(i===0){const e=1+.16*ss(.02,.12,t)*(1-ss(.17,.30,t))+.10*ss(.30,.36,t)*(1-ss(.36,.40,t));P[k*3]=x+qx*(e-1)*sg;P[k*3+1]=y+qy*(e-1);P[k*3+2]=z*e}}
+  else{const l=Math.hypot(x/.15,.10,(z-.01)/.12)||1;nx=x/.15/l;ny=.10/l+ss(1.33,1.45,y)*.7;nz=(z-.01)/.12/l;if(y<1.075&&ax<.2){const f=1-.09*ss(1.075,1.045,y);P[k*3]=x*f;P[k*3+2]=.02+(z-.02)*f}}
+  const w=.82;let a0=Q[k*3]*(1-w)+nx*w,a1=Q[k*3+1]*(1-w)+ny*w,a2=Q[k*3+2]*(1-w)+nz*w,l=Math.hypot(a0,a1,a2)||1;Q[k*3]=a0/l;Q[k*3+1]=a1/l;Q[k*3+2]=a2/l}
+ for(let k=0;k<m;k++){const o=N+k,y=M.p[k*3+1],x=M.p[k*3],g=M.g[k];for(let j=0;j<3;j++){P[o*3+j]=M.p[k*3+j];Q[o*3+j]=M.n[k*3+j];C[o*3+j]=M.c[k*3+j]}
+  if(k<M.gn){R[o]=k<M.hn?3:0;const h=g===2||k>=M.hn?1:ss(1.40,1.53,y);SI[o*4]=B.head;SI[o*4+1]=B.chest;SW[o*4]=h;SW[o*4+1]=1-h}
+  else{R[o]=2;const u=Math.max(0,Math.min(1,(.97-y)/.2))*.72,s=ss(-.10,.10,x);SI[o*4]=B.hips;SI[o*4+1]=B.thighL;SI[o*4+2]=B.thighR;SW[o*4]=1-u;SW[o*4+1]=u*s;SW[o*4+2]=u*(1-s)}}
+ for(const v of M.i)K.push(v+N);G.setIndex(K);
+ const H=new Float32Array(N+m);for(let k=0;k<m;k++){const y=M.p[k*3+1],g=M.g[k];H[N+k]=k>=M.gn?-ss(1.0,.60,y):k>=M.hn?0:g===2?ss(1.74,1.40,y):ss(1.60,1.20,y)}G.setAttribute('aSw',new THREE.BufferAttribute(H,1));
+ // the drawn outline: the same points, every triangle turned to agree with its normals
+ const I=G.index.array.slice(),n=(a,b,c)=>{const u=[0,1,2].map(j=>P[b*3+j]-P[a*3+j]),v=[0,1,2].map(j=>P[c*3+j]-P[a*3+j]);return(u[1]*v[2]-u[2]*v[1])*(Q[a*3]+Q[b*3]+Q[c*3])+(u[2]*v[0]-u[0]*v[2])*(Q[a*3+1]+Q[b*3+1]+Q[c*3+1])+(u[0]*v[1]-u[1]*v[0])*(Q[a*3+2]+Q[b*3+2]+Q[c*3+2])},J=[];for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(a>=N&&M.g[a-N]===9)continue;if(n(a,b,c)<0)J.push(a,c,b);else J.push(a,b,c)}
+ const o=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight','aSw'])o.setAttribute(k,G.attributes[k]);o.setIndex(J);o.userData.reg=G.attributes.aReg;if(G.userData.ink)G.userData.ink.dispose();G.userData.ink=o}
+// what is painted on the clothes, in the shader: p = the place on the resting figure
+const DSART=`uniform vec3 uSkin;
+ float dsB(float a,float b,float e){return 1.-smoothstep(e,e+.0014,max(a,b));}
+ void dsPaint(inout vec3 c,vec3 k,float d){c=mix(c,k,1.-smoothstep(-.0010,.0010,d));}
+ void dsStage(inout vec3 c){vec3 p=vOver.xyz;float ax=abs(p.x),y=p.y;bool fr=p.z>-.02;
+  float t=(ax-.190)*.6157-(y-1.384)*.7880;bool arm=ax>.158&&y>.86;
+  vec3 iv=vec3(.905,.880,.855),nv=vec3(.150,.172,.290),gd=vec3(.93,.76,.40),ln=vec3(.30,.22,.27);float q=vOver.w;
+  if(vReg<.5)return;
+  if(vReg>2.5&&vReg<3.5){c*=1.10;return;}
+  if(vReg<1.5){vec3 sh=c;c=iv;
+   if(!arm&&fr){c*=1.-.10*(1.-smoothstep(.0006,.0022,abs(ax-.012)));}
+   if(uStar<1.5){vec3 pk=vec3(.965,.600,.715);float o=.040+.030*smoothstep(1.40,1.14,y)-.02*smoothstep(1.17,1.12,y);float d=max(1.112+.030*smoothstep(.10,.0,ax)-y,fr?o-ax:-1.);if(arm)d=max(t-.365,-1.);
+     vec2 g=floor(p.xy/.0062+.5*sin(p.z*90.));vec3 k=pk*(1.+.05*sin(g.x*2.1+g.y*4.7)*sin(g.y*1.7));dsPaint(c,ln*1.5,d-.0016);dsPaint(c,iv,d);dsPaint(c,k,d+.0085);
+     if(arm)dsPaint(c,gd,abs(t-.352)-.0016);else{dsPaint(c,gd,max(abs(d+.0105)-.0013,-1.));}
+     if(fr&&!arm){float b=abs(fract((y-1.150)/.046)-.5)*.046;vec2 e=vec2(ax-o-.020,b);if(y>1.14&&y<1.34)dsPaint(c,gd,length(e)-.0058);}}
+   else if(uStar<2.5){vec3 mt=vec3(.400,.720,.605),dg=vec3(.110,.400,.310);float d=max(ax-(.124+.036*smoothstep(1.30,1.16,y)),y-1.395-ax*.10);if(fr)d=max(d,.062*sqrt(clamp((y-1.150)/.16,0.,1.))-ax);
+     dsPaint(c,ln,d-.0016);dsPaint(c,mt,d);dsPaint(c,iv,abs(d+.0072)-.0016);if(fr&&d<-.003&&y<1.150){c*=1.-.35*(1.-smoothstep(.0006,.0020,abs(p.x-.030)));vec2 e=vec2(abs(p.x)-.024,abs(fract((y-1.075)/.040)-.5)*.040);dsPaint(c,gd,length(e)-.0066);dsPaint(c,vec3(1.,.93,.70),length(e-vec2(-.0015,.0015))-.0022);}
+     if(arm){dsPaint(c,mt,abs(t-.385)-.0100);dsPaint(c,gd,abs(abs(t-.385)-.0085)-.0011);}}
+   else if(uStar<3.5){float d=max(ax-(.120+.045*smoothstep(1.30,1.16,y)),y-1.395-ax*.10);if(fr)d=max(d,(y-1.165)*.27-ax);dsPaint(c,nv*.55,d-.0016);dsPaint(c,nv*1.25,d);dsPaint(c,gd,abs(d+.0060)-.0014);
+     if(fr&&d<-.003){vec2 e=vec2(ax-.026,abs(fract((y-1.075)/.034)-.5)*.034);if(y<1.172){c*=1.-.45*(1.-smoothstep(.0006,.0020,abs(p.x)));dsPaint(c,gd,length(e)-.0060);dsPaint(c,vec3(1.,.93,.70),length(e-vec2(-.0015,.0015))-.0020);}
+       dsPaint(c,gd,max(abs(y-1.235-.12*(ax-.07))-.0016,abs(ax-.082)-.022));}
+     if(arm){vec3 am=vec3(.985,.700,.240);dsPaint(c,am,max(abs(t-.150)-.0085,-1.));dsPaint(c,gd*.8,abs(abs(t-.150)-.0098)-.0012);}}
+   else{vec3 lv=vec3(.735,.675,.905);c=lv*(1.+.05*sin(p.x*26.+y*19.));if(fr&&!arm)c*=1.-.12*(1.-smoothstep(.0006,.0022,abs(ax-.012)));
+     float w=1.205-.020*cos(ax*24.)+(fr?.018*smoothstep(.05,.0,ax):0.);float d=arm?1.:y-w;dsPaint(c,nv*.5,d-.0016);dsPaint(c,nv*.92,d);dsPaint(c,vec3(.62,.52,.94),abs(d+.0070)-.0018);
+     if(d<-.010){float a=abs(ax-.062);c*=1.-.35*(1.-smoothstep(.0006,.0022,a));if(fr){float r=fract((y-1.07)/.028);float cr=min(abs(ax-.022*r),abs(ax-.022*(1.-r)));dsPaint(c,vec3(.80,.72,.98),max(cr-.0015,ax-.023));vec2 e=vec2(ax-.023,abs(r-.5)*.028-.014);dsPaint(c,gd,length(e)-.0036);}}
+     if(arm){dsPaint(c,nv*.92,.375-t);dsPaint(c,vec3(.62,.52,.94),abs(t-.379)-.0018);}}
+  }
+  else if(vReg<2.5){float fs=mix(1.,clamp(c.b/max(uBot.b,.02),.35,1.),.8);c=nv;
+   if(uStar<1.5&&y<1.03){float u=fract(atan(p.x,p.z)*24./6.28319),k=smoothstep(1.03,.90,y);c*=1.+.22*k*(smoothstep(.08,.45,u)-.5);dsPaint(c,vec3(.930,.500,.640),max(abs(u-.03)*.05-.0085*smoothstep(.90,.60,y),y-.90));c*=1.-.45*k*(1.-smoothstep(.02,.05,abs(u-.18)));}
+   if(uStar<1.5){dsPaint(c,nv*1.55,1.036-y);dsPaint(c,gd,abs(y-1.034)-.0016);dsPaint(c,vec3(.965,.600,.715),abs(y-.640)-.0068);dsPaint(c,gd,abs(y-.658)-.0016);if(y<.614)c=iv;}
+   else if(uStar<2.5){vec3 mt=vec3(.400,.720,.605);c=mt;if(fr){float o=abs(p.x-.030);c*=1.-.38*(1.-smoothstep(.0008,.0026,o))*step(y,1.03);vec2 e=vec2(abs(p.x)-.026,abs(fract((y-.655)/.082)-.5)*.082);if(y>.655&&y<1.02)dsPaint(c,gd,length(e)-.0085);if(y>.655&&y<1.02)dsPaint(c,vec3(1.,.93,.70),length(e-vec2(-.002,.002))-.0030);}
+     else c*=1.-.30*(1.-smoothstep(.0008,.0026,ax))*step(y,1.03);
+     dsPaint(c,vec3(.075,.300,.235),1.028-y);dsPaint(c,gd,abs(y-1.028)-.0014);if(fr){vec2 b=abs(vec2(p.x,y-1.046))-vec2(.017,.012);dsPaint(c,gd,max(b.x,b.y));dsPaint(c,vec3(.075,.300,.235),max(b.x,b.y)+.0045);}
+     dsPaint(c,iv,abs(y-.640)-.0030);dsPaint(c,vec3(.110,.400,.310),abs(y-.618)-.0075);}
+   else if(uStar<3.5){c=nv*1.06;if(y>1.031)c*=1.4;dsPaint(c,nv*.55,abs(y-1.030)-.0010);if(y<1.0){float s=abs(p.z+.012);if(ax>.10)dsPaint(c,gd,s-.0040);if(fr)c*=1.+.40*(1.-smoothstep(.0010,.0030,abs(ax-.088)));}
+     if(fr){vec2 b=abs(vec2(p.x,y-1.046))-vec2(.016,.010);dsPaint(c,gd,max(b.x,b.y));dsPaint(c,nv,max(b.x,b.y)+.0045);}}
+   else{c=nv*.92;if(y>1.031)c*=1.35;dsPaint(c,vec3(.62,.52,.94),abs(y-.578)-.0050);dsPaint(c,gd,abs(y-.590)-.0014);if(fr)c*=1.-.45*(1.-smoothstep(.0008,.0024,abs(p.x-.070)))*step(y,.76);
+     if(fr||true){float ch=1.012-.030*cos(clamp(ax/.16,0.,1.)*3.1416)*.5;float r=fract(atan(p.x,p.z)*22.);dsPaint(c,gd,max(abs(y-ch+.018)-.0032,.0040-r*.02));}}
+  
+   c*=fs;}
+  else if(vReg>3.5&&vReg<4.5&&y<.90&&ax<.30){vec3 sk=uSkin;
+   if(uStar<1.5){c=mix(sk,vec3(.93,.86,.84),.55);if(y<.205){c=vec3(.93,.90,.88);if(p.z>0.)c*=1.-.25*(1.-smoothstep(.0008,.0025,abs(fract(y/.022)-.5)*.022))*step(abs(ax-.092),.018);}dsPaint(c,vec3(.965,.600,.715),abs(y-.202)-.0050);}
+   else if(uStar<2.5){c=mix(sk*.62,vec3(.130,.150,.215),.84);if(y<.170)c=vec3(.110,.330,.265);dsPaint(c,gd,abs(y-.168)-.0030);}
+   else if(uStar>3.5)c=mix(sk*.62,vec3(.150,.120,.215),.80);
+   if(y>.66)c=nv*.7;}
+  else if(vReg>4.5&&vReg<5.5){if(uStar<1.5){c=vec3(.97,.94,.92);if(y<.012)c=vec3(.93,.62,.70);}else if(uStar<2.5){c=vec3(.110,.330,.265);if(y<.012)c=gd*.8;}else if(uStar<3.5){c=vec3(.97,.95,.92);if(y<.014)c=gd;}else{c=vec3(.155,.125,.235);if(y<.012)c=vec3(.62,.52,.94);}}
+  else if(vReg>5.5&&uStar>1.5&&y<1.375){float a=fract((y+p.x*.8)*24.);c=mix(c,mix(uAcc,vec3(1.),.72),smoothstep(.60,.64,a)*(1.-smoothstep(.96,1.,a)));}
+ }
+`;
+// hair and skirt lag behind the body: uSwy = how far the loose ends are carried off (x, y, z), hair in .xyz of the first, skirt in the second
+const DSSW='attribute float aSw; uniform vec3 uSwy; uniform vec3 uSwk;\n',DSSX='vec3 transformed = gSh; if ( aSw > 0.0 ) transformed += uSwy * aSw * aSw; else if ( aSw < 0.0 ) transformed += uSwk * ( - aSw ) * vec3( 1.0, 1.0, 1.0 );';
+function ds14Dress(P,X){if(!X||X.dsD)return;X.dsD=1;const U=P.dsU||(P.dsU={uSwy:{value:new THREE.Vector3()},uSwk:{value:new THREE.Vector3()}});
+ const patch=(m,key,fn)=>{const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=sh=>{f.call(m,sh);Object.assign(sh.uniforms,U);sh.vertexShader=DSSW+sh.vertexShader.replace('vec3 transformed = gSh;',DSSX);if(fn)fn(sh)};m.customProgramCacheKey=()=>k.call(m)+key;m.needsUpdate=true};
+ patch(X.body,'ds14art',sh=>{sh.vertexShader=sh.vertexShader.replace(/vSkinK = aReg > 3\.5[^;]*;/,'$& if ( aReg > 2.5 && aReg < 3.5 ) vSkinK = 0.50; else if ( aReg > 0.5 && aReg < 1.5 ) vSkinK = 0.45; else if ( aReg < 0.5 ) vSkinK = 0.4;');
+  sh.fragmentShader=sh.fragmentShader.replace('void nbStage(',DSART+'void nbStage(').replace('nbStage( diffuseColor.rgb )','dsStage( diffuseColor.rgb )').replace('vec3 hn = normalize( normal ); float b =','vec3 hn = normalize( normal ); hn.y += 0.022 * sin( vOver.x * 210.0 ) + 0.016 * sin( vOver.x * 97.0 + vOver.z * 60.0 ); float b = 0.36 *')});
+ patch(X.ink0,'ds14ink');X.ink0.polygonOffsetFactor=1;X.ink0.polygonOffsetUnits=14/* thin locks lie close together: the line must not cut through them where the depth is coarse */}
+// their build: a slim, narrow-shouldered figure with a slightly larger head and a chin of her own
+function ds14Gene(i){return{star:i+1,hero:false,who:'star'+i,old:false,age:'young',type:'slim',kind:'woman',seed:900+i,skin:[1,1,1],tall:1,uF:[[-.050,.030,.001,0],[-.040,.060,-.002,0],[-.055,.020,.002,0],[-.070,-.005,.004,0]][i],uG:[-.008,-.010,-.007],uW:[-.016,.003],uH:[[.018,.012],[.030,.016],[.014,.012],[.008,.012]][i],blink:i*.9}}
+// the drawn faces of the four: larger, livelier eyes of their own shape, light in the eyes, a little stage make-up
+function ds14Faces(){const S=NB3FACE.STAR;if(NB3FACE.ds)return;NB3FACE.ds=NB3FACE.svg;const K=[
+  {eye:{a:1.03,b:1.10,iris:1.05,tilt:-1.8,lash:1.12},brow:{y0:1682,y1:1691,y2:1676,w:3.2},mw:14,sh:'#ff9db8',gl:'#fff0f3',lip:['#e8577e','#ff9fb6'],i2:'#ffb3c8'},
+  {eye:{a:.99,b:1.17,iris:1.08,tilt:0,lash:1.05},brow:{y0:1686,y1:1694,y2:1685,w:3.4},mw:12.5,sh:'#ffb08c',gl:'#fff7da',lip:['#ee6a5c','#ffb09c'],i2:'#9fe8bf'},
+  {eye:{a:1.05,b:1.05,iris:1.04,tilt:1.8,lash:1.12},brow:{y0:1681,y1:1693,y2:1686,w:4.2},mw:16,sh:'#ffa35e',gl:'#fff3c4',lip:['#e5603f','#ffa787'],i2:'#ffd06a'},
+  {eye:{a:1.10,b:1.00,iris:1.03,tilt:3.2,lash:1.30},brow:{y0:1679,y1:1691,y2:1687,w:3.5},mw:13.5,sh:'#a584e8',gl:'#efe6ff',lip:['#c43a68','#f08fae'],i2:'#c9b4ff'}];
+ S.forEach((o,i)=>{const k=K[i],e=o.eye;Object.assign(e,{a:e.a*k.eye.a,b:e.b*k.eye.b,iris:e.iris*k.eye.iris,tilt:k.eye.tilt,lash:e.lash*k.eye.lash});Object.assign(o.brow,k.brow);o.mw=k.mw;o.lip=k.lip[0];o.i2=k.i2;o.ds=k;if(i===3)o.mole=[37,1616]});
+ const W=NB3FACE.W,X=x=>(x/260+.5)*W,Y=y=>(1-(y-1520)/260)*W,u=W/260;
+ NB3FACE.svg=(o,m)=>{let s=NB3FACE.ds(o,m);if(!o.ds)return s;const q=NB3FACE.mood(o,m),d=o.ds,e=q.eye,shut=q.smile||e.shut;let under='<g>',over='<g>';
+  for(const c of[-1,1]){const x=c*e.cx,w=q.wink===c,cl=shut||w;
+   // eye shadow: soft colour over the outer half of the lid; light just under the eye
+   under+=`<ellipse cx="${X(x+c*7)}" cy="${Y(e.cy+e.b*.62)}" rx="${e.a*.98*u}" ry="${e.b*.72*u}" fill="url(#dsE)" opacity=".85" transform="rotate(${-c*(6+e.tilt*2)} ${X(x)} ${Y(e.cy)})"/>`;
+   if(!cl){under+=`<ellipse cx="${X(x)}" cy="${Y(e.cy-e.b*1.30)}" rx="${e.a*.62*u}" ry="${2.6*u}" fill="${d.gl}" opacity=".20"/>`;
+    const r=e.iris,px=x-1,py=e.cy+1;over+=`<ellipse cx="${X(px-r*.36)}" cy="${Y(py+r*.52)}" rx="${r*.30*u}" ry="${r*.36*u}" fill="#fff"/><circle cx="${X(px+r*.42)}" cy="${Y(py-r*.52)}" r="${r*.15*u}" fill="#fff" opacity=".95"/><path d="M${X(px-r*.55)} ${Y(py-r*.55)} Q${X(px)} ${Y(py-r*1.12)} ${X(px+r*.55)} ${Y(py-r*.55)}" fill="none" stroke="${o.i2}" stroke-width="${1.7*u}" stroke-linecap="round" opacity=".9"/>`;
+    // two outer lashes
+    for(const[a,b,l]of[[.80,.56,5.2],[.97,.28,5.6]])over+=`<path d="M${X(x+c*e.a*a)} ${Y(e.cy+e.b*b+e.tilt*a)} q${c*l*.55*u} ${-l*.18*u} ${c*l*u} ${-l*.75*u}" fill="none" stroke="#2b1b17" stroke-width="${1.5*u}" stroke-linecap="round"/>`}}
+  // the light on the lower lip and the tip of the nose
+  if(q.mouth==='line')over+=`<ellipse cx="${X(0)}" cy="${Y(q.my-2.6)}" rx="${q.mw*.36*u}" ry="${1.05*u}" fill="${d.lip[1]}" opacity=".9"/>`;over+=`<ellipse cx="${X(1.5)}" cy="${Y(q.ny+5.5)}" rx="${1.7*u}" ry="${2.3*u}" fill="#fff" opacity=".55"/>`;
+  return s.replace('</defs>',`<radialGradient id="dsE"><stop offset="0" stop-color="${d.sh}" stop-opacity=".62"/><stop offset=".55" stop-color="${d.sh}" stop-opacity=".30"/><stop offset="1" stop-color="${d.sh}" stop-opacity="0"/></radialGradient></defs>${under}</g>`).replace('</svg>',over+'</g></svg>')}}
+// hair and skirts trail a moment behind the dance: one damped spring per member, only worked out while she is on screen
+function ds14Sway(P,dt){const U=P.dsU;if(!U||!P.g.visible||dt<=0)return;const g=P.g,b=P.b.position,c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),x=g.position.x+b.x*c,z=g.position.z-b.x*s,y=g.position.y+b.y,r=g.rotation.y+P.head.rotation.y*.7+P.b.rotation.y,l=P.b.rotation.z,W=P.dsW||(P.dsW={x,y,z,r,l,o:[0,0,0],v:[0,0,0]});dt=Math.min(dt,.05);
+ const e=1/dt,vx=(x-W.x)*e,vy=(y-W.y)*e,vz=(z-W.z)*e,vr=wrapA(r-W.r)*e,vl=(l-W.l)*e;W.x=x;W.y=y;W.z=z;W.r=r;W.l=l;if(Math.hypot(vx,vz)>9)return;
+ const k=(v,m)=>Math.max(-m,Math.min(m,v)),T=[k(-(vx*c-vz*s)*.055+vr*.022+vl*.04,.11),k(-vy*.045,.07),k(-(vx*s+vz*c)*.045,.09)];
+ for(let i=0;i<3;i++){W.v[i]+=((T[i]-W.o[i])*120-W.v[i]*11)*dt;W.o[i]+=W.v[i]*dt}
+ U.uSwy.value.set(W.o[0],Math.max(-.02,W.o[1]*.8)+Math.abs(W.o[0])*.25,W.o[2]);U.uSwk.value.set(W.o[0]*.55,k(W.o[1]*.7,.04),W.o[2]*.45)}
+// hooks into the new bodies: each time one of the four is put together or dressed, the look goes on; nothing of NB3 itself is changed
+function ds14LookOn(){if(DS14.lk||typeof NB3==='undefined'||typeof NB3FACE==='undefined')return;DS14.lk=1;ds14Faces();const put=(k,v)=>{const m=/^star([0-3])_(near|far)$/.exec(k);if(m&&v&&v.G&&!v.ds14)try{if(!DS14.bn){DS14.bn={};v.ref.skeleton.bones.forEach((b,i)=>DS14.bn[b.name.replace('_1','')]=i)}ds14Style(v,+m[1],m[2]);v.ds14=1}catch(e){console.warn('ds14look',e)}return v};
+ for(const k in NB3.packs)put(k,NB3.packs[k]);NB3.packs=new Proxy(NB3.packs,{set(t,k,v){t[k]=put(k,v);return true}})}
+function ds14Look1(P,i){if(!DS14.lk)return;P.star=1;P.nb3g=ds14Gene(i);P.head.position.y-=.010;let v=null;Object.defineProperty(P,'nb3',{configurable:true,enumerable:true,get:()=>v,set:x=>{v=x;if(x)try{ds14Dress(P,x)}catch(e){console.warn('ds14dress',e)}}})}
 function ds14Tag(P,d){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(256,84,g=>{g.clearRect(0,0,256,84);g.fillStyle=d.acc;g.beginPath();const r=36;g.moveTo(r+4,6);g.arcTo(252,6,252,78,r);g.arcTo(252,78,4,78,r);g.arcTo(4,78,4,6,r);g.arcTo(4,6,252,6,r);g.fill();g.fillStyle='#fff';g.font='700 42px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(d.mk+' '+d.name,128,44)}),transparent:true,depthWrite:false,fog:false,toneMapped:false}));
  s.scale.set(.62,.205,1);s.position.y=(P.hy||1.6)+.36;s.visible=false;s.renderOrder=5;P.g.add(s);P.dsT=s}
 function ds14Stick(P,on){if(!P)return;if(on&&!P.dsS){const g=new THREE.Group(),h=new THREE.Mesh(new THREE.CylinderGeometry(.012,.014,.14,8),new THREE.MeshLambertMaterial({color:'#f4f1ea'})),b=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:'#ff8fb8'}));b.position.y=-.12;g.add(h,b);g.position.set(0,-.34,.02);ds14Arms(P)[1].el.add(g);P.dsS=g}if(P.dsS)P.dsS.visible=!!on}
 function ds14Build(){if(DS14.mk>=DSM.length+DSX.length+1)return true;const i=DS14.mk++;
- if(i<DSM.length){const d=DSM[i],P=person(d.top,DSC,1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Wear(P,d);ds14Pin(P,['#ff6f9f','#ffffff','#ff8a3c','#ffb8e6'][i],d);ds14Tag(P,d);P.ds14m=i;DS14.M.push(P);return false}
+ if(i<DSM.length){const d=DSM[i],P=person(d.top,DSC,1,true,false,{v:d.v});P.age8='young';P.g.visible=false;scene.add(P.g);ds14Wear(P,d);ds14Pin(P,['#ff6f9f','#ffffff','#ff8a3c','#ffb8e6'][i],d);ds14Tag(P,d);P.ds14m=i;ds14LookOn();ds14Look1(P,i);DS14.M.push(P);return false}
  if(i<DSM.length+DSX.length){const d=DSX[i-DSM.length];if(COARSE&&i-DSM.length>=8)return false;const V=NC.V[d[0]],P=person(d[1],d[2],(V&&V.age==='child'?.8:.97)+rnd()*.05,/^f|^g/.test(d[0]),false,{v:d[0]});P.ag=V&&V.age||'young';P.age8=P.ag==='middle'?'adult':P.ag;P.g.visible=false;scene.add(P.g);P.ph=rnd()*6;DS14.X.push(P);return false}
  // set: a round pastel floor, two speakers, two tall banners that name the group, and petals for the chorus
  const grp=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
@@ -500,7 +700,7 @@ function ds14Print(S){const Q=S.raw||[];if(!Q.length)return;const F=S.fm,lk=DS14
   // the members sign in their own colour
   DSM.forEach((q,i)=>{const sx=x0+(i%2)*270,sy=y0+(cv[1]?182:0)+Math.floor(i/2)*92;if(!cv[1]&&i>1)return;g.save();g.translate(sx,cv[1]?sy:y0+160);g.rotate(-.07+.03*i);g.transform(1,0,-.22,1,0,0);g.fillStyle=q.acc;g.strokeStyle=q.acc;g.font='700 44px "Nanum Pen Script","Noto Sans KR",cursive';g.fillText(q.name,14,0);const w=g.measureText(q.name).width;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(6,14);g.bezierCurveTo(w*.4,26,w*.8,2,w+46,16);g.stroke();g.restore();g.font='30px sans-serif';g.fillText(q.mk,sx+w+34,(cv[1]?sy:y0+160)-2)});
   const url=c.toDataURL('image/jpeg',.9);DS14.print=url;$('#snapAgain').hidden=true;$('#snapImg').src=url;const a=$('#snapDl');a.href=url;a.download='dasibom-'+ds.replace(/\./g,'')+'.jpg';$('#snapv').hidden=false;toast(TC("'다시봄'과 함께 찰칵! 기념 사진을 남겼어요"))};setTimeout(()=>dev(0),350)}
-function ds14Tick(dt,t){if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position.x=0;if(DS14.S.ph!==4)P.g.position.y=0});if(!DS14.on)ds14Hush(.3);if(!DS14.on||(DS14.manual&&!DS14.mc))return;ds14Song(DS14.S,t,dt);if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
+function ds14Tick(dt,t){if(DS14.S)for(const P of DS14.M)ds14Sway(P,dt);if(DS14.S&&DS14.S.ph!==2)DS14.M.forEach(P=>{P.b.position.x=0;if(DS14.S.ph!==4)P.g.position.y=0});if(!DS14.on)ds14Hush(.3);if(!DS14.on||(DS14.manual&&!DS14.mc))return;ds14Song(DS14.S,t,dt);if(!ds14Ready()){if(era==='now'&&player)ds14Build();return}
  if(!DS14.next)DS14.next=t+35;const S=DS14.S;
  if(!S){const fo=DS14.force,R=ds14Rite(t),slot=!fo&&!!R&&R.k!==DS14.did&&t<R.e+DSWIN,off=()=>{DS14.wait=0;ds14Btn(null)};
   if(slot?t<R.e-DSLEAD:!fo&&(t<DS14.next||ds14Hours())){off();return}const pre=slot&&t<R.e;if(!ds14OK(pre)){off();if(slot&&!pre&&WX8.rain&&ds14OK(0,1)&&Math.hypot(pos.x-GC[0],pos.z-GC[1])<70)ds14Btn(`⭐ ${TC('다시봄')} · ${TC('비가 그치면 시작해요')}`);return}

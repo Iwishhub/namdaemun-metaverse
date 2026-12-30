@@ -1,0 +1,2 @@
+// their build: a slim, narrow-shouldered figure with a slightly larger head and a chin of her own
+function ds14Gene(i){return{star:i+1,hero:false,who:'star'+i,old:false,age:'young',type:'slim',kind:'woman',seed:900+i,skin:[1,1,1],tall:1,uF:[[-.050,.030,.001,0],[-.040,.060,-.002,0],[-.055,.020,.002,0],[-.070,-.005,.004,0]][i],uG:[-.008,-.010,-.007],uW:[-.016,.003],uH:[[.018,.012],[.030,.016],[.014,.012],[.008,.012]][i],blink:i*.9}}

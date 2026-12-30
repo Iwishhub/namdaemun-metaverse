@@ -1,0 +1,2 @@
+cd /tmp/w/t; for p in $(pgrep -f "node hc.js .*repl.js"); do kill -9 $p; done; for i in $(seq 20); do pgrep -f 'node hc.js .*repl.js' >/dev/null || break; sleep .5; done; rm -f repl.log; (PRE=solo.js J=/tmp/w/t/j0.json NODE_PATH=$(npm root -g) nohup node hc.js ../live/${1:-b0}.html repl.js > repl.log 2>&1 & echo $! > repl.pid)
+for i in $(seq 85); do grep -q REPL repl.log && break; sleep 1; done; tail -1 repl.log
