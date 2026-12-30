@@ -28,7 +28,7 @@ class Box3{constructor(shade){this.P=[];this.N=[];this.C=[];this.sh=shade;this.c
  mesh(par,mat,cast=false){if(!this.P.length)return null;const m=new THREE.Mesh(this.geo(),mat);m.castShadow=cast;m.receiveShadow=!!mat.isMeshLambertMaterial;par.add(m);return m}}
 // ---- 글자판 모음: 한 장의 그림에 여러 표지를 그려 한 번에 그린다. 언어가 바뀌면 다시 그린다 ----
 class Atlas{constructor(W,H){this.W=W;this.H=H;this.x=this.y=this.h=0;this.L=[];this.P=[];this.U=[];const c=this.cv=document.createElement('canvas');c.width=W;c.height=H;this.g=c.getContext('2d');this.t=new THREE.CanvasTexture(c);this.t.anisotropy=4}
- cell(w,h,fn){if(this.x+w>this.W){this.x=0;this.y+=this.h+2;this.h=0}if(this.y+h>this.H)console.warn('PT30 atlas full');const r={x:this.x,y:this.y,w,h,fn};this.x+=w+2;this.h=Math.max(this.h,h);this.L.push(r);return r}
+ cell(w,h,fn){if(this.x+w>this.W){this.x=0;this.y+=this.h+2;this.h=0}while(this.y+h>this.H){/* SP33: a full sheet grows, and what was already placed keeps its place */this.H*=2;this.cv.height=this.H;for(let i=1;i<this.U.length;i+=2)this.U[i]=1-(1-this.U[i])/2}const r={x:this.x,y:this.y,w,h,fn};this.x+=w+2;this.h=Math.max(this.h,h);this.L.push(r);return r}
  // 판 하나: 가운데 (x,y,z), 앞면이 보는 쪽 (nx,nz)
  quad(r,x,y,z,w,h,nx,nz){const l=Math.hypot(nx,nz)||1,rx=nz/l*w/2,rz=-nx/l*w/2,a=[x-rx,y-h/2,z-rz],b=[x+rx,y-h/2,z+rz],c=[x+rx,y+h/2,z+rz],d=[x-rx,y+h/2,z-rz],u0=(r.x+.5)/this.W,u1=(r.x+r.w-.5)/this.W,v0=1-(r.y+r.h-.5)/this.H,v1=1-(r.y+.5)/this.H;
   this.P.push(...a,...b,...c,...a,...c,...d);this.U.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1)}
