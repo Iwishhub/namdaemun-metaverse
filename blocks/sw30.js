@@ -23,7 +23,7 @@ window.SW30={on:1,st:{watch:0,look:0,sigh:0,chat:0,ready:0,notmine:0,say:0},ms:0
  const sw_face=function(P,v,a,dur,t){if(!P.nb3)return;const E=P.em8||(P.em8={v:0,a:.3,v0:.05,a0:.3,ex:.5,clap:0,st:0});P.sw30f={v,a,until:t+dur}}
  // the stop's state: next bus (from the real buses) and how long these people have waited
  const sw_info=function(S,t){const I=S.sw30||(S.sw30={t0:t,ck:0,eta:null,bus0:null,busC:null});
-  if(S.bus&&!I.bus0){I.bus0=S.bus}if(!S.bus&&I.bus0){I.left=I.bus0;I.bus0=null;I.t0=t;I.leftT=t}
+  if(S.bus&&!I.bus0){I.bus0=S.bus}if(!S.bus&&I.bus0){I.left=I.bus0;I.bus0=null;I.t0=t;I.leftT=t;I.nmD=0}
   if(t>I.ck){I.ck=t+1;I.eta=null;I.busC=null;try{const A=PT30.arrive(S);if(A&&A.length){I.eta=A[0];I.busC=A[0].c}}catch(e){}}
   return I}
  const sw_act=function(S,P,I,t,dt,k){const R=P.sw30||(P.sw30={nx:t+2+Math.random()*6,a:'',t1:0,ry:P.g.rotation.y});
@@ -36,7 +36,7 @@ window.SW30={on:1,st:{watch:0,look:0,sigh:0,chat:0,ready:0,notmine:0,say:0},ms:0
    if(R.a!=='ready'){R.a='ready';R.t1=t+999;SW30.st.ready++;if(!S.bus&&k===0)sw_say(S,P,swL('ready'),t);sw_face(P,.45,.55,3,t)}}
   else if(R.a==='ready'){R.a='';R.nx=t+3+Math.random()*4}
   // the one who stayed when the bus left
-  if(I.leftT&&t-I.leftT<1.5&&!R.nm){R.nm=1;SW30.st.notmine++;sw_say(S,P,swL('notmine'),t);sw_face(P,-.25,.3,3,t)}
+  if(I.leftT&&t-I.leftT<1.5&&!R.nm&&!I.nmD){R.nm=1;I.nmD=1;SW30.st.notmine++;sw_say(S,P,swL('notmine'),t);sw_face(P,-.25,.3,3,t)}
   if(I.leftT&&t-I.leftT>3)R.nm=0;
   if(R.a!=='ready'){
    if(R.a&&t>R.t1){R.a='';R.nx=t+4+Math.random()*7}

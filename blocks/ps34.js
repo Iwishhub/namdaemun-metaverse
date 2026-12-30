@@ -1,0 +1,66 @@
+// ---- v10.3xx PS34: everyone near you moves like their own person (user 2026-12-30 "NPC들의 자연스럽고 자유스러운 개별 인격을 가지고 있는 듯한 움직임") ----
+// Every new body (NB3R) gets a small, fixed temperament from its seed: energy, curiosity, sociability, posture and tempo.
+// For the nearest people only (PS34.N within PS34.R m of the camera), just before drawing, it adds what a still figure lacks:
+//  - standing or sitting (bus and train passengers, shop people, people waiting): the head goes somewhere every few seconds
+//    (a look round, out of the window, down at the hands or the phone, at a neighbour, a short glance at the player), and the
+//    weight shifts now and then; how often and how far follows the temperament;
+//  - walking: arm swing and lean follow energy and posture, a curious walker glances at the shops now and then;
+//  - a curious walker in a side lane, passing a stall, floor goods (NOWALK) or a keeper beside it, stops for 1.5-2.8 s and
+//    looks at it (window-shopping; at most once in 40 s each, never in the middle lane).
+// Nothing is stored in the game: offsets are added right before drawing and taken back right after (other systems keep their
+// own poses), and a head someone else is already turning is left alone. Changes are slow and come in short moves, so the new
+// body re-poses only while someone is moving (cost stays near zero for the rest).
+// Panel (psychology: temperament shows in tempo and gaze; ethology: idle scanning and glancing at the nearest other;
+// anthropology: strangers in Korean public transport look out, down or at a phone rather than at each other; staging: a few
+// clear moves read as a person, constant jitter reads as a machine; engineering: nearest N only, nothing kept between frames).
+// Switch off: PS34.on=0. Stats: PS34.sum().
+window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{look:0,down:0,peer:0,you:0,shift:0,glance:0,skip:0,shop:0},ms:0,n:0};
+{let ps34K=0;
+ const ps34Rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const ps34Mk=P=>{const r=ps34Rnd(((P.nb3g&&P.nb3g.seed!=null)?P.nb3g.seed:++ps34K)*7919+13);const old=P.age8==='senior',kid=P.age8==='child';
+  return{en:Math.min(1,Math.max(0,r()*.8+.1+(kid?.25:0)-(old?.25:0))),cu:r(),so:r(),po:(r()-.5)*2-(old?.5:0),tp:.75+r()*.6,ph:r()*6}};
+ const ps34Skip=P=>P===player||P.star||P.ds14m||P.cer8||P.cer||P.fig||P.eb8&&P.eb8.hero;
+ const SV=[];let svN=0,last=0;
+ const ps34Save=(P)=>{const h=P.head.rotation,b=P.b.rotation;SV.push(P,h.x,h.y,b.x,b.z,P.arms[0].rotation.x,P.arms[1].rotation.x)};
+ const ps34Before=()=>{SV.length=0;if(!PS34.on||typeof NB3R==='undefined')return;const t0=performance.now(),now=t0/1000,dt=Math.min(.1,Math.max(0,now-(last||now)));last=now;
+  const cx=camera.position.x,cz=camera.position.z,R2=PS34.R*PS34.R,C=[];
+  for(const P of NB3R){if(!P.nb3||!P.g||!P.g.visible||!P.head||!P.b||!P.arms||!P.arms[1])continue;const m=P.g.matrixWorld.elements,dx=m[12]-cx,dz=m[14]-cz,d=dx*dx+dz*dz;if(d<R2&&!ps34Skip(P))C.push([d,P])}
+  C.sort((a,b)=>a[0]-b[0]);const L=C.slice(0,PS34.N);PS34.n=L.length;
+  for(const[,P]of L){const T=P.ps34||(P.ps34=ps34Mk(P)),S=P.ps34s||(P.ps34s={hy:0,hx:0,ty:0,tx:0,sh:0,ts:0,nx:now+1+Math.random()*3,x:0,z:0,v:0,until:0});
+   const m=P.g.matrixWorld.elements,x=m[12],z=m[14];const sp=dt>0?Math.hypot(x-S.x,z-S.z)/dt:0;S.x=x;S.z=z;S.v+=(Math.min(sp,4)-S.v)*Math.min(1,dt*5);
+   const walk=S.v>.35,fx=m[8],fz=m[10],face=Math.atan2(fx,fz);
+   const busy=Math.abs(P.head.rotation.y)>.15||Math.abs(P.head.rotation.x)>.3;
+   const W=P.ps34w;if(W&&now<W.until&&!busy){S.ty=Math.max(-.6,Math.min(.6,Math.atan2(Math.sin(Math.atan2(W.x-x,W.z-z)-face),Math.cos(Math.atan2(W.x-x,W.z-z)-face))));S.tx=.12;S.until=W.until;S.nx=W.until+.5}
+   else if(now>S.nx){const r=Math.random(),gap=(walk?4:3)+(1-T.en)*4;S.nx=now+(gap+Math.random()*gap)/T.tp;S.ty=0;S.tx=0;S.until=0;
+    if(walk){if(r<.25+.4*T.cu){S.ty=(Math.random()<.5?-1:1)*(.25+.3*T.cu);S.tx=.08;S.until=now+.8+Math.random()*.8;PS34.st.glance++}}
+    else{let peer=null,pd=2.6;if(r<.25+.35*T.so){for(const[,Q]of C){if(Q===P)continue;const q=Q.g.matrixWorld.elements,d=Math.hypot(q[12]-x,q[14]-z);if(d<pd){pd=d;peer=q}}}
+     const yd=Math.hypot(pos.x-x,pos.z-z);
+     if(peer){S.ty=Math.atan2(peer[12]-x,peer[14]-z)-face;S.tx=.05;S.until=now+1.2+Math.random()*1.5;PS34.st.peer++}
+     else if(yd<6&&yd>1.2&&Math.random()<.2+.3*T.cu){S.ty=Math.atan2(pos.x-x,pos.z-z)-face;S.tx=-.02;S.until=now+1+Math.random();PS34.st.you++}
+     else if(Math.random()<.45-.25*T.en){S.ty=(Math.random()-.5)*.3;S.tx=.32+.1*Math.random();S.until=now+1.5+Math.random()*2.5;PS34.st.down++}
+     else{S.ty=(Math.random()<.5?-1:1)*(.2+.4*T.cu*Math.random()+.1);S.tx=(Math.random()-.6)*.12;S.until=now+1.2+Math.random()*2;PS34.st.look++}
+     if(Math.random()<.35+.3*T.en){S.ts=(Math.random()<.5?-1:1)*(.02+.02*T.en);PS34.st.shift++}}
+    S.ty=Math.atan2(Math.sin(S.ty),Math.cos(S.ty));S.ty=Math.max(-.6,Math.min(.6,S.ty))}
+   if(now>S.until){S.ty=0;S.tx=0}
+   const k=Math.min(1,dt*(2.5+2*T.en));S.hy+=(S.ty-S.hy)*k;S.hx+=(S.tx-S.hx)*k;S.sh+=(S.ts-S.sh)*Math.min(1,dt*1.5);
+   if(Math.abs(S.ty-S.hy)<.004)S.hy=S.ty;if(Math.abs(S.tx-S.hx)<.004)S.hx=S.tx;if(Math.abs(S.ts-S.sh)<.002)S.sh=S.ts;
+   ps34Save(P);const h=P.head.rotation,b=P.b.rotation;
+   if(busy){PS34.st.skip++}else{h.y+=S.hy;h.x+=S.hx}
+   b.z+=S.sh;
+   if(walk){b.x+=T.po*.035;const a=.75+.5*T.en;P.arms[0].rotation.x*=a;P.arms[1].rotation.x*=a}
+   else b.x+=T.po*.02}
+  PS34.ms=performance.now()-t0};
+ const ps34After=()=>{for(let i=0;i<SV.length;i+=7){const P=SV[i],h=P.head.rotation,b=P.b.rotation;h.x=SV[i+1];h.y=SV[i+2];b.x=SV[i+3];b.z=SV[i+4];P.arms[0].rotation.x=SV[i+5];P.arms[1].rotation.x=SV[i+6]}SV.length=0};
+ {const _r=renderer.render;renderer.render=function(s,c){if(s!==scene)return _r.apply(this,arguments);try{ps34Before()}catch(e){SV.length=0;if(!PS34.err)PS34.err=String(e&&e.stack||e)}try{return _r.apply(this,arguments)}finally{try{ps34After()}catch(e){}}}}
+
+ // window-shopping: curious walkers at the edge stop briefly at a stall (game tick, every 0.5 s, near the player only)
+ let wsT=0;const ps34Shop=(dt)=>{if(!PS34.on||!PS34.ws||typeof npcs==='undefined'||typeof idlers==='undefined')return;wsT-=dt;if(wsT>0)return;wsT=.5;const now=performance.now()/1000;
+  const V=[];for(const Q of idlers){if(Q&&Q.g&&Q.g.visible&&(Q.act==='vend'||Q.act==='cook'||Q.act==='staff')&&Math.abs(Q.g.position.x-pos.x)+Math.abs(Q.g.position.z-pos.z)<45)V.push([Q.g.position.x,Q.g.position.z])}
+  if(Array.isArray(window.NOWALK))for(const q of NOWALK){if(q&&(q.era===era||q.era==='all')&&Math.abs(q.x-pos.x)+Math.abs(q.z-pos.z)<45)V.push([q.x,q.z])}if(!V.length)return;
+  for(const n of npcs){if(!n||!n.path||!n.g||!n.g.visible||n.stop>0||n.ev9||n.w8||n.n12||n.my29)continue;const x=n.g.position.x,z=n.g.position.z;if(Math.abs(x-pos.x)+Math.abs(z-pos.z)>40)continue;
+   const T=n.ps34||(n.ps34=ps34Mk(n));if(T.cu<.55||now<(n.ps34c||0))continue;if(Math.random()>.05*T.cu)continue;
+   if(Math.abs(n.lat||0)<.45)continue;const ry=n.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry);
+   let best=null,bd=4.5;for(const q of V){const dx=q[0]-x,dz=q[1]-z,d=Math.hypot(dx,dz);if(d<bd&&d>.8){const c=(fx*dx+fz*dz)/d;if(c<.8&&c>-.6){bd=d;best=q}}}if(!best)continue;
+   const st=1.5+1.3*T.cu*Math.random();n.stop=st;n.ps34c=now+40;n.ps34w={x:best[0],z:best[1],until:now+st};PS34.st.shop++}};
+ if(typeof emo9Tick==='function'){const _e=emo9Tick;emo9Tick=function(dt,t){_e.apply(this,arguments);try{ps34Shop(dt)}catch(e){if(!PS34.err)PS34.err=String(e&&e.stack||e)}}}
+ PS34.sum=()=>({...PS34.st,n:PS34.n,ms:+PS34.ms.toFixed(3),err:PS34.err||''});}
