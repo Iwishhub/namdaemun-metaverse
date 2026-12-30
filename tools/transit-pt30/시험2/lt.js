@@ -1,0 +1,1 @@
+const H=require('./scripts/h.js');(async()=>{const o={base296:[],devpt:[]};for(const k of['base296','devpt','devpt','base296']){const G=await H.open('/tmp/w/'+k+'/index.html',{w:500,h:320});o[k].push(G.lt);if(G.errs.length)console.log(k,G.errs.slice(0,3));await G.close()}console.log(JSON.stringify(o))})();

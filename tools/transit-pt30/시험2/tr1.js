@@ -1,0 +1,1 @@
+(()=>{const T=PT30.UG.Z.tr;UG=PT30.UG;window.TS=(s,g)=>SIM(s,(q)=>{inTick(.05,performance.now()/1000);return g&&g(q)});UG.go('tr',0,.1,0);TS(3);heading=Math.PI/2;yaw=-Math.PI/2+.4;pitch=.12;return JSON.stringify({se:String(window.SE||''),k:T.k,i:T.i,u:T.u,ps:T.ps.length,P:T.ps.filter(p=>p.P).length})})()

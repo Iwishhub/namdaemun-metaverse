@@ -120,3 +120,133 @@
 한국은행앞|Bank of Korea|韓国銀行前|韩国银行前
 프레이저플레이스남대문|Fraser Place Namdaemun|フレイザープレイス南大門|辉盛阁南大门
 회현|Hoehyeon|会賢|会贤
+오라이!|All aboard, go!|オーライ！|发车啦！
+남대문로|Namdaemun-ro|南大門路|南大门路
+세종대로|Sejong-daero|世宗大路|世宗大路
+퇴계로|Toegye-ro|退渓路|退溪路
+전차 정류장|Streetcar stop|路面電車停留所|电车站
+버스 정류장|Bus stop|バス停|公交车站
+전차|Streetcar|路面電車|电车
+{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨을 누르세요|You boarded {0} as a passenger and took a free seat. Press the bell to get off|{0}に乗客として乗り、空いた席に座りました。降りるときはベルを押してください|您已作为乘客登上{0}并坐在空位上。下车请按铃
+{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨(F)을 누르세요|You boarded {0} as a passenger and took a free seat. Press the bell (F) to get off|{0}に乗客として乗り、空いた席に座りました。降りるときはベル(F)を押してください|您已作为乘客登上{0}并坐在空位上。下车请按铃(F)
+전차는 전차 정류장에서만 탈 수 있어요|You can board streetcars only at streetcar stops|路面電車は停留所でだけ乗れます|电车只能在电车站上车
+버스는 정류장에서만 탈 수 있어요|You can board buses only at bus stops|バスはバス停でだけ乗れます|公交车只能在车站上车
+전차 타기|Board the streetcar|路面電車に乗る|乘坐电车
+밖에서 보기|View from outside|外から見る|从外面看
+자리에서 보기|View from my seat|席から見る|从座位看
+동작|Dongjak|銅雀|铜雀
+이촌|Ichon|二村|二村
+신용산|Sinyongsan|新龍山|新龙山
+삼각지|Samgakji|三角地|三角地
+숙대입구|Sookmyung Women's Univ.|淑大入口|淑大入口
+충무로|Chungmuro|忠武路|忠武路
+동대문역사문화공원|Dongdaemun History & Culture Park|東大門歴史文化公園|东大门历史文化公园
+혜화|Hyehwa|恵化|惠化
+4호선 열차 안|Inside a Line 4 train|4号線の車内|4号线列车内
+새벽 도매, 낮 소매, 밤 야시장|Wholesale at dawn, retail by day, night market after dark|明け方は卸、昼は小売、夜は夜市|凌晨批发，白天零售，夜晚夜市
+걸어서 5분, 국보를 만나요|A national treasure, 5 minutes on foot|歩いて5分、国宝に会える|步行5分钟，邂逅国宝
+칼칼한 한 냄비 어때요|How about a spicy pot?|ピリ辛の一鍋はいかが|来一锅香辣炖鱼吧
+손잡이를 잡아요|Hold the strap|つり革を持ちましょう|请握好扶手
+서서 갈 때는 꼭|Always, when standing|立つときは必ず|站立时务必
+임산부 배려석|Seat for expectant mothers|妊婦優先席|孕妇爱心座
+비워 두면 마음이 채워져요|Leave it free, fill a heart|空けておくと心が満たされます|空出座位，温暖人心
+책 읽는 칸|The reading car|本を読む車両|阅读车厢
+한 정거장에 한 쪽|One page per stop|一駅に一ページ|一站一页
+남산 산책|A walk on Namsan|南山さんぽ|南山散步
+회현역에서 천천히|Slowly, from Hoehyeon|会賢駅からゆっくり|从会贤站慢慢走
+옛 전차 이야기|The old streetcars|昔の路面電車の話|旧电车的故事
+1968년까지 달렸어요|They ran until 1968|1968年まで走りました|一直运行到1968年
+한강을 건너요|Across the Han River|漢江を渡ります|跨越汉江
+이촌과 동작 사이, 창밖을 보세요|Look out between Ichon and Dongjak|二村と銅雀の間、窓の外をどうぞ|二村至铜雀之间，请看窗外
+교통약자석|Priority seats|優先席|爱心专座
+{0}호차|Car {0}|{0}号車|{0}号车厢
+다음 역은 {0}역입니다|The next stop is {0}|次は{0}駅です|下一站是{0}站
+이번 역은 {0}역입니다|This stop is {0}|この駅は{0}駅です|本站是{0}站
+지금 한강을 건너고 있습니다|Now crossing the Han River|ただいま漢江を渡っています|正在跨越汉江
+진접 방면|For Jinjeop|榛接方面|榛接方向
+오이도 방면|For Oido|烏耳島方面|乌耳岛方向
+4호선 열차에 탔어요. 안을 걸어 다니고, {0} 방면으로 갑니다|You are on a Line 4 train for {0}. Feel free to walk around|4号線の{0}方面行きに乗りました。車内を歩き回れます|您已登上开往{0}方向的4号线列车，可在车内走动
+진접|Jinjeop|榛接|榛接
+오이도|Oido|烏耳島|乌耳岛
+회현역에 내렸어요|You got off at Hoehyeon Station|会賢駅で降りました|已在会贤站下车
+{0}역에서 반대 방향 열차로 갈아탔어요. 이 메타버스에서는 회현역에서만 밖으로 나갈 수 있어요|You changed to the opposite train at {0}. In this metaverse, only Hoehyeon Station has a way out|{0}駅で反対方向の電車に乗り換えました。このメタバースで外に出られるのは会賢駅だけです|已在{0}站换乘反方向列车。在这个元宇宙中只有会贤站可以出站
+이 메타버스의 노선은 여기까지라, 같은 열차가 되돌아갑니다|The line ends here in this metaverse, so the train turns back|このメタバースの路線はここまでなので、同じ電車が折り返します|本元宇宙的线路到此为止，列车将原路返回
+창밖으로 한강이 보여요. 이촌과 동작 사이 다리를 건너는 중입니다|You can see the Han River. We are on the bridge between Ichon and Dongjak|窓の外に漢江が見えます。二村と銅雀の間の橋を渡っています|窗外可以看到汉江，列车正驶过二村与铜雀之间的大桥
+{0}역입니다. 내리실 문은 {1}입니다|{0}. The doors are on the {1}|{0}駅です。お出口は{1}側です|{0}站到了，请从{1}车门下车
+왼쪽|left|左|左侧
+오른쪽|right|右|右侧
+지금 문자가 너무 많이 와요|So many messages right now|今メッセージがたくさん来てて|现在消息太多了
+회현역 다 왔나요?|Are we at Hoehyeon yet?|もう会賢駅ですか？|到会贤站了吗？
+음냐… 내릴 역 지났나?|Mm… did I miss my stop?|むにゃ… 乗り過ごした？|嗯… 坐过站了吗？
+이 부분이 제일 재미있어요|This is the best part|ここが一番面白いんです|这段最有意思
+한 정거장에 한 쪽씩 읽어요|I read one page per stop|一駅に一ページずつ読みます|我每站读一页
+이 노래 정말 신나요|This song is so upbeat|この曲、本当にノリがいい|这首歌真带劲
+아, 저 부르셨어요?|Oh, did you call me?|あ、呼びました？|啊，您叫我吗？
+남대문시장 갈치조림 먹으러 가요|Off to Namdaemun Market for braised cutlassfish|南大門市場へ太刀魚の煮付けを食べに|去南大门市场吃炖带鱼
+창밖에 아무것도 안 보이네요|Nothing to see outside|外は何も見えませんね|窗外什么都看不到
+시장에 가면 꽃도 봐요|Let's see the flowers at the market too|市場に行ったら花も見よう|到市场也去看看花吧
+오늘 뭐 먹을까요?|What shall we eat today?|今日は何を食べよう？|今天吃什么？
+손잡이 꼭 잡으세요|Hold on to the strap|つり革をしっかり|请抓好扶手
+퇴근길은 늘 붐벼요|Always crowded after work|帰りはいつも混みます|下班路上总是很挤
+무슨 생각을 했더라…|What was I thinking…|何を考えてたっけ…|我刚才在想什么来着…
+젊은 사람이 말도 걸어 주고, 고마워요|How kind of you to talk to me|若い人が話しかけてくれて、ありがとう|年轻人还来搭话，谢谢你
+나는 숭례문 앞에서 전차도 타 봤지|I once rode the streetcar by Sungnyemun|私は崇礼門の前で路面電車にも乗ったよ|我还在崇礼门前坐过电车呢
+아이고, 다리야…|Oh, my legs…|ああ、足が…|哎哟，我的腿…
+와, 한강이다!|Wow, the Han River!|わあ、漢江だ！|哇，汉江！
+자리 양보하기|Offer my seat|席を譲る|让座
+두고 내린 가방 줍기|Pick up the forgotten bag|忘れ物のかばんを拾う|捡起遗落的包
+두고 내린 가방을 주웠어요. 회현역 대합실 고객안내센터에 맡겨 주세요|You found a forgotten bag. Take it to the information centre in Hoehyeon's concourse|忘れ物のかばんを拾いました。会賢駅コンコースの案内センターに届けてください|捡到了遗落的包，请交到会贤站大厅的服务中心
+일어나기|Stand up|立つ|起身
+교통약자석에 잠깐 앉기|Sit in a priority seat for a moment|優先席に少し座る|在爱心专座稍坐
+앉기|Sit|座る|坐下
+임산부 배려석이에요. 꼭 필요한 사람이 오면 비워 주세요|This seat is for expectant mothers. Please give it up when needed|妊婦優先席です。必要な方が来たら譲ってください|这是孕妇爱心座，有需要的人来时请让座
+손잡이 잡기|Hold a strap|つり革を持つ|抓扶手
+말 걸기|Say hello|話しかける|搭话
+깜짝 공연 열기|Start a flash show|サプライズ公演をする|来场快闪表演
+손 놓고 균형 잡기|Balance with no hands|手放しでバランス|放手保持平衡
+흔들리는 쪽 반대로 몸을 기울이세요 (A, D 또는 왼쪽, 오른쪽)|Lean against the sway (A, D or left, right)|揺れと反対に体を傾けて (A, D または左右)|向摇晃的反方向倾身 (A、D 或左右)
+회현역 쪽으로 건너뛰기|Skip ahead to Hoehyeon|会賢駅の手前へスキップ|跳到会贤站附近
+다음 역이 회현역인 곳으로 건너뛰었어요|Skipped ahead. The next stop is Hoehyeon|次が会賢駅のところへスキップしました|已跳过，下一站就是会贤站
+고마워요, 복 받을 거예요!|Thank you, bless you!|ありがとう、いいことがありますよ！|谢谢，好人有好报！
+와, 공연이다!|Wow, a show!|わあ、公演だ！|哇，有表演！
+깜짝 공연! 승객들이 박수를 쳐요|Flash show! The passengers clap along|サプライズ公演！乗客が拍手しています|快闪表演！乘客们在鼓掌
+{0}초 버티기|Hold on for {0}s|あと{0}秒|坚持{0}秒
+대단해요! 손잡이 없이 10초를 버텼어요|Amazing! 10 seconds with no hands|すごい！つり革なしで10秒耐えました|太厉害了！不扶扶手坚持了10秒
+앗, 휘청! 다음엔 손잡이를 잡아요|Whoa! Hold a strap next time|おっと！次はつり革を持ちましょう|哎呀，差点摔倒！下次抓好扶手吧
+호떡 한 입|A bite of hotteok|ホットクを一口|来一口糖饼
+겨울 시장의 맛|The taste of a winter market|冬の市場の味|冬日市场的味道
+꽃 도매상가|Flower wholesale arcade|花の卸売商街|鲜花批发商场
+새벽 3시에 문을 여는 꽃밭|A garden that opens at 3 a.m.|午前3時に開く花畑|凌晨三点开门的花园
+600년을 지켜 온 문|A gate that has stood for 600 years|600年を守ってきた門|守护600年的城门
+없는 것 빼고 다 있어요|Everything except what isn't here|ないもの以外は何でもあります|除了没有的，什么都有
+계단으로 한 층|One floor by stairs|階段で一階分|走一层楼梯
+오늘의 건강 한 걸음|A healthy step today|今日の健康の一歩|今天的健康一步
+4호선 이야기|The Line 4 story|4号線の話|4号线的故事
+1985년 회현역이 열렸어요|Hoehyeon Station opened in 1985|1985年に会賢駅が開業しました|会贤站于1985年开通
+밤의 숭례문도 만나 보세요|See Sungnyemun by night too|夜の崇礼門にも会いに|也来看看夜晚的崇礼门
+승강장|Platform|ホーム|站台
+대합실|Concourse|コンコース|站厅
+문이 열립니다.|Doors opening.|ドアが開きます。|开门请注意。
+{0}으로 갑니다|Going to: {0}|{0}へ参ります|前往{0}
+잠깐 쉬었다 가요|Take a little break|ちょっと休んでいこう|歇一会儿再走吧
+여기 앉으면 바람이 시원해요|There's a nice breeze here|ここは風が涼しいんです|坐在这里风很凉快
+친구를 기다리는 중이에요|I'm waiting for a friend|友だちを待っています|我在等朋友
+계단에 앉아 쉬기|Sit on the stairs|階段に座って休む|坐在台阶上休息
+밟으면 소리가 나요|Step on it to play|踏むと音が鳴ります|踩上去会发出声音
+회현 지하 무대|Hoehyeon Underground Stage|会賢地下ステージ|会贤地下舞台
+나, 회현역 왔어요!|I'm at Hoehyeon Station!|会賢駅に来たよ！|我来会贤站啦！
+여기 서세요|Stand here|ここに立って|请站在这里
+박수 보내기|Applaud|拍手を送る|鼓掌
+고맙습니다! 한 곡 더 할게요|Thank you! One more song|ありがとう！もう一曲|谢谢！再来一首
+음악에 맞춰 춤추기|Dance to the music|音楽に合わせて踊る|随音乐起舞
+기념사진 찍기|Take a souvenir photo|記念写真を撮る|拍纪念照
+찰칵! 회현역에 온 기념사진을 찍었어요|Click! A souvenir photo from Hoehyeon Station|カシャ！会賢駅の記念写真を撮りました|咔嚓！在会贤站拍了纪念照
+주운 가방 맡기기|Hand in the bag|拾ったかばんを届ける|交还捡到的包
+고객안내센터: 고맙습니다. 가방 주인이 방금 찾으러 온대요!|Information centre: Thank you. The owner is on the way!|案内センター: ありがとうございます。持ち主がすぐ取りに来ます！|服务中心：谢谢您，失主马上就来取！
+음료 고르며 구경하기|Browse the drinks|飲み物を見て選ぶ|看看饮料
+식혜가 있네!|They have sikhye!|シッケがある！|有甜米露！
+따뜻한 유자차 어때?|How about warm yuja tea?|温かい柚子茶はどう？|来杯热柚子茶怎么样？
+오늘은 시원한 보리차!|Cold barley tea today!|今日は冷たい麦茶！|今天喝冰大麦茶！
+계단을 걸어서 내려가요|Walk down the stairs|階段を歩いて下ります|请走楼梯下去
+진접 방면은 명동, 오이도 방면은 서울역이 다음 역입니다. 열차가 오가는 간격과 역 사이 시간은 놀이에 맞춰 줄였습니다.|Next stops: Myeong-dong for Jinjeop, Seoul Station for Oido. Train intervals and running times are shortened for play.|次の駅は榛接方面が明洞、烏耳島方面がソウル駅です。運行間隔と所要時間は遊びに合わせて短くしています。|榛接方向下一站是明洞，乌耳岛方向下一站是首尔站。发车间隔和行驶时间为游戏缩短。
+문이 열리면 걸어서 탈 수 있어요. 열차 안을 돌아다닐 수 있고, 밖으로 나가는 역은 회현역뿐입니다.|Walk in when the doors open. You can move around the train, and only Hoehyeon has a way out.|ドアが開いたら歩いて乗れます。車内を歩き回れ、外に出られるのは会賢駅だけです。|车门打开后可步行上车并在车内走动，只有会贤站可以出站。

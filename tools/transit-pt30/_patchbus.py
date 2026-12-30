@@ -1,0 +1,59 @@
+p='/tmp/w/pt30/c_bus.js';s=open('/tmp/w/pt30/_c_bus_v292.js',encoding='utf8').read()
+def r(a,b,c=1):
+    global s
+    assert s.count(a)==c,(s.count(a),a[:90]); s=s.replace(a,b)
+r("for(const z of[-1,1])T.b(0,.86,z*(W-.02),10.6,.92,.05,'#fff');","T.b(0,.86,-(W-.02),10.6,.92,.05,'#fff');for(const[a,b]of[[-5.3,0],[1.5,3.8],[4.8,5.3]])T.b((a+b)/2,.86,W-.02,b-a,.92,.05,'#fff');")
+r("for(const x of[-4.5,-3,-1.5,0,1.5,3.1,4.9])T.b(x,2.05","for(const x of[-4.5,-3,-1.5,-.04,1.54,3.1,3.76,4.86])T.b(x,2.05")
+r("for(const z of[-1,1])Q.b(0,1.36,z*(W+.005),10.6,.1,.02,'#f4f4f0');","Q.b(0,1.36,-(W+.005),10.6,.1,.02,'#f4f4f0');for(const[a,b]of[[-5.3,0],[1.5,3.8],[4.8,5.3]])Q.b((a+b)/2,1.36,W+.005,b-a,.1,.02,'#f4f4f0');")
+i=s.index(" for(const x of[4.25,.75]){const w=x>2?1.1:1.5;Q.b");j=s.index("\n",i)
+s=s[:i]+""" const DA=new Box3(),DB=new Box3();for(const[x,w]of[[4.3,1.0],[.75,1.5]]){Q.b(x,2.4,W,w+.1,.1,.06,'#2a2e32');Q.b(x,.42,W-.1,w,.06,.3,'#e8b422');for(const o of[-1,1])Q.cy(x+o*(w/2-.06),1.5,W-.16,.018,1.5,'#e8c23a');for(const o of[-1,1]){const D=o<0?DA:DB,m=x+o*w/4,h=w/2-.02;for(const e of[-1,1])D.b(m+e*(h/2-.03),1.4,W+.01,.06,1.92,.04,'#2a2e32');D.b(m,2.33,W+.01,h,.07,.04,'#2a2e32');D.b(m,.5,W+.01,h,.1,.04,'#2a2e32');D.b(m,1.42,W+.012,h-.1,1.74,.012,'#8fb3c4')}}"""+s[j:]
+r("Q.b(4.55,1.0,-.62,.5,.6,.5,'#2b2f33');","Q.b(3.8,.86,-.62,.5,.12,.5,'#2b2f33');Q.b(3.55,1.3,-.62,.1,.8,.48,'#2b2f33');Q.b(4.85,1.05,-.62,.4,.7,.9,'#2b2f33');Q.cy(4.55,1.32,-.62,.2,.03,'#17181a','y',12);Q.b(3.35,1.3,-.62,.03,1.6,1.1,'#7f8a92');Q.b(3.62,1.1,.15,.22,1.0,.2,'#e8c23a');")
+r("for(const z of[-1,1])V.b(0,2.05,z*(W-.05),9.9,1.3,.02,'#fff');","V.b(0,2.05,-(W-.05),9.9,1.3,.02,'#fff');for(const[a,b]of[[-4.95,0],[1.5,3.8],[4.8,4.95]])V.b((a+b)/2,2.05,W-.05,b-a,1.3,.02,'#fff');")
+r("return{T:T.geo(),Q:Q.geo(),V:V.geo()}})();","return{T:T.geo(),Q:Q.geo(),V:V.geo(),A:DA.geo(),B:DB.geo()}})();")
+r("seats:BUS_SEATS.slice(0,8),seatY:1.34,glassI:2});c.ptb={pm,l};setRoute(c,'472')}","seats:SEATN,seatY:1.34,glassI:2});c.ptb={pm,l};c.k30=KND.bus;c.dA=new THREE.Mesh(BG.A,BQ);c.dB=new THREE.Mesh(BG.B,BQ);g.add(c.dA,c.dB);folk(c);setRoute(c,'472')}")
+r("function dressBus(c){","""// ---- 탈것마다 문 자리와 바닥 높이, 자리 목록. 0번은 운전석(이용자는 앉을 수 없음) ----
+const SEATN=[[3.8,-.62],...BUS_SEATS.slice(1)],STAND=[[2.0,.3,1],[.9,-.32,-1],[-.8,.3,1],[-2.2,-.32,-1],[3.0,-.1,1]];
+const KND={bus:{i:4.3,o:.75,w:1.25,f:.47},bus70:{i:.6,o:.6,w:1.2,f:.35,D:1},bus50:{i:1.9,o:1.9,w:1.15,f:.3,D:1},tram:{i:3.4,o:-3.4,w:1.1,f:.35}};
+// 안에 탄 사람: 한 대에 그리기 한 번. 타고 내리면 다시 만든다
+function folk(c){const n=c.g.userData.seats.length,e=c.era||'now';c.oc=[];c.sd=[];c.oc[0]=Object.assign(mkL(e),{t:e==='now'?'#2f4a7a':'#3a4636',cap:e==='now'?null:'#2a2f3a',z:false,f:false});for(let i=1;i<n;i++)c.oc[i]=Math.random()<.52?mkL(e):null;for(let i=0;i<STAND.length;i++)c.sd[i]=Math.random()<.25?mkL(e):null;c.fk=new THREE.Mesh(new THREE.BufferGeometry(),BQ);c.fk.visible=false;c.g.add(c.fk);c.fd=1}
+function folkGeo(c){c.fd=0;const B=new Box3(),k=c.k30,ST=c.g.userData.seats,tr=c.g.userData.tram;c.oc.forEach((L,i)=>{if(!L||L.me||i===0&&c.driven)return;fig(B,ST[i][0]-(tr&&!i?0:.08),k.f,ST[i][1],0,L,i?'sit':tr?'stand':'drive')});c.sd.forEach((L,i)=>{if(!L)return;const q=STAND[i];fig(B,q[0],k.f,q[1],q[2]>0?-Math.PI/2:Math.PI/2,L,'strap')});
+ if(k.D){const L=c.cd||(c.cd=Object.assign(mkL(c.era),{f:k===KND.bus70,t:'#3f5f8a',b:'#2a3550',cap:'#3f5f8a',h:'#1b1716',a:'lap',z:false}));fig(B,k.i-.75,k.f,.55,-Math.PI/2,L,'stand')}
+ c.fk.geometry.dispose();c.fk.geometry=B.geo();c.fk.geometry.computeBoundingSphere()}
+const seatFree=c=>{const L=[];for(let i=1;i<c.oc.length;i++)if(!c.oc[i])L.push(i);return L},sitIn=(c,L)=>{const F=seatFree(c);if(F.length)c.oc[R1(F)]=L;else{const G=[0,1,2,3,4].filter(i=>!c.sd[i]);if(!G.length)return false;c.sd[R1(G)]=L}c.fd=1;return true},getOut=c=>{const L=[];c.oc.forEach((q,i)=>{if(i&&q&&!q.me)L.push([c.oc,i])});c.sd.forEach((q,i)=>{if(q)L.push([c.sd,i],[c.sd,i])});if(!L.length)return null;const[a,i]=R1(L),q=a[i];a[i]=null;c.fd=1;return q};
+const TRN=c=>!!(c&&c.g&&(c.k30||/^bus|^tram/.test(c.g.userData.kind||'')||c.g.userData.tram));PT30.isTransit=TRN;
+function dressBus(c){""")
+r("for(const S of p.ptS||[])if(S.s>=s-.6&&dir>0)out.push([S,base+S.s-s]);","for(const S of svL(p,c,dir))if((S.s-s)*dir>=-.6)out.push([S,base+(S.s-s)*dir]);")
+r("function ahead(c,max=6,lim=700){","const NOL=[],svL=(p,c,dir)=>{if(!c||!c.era||c.era==='now')return dir>0?p.ptS||NOL:NOL;const L=p.ptE;return L?L.filter(S=>S.era===c.era&&S.dir===dir&&S.tram===!!(c.g&&c.g.userData.tram)):NOL};\nfunction ahead(c,max=6,lim=700){")
+r("const e=dir>0?1:0;base+=dir>0?p.L-s:s;","const e=dir>0?1:0;base+=dir>0?p.L-s:s;if(p.tram){s=dir>0?p.L:0;dir=-dir;continue}")
+r("const pull=c=>{let k=0,d=0,po=0;for(const S of c.path.ptS){if(!S.po||!S.r.includes(c.rt)&&c.ptS!==S)continue;const R=12+S.po*2.6,x=S.s-c.s,","const pull=c=>{let k=0,d=0,po=0;for(const S of svL(c.path,c,c.dir)){if(!S.po||S.r&&!S.r.includes(c.rt)&&c.ptS!==S)continue;const R=12+S.po*2.6,x=(S.s-c.s)*c.dir,")
+r("if(!c.ptb||!c.path.ptS||c.dir<0||era!=='now')return r;","if(!c.k30||(c.era||'now')!==era||!svL(c.path,c,c.dir).length)return r;")
+r("const STAY=9;","const STAY=11;")
+i=s.index("{const _n=netTgt;");m="return Math.min(t,Math.max(.7,d*.75))}return t}}";j=s.index(m,i)+len(m)
+s=s[:i]+"""{const _n=netTgt;netTgt=function(c,hl,x,z,dx,dz){let t=_n(c,hl,x,z,dx,dz);if(!c.k30||(c.era||'now')!==era||!c.path)return t;const L=svL(c.path,c,c.dir);if(!L.length&&!c.ptS)return t;const now=NOW();
+  if(c.ptS){const S=c.ptS;if(now<c.ptU||now<S.at+STAY+12&&S.w.some(P=>P.bc===c&&(P.st==='board'||P.st==='off'&&P.k<2)))return 0;c.ptDone=S;S.bus=null;c.ptL=S;c.ptS=null;if(c.era==='1970'&&Math.hypot(S.x-pos.x,S.z-pos.z)<24)try{say(TC('오라이!'),LANG,1.15)}catch(e){}return t}
+  for(const S of L){if(S===c.ptDone||S.bus&&S.bus!==c||S.r&&!S.r.includes(c.rt)&&!(ride&&ride.pt===c))continue;const d=(S.s-c.s)*c.dir;if(d<-1.2||d>45)continue;if(d<.35&&(c.v||0)<1){c.ptS=S;c.ptU=now+STAY;S.bus=c;S.at=now;onStop(c,S);return 0}c.ptN=d<18?.95:0;return Math.min(t,Math.max(.7,d*.75))}c.ptN=0;return t}}"""+s[j:]
+r("if(o.ptb&&o.path!==p)o.ptDone=null;","if(o.k30&&o.path!==p)o.ptDone=null;")
+i=s.index("{const _s=netSpawn;netSpawn=function(c){if(c.ptb");j=s.index("\n",i)
+s=s[:i]+"""{const _p=netPick;netPick=function(o,opts){const z=o.pl&&o.pl.get(o.path);return z&&opts.includes(z)?z:_p.apply(this,arguments)}}
+// 어느 들머리에서 어떤 길로 돌아야 그 정류장에 닿는지(한 번만 셈)
+const planTo=n=>{if(n.pln)return n.pln;n.pln=[];const D=n.dir||1;for(const e of GIN){if(e.p.tram||!e.p.nx)continue;const Q=[[e.p,e.dir,new Map()]],V=new Set([e.p.nm+e.p.L+e.dir]);let f=null;while(Q.length&&!f){const[p,d,m]=Q.shift();if(p===n.p&&d===D){f=m;break}if(m.size>8)continue;for(const o of p.nx[d>0?1:0]||[]){const k=o.p.nm+o.p.L+o.dir;if(V.has(k))continue;V.add(k);const m2=new Map(m);m2.set(p,o);Q.push([o.p,o.dir,m2])}}if(f)n.pln.push([e,f])}return n.pln};
+{const _s=netSpawn;netSpawn=function(c){if(!c.k30||c.g.userData.tram||(c.era||'now')!==era)return _s(c);const K=GIN.slice(),n=PT30.near2;c.pl=null;c.want=n&&!n.tram&&!cars.some(b=>b!==c&&b.k30&&b.want===n&&b.out==null&&b.ptL!==n)?n:null;let F=[],PL=null;if(c.want){F=era==='now'?K.filter(e=>gS(e).includes(n)):[];if(!F.length){PL=planTo(n);const m=Math.min(...PL.map(q=>q[1].size));PL=PL.filter(q=>q[1].size<=m+1);F=PL.map(q=>q[0])}if(!F.length){n.nog=1;c.want=null}}if(!F.length&&era==='now')F=K.filter(e=>gS(e).length);if(F.length){GIN.length=0;GIN.push(...F)}_s(c);GIN.length=0;GIN.push(...K);if(c.out==null){if(PL){const q=PL.find(q=>q[0].p===c.path&&q[0].dir===c.dir);c.pl=q?q[1]:null}c.ptDone=null;c.ptS=null;if(c.ptb)pickRoute(c)}}}"""+s[j:]
+r("(k===0&&c.nxt&&o.includes(c.nxt))?c.nxt:","(k===0&&c.nxt&&o.includes(c.nxt))?c.nxt:c.pl&&o.includes(c.pl.get(p))?c.pl.get(p):")
+i=s.index("// ---- 기다리는 사람: 쉼터마다");j=s.index("PT30.TICK.push((dt,t)=>{if(era!=='now')return;peopleTick(dt);")
+s=s[:i]+open('/tmp/w/pt30/people.js',encoding='utf8').read()+s[j:]
+r("PT30.TICK.push((dt,t)=>{if(era!=='now')return;peopleTick(dt);","PT30.TICK.push((dt,t)=>{busTick(dt);peopleTick(dt);if(era!=='now')return;")
+i=s.index("function boardable(){");j=s.index("\nconst nextS=",i)
+s=s[:i]+"""function boardable(){if(drive||ride||crash||race||window.__in||pos.y>.5)return null;let b=null,bd=5.2;for(const c of cars){if(!c.k30||!c.ptS||c.driven||!c.g.visible||NOW()>c.ptU-.6&&!c.ptS.w.some(P=>P.bc===c&&P.st==='board'))continue;const l=toCarLocal(c.g,pos.x,pos.z),d=Math.max(0,Math.abs(l[0])-c.g.userData.len/2)+Math.abs(l[1])-1.25;if(d<bd&&d>-1){bd=d;b=c}}return b}
+const vname=c=>c.g.userData.tram?TC('전차'):c.rt?TCF('{0}번 버스',c.rt):TC('버스');
+function board(c){let F=seatFree(c);if(!F.length){const i=1+Math.floor(Math.random()*(c.oc.length-1)),L=c.oc[i];c.oc[i]=null;const k=[0,1,2,3,4].find(k=>!c.sd[k]);if(k!=null)c.sd[k]=L;F=[i]}const seat=R1(F);c.oc[seat]={me:1};c.fd=1;ride={id:'',seat,pt:c,want:0};c.ptU=Math.max(c.ptU,NOW()+1.5);pos.x=c.g.position.x;pos.z=c.g.position.z;pos.y=0;vy=0;if(tour)tour.follow=false;closeCard();const n=nextS(c);toast(TCF(COARSE?'{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨을 누르세요':'{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨(F)을 누르세요',vname(c)));chime([[72,.1],[76,.1],[79,.2]],.6);PT30.n.board=(PT30.n.board||0)+1;try{mpSend(true)}catch(e){}if(n)ride.say=NOW()+4}"""+s[j:]
+r("function alight(msg){const c=ride&&ride.pt;if(!c)return;","function alight(msg){const c=ride&&ride.pt;if(!c)return;c.oc[ride.seat]=null;c.fd=1;")
+r("if(era!=='now'||c.out!=null||!g.visible){alight","if((c.era||'now')!==era||c.out!=null||!g.visible){alight")
+r("const t='🚌 '+TCF('{0}번 버스 타기',boardC.rt)","const t=(boardC.g.userData.tram?'🚋 ':'🚌 ')+(boardC.rt?TCF('{0}번 버스 타기',boardC.rt):TC(boardC.g.userData.tram?'전차 타기':'버스 타기'))")
+r("return}_h();if(ride&&ride.pt){","return}_h();if(!drive&&!ride&&!rideHint&&!driveHint)stopHint();if(ride&&ride.pt){")
+r("{const _h=driveHintTick;driveHintTick=function(){boardC=boardable();","""// 버스와 전차는 운전할 수 없다: 운전할 차를 찾을 때 뺀다(전차 정시 운행 놀이는 놀이 안에서만 따로 부른다)
+{const _c=carAt;carAt=function(){const L=[];for(const c of cars)if(TRN(c)&&c.g.visible){L.push(c);c.g.visible=false}try{return _c.apply(this,arguments)}finally{for(const c of L)c.g.visible=true}}}
+let shT=0;function stopHint(){if(NOW()<shT||pos.y>.5||window.__in||crash||race)return;for(const c of cars){if(!c.k30||!c.g.visible||c.out!=null||c.ptS)continue;const l=toCarLocal(c.g,pos.x,pos.z);if(Math.abs(l[0])<6&&Math.abs(l[1])<3.4&&(c.v||0)<1.5){shT=NOW()+45;toast(TC(c.g.userData.tram?'전차는 전차 정류장에서만 탈 수 있어요':'버스는 정류장에서만 탈 수 있어요'));return}}}
+{const _h=driveHintTick;driveHintTick=function(){boardC=boardable();""")
+r("function arrived(c,S){","function arrived(c,S){if(c.era&&c.era!=='now'&&!ride.want){toast(TCF('이번 정류장은 {0}입니다',TC(S.n)));return}")
+r("// 정류장 카드: E(탭)로",open('/tmp/w/pt30/view.js',encoding='utf8').read()+"// 정류장 카드: E(탭)로")
+open(p,'w',encoding='utf8').write(s)

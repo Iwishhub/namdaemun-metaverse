@@ -1,0 +1,5 @@
+(()=>{const G=(window.__K||0),out=[];const S0=PT30.S.filter((s,i)=>i%3===G);if(PT30.UG.z)PT30.UG.off();setEra('now');for(let i=0;i<2;i++)tickBody();const t0=Date.now();
+for(const S of S0){const p=S.P(0,-.6);pos.set(p[0],0,p[1]);pos.y=0;let on=0;SIM(130,()=>{driveHintTick();if(!ride&&S.bus){toggleDrive()}if(ride){on=1;return false}},.08);if(!on){out.push([S.n,'안 옴']);continue}
+ let c=rideCar()&&ride.pt,lx=0,lz=0,st=0,mx=0,tot=0,why='',n=0;SIM(200,()=>{driveHintTick();if(!ride)return false;const g=c.g.position;if(Math.hypot(g.x-lx,g.z-lz)>.6||c.ptS){lx=g.x;lz=g.z;st=0}else{st+=.08;if(st>mx){mx=st;if(st>20)why=[g.x|0,g.z|0,'bk:'+(c.bk?(c.bk===EMV.amb?'amb':c.bk===EMV.pol?'pol':c.bk.g.userData.kind)+' '+c.bf.toFixed(1):'-'),'gt'+(c.gt||0).toFixed(1),'ln'+c.ln,'sg'+((c.path.sg||[]).filter(q=>q.dir===c.dir&&(q.s-c.s)*c.dir<45&&(q.s-c.s)*c.dir>0).map(q=>sigState(q.J,q.g)))].join(' ')}}tot+=.08},.08);
+ out.push([S.n,c.rt,Math.round(tot)+'s','최대정지 '+Math.round(mx),why]);if(ride)exitRide()}
+return out.map(o=>o.join(' | ')).join('\n')+'\n'+String(window.SE||'')+JSON.stringify(PT30.n)})()
