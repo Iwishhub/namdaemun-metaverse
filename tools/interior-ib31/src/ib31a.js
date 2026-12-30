@@ -14,14 +14,16 @@ function heightOf(b,i,E){const lv=b.lv||(2+Math.floor(hash(b.cx|0,b.cz|0)*4)),in
  if(E==='now')return[Math.max(1,Math.round(b.h/3.3)),3.3];if(E==='1897')return[1,A>700?3.8:2.9];
  if(E==='1950'){if(inM)return r<.3?[2,2.6]:[1,2.7];return b.ruin50?null:[Math.min(Math.max(lv,1),4),3.3]}
  return[inM?Math.min(Math.max(lv,2),4):Math.min(Math.max(lv,1),8),3.3]}
-function doorsOf(E){if(DR[E])return DR[E];const t0=performance.now(),out=[];const c7=E==='1970'&&FP.e70_central;let b7=null;if(c7){let bd=1e9;for(const b of blds){let d=1e9;for(let k=0;k<b.p.length;k++)d=Math.min(d,segDist(c7.px,c7.pz,b.p[k],b.p[(k+1)%b.p.length])[0]);if(d<bd){bd=d;b7=b}}}
- blds.forEach((b,i)=>{const h=heightOf(b,i,E);if(!h)return;const P=b.p,A=Math.abs(areaOf(P)),want=A>2500?3:A>900?2:1,C=[];
+// SP33: ms를 주면 그 시간만큼만 하고 다음에 이어서 한다(다 되기 전엔 null). 시대를 바꾼 첫 장면이 멈추지 않게
+const DRJ={};function doorsOf(E,ms){if(DR[E])return DR[E];if(ms&&E!==era)return null;const J=DRJ[E]||(DRJ[E]={i:0,out:[],ms:0}),t0=performance.now(),out=J.out;const c7=E==='1970'&&FP.e70_central;let b7=null;if(c7){let bd=1e9;for(const b of blds){let d=1e9;for(let k=0;k<b.p.length;k++)d=Math.min(d,segDist(c7.px,c7.pz,b.p[k],b.p[(k+1)%b.p.length])[0]);if(d<bd){bd=d;b7=b}}}
+ const one=(b,i)=>{const h=heightOf(b,i,E);if(!h)return;const P=b.p,A=Math.abs(areaOf(P)),want=A>2500?3:A>900?2:1,C=[];
   for(let k=0;k<P.length;k++){const a=P[k],c=P[(k+1)%P.length],len=Math.hypot(c[0]-a[0],c[1]-a[1]);if(len<1.7)continue;const d=[(c[0]-a[0])/len,(c[1]-a[1])/len];let n=[d[1],-d[0]];const m=[(a[0]+c[0])/2,(a[1]+c[1])/2];if(pip(m[0]+n[0]*.3,m[1]+n[1]*.3,P))n=[-n[0],-n[1]];
    const st=Math.max(.5,Math.min(1,len/10));for(let t=Math.min(.95,len/2);t<=len-Math.min(.95,len/2)+.01;t+=st){const x=a[0]+d[0]*t,z=a[1]+d[1]*t;let q=0;for(const o of[.55,1,1.6,2.4,3.2,4]){if(!free(x+n[0]*o,z+n[1]*o))break;q++}if(q<3)continue;
     const wide=free(x+n[0]*1.1+d[0]*.8,z+n[1]*1.1+d[1]*.8)+free(x+n[0]*1.1-d[0]*.8,z+n[1]*1.1-d[1]*.8);let dp=0;/* 문 안쪽이 얕거나 모서리면 피한다 */for(const o of[.3,.7,1.1,1.6,2.2])if([-.5,0,.5].every(s=>pip(x-n[0]*o+d[0]*s,z-n[1]*o+d[1]*s,P)))dp++;else break;C.push({b,i,x,z,nx:n[0],nz:n[1],k,len,sc:(dp<4?-60+dp*8:0)+q*2+wide*2+Math.min(len,14)*.35-Math.abs(t/len-.5)*3})}}
   C.sort((a,b)=>b.sc-a.sc);const got=[];for(const c of C){if(got.length>=want)break;if(got.some(g=>Math.hypot(g.x-c.x,g.z-c.z)<Math.sqrt(A)*.55))continue;got.push(c)}
-  got.forEach((c,j)=>{c.j=j;c.all=got;c.fl=h[0];c.H=h[1];if(b===b7)c.old7=1;out.push(c)})});
- IB31.n['door'+E]=out.length;IB31.n['doorms'+E]=Math.round(performance.now()-t0);out.set=new Set(out.map(d=>d.b));IB31.n['bld'+E]=out.set.size;return DR[E]=out}
+  got.forEach((c,j)=>{c.j=j;c.all=got;c.fl=h[0];c.H=h[1];if(b===b7)c.old7=1;out.push(c)})};
+ while(J.i<blds.length){one(blds[J.i],J.i);J.i++;if(ms&&performance.now()-t0>ms){J.ms+=performance.now()-t0;return null}}
+ IB31.n['door'+E]=out.length;IB31.n['doorms'+E]=Math.round(J.ms+performance.now()-t0);out.set=new Set(out.map(d=>d.b));IB31.n['bld'+E]=out.set.size;return DR[E]=out}
 IB31.doors=doorsOf;
 // 밖에서 보이는 문: 시대마다 한 가지 모양을 한 번에 그린다
 const DOORG={},DOORM=new THREE.MeshLambertMaterial({vertexColors:true}),OUT=new THREE.Group();OUT.visible=false;scene.add(OUT);const DM={};
