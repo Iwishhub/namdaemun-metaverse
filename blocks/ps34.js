@@ -4,6 +4,8 @@
 //  - standing or sitting (bus and train passengers, shop people, people waiting): the head goes somewhere every few seconds
 //    (a look round, out of the window, down at the hands or the phone, at a neighbour, a short glance at the player), and the
 //    weight shifts now and then; how often and how far follows the temperament;
+//  - a pair talking takes turns: the talker moves a hand (bigger with energy), the listener nods; someone standing alone
+//    now and then checks the watch, a tired one stretches (not children, not keepers at work, not a hand that holds something);
 //  - walking: arm swing and lean follow energy and posture, a curious walker glances at the shops now and then;
 //  - a curious walker in a side lane, passing a stall, floor goods (NOWALK) or a keeper beside it, stops for 1.5-2.8 s and
 //    looks at it (window-shopping; at most once in 40 s each, never in the middle lane).
@@ -14,14 +16,15 @@
 // anthropology: strangers in Korean public transport look out, down or at a phone rather than at each other; staging: a few
 // clear moves read as a person, constant jitter reads as a machine; engineering: nearest N only, nothing kept between frames).
 // Switch off: PS34.on=0. Stats: PS34.sum().
-window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{look:0,down:0,peer:0,you:0,shift:0,glance:0,skip:0,shop:0},ms:0,n:0};
+window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{look:0,down:0,peer:0,you:0,shift:0,glance:0,skip:0,shop:0,talk:0,nod:0,watch:0,stretch:0},ms:0,n:0};
 {let ps34K=0;
  const ps34Rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const ps34Mk=P=>{const r=ps34Rnd(((P.nb3g&&P.nb3g.seed!=null)?P.nb3g.seed:++ps34K)*7919+13);const old=P.age8==='senior',kid=P.age8==='child';
-  return{en:Math.min(1,Math.max(0,r()*.8+.1+(kid?.25:0)-(old?.25:0))),cu:r(),so:r(),po:(r()-.5)*2-(old?.5:0),tp:.75+r()*.6,ph:r()*6}};
+  return{id:(P.nb3g&&P.nb3g.seed!=null)?P.nb3g.seed:ps34K,en:Math.min(1,Math.max(0,r()*.8+.1+(kid?.25:0)-(old?.25:0))),cu:r(),so:r(),po:(r()-.5)*2-(old?.5:0),tp:.75+r()*.6,ph:r()*6}};
  const ps34Skip=P=>P===player||P.star||P.ds14m||P.cer8||P.cer||P.fig||P.eb8&&P.eb8.hero;
- const SV=[];let svN=0,last=0;
- const ps34Save=(P)=>{const h=P.head.rotation,b=P.b.rotation;SV.push(P,h.x,h.y,b.x,b.z,P.arms[0].rotation.x,P.arms[1].rotation.x)};
+ const SV=[];let last=0;const SN=11;
+ const ps34Save=(P)=>{const h=P.head.rotation,b=P.b.rotation,A=P.arms;SV.push(P,h.x,h.y,b.x,b.z,A[0].rotation.x,A[1].rotation.x,A[0].rotation.z,A[1].rotation.z,A[0].el?A[0].el.rotation.x:0,A[1].el?A[1].el.rotation.x:0)};
+ const ps34Held=a=>!a.el||a.el.children.some(c=>c.visible&&c.userData&&c.userData.held);
  const ps34Before=()=>{SV.length=0;if(!PS34.on||typeof NB3R==='undefined')return;const t0=performance.now(),now=t0/1000,dt=Math.min(.1,Math.max(0,now-(last||now)));last=now;
   const cx=camera.position.x,cz=camera.position.z,R2=PS34.R*PS34.R,C=[];
   for(const P of NB3R){if(!P.nb3||!P.g||!P.g.visible||!P.head||!P.b||!P.arms||!P.arms[1])continue;const m=P.g.matrixWorld.elements,dx=m[12]-cx,dz=m[14]-cz,d=dx*dx+dz*dz;if(d<R2&&!ps34Skip(P))C.push([d,P])}
@@ -48,9 +51,24 @@ window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{loo
    if(busy){PS34.st.skip++}else{h.y+=S.hy;h.x+=S.hx}
    b.z+=S.sh;
    if(walk){b.x+=T.po*.035;const a=.75+.5*T.en;P.arms[0].rotation.x*=a;P.arms[1].rotation.x*=a}
-   else b.x+=T.po*.02}
+   else b.x+=T.po*.02;
+   // hands and nods (standing only, never a working keeper, a seated person or a hand that holds something)
+   const A=P.arms,sit=Math.abs(P.legs[0].rotation.x)>.9&&Math.abs(P.legs[1].rotation.x)>.9;
+   if(!walk&&!sit&&A[0].el&&A[1].el&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'){
+    const fa=Math.abs(A[0].el.rotation.x)<=Math.abs(A[1].el.rotation.x)?0:1,a=A[fa];
+    if(P.act==='chat'){// a conversation: find the partner, take turns (4-7 s), the talker moves a hand, the listener nods
+     let Q=S.pq;if(!Q||!Q.g||!Q.g.visible||Q.act!=='chat'||Math.abs(Q.g.position.x-P.g.position.x)+Math.abs(Q.g.position.z-P.g.position.z)>3){Q=null;let bd=2.6;for(const[,O]of C){if(O===P||O.act!=='chat')continue;const d=Math.hypot(O.g.position.x-P.g.position.x,O.g.position.z-P.g.position.z);if(d<bd){bd=d;Q=O}}S.pq=Q}
+     if(Q){const TQ=Q.ps34||(Q.ps34=ps34Mk(Q)),me=T.id<TQ.id,per=4+((T.id+TQ.id)%4),turn=Math.floor((now+(T.id%7))/per)%2===(me?0:1);
+      if(turn&&!ps34Held(a)){const e=.55+.45*T.en,w=Math.sin(now*(2.4+T.tp)+T.ph);a.rotation.x+=-(.25+.25*e)*(.7+.3*w);a.el.rotation.x+=-(.55+.35*e)*(.8+.2*Math.sin(now*3.3+T.ph));a.rotation.z+=(fa?-1:1)*.08*e;if(!S.tk){S.tk=1;PS34.st.talk++}}
+      else{S.tk=0;const n=Math.max(0,Math.sin(now*2.1+T.ph))*Math.max(0,Math.sin(now*.45+T.ph*2));h.x+=.09*n*(.6+.6*T.so);if(n>.5&&!S.nd){S.nd=1;PS34.st.nod++}else if(n<.1)S.nd=0}}}
+    else if(S.g&&now<S.g.until&&!ps34Held(a)){const g=S.g,k2=Math.max(0,Math.min(1,(now-g.t0)/.35,(g.until-now)/.35));
+     if(g.k==='watch'){a.rotation.x+=-.5*k2;a.rotation.z+=(fa?-1:1)*.3*k2;a.el.rotation.x+=-1.6*k2;h.x+=.25*k2}
+     else if(g.k==='stretch'&&!ps34Held(A[1-fa])){A[0].rotation.x+=-2.6*k2;A[1].rotation.x+=-2.6*k2;A[0].el.rotation.x+=-.4*k2;A[1].el.rotation.x+=-.4*k2;h.x+=-.25*k2;b.x+=-.06*k2}}
+    else if(now>(S.gn||(S.gn=now+4+Math.random()*10))){S.gn=now+(10+Math.random()*16)/T.tp;const r=Math.random();
+     if(r<.12+.15*(1-T.en)&&P.age8!=='child'){S.g={k:'stretch',t0:now,until:now+2.2};PS34.st.stretch++}
+     else if(r<.45){S.g={k:'watch',t0:now,until:now+1.8};PS34.st.watch++}}}}
   PS34.ms=performance.now()-t0};
- const ps34After=()=>{for(let i=0;i<SV.length;i+=7){const P=SV[i],h=P.head.rotation,b=P.b.rotation;h.x=SV[i+1];h.y=SV[i+2];b.x=SV[i+3];b.z=SV[i+4];P.arms[0].rotation.x=SV[i+5];P.arms[1].rotation.x=SV[i+6]}SV.length=0};
+ const ps34After=()=>{for(let i=0;i<SV.length;i+=SN){const P=SV[i],h=P.head.rotation,b=P.b.rotation,A=P.arms;h.x=SV[i+1];h.y=SV[i+2];b.x=SV[i+3];b.z=SV[i+4];A[0].rotation.x=SV[i+5];A[1].rotation.x=SV[i+6];A[0].rotation.z=SV[i+7];A[1].rotation.z=SV[i+8];if(A[0].el)A[0].el.rotation.x=SV[i+9];if(A[1].el)A[1].el.rotation.x=SV[i+10]}SV.length=0};
  {const _r=renderer.render;renderer.render=function(s,c){if(s!==scene)return _r.apply(this,arguments);try{ps34Before()}catch(e){SV.length=0;if(!PS34.err)PS34.err=String(e&&e.stack||e)}try{return _r.apply(this,arguments)}finally{try{ps34After()}catch(e){}}}}
 
  // window-shopping: curious walkers at the edge stop briefly at a stall (game tick, every 0.5 s, near the player only)
