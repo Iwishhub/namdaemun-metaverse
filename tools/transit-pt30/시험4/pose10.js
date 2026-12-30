@@ -1,0 +1,1 @@
+(()=>{const T=PT30.UG.Z.tr;T.k='run';T.u=1;T.i=8;T.op=0;T.doors(1);const s=T.free(T.fk,q=>q.t==='sit'&&!q.pri)[2];T.me={k:T.fk,q:s};const q=T.SL[s];yaw=(q.s>0?Math.PI:0)+.55;pitch=.1;TS(2);return 'ok'})()

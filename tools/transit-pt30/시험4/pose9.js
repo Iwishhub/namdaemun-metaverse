@@ -1,0 +1,1 @@
+(()=>{const T=PT30.UG.Z.tr;PT30.UG.go('tr',0,.1,0);T.bye=0;T.rsv=0;T.i=8;T.d=1;T.k='stop';T.u=5;T.op=1;T.ex=1;T.sd=T.side();T.doors(1);T.txt();TS(3);pos.x=T.ox-9.75+2.4;pos.z=T.oz-T.sd*.4;heading=T.sd>0?0:Math.PI;yaw=heading+Math.PI-.5;pitch=.15;TS(2.5);return T.op+' '+T.sd+' '+PT30.UG.acts().map(a=>a[0])})()

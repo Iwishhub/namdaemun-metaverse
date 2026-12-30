@@ -250,3 +250,10 @@
 계단을 걸어서 내려가요|Walk down the stairs|階段を歩いて下ります|请走楼梯下去
 진접 방면은 명동, 오이도 방면은 서울역이 다음 역입니다. 열차가 오가는 간격과 역 사이 시간은 놀이에 맞춰 줄였습니다.|Next stops: Myeong-dong for Jinjeop, Seoul Station for Oido. Train intervals and running times are shortened for play.|次の駅は榛接方面が明洞、烏耳島方面がソウル駅です。運行間隔と所要時間は遊びに合わせて短くしています。|榛接方向下一站是明洞，乌耳岛方向下一站是首尔站。发车间隔和行驶时间为游戏缩短。
 문이 열리면 걸어서 탈 수 있어요. 열차 안을 돌아다닐 수 있고, 밖으로 나가는 역은 회현역뿐입니다.|Walk in when the doors open. You can move around the train, and only Hoehyeon has a way out.|ドアが開いたら歩いて乗れます。車内を歩き回れ、外に出られるのは会賢駅だけです。|车门打开后可步行上车并在车内走动，只有会贤站可以出站。
+{0}역은 남대문 외부 지역이라, 회현역에서 내립니다|{0} Station is outside the Namdaemun area, so you will get off at Hoehyeon Station|{0}駅は南大門の外の地域なので、会賢駅で降ります|{0}站在南大门区域之外，将在会贤站下车
+내리기를 취소했어요|You are staying on the train|降りるのをやめました|已取消下车
+문이 열리면 바로 내려요|You will get off as soon as the doors open|ドアが開いたらすぐ降ります|车门一开就下车
+다음 {0}역에서 문이 열리면 바로 내려요|You will get off when the doors open at {0}|次の{0}駅でドアが開いたらすぐ降ります|到{0}站开门后立即下车
+여기서 내리기|Get off here|ここで降りる|在这里下车
+내리기 취소|Cancel getting off|降りるのをやめる|取消下车
+다음 역에서 내리기|Get off at the next stop|次の駅で降りる|下一站下车

@@ -54,6 +54,12 @@ r("{const _h=driveHintTick;driveHintTick=function(){boardC=boardable();","""// �
 {const _c=carAt;carAt=function(){const L=[];for(const c of cars)if(TRN(c)&&c.g.visible){L.push(c);c.g.visible=false}try{return _c.apply(this,arguments)}finally{for(const c of L)c.g.visible=true}}}
 let shT=0;function stopHint(){if(NOW()<shT||pos.y>.5||window.__in||crash||race)return;for(const c of cars){if(!c.k30||!c.g.visible||c.out!=null||c.ptS)continue;const l=toCarLocal(c.g,pos.x,pos.z);if(Math.abs(l[0])<6&&Math.abs(l[1])<3.4&&(c.v||0)<1.5){shT=NOW()+45;toast(TC(c.g.userData.tram?'전차는 전차 정류장에서만 탈 수 있어요':'버스는 정류장에서만 탈 수 있어요'));return}}}
 {const _h=driveHintTick;driveHintTick=function(){boardC=boardable();""")
+r("BQ=new THREE.MeshLambertMaterial({color:'#fff',vertexColors:true});","BQ=new THREE.MeshLambertMaterial({color:'#fff',vertexColors:true});BQ.onBeforeCompile=nearCut(.42,.74);")
+r("const pm=new THREE.MeshLambertMaterial({color:'#2b6cc4',side:THREE.DoubleSide}),","const pm=new THREE.MeshLambertMaterial({color:'#2b6cc4',side:THREE.DoubleSide});pm.onBeforeCompile=BQ.onBeforeCompile;const ")
+# 창밖을 보려고 돌린 방향은 손을 떼도 버스 기준으로 그대로 둔다(이전에는 앞으로 되돌아갔다)
+import re as _re
+_a=s.index("if(!drag){const cy=heading+Math.PI-yaw;",s.index("ride.lp=[pos.x,pos.z];pos.y=0;vy=0;"));_b=s.index("dt*1.6)}",_a)+len("dt*1.6)}")
+s=s[:_a]+"{const b=heading+Math.PI;if(ride.yo==null){ride.yo=inV?rideYo():0;yaw=b+ride.yo;pitch=inV?.3:.16}if(drag)ride.yo=Math.atan2(Math.sin(yaw-b),Math.cos(yaw-b));else yaw=b+ride.yo}"+s[_b:]
 r("function arrived(c,S){","function arrived(c,S){if(c.era&&c.era!=='now'&&!ride.want){toast(TCF('이번 정류장은 {0}입니다',TC(S.n)));return}")
 r("// 정류장 카드: E(탭)로",open('/tmp/w/pt30/view.js',encoding='utf8').read()+"// 정류장 카드: E(탭)로")
 r("Q.b(-.4,2.62,z,7.6,.035,.035,'#e8c23a');","{Q.b(-.4,2.62,z,7.6,.035,.035,'#e8c23a');for(let x=-3.4;x<3.3;x+=.74){Q.b(x,2.5,z,.035,.22,.012,'#d9d2c0');for(const e of[-1,1]){Q.b(x+e*.055,2.33,z,.018,.13,.018,'#f2efe6');Q.b(x,2.33+e*.06,z,.12,.018,.018,'#f2efe6')}}}")
