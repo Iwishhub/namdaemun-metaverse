@@ -1,0 +1,1 @@
+(()=>{const T=PT30.UG.Z.tr;let c=0,mx=0,n=0,f=0;PT30.hr=18;T.load();TS(160,()=>{f++;const k=T.ps.filter(p=>p.k===T.fk&&!p.P).length;if(k){c++;n++;mx=Math.max(mx,c)}else c=0});PT30.hr=null;return JSON.stringify({frames:f,n,longest:mx,kids:T.ps.filter(p=>p.k===T.fk&&p.L.cl==='k').length})})()

@@ -52,19 +52,20 @@ function led(r){let m=LEDT.get(r);if(!m){m=new THREE.MeshBasicMaterial({map:canv
 // ---- 탈것마다 문 자리와 바닥 높이, 자리 목록. 0번은 운전석(이용자는 앉을 수 없음) ----
 const SEATN=[[3.8,-.62],...BUS_SEATS.slice(1)],STAND=[[2.0,.3,1],[.9,-.32,-1],[-.8,.3,1],[-2.2,-.32,-1],[3.0,-.1,1]];
 const KND={bus:{i:4.3,o:.75,w:1.25,f:.47},bus70:{i:.6,o:.6,w:1.2,f:.35,D:1},bus50:{i:1.9,o:1.9,w:1.15,f:.3,D:1},tram:{i:3.4,o:-3.4,w:1.1,f:.58}};
+const drvL=(L,k)=>{const f=k[1]==='f';return Object.assign(L,{id:++rN,cl:k[0],f,v:pickV(k),sc:f?.95:.99,act:'lap',bag:'',di:3,ty:'drv',h:'#1b1716'})};
 // 안에 탄 사람: 한 대에 그리기 한 번. 타고 내리면 다시 만든다
-function folk(c){const n=c.g.userData.seats.length,e=c.era||'now';c.oc=[];c.sd=[];c.oc[0]=Object.assign(mkL(e),{t:e==='now'?'#2f4a7a':'#3a4636',cap:e==='now'?null:'#2a2f3a',z:false,f:false});for(let i=1;i<n;i++)c.oc[i]=Math.random()<.52?mkL(e):null;for(let i=0;i<STAND.length;i++)c.sd[i]=Math.random()<.25?mkL(e):null;c.fk=new THREE.Mesh(new THREE.BufferGeometry(),BQ);c.fk.visible=false;c.g.add(c.fk);c.fd=1}
+function folk(c){const n=c.g.userData.seats.length,e=c.era||'now';c.oc=[];c.sd=[];c.oc[0]=Object.assign(mkL(e),{t:e==='now'?'#2f4a7a':'#3a4636',cap:e==='now'?null:'#2a2f3a',z:false,f:false});for(let i=1;i<n;i++)c.oc[i]=null;for(let i=0;i<STAND.length;i++)c.sd[i]=null;c.nl=1;drvL(c.oc[0],'mm');c.fk=new THREE.Mesh(new THREE.BufferGeometry(),BQ);c.fk.visible=false;c.g.add(c.fk);c.fd=1}
 function folkGeo(c){c.fd=0;const B=new Box3(),k=c.k30,ST=c.g.userData.seats,tr=c.g.userData.tram;c.oc.forEach((L,i)=>{if(!L||L.me||L.bp||i===0&&c.driven)return;fig(B,ST[i][0]-(tr&&!i?0:.08),k.f,ST[i][1],0,L,i?'sit':tr?'stand':'drive')});c.sd.forEach((L,i)=>{if(!L||L.bp)return;const q=[stX(c,i),STAND[i][1],STAND[i][2]];fig(B,q[0],k.f,q[1],q[2]>0?-Math.PI/2:Math.PI/2,L,'strap')});
- if(k.D){const L=c.cd||(c.cd=Object.assign(mkL(c.era),{f:k===KND.bus70,t:'#3f5f8a',b:'#2a3550',cap:'#3f5f8a',h:'#1b1716',a:'lap',z:false}));if(!L.bp)fig(B,k.i-.75,k.f,.55,-Math.PI/2,L,'stand')}
+ if(k.D){const L=c.cd||(c.cd=Object.assign(drvL(mkL(c.era),k===KND.bus70?'yf':'ym'),{f:k===KND.bus70,t:'#3f5f8a',b:'#2a3550',cap:'#3f5f8a',h:'#1b1716',a:'lap',z:false}));if(!L.bp)fig(B,k.i-.75,k.f,.55,-Math.PI/2,L,'stand')}
  c.fk.geometry.dispose();c.fk.geometry=B.geo();c.fk.geometry.computeBoundingSphere()}
-const seatFree=c=>{const L=[];for(let i=1;i<c.oc.length;i++)if(!c.oc[i])L.push(i);return L},sitIn=(c,L)=>{const F=seatFree(c);if(F.length)c.oc[R1(F)]=L;else{const G=[0,1,2,3,4].filter(i=>!c.sd[i]);if(!G.length)return false;c.sd[R1(G)]=L}c.fd=1;return true},getOut=c=>{const L=[];c.oc.forEach((q,i)=>{if(i&&q&&!q.me)L.push([c.oc,i])});c.sd.forEach((q,i)=>{if(q)L.push([c.sd,i],[c.sd,i])});if(!L.length)return null;const[a,i]=R1(L),q=a[i];a[i]=null;c.fd=1;return q};
+const seatFree=c=>{const L=[];for(let i=1;i<c.oc.length;i++)if(!c.oc[i])L.push(i);return L},sitIn=(c,L)=>{const F=seatFree(c);if(F.length){const ST=c.g.userData.seats,m=L.grp?c.oc.findIndex(q=>q&&q!==L&&L.grp.includes(q)):-1;c.oc[m>0?F.reduce((a,b)=>Math.hypot(ST[b][0]-ST[m][0],ST[b][1]-ST[m][1])<Math.hypot(ST[a][0]-ST[m][0],ST[a][1]-ST[m][1])?b:a):R1(F)]=L}else{const G=[0,1,2,3,4].filter(i=>!c.sd[i]);if(!G.length)return false;c.sd[R1(G)]=L}c.fd=1;return true};
 const TRN=c=>!!(c&&c.g&&(c.k30||/^bus|^tram/.test(c.g.userData.kind||'')||c.g.userData.tram));PT30.isTransit=TRN;
 function dressBus(c){const g=c.g;for(const o of g.children.slice())g.remove(o);const pm=new THREE.MeshLambertMaterial({color:'#2b6cc4',side:THREE.DoubleSide});pm.onBeforeCompile=BQ.onBeforeCompile;const b=new THREE.Mesh(BG.T,pm),q=new THREE.Mesh(BG.Q,BQ),v=new THREE.Mesh(BG.V,BGL),l=new THREE.Mesh(ledG,led('472'));b.castShadow=q.castShadow=true;b.receiveShadow=true;g.add(b,q,v,l);Object.assign(g.userData,{len:10.6,seats:SEATN,seatY:1.34,glassI:2});c.ptb={pm,l};c.k30=KND.bus;c.dA=new THREE.Mesh(BG.A,BQ);c.dB=new THREE.Mesh(BG.B,BQ);g.add(c.dA,c.dB);folk(c);setRoute(c,'472')}
 function setRoute(c,r){c.rt=r;c.ptb.pm.color.set(RT(r)[0]);const m=led(r);if(c.fadeM){const f=c.fadeM.find(x=>x[0]===c.ptb.l);if(f)f[1]=m;else c.ptb.l.material=m;const h=c.fadeM.find(x=>x[2]===c.ptb.l.material);if(h)h[2].map=m.map}else c.ptb.l.material=m;c.g.userData.kind=RT(r)[1]==='지선'?'busG':'bus'}
 // 이 길로 들어온 버스가 앞으로 만날 정류장들(버스는 갈림길에서 곧은 쪽으로만 간다)
 const NOL=[],svL=(p,c,dir)=>{if(!c||!c.era||c.era==='now')return dir>0?p.ptS||NOL:NOL;const L=p.ptE;return L?L.filter(S=>S.era===c.era&&S.dir===dir&&S.tram===!!(c.g&&c.g.userData.tram)):NOL};
 function ahead(c,max=6,lim=700){const out=[];let p=c.path,s=c.s,dir=c.dir,base=0;for(let k=0;k<max&&p&&base<lim;k++){for(const S of svL(p,c,dir))if((S.s-s)*dir>=-.6)out.push([S,base+(S.s-s)*dir]);const e=dir>0?1:0;base+=dir>0?p.L-s:s;if(p.tram){s=dir>0?p.L:0;dir=-dir;continue}const o=p.nx&&p.nx[e];if(!o||!o.length)break;const q=(k===0&&c.nxt&&o.includes(c.nxt))?c.nxt:c.pl&&o.includes(c.pl.get(p))?c.pl.get(p):netStraight(null,o);p=q.p;s=q.s;dir=q.dir}return out}
-function pickRoute(c){const A=ahead(c),N={};for(const[S]of A)for(const r of S.r)if(!/^N/.test(r)||nightH())N[r]=(N[r]||0)+1;const L=Object.entries(N);if(!L.length){setRoute(c,['472','7011','100','402'][Math.floor(Math.random()*4)]);return}const used=new Set(BUSES.filter(b=>b!==c&&b.out==null).map(b=>b.rt));let t=0;const w=L.map(([r,n])=>{const v=n*n*(used.has(r)?.15:1)*(c.want&&c.want.r.includes(r)?1e5:1);t+=v;return v});let q=Math.random()*t;for(let i=0;i<L.length;i++){q-=w[i];if(q<=0){setRoute(c,L[i][0]);return}}}
+function pickRoute(c){const A=ahead(c),N={};for(const[S]of A)for(const r of S.r)if(!/^N/.test(r)||nightH())N[r]=(N[r]||0)+1;const L=Object.entries(N);if(!L.length){setRoute(c,['472','7011','100','402'][Math.floor(Math.random()*4)]);return}const used=new Set(BUSES.filter(b=>b!==c&&b.out==null).map(b=>b.rt));let t=0;const w=L.map(([r,n])=>{const v=n*n*(used.has(r)?.15:1)*(1+(c.want?c.want.w.filter(P=>P.L&&P.L.rts&&P.L.rts.includes(r)).length*.8:0))*(c.want&&c.want.r.includes(r)?1e5:1);t+=v;return v});let q=Math.random()*t;for(let i=0;i<L.length;i++){q-=w[i];if(q<=0){setRoute(c,L[i][0]);return}}}
 const nightH=()=>{const h=((Date.now()/36e5+9)%24+24)%24;return h>=0&&h<4};
 const BUSES=PT30.B=[];{const s0=seed;for(const c of cars)if(/^bus/.test(c.g.userData.kind||'')&&c.era==='now'){dressBus(c);BUSES.push(c)}
  for(let i=0;i<5;i++){const g=new THREE.Group();g.userData={kind:'bus'};scene.add(g);g.visible=false;const c={g,path:SP[i%SP.length].p,s:1,dir:1,sp:7,era:'now',kind:'bus',net:1,ln:null,out:1+i*3,k8:'pb'+i,v:0};dressBus(c);cars.push(c);BUSES.push(c)}seed=s0;for(const c of BUSES)if(c.out==null&&c.path&&c.path.nx)pickRoute(c)}
@@ -73,60 +74,112 @@ const gateS=new Map(),gS=e=>{let a=gateS.get(e);if(!a){a=e.dir>0||e.p.nx?ahead({
 {const _p=netPick;netPick=function(o,opts){const z=o.pl&&o.pl.get(o.path);return z&&opts.includes(z)?z:_p.apply(this,arguments)}}
 // 어느 들머리에서 어떤 길로 돌아야 그 정류장에 닿는지(한 번만 셈)
 const planTo=n=>{if(n.pln)return n.pln;n.pln=[];const D=n.dir||1;for(const e of GIN){if(e.p.tram||!e.p.nx)continue;const Q=[[e.p,e.dir,new Map()]],V=new Set([e.p.nm+e.p.L+e.dir]);let f=null;while(Q.length&&!f){const[p,d,m]=Q.shift();if(p===n.p&&d===D){f=m;break}if(m.size>8)continue;for(const o of p.nx[d>0?1:0]||[]){const k=o.p.nm+o.p.L+o.dir;if(V.has(k))continue;V.add(k);const m2=new Map(m);m2.set(p,o);Q.push([o.p,o.dir,m2])}}if(f)n.pln.push([e,f])}return n.pln};
-{const _s=netSpawn;netSpawn=function(c){if(!c.k30||c.g.userData.tram||(c.era||'now')!==era)return _s(c);const K=GIN.slice(),n=PT30.near2;c.pl=null;c.want=n&&!n.tram&&!cars.some(b=>b!==c&&b.k30&&b.want===n&&b.out==null&&b.ptL!==n)?n:null;let F=[],PL=null;if(c.want){F=era==='now'?K.filter(e=>gS(e).includes(n)):[];if(!F.length){PL=planTo(n);const m=Math.min(...PL.map(q=>q[1].size));PL=PL.filter(q=>q[1].size<=m+1);F=PL.map(q=>q[0])}if(!F.length){n.nog=1;c.want=null}}if(!F.length&&era==='now')F=K.filter(e=>gS(e).length);if(F.length){GIN.length=0;GIN.push(...F)}_s(c);GIN.length=0;GIN.push(...K);if(c.out==null){if(PL){const q=PL.find(q=>q[0].p===c.path&&q[0].dir===c.dir);c.pl=q?q[1]:null}c.ptDone=null;c.ptS=null;if(c.ptb)pickRoute(c)}}}
+{const _s=netSpawn;netSpawn=function(c){if(!c.k30||c.g.userData.tram||(c.era||'now')!==era)return _s(c);const K=GIN.slice(),n=PT30.near2;c.pl=null;c.want=n&&!n.tram&&!cars.some(b=>b!==c&&b.k30&&b.want===n&&b.out==null&&b.ptL!==n)?n:null;let F=[],PL=null;if(c.want){F=era==='now'?K.filter(e=>gS(e).includes(n)):[];if(!F.length){PL=planTo(n);const m=Math.min(...PL.map(q=>q[1].size));PL=PL.filter(q=>q[1].size<=m+1);F=PL.map(q=>q[0])}if(!F.length){n.nog=1;c.want=null}}if(!F.length&&era==='now')F=K.filter(e=>gS(e).length);if(F.length){GIN.length=0;GIN.push(...F)}_s(c);GIN.length=0;GIN.push(...K);if(c.out==null){if(PL){const q=PL.find(q=>q[0].p===c.path&&q[0].dir===c.dir);c.pl=q?q[1]:null}c.ptDone=null;c.ptS=null;if(c.ptb)pickRoute(c);load(c)}}}
 // 정류장 앞에서 오른쪽 턱으로 붙었다가 나간다
 const pull=c=>{let k=0,d=0,po=0;for(const S of svL(c.path,c,c.dir)){if(!S.po||S.r&&!S.r.includes(c.rt)&&c.ptS!==S)continue;const R=12+S.po*2.6,x=(S.s-c.s)*c.dir,a=x>1?(x-1):x<-1.5?(-x-1.5):0;if(a>=R)continue;const u=1-a/R,v=u*u*(3-2*u);if(v*S.po>k*po){k=v;po=S.po;d=(x>1?1:x<-1.5?-1:0)*6*u*(1-u)/R*S.po}}return[k*po,d]};
 {const _o=onPath;onPath=function(c){const r=_o(c);if(!c.k30||(c.era||'now')!==era||!svL(c.path,c,c.dir).length)return r;const[o,d]=pull(c);if(!o&&!d)return r;const x=r[0]-r[3]*o,z=r[1]+r[2]*o,dx=r[2]-r[3]*d,dz=r[3]+r[2]*d,l=Math.hypot(dx,dz);return[x,z,dx/l,dz/l]}}
 const STAY=11;
 {const _n=netTgt;netTgt=function(c,hl,x,z,dx,dz){let t=_n(c,hl,x,z,dx,dz);if(!c.k30||(c.era||'now')!==era||!c.path)return t;const L=svL(c.path,c,c.dir);if(!L.length&&!c.ptS)return t;const now=NOW();
-  if(c.ptS){const S=c.ptS;if(now<c.ptU||now<S.at+STAY+12&&S.w.some(P=>P.bc===c&&(P.st==='board'||P.st==='off'&&P.k<2)))return 0;c.ptDone=S;S.bus=null;c.ptL=S;c.ptS=null;if(c.era==='1970'&&Math.hypot(S.x-pos.x,S.z-pos.z)<24)try{say(TC('오라이!'),LANG,1.15)}catch(e){}return t}
-  for(const S of L){if(S===c.ptDone||S.bus&&S.bus!==c||S.r&&!S.r.includes(c.rt)&&!(ride&&ride.pt===c))continue;const d=(S.s-c.s)*c.dir;if(d<-1.2||d>45)continue;if(d<.35&&(c.v||0)<1){c.ptS=S;c.ptU=now+STAY;S.bus=c;S.at=now;onStop(c,S);return 0}c.ptN=d<18?.95:0;return Math.min(t,Math.max(.7,d*.75))}c.ptN=0;return t}}
+  if(c.ptS){const S=c.ptS;if(now<c.ptU||now<S.at+STAY+18&&busyD(c,S))return 0;c.ptDone=S;S.bus=null;c.ptL=S;c.ptS=null;if(c.era==='1970'&&Math.hypot(S.x-pos.x,S.z-pos.z)<24)try{say(TC('오라이!'),LANG,1.15)}catch(e){}return t}
+  for(const S of L){if(S===c.ptDone||S.bus&&S.bus!==c||S.r&&!S.r.includes(c.rt)&&!(ride&&ride.pt===c))continue;const d=(S.s-c.s)*c.dir;if(d<-1.2||d>45)continue;if(d<24&&c.prS!==S&&S.rdy&&!S.off){c.prS=S;prepOff(c,S)}if(d<.35&&(c.v||0)<1){c.ptS=S;c.ptU=now+STAY;S.bus=c;S.at=now;onStop(c,S);return 0}c.ptN=d<18?.95:0;return Math.min(t,Math.max(.7,d*.75))}c.ptN=0;return t}}
 {const _x=netStep;netStep=function(o,pick){const p=o.path,r=_x(o,pick);if(o.k30&&o.path!==p)o.ptDone=null;return r}}
 // 도착 예정: 게임 안에서 실제로 달리는 버스의 남은 거리와 속도
 function arrive(S){const L=[];for(const c of BUSES){if(c.out!=null||c.driven||c.parked||!c.g.visible||c.ptDone===S||!S.r.includes(c.rt))continue;const a=ahead(c).find(q=>q[0]===S);if(!a)continue;const n=ahead(c).filter(q=>q[1]<a[1]&&q[0].r.includes(c.rt)).length;L.push({r:c.rt,d:Math.max(0,a[1]),t:c.ptS===S?0:a[1]/5.2+n*STAY+a[1]*.03,at:c.ptS===S,c})}return L.sort((a,b)=>a.t-b.t)}PT30.arrive=arrive;PT30.ahead=ahead;
 // ---- 정류장 사람: 앞에 셋(차를 기다림)과 넉넉한 사람 몇 명. 뒷문으로 내린 사람은 보도를 걸어가고, 새 사람은 보이지 않는 곳에서 걸어온다 ----
-const PQ=[];PT30.PP=[];
+const PQ=[];PT30.PP=POOL;
 function farWay(S,q){// 정류장에서 q(±1) 쪽으로 보도를 따라가는 길
  const L=[];let o=S.sh?-.95:-.6;for(let a=3;a<=19;a+=1){let b=null;for(const e of[0,.35,-.35,.7,-.7,1.05,1.4]){const p=S.P(a*q,o+e);if(free(p[0],p[1])&&!onAsph(p[0],p[1])){b=o+e;break}}if(b==null)break;o=b;L.push(S.P(a*q,o))}return L}
-function people(S){S.w=[];const s0=seed,H=S.sh?[[-.3,-.72],[1.5,-.95],[-1.15,.3],[-2.9,-.75],[3.5,-.7],[-3.9,-.3]]:[[-.9,-.1],[.9,-.25],[-2.1,.2],[2.1,.1],[-3.2,-.2]];S.hm=H.map(([a,o])=>S.P(a,o)).map((p,i)=>free(p[0],p[1])||S.sh&&i===2?p:null);S.wy=[farWay(S,-1),farWay(S,1)];
- const n=S.sh?7:5;for(let k=0;k<n;k++){const i=(S.i30!=null?S.i30:SP.indexOf(S))*7+k,P=person(pick2(pc,i+k*4),pick2(bc,i),.94+HF(i,2)*.1,HF(i,5)<.5);P.g.traverse(o=>o.castShadow=false);if(S.era&&S.era!=='now')try{dress(P,S.era,{i:i%8})}catch(e){}P.ry=Math.atan2(-S.ux+S.uz*.9,-S.uz-S.ux*.9);P.i30=k;S.w.push(P);PT30.PP.push(P);const h=S.hm[k];if(k<n-2&&h){P.h=k;P.st=S.sh&&k===2?'sit':'wait';P.g.position.set(h[0],0,h[1]);P.g.rotation.y=P.st==='sit'?Math.atan2(S.uz,-S.ux):P.ry+(HF(i,7)-.5)*.8}else{P.h=-1;P.st='in';P.g.visible=false}}seed=s0;PT30.n.wait=(PT30.n.wait||0)+n}
-{const _t=tfScan;tfScan=function(){_t();for(const P of PT30.PP)if(P.g.visible&&(P.st==='board'||P.st==='off')&&P.g.position.y<.1)TF1.P.push(P.g.position)}}
+// 기다리는 사람 수: 그 시간대에 버스 한 대에 타는 사람 수(자료)에 맞춰 정한다
+const wantN=S=>{const q=S.id&&RD.S[S.id],n=q?q.on[hourK()]*1.5+.9:2.6,m=(S.sh?6:4)-(COARSE?1:0);return Math.max(1,Math.min(m,Math.round(n)))};
+function people(S){const H=S.sh?[[-.3,-.72],[1.5,-.95],[-1.15,.3],[-2.9,-.75],[3.5,-.7],[-3.9,-.3]]:[[-.9,-.1],[.9,-.25],[-2.1,.2],[2.1,.1],[-3.2,-.2]];S.hm=H.map(([a,o])=>S.P(a,o)).map((p,i)=>free(p[0],p[1])||S.sh&&i===2?p:null);S.wy=[farWay(S,-1),farWay(S,1)];S.rdy=1}
+const homeOf=S=>{const u=new Set(S.w.map(q=>q.h));return S.hm.findIndex((h,i)=>h&&!u.has(i))};
+// 일행은 앞사람 옆에 나란히
+const hpos=(S,P)=>{const h=S.hm[P.h];return[h[0]+S.ux*P.oa,h[1]+S.uz*P.oa]};
+const FACE=S=>Math.atan2(-S.ux+S.uz*.9,-S.uz-S.ux*.9);
+function join(S,G,far){const h=homeOf(S);if(h<0)return false;const B=[];for(const L of G){const P=takeB(L);if(!P){for(const q of B)freeB(q);return false}B.push(P)}
+ let q=Math.random()<.5?0:1;if(!S.wy[q].length)q=1-q;const e=S.wy[q][S.wy[q].length-1];if(far&&!e){for(const P of B)freeB(P);return false}
+ B.forEach((P,k)=>{P.h=h;P.oa=k?(P.L.kd?.42:.6):0;P.ry=FACE(S);P.i30=P.L.id;P.S=S;P.w0=NOW();S.w.push(P);P.k=0;P.dl=0;if(far){P.st='come';P.wq=q;P.wi=S.wy[q].length-1;P.g.position.set(e[0]+S.ux*P.oa*(q?1:-1),0,e[1]+S.uz*P.oa*(q?1:-1));P.g.rotation.y=Math.atan2(S.x-e[0],S.z-e[1])}else{const p=hpos(S,P);P.st=S.sh&&h===2&&!k?'sit':'wait';P.g.position.set(p[0],0,p[1]);P.g.rotation.y=P.st==='sit'?Math.atan2(S.uz,-S.ux):P.ry+(Math.random()-.5)*.8}P.g.visible=true});PT30.n.wait=(PT30.n.wait||0)+B.length;return true}
+const leaveS=(S,P)=>{const i=S.w.indexOf(P);if(i>=0)S.w.splice(i,1)};
+const mkW=S=>setTo(uq(mkG(S.era||'now','out'),S.w.map(P=>P.L)),S);
+{const _t=tfScan;tfScan=function(){_t();for(const P of POOL)if(!P.free&&P.g.visible&&(P.st==='board'||P.st==='off')&&P.g.position.y<.1)TF1.P.push(P.g.position)}}
 const cW=(c,a,o)=>{const g=c.g,r=g.rotation.y;return[g.position.x+a*Math.cos(r)+o*Math.sin(r),g.position.z-a*Math.sin(r)+o*Math.cos(r)]};
-function onStop(c,S){const now=NOW(),K=c.k30,vis=S.w.length&&!S.off,O=[],W=[];
- if(!vis){for(let k=0;k<2;k++){if(Math.random()<.6)getOut(c);if(Math.random()<.6)sitIn(c,mkL(S.era||'now'))}}
- else{const pool=S.w.filter(P=>P.st==='in');let n=Math.min(pool.length,1+Math.floor(Math.random()*3));for(let k=0;k<n;k++){if(!getOut(c))break;O.push(pool[k])}
-  const L=S.w.filter(P=>P.st==='wait'||P.st==='sit');let m=Math.min(L.length,2+Math.floor(Math.random()*2));for(const P of L.sort(()=>Math.random()-.5).slice(0,m))W.push(P);
-  // 내리는 사람 먼저, 문이 하나인 옛 차는 다 내린 뒤에 탄다
-  O.forEach((P,k)=>{P.st='off';P.bc=c;P.k=0;P.dl=1.3+k*1.25;P.h=-1;P.wq=Math.random()<.5?0:1;if(!S.wy[P.wq].length)P.wq=1-P.wq});W.sort((a,b)=>dst(a,c)-dst(b,c)).forEach((P,k)=>{P.st='board';P.bc=c;P.k=0;P.dl=(K.D?1.6+O.length*1.3:1.1)+k*1.0})}
- S.last=[O.length,W.length];PT30.n.off=(PT30.n.off||0)+O.length;PT30.n.on=(PT30.n.on||0)+W.length;
+const allL=c=>{const A=[];c.oc.forEach((L,i)=>{if(i&&L&&!L.me)A.push([c.oc,i,L])});c.sd.forEach((L,i)=>{if(L)A.push([c.sd,i,L])});return A};
+const capF=c=>seatFree(c).length+c.sd.reduce((n,L)=>n+!L,0);
+// 버스 한 대에 탄 사람들: 인원은 그 시간대 차 안 평균 인원(자료), 앞으로 설 정류장마다 평균만큼이 거기서 내릴 사람이다
+function load(c){if(ride&&ride.pt===c)return;c.nl=0;for(const[A,i,L]of allL(c)){if(L.bp)freeB(L.bp);A[i]=null}for(let i=MV.length-1;i>=0;i--)if(MV[i].c===c){freeB(MV[i].P);MV.splice(i,1)}c.mvO=0;c.prS=null;
+ const e=c.era||'now',h=hourK(),A=ahead(c,6,900).map(q=>q[0]).filter(S=>!S.r||S.r.includes(c.rt)),q0=A.map(S=>S.id&&RD.S[S.id]).find(q=>q&&q.ld[h]),cap=c.oc.length-1+c.sd.length;let n=Math.max(2,Math.min(cap-1,Math.round((q0?q0.ld[h]:8)*(.75+Math.random()*.5))));PT30.n.load=(PT30.n.load||0)+1;
+ for(const S of A){const q=S.id&&RD.S[S.id];let k=poi(q?q.of[h]:1.4);while(k>0&&n>0){const G=setFrom(uq(mkG(e,'in'),allL(c).map(q=>q[2])),S);for(const L of G){L.to=S;if(!sitIn(c,L))break;n--;k--}}}
+ while(n>0){const G=uq(mkG(e,'by'),allL(c).map(q=>q[2])),S=A[A.length-1]||A[0];if(S&&S.id)setTo(G,S);for(const L of G){L.rts=null;if(!sitIn(c,L))break}n-=G.length}c.fd=1}PT30.load=load;
+// ---- 버스 안에서 걷기: 내릴 사람은 정류장에 닿기 전에 일어나 통로로 뒷문까지, 탄 사람은 앞문에서 자리까지 제 발로 걷는다 ----
+const MV=PT30.MV=[];
+const posOf=(c,A,i)=>{if(A===c.oc){const q=c.g.userData.seats[i];return[q[0]-.08,q[1],'sit']}return[stX(c,i),STAND[i][1],'strap']};
+function goOut(c,A,i,L,S,k){let P=L.bp;if(!P)P=takeB(L);if(!P)return false;const[x,z]=posOf(c,A,i),K=c.k30;A[i]=null;c.fd=1;P.st='bus';P.g.visible=true;const s=A===c.oc?1:0;MV.push({c,L,P,S,out:1,x,z,su:s,w:[[x+(s?.3:0),z*.35],[K.o,.12*(L.id%3-1)],[K.o,K.w-.55]],i:0,dl:k*.7+Math.random()*.4});c.mvO=(c.mvO||0)+1;P.su=s;
+ if(ride&&ride.pt===c&&k===0&&Math.random()<.6)try{emote(P,TC(L.kd?'다 왔다!':R1(['잠시만요, 내릴게요','저 이번에 내려요'])),2.2,1)}catch(e){}return true}
+function prepOff(c,S){let k=0;const D=allL(c).filter(q=>q[2].to===S);for(const[A,i,L]of D){goOut(c,A,i,L,S,k++)}}
+const walkIn=(P,c,dt,m)=>{const w=m.w[m.i],dx=w[0]-m.x,dz=w[1]-m.z,l=Math.hypot(dx,dz),q=Math.min(l,(m.L.cl==='s'?.75:1.05)*dt);if(l>1e-4){m.x+=dx/l*q;m.z+=dz/l*q;const r=Math.atan2(dx,dz)-Math.PI/2,d=Math.atan2(Math.sin(r-(m.r||0)),Math.cos(r-(m.r||0)));m.r=(m.r||0)+d*Math.min(1,dt*9)}bpPlace(P,c,m.x,m.z,m.r||0,'stand');P.b.rotation.set(0,0,0);animate(P,q>1e-4?.85:0,dt);return l-q<.06};
+function mvTick(dt){const t=NOW();for(let i=MV.length-1;i>=0;i--){const m=MV[i],{c,L,P}=m,drop=()=>{MV.splice(i,1);if(m.out)c.mvO=Math.max(0,(c.mvO||1)-1)};
+  if(P.L!==L){drop();continue}if(c.out!=null||!c.g.visible||(c.era||'now')!==era||window.__in){drop();freeB(P);if(!m.out)c.fd=1;continue}P.g.visible=true;const K=c.k30;
+  if(m.dl>0){m.dl-=dt;if(m.su){animate(P,0,dt);P.su=1;bpPlace(P,c,m.x,m.z,0,'sit');bpLive(P,'sit',L.id%8,m.z,t,c)}else walkIn(P,c,0,m);continue}
+  if(m.su>0){m.su=Math.max(0,m.su-dt*2.2);P.su=m.su;animate(P,0,dt);bpPlace(P,c,m.x,m.z,0,'sit');bpLive(P,'sit',2,m.z,t,c);if(!m.su)rst(P);continue}
+  if(m.i<m.w.length-1||!m.out){if(walkIn(P,c,dt,m)){m.i++;if(m.i>=m.w.length){MV.splice(i,1);L.mv=0;P.su=0;P.st='bus';c.fd=1}}continue}
+  // 뒷문 앞: 문이 열리면 한 사람씩 내린다. 버스가 그 정류장을 지나쳐 버리면 다시 앉는다
+  const S=m.S;if(c.ptS===S&&(c.dr||0)>.9){if(t<(c.exT||0)){walkIn(P,c,0,m);continue}if(walkIn(P,c,dt,m)){c.exT=t+.7;drop();const q=cW(c,m.x,m.z);P.g.position.set(q[0],K.f,q[1]);P.g.rotation.x=P.g.rotation.z=0;P.st='off';P.bc=c;P.k=1;P.S=S;P.wq=wayTo(S,L);P.oa=L.kd?.4:0;S.w.push(P);PT30.n.off=(PT30.n.off||0)+1;
+    const d=Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z);if(d<14&&t>(S.sw30s||0)&&Math.random()<.45){const s=lineOf(L,'in');if(s){S.sw30s=t+14;setTimeout(()=>{if(P.L===L)emote(P,s,2.6,1)},1700)}}}continue}
+  if(c.ptDone===S&&c.ptS!==S||t>(m.t0||(m.t0=t+70))){drop();L.to=null;if(!putIn(c,[L],[P]))freeB(P);continue}
+  if(m.x!==m.w[1][0])walkIn(P,c,0,m);else walkIn(P,c,0,m)}}
+// 자리 잡기: 빈자리 먼저(일행은 가까이), 없으면 손잡이. 자리까지 걸어간다
+function putIn(c,G,B){const K=c.k30;for(let k=0;k<G.length;k++){const L=G[k],P=B[k],mi=L.grp?c.oc.findIndex(q=>q&&q!==L&&L.grp.includes(q)):-1,near=mi>0?c.g.userData.seats[mi]:null,F=seatFree(c),ST=c.g.userData.seats;let A=null,i=-1;if(F.length){A=c.oc;const d=j=>near?Math.hypot(ST[j][0]-near[0],ST[j][1]-near[1]):L.cl==='s'?-ST[j][0]:Math.random();i=F.reduce((a,b)=>d(b)<d(a)?b:a)}else{const E=c.sd.map((q,j)=>q?-1:j).filter(j=>j>=0);if(!E.length)return false;A=c.sd;i=R1(E)}
+  A[i]=L;const[x,z,m]=posOf(c,A,i);L.mv=1;const x0=P.lx!=null?P.lx:K.i,z0=P.lz!=null?P.lz:K.w-.62;P.lx=P.lz=null;P.st='bus';MV.push({c,L,P,out:0,x:x0,z:z0,r:Math.PI*-.5,su:0,w:[[x0,.1],[x+(m==='sit'?.3:0),z*.25],[x,z*(m==='sit'?.82:1)]],i:0,dl:0})}c.fd=1;return true}
+// 내린 사람이 갈 쪽: 장 보러 온 사람은 시장, 관광객은 숭례문, 출근은 북쪽 사무실 거리, 집은 회현동
+const TGT={tour:[-160,-36],work:[-190,-150],biz:[-150,-150],sch:[-60,-190],home:[40,250],errand:[-40,-180]},tgO=L=>TGT[L&&L.ty]||[60,-60];
+function wayTo(S,L){const T=tgO(L),d=S.wy.map(w=>w.length?Math.hypot(w[w.length-1][0]-T[0],w[w.length-1][1]-T[1]):1e9);return d[0]<d[1]?0:1}
+function onStop(c,S){const now=NOW(),vis=S.rdy&&!S.off,h=hourK(),q=S.id&&RD.S[S.id],D=allL(c).filter(q=>q[2].to===S);let on=0;
+ if(!vis){for(const[A,i,L]of D){if(L.bp){for(let j=MV.length-1;j>=0;j--)if(MV[j].L===L)MV.splice(j,1);freeB(L.bp)}A[i]=null}for(let k=poi(q?q.on[h]:1.3);k>0;){const G=mkW(S);if(capF(c)<G.length)break;for(const L of G)sitIn(c,L);k-=G.length;on+=G.length}c.fd=1}
+ else{const n0=c.mvO||0;D.forEach(([A,i,L],k)=>goOut(c,A,i,L,S,n0+k));
+  // 이 버스가 자기 가는 곳으로 가는 사람만 탄다(오래 기다린 사람은 갈아탈 생각으로 아무거나 탄다)
+  const W=[];let cap=capF(c);for(const P of S.w){if(P.st!=='wait'&&P.st!=='sit'||P.h<0)continue;const L=P.L;if(!L||L.par||L.grp&&L.grp[0]!==L)continue;if(L.rts&&!L.rts.includes(c.rt)&&now-P.w0<160)continue;const G=(L.grp||[L]).map(l=>l.bp).filter(p=>p&&S.w.includes(p)&&p.st!=='board');if(G.length>cap)continue;cap-=G.length;W.push(G)}
+  let k=0;const K=c.k30,nO=c.mvO||0;W.sort((a,b)=>dst(a[0],c)-dst(b[0],c)).forEach(G=>G.forEach(P=>{P.st='board';P.bc=c;P.k=0;P.dl=(K.D?1.4+nO*1.4:1.1)+k++*.95;P.G=G}));on=k}
+ S.last=[D.length,on];PT30.n.on=(PT30.n.on||0)+on;S.at=now;
  const d=Math.hypot(S.x-pos.x,S.z-pos.z);if(d<22)chime([[79,.12],[76,.2]],.5);if(ride&&ride.pt===c)arrived(c,S)}
 const dst=(P,c)=>{const q=cW(c,c.k30.i,c.k30.w);return Math.hypot(P.g.position.x-q[0],P.g.position.z-q[1])};
 // 한 점으로 걷기. 닿으면 true
 function goTo(P,x,z,y,dt,sp=1.35){const p=P.g.position,dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz),m=Math.min(l,sp*dt);if(l>1e-4){p.x+=dx/l*m;p.z+=dz/l*m;const w=Math.atan2(dx,dz),d=Math.atan2(Math.sin(w-P.g.rotation.y),Math.cos(w-P.g.rotation.y));P.g.rotation.y+=d*Math.min(1,dt*10)}p.y+=(y-p.y)*Math.min(1,dt*7);animate(P,sp*.82,dt);return l-m<.08}
-function stTick(S,P,dt,t){const c=P.bc;
- if(P.st==='wait'){animate(P,0,dt);P.g.position.y=0;if(P.i30%3===1&&(era==='now')&&!(S.bus))pose(P,'phone',t+P.i30);return}
- if(P.st==='sit'){animate(P,0,dt);pose(P,'phone',t);P.sit8={h:.47};sitPose(P);P.sit8=null;return}
- if(P.st==='in')return;
+// 보도 끝에서부터는 가까운 걷는 길(시장 골목·보도)을 따라 갈 곳 쪽으로 간다
+const onP=(p,s)=>{let i=0;s=Math.max(0,Math.min(p.L-.01,s));while(i<p.seg.length-1&&s>p.seg[i])s-=p.seg[i++];const a=p.P[i],b=p.P[i+1],k=s/(p.seg[i]||1);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+function pathFrom(x,z,T){let b=null,bs=1e9;for(const p of walkPaths){let s0=0;for(let i=0;i<p.seg.length;i++){const[d,,,k]=segDist(x,z,p.P[i],p.P[i+1]);if(d<9){const s=s0+k*p.seg[i],q=onP(p,s);let ok=1;for(let u=.25;u<1;u+=.25){const X=x+(q[0]-x)*u,Z=z+(q[1]-z)*u;if(onAsph(X,Z)||!free(X,Z)){ok=0;break}}if(ok)for(const D of[1,-1]){const r=D>0?p.L-s:s;if(r<12)continue;const e=onP(p,s+D*Math.min(r,45)),w=Math.hypot(e[0]-T[0],e[1]-T[1])+d;if(w<bs){bs=w;b={p,s,D}}}}s0+=p.seg[i]}}return b}
+function stTick(S,P,dt,t){const c=P.bc,L=P.L;
+ if(P.st==='wait'){animate(P,0,dt);P.g.position.y=0;if(L.a==='phone'&&era==='now'&&!S.bus)pose(P,'phone',t+P.i30);return}
+ if(P.st==='sit'){animate(P,0,dt);if(L.a==='phone')pose(P,'phone',t);P.sit8={h:.47};sitPose(P);P.sit8=null;return}
  if(P.dl>0){P.dl-=dt;if(P.st==='board'){P.b.position.y=0;animate(P,0,dt)}return}
- if(P.st==='board'){const K=c.k30;if(!S.bus||S.bus!==c){if(P.k>1){P.st='in';P.g.visible=false;sitIn(c,Lk(P));return}P.st='come';P.wi=-1;return}
+ if(P.st==='board'){const K=c.k30;if(!S.bus||S.bus!==c){if(P.k<2){P.st='come';P.wi=-1;return}}
   if(P.k===0){const q=cW(c,K.i,K.w+.75);if(goTo(P,q[0],q[1],0,dt))P.k=1;return}
-  if(P.k===1&&(c.dr||0)<.9){animate(P,0,dt);return}
-  const q=cW(c,K.i,K.w-.62);if(goTo(P,q[0],q[1],K.f,dt,.95)){P.st='in';P.g.visible=false;P.g.position.y=0;P.nx=t+6+Math.random()*8;sitIn(c,Lk(P))}else P.k=2;return}
+  if(P.k===1&&((c.dr||0)<.9||t<(c.inT||0))){animate(P,0,dt);return}if(P.k===1)c.inT=t+.8;
+  P.k=2;const q=cW(c,K.i,K.w-.62);if(goTo(P,q[0],q[1],K.f,dt,.95)){leaveS(S,P);L.dr='out';L.to=null;P.lx=K.i;P.lz=K.w-.62;
+    if(!L.dq){const A=ahead(c,6,900).map(q=>q[0]).filter(q=>q!==S&&(!q.r||q.r.includes(c.rt)));const to=A.length&&(c.era&&c.era!=='now'?Math.random()<.6:Math.random()<.16)?R1(A):null;for(const l of L.grp||[L]){l.dq=1;l.to=to}}
+    if(!putIn(c,[L],[P]))freeB(P)}return}
  if(P.st==='off'){const K=c&&c.k30;
-  if(P.k===0){if((c.dr||0)<.9&&S.bus===c)return;const q=cW(c,K.o,K.w-.5);P.g.position.set(q[0],K.f,q[1]);P.g.rotation.y=c.g.rotation.y;P.g.visible=true;P.k=1;return}
-  if(P.k===1){const q=cW(c,K.o,K.w+.85);if(goTo(P,q[0],q[1],0,dt,.95)){P.k=2;P.wi=0}return}
-  const L=S.wy[P.wq];if(!L.length){P.st='come';return}if(P.wi>=L.length){animate(P,0,dt);if(unseen(P.g.position.x,P.g.position.z)||Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)>40){P.st='in';P.g.visible=false;P.nx=t+4}else if((P.lg=(P.lg||0)+dt)>9){P.lg=0;P.st='come'}return}
-  if(goTo(P,L[P.wi][0],L[P.wi][1],0,dt))P.wi++;return}
- if(P.st==='come'){if(!(P.h>=0)){const u=new Set(S.w.map(q=>q.h));P.h=S.hm.findIndex((h,i)=>h&&!u.has(i));if(P.h<0){P.st='off';P.k=2;P.wi=0;return}}const h=S.hm[P.h],L=S.wy[P.wq||0];
-  if(P.wi>=0&&L[P.wi]){if(goTo(P,L[P.wi][0],L[P.wi][1],0,dt))P.wi--;return}if(goTo(P,h[0],h[1],0,dt)){P.st=S.sh&&P.h===2?'sit':'wait';P.g.rotation.y=P.st==='sit'?Math.atan2(S.uz,-S.ux):P.ry}}}
-const Lk=P=>{const L=mkL(era);try{L.t='#'+P.tm.color.getHexString();L.b='#'+P.bm.color.getHexString();L.f=!!P.fem}catch(e){}return L};
+  if(P.k===1){const q=cW(c,K.o,K.w+.85);if(goTo(P,q[0],q[1],0,dt,.95)){P.k=2;P.wi=0;P.g.position.y=0}return}
+  const W=S.wy[P.wq]||[];if(P.wi<W.length){if(goTo(P,W[P.wi][0],W[P.wi][1]+P.oa,0,dt))P.wi++;return}P.st='go';P.pt=null;return}
+ if(P.st==='go'){const g=P.g.position,d=Math.hypot(g.x-pos.x,g.z-pos.z);if(d>16&&unseen(g.x,g.z)||d>48){leaveS(S,P);freeB(P);return}
+  if(!P.pt){P.pt=pathFrom(g.x,g.z,tgO(L));if(!P.pt){animate(P,0,dt);pose(P,'phone',t);P.lg=(P.lg||0)+dt;if(P.lg>25){P.lg=0;P.wq=1-P.wq;P.st='back';P.wi=(S.wy[1-P.wq]||[]).length-1}return}}
+  const q=P.pt,e=onP(q.p,q.s);if(goTo(P,e[0]+P.oa,e[1],0,dt,L.cl==='s'?1:1.3)){q.s+=q.D*.5;if(q.s<=0||q.s>=q.p.L){const n=pathFrom(g.x,g.z,tgO(L));P.pt=n&&n.p!==q.p?n:{p:q.p,s:q.s<=0?.5:q.p.L-.5,D:-q.D}}}return}
+ // 갈 길을 못 찾은 드문 자리: 정류장을 지나 반대쪽 보도로 걸어간다
+ if(P.st==='back'){const W=S.wy[1-P.wq]||[];if(P.wi>=0&&W[P.wi]){if(goTo(P,W[P.wi][0],W[P.wi][1],0,dt))P.wi--;return}P.st='off';P.k=2;P.wi=0;return}
+ if(P.st==='come'){if(!(P.h>=0)||!S.hm[P.h]){leaveS(S,P);freeB(P);return}const h=hpos(S,P),W=S.wy[P.wq||0];
+  if(P.wi>=0&&W[P.wi]){if(goTo(P,W[P.wi][0]+S.ux*P.oa,W[P.wi][1]+S.uz*P.oa,0,dt))P.wi--;return}if(goTo(P,h[0],h[1],0,dt)){P.st=S.sh&&P.h===2&&!P.oa?'sit':'wait';P.g.rotation.y=P.st==='sit'?Math.atan2(S.uz,-S.ux):P.ry}}}
 // 자리가 비면 안 보이는 먼 끝에서 새 사람이 걸어온다
-function refill(S,t){if(S.bus||(S.rf||0)>t)return;S.rf=t+1.6;const n=S.w.filter(P=>P.st==='wait'||P.st==='sit'||P.st==='come').length;if(n>=S.w.length-2)return;const P=S.w.find(P=>P.st==='in'&&(P.nx||0)<t);if(!P)return;for(const q of Math.random()<.5?[0,1]:[1,0]){const L=S.wy[q];if(!L.length)continue;const e=L[L.length-1];if(unseen(e[0],e[1])||Math.hypot(e[0]-pos.x,e[1]-pos.z)>32||S.last&&t-(S.at||0)>40&&Math.hypot(e[0]-pos.x,e[1]-pos.z)>12){P.st='come';P.h=-1;P.wq=q;P.wi=L.length-1;P.g.position.set(e[0],0,e[1]);P.g.visible=true;return}}}
-function peopleTick(dt){const t=NOW();for(const S of PT30.ALL){const d=Math.hypot(S.x-pos.x,S.z-pos.z),v=d<75&&!window.__in&&(S.era||'now')===era;if(v&&!S.w.length)people(S);S.off=!v;if(!v){for(const P of S.w){if(P.g.visible)P.g.visible=false;if(P.st==='board'||P.st==='off'||P.st==='come'){P.st='in';P.g.position.y=0}}continue}
-  for(let k=0;k<S.w.length;k++){const P=S.w[k],s=P.st!=='in'&&!(P.st==='off'&&P.k===0)&&(d<42||k<3||P.st!=='wait');if(P.g.visible!==s)P.g.visible=s;stTick(S,P,dt,t)}refill(S,t)}}
+function refill(S,t){if(S.bus||(S.rf||0)>t)return;S.rf=t+1.8+Math.random()*2;const n=S.w.filter(P=>P.st==='wait'||P.st==='sit'||P.st==='come').length;if(n>=wantN(S))return;let ok=0;for(const L of S.wy){if(!L.length)continue;const e=L[L.length-1],d=Math.hypot(e[0]-pos.x,e[1]-pos.z);if(unseen(e[0],e[1])||d>30||t-(S.at||0)>25&&d>11)ok=1}if(ok)join(S,mkW(S),1)}
+function peopleTick(dt){const t=NOW();let wt=0;for(const S of PT30.ALL){const d=Math.hypot(S.x-pos.x,S.z-pos.z),v=d<(COARSE?55:75)&&!window.__in&&(S.era||'now')===era;if(v&&!S.rdy)people(S);S.off=!v;if(!v){if(S.w.length){for(const P of S.w)freeB(P);S.w.length=0}S.f0=0;continue}
+  // 처음 다가갈 때는 이미 기다리고 있던 사람을 세워 둔다
+  if(!S.f0){S.fg=S.fg||mkW(S);if(S.w.length>=wantN(S)||homeOf(S)<0){S.f0=1;S.fg=null}else if(wt<1){wt++;if(join(S,S.fg,0))S.fg=null;else if(POOL.length>=PCAP&&!POOL.some(P=>P.free))S.f0=1}}
+  for(const P of S.w.slice()){const s=!(COARSE&&d>42&&P.h>3);if(P.g.visible!==s)P.g.visible=s;stTick(S,P,dt,t)}refill(S,t);
+  if(d<13&&era==='now'&&t>(S.sw30s||0)&&t>(S.tkT||0)){S.tkT=t+9+Math.random()*9;const W=S.w.filter(P=>P.st==='wait'&&P.L&&Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<13);if(W.length){const P=R1(W),s=lineOf(P.L,'out');if(s){S.sw30s=t+12;emote(P,s,3,1)}}}}}
 // 버스마다: 문 여닫기, 안에 탄 사람 그리기(가까울 때만)
-function busTick(dt){const t=NOW();for(const c of cars){const K=c.k30;if(!K||!c.fk)continue;const g=c.g,on=g.visible&&(c.era||'now')===era&&!window.__in,d=on?Math.hypot(g.position.x-pos.x,g.position.z-pos.z):999,v=d<95;if(c.fk.visible!==v)c.fk.visible=v;if(!!c.driven!==!!c.d30){c.d30=c.driven;c.fd=1}if(v&&c.fd)folkGeo(c);
-  const S=c.ptS,o=S&&t>S.at+.5&&(t<c.ptU-1.1||S.w.some(P=>P.bc===c&&(P.st==='board'||P.st==='off'&&P.k<2)))?1:0;c.dr=c.dr||0;if(c.dr!==o){c.dr=o>c.dr?Math.min(1,c.dr+dt*1.6):Math.max(0,c.dr-dt*1.6);if(c.dA){const e=c.dr*c.dr*(3-2*c.dr);c.dA.position.set(-.46*e,0,.09*Math.min(1,e*5));c.dB.position.set(.46*e,0,.09*Math.min(1,e*5))}if(c.dx)c.dx.visible=c.dr>.3}}}
+const busyD=(c,S)=>c.mvO>0&&NOW()<S.at+STAY+16||S.w.some(P=>P.bc===c&&(P.st==='board'||P.st==='off'&&P.k<2));
+function busTick(dt){const t=NOW();for(const c of cars){const K=c.k30;if(!K||!c.fk)continue;if(c.nl&&c.out==null&&c.path)load(c);const g=c.g,on=g.visible&&(c.era||'now')===era&&!window.__in,d=on?Math.hypot(g.position.x-pos.x,g.position.z-pos.z):999,v=d<95;if(c.fk.visible!==v)c.fk.visible=v;if(!!c.driven!==!!c.d30){c.d30=c.driven;c.fd=1}if(v&&c.fd)folkGeo(c);
+  // 몸이 모자라 아직 못 일어난 사람이 있으면 다시 해 본다. 끝내 몸이 없으면(아주 드묾) 내린 것으로 친다
+  if(c.ptS&&!c.ptS.off&&t>(c.rtT||0)){c.rtT=t+.4;const S=c.ptS;for(const[A,i,L]of allL(c))if(L.to===S&&!L.mv&&t<c.ptU+4&&!goOut(c,A,i,L,S,0)&&t>c.ptU){A[i]=null;c.fd=1}}
+  const S=c.ptS,o=S&&t>S.at+.5&&(t<c.ptU-1.1||busyD(c,S))?1:0;c.dr=c.dr||0;if(c.dr!==o){c.dr=o>c.dr?Math.min(1,c.dr+dt*1.6):Math.max(0,c.dr-dt*1.6);if(c.dA){const e=c.dr*c.dr*(3-2*c.dr);c.dA.position.set(-.46*e,0,.09*Math.min(1,e*5));c.dB.position.set(.46*e,0,.09*Math.min(1,e*5))}if(c.dx)c.dx.visible=c.dr>.3}}}
 // ---- 옛 시대 정류장(자리는 추정): 1970 버스, 1950 버스와 전차 ----
 const ERS=[['1970','남대문시장','남대문로',-46,-112,0,1],['1950','남대문시장','남대문로',-46,-112,0,1],['1970','남대문','세종대로',-202,-4,0,1],['1970','남대문시장','남대문로',-38,-136,0,1],['1970','퇴계로','퇴계로',67,179,0,1],['1970','퇴계로','퇴계로',49,148,0,1],['1950','남대문시장','남대문로',-38,-136,0,1],['1950','퇴계로','퇴계로',67,179,0,1],['1950','남대문','T0',406,0,1,1],['1950','남대문','T0',376,0,1,-1],['1950','남대문','T1',430,0,1,1],['1950','남대문','T1',478,0,1,-1]];
 PT30.ALL=SP;let erD=0;const OG={};
@@ -145,7 +198,7 @@ PT30.TICK.push(()=>{if(era!=='1970'&&era!=='1950'){for(const e in OG)if(OG[e].vi
 // 정류장에서 80~170m 앞, 이용자에게 안 보이는 찻길 위에 바로 놓는다(없으면 지도 끝에서 들어온다)
 function nearIn(c,n){const D=n.dir||1;for(const dist of[110,140,170,90]){const q=tfBack(n.p,n.s,D,dist);if(!q||!q.p||q.p.tram||!q.p.nx||q.s<2||q.s>q.p.L-2||q.p.ow&&q.dir<0)continue;const[x,z,dx,dz]=onPath({path:q.p,s:q.s,dir:q.dir,ln:null}),d=Math.hypot(x-pos.x,z-pos.z);if(d<60||!(unseen(x,z)||d>120)||bIn(x,z)<12)continue;if(cars.some(o=>o!==c&&o.g.visible&&o.out==null&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<13))continue;
  c.path=q.p;c.s=q.s;c.dir=q.dir;c.ln=null;c.nxt=null;c.jo=null;c.jy=0;c.jr=0;c.jw=0;c.v=c.sp*.6;c.stall=0;c.out=null;c.ext=null;c.ptDone=null;c.ptS=null;c.q30=null;c.net=1;c.pl=new Map();for(let i=0;i<q.R.length;i++)c.pl.set(q.R[i+1]?q.R[i+1].p:q.p,q.R[i]);
- const A=ahead(c,6,400);if(!A.some(q=>q[0]===n)){c.pl=null;c.out=.05;return false}c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;c.g.visible=true;if(c.ptb)pickRoute(c);PT30.n.near=(PT30.n.near||0)+1;return true}return false}
+ const A=ahead(c,6,400);if(!A.some(q=>q[0]===n)){c.pl=null;c.out=.05;return false}c.g.position.set(x,0,z);c.g.rotation.y=Math.atan2(dx,dz)-Math.PI/2;c.g.visible=true;if(c.ptb)pickRoute(c);load(c);PT30.n.near=(PT30.n.near||0)+1;return true}return false}
 let nT=0;PT30.near2=null;PT30.TICK.push((dt,t)=>{if(t<nT)return;nT=t+2;let n=null,bd=45;if(!window.__in&&!ride)for(const S of PT30.ALL){if((S.era||'now')!==era)continue;const d=Math.hypot(S.x-pos.x,S.z-pos.z);if(d<bd){bd=d;n=S}}if(n!==PT30.near2){PT30.near2=n;if(n)n.n0=t}if(!n||n.nog||n.tram||n.bus||t<(n.ca||0)||t-Math.max(n.at||0,n.n0+6)<30&&n.at)return;let b=null,bm=0;for(const c of cars){if(!c.k30||c.g.userData.tram||(c.era||'now')!==era||c.driven||c.parked||c.ptS)continue;if(c.want===n&&(c.out!=null||c.ext))return;if(c.out==null){if(ahead(c,5,320).some(q=>q[0]===n&&q[1]>0)&&(!n.r||n.r.includes(c.rt)))return;const g=c.g.position,d=Math.hypot(g.x-pos.x,g.z-pos.z);if(d>70&&d>bm&&unseen(g.x,g.z)){bm=d;b=c}}else if(!b){b=c;bm=60}}if(b){n.ca=t+38;PT30.n.call=(PT30.n.call||0)+1;b.want=n;b.ext=null;b.g.visible=false;if(!nearIn(b,n))b.out=.05}});
 PT30.goStop=S=>{const p=S.P(-1,-.9);return free(p[0],p[1])?p:openSpot(p[0],p[1])};
 // 갈림길에서 서로 막혀 꼼짝 못 하는 차: 40초 넘게 그 자리면, 안 보이는 곳이거나 멀 때 치웠다가 지도 끝에서 다시 들여보낸다
@@ -169,7 +222,7 @@ PT30.TICK.push((dt,t)=>{busTick(dt);peopleTick(dt);if(era!=='now')return;if((PT3
 let boardC=null;
 function boardable(){if(drive||ride||crash||race||window.__in||pos.y>.5)return null;let b=null,bd=5.2;for(const c of cars){if(!c.k30||!c.ptS||c.driven||!c.g.visible||NOW()>c.ptU-.6&&!c.ptS.w.some(P=>P.bc===c&&P.st==='board'))continue;const l=toCarLocal(c.g,pos.x,pos.z),d=Math.max(0,Math.abs(l[0])-c.g.userData.len/2)+Math.abs(l[1])-1.25;if(d<bd&&d>-1){bd=d;b=c}}return b}
 const vname=c=>c.g.userData.tram?TC('전차'):c.rt?TCF('{0}번 버스',c.rt):TC('버스');
-function board(c){let F=seatFree(c);if(!F.length){const i=1+Math.floor(Math.random()*(c.oc.length-1)),L=c.oc[i];c.oc[i]=null;const k=[0,1,2,3,4].find(k=>!c.sd[k]);if(k!=null)c.sd[k]=L;F=[i]}const seat=R1(F);c.oc[seat]={me:1};c.fd=1;ride={id:'',seat,pt:c,want:0};c.ptU=Math.max(c.ptU,NOW()+1.5);pos.x=c.g.position.x;pos.z=c.g.position.z;pos.y=0;vy=0;if(tour)tour.follow=false;closeCard();const n=nextS(c);toast(TCF(COARSE?'{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨을 누르세요':'{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨(F)을 누르세요',vname(c)));chime([[72,.1],[76,.1],[79,.2]],.6);PT30.n.board=(PT30.n.board||0)+1;try{mpSend(true)}catch(e){}if(n)ride.say=NOW()+4}
+function board(c){let F=seatFree(c);if(!F.length){const i=1+Math.floor(Math.random()*(c.oc.length-1)),L=c.oc[i];c.oc[i]=null;const k=[0,1,2,3,4].find(k=>!c.sd[k]);if(k!=null)c.sd[k]=L;else if(L&&L.bp)freeB(L.bp);F=[i]}const seat=R1(F);c.oc[seat]={me:1};c.fd=1;ride={id:'',seat,pt:c,want:0};c.ptU=Math.max(c.ptU,NOW()+1.5);pos.x=c.g.position.x;pos.z=c.g.position.z;pos.y=0;vy=0;if(tour)tour.follow=false;closeCard();const n=nextS(c);toast(TCF(COARSE?'{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨을 누르세요':'{0}에 승객으로 타서 빈자리에 앉았어요. 내리려면 하차벨(F)을 누르세요',vname(c)));chime([[72,.1],[76,.1],[79,.2]],.6);PT30.n.board=(PT30.n.board||0)+1;try{mpSend(true)}catch(e){}if(n)ride.say=NOW()+4}
 const nextS=c=>{const a=ahead(c,6,900).filter(q=>q[0]!==c.ptS&&q[0]!==c.ptDone&&bIn(q[0].x,q[0].z)>4);return a.length?a[0]:null};
 function alight(msg){const c=ride&&ride.pt;if(!c)return;c.oc[ride.seat]=null;c.fd=1;const g=c.g,ry=g.rotation.y,fx=Math.cos(ry),fz=-Math.sin(ry),rx=-fz,rz=fx;ride=null;let ok=null;for(let o=1.9;o<11&&!ok;o+=.35)for(const a of[.75,3,-2,4.6]){const x=g.position.x+fx*a+rx*o,z=g.position.z+fz*a+rz*o;if(free(x,z)&&!onAsph(x,z)){ok=[x,z];break}}if(!ok)ok=openSpot(g.position.x+rx*4,g.position.z+rz*4);pos.x=ok[0];pos.z=ok[1];pos.y=0;player.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0});player.arms.forEach(a=>a.rotation.x=0);if(msg)toast(msg);try{mpSend(true)}catch(e){}}
 function arrived(c,S){if(c.era&&c.era!=='now'&&!ride.want){toast(TCF('이번 정류장은 {0}입니다',TC(S.n)));return}if(ride.want||!nextS(c)){alight(TCF('{0} 정류장에 내렸어요',TC(S.n)));ride=null}else{toast(TCF('이번 정류장은 {0}입니다',TC(S.n)));c.ptU=NOW()+STAY}}
@@ -199,26 +252,25 @@ const vTxt=()=>{const t=(inV?'🚌 ':'💺 ')+TC(inV?'밖에서 보기':'자리�
   const p=cW(c,q[0]-(ud.tram?.75:.95)*(1-va)+.12*va,q[1]*.45*(1-va)+(c.k30.w-.56)*vz*va),y=c.k30.f+1.62-.12*va;camera.position.set(p[0],y,p[1]);const cp=Math.max(-.5,Math.min(.75,(pitch-.32)*1.15)),l=tgt;l.set(p[0]-Math.sin(yaw)*Math.cos(cp),y-Math.sin(cp),p[1]-Math.cos(yaw)*Math.cos(cp));camera.lookAt(l);
   if(window.TS31){ride.fv=(ride.fv||0)+(12-(ride.fv||0))*e;TS31.f=ride.fv}
   // 카메라에 너무 붙은 사람은 잠깐 감춘다
-  const nr=P=>{const G=P.g.position;return Math.hypot(G.x-p[0],G.z-p[1])<.62};if(player)player.g.visible=!nr(player);for(const P of BP.L)if(P.bpL&&nr(P))P.g.visible=false;return r}}
+  const nr=P=>{const G=P.g.position;return Math.hypot(G.x-p[0],G.z-p[1])<.62};if(player)player.g.visible=!nr(player);for(const P of POOL)if(P.st==="bus"&&nr(P))P.g.visible=false;return r}}
 const stX=(c,i)=>c.k30===KND.bus50&&STAND[i][0]>2?-3.2:STAND[i][0];
-// ---- 이용자가 탄 버스(없으면 바로 옆 버스)에는 진짜 사람 몸이 앉는다 (사용자 제보 12-30 "나무인형 같음"). 몸 16개를 돌려 쓰고, 먼 버스는 가벼운 모습 그대로 ----
-const BP={L:[],c:null,t:0,max:COARSE?9:14,n:0};PT30.BP=BP;
-const bpMk=()=>{const i=BP.L.length,f=i%2===1,s0=seed,k0=NC.k,L=mkL('now');seed=7700+i*131;const P=person(L.t,L.b,f?.95:1,f);seed=s0;NC.k=k0;P.g.traverse(o=>o.castShadow=false);P.g.visible=false;P.bpI=i;P.bpE='now';BP.L.push(P)};
-const bpOff=P=>{const L=P.bpL;P.bpL=null;P.g.visible=false;P.g.rotation.x=P.g.rotation.z=0;P.b.rotation.x=P.b.rotation.z=0;if(L)L.bp=null};
-const bpList=c=>{const k=c.k30,ST=c.g.userData.seats,tr=c.g.userData.tram,A=[];c.oc.forEach((L,i)=>{if(L&&!L.me&&!(i===0&&c.driven))A.push([L,ST[i][0]-(tr&&!i?0:.08),ST[i][1],0,i?'sit':tr?'stand':'drive',i])});c.sd.forEach((L,i)=>{if(L)A.push([L,stX(c,i),STAND[i][1],STAND[i][2]>0?-Math.PI/2:Math.PI/2,'strap',30+i])});if(k.D&&c.cd)A.push([c.cd,k.i-.75,.55,-Math.PI/2,'stand',40]);return A};
+// ---- 이용자가 탄 버스(없으면 바로 옆 버스)에는 진짜 사람 몸이 앉는다 (사용자 제보 12-30 "나무인형 같음"). 몸은 정류장 사람과 함께 돌려 쓰고, 먼 버스는 가벼운 모습 그대로 ----
+const BP={get L(){return POOL},c:null,t:0,max:COARSE?9:14,n:0};PT30.BP=BP;
+const bpList=c=>{const k=c.k30,ST=c.g.userData.seats,tr=c.g.userData.tram,A=[];c.oc.forEach((L,i)=>{if(L&&!L.me&&!L.mv&&!(i===0&&c.driven))A.push([L,ST[i][0]-(tr&&!i?0:.08),ST[i][1],0,i?'sit':tr?'stand':'drive',i])});c.sd.forEach((L,i)=>{if(L&&!L.mv)A.push([L,stX(c,i),STAND[i][1],STAND[i][2]>0?-Math.PI/2:Math.PI/2,'strap',30+i])});if(k.D&&c.cd)A.push([c.cd,k.i-.75,.55,-Math.PI/2,'stand',40]);return A};
 // 몸짓: 휴대폰 보기, 창밖 보기, 옆 사람과 이야기, 졸기, 가만히. 버스가 서고 달릴 때 몸이 앞뒤로 조금 쏠린다
-const bpLive=(P,m,k,z,t,c)=>{const a=c.bpA||0,H=P.head.rotation,A=P.arms,s=Math.sin,w=Math.min(1,(c.v||0)/6),el=(i,x)=>{if(A[i].el)A[i].el.rotation.set(x,0,0)};let lean=0,act=m==='sit'?['phone','win','chat','lap','doze','win','phone','lap'][(k*5+(P.bpI||0))%8]:m;
+const bpLive=(P,m,k,z,t,c)=>{const a=c.bpA||0,H=P.head.rotation,A=P.arms,s=Math.sin,w=Math.min(1,(c.v||0)/6),el=(i,x)=>{if(A[i].el)A[i].el.rotation.set(x,0,0)};const su=P.su==null?1:P.su;let lean=0,act=m==='sit'?P.L&&P.L.act||'lap':m;k=P.L&&m!=='drive'?P.L.id%97:k;
  if(act==='phone'){pose(P,'phone',t+k);H.x=.34+.03*s(t*.6+k);const u=s(t*.23+k*2);H.y=u>.8?(u-.8)*3.4*Math.sign(z||1):0}
  else{A.forEach((q,i)=>q.rotation.set(-.34,0,i?-.24:.24));el(0,-1.12);el(1,-1.12);
   if(act==='win'){const o=s(t*.17+k*1.7);H.y=(z>0?-1:1)*(.62+.28*o);H.x=.04*s(t*.5+k)}
   else if(act==='chat'){const o=s(t*.42+k*2.3);H.y=(z>0?1:-1)*(o>-.35?.72:.1);H.x=o>.2?.07*s(t*4.6):0;if(o>.45){A[1].rotation.z=0;A[1].rotation.x=-.95-.22*s(t*3.1);el(1,-.9)}}
+  else if(act==='kid'){const o=s(t*.5+k);H.y=(z>0?-1:1)*(o>-.2?.75:-.35);H.x=-.06+.05*s(t*1.7);if(o>.55){A[0].rotation.x=-1.15;el(0,-.5)}}
   else if(act==='doze'){H.x=.3+.16*Math.max(0,s(t*.55+k))+.02*s(t*1.9);H.z=.12*s(t*.21+k);lean=.03}
   else if(act==='drive'){A[0].rotation.x=A[1].rotation.x=-1.02;const o=(c.jy||0)*.6+.05*s(t*.8);A[0].rotation.z=o;A[1].rotation.z=o;const u=s(t*.31);H.y=u>.75?-.6*(u-.75)*4:.08*s(t*.7)}
   else if(act==='strap'){const o=k&1;A[o].rotation.set(-2.72,0,(o?-1:1)*.1);el(o,-.25);A[1-o].rotation.set(-.05,0,0);el(1-o,-.15);H.y=.5*s(t*.27+k*1.9);H.x=.05+.05*s(t*.4)}
   else if(act==='stand'){A.forEach(q=>q.rotation.set(k?-.12:-.85,0,0));el(0,k?-.2:-.5);el(1,k?-.2:-.5);H.y=.5*s(t*.3+k)}
   else{H.y=.34*s(t*.24+k*1.3);H.x=.05+.05*s(t*.5+k)}}
- const st=m==='strap'||m==='stand';P.b.rotation.x=lean+a*(m==='drive'?.35:1)*(st?0:1);P.b.rotation.z=(st?a:0)+.013*w*s(t*1.6+k);if(!st)P.legs.forEach((l,i)=>{l.rotation.x=-1.48;if(l.kn)l.kn.rotation.x=1.42+(i?.05:-.04)*s(k*3)});else P.legs.forEach((l,i)=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0})};
-const bpPlace=(P,c,x,z,r,m)=>{const g=c.g,ry=g.rotation.y,sc=P.g.scale.y,st=m==='strap'||m==='stand';P.g.position.set(g.position.x+x*Math.cos(ry)+z*Math.sin(ry),g.position.y+c.k30.f+(st?0:.5-.9*sc),g.position.z-x*Math.sin(ry)+z*Math.cos(ry));P.g.rotation.y=ry+Math.PI/2+r};
+ const st=m==='strap'||m==='stand';P.b.rotation.x=lean+a*(m==='drive'?.35:1)*(st?0:1);P.b.rotation.z=(st?a:0)+.013*w*s(t*1.6+k);if(!st)P.legs.forEach((l,i)=>{l.rotation.x=-1.48*su;if(l.kn)l.kn.rotation.x=(P.L&&P.L.kd?1.05+.3*s(t*4.2+(i?3.1:0)):1.42+(i?.05:-.04)*s(k*3))*su});else P.legs.forEach((l,i)=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0})};
+const bpPlace=(P,c,x,z,r,m)=>{const g=c.g,ry=g.rotation.y,sc=P.g.scale.y,st=m==='strap'||m==='stand';P.g.position.set(g.position.x+x*Math.cos(ry)+z*Math.sin(ry),g.position.y+c.k30.f+(st?0:(.5-P.legs[0].position.y*sc)*(P.su==null?1:P.su)),g.position.z-x*Math.sin(ry)+z*Math.cos(ry));P.g.rotation.y=ry+Math.PI/2+r};
 // 옛 버스와 전차는 겉만 있는 통상자라 안에서 보면 창턱 높이까지 막혀 있었다. 이용자 가까이 온 한 대만 속이 빈 차체(바닥, 옆판, 창기둥, 의자, 손잡이)로 바꿔 보여 준다
 const CBG=new Map(),cabin=(c,on)=>{const g=c.g,k=c.k30;if(k===KND.bus)return;let H=c.cbH;if(!H){H=c.cbH={hide:[],m:null};let b=null,w=null;for(const m of g.children){const p=m.geometry&&m.geometry.parameters;if(!p||m.geometry.type!=='BoxGeometry'||p.width<g.userData.len*.75||m.position.y<.6||m.position.y>2.4)continue;H.hide.push(m);if(Array.isArray(m.material))w=m;else if(p.height>.8)b=m}if(!b||!w){H.hide=[];return}
   const P=b.geometry.parameters,C='#'+b.material.color.getHexString(),key=g.userData.kind+C;let G=CBG.get(key);if(!G){const B=new Box3(),L=P.width,D=P.depth,X=b.position.x,y0=b.position.y-P.height/2,y1=b.position.y+P.height/2,y2=w.position.y+w.geometry.parameters.height/2,tr=g.userData.tram,cr='#e6dcc4',wd='#7a5c3e';
@@ -230,17 +282,22 @@ const CBG=new Map(),cabin=(c,on)=>{const g=c.g,k=c.k30;if(k===KND.bus)return;let
    G=B.geo();CBG.set(key,G)}
   H.m=new THREE.Mesh(G,BQ);H.m.visible=false;g.add(H.m)}
  if(!H.m)return;H.m.visible=on;for(const m of H.hide)m.visible=!on};
+const PRE=(COARSE?['f4','m1','m5','f1','f6','m4','gk','m8','f7','m6','bk','f10','m10','f3']:['f4','m1','m5','f1','f6','m4','gk','m8','f7','m6','bk','f10','m10','f3','m7','f9','m2','f5','f8','m3']);
+// 버스가 멀어지면 앉은 사람 몸을 돌려준다(같은 옷·머리 색의 가벼운 모습이 이어받는다)
+const relB=c=>{if(!c||!c.oc)return;for(const L of[...c.oc,...c.sd,c.cd])if(L&&L.bp&&!L.mv&&!MV.some(m=>m.L===L))freeB(L.bp);c.fd=1};
+let rlT=0;PT30.TICK.push((dt,t)=>{if(t<rlT)return;rlT=t+.5;for(const c of cars){if(!c.k30||!c.oc||c===BP.c)continue;if(window.__in||c.out!=null||!c.g.visible||(c.era||'now')!==era||!c.ptS&&Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)>16)relB(c)}});
 function riders(dt){const t=NOW();let N=null;if(!window.__in&&!crash){if(ride&&ride.pt)N=ride.pt;else{let bd=13;for(const c of cars){if(!c.k30||!c.oc||!c.g.visible||c.out!=null||(c.era||'now')!==era)continue;const d=Math.hypot(c.g.position.x-pos.x,c.g.position.z-pos.z)-(c===BP.c?3:0);if(d<bd+(BP.c===c?3:0)){bd=d;N=c}}}}
- // 몸은 버스가 40m 안에 왔을 때부터 한 프레임에 하나씩 만든다
- if(BP.L.length<16&&(N||PT30.near2)&&!window.__in)bpMk();
- if(N!==BP.c){if(BP.c){BP.c.fd=1;cabin(BP.c,false)}for(const P of BP.L)if(P.bpL)bpOff(P);BP.c=N;BP.t=0;if(N){N.fd=1;N.bpA=0;cabin(N,true)}}
+ // 정류장 가까이 가면 여러 나이·모습의 몸을 한 번에 하나씩 미리 만들어 둔다
+ if((N||PT30.near2)&&!window.__in&&POOL.length<PRE.length&&t>(BP.pt||0)){BP.pt=t+.12;if(mkF<1){const v=PRE.find(v=>!POOL.some(P=>P.vid===v));if(v){mkF++;mkB(v)}}}
+ mvTick(dt);
+ if(N!==BP.c){if(BP.c){BP.c.fd=1;cabin(BP.c,false)}relB(BP.c);BP.c=N;BP.t=0;if(N){N.fd=1;N.bpA=0;cabin(N,true)}}
  if(!N)return;const v=N.v||0,ac=dt>0?(v-(N.bpV==null?v:N.bpV))/dt:0;N.bpV=v;N.bpA=(N.bpA||0)+(Math.max(-.12,Math.min(.1,-ac*.026))-(N.bpA||0))*Math.min(1,dt*3);
  const A=bpList(N),q0=ride&&ride.pt===N?N.g.userData.seats[ride.seat]||[0,0]:null;
- if((BP.t-=dt)<0){BP.t=.4;const on=new Set(A.map(q=>q[0]));for(const P of BP.L)if(P.bpL&&!on.has(P.bpL)){bpOff(P);N.fd=1}
-  const w=q=>q0?Math.hypot(q[1]-q0[0],q[2]-q0[1])-(q[1]>q0[0]?3:0):q[5];let used=BP.L.filter(P=>P.bpL).length;for(const q of A.slice().sort((a,b)=>w(a)-w(b))){const L=q[0];if(L.bp||used>=BP.max)continue;const P=BP.L.find(P=>!P.bpL&&!!P.fem===!!L.f);if(!P)continue;if(P.bpE!==era){P.bpE=era;try{dress(P,era,{i:P.bpI})}catch(e){}}if(era==='now'){P.tm.color.set(L.t);P.bm.color.set(L.b)}P.bpL=L;L.bp=P;used++;N.fd=1}BP.n=used}
- for(const q of A){const P=q[0].bp;if(!P)continue;P.g.visible=true;animate(P,0,dt);bpPlace(P,N,q[1],q[2],q[3],q[4]);bpLive(P,q[4],q[5],q[2],t,N)}}
+ if((BP.t-=dt)<0){BP.t=.25;
+  const w=q=>(q[0].bp?-9:0)+(q0?Math.hypot(q[1]-q0[0],q[2]-q0[1])-(q[1]>q0[0]?3:0):q[5]);let used=A.filter(q=>q[0].bp).length;for(const q of A.slice().sort((a,b)=>w(a)-w(b))){const L=q[0];if(L.bp||used>=BP.max)continue;const P=takeB(L);if(!P)continue;P.st='bus';P.su=q[4]==='sit'||q[4]==='drive'?1:0;prop(P,P.su?'':L.bag);used++;N.fd=1}BP.n=used}
+ for(const q of A){const P=q[0].bp;if(!P)continue;P.g.visible=true;if(q[4]==='sit'||q[4]==='drive')P.su=Math.min(1,(P.su||0)+dt*2.4);animate(P,0,dt);bpPlace(P,N,q[1],q[2],q[3],q[4]);bpLive(P,q[4],q[5],q[2],t,N)}}
 // 차가 움직인 다음에 이용자를 자리에 앉힌다. 이전에는 움직이기 전 자리에 앉혀서 매 프레임 한 걸음씩 뒤처지며 떨렸다
 {const _c=carsTick;carsTick=function(dt){_c.apply(this,arguments);try{const c=ride&&ride.pt;if(!c&&BP.me&&player){player.b.rotation.x=0;player.arms.forEach(q=>{q.rotation.set(0,0,0);if(q.el)q.el.rotation.set(0,0,0)});player.head.rotation.set(0,0,0)}if(c&&player&&player.g){const g=c.g;if(c.k30&&!c.g.userData.seatY)c.g.userData.seatY=c.k30.f+.5;pos.x=g.position.x;pos.z=g.position.z;ride.lp=[pos.x,pos.z];heading=g.rotation.y+Math.PI/2;seatPlayer();const q=c.g.userData.seats[ride.seat]||[0,0],b=c.bpA||0,t=NOW(),s=Math.sin;player.b.rotation.x=b;player.head.rotation.set(.04*s(t*.5),.4*s(t*.21),0);player.arms.forEach((q,i)=>{q.rotation.set(-.34,0,i?-.24:.24);if(q.el)q.el.rotation.set(-1.12,0,0)})}BP.me=!!c;riders(dt)}catch(e){if(!BP.err){BP.err=String(e&&e.stack||e);console.error('PT30 riders',e)}}}}
 // 정류장 카드: E(탭)로 노선과 도착 예정 보기. 방문 기록에는 들어가지 않는다(in_ 이름)
 PT30.stopCard=S=>{const f=S.f||(S.f={id:'in_pt'+S.id,name:'',cat:'교통',ph:[],tips:[],px:S.x,pz:S.z,x:S.x,z:S.z});const L=arrive(S);f.name=TC(S.n)+' ('+S.id.slice(0,2)+'-'+S.id.slice(2)+')';f.desc=TCF('실제 버스정류장입니다. 서는 노선: {0}.',S.r.join(', '))+' '+(L.length?TCF('지금 오는 버스: {0}.',L.slice(0,3).map(q=>TCF('{0}번',q.r)+' '+(q.at?TC('곧 출발'):q.t<25?TC('곧 도착'):TCF('약 {0}초',Math.round(q.t/10)*10))).join(', ')):TC('지금 다가오는 버스가 없습니다.'));f.tips=[['버스가 서면 옆에서 F(탭)를 눌러 승객으로 탈 수 있습니다. 요금은 없습니다.','ptb'],['손님이 탄 버스는 지나는 정류장마다 섭니다(연출).','ptb'],['번호와 노선은 서울시 자료이고, 도착 시각은 이 게임 안에서 달리는 버스를 셈한 것입니다. 실제 도착 정보가 아닙니다.','ptb']];return f};
-SRC.ptb=['서울 열린데이터광장, 「서울시 버스정류소 위치정보」·「서울시 버스 노선 정보」(2026)','https://data.seoul.go.kr/dataList/OA-15067/S/1/datasetView.do'];
+SRC.ptb=['서울 열린데이터광장, 「서울시 버스정류소 위치정보」·「서울시 버스 노선 정보」, 「버스노선별 정류장별 시간대별 승하차 인원」(2026), 승객 목적은 「생활이동」 자료(출처: 서울특별시·KT, 서울시 통신데이터)를 시간대별로 정리해 참고','https://data.seoul.go.kr/dataList/OA-15067/S/1/datasetView.do'];

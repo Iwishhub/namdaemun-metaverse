@@ -10,4 +10,4 @@ const vTxt=()=>{const t=(inV?'🚌 ':'💺 ')+TC(inV?'밖에서 보기':'자리�
   const p=cW(c,q[0]-(ud.tram?.75:.95)*(1-va)+.12*va,q[1]*.45*(1-va)+(c.k30.w-.56)*vz*va),y=c.k30.f+1.62-.12*va;camera.position.set(p[0],y,p[1]);const cp=Math.max(-.5,Math.min(.75,(pitch-.32)*1.15)),l=tgt;l.set(p[0]-Math.sin(yaw)*Math.cos(cp),y-Math.sin(cp),p[1]-Math.cos(yaw)*Math.cos(cp));camera.lookAt(l);
   if(window.TS31){ride.fv=(ride.fv||0)+(12-(ride.fv||0))*e;TS31.f=ride.fv}
   // 카메라에 너무 붙은 사람은 잠깐 감춘다
-  const nr=P=>{const G=P.g.position;return Math.hypot(G.x-p[0],G.z-p[1])<.62};if(player)player.g.visible=!nr(player);for(const P of BP.L)if(P.bpL&&nr(P))P.g.visible=false;return r}}
+  const nr=P=>{const G=P.g.position;return Math.hypot(G.x-p[0],G.z-p[1])<.62};if(player)player.g.visible=!nr(player);for(const P of POOL)if(P.st==="bus"&&nr(P))P.g.visible=false;return r}}

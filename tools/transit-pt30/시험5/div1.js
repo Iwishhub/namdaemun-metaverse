@@ -1,0 +1,7 @@
+(()=>{setEra(window.__ER||'now');if(PT30.UG.z)PT30.UG.off();const S=PT30.S[window.__K||1];const p=S.P(-3,-.9);pos.set(p[0],0,p[1]);pos.y=0;const log=[],st=new Map();let bad=0,vis=new Map(),mv=0,onoff=[0,0],buses=0,lb=null,t0=performance.now()/1000,err=[];const jumps=[];
+SIM(window.__T||150,(i)=>{const t=performance.now()/1000-t0;if(S.bus!==lb){if(S.bus){buses++;const c=S.bus,A=[...c.oc,...c.sd].filter(l=>l&&!l.me);log.push(`${t|0}s ${c.rt} in:${A.length} off:${S.last&&S.last[0]} on:${S.last&&S.last[1]} wait:${S.w.filter(P=>P.st==='wait'||P.st==='sit').length}`)}lb=S.bus}
+ for(const P of PT30.POOL){const g=P.g.position,o=vis.get(P),v=P.g.visible&&!P.free;if(v&&o&&o.v&&o.L===P.L){const d=Math.hypot(g.x-o.x,g.z-o.z);if(d>1.2&&P.st!=='bus')jumps.push(P.st+' '+d.toFixed(1))}
+  if(v&&(!o||!o.v||o.L!==P.L)){const cd=Math.hypot(g.x-pos.x,g.z-pos.z);if(cd<14&&t>8)jumps.push('appear '+P.st+' '+cd.toFixed(0)+' @'+(t|0))}
+  if(!v&&o&&o.v){const cd=Math.hypot(o.x-pos.x,o.z-pos.z);if(cd<14)jumps.push('vanish '+o.s+' '+cd.toFixed(0)+' @'+(t|0))}vis.set(P,{x:g.x,z:g.z,v,L:P.L,s:P.st})}},1/15);
+const C=k=>PT30.POOL.reduce((o,P)=>{if(P.L){const q=k(P);o[q]=(o[q]||0)+1}return o},{});
+return JSON.stringify({log,buses,n:PT30.n,pool:PT30.POOL.length,cl:C(P=>P.L.cl),ty:C(P=>P.L.ty),st:C(P=>P.st),nj:jumps.length,nb:jumps.filter(j=>!/ bus/.test(j)),bp:PT30.BP.err,e:PT30.err,se:String(window.SE||'')},null,0)})()

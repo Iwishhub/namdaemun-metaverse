@@ -257,3 +257,89 @@
 여기서 내리기|Get off here|ここで降りる|在这里下车
 내리기 취소|Cancel getting off|降りるのをやめる|取消下车
 다음 역에서 내리기|Get off at the next stop|次の駅で降りる|下一站下车
+퇴근길이에요. {0} 가는 버스를 기다려요|Heading home from work. Waiting for the bus to {0}|仕事帰りです。{0}行きのバスを待っています|下班了，在等去{0}的公交
+일 끝! 이제 {0} 집으로 가요|Work's done! Going home to {0}|仕事終わり！{0}の家に帰ります|下班啦！回{0}的家
+장 다 봤어요. {0} 집으로 가요|Shopping's done. Going home to {0}|買い物が終わりました。{0}の家に帰ります|买完东西了，回{0}的家
+오늘 싸게 잘 샀어요. 이제 {0}로 가요|Got some great bargains. Off to {0} now|今日は安く買えました。これから{0}へ行きます|今天买得真划算，现在去{0}
+떼 온 물건 들고 {0} 가게로 가요|Taking my wholesale goods to my shop in {0}|仕入れた品を持って{0}の店へ行きます|带着批发的货去{0}的店
+{0} 거래처에 가는 길이에요|On my way to a client in {0}|{0}の取引先へ向かうところです|正要去{0}的客户那里
+잘 먹었다! 이제 {0}로 돌아가요|That was delicious! Heading back to {0}|ごちそうさま！{0}に戻ります|吃得真饱！现在回{0}
+{0}에서 친구를 만나기로 했어요|I'm meeting a friend in {0}|{0}で友だちと会う約束です|约了朋友在{0}见面
+다음은 {0} 구경이에요|Next up, sightseeing in {0}|次は{0}の観光です|下一站去{0}逛逛
+{0}에 있는 회사로 출근해요|I work at an office in {0}|{0}の会社に出勤します|去{0}的公司上班
+{0}에 있는 학교에 가요|I go to school in {0}|{0}の学校に行きます|去{0}的学校
+학원 끝나고 {0} 집에 가요|Class is over. Going home to {0}|塾が終わって{0}の家に帰ります|补习班下课了，回{0}的家
+{0}에 볼일이 있어요|I have an errand in {0}|{0}に用事があります|去{0}办点事
+{0} 사는 딸네 집에 가요|Visiting my daughter in {0}|{0}に住む娘の家に行きます|去住在{0}的女儿家
+회사가 바로 요 앞이에요|My office is right over there|会社はすぐそこです|公司就在前面
+오늘도 일하러 왔어요|Here for another day of work|今日も仕事に来ました|今天也来上班了
+남대문시장에 장 보러 왔어요|I came to shop at Namdaemun Market|南大門市場に買い物に来ました|来南大门市场买东西
+꽃이랑 그릇 좀 보려고요|I want to look at flowers and dishes|花と食器を見ようと思って|想看看花和餐具
+우리 가게에서 팔 물건 떼러 왔어요|I'm here to buy stock for my shop|うちの店で売る品を仕入れに来ました|来给自己的店进货
+도매 상가 문 열었겠죠?|The wholesale shops should be open, right?|問屋街はもう開いていますよね？|批发商场开门了吧？
+갈치조림 먹으러 왔어요|I came for the braised cutlassfish|太刀魚の煮付けを食べに来ました|来吃炖带鱼
+칼국수 골목에 가려고요|I'm going to Kalguksu Alley|カルグクス横丁に行くんです|要去刀切面胡同
+거래처 만나러 왔어요|I'm here to meet a client|取引先に会いに来ました|来见客户
+시장 구경하러 왔어요|I came to look around the market|市場を見に来ました|来逛市场
+친구랑 시장 입구에서 만나기로 했어요|I'm meeting a friend at the market gate|友だちと市場の入口で待ち合わせです|和朋友约在市场门口见
+숭례문 보러 왔어요|I came to see Sungnyemun|崇礼門を見に来ました|来看崇礼门
+집에 다 왔다|Almost home|もうすぐ家だ|快到家了
+회현동 사는데 버스가 편해요|I live in Hoehyeon-dong, and the bus is handy|会賢洞に住んでいて、バスが便利です|住在会贤洞，坐公交很方便
+학교 가는 길이에요|On my way to school|学校に行くところです|正去学校
+우체국에 들르려고요|I need to stop by the post office|郵便局に寄るつもりです|想去趟邮局
+출근하는 길이에요. {0}에서 내려요|On my way to work. I get off at {0}|出勤中です。{0}で降ります|上班路上，在{0}下车
+퇴근해요. {0}에서 내리면 집이에요|Off work. Home is by {0}|仕事帰りです。{0}で降りると家です|下班了，在{0}下车就到家
+학교 가는 길이에요. {0}에서 내려요|On my way to school. I get off at {0}|学校に行くところです。{0}で降ります|去学校，在{0}下车
+학교 끝났어요. {0}에서 내려요|School's out. I get off at {0}|学校が終わりました。{0}で降ります|放学了，在{0}下车
+장 보러 가요. {0}에서 내려요|Going shopping. I get off at {0}|買い物に行きます。{0}で降ります|去买东西，在{0}下车
+장 보고 집에 가요. {0}에서 내려요|Going home after shopping. I get off at {0}|買い物帰りです。{0}で降ります|买完东西回家，在{0}下车
+물건 떼러 가요. {0}에서 내려요|Going to buy stock. I get off at {0}|仕入れに行きます。{0}で降ります|去进货，在{0}下车
+떼 온 물건 들고 {0}까지 가요|Taking my stock all the way to {0}|仕入れた品を持って{0}まで行きます|带着货去{0}
+맛집 찾아가는 길이에요. {0}에서 내려요|Off to a good restaurant. I get off at {0}|おいしい店に行くところです。{0}で降ります|去找美食，在{0}下车
+거래처에 가요. {0}에서 내려요|Going to see a client. I get off at {0}|取引先に行きます。{0}で降ります|去客户那里，在{0}下车
+친구 만나러 가요. {0}에서 내려요|Meeting a friend. I get off at {0}|友だちに会いに行きます。{0}で降ります|去见朋友，在{0}下车
+서울 구경 중이에요. {0}에서 내려요|Sightseeing in Seoul. I get off at {0}|ソウル観光中です。{0}で降ります|在逛首尔，在{0}下车
+집에 가요. {0}에서 내려요|Going home. I get off at {0}|家に帰ります。{0}で降ります|回家，在{0}下车
+볼일 보러 가요. {0}에서 내려요|Running an errand. I get off at {0}|用事に行きます。{0}で降ります|去办事，在{0}下车
+{0}까지 가요|I'm going to {0}|{0}まで行きます|去{0}
+{0} 가려면 아직 멀었어요|Still a long way to {0}|{0}まではまだまだです|离{0}还远着呢
+버스 언제 와요?|When is the bus coming?|バスはいつ来るの？|公交什么时候来？
+저 창가에 앉을래요!|I want the window seat!|窓側に座りたい！|我要坐窗边！
+와, 시장이다!|Wow, the market!|わあ、市場だ！|哇，是市场！
+호떡 사 주세요!|Can I have a hotteok?|ホットク買って！|给我买糖饼吧！
+저기 숭례문이에요!|Look, that's Sungnyemun!|あれが崇礼門だよ！|那是崇礼门！
+다음에 내려요?|Do we get off next?|次で降りるの？|下一站下车吗？
+잠시만요, 내릴게요|Excuse me, I'm getting off|すみません、降ります|借过一下，我要下车
+저 이번에 내려요|This is my stop|ここで降ります|我这站下
+다 왔다!|We're here!|着いた！|到啦！
+종로구|Jongno|鍾路区|钟路区
+중구|Jung-gu|中区|中区
+용산구|Yongsan|龍山区|龙山区
+성동구|Seongdong|城東区|城东区
+광진구|Gwangjin|広津区|广津区
+동대문구|Dongdaemun-gu|東大門区|东大门区
+중랑구|Jungnang|中浪区|中浪区
+성북구|Seongbuk|城北区|城北区
+강북구|Gangbuk|江北区|江北区
+도봉구|Dobong|道峰区|道峰区
+노원구|Nowon|蘆原区|芦原区
+은평구|Eunpyeong|恩平区|恩平区
+서대문구|Seodaemun|西大門区|西大门区
+마포구|Mapo|麻浦区|麻浦区
+양천구|Yangcheon|陽川区|阳川区
+강서구|Gangseo|江西区|江西区
+구로구|Guro|九老区|九老区
+금천구|Geumcheon|衿川区|衿川区
+영등포구|Yeongdeungpo|永登浦区|永登浦区
+동작구|Dongjak|銅雀区|铜雀区
+관악구|Gwanak|冠岳区|冠岳区
+서초구|Seocho|瑞草区|瑞草区
+강남구|Gangnam|江南区|江南区
+송파구|Songpa|松坡区|松坡区
+강동구|Gangdong|江東区|江东区
+경기도|Gyeonggi|京畿道|京畿道
+미아|Mia|弥阿|弥阿
+노원|Nowon|蘆原|芦原
+사당|Sadang|舎堂|舍堂
+산본|Sanbon|山本|山本
+안산|Ansan|安山|安山
