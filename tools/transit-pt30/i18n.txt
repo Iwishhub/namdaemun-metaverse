@@ -343,3 +343,6 @@
 사당|Sadang|舎堂|舍堂
 산본|Sanbon|山本|山本
 안산|Ansan|安山|安山
+길 건너 시장에 가는 길이에요|I'm crossing over to the market|向こうの市場に行くところです|正要去马路对面的市场
+횡단보도까지 돌아가기보다 이 길이 빨라요|This is quicker than going around to the crosswalk|横断歩道まで回るより、この道が早いです|比绕到斑马线那边快
+친구를 만나러 가요|I'm off to meet a friend|友だちに会いに行きます|去见朋友

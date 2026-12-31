@@ -117,19 +117,25 @@ const flowTick=(L,dt,t)=>{const S=L.sp,pf=UG.Z.pf,px=pos.x-3000;for(const w of L
   const r=S.at(g.position.x,g.position.z,w.y),on=r&&r.kind==='esc',nr=Math.hypot(g.position.x+3000-pos.x,g.position.z-pos.z);if(!r&&nr<.75&&Math.abs(w.y-pos.y)<1&&(dx*(pos.x-3000-g.position.x)+dz*(pos.z-g.position.z))>0&&(w.st=(w.st||0)+dt)<2.5){animate(P,0,dt);w.mv=0;kid();continue}if(nr>1.2)w.st=0;
   const v=on?.6:r?.8:1.25,m=Math.min(l,v*dt);g.position.x+=dx/l*m;g.position.z+=dz/l*m;const h=S.H(g.position.x,g.position.z,w.y);if(h!=null)w.y+=(h-w.y)*Math.min(1,dt*14);g.position.y=w.y;let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));g.rotation.y+=a*Math.min(1,dt*9);animate(P,on?0:r?.85:1.1,dt);if(on&&P.L.a==='phone')pose(P,'phone',t+w.i);w.mv=on?0:r?.85:1.1;
   g.visible=(w.y>2.6?L.sv:L.pv)&&Math.abs(g.position.x-px)<48&&(Math.abs(w.y-pos.y)<3.4||nr<16)&&Math.hypot(g.position.x+3000-camera.position.x,g.position.z-camera.position.z,w.y+1-camera.position.y)>1.15;kid()}};
-// ---- 계단에 앉아 쉬는 사람, 지하보도를 오르내리는 사람 ----
-const stairPeople=(Z,G,e)=>{const L=[];(Z.id==='st'?[[4,4.35,.82,'phone'],[1,4.65,-.82,'look'],[2,9.3,.82,'chin']]:[[0,4.35,.82,'chin'],[2,9.3,-.82,e==='1970'?'look':'phone']]).forEach(([k,d,b,a],i)=>{const h=Z.sh[k%Z.sh.length],p=shP(h,d,b),P=mkP(G,300+i+Z.ox%7,p[0],p[1],Math.atan2(-h.nx,-h.nz),e);P.g.position.y=shY(d)-.34;L.push({P,a,h,d})});return L};
-const PTL=['잠깐 쉬었다 가요','여기 앉으면 바람이 시원해요','친구를 기다리는 중이에요'];
+// ---- 지하보도 계단을 오르내리는 사람(계단에 앉는 사람은 2026-12-31 사용자 의견으로 뺌) ----
+const stairPeople=(Z,G,e)=>{const L=[];if(Z.id==='ub'||Z.id==='ub70'||Z.e==='1970')for(let i=0;i<4;i++){const P=mkP(G,300+i+Z.ox%7,0,0,0,e);P.g.visible=false;L.push({P,i,a:0,t:0,first:1,n:i})}return L};
+// 한 출구에서 내려와 다른 출구로 올라간다. 오른쪽으로 걷고, 계단참 끝에서는 옆 보도로 빠져나간다
+const climbW=(Z,q)=>{const n=Z.sh.length,A=Z.sh[q.n%n],B=Z.sh[(q.n+1+(q.n>>2)%(n-1))%n],b=.72+HF(q.i,q.n)*.14,s=HF(q.n,q.i+5)<.5?1:-1,f=(h,d,o)=>{const p=shP(h,d,o);return[p[0],p[1],shY(Math.max(0,d))]},W=[f(A,15.9,s*3.9),f(A,15.4,-b),f(A,11.7,-b),f(A,7.5,-b),f(A,6,-b),f(A,1.2,-b),f(A,-1.4,-b)];if(Math.abs(A.nx*B.nx+A.nz*B.nz)<.5)W.push([-A.nz*-b*1+B.nx*0+(-B.nz)*b,A.nx*-b+B.nx*b,0]);W.push(f(B,-1.4,b),f(B,1.2,b),f(B,6,b),f(B,7.5,b),f(B,11.7,b),f(B,15.4,b),f(B,15.9,s*3.9));q.n+=3;return W};
+const climb=(Z,q,dt)=>{const P=q.P,g=P.g;if(!q.w){if((q.t-=dt)>0)return;q.w=climbW(Z,q);q.k=1;q.st=0;const o=q.w[0];g.position.set(o[0],o[2],o[1]);if(q.first){q.first=0;/* 처음 들어왔을 때는 길 곳곳에 이미 걷는 중 */const k=[4,6,q.w.length-6,q.w.length-3][q.i],a=q.w[k-1],b=q.w[k];q.k=k;g.position.set((a[0]+b[0])/2,(a[2]+b[2])/2,(a[1]+b[1])/2)}g.visible=true;P.sp9=.95+HF(q.i,8)*.3}
+ const a=q.w[q.k-1],b=q.w[q.k],dx=b[0]-g.position.x,dz=b[1]-g.position.z,l=Math.hypot(dx,dz),X=pos.x-Z.ox-g.position.x,Y=pos.z-Z.oz-g.position.z;if(l<.06){if(++q.k>=q.w.length){q.w=null;g.visible=false;q.t=2+Math.random()*7}return}
+ if(Math.hypot(X,Y)<.85&&Math.abs(pos.y-(Z.y0||0)-g.position.y)<1.2&&X*dx+Y*dz>0&&(q.st+=dt)<2){animate(P,0,dt);return}
+ const L=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.abs(b[2]-a[2])>.1,m=Math.min(l,(up?.62:1.1)*P.sp9*dt);if(Math.hypot(X,Y)>1.3)q.st=0;g.position.x+=dx/l*m;g.position.z+=dz/l*m;g.position.y=up?a[2]+(b[2]-a[2])*Math.max(0,Math.min(1,1-(l-m)/L)):b[2];let e=Math.atan2(dx,dz)-g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));g.rotation.y+=e*Math.min(1,dt*8);animate(P,(up?.85:1.05)*P.sp9,dt)};
+const PTL=['길 건너 시장에 가는 길이에요','횡단보도까지 돌아가기보다 이 길이 빨라요','친구를 만나러 가요'];
 // ---- 매 프레임: 나가기, 층 바꾸기, 앉기, 옆 층도 움직이기 ----
 const stairsTick=(Z,dt,t,x,z)=>{if(UG.z!==Z||!LV31.cur)return;if(Z.id==='st'||Z.id==='pf'){const n=LV31.y<2.35?UG.Z.pf:UG.Z.st;if(n!==Z){UG.z=n;window.__in.ug=n.id;n.lp=null;toast(TC(n.nm));return}}
  if(UG.cool>0||Z.id==='pf')return;const yy=LV31.y-(Z.y0||0);if(yy>RISE-.2)for(const h of Z.sh){const[d,b]=shL(h,x,z);if(d>12.75&&Math.abs(b)<1.3){UG.leave(h.q);return}}};
 const lvTick=(Z,dt,t)=>{const A=UG.pair(Z);for(const m of SKY2)if(m)m.color.set(night?'#2a3550':'#ffffff');if(A.length>1){if((LK.vt=(LK.vt||0)-dt)<0){LK.vt=.2;LK.vis()}LK.tick(dt,t);const o=A[0]===Z?A[1]:A[0];if(o.G.visible)o.tick(dt,t,pos.x-o.ox,pos.z-o.oz)}
- for(const q of(A[0].SP||[])){const P=q.P;if(!A[0].G.visible)break;animate(P,0,dt);pose(P,q.a,t+q.d);P.sit8={h:.34};sitPose(P);P.sit8=null;P.g.position.y=shY(q.d)-.23}
+ for(const q of(A[0].SP||[])){if(!A[0].G.visible)break;climb(A[0],q,dt)}
  if(A[0].fun)A[0].fun(dt,t);
  const s=UG.sit;if(s){const inp=Math.abs(joy.x)+Math.abs(joy.y)>.1||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;if(inp||vy>0){UG.sit=null;player.legs.forEach(l=>{l.rotation.x=0;if(l.kn)l.kn.rotation.x=0})}else{pos.x=s.px;pos.z=s.pz;heading=s.ry;player.g.position.set(s.x,s.y,s.z);player.g.rotation.y=s.ry;player.sit8={h:s.h};sitPose(player);player.sit8=null;player.arms.forEach(a=>{a.rotation.x=-.45;if(a.el)a.el.rotation.x=-.7})}}};
 const lvSit=(x,y,z,ry,h)=>{UG.sit={px:pos.x,pz:pos.z,x,y,z,ry,h};yaw=ry+.5;pitch=.12};
-const lvActs=(Z,x,z)=>{const L=[];if(UG.sit){L.push(['🧍 일어나기',()=>{UG.sit=null}]);return L}const S=LV31.cur;if(!S||LV31.lift)return L;const X=pos.x-S.ox,Q=pos.z-S.oz,r=S.at(X,Q,LV31.y,'stair');if(r&&pos.y<=LV31.y+.05)L.push(['🪜 계단에 앉아 쉬기',()=>{const a=Math.atan2(-r.ux,-r.uz);lvSit(pos.x+r.ux*.12,pos.y-.17,pos.z+r.uz*.12,a,.34)}]);
- for(const q of(UG.pair(Z)[0].SP||[])){const g=q.P.g.position,z0=UG.pair(Z)[0];if(Math.hypot(g.x+z0.ox-pos.x,g.z+z0.oz-pos.z)<1.9&&Math.abs(g.y+(z0.y0||0)-pos.y)<1.3)L.push(['💬 말 걸기',()=>{emote(q.P,TC(R1(PTL)),3,1);emote(player,'👋',1.2)}])}
+const lvActs=(Z,x,z)=>{const L=[];if(UG.sit){L.push(['🧍 일어나기',()=>{UG.sit=null}]);return L}const S=LV31.cur;if(!S||LV31.lift)return L;
+ for(const q of(UG.pair(Z)[0].SP||[])){const g=q.P.g.position,z0=UG.pair(Z)[0];if(q.w&&Math.hypot(g.x+z0.ox-pos.x,g.z+z0.oz-pos.z)<1.9&&Math.abs(g.y+(z0.y0||0)-pos.y)<1.3)L.push(['💬 말 걸기',()=>{emote(q.P,TC(R1(PTL)),3,1);emote(player,'👋',1.2)}])}
  return Z.fa?L.concat(Z.fa(x,z)):L};
 // 카메라: 지나갈 수 있는 빈 공간 안에서만 물러난다
 const airSh=(Z,x,y,z)=>{for(const h of Z.sh||[]){const[d,b]=shL(h,x,z);if(d>-.6&&d<18&&Math.abs(b)<(d>13.6?4:1.14)&&y>shY(d)+.12&&y<(d<6?HO+(4.85-HO)*Math.max(0,d)/6-.1:7.5))return true}return false};
@@ -167,7 +173,7 @@ const exitLab=(n,s)=>(g,w,h)=>{g.fillStyle='#23282d';g.fillRect(0,0,w,h);g.fillS
 const mkP=(par,i,x,z,ry,e)=>{const s0=seed,P=person(pick2(pc,i*3+1),pick2(bc,i),.94+HF(i,3)*.1,HF(i,6)<.5);seed=s0;scene.remove(P.g);par.add(P.g);P.g.position.set(x,0,z);P.g.rotation.y=ry;P.g.traverse(o=>o.castShadow=false);if(e==='1970')try{dress(P,'1970',{i:i%8})}catch(_){}return P};
 // 막힌 네모 [x0,x1,z0,z1] 목록
 const inR=(L,x,z)=>{for(const q of L)if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return true;return false};
-const strollers=(L,ok,dt)=>{for(const w of L){const P=w.P;if(w.t>0){w.t-=dt;animate(P,0,dt);continue}const nx=P.g.position.x+w.dx*w.sp*dt,nz=P.g.position.z+w.dz*w.sp*dt,d=Math.hypot(pos.x-UG.z.ox-nx,pos.z-UG.z.oz-nz);if(d<.8){animate(P,0,dt);continue}if(!ok(nx+w.dx*.5,nz+w.dz*.5)){const a=Math.atan2(w.dz,w.dx)+Math.PI/2*(HF(NOW(),w.i)<.5?1:-1)*(ok(nx+-w.dz,nz+w.dx)||ok(nx+w.dz,nz-w.dx)?1:2);w.dx=Math.cos(a);w.dz=Math.sin(a);w.t=.25+HF(NOW()*3,w.i);continue}P.g.position.x=nx;P.g.position.z=nz;P.g.rotation.y=Math.atan2(w.dx,w.dz);animate(P,1.05,dt)}};
+const strollers=(L,ok,dt)=>{for(const w of L){const P=w.P;if(w.t>0){w.t-=dt;animate(P,0,dt);continue}const nx=P.g.position.x+w.dx*w.sp*dt,nz=P.g.position.z+w.dz*w.sp*dt,d=Math.hypot(pos.x-UG.z.ox-nx,pos.z-UG.z.oz-nz);if(d<.8&&d<Math.hypot(pos.x-UG.z.ox-P.g.position.x,pos.z-UG.z.oz-P.g.position.z)){animate(P,0,dt);if((w.bl=(w.bl||0)+dt)>1.6){w.bl=0;w.dx=-w.dx;w.dz=-w.dz}continue}if(!ok(nx+w.dx*.5,nz+w.dz*.5)){const a=Math.atan2(w.dz,w.dx)+Math.PI/2*(HF(NOW(),w.i)<.5?1:-1)*(ok(nx+-w.dz,nz+w.dx)||ok(nx+w.dz,nz-w.dx)?1:2);w.dx=Math.cos(a);w.dz=Math.sin(a);w.t=.25+HF(NOW()*3,w.i);continue}P.g.position.x=nx;P.g.position.z=nz;P.g.rotation.y=Math.atan2(w.dx,w.dz);animate(P,1.05,dt)}};
 
 // ---- 대합실 ----
 const PO=PT30.PO=[[5,-36,-1],[6,20,-1],[7,36,-1],[4,-36,1],[3,-17,1],[2,14,1],[1,36,1]];
