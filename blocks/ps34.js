@@ -6,6 +6,8 @@
 //    weight shifts now and then; how often and how far follows the temperament;
 //  - a pair talking takes turns: the talker moves a hand (bigger with energy), the listener nods; someone standing alone
 //    now and then checks the watch, a tired one stretches (not children, not keepers at work, not a hand that holds something);
+//  - people walking together (same group) take turns talking: the talker turns to a mate and moves a hand, the others look at
+//    the talker and nod, now and then they laugh together;
 //  - walking: arm swing and lean follow energy and posture, a curious walker glances at the shops now and then;
 //  - a curious walker in a side lane, passing a stall, floor goods (NOWALK) or a keeper beside it, stops for 1.5-2.8 s and
 //    looks at it (window-shopping; at most once in 40 s each, never in the middle lane).
@@ -16,7 +18,7 @@
 // anthropology: strangers in Korean public transport look out, down or at a phone rather than at each other; staging: a few
 // clear moves read as a person, constant jitter reads as a machine; engineering: nearest N only, nothing kept between frames).
 // Switch off: PS34.on=0. Stats: PS34.sum().
-window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{look:0,down:0,peer:0,you:0,shift:0,glance:0,skip:0,shop:0,talk:0,nod:0,watch:0,stretch:0},ms:0,n:0};
+window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{look:0,down:0,peer:0,you:0,shift:0,glance:0,skip:0,shop:0,talk:0,nod:0,watch:0,stretch:0,wtalk:0,wlook:0,laugh:0},ms:0,n:0};
 {let ps34K=0;
  const ps34Rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const ps34Mk=P=>{const r=ps34Rnd(((P.nb3g&&P.nb3g.seed!=null)?P.nb3g.seed:++ps34K)*7919+13);const old=P.age8==='senior',kid=P.age8==='child';
@@ -50,14 +52,28 @@ window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{loo
    ps34Save(P);const h=P.head.rotation,b=P.b.rotation;
    if(busy){PS34.st.skip++}else{h.y+=S.hy;h.x+=S.hx}
    b.z+=S.sh;
-   if(walk){b.x+=T.po*.035;const a=.75+.5*T.en;P.arms[0].rotation.x*=a;P.arms[1].rotation.x*=a}
+   if(walk){b.x+=T.po*.035;const a=.75+.5*T.en;P.arms[0].rotation.x*=a;P.arms[1].rotation.x*=a;
+    // walking together (same group g9 within 3 m): take turns; the talker turns to a mate and moves a hand, the others turn
+    // to the talker now and then and nod; sometimes they laugh together
+    if(P.g9){const M=[];for(const[,O]of C){if(O!==P&&O.g9===P.g9&&Math.abs(O.g.position.x-x)+Math.abs(O.g.position.z-z)<3.5)M.push(O)}
+     if(M.length){const G=[P,...M].map(O=>O.ps34||(O.ps34=ps34Mk(O)));const ids=G.map(g=>g.id).sort((a,b)=>a-b),sum=ids.reduce((a,b)=>a+b,0),per=3.5+(sum%3),
+       spk=ids[Math.floor((now+(sum%5))/per)%ids.length],me=spk===T.id,quiet=Math.sin(now*.37+(sum%9))<-.55;
+      let tgt=M[0];if(!me){const Sp=M.find(O=>O.ps34.id===spk);if(Sp)tgt=Sp}
+      const q=tgt.g.position,yaw=Math.atan2(q.x-x,q.z-z)-face,yw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+      const look=quiet?0:me?Math.max(-.5,Math.min(.5,yw))*(.55+.3*Math.max(0,Math.sin(now*1.3+T.ph))):(Math.sin(now*.8+T.ph)>.1?Math.max(-.45,Math.min(.45,yw))*(.5+.4*T.so):0);
+      S.gy=(S.gy||0)+(look-(S.gy||0))*Math.min(1,dt*4);if(!busy)h.y+=S.gy-S.hy;
+      if(me&&!quiet){const lx=(q.x-x)*Math.cos(face)-(q.z-z)*Math.sin(face),ai=lx<0?0:1,ar=P.arms[ai];
+       if(ar.el&&!ps34Held(ar)){const e=.5+.5*T.en,w=Math.sin(now*(2.6+T.tp)+T.ph);ar.rotation.x=ar.rotation.x*.35-(.3+.15*e)*(.75+.25*w);ar.el.rotation.x+=-(.45+.3*e)*(.8+.2*Math.sin(now*3.4+T.ph))}
+       if(!S.wt){S.wt=1;PS34.st.wtalk++}}else{S.wt=0;if(!me&&Math.abs(look)>.05){const n=Math.max(0,Math.sin(now*2.3+T.ph));h.x+=.06*n*(.5+.5*T.so);if(!S.wl){S.wl=1;PS34.st.wlook++}}else S.wl=0}
+      if(me&&!quiet&&now>(S.lg||0)&&Math.random()<dt*.04*(.4+T.so)){S.lg=now+25;PS34.st.laugh++;if(typeof fx24Pulse==='function'){for(const O of [P,...M])try{fx24Pulse(O,.75,.65,2.5)}catch(e){}}
+       if(typeof emote==='function'&&Math.random()<.5)try{emote(M[0],'😄',1.6)}catch(e){}}}}}
    else b.x+=T.po*.02;
    // hands and nods (standing only, never a working keeper, a seated person or a hand that holds something)
    const A=P.arms,sit=Math.abs(P.legs[0].rotation.x)>.9&&Math.abs(P.legs[1].rotation.x)>.9;
    if(!walk&&!sit&&A[0].el&&A[1].el&&P.act!=='vend'&&P.act!=='cook'&&P.act!=='staff'){
     const fa=Math.abs(A[0].el.rotation.x)<=Math.abs(A[1].el.rotation.x)?0:1,a=A[fa];
-    if(P.act==='chat'){// a conversation: find the partner, take turns (4-7 s), the talker moves a hand, the listener nods
-     let Q=S.pq;if(!Q||!Q.g||!Q.g.visible||Q.act!=='chat'||Math.abs(Q.g.position.x-P.g.position.x)+Math.abs(Q.g.position.z-P.g.position.z)>3){Q=null;let bd=2.6;for(const[,O]of C){if(O===P||O.act!=='chat')continue;const d=Math.hypot(O.g.position.x-P.g.position.x,O.g.position.z-P.g.position.z);if(d<bd){bd=d;Q=O}}S.pq=Q}
+    const grp=P.g9&&!P.act;if(P.act==='chat'||grp){// a conversation (a chat pair, or a walking group standing still): find the partner, take turns (4-7 s), the talker moves a hand, the listener nods
+     const ok=O=>grp?O.g9===P.g9:O.act==='chat';let Q=S.pq;if(!Q||!Q.g||!Q.g.visible||!ok(Q)||Math.abs(Q.g.position.x-P.g.position.x)+Math.abs(Q.g.position.z-P.g.position.z)>3){Q=null;let bd=2.6;for(const[,O]of C){if(O===P||!ok(O))continue;const d=Math.hypot(O.g.position.x-P.g.position.x,O.g.position.z-P.g.position.z);if(d<bd){bd=d;Q=O}}S.pq=Q}
      if(Q){const TQ=Q.ps34||(Q.ps34=ps34Mk(Q)),me=T.id<TQ.id,per=4+((T.id+TQ.id)%4),turn=Math.floor((now+(T.id%7))/per)%2===(me?0:1);
       if(turn&&!ps34Held(a)){const e=.55+.45*T.en,w=Math.sin(now*(2.4+T.tp)+T.ph);a.rotation.x+=-(.25+.25*e)*(.7+.3*w);a.el.rotation.x+=-(.55+.35*e)*(.8+.2*Math.sin(now*3.3+T.ph));a.rotation.z+=(fa?-1:1)*.08*e;if(!S.tk){S.tk=1;PS34.st.talk++}}
       else{S.tk=0;const n=Math.max(0,Math.sin(now*2.1+T.ph))*Math.max(0,Math.sin(now*.45+T.ph*2));h.x+=.09*n*(.6+.6*T.so);if(n>.5&&!S.nd){S.nd=1;PS34.st.nod++}else if(n<.1)S.nd=0}}}
