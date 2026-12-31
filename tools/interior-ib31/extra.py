@@ -1,0 +1,1 @@
+a="const FOOD=/^(r_galchi|";assert s.count(a)==1 or "const FOOD=/^(r_gom|" in s;s=s.replace(a,"const FOOD=/^(r_gom|r_galchi|");a="const AT9FOOD=/^(r_(st_\\w+|";assert s.count(a)==1 or "const AT9FOOD=/^(r_(gom|" in s;s=s.replace(a,"const AT9FOOD=/^(r_(gom|st_\\w+|")
