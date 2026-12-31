@@ -160,3 +160,8 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - A robe keeps the whole stride in a run (`soft(a,.46,1.15)`): slide .56 → .47, the old body .48. A skirt is still cut.
 - A hidden person is drawn for one frame about every 3 s so that `scan()` sees an umbrella that has gone up meanwhile.
 - `test/occ2.js`: the picture with and without hiding, from places with a building between; `MODE=night`, `rain` or `nightrain`.
+
+## v10.313: long skirt on a seat
+- Seated in a `longskirt`, thighs and knees came through the front of the skirt (worst on the simplest body, seen from above). `kneeless()` leaves the skin above the shin out of the drawing while the person sits (`X.fl===2`; 1 is the full skirt on the ground), and the long triangles of the simplest body are shortened to the shin.
+- The front hangs a little further forward (`z=.12`) and the back panels no longer cross.
+- Tests: `test/sitlong.js` (pictures, `WHO`, `LODS`, `SH` seat height), `test/stand.js` (the body is whole again after standing up).
