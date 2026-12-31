@@ -49,7 +49,7 @@ function doorPic(E,v){return canvasTex(256,384,(g,W,H)=>{const r=n=>hs(v.length*
  const e=g.createLinearGradient(0,0,W,0);e.addColorStop(0,'rgba(30,20,10,.34)');e.addColorStop(.16,'rgba(30,20,10,0)');e.addColorStop(.84,'rgba(30,20,10,0)');e.addColorStop(1,'rgba(30,20,10,.34)');g.fillStyle=e;g.fillRect(0,0,W,h0);
  g.fillStyle=v==='mall'?'#b8322a':v==='food'?'#c65a1e':v==='shop'?'#2f6b52':'#2f4a63';g.fillRect(0,h0,W,H-h0);g.fillStyle='#fff';g.font='800 27px "Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(E==='now'||E==='1970'?DV[v]:'',W/2,h0+20)})}
 const doorPane=E=>{const G=new THREE.BufferGeometry(),p=[],u=[],n=[],q=(x,y0,y1,z,v0,v1)=>{p.push(-x,y0,z,x,y0,z,x,y1,z,-x,y0,z,x,y1,z,-x,y1,z);u.push(0,v0,1,v0,1,v1,0,v0,1,v1,0,v1);for(let i=0;i<6;i++)n.push(0,0,1)},s=38/384;if(E==='now'||E==='1970')q(.85,.02,2.32,.235,s,1);else q(E==='1897'?.46:.6,.12,E==='1897'?2.1:1.98,E==='1897'?.115:.115,s,1);if(E==='now')q(1.0,2.69,2.99,.905,0,s);G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return G};
-const doorKind=d=>{if(d.dk)return d.dk;const k=kindOf(d,Math.abs(areaOf(d.b.p)))[0];return d.dk=d.old7?'mall':/food|cafe|dabang/.test(k)?'food':k==='mall'?'mall':/lobby|office|hotel|home/.test(k)?'lobby':'shop'};
+const doorKind=d=>{if(d.dk)return d.dk;const k=kindOf(d,Math.abs(areaOf(d.b.p)))[0];return d.dk=d.old7?'mall':/food|cafe|dabang/.test(k)?'food':k==='mall'?'mall':/lobby|bank|office|hotel|home/.test(k)?'lobby':'shop'};
 function doorMesh(E){if(DM[E])return DM[E];const D=doorsOf(E),g=new THREE.Group(),o=new THREE.Object3D(),im=(G,M)=>{const m=new THREE.InstancedMesh(G,M,D.length);m.frustumCulled=false;m.castShadow=false;m.count=0;g.add(m);return m},m=im(DOORG[E]||(DOORG[E]=doorShape(E)),DOORM),pg=doorPane(E),PM={};
  /* 가까운 문만 그린다 */g.near=()=>{let n=0;for(const v in PM)PM[v].count=0;for(const d of D){if(Math.abs(d.x-pos.x)+Math.abs(d.z-pos.z)>(COARSE?60:90))continue;const v=doorKind(d);o.position.set(d.x,0,d.z);o.rotation.set(0,Math.atan2(d.nx,d.nz),0);o.scale.set(E==='now'&&v==='mall'&&d.len>4?1.35:1,1,1);o.updateMatrix();m.setMatrixAt(n++,o.matrix);const q=PM[v]||(PM[v]=im(pg,new THREE.MeshBasicMaterial({map:doorPic(E,v)})));q.setMatrixAt(q.count++,o.matrix)}m.count=n;m.instanceMatrix.needsUpdate=true;for(const v in PM){PM[v].visible=PM[v].count>0;PM[v].instanceMatrix.needsUpdate=true}};g.near();OUT.add(g);return DM[E]=g}
 // ---- 이름과 쓰임 ----
@@ -66,12 +66,14 @@ const BN=d=>{const b=d.b,E=era;if(E==='now'){if(b.n)return b.n;const e=edges.fin
 function kindOf(d,A){const b=d.b,E=era,n=d.fl,inM=pip(b.cx,b.cz,market),nm=b.n||'',r=hs(d.i,71);
  if(E==='1897')return A>700?['store97']:[inM||r<.45?'shop97':'home97'];
  if(E==='1950'){if(d.H<3)return n>1?['shop','loft']:[r<.2?'food':'shop'];const L2=['shop'];for(let k=1;k<n;k++)L2.push(k===n-1&&n>2?'home':r<.4&&A<420?'dabang':'office');return L2}
- const F=[],tower=n>=9||(!inM||/빌딩|타워|은행/.test(nm))&&A>600&&n>=6;const hotel=/호텔|플레이스|보코|코트야드|L'ESCAPE/.test(nm),dept=/백화점|상가|패션|아동복|종합|MESA/.test(nm)||inM&&A>330&&!/빌딩|타워|은행/.test(nm);if(E==='now'&&/파출소|경찰|주민센터|우체국/.test(nm))return Array(n).fill('office');
+ const BKK=E==='now'&&/은행|생명|손해보험|증권/.test(nm)||E==='now'&&/^NH농협/.test(nm);const F=[],tower=n>=9||(!inM||/빌딩|타워|은행/.test(nm))&&A>600&&n>=6;const hotel=/호텔|플레이스|보코|코트야드|L'ESCAPE/.test(nm),dept=/백화점|상가|패션|아동복|종합|MESA/.test(nm)||inM&&A>330&&!/빌딩|타워|은행/.test(nm);if(E==='now'&&/파출소|경찰|주민센터|우체국/.test(nm))return Array(n).fill('office');
  if(E==='1970'){for(let k=0;k<n;k++)F.push(inM?(k===n-1&&n>2&&r<.6?'stock':'mall'):k===0?(A>420?'lobby':'shop'):k===1&&r<.6&&A<420?'dabang':'office');return F}
  const e=edges.find(e=>e.b===b&&e.kind),food=e&&e.kind==='restaurant';
- for(let k=0;k<n;k++){if(hotel)F.push(k===0?'lobby':k===1?'cafe':'hotel');else if(dept)F.push(k===n-1&&n>3?'food':n>12&&k>8?'office':'mall');else if(tower)F.push(k===0?'lobby':k===1?'cafe':k===n-1?'food':'office');
+ for(let k=0;k<n;k++){if(hotel)F.push(k===0?'lobby':k===1?'cafe':'hotel');else if(dept)F.push(k===n-1&&n>3?'food':n>12&&k>8?'office':'mall');else if(tower)F.push(k===0?(BKK?'bank':'lobby'):k===1?'cafe':k===n-1?'food':'office');
   else F.push(k===0?(food?'food':'shop'):k===1?(food?'food':r<.4?'cafe':r<.7?'shop':'office'):k===n-1?(inM?'stock':r<.5?'home':'office'):'office')}return F}
-const KN={mall:'매장',shop:'가게',food:'식당',cafe:'카페',office:'사무실',stock:'창고',lobby:'로비',hotel:'객실',home:'살림집',dabang:'다방',loft:'다락',shop97:'가게와 온돌방',home97:'살림집',store97:'큰 창고'};
+// 은행·보험사 1층: 이름과 색(간판 그림은 쓰지 않고 글자만). 창구 배치는 연출
+const bankOf=Q=>{if(Q.bk)return Q.bk;const n=Q.d.b.n||'',f=/신한/.test(n)?['신한은행','#1f4fb0','#dfe8f6']:/농협/.test(n)?['NH농협은행','#1f8a4c','#fbe9a8']:/롯데/.test(n)?['롯데손해보험','#b8322a','#f2ded8',1]:/한화/.test(n)?['한화생명','#d9702a','#f6e4d4',1]:[n.replace(/빌딩|본점|사옥/g,'').trim(),'#2f5f8f','#e0e8ee',/은행/.test(n)?0:1];return Q.bk={n:f[0],ac:f[1],pale:f[2],ins:f[3]?1:0,N:0}};
+const KN={mall:'매장',shop:'가게',food:'식당',cafe:'카페',office:'사무실',stock:'창고',lobby:'로비',bank:'영업점',hotel:'객실',home:'살림집',dabang:'다방',loft:'다락',shop97:'가게와 온돌방',home97:'살림집',store97:'큰 창고'};
 // ---- 평면 짜기: 문을 원점으로, 안쪽이 +z인 좌표로 바꿔 계단·엘리베이터·에스컬레이터 자리를 찾는다 ----
 function plan(d){let Q=null;for(let v=0;v<5;v++){Q=plan1(d,v);if(!Q.cutoff)break}return Q}
 // v: 막히면 차례로 뺀다(1=에스컬레이터, 2=엘리베이터도, 3=가장 작은 계단, 4=위층은 닫힘)
@@ -98,7 +100,7 @@ function plan1(d,v){const b=d.b,Zx=-d.nx,Zz=-d.nz,Xx=Zz,Xz=-Zx,A=Math.abs(areaOf
   Q.mark(core,X0-(q.ux>0||both&&q.ux<0?app:0),X1+(q.ux<0||both&&q.ux>0?app:0),Z0-(q.uz>0||both&&q.uz<0?app:0),Z1+(q.uz<0||both&&q.uz>0?app:0),3);mk();return o};
  const n=d.fl,H=d.H;if(n>1){
   // 에스컬레이터(현재의 큰 상가·로비, 두 줄)
-  const mall=v<1&&E==='now'&&A>420&&(Q.kinds[1]==='mall'||Q.kinds[0]==='lobby');if(mall){const run=H/.577,o=put(3.1,run+2.0,1.5,true,Math.min(16,Math.sqrt(A)*.35));if(o)Q.es=Object.assign(o,{run,top:Q.kinds[1]==='mall'?Math.min(n-1,4):1})}
+  const mall=v<1&&E==='now'&&A>420&&(Q.kinds[1]==='mall'||/lobby|bank/.test(Q.kinds[0]));if(mall){const run=H/.577,o=put(3.1,run+2.0,1.5,true,Math.min(16,Math.sqrt(A)*.35));if(o)Q.es=Object.assign(o,{run,top:Q.kinds[1]==='mall'?Math.min(n-1,4):1})}
   const S=v===4?[]:v===3?[[.85,2.05,.9],[.8,1.75,.8]]:A>420?[[1.55,2.9,1.5],[1.2,2.5,1.2],[.95,2.2,1]]:A>110?[[1.2,2.5,1.2],[.95,2.2,1],[.85,2.05,.9]]:[[.95,2.2,1],[.85,2.05,.9],[.8,1.85,.85]];
   for(const[w,run0,ld]of S){const run=run0*(H/3.3),o=put(w*2+.12,run+ld,A>110?1.3:1,false,Math.sqrt(A)*.75);if(o){Q.st=Object.assign(o,{w,run,ld});break}}
   if(Q.st){const NL=v>1?0:E==='now'?(n>=12?2:n>=4&&A>95?1:0):E==='1970'?(n>=6&&A>200?1:0):0;for(let k=0;k<NL;k++){const o=put(2.1,2.1,1.4,false,9);if(o)Q.li.push(o)}}

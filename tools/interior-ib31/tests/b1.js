@@ -1,0 +1,6 @@
+// 은행 보기: node b1.js 건물번호 이름 [phone]
+const[,,bi,nm,ph,dj='0']=process.argv;(async()=>{const g=await require('./h.js')('site',{settle:1500,phone:!!ph,w:900,h:560});const{E,W}=g;if(ph)await g.p.setViewportSize({width:412,height:860});await g.p.evaluate(s=>__E(s),require('fs').readFileSync('walk.js','utf8'));
+console.log(await E(`(()=>{document.querySelectorAll('button').forEach(b=>{if(/건너뛰기/.test(b.textContent))b.click()});const d=IB31.doors(era).find(d=>d.i===${bi}&&d.j===${dj});pos.set(d.x+d.nx,0,d.z+d.nz);IB31.go(d,1);STEP(20);const Q=IB31.cur,Y=Q.lay[0],c={};Y.IT.forEach(q=>c[q.t]=(c[q.t]||0)+1);window.Yw=yaw;return JSON.stringify([Q.name,Q.kinds[0],c,'cut',Y.cut,'ms',IB31.n.ms,'tri',IB31.n.tri,IB31.err,IB31.PL.filter(p=>p.on).map(p=>p.st+':'+(p.q&&p.q.t))])})()`));
+const go=async(x,z,y,n)=>{await E(`(()=>{const Q=IB31.cur,R=IB31.dbg.route(Q,0,pos.x+3000,pos.z,${x},${z});if(R&&R.length){const e=R[R.length-1];pos.x=-3000+e[0];pos.z=e[1]}yaw=Yw+(${y});STEP(150)})()`);await W(1200);await g.shot('shots/'+nm+n+'.png')};
+await go(0,2,0,0);await go(2,12,-1.2,1);await go(0,20,1.2,2);await go(1,34,0,3);
+console.log(await E('IB31.err'),g.errs.filter(e=>!/WebSocket|shininess|bgm/.test(e)).slice(0,3));await g.end()})()

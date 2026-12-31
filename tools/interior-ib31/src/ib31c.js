@@ -32,6 +32,7 @@ function theme(Q,k,kind){const E=Q.E,r=(n)=>hs(Q.seed+k*3,n),P=a=>pk(a,r(81)),q=
  if(E==='1897')return{fl:'dirt',fc:'#a08a68',w:'#e6dcc4',w2:'#6b4e34',wp:'hanji',half:0,ceil:'#8a6a48',lamp:'none',ac:'#5a4330',beam:1};
  if(E==='1950')return{fl:kind==='loft'||kind==='home'||kind==='office'?'plank':'dirt',fc:kind==='loft'?'#8a7250':'#8f8068',w:P(['#b7a37c','#a8997a','#c4b694']),w2:'#6b5638',wp:Q.H<3?'panel':'plain',half:0,ceil:'#8a7a5c',lamp:'bulb',ac:'#6b5638',beam:1};
  if(E==='1970')return{fl:kind==='office'?'plank':'terrazzo',fc:P(['#b5a88f','#a9aa9a','#b89f86']),w:P(['#dcd6c0','#cfd8cc','#e0cfb4']),w2:P(['#7fa08e','#a37a52','#6d8399']),wp:'plain',half:1,ceil:'#ece8dc',lamp:'tube',ac:P(['#1f4fa8','#b8322a','#3a7a52'])};
+ if(kind==='bank'){const B=bankOf(Q);return{fl:'tile',fc:'#dcdad4',w:'#f3f3f0',w2:'#6b7780',wp:'plain',half:0,ceil:'#fafaf7',lamp:'panel',ac:B.ac}}
  if(kind==='lobby')return{fl:'tile',fc:P(['#cfc8bb','#b8bcc0','#d9cdb8']),w:P(['#e9e4d9','#dfe2e4','#e3d8c6']),w2:P(['#8f6b4a','#59656e','#7a5f3e']),wp:q(['panel','plain'],82),half:0,ceil:'#f7f5ef',lamp:'panel',ac:P(['#b08a4a','#3d5a78','#8a3f34'])};
  if(kind==='office')return{fl:'carpet',fc:P(['#8d949a','#9a9184','#7d8a94','#a39a92']),w:P(['#f0efea','#e7ebec','#efe9df']),w2:P(['#4d7896','#c98a3c','#5f8f78','#9a5a6a']),wp:'plain',half:0,ceil:'#f4f5f4',lamp:'panel',ac:P(['#4d7896','#c98a3c','#5f8f78'])};
  if(kind==='hotel')return{fl:'carpet',fc:P(['#7a5a5a','#5a6a7a','#8a7a5f']),w:'#e8dfd0',w2:'#6a4c38',wp:'panel',half:1,ceil:'#f3eee4',lamp:'panel',ac:'#b08a4a'};
