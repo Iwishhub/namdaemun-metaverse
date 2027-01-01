@@ -96,5 +96,25 @@ window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{loo
    if(Math.abs(n.lat||0)<.45)continue;const ry=n.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry);
    let best=null,bd=4.5;for(const q of V){const dx=q[0]-x,dz=q[1]-z,d=Math.hypot(dx,dz);if(d<bd&&d>.8){const c=(fx*dx+fz*dz)/d;if(c<.8&&c>-.6){bd=d;best=q}}}if(!best)continue;
    const st=1.5+1.3*T.cu*Math.random();n.stop=st;n.ps34c=now+40;n.ps34w={x:best[0],z:best[1],until:now+st};PS34.st.shop++}};
- if(typeof emo9Tick==='function'){const _e=emo9Tick;emo9Tick=function(dt,t){_e.apply(this,arguments);try{ps34Shop(dt)}catch(e){if(!PS34.err)PS34.err=String(e&&e.stack||e)}}}
+ /* v10.315 pace: temperament shows in the walk. Energetic people walk a little faster (up to +16%) and step out
+    to pass a slower walker ahead on the same path; easy-going people walk slower (down to -14%). Groups (g9) keep
+    the group's pace. Only visible walkers near the player, only while they are really walking. */
+ PS34.pace=1;PS34.st.pass=0;PS34.st.fast=0;PS34.st.slow=0;let ps34PT=0;
+ const ps34Pace=function(dt){if(!PS34.on||!PS34.pace||!player||!window.npcs&&typeof npcs==='undefined')return;
+  const pp=player.g.position,now=performance.now()/1000,chk=now>ps34PT;if(chk)ps34PT=now+.25;let nf=0,ns=0;
+  for(const n of npcs){if(!n.g||!n.g.visible||n.stop>0||n.g9||n.rx12h||n.ps34w&&n.ps34w.until>now||!n.path||ps34Skip(n))continue;
+   const gx=n.g.position.x-pp.x,gz=n.g.position.z-pp.z;if(gx*gx+gz*gz>2025)continue;
+   const T=n.ps34||(n.ps34=ps34Mk(n)),f=.86+.3*T.en;if(f>1.04)nf++;else if(f<.96)ns++;
+   if((n.stk||0)<.4)n.s+=n.dir*n.sp*dt*(f-1);
+   /* passing */
+   const O=n.ps34o;
+   if(O){if(now>O.until||Math.abs(n.lat)>2.15)n.ps34o=null;else{const d=O.lat-n.lat;n.lat+=Math.sign(d)*Math.min(Math.abs(d),dt*1.1)}}
+   else if(chk&&T.en>.6){for(const m of npcs){if(m===n||m.path!==n.path||m.dir!==n.dir||!m.g.visible)continue;
+     const ds=(m.s-n.s)*n.dir;if(ds<.5||ds>2.4||Math.abs(m.lat-n.lat)>.7)continue;
+     const Tm=m.ps34||(m.ps34=ps34Mk(m));if(m.stop>0||m.g9||m.sp*(.86+.3*Tm.en)>=n.sp*f*.97)continue;
+     let side=n.lat>=m.lat?1:-1,tl=m.lat+side*.9;if(Math.abs(tl)>2){side=-side;tl=m.lat+side*.9}if(Math.abs(tl)>2)break;
+     n.ps34o={lat:tl,until:now+2.2+ds/Math.max(.3,n.sp)};PS34.st.pass++;break}}
+  }
+  if(chk){PS34.st.fast=nf;PS34.st.slow=ns}};
+ if(typeof emo9Tick==='function'){const _e=emo9Tick;emo9Tick=function(dt,t){_e.apply(this,arguments);try{ps34Shop(dt);ps34Pace(dt)}catch(e){if(!PS34.err)PS34.err=String(e&&e.stack||e)}}}
  PS34.sum=()=>({...PS34.st,n:PS34.n,ms:+PS34.ms.toFixed(3),err:PS34.err||''});}
