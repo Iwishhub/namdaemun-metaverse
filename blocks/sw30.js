@@ -19,7 +19,7 @@ window.SW30={on:1,st:{watch:0,look:0,sigh:0,chat:0,ready:0,notmine:0,say:0},ms:0
  const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
  const turn=(P,ty,dt,r)=>{const g=P.g,d=wrap(ty-g.rotation.y),m=r*dt;g.rotation.y+=Math.abs(d)<m?d:Math.sign(d)*m};
  const near=(P,d)=>Math.hypot(P.g.position.x-pos.x,P.g.position.z-pos.z)<d;
- const sw_say=function(S,P,txt,t){if(!near(P,16)||t<(S.sw30s||0))return;S.sw30s=t+20;try{emote(P,txt,2.4,1);SW30.st.say++}catch(e){}}
+ const sw_say=function(S,P,txt,t){if(P.L&&(P.L.fx||P.L.kd))return;/* a foreign tourist or a child: not these Korean small-talk lines */if(!near(P,16)||t<(S.sw30s||0))return;S.sw30s=t+20;try{emote(P,txt,2.4,1);SW30.st.say++}catch(e){}}
  const sw_face=function(P,v,a,dur,t){if(!P.nb3)return;const E=P.em8||(P.em8={v:0,a:.3,v0:.05,a0:.3,ex:.5,clap:0,st:0});P.sw30f={v,a,until:t+dur}}
  // the stop's state: next bus (from the real buses) and how long these people have waited
  const sw_info=function(S,t){const I=S.sw30||(S.sw30={t0:t,ck:0,eta:null,bus0:null,busC:null});
@@ -44,7 +44,7 @@ window.SW30={on:1,st:{watch:0,look:0,sigh:0,chat:0,ready:0,notmine:0,say:0},ms:0
     const r=Math.random();
     if(waited>75&&far&&r<.35){R.a='sigh';R.t1=t+2.6;SW30.st.sigh++;sw_say(S,P,swL('sigh'),t);sw_face(P,-.45,.25,4,t)}
     else if(O&&O.st==='wait'&&O.sw30&&!O.sw30.a&&r<.3&&t>(S.sw30c||0)&&near(P,20)){S.sw30c=t+90;R.a='chat';R.t1=t+3.4;R.o=O;O.sw30.a='chat2';O.sw30.t1=t+3.4;O.sw30.o=P;SW30.st.chat++;
-     sw_say(S,P,swL('q'),t);setTimeout(()=>{try{if(O.st==='wait'&&near(O,16)){const rt=(I.eta&&I.eta.r)||(S.r&&S.r[0])||'';emote(O,swL('a').replace('{r}',rt),2.2,1);sw_face(O,.3,.35,2.5,t+1.3)}}catch(e){}},1300)}
+     sw_say(S,P,swL('q'),t);setTimeout(()=>{try{if(O.st==='wait'&&near(O,16)&&!(O.L&&(O.L.fx||O.L.kd))){const rt=(I.eta&&I.eta.r)||(S.r&&S.r[0])||'';emote(O,swL('a').replace('{r}',rt),2.2,1);sw_face(O,.3,.35,2.5,t+1.3)}}catch(e){}},1300)}
     else if(r<.75){R.a='look';R.t1=t+2.2+Math.random()*1.2;SW30.st.look++}
     else{R.a='watch';R.t1=t+2;SW30.st.watch++;if(I.eta&&I.eta.t>90&&Math.random()<.4)sw_say(S,P,swL('eta').replace('{n}',Math.max(2,Math.round(I.eta.t/60))),t)}}
    if(R.a==='look')want=Math.atan2(-ux,-uz);

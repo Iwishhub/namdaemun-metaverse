@@ -31,7 +31,7 @@ window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{loo
   const cx=camera.position.x,cz=camera.position.z,R2=PS34.R*PS34.R,C=[];
   for(const P of NB3R){if(!P.nb3||!P.g||!P.g.visible||!P.head||!P.b||!P.arms||!P.arms[1])continue;const m=P.g.matrixWorld.elements,dx=m[12]-cx,dz=m[14]-cz,d=dx*dx+dz*dz;if(d<R2&&!ps34Skip(P))C.push([d,P])}
   C.sort((a,b)=>a[0]-b[0]);const L=C.slice(0,PS34.N);PS34.n=L.length;
-  for(const[,P]of L){const T=P.ps34||(P.ps34=ps34Mk(P)),S=P.ps34s||(P.ps34s={hy:0,hx:0,ty:0,tx:0,sh:0,ts:0,nx:now+1+Math.random()*3,x:0,z:0,v:0,until:0});
+  for(const[,P]of L){const H=P.L||P;/* a reused body (transit passengers) carries its person in P.L */if(P.ps34H!==H){P.ps34H=H;P.ps34s=null}const T=H.ps34||(H.ps34=ps34Mk(P)),S=P.ps34s||(P.ps34s={hy:0,hx:0,ty:0,tx:0,sh:0,ts:0,nx:now+1+Math.random()*3,x:0,z:0,v:0,until:0});
    const m=P.g.matrixWorld.elements,x=m[12],z=m[14];const sp=dt>0?Math.hypot(x-S.x,z-S.z)/dt:0;S.x=x;S.z=z;S.v+=(Math.min(sp,4)-S.v)*Math.min(1,dt*5);
    const walk=S.v>.35,fx=m[8],fz=m[10],face=Math.atan2(fx,fz);
    const busy=Math.abs(P.head.rotation.y)>.15||Math.abs(P.head.rotation.x)>.3;
@@ -56,9 +56,9 @@ window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{loo
     // walking together (same group g9 within 3 m): take turns; the talker turns to a mate and moves a hand, the others turn
     // to the talker now and then and nod; sometimes they laugh together
     if(P.g9){const M=[];for(const[,O]of C){if(O!==P&&O.g9===P.g9&&Math.abs(O.g.position.x-x)+Math.abs(O.g.position.z-z)<3.5)M.push(O)}
-     if(M.length){const G=[P,...M].map(O=>O.ps34||(O.ps34=ps34Mk(O)));const ids=G.map(g=>g.id).sort((a,b)=>a-b),sum=ids.reduce((a,b)=>a+b,0),per=3.5+(sum%3),
+     if(M.length){const G=[P,...M].map(O=>{const OH=O.L||O;return OH.ps34||(OH.ps34=ps34Mk(O))});const ids=G.map(g=>g.id).sort((a,b)=>a-b),sum=ids.reduce((a,b)=>a+b,0),per=3.5+(sum%3),
        spk=ids[Math.floor((now+(sum%5))/per)%ids.length],me=spk===T.id,quiet=Math.sin(now*.37+(sum%9))<-.55;
-      let tgt=M[0];if(!me){const Sp=M.find(O=>O.ps34.id===spk);if(Sp)tgt=Sp}
+      let tgt=M[0];if(!me){const Sp=M.find(O=>(O.L||O).ps34.id===spk);if(Sp)tgt=Sp}
       const q=tgt.g.position,yaw=Math.atan2(q.x-x,q.z-z)-face,yw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
       const look=quiet?0:me?Math.max(-.5,Math.min(.5,yw))*(.55+.3*Math.max(0,Math.sin(now*1.3+T.ph))):(Math.sin(now*.8+T.ph)>.1?Math.max(-.45,Math.min(.45,yw))*(.5+.4*T.so):0);
       S.gy=(S.gy||0)+(look-(S.gy||0))*Math.min(1,dt*4);if(!busy)h.y+=S.gy-S.hy;
@@ -74,7 +74,7 @@ window.PS34={on:1,N:(typeof COARSE!=="undefined"&&COARSE)?8:12,R:16,ws:1,st:{loo
     const fa=Math.abs(A[0].el.rotation.x)<=Math.abs(A[1].el.rotation.x)?0:1,a=A[fa];
     const grp=P.g9&&!P.act;if(P.act==='chat'||grp){// a conversation (a chat pair, or a walking group standing still): find the partner, take turns (4-7 s), the talker moves a hand, the listener nods
      const ok=O=>grp?O.g9===P.g9:O.act==='chat';let Q=S.pq;if(!Q||!Q.g||!Q.g.visible||!ok(Q)||Math.abs(Q.g.position.x-P.g.position.x)+Math.abs(Q.g.position.z-P.g.position.z)>3){Q=null;let bd=2.6;for(const[,O]of C){if(O===P||!ok(O))continue;const d=Math.hypot(O.g.position.x-P.g.position.x,O.g.position.z-P.g.position.z);if(d<bd){bd=d;Q=O}}S.pq=Q}
-     if(Q){const TQ=Q.ps34||(Q.ps34=ps34Mk(Q)),me=T.id<TQ.id,per=4+((T.id+TQ.id)%4),turn=Math.floor((now+(T.id%7))/per)%2===(me?0:1);
+     if(Q){const QH=Q.L||Q,TQ=QH.ps34||(QH.ps34=ps34Mk(Q)),me=T.id<TQ.id,per=4+((T.id+TQ.id)%4),turn=Math.floor((now+(T.id%7))/per)%2===(me?0:1);
       if(turn&&!ps34Held(a)){const e=.55+.45*T.en,w=Math.sin(now*(2.4+T.tp)+T.ph);a.rotation.x+=-(.25+.25*e)*(.7+.3*w);a.el.rotation.x+=-(.55+.35*e)*(.8+.2*Math.sin(now*3.3+T.ph));a.rotation.z+=(fa?-1:1)*.08*e;if(!S.tk){S.tk=1;PS34.st.talk++}}
       else{S.tk=0;const n=Math.max(0,Math.sin(now*2.1+T.ph))*Math.max(0,Math.sin(now*.45+T.ph*2));h.x+=.09*n*(.6+.6*T.so);if(n>.5&&!S.nd){S.nd=1;PS34.st.nod++}else if(n<.1)S.nd=0}}}
     else if(S.g&&now<S.g.until&&!ps34Held(a)){const g=S.g,k2=Math.max(0,Math.min(1,(now-g.t0)/.35,(g.until-now)/.35));
