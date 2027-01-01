@@ -343,6 +343,57 @@ if WHO == 'man':
         X = Tufts()
         for a in [q for q in ring(26) if abs(q) > 1.25]: X.add(a, max(line(abs(a)) - .004, 1.60) + j(.004), .019, .0045, start=.66, bend=j(.04), lift=.003)
         X.done('hair', H)
+    # ---- five more short cuts of today. They are made with dice of their own, so everything else in the model stays exactly as it was
+    dice, rng = rng, np.random.default_rng(11)
+    low = lambda a: line(a) + np.interp(a, [0, 1.3, 1.8, np.pi], [0, 0, .006, .016])       # clipped higher at the nape
+    with tagged('down', 'hair'):       # an even fringe down to the brows, a round top
+        cap(line, .011, 'hair_base', H, 1300); X = Tufts()
+        for a in ring(20):
+            A = abs(a)
+            if A > 1.0: X.add(a + j(.03), max(line(A) + .002, 1.606) + j(.003), .030, .014, start=.15, bend=j(.04), tip=7)
+        for a in ring(14): X.add(a + j(.05), 1.742 + j(.004), .038, .020, start=.0, bend=j(.05), tip=7)
+        fringe([-1.22, -.90, -.52, -.18, .16, .50, .88, 1.22], lambda a: 1.702 - .006 * a * a, [.010, .011, .012, .010, .012, .011, .010], .06, 0, .021)
+        X.done('hair', H)
+    with tagged('part', 'hair'):       # parted left of the middle, both sides falling away from an open forehead
+        cap(line, .010, 'hair_base', H, 1300); X = Tufts(); C0 = (.42, .98)
+        for a in ring(20):
+            A = abs(a)
+            if A > 1.05: X.add(a + j(.03), max(line(A), 1.604) + j(.003), .027, .012, start=.22, bend=j(.04), tip=6)
+        for a in ring(12):
+            if abs(a) > 1.2: X.add(a + j(.06), 1.735 + j(.006), .037, .023, start=.0, bend=j(.06), tip=6)
+        for a, y, h in ((-1.28, 1.690, .026), (-1.06, 1.692, .032), (-.84, 1.708, .036), (-.60, 1.728, .036), (-.34, 1.748, .032)): X.add(a, y, .029, h, start=.02, bend=-.16, n=13, crown=C0, tip=5)
+        for a, y, h in ((1.26, 1.692, .022), (1.06, 1.702, .027), (.86, 1.722, .027)): X.add(a, y, .025, h, start=.04, bend=.14, n=12, crown=C0, tip=5)
+        sideburns(X, .005); X.done('hair', H)
+    with tagged('swept', 'hair'):      # clipped sides, the front combed up and back with some height
+        cap(low, .0062, 'hair_base', H, 1300); X = Tufts()
+        for k_, (a0, w_) in enumerate(((-.98, .020), (-.72, .024), (-.44, .026), (-.15, .027), (.15, .027), (.44, .026), (.72, .024), (.98, .020))):
+            n_ = 13; t_ = np.linspace(0, 1, n_); e0 = to_height(a0, line(abs(a0)) - .001); x0 = skull(a0, e0); x1 = skull(np.sign(a0) * (np.pi - .30 - .40 * abs(a0)), .86); q = []
+            for t in t_:
+                v = norm(norm(x0 - HC) * (1 - t) + norm(x1 - HC) * t + np.array([0, .9 * math.sin(math.pi * t), 0])); q.append(skull(math.atan2(v[0], v[2]), math.asin(np.clip(v[1], -1, 1))))
+            q = np.array(q); nr = norm(q - HC); rise = (.030 - .010 * abs(a0) + .003 * (k_ % 2)) * np.interp(t_, [0, .10, .24, .55, 1], [.10, .62, 1, .55, .10]); q = q + nr * rise[:, None]
+            wd = w_ * np.interp(t_, [0, .12, .6, 1], [.72, 1, 1.05, .15]); ht = .010 * np.sin(np.pi * np.clip(t_ * .9 + .1, 0, 1)) ** .6 + .002; sd = norm(np.cross(norm(np.gradient(q, axis=0)), nr)); dn = (rise + .004)[:, None]
+            X.put(loft(np.stack([q - sd * wd[:, None] - nr * dn, q - sd * wd[:, None] * .6 + nr * (ht * .7)[:, None], q + nr * ht[:, None], q + sd * wd[:, None] * .6 + nr * (ht * .7)[:, None], q + sd * wd[:, None] - nr * dn], 1), cap=False, closed=False))
+        for a in ring(16):
+            if abs(a) > 1.5: X.add(a + j(.04), 1.722 + j(.005), .030, .012, start=.05, bend=j(.05), tip=6)
+        sideburns(X, .003); X.done('hair', H)
+    with tagged('curl', 'hair'):       # a short perm: round curls on top and over the forehead, close sides
+        lump = lambda P: (lambda a, e: 1 + .16 * np.sin(a * 7 + 2 * np.sin(e * 9)) * np.cos(e * 13 + a * 2))(np.arctan2(P[:, 0], P[:, 2] - HC[2]), P[:, 1] / .10)
+        cap(low, .013, 'hair_base', H, 1500, lump); X = Tufts(); gold = np.pi * (3 - math.sqrt(5))
+        for i in range(36):                # curls: flat spirals, evenly spread over the top
+            el = math.asin(1 - (i + .5) / 36 * .62); az = (i * gold + np.pi) % (2 * np.pi) - np.pi; c_ = skull(az, el)
+            if c_[1] < (1.738 if abs(az) < 1.0 else 1.700): continue
+            u = norm(c_ - HC); e1 = norm(np.cross(u, [0, 0, 1.])); e2 = np.cross(u, e1); ph = j(3.1); r0 = .0225 + j(.003); t_ = np.linspace(0, 1, 9); g_ = ph + t_ * 4.9 * (1 if i % 2 else -1); rr = r0 * (1 - .62 * t_); q = c_ + (e1 * np.cos(g_)[:, None] + e2 * np.sin(g_)[:, None]) * rr[:, None] + u * (.010 + .013 * t_)[:, None]
+            X.put(tuft(q, np.tile(u, (9, 1)), .0135, .010, .002, 14))
+        fringe([-1.02, -.74, -.46, -.14, .18, .48, .76, 1.02], lambda a: 1.726 - .010 * a * a, [.012, .018, .014, .019, .014, .018, .012], .42, -.02, .023)
+        sideburns(X, .004); X.done('hair', H)
+    with tagged('crop', 'hair'):       # cut very short all round
+        cap(lambda a: line(a) + .002, .0095, 'hair_base', H, 1500); X = Tufts()
+        for a in ring(26): X.add(a + j(.04), max(line(abs(a)) + .004, 1.62) + j(.004), .016, .008, start=.55, bend=j(.08), lift=.005, tip=4)
+        for a in ring(20): X.add(a + j(.06), 1.752 + j(.008), .019, .012, start=.35, bend=.10 + j(.10), lift=.006, tip=4)
+        for a in ring(11): X.add(a + j(.06), 1.785 + j(.006), .019, .012, start=.05, bend=.12 + j(.10), lift=.006, tip=4)
+        for a in np.linspace(-.95, .95, 12): X.add(a + j(.02), 1.742 + .004 * abs(a) + j(.004), .013, .011, start=.68, bend=.06 + j(.05), lift=.005, tip=4)
+        sideburns(X, .003); X.done('hair', H)
+    rng = dice
 if LADY:
     # ------------------------------------------------------------ women: one smooth cap over the skull, a curtain that hangs from it, pointed locks on top for the drawn lines
     H = mat('hair', HAIR); key = np.array([0, .35, .8, 1.10, 1.30, 1.50, 1.80, 2.3, np.pi]); yl = np.array([1.752, 1.748, 1.730, 1.690, 1.650, 1.625, 1.605, 1.572, 1.556]); line = lambda a: np.interp(a, key, yl); ring = lambda n: np.linspace(-np.pi, np.pi, n + 1)[:-1]

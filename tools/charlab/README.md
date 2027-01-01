@@ -165,3 +165,8 @@ Needs `pip install bpy` (Python 3.13). MPFB's code is GPLv3 and only used as a t
 - Seated in a `longskirt`, thighs and knees came through the front of the skirt (worst on the simplest body, seen from above). `kneeless()` leaves the skin above the shin out of the drawing while the person sits (`X.fl===2`; 1 is the full skirt on the ground), and the long triangles of the simplest body are shortened to the shin.
 - The front hangs a little further forward (`z=.12`) and the back panels no longer cross.
 - Tests: `test/sitlong.js` (pictures, `WHO`, `LODS`, `SH` seat height), `test/stand.js` (the body is whole again after standing up).
+
+## v10.323: men of today further apart
+- `build.py`: five more short cuts (`down`, `part`, `swept`, `curl`, `crop`), made with dice of their own so the rest of the model stays byte for byte the same. `WEAR` gives almost every body number its own cut, so no extra packs; `OLDER` maps them back to the old cuts, so 1950 and 1970 are unchanged.
+- `face.js` `gene(..., wide)`: wider brows, eyes, nose and mouth; `nb3.js` `mNow`, `HS` (head shapes), `HAIRS` (dark browns): only grown men of today, not the player, seniors or other eras.
+- `game/test/heads.js`: line-up sheet; `GEAR=coat` checks the raincoat hood (loose shop hats are fitted for the player only, so `GEAR=cap` on others shows the raw hat).
