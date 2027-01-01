@@ -211,9 +211,12 @@ PT30.TICK.push(dt=>{if(ride||drive||window.__in||pos.y>.3)return;for(const c of 
 {const _h=tfHit;tfHit=function(c,x,z,h,m){const g=c.gho;if(!g)return _h(c,x,z,h,m);if(NOW()>c.ghT){c.gho=null;return _h(c,x,z,h,m)}const V=TF1.V;TF1.V=V.filter(o=>!g.includes(o));try{return _h(c,x,z,h,m)}finally{TF1.V=V}}
  const _n=netTgt;netTgt=function(c,hl,x,z,dx,dz){const g=c.gho;if(!g||NOW()>c.ghT)return _n(c,hl,x,z,dx,dz);const V=TF1.V;TF1.V=V.filter(o=>!g.includes(o));try{return _n(c,hl,x,z,dx,dz)}finally{TF1.V=V}};
  const redA=c=>{if(c.cwH===1)return true;const p=c.path,hl=vDims(c)[0];for(const q of p.sg||[]){const a=(q.s-c.s)*c.dir-hl;if(q.dir===c.dir&&a>-.6&&a<12&&sigOn()&&sigState(q.J,q.g))return true}for(const st of(era==='1970'&&p.stops70)||p.stops||[]){const a=(st-c.s)*c.dir;if(a>0&&a<9&&cwR[cwOf(p,st)])return true}return false};
- const hitO=c=>{const q=tfPose(c,.35);return q&&tfHit(c,q[0],q[1],q[2])};let jT=0;PT30.freed=[];
+ const hitO=c=>{const q=tfPose(c,.35);return q&&tfHit(c,q[0],q[1],q[2])||c.hw};let jT=0;
+ // 신호·정류장·횡단보도에서 기다리는 차에 비스듬히 다가가는 차: 닿을 때까지 가서 물러났다 다시 받는 것을 되풀이했다(사용자 제보 01-01). 0.9m 앞에서 서서 같이 기다린다
+ const waitV=o=>!!(o.ptS||o.cwH||o.stall>0||o.hw||redA(o)),_g=tfGo;PT30.waitV=waitV;
+ tfGo=function(c,d,dt){c.hw=null;if(!c.path||c.path.tram||c.bk1>0||c.driven||d<=0)return _g(c,d,dt);const v=c.v||0,q=tfPose(c,d+.9+v*v/15),o=q&&tfHit(c,q[0],q[1],q[2]);if(o&&(o.v||0)<.6&&o.path&&waitV(o)&&!(o.hw&&o.hw===c)){const n=tfPose(c,d+.9);if(v<.5||n&&tfHit(c,n[0],n[1],n[2])===o){c.v=0;c.gt=0;c.hw=o;return false}c.v=Math.max(.4,v-9*dt);d=c.v*dt}return _g(c,d,dt)};PT30.freed=[];
  PT30.TICK.push((dt,t)=>{if(t<jT)return;jT=t+1;const V=[...cars,EMV.amb,EMV.pol];for(const c of V){if(!c.path||c.path.tram||!c.g.visible||c.out!=null||c.ext||c.driven||c.parked||c.mpHid||c.cyc||c.ptS||c.stall>0||c.call){c.jq=null;continue}const g=c.g.position,q=c.jq;if(!q||Math.hypot(g.x-q[0],g.z-q[1])>1){c.jq=[g.x,g.z,t];continue}
-   const w=t-q[2];if(w<(ride&&ride.pt===c?7:c.k30?9:13))continue;if(redA(c))continue;let a=c,seen=new Set(),o=null,ok=0;for(let i=0;i<14;i++){seen.add(a);o=hitO(a)||a.bk;if(!o)break;if(o.driven||o.parked||o.ptS||o.stall>0||(o.v||0)>.5||!o.path){ok=1;break}if(seen.has(o))break;if(redA(o)){ok=1;break}a=o}
+   const w=t-q[2];if(w<(ride&&ride.pt===c?7:c.k30?9:13))continue;if(redA(c)||c.cwH)continue;let a=c,seen=new Set(),o=null,ok=0;for(let i=0;i<14;i++){seen.add(a);o=hitO(a)||a.bk;if(!o)break;if(o.driven||o.parked||o.ptS||o.stall>0||(o.v||0)>.5||!o.path){ok=1;break}if(seen.has(o))break;if(redA(o)||o.cwH){ok=1;break}a=o}
    if(ok)continue;if(!o){if(w>24&&tfPed(a,a.g.position.x,a.g.position.z,a.g.rotation.y+Math.PI/2,5)>90){a.bk1=0;a.gt=0;a.wt=99;a.gho=V.filter(v=>v!==a&&Math.hypot(v.g.position.x-a.g.position.x,v.g.position.z-a.g.position.z)<16);a.ghT=t+5;a.jq=null;PT30.n.free=(PT30.n.free||0)+1}continue}
    for(const[u,v]of[[a,o],[o,a]]){u.gho=[v];u.ghT=t+6;u.bk1=0;u.gt=0;u.jq=null;u.mt=0}PT30.n.free=(PT30.n.free||0)+1}})}
 let sT=0;PT30.TICK.push((dt,t)=>{if(t<sT)return;sT=t+1;for(const c of cars){if(!c.path||c.path.tram||(c.era?c.era!==era:era!=='now'&&era!=='1970')||c.out!=null||c.ext||c.driven||c.parked||c.mpHid||c.ptS||ride&&ride.pt===c||c.cyc){c.q30=null;continue}const g=c.g.position,q=c.q30;if(!q||Math.hypot(g.x-q[0],g.z-q[1])>1.2){c.q30=[g.x,g.z,t];continue}const w=t-q[2];if(w<40)continue;const d=Math.hypot(g.x-pos.x,g.z-pos.z);if(d>85||d>14&&unseen(g.x,g.z)){c.q30=null;c.out=2+Math.random()*7;c.g.visible=false;PT30.n.unjam=(PT30.n.unjam||0)+1}}});
@@ -234,6 +237,8 @@ function bell(){const c=ride.pt;if(c.ptS){alight(TCF('{0} 정류장에 내렸어
   if(!c.ptS&&bIn(g.position.x,g.position.z)<16&&!nextS(c)&&!ride.off){toast(TC('지도 끝이라 여기서 내립니다'));ride.off=n+2;c.stall=5}
   if(ride.say&&n>ride.say){ride.say=0;const q=nextS(c);if(q){toast(TCF('다음 정류장은 {0}입니다',TC(q[0].n)));say(TCF('다음 정류장은 {0}입니다',TC(q[0].n)),LANG)}}
   if(c.ptS)ride.sl=1;else if(ride.sl){ride.sl=0;ride.say=n+4}}}
+// 이용자도 다른 승객과 같은 높이로 의자에 앉힌다(운전석용 높이를 쓰면 28cm쯤 떠 보였다. 사용자 제보 01-01)
+{const _s=seatPlayer;seatPlayer=function(){_s();const c=ride&&ride.pt;if(c&&c.k30)bpPlace(player,c,((c.g.userData.seats[ride.seat]||[0,0])[0])-.08,(c.g.userData.seats[ride.seat]||[0,0])[1],0,'sit')}}
 {const _e=exitRide;exitRide=function(){if(ride&&ride.pt)alight(TC('버스에서 내렸어요'));else _e()}}
 // 버스와 전차는 운전할 수 없다: 운전할 차를 찾을 때 뺀다(전차 정시 운행 놀이는 놀이 안에서만 따로 부른다)
 {const _c=carAt;carAt=function(){const n=PT30.near2;const L=[];if(n&&Math.hypot(n.x-pos.x,n.z-pos.z)<5)for(const c of cars)if(!c.parked&&!c.driven&&c.g.visible&&!TRN(c)){L.push(c);c.g.visible=false}for(const c of cars)if(TRN(c)&&c.g.visible){L.push(c);c.g.visible=false}try{return _c.apply(this,arguments)}finally{for(const c of L)c.g.visible=true}}}
