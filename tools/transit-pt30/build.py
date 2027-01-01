@@ -29,7 +29,7 @@ EX=[dict(n=n,x=x,z=z,ux=a,uz=b,m=m,est=e) for n,x,z,a,b,m,e in X]
 UP=[dict(n=1,x=-62,z=-98,ux=.9285,uz=-.3714,m=-1,g='남대문시장'),dict(n=2,x=-85.54,z=-133.24,ux=-1,uz=0,m=1,g='북창동·소공동'),dict(n=3,x=-150,z=-152,ux=-.7433,uz=.669,m=1,g='신한은행 본점')]
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 blk=''.join(open(D+f,encoding='utf8').read().rstrip('\n')+'\n' for f in ['a_core.js','pass.js','b_cross.js','c_bus.js','d_ug.js'])
-_m='// ---- 매 프레임 ----\n';assert blk.count(_m)==1;blk=blk.replace(_m,''.join(open(D+f,encoding='utf8').read().rstrip('\n')+'\n' for f in ['e_tr.js'])+_m)
+_m='// ---- 매 프레임 ----\n';assert blk.count(_m)==1;blk=blk.replace(_m,''.join(open(D+f,encoding='utf8').read().rstrip('\n')+'\n' for f in ['inside.js','e_tr.js'])+_m)
 import os
 tr=open(D+'i18n.json',encoding='utf8').read() if os.path.exists(D+'i18n.json') else '{}'
 blk=blk.replace('__STOPS__',J(S)).replace('__EXITS__',J(EX)).replace('__UPS__',J(UP)).replace('__RIDE__',open('/tmp/w/dat/out/ridedata.json',encoding='utf8').read())
