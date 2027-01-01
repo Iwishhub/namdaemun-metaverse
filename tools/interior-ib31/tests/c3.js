@@ -1,0 +1,19 @@
+// 롯데손해보험 1층 시야, 2층 카페: 메뉴판·쟁반·마시기 장면. node c3.js 접두 [site] [아바타]
+const[,,px='v',site='site',av='']=process.argv;(async()=>{const g=await require('./h.js')(site,{settle:1500,phone:true,ls:av?{'ndm-avatar':JSON.stringify(av)}:{}});const{E,W}=g;await g.p.setViewportSize({width:412,height:790});await g.p.evaluate(s=>__E(s),require('fs').readFileSync('walk.js','utf8'));
+const shot=async n=>{await E('STEP(2)');await W(120);await g.shot('shots/'+px+n+'.png')};
+await E(`(()=>{document.querySelectorAll('button').forEach(b=>{if(/건너뛰기/.test(b.textContent))b.click()});dist=6.2;const d=IB31.doors('now').filter(d=>!d.j&&!d.old7).find(d=>/롯데손해/.test(IB31.plan(d).name||(d.b&&d.b.n)||''));const D=d||IB31.doors('now').find(d=>!d.j&&IB31.plan(d).es&&/cafe/.test(IB31.plan(d).kinds[1]));pos.set(D.x+D.nx,0,D.z+D.nz);IB31.go(D,1);STEP(10)})()`);
+console.log(await E(`[IB31.cur.name,IB31.cur.kinds.slice(0,3),IB31.cur.A|0]`));
+// 에스컬레이터 옆 대기 의자
+await E(`(()=>{const Q=IB31.cur,e=Q.es?Q.es.hole:Q.st.hole;const Y=Q.lay[0];let b=null,bd=1e9;for(let j=0;j<Q.D;j++)for(let i=0;i<Q.W;i++)if(Y.pass[j*Q.W+i]){const x=Q.cx(i),z=Q.cz(j),d=Math.abs(Math.hypot(x-(e[0]+e[1])/2,z-(e[2]+e[3])/2)-5);if(d<bd){bd=d;b=[x,z]}}pos.x=-3000+b[0];pos.z=b[1];yaw=Math.atan2(b[0]-(e[0]+e[1])/2,b[1]-(e[2]+e[3])/2);heading=yaw+1;pitch=.45;STEP(60)})()`);await shot('0');console.log('카메라',await E(`[camera.fov.toFixed(1),camD.toFixed(2),(camera.position.y).toFixed(2)]`));
+await E(`(()=>{pitch=.15;STEP(40)})()`);await shot('1');
+await E(`(()=>{const Q=IB31.cur,k=Q.kinds.findIndex(k=>k==='cafe');const c=LV31.P(Q.st,-.9,0);pos.x=-3000+c[0];pos.z=c[1];pos.y=LV31.y=k*Q.H;STEP(40);const Y=Q.lay[Q.k];let b=null,bd=1e9;for(const q of Y.IT)if(q.f&&/^(dine|cafe)$/.test(q.t))for(const s of IB31.dbg.seats(q)){if(IB31.PL.some(p=>p.on&&p.k===Q.k&&Math.hypot(p.x-s[0],p.z-s[1])<1.6))continue;const d=Math.hypot(s[0]-c[0],s[1]-c[1]);if(d>4&&d<bd){bd=d;b=s}}const s=b;pos.x=-3000+s[0];pos.z=s[1];playerSit(true,{x:-3000+s[0],z:s[1],h:s[2],face:s[3],cross:0});yaw=s[3]+Math.PI-.75;pitch=.3;STEP(50)})()`);
+const st=()=>E('IB31.cur.cf&&IB31.cur.cf.st'),un=async s=>{for(let i=0;i<120&&(await st())!==s;i++)await E('STEP(10)')};
+const near=()=>E(`(()=>{const C=IB31.cur.cf;for(let i=0;i<200;i++){const p=C.srv;if(p&&(!p.path||Math.hypot(p.x-C.s[0],p.z-C.s[1])<2.6))break;STEP(3)}})()`);
+await near();await shot('2');await un('menu');await g.p.waitForFunction(()=>document.querySelector('#ibn .bk .l button:not(:disabled)'),null,{timeout:20000});await E(`(()=>{const b=document.querySelector('#ibn .bk .l button:not(:disabled)');b&&b.click();STEP(3)})()`);await un('bring');await near();await shot('3');
+console.log('쟁반',await E(`(()=>{const P=IB31.cur.cf.srv.P;return [P.tray9.visible,P.tray9.position.toArray().map(v=>+v.toFixed(2)),P.hk9.children.length]})()`));
+await un('here');await E('STEP(20)');await shot('4');
+await E(`(()=>{[...document.querySelectorAll('#ibb button')].find(b=>/마시기|먹기/.test(b.textContent)).click()})()`);
+for(let i=0;i<5;i++){await E(`STEP(${i?16:45})`);await shot('5'+'abcde'[i]);console.log('마시기',await E(`(()=>{const R=eating&&eating.e10;if(!R||!R.obj)return null;const m=new THREE.Vector3(),o=new THREE.Vector3();player.g.updateMatrixWorld(true);player.head.userData.mouth.getWorldPosition(m);R.obj.getWorldPosition(o);return [+eating.t.toFixed(2),+m.distanceTo(o).toFixed(3),+m.y.toFixed(2)]})()`))}
+await E('STEP(200)');await shot('6');console.log(await st(),await E('[IB31.err,String(FD20.err||"")]'),g.errs.filter(e=>!/WebSocket|shininess|bgm|sfx13|nb3/.test(e)).slice(0,4));
+await E(`(()=>{const p=IB31.PL.find(p=>p.on&&p.st==='sit'&&p.k===IB31.cur.k);playerSit(false);if(p){pos.x=-3000+p.x+Math.sin(p.face+.6)*2;pos.z=p.z+Math.cos(p.face+.6)*2;yaw=p.face+.5;pitch=.1;dist=6.2;STEP(60)}})()`);await shot('7');
+await E(`(()=>{IB31.leave();STEP(3)})()`);console.log('나온 뒤 크기',await E('player.g.scale.x'));await g.end()})()

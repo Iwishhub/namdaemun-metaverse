@@ -7,7 +7,7 @@ const isDr=n=>{try{return eat10Kind(n)==='drink'||/커피|차$|우유|라떼/.te
 // 지금 앉은 자리의 상
 function mySeat(Q){if(!PS9.on)return null;const x=PS9.x-OX,z=PS9.z-OZ,Y=Q.lay[Q.k];if(!Y)return null;for(const q of Y.IT)if(q.f&&EATT.test(q.t)&&Math.abs(q.x-x)+Math.abs(q.z-z)<3)for(const s of seats(q))if(Math.hypot(s[0]-x,s[1]-z)<.2)return{q,s};return null}
 const MNG=(()=>{const G=new L.Geo(false);G.b(0,0,0,.24,.32,.02,'#6a3f2a');G.b(0,0,.012,.2,.27,.005,'#f6efdd');for(let i=0;i<5;i++)G.b(0,.09-i*.045,.016,.14,.01,.003,'#7a5a42');return G.geo()})();
-const mnOf=P=>P.menu9||(P.menu9=(()=>{const m=new THREE.Mesh(MNG,MAT);m.position.set(0,1.1,.36);m.rotation.x=-.35;P.g.add(m);return m})());
+const mnOf=P=>P.menu9||(P.menu9=(()=>{const m=new THREE.Mesh(MNG,MAT);m.position.set(0,1.1,.36);m.rotation.x=-.55;P.g.add(m);return m})());
 const dishOf=(f,n,full)=>{const G=new L.Geo(false);if(isDr(n)){const c=/우유/.test(n)?'#fbf8ee':/라떼/.test(n)?'#c79a6b':/유자/.test(n)?'#e8b23a':/홍차/.test(n)?'#a5512a':'#4a2a18';G.cy(0,0,0,.075,.085,.012,'#f4f1ea',12);G.cy(0,.012,0,.034,.046,.075,'#ffffff',12);G.cy(0,full?.074:.022,0,.041,full?.041:.036,.008,full?c:'#e9e2d3',12)}else{G.cy(0,0,0,.075,.125,.07,f.pot||'#f4f1ea',12);G.cy(0,full?.058:.02,0,.11,full?.11:.1,.01,full?f.dish:'#e9e2d3',12)}const m=new THREE.Mesh(G.geo(),MAT);return m};
 // 점원 구하기: 가까운 나르는 사람, 없으면 걷는 사람. 너무 멀면 보이지 않는 가까운 곳에서 걸어 나온다
 const cfK=(Q,k)=>{const x=pos.x-OX,z=pos.z-OZ;return Q.lay[k].IT.filter(q=>q.t==='kitchen'||q.t==='fsig').sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]||null};
@@ -19,7 +19,7 @@ const cfFix=(Q,k,p)=>{const M=cfMain(Q,k),i=Math.floor((p.x-Q.x0)/CS),j=Math.flo
 // 상 옆에 설 자리
 function cfSpot(Q,C,p){const M=cfMain(Q,C.k),q=C.q,px=C.s[0],pz=C.s[1];const vx=pos.x-camera.position.x,vz=pos.z-camera.position.z,vl=Math.hypot(vx,vz)||1;let b=null,bd=1e9;for(let a=0;a<16;a++)for(const r of[.95,1.2,1.5,1.9,2.4,3,3.8]){const X=(px+q.x)/2+Math.sin(a*.3927)*r,Z=(pz+q.z)/2+Math.cos(a*.3927)*r,i=Math.floor((X-Q.x0)/CS),j=Math.floor((Z-Q.z0)/CS);if(i<0||j<0||i>=Q.W||j>=Q.D||!M[j*Q.W+i])continue;/* 화면 안, 주인공 옆이나 앞쪽에 서게 */const e=((X-px)*vx+(Z-pz)*vz)/vl,h=Math.abs((X-px)*vz-(Z-pz)*vx)/vl,d=Math.hypot(X-p.x,Z-p.z)*.35+r*3+(e<0?6:0)+(e<.3&&h<.7?4:0)+Math.max(0,h-1.3)*3;if(Math.hypot(X-px,Z-pz)>.6&&d<bd&&!PL.some(o=>o!==p&&o.on&&o.k===C.k&&Math.hypot(o.x-X,o.z-Z)<.5)){bd=d;b=[X,Z]}}if(!b){/* 구석 자리: 가장 가까이 갈 수 있는 곳까지 */let n=1e9;for(let s=0;s<M.length;s++)if(M[s]){const X=Q.cx(s%Q.W),Z=Q.cz(Math.floor(s/Q.W)),d=Math.hypot(X-px,Z-pz);if(d<n){n=d;b=[X,Z]}}}return b}
 const cfGo=(Q,C,to,carry)=>{const p=cfSrv(Q,C);C.w=0;C.car=carry;if(!p)return;cfFix(Q,C.k,p);const c=to==='me'?cfSpot(Q,C,p):(()=>{const q=cfK(Q,C.k);return q?[q.x+Math.sin(q.ry)*(q.d/2+.75),q.z+Math.cos(q.ry)*(q.d/2+.75)]:null})();p.dest=carry==='t'?'t':'k';p.look=null;p.t=1e9;p.ob=0;p.path=c?route(Q,C.k,p.x,p.z,c[0],c[1]):null;p.i2=0;p.to=C.k;p.climb=0;C.far=!p.path};
-const cfSay=(Q,C,s)=>{const p=cfSrv(Q,C);if(p)bub(p,s,3.2)},cfFree=C=>{const p=C.srv;if(p&&p.mine===C){p.mine=0;p.dest='k';p.t=.4;p.look=null;p.path=null;p.car=0}C.srv=null;C.car=0};
+const cfSay=(Q,C,s)=>{const p=cfSrv(Q,C);if(p)bub(p,s,3.2)},cfFree=C=>{const p=C.srv;if(p&&p.mine===C){p.mine=0;p.dest='t';/* 다음은 부엌으로 */p.t=.4;p.look=null;p.path=null;p.car=0}C.srv=null;C.car=0};
 const cfBill=Q=>Q&&Q.cf?Q.cf.bill:0;
 // 차례: come(메뉴판 들고 오는 중) → menu → cook → bring → here(음식 나옴) → done(다 먹음)
 function cafeTick(Q,dt){const M=mySeat(Q);let C=Q.cf;if(!C){if(!M)return;if((Q.cfw=(Q.cfw||0)+dt)<.9)return;Q.cfw=0;C=Q.cf={k:Q.k,q:M.q,s:M.s,f:M.q.f,st:'come',bill:0,L:[],it:null,w:0,t:0};cfGo(Q,C,'me','m');return}
@@ -34,7 +34,7 @@ function cafeTick(Q,dt){const M=mySeat(Q);let C=Q.cf;if(!C){if(!M)return;if((Q.c
  else if(C.st==='bring'&&(arr&&C.w>(C.far?2.5:.6)||C.w>14)){C.st='here';C.w=0;cfDish(Q,C,1);try{sfx9('drop')}catch(e){}cfSay(Q,C,TCF('{0} 나왔습니다. 맛있게 드세요',TC(C.it.n)));C.car=0;C.rel=2.4}
  if(C.rel&&(C.rel-=dt)<=0){C.rel=0;if(C.st!=='cook'&&C.st!=='bring')cfFree(C)}
  if(C.eat){if(eating)C.eat=2;else if(C.eat===2||(C.eat1=(C.eat1||0)+dt)>2){C.eat=0;C.eat1=0;cfDish(Q,C,2);C.st='done';C.w=0}}
- if(C.m)C.m.visible=!C.eat;if(p&&p.mine===C){const P=p.P,m=mnOf(P);m.visible=C.car==='m'&&P.g.visible}}
+ if(C.m)C.m.visible=!C.eat;if(p&&p.mine===C){const P=p.P,m=mnOf(P);m.visible=C.car==='m'&&P.g.visible;/* 쟁반 위에는 주문한 것 그대로 */const h=P.hk9;if(h&&h.it!==(C.car==='t'?C.it:null)){h.it=C.car==='t'?C.it:null;while(h.children.length){const o=h.children[0];h.remove(o);o.geometry.dispose()}if(h.it){const o=dishOf(C.f,h.it.n,true);o.position.y=.01;h.add(o)}}}}
 // 상 위 그릇: 1 가득, 2 빈 그릇, 0 치우기
 function cfDish(Q,C,v){if(C.m){if(C.m.parent)C.m.parent.remove(C.m);C.m.geometry.dispose();C.m=null}const G=Q.G[C.k];if(!v||!G||!C.it)return;const q=C.q,c=Math.cos(q.ry),s=Math.sin(q.ry),dx=C.s[0]-q.x,dz=C.s[1]-q.z,lx=dx*c-dz*s,lz=dx*s+dz*c,wt=q.t==='wt',X=wt?lx*.36:lx*(q.t==='cafe'?.3:1)+.1,Z=wt?-.1:lz*.34;C.m=dishOf(C.f,C.it.n,v===1);C.m.position.set(q.x+X*c+Z*s,C.k*Q.H+(q.t==='low'?.39:q.t==='bar'?.89:.76),q.z-X*s+Z*c);G.add(C.m)}
 const noteOf=E=>E==='1970'?'커피 80원과 냉면 400원은 1974~1976년 기록이고, 다른 값은 어림이에요.':E==='1950'?'국밥 150환은 1959년 기록이고, 다른 값은 어림이에요.':'음식값은 나갈 때 계산해요.';
@@ -44,7 +44,7 @@ function cfMenu(Q){const C=Q.cf;if(!C)return;const L9=menuOf(Q,C.f),can=wallet-C
  b.append(el9('div',TC(noteOf(Q.E)),'m'));const r=bRow(b);bB(r,TC(can<min?'그냥 쉬었다 가기':'조금 더 생각할게요'),()=>{nbClose();cfSay(Q,C,can<min?'편히 쉬다 가세요':'천천히 보세요');C.rel=1.6;C.car=0;if(C.bill&&C.st==='menu')C.st='done'})}
 function cfOrder(Q,m){const C=Q.cf;if(!C||/cook|bring/.test(C.st)||m.p>wallet-C.bill)return;nbClose();cfDish(Q,C,0);C.it=m;C.L.push(m);C.bill+=m.p;C.rel=0;C.st='cook';C.t=7+Math.random()*2;cfSay(Q,C,TCF('{0}, 잠시만 기다려 주세요',TC(m.n)));toast(TCF('{0} 주문했어요 · 나갈 때 {1} 계산',TC(m.n),cM(C.bill)));setTimeout(()=>{if(IB31.cur===Q&&Q.cf===C&&C.st==='cook'){const w=C.w;cfGo(Q,C,'k',0);C.w=w}},1300);C.w=0;nbDone(Q.E==='now'?'order':Q.E==='1970'?'dabang':'guk')}
 function cfCancel(Q){const C=Q.cf;if(!C||C.st!=='cook')return;C.bill-=C.it.p;C.L.pop();C.it=null;cfSay(Q,C,'네, 취소해 드릴게요');toast(TC('주문을 취소했어요'));C.st=C.bill?'done':'menu';C.w=0;C.rel=1.5}
-function cfEat(Q){const C=Q.cf;if(!C||C.st!=='here'||C.eat||eating)return;C.eat=1;C.eat1=0;rx9EatName(C.it.n);toast(TCF(isDr(C.it.n)?'{0} 한 모금, 좋다!':'{0} 한 입, 맛있다!',TC(C.it.n)))}
+function cfEat(Q){const C=Q.cf;if(!C||C.st!=='here'||C.eat||eating)return;C.eat=1;C.eat1=0;if(PS9.on)heading=PS9.face;rx9EatName(C.it.n);toast(TCF(isDr(C.it.n)?'{0} 한 모금, 좋다!':'{0} 한 입, 맛있다!',TC(C.it.n)))}
 // 계산: 지갑에서 한 번만 빠진다. 저장이 안 되면 그대로 둔다
 function cfPay(Q){const C=Q.cf;if(!C||!C.bill)return true;const n=C.bill;if(wallet<n){cfDishwash(Q);return false}wallet-=n;save('ndm-money',wallet);/* save는 실패해도 던지지 않는다. 저장이 안 되는 기기에서도 갇히지 않게 계산은 되게 둔다(다른 가게와 같음) */C.bill=0;C.L=[];renderWallet();try{sfx9('drop')}catch(e){}toast(TCF('{0} 계산했어요. 남은 돈 {1}',cM(n),cM(wallet)));const q=PL.find(p=>p.on&&p.k===Q.k&&(p.job==='own'||p.st==='vend'&&p.q&&p.q.t==='fsig'))||C.srv;if(q&&q.on)bub(q,Q.E==='1897'?'또 오시오':'감사합니다. 또 오세요!',3);if(!/cook|bring|here/.test(C.st)&&!PS9.on){cfDish(Q,C,0);Q.cf=null}return true}
 const cfList=(b,C)=>{const h=el9('div',null,'h');for(const m of C.L){const d=el9('div',TC(m.n));d.append(el9('span',cM(m.p)));h.append(d)}b.append(h)};
@@ -59,3 +59,5 @@ function cafeUi(Q,x,z,A){const C=Q.cf,M=PS9.on&&mySeat(Q);if(M){if(!C||M.q!==C.q
 // 순간이동·시간여행·해설 시작처럼 문을 거치지 않고 나갈 때는 그 자리에서 계산하고 알린다
 {const _o=IB31.off;IB31.off=function(){const Q=IB31.cur,n=cfBill(Q);if(n){const m=Math.min(n,wallet),w0=wallet;Q.cf.bill=0;wallet-=m;try{save('ndm-money',wallet);renderWallet();toast(TCF('주문한 {0}을 계산하고 나왔어요',cM(m)))}catch(e){wallet=w0}}if(Q&&Q.cf){cfDish(Q,Q.cf,0);cfFree(Q.cf);Q.cf=null;nbClose()}return _o.apply(this,arguments)}}
 IB31.cafe={gate:cfGate,bill:cfBill,menu:menuOf};
+// 앉아서 먹고 마실 때: 몸이 앉은 높이와 방향일 때 팔을 맞춰야 컵이 입에 닿는다
+{const _t=eatTick;eatTick=function(dt,t){if(eating&&PS9.on&&player){const P=player,sc=P.g.scale.y||1,V=P.nc&&NC.V[P.nc];P.g.rotation.y=PS9.face;P.b.position.y=PS9.h/sc+.05-(V?V.G.lR[1]:.9);P.g.updateMatrixWorld(true)}_t(dt,t);/* 안 쓰는 손은 무릎에 */if(eating&&PS9.on&&player)for(const a of player.arms)if(a.el&&Math.abs(a.rotation.x)<.45&&Math.abs(a.el.rotation.x)<.6){a.rotation.set(-.42,0,-Math.sign(a.position.x)*.06);a.el.rotation.set(-.62,0,0)}}}

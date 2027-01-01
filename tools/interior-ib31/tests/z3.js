@@ -1,0 +1,5 @@
+// 작은 식당 벽 자리에서 카메라
+(async()=>{const g=await require('./h.js')('site',{settle:1500,phone:true});const{E,W}=g;await g.p.setViewportSize({width:412,height:860});await g.p.evaluate(s=>__E(s),require('fs').readFileSync('walk.js','utf8'));
+await E(`(()=>{document.querySelectorAll('button').forEach(b=>{if(/건너뛰기/.test(b.textContent))b.click()});dist=6.2;const d=IB31.doors(era).filter(d=>!d.j&&!d.old7).find(d=>IB31.plan(d).kinds[0]==='food'&&IB31.plan(d).A>90);pos.set(d.x+d.nx,0,d.z+d.nz);IB31.go(d,1);STEP(5)})()`);
+const n=+await E(`(()=>{const Q=IB31.cur,Y=Q.lay[0];window.SS=[];for(const q of Y.IT)if(q.f&&/^(wt|dine|low|bar|cafe)$/.test(q.t))for(const s of IB31.dbg.seats(q))SS.push([q.t,s]);return SS.length})()`);let j=0;
+for(const i of[0,Math.floor(n/2)])for(const a of[2.4,-2.4,0]){console.log(await E(`(()=>{const s=SS[${i}][1];pos.x=-3000+s[0];pos.z=s[1];playerSit(true,{x:-3000+s[0],z:s[1],h:s[2],face:s[3],cross:0});yaw=s[3]+${a};pitch=.12;STEP(40);return [SS[${i}][0],camD.toFixed(2),player.g.visible,camera.position.toArray().map(v=>v.toFixed(1)),pos.x.toFixed(1),pos.z.toFixed(1)].join()})()`));await W(120);await g.shot('shots/z'+j+++'.png')}await g.end()})()

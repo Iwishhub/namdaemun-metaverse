@@ -16,7 +16,7 @@ function enter(d){if(window.__in||busy())return;const t0=performance.now(),s0=se
  LG.visible=true;OUT.visible=false;cool=.6;lastK=-1;lit();CU.a.value=camera.position;CU.b.value=tgt;CU.k.value=1;cast(Q,0,true);show(Q);try{walk.fill(-1)}catch(x){}seed=s0;IB31.n.enter++;IB31.n.enterMs=Math.round(performance.now()-t0);
  toast(Q.name+' · '+(Q.n>1?TCF('{0}층까지 걸어 올라갈 수 있어요',Q.n):TC(KN[Q.kinds[0]]))+(Q.locked?' · '+TC('위층 계단은 닫혀 있어요'):''));try{IB31.sfx('door')}catch(x){}}
 const lit=()=>{hemi.intensity=1;sun.intensity=.3};
-IB31.off=()=>{const Q=IB31.cur;if(!Q)return false;if(PS9.on)playerSit(false);for(const k of Object.keys(Q.G))dropFloor(Q,+k);for(const l of Q.li)LG.remove(l.m.g);uncast();IB31.cur=null;window.__in=null;L.leave();pos.y=0;vy=0;LG.visible=false;CU.k.value=0;setNight(night);cool=1;snapQ=[];ui();try{walk.fill(-1)}catch(e){}return true};
+IB31.off=()=>{const Q=IB31.cur;if(!Q)return false;if(PS9.on)playerSit(false);for(const k of Object.keys(Q.G))dropFloor(Q,+k);for(const l of Q.li)LG.remove(l.m.g);uncast();IB31.cur=null;window.__in=null;bodyOut();L.leave();pos.y=0;vy=0;LG.visible=false;CU.k.value=0;setNight(night);cool=1;snapQ=[];ui();try{walk.fill(-1)}catch(e){}return true};
 IB31.leave=(e,b=0)=>{const Q=IB31.cur;if(!Q)return;e=e||Q.exits.find(q=>q.d===Q.d)||Q.exits[0];const d=e.d,s0=seed,h=turn(heading,Q.wdir),y=turn(yaw,Q.wdir);if(!IB31.off())return;let p=null;for(const[o,l]of[[.8,b],[.8,0],[1.1,0],[1.5,0],[2,0]]){const w=[d.x+d.nx*o-d.nz*l,d.z+d.nz*o+d.nx*l];if(free(w[0],w[1])){p=w;break}}p=p||openSpot(d.x+d.nx*1.6,d.z+d.nz*1.6);pos.set(p[0],0,p[1]);heading=h;yaw=y;seed=s0;IB31.n.leave=(IB31.n.leave||0)+1};
 {const _e=inExit;inExit=function(){if(IB31.cur){const e=IB31.cur.exits[0];IB31.leave(e)}else _e()}}
 {const _p=teleport0;teleport0=function(f){IB31.off();return _p(f)}}
@@ -30,7 +30,7 @@ function floors(Q){const c=L.lift,mv=c&&c.st==='move',k=story(Q);Q.k=k;const wan
  if(!mv&&k!==lastK&&Q.G[k]){const f=lastK<0;lastK=k;if(!f)toast((Q.n>1?flN(k)+' · ':'')+TC(KN[Q.kinds[k]]));if(!f)cast(Q,k);if(Q.snapK!==k){Q.snapK=k;const dr=Q.lay[k].dir||[0,0,0,0];snapQ=[0,1,2,3].filter(i=>dr[i]).sort((a,b)=>dr[b]-dr[a])}Q.snT=.12}
  if(snapQ.length&&!mv&&(Q.snT-=1/60)<0){Q.snT=COARSE?.35:.15;try{snap(Q,k,snapQ.shift())}catch(e){snapQ=[]}}
  if(Q.nt!==night){if(Q.nt!=null)snapQ=[0,1,2,3];Q.nt=night;VIEW().uniforms.k.value=night?.8:.95}}
-{const _t=inTick;inTick=function(dt,t){const Q=IB31.cur;if(!Q)return _t(dt,t);lit();cool-=dt;Q.S.tick(dt);for(const l of Q.li)l.m.tick();floors(Q);show(Q);for(const j in Q.G)if(Q.G[j].visible)for(const m of Q.G[j].userData.mv)m.step(dt);CU.f.value=L.y;people(Q,dt,t);cafeTick(Q,dt);if(Q.tk)bankTick(Q,dt);if(Q.gd||GDM&&GDM.parent)bGdTick(Q,dt);
+{const _t=inTick;inTick=function(dt,t){const Q=IB31.cur;if(!Q)return _t(dt,t);if(PS9.on){/* 앉은 자리는 가구 안이라 충돌 처리가 밀어낸다. 카메라가 밀려난 자리를 보지 않게 되돌린다 */pos.x=PS9.x;pos.z=PS9.z}lit();cool-=dt;Q.S.tick(dt);for(const l of Q.li)l.m.tick();floors(Q);show(Q);for(const j in Q.G)if(Q.G[j].visible)for(const m of Q.G[j].userData.mv)m.step(dt);CU.f.value=L.y;CU.c.value=ceilY(Q)+.06;bodyIn();people(Q,dt,t);cafeTick(Q,dt);if(Q.tk)bankTick(Q,dt);if(Q.gd||GDM&&GDM.parent)bGdTick(Q,dt);
  const x=pos.x-OX,z=pos.z-OZ;if(cool<0&&L.y<.3)for(const e of Q.exits){const a=(x-e.x)*e.nx+(z-e.z)*e.nz,b=(z-e.z)*e.nx-(x-e.x)*e.nz;if(a>.12&&a<1.6&&Math.abs(b)<1.2){if(cfGate(Q,e))return;cool=9;fade(()=>IB31.leave(e,b));return}}
  if(L.y<-1||Math.abs(x)>200){IB31.off();return}ui()}}
 // ---- 가까운 문, 단추, 엘리베이터 층 고르기 ----
@@ -67,12 +67,18 @@ let dt0=0,push=0,nr=0;const doorTick=dt=>{const D=DR[era],v=!window.__in&&!!D;if
 const NOW2=()=>performance.now()/1000;
 {const _s=setEra;setEra=function(id,q){if(IB31.cur&&id!==era)IB31.leave();return _s.apply(this,arguments)}}
 // ---- 카메라: 천장 아래에 머물고, 좁은 곳에서는 가까이. 방향은 절대 저절로 돌리지 않는다 ----
-{const _c=camClear;camClear=function(a,d,far){const Q=IB31.cur;if(!Q)return _c(a,d,far);let r=Math.min(far,L.lift?2.1:Q.A>300?4.6:Q.A>90?4:3.5);const k=Q.k,ce=Math.max((k+1)*Q.H-.34,L.y+2.45);if(d.y>.02)r=Math.min(r,(ce-a.y)/d.y);let o=.3;const x=a.x-OX,z=a.z-OZ;while(o<r+.2&&pip(x+d.x*o,z+d.z*o,Q.P))o+=.15;/* 벽 밖으로는 조금만 물러난다 */r=Math.min(r,Math.max(o-.2,1.9));return Math.max(1.25,r)}}
+const ceilY=Q=>Math.max((Q.k+1)*Q.H-.34,L.y+2.45);
+// 카메라가 천장에 닿으면 주인공 쪽으로 바짝 당기는 대신 눕혀서(좌우 방향은 그대로) 뒤로 물러난 거리를 지킨다
+const flatCam=(a,d,r,ce)=>{const g=ce-a.y;if(d.y*r<=g)return r;const r1=g/d.y,rr=Math.max(r1,Math.min(r,5));if(rr>r1){const y=g/rr,h=Math.hypot(d.x,d.z)||1,k=Math.sqrt(1-y*y)/h;d.set(d.x*k,y,d.z*k)}return rr};
+{const _c=camClear;camClear=function(a,d,far){const Q=IB31.cur;if(!Q)return _c(a,d,far);if(PS9.on)a.y-=.35;/* 앉으면 단추에 가리지 않게 조금 아래를 본다 */let r=Math.min(far,L.lift?2.1:Q.A>300?6.2:Q.A>90?5.4:4.4);r=flatCam(a,d,r,ceilY(Q));let o=.3;const x=a.x-OX,z=a.z-OZ;while(o<r+.2&&pip(x+d.x*o,z+d.z*o,Q.P))o+=.15;/* 벽 밖으로는 조금만 물러난다 */r=Math.min(r,Math.max(o-.2,L.lift?1.9:2.5));return Math.max(1.25,r)}}
+// 실내에서는 사람 키를 실제 평균에 맞춘다(머리카락·신발 포함 여자 약 1.65m, 남자 약 1.77m). 원래 몸은 여자 약 1.83m, 남자 약 1.85m. 나가면 되돌린다
+const HK=P=>P.age8==='child'||P.gu?1:P.fem?.9:.955;let PB=null;
+const bodyIn=()=>{if(PB&&PB.P===player)return;PB={P:player,s:player.g.scale.x};player.g.scale.setScalar(PB.s*HK(player))},bodyOut=()=>{if(PB&&PB.P)PB.P.g.scale.setScalar(PB.s);PB=null};
 // 좁은 정도(0 넓음 ~ 1 아주 좁음): 바깥 골목은 둘레를 재고, 실내는 방 크기로. 걸음 빠르기와 화면각을 천천히 바꾼다
 const TS31=window.TS31={k:0,w:9,s:1,f:0,t:0};
 TS31.tick=dt=>{if((TS31.t-=dt)<0){TS31.t=.14;if(!window.__in&&!drive&&!ride&&pos.y<.5){let w=9;const c=[];for(let i=0;i<8;i++){const a=i*Math.PI/4,sx=Math.sin(a),sz=Math.cos(a);let r=.4;while(r<3.2&&!blocked(pos.x+sx*r,pos.z+sz*r))r+=.4;c.push(r)}for(let i=0;i<4;i++)w=Math.min(w,c[i]+c[i+4]);TS31.w=w}else TS31.w=9}
  const Q=IB31.cur,ug=window.__in&&!Q,e=Math.max(0,Math.min(1,(5.2-TS31.w)/3.2));TS31.k+=((Q||ug?0:e)-TS31.k)*Math.min(1,dt*2.2);let s=1-.34*TS31.k;if(L.cur&&!Q){const S=L.cur,x=pos.x-S.ox,z=pos.z-S.oz;s=S.at(x,z,L.y,'stair')?.35:S.at(x,z,L.y,'esc')?.28:.6;if(keys.shift||joy.m>.9)s*=.85}if(Q){const x=pos.x-OX,z=pos.z-OZ;s=Q.S.at(x,z,L.y,'stair')?.33:Q.S.at(x,z,L.y,'esc')?.26:Q.A>300?.56:.47;if(keys.shift||joy.m>.9)s*=.82}if(race)s=1;TS31.s+=(s-TS31.s)*Math.min(1,dt*5);
- const f=Q?6:5*TS31.k;TS31.f+=(f-TS31.f)*Math.min(1,dt*2.5);if(!drive&&!FOCUS&&!SHOT&&!SHOW&&Math.abs(TS31.f)>.05){const v=60+TS31.f;if(Math.abs(camera.fov-v)>.04){camera.fov=v;camera.updateProjectionMatrix()}TS31.on=1}else if(TS31.on&&!drive&&!FOCUS&&!SHOT&&!SHOW){TS31.on=0;camera.fov=60;camera.updateProjectionMatrix()}};
+ const f=Q||ug&&L.cur===S7?(innerHeight>innerWidth?14:8):5*TS31.k;TS31.f+=(f-TS31.f)*Math.min(1,dt*2.5);if(!drive&&!FOCUS&&!SHOT&&!SHOW&&Math.abs(TS31.f)>.05){const v=60+TS31.f;if(Math.abs(camera.fov-v)>.04){camera.fov=v;camera.updateProjectionMatrix()}TS31.on=1}else if(TS31.on&&!drive&&!FOCUS&&!SHOT&&!SHOW){TS31.on=0;camera.fov=60;camera.updateProjectionMatrix()}};
 {const _c=crossTick;crossTick=function(dt){_c(dt);try{doorTick(dt);TS31.tick(dt)}catch(e){if(!IB31.err){IB31.err=String(e&&e.stack||e);console.warn('IB31',e)}}}}
 // ---- 살펴보기: 가게 앞이면 물건, 진짜 메뉴와 값은 지금 시대에서만 ----
 {const _n=inNear;inNear=function(){const Q=IB31.cur;if(!Q)return _n();const Y=Q.lay[Q.k];if(!Y||L.lift)return null;const x=pos.x-OX,z=pos.z-OZ;let b=null,bd=1.7;for(const q of Y.IT){if(!q.c&&!q.f&&!q.nm)continue;if(/wt|dine|low|cafe$|bar|mann|fitting|poster|fridge/.test(q.t))continue;const dx=Math.max(0,Math.abs(x-q.x)-(Math.abs(Math.cos(q.ry))*q.w+Math.abs(Math.sin(q.ry))*q.d)/2),dz=Math.max(0,Math.abs(z-q.z)-(Math.abs(Math.sin(q.ry))*q.w+Math.abs(Math.cos(q.ry))*q.d)/2),d=Math.hypot(dx,dz);if(d<bd){bd=d;b=q}}if(!b)return null;
